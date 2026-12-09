@@ -191,6 +191,12 @@ func _on_combat_event(e: Dictionary) -> void:
 
 
 func _on_monster_killed(unit: Combatant, killer: StringName, loot: Dictionary, silver: int) -> void:
+	var p0 := Perf.now()
+	_monster_killed(unit, killer, loot, silver)
+	Perf.add("zabicie potwora (łup, sława)", p0)
+
+
+func _monster_killed(unit: Combatant, killer: StringName, loot: Dictionary, silver: int) -> void:
 	var mult := zones.loot_mult(zones.zone_at(unit.position))
 	if mult != 1.0:
 		for id: StringName in loot:
@@ -528,19 +534,23 @@ func update(now: float) -> void:
 	var dt := clampf(now - _next_node_check, 0.0, 1.0)
 	_next_node_check = now
 	var count := mini(_node_list.size(), ceili(_node_list.size() * dt / NODE_CHECK) + 1) if not _node_list.is_empty() else 0
+	var p0 := Perf.now()
 	for k in count:
 		_node_cursor = (_node_cursor + 1) % _node_list.size()
 		(_node_list[_node_cursor] as ResourceNodeState).update(now)
+	Perf.add("sim: węzły", p0)
 	var detailed := now - econ_time <= DETAIL_MAX_GAP
 	population.set_leader(player_position, now)
 	_update_combat(now)
 	_update_sacks(now)
+	var p1 := Perf.now()
 	var t := econ_time
 	while t < now:
 		t = minf(t + ECON_SLICE, now)
 		for m: CityMarket in markets.values():
 			m.update(t)
 		population.update(t, detailed)
+	Perf.add("sim: gospodarka i agenci", p1)
 	econ_time = maxf(econ_time, now)
 
 
@@ -556,9 +566,15 @@ func _update_combat(now: float) -> void:
 			player_unit.hp = player_unit.max_hp
 		return
 	player_unit.position = player_position
+	var p0 := Perf.now()
 	combat.update(now)
+	Perf.add("sim: walka (z reakcjami)", p0)
+	p0 = Perf.now()
 	monsters.update(now, dt)
+	Perf.add("sim: potwory", p0)
+	p0 = Perf.now()
 	fighters.update(now, dt)
+	Perf.add("sim: walczący", p0)
 
 
 ## New population that has already lived a few hours before `at` (abstract mode),

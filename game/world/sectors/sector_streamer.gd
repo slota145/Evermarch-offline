@@ -50,6 +50,12 @@ func load_around_now(pos: Vector3) -> void:
 
 
 func _process(delta: float) -> void:
+	var p0 := Perf.now()
+	_timed_process(delta)
+	Perf.add("sektory", p0)
+
+
+func _timed_process(delta: float) -> void:
 	if world == null or world.map == null or focus == null:
 		return
 	# Finished tasks: build at most one sector per frame.

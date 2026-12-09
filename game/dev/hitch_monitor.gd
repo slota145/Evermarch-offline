@@ -2,11 +2,12 @@ class_name HitchMonitor
 extends Label
 ## Developer overlay: catches long frames ("hitches") and shows what was going on:
 ## frame time, render CPU / GPU time, pipeline (shader) compilations in that frame
-## and the last combat event. Last few hitches are listed under the FPS line and
+## the last combat event and the slowest code sections (Perf; sections nest, e.g.
+## "sim: razem" contains "sim: walka", which contains what reacts to the fight). Last few hitches are listed under the FPS line and
 ## logged to the console. Command: `hitches on|off|clear`.
 
-const MIN_MS := 45.0
-const KEEP := 4
+var min_ms: float = 45.0
+const KEEP := 3
 
 const PIPELINES := {
 	"mesh": RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_MESH,
@@ -42,6 +43,8 @@ func _process(_delta: float) -> void:
 	_watch_combat()
 	var before := _pipelines.duplicate()
 	_read_pipelines()
+	Perf.enabled = active
+	var sections := Perf.take()
 	if _last_us == 0:
 		_last_us = now
 		return
@@ -49,12 +52,12 @@ func _process(_delta: float) -> void:
 	_last_us = now
 	if not active:
 		return
-	if ms > maxf(MIN_MS, _avg_ms * 2.5):
-		_report(ms, before)
+	if ms > maxf(min_ms, _avg_ms * 2.5):
+		_report(ms, before, sections)
 	_avg_ms = lerpf(_avg_ms, minf(ms, _avg_ms * 4.0), 0.05)
 
 
-func _report(ms: float, before: Dictionary) -> void:
+func _report(ms: float, before: Dictionary, sections: Dictionary[String, int]) -> void:
 	var rid := get_viewport().get_viewport_rid()
 	var parts: PackedStringArray = []
 	var total := 0
@@ -71,6 +74,14 @@ func _report(ms: float, before: Dictionary) -> void:
 	var age := (Time.get_ticks_usec() - _event_us) / 1000
 	if _event_us > 0 and age < 1500:
 		line += " | walka: %s %d ms temu" % [_event_text, age]
+	var keys := sections.keys()
+	keys.sort_custom(func(a: String, b: String) -> bool: return sections[a] > sections[b])
+	var top: PackedStringArray = []
+	for k: String in keys.slice(0, 5):
+		if sections[k] >= 1000:
+			top.append("%s %d" % [k, sections[k] / 1000])
+	if not top.is_empty():
+		line += "\n   > " + ", ".join(top) + " ms"
 	_lines.append(line)
 	if _lines.size() > KEEP:
 		_lines = _lines.slice(_lines.size() - KEEP)
@@ -102,6 +113,7 @@ func _cmd(args: PackedStringArray) -> String:
 			active = true
 		"off":
 			active = false
+			Perf.enabled = false
 			text = ""
 		"clear":
 			_lines.clear()

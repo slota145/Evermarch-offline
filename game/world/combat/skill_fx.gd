@@ -92,6 +92,12 @@ func _pos(id: StringName) -> Vector3:
 
 
 func _on_event(e: Dictionary) -> void:
+	var p0 := Perf.now()
+	_handle(e)
+	Perf.add("efekty: " + str(e["type"]), p0)
+
+
+func _handle(e: Dictionary) -> void:
 	match str(e["type"]):
 		"hit":
 			_skill(e)
@@ -401,18 +407,27 @@ func _death(at: Vector3) -> void:
 # --- Status markers -----------------------------------------------------------------
 
 func _process(_delta: float) -> void:
+	var p0 := Perf.now()
+	_timed_process(_delta)
+	Perf.add("znaczniki statusów", p0)
+
+
+func _timed_process(_delta: float) -> void:
 	if world == null:
 		return
 	var t := world.combat.now
 	var seen: Dictionary[StringName, bool] = {}
-	for u: Combatant in world.combat.units.values():
-		if not u.alive:
+	var f := views.focus.global_position
+	for u: Combatant in world.combat.awake():
+		if not u.alive or (u.effects.is_empty() and u.shield <= 0.0):
 			continue
-		var p := _pos(u.id)
-		if not _near(p):
+		if Vector2(u.position.x - f.x, u.position.z - f.z).length_squared() > VIEW_RADIUS * VIEW_RADIUS * 1.2:
 			continue
 		var st := StatusMarker.state_of(u, t)
 		if st.is_empty():
+			continue
+		var p := _pos(u.id)
+		if not _near(p):
 			continue
 		seen[u.id] = true
 		var m: StatusMarker = _markers.get(u.id)

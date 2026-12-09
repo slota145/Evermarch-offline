@@ -47,6 +47,17 @@ func remove(id: StringName) -> void:
 	pending = pending.filter(func(p: Dictionary) -> bool: return p["caster"] != id)
 
 
+## Units that are not sleeping (cached list; may still hold dead units).
+func awake() -> Array[Combatant]:
+	if awake_dirty:
+		awake_dirty = false
+		_awake.clear()
+		for c: Combatant in units.values():
+			if not c.dormant:
+				_awake.append(c)
+	return _awake
+
+
 ## Units that are not monsters (player, agents' fighters), cached.
 func non_monsters() -> Array[Combatant]:
 	if _others_dirty:
@@ -179,13 +190,7 @@ func update(t: float) -> void:
 		pending = rest
 		for p in due:
 			_resolve(p)
-	if awake_dirty:
-		awake_dirty = false
-		_awake.clear()
-		for c: Combatant in units.values():
-			if not c.dormant:
-				_awake.append(c)
-	for c: Combatant in _awake:
+	for c: Combatant in awake():
 		if not c.alive or c.dormant:
 			continue
 		_tick_effects(c, t)

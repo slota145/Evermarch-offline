@@ -16,6 +16,12 @@ var _scan_left: float = 0.0
 
 
 func _process(delta: float) -> void:
+	var p0 := Perf.now()
+	_timed_process(delta)
+	Perf.add("widoki agentów", p0)
+
+
+func _timed_process(delta: float) -> void:
 	if world == null or focus == null:
 		return
 	_scan_left -= delta

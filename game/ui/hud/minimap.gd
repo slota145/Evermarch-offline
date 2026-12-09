@@ -31,6 +31,12 @@ func _init() -> void:
 
 
 func _process(delta: float) -> void:
+	var p0 := Perf.now()
+	_timed_process(delta)
+	Perf.add("minimapa", p0)
+
+
+func _timed_process(delta: float) -> void:
 	_redraw_left -= delta
 	if _redraw_left <= 0.0:
 		_redraw_left = REDRAW

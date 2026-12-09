@@ -212,6 +212,12 @@ func _build_ui() -> void:
 
 
 func _process(delta: float) -> void:
+	var p0 := Perf.now()
+	_timed_process(delta)
+	Perf.add("świat: klatka", p0)
+
+
+func _timed_process(delta: float) -> void:
 	player.camera_yaw = camera_rig.yaw
 	world.player_position = _flat(player.global_position)
 	_update_combat_hud()
@@ -233,6 +239,12 @@ func _process(delta: float) -> void:
 
 
 func _on_sim_tick(_tick: int, _dt: float) -> void:
+	var p0 := Perf.now()
+	_timed_on_sim_tick(_tick, _dt)
+	Perf.add("sim: razem", p0)
+
+
+func _timed_on_sim_tick(_tick: int, _dt: float) -> void:
 	world.update(GameClock.sim_time)
 
 
@@ -267,6 +279,12 @@ func _update_combat_hud() -> void:
 
 
 func _on_equipment_changed() -> void:
+	var p0 := Perf.now()
+	_timed_on_equipment_changed()
+	Perf.add("ekwipunek/umiejętności (HUD)", p0)
+
+
+func _timed_on_equipment_changed() -> void:
 	world.refresh_player_unit()
 	var names: Array[String] = []
 	for sid in world.player_skills():
@@ -377,6 +395,12 @@ func _respawn() -> void:
 
 
 func _on_player_looted(items: Dictionary, silver: int, lost: int) -> void:
+	var p0 := Perf.now()
+	_timed_on_player_looted(items, silver, lost)
+	Perf.add("napis łupu", p0)
+
+
+func _timed_on_player_looted(items: Dictionary, silver: int, lost: int) -> void:
 	var parts := PackedStringArray()
 	for id: StringName in items:
 		parts.append("+%d %s" % [items[id], Data.item_name(id)])
@@ -454,6 +478,12 @@ func _on_agent_fell(who: String, killer: String, _owned: bool) -> void:
 
 
 func _on_mastery_up(type: StringName, level: int) -> void:
+	var p0 := Perf.now()
+	_timed_on_mastery_up(type, level)
+	Perf.add("awans specjalizacji", p0)
+
+
+func _timed_on_mastery_up(type: StringName, level: int) -> void:
 	hud.show_toast(tr("MASTERY_UP") % [tr("MASTERY_" + String(type).to_upper()), level])
 	_on_equipment_changed()
 

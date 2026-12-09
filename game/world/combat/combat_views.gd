@@ -20,6 +20,12 @@ func bind(w: WorldState, player: Node3D) -> void:
 
 
 func _process(delta: float) -> void:
+	var p0 := Perf.now()
+	_timed_process(delta)
+	Perf.add("widoki potworów", p0)
+
+
+func _timed_process(delta: float) -> void:
 	if world == null:
 		return
 	_scan_left -= delta
@@ -57,6 +63,12 @@ func pos_of(id: StringName) -> Vector3:
 
 
 func _on_event(e: Dictionary) -> void:
+	var p0 := Perf.now()
+	_handle(e)
+	Perf.add("widok walki: " + str(e["type"]), p0)
+
+
+func _handle(e: Dictionary) -> void:
 	match str(e["type"]):
 		"damage":
 			var on_player: bool = e["id"] == &"player"
