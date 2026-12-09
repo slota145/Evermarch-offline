@@ -11,7 +11,8 @@ signal killed(unit: Combatant, killer: StringName, loot: Dictionary, silver: int
 var data: GameData
 var combat: CombatSystem
 var rng := RandomNumberGenerator.new()
-## {unit, def, tier, home, respawn_at, wander_to, next_wander}
+## {unit, def, tier, home, respawn_at, wander_to, next_wander, returning}
+## `returning`: left its territory (leash); walks home ignoring everyone, healing.
 var monsters: Array[Dictionary] = []
 var by_id: Dictionary[StringName, Dictionary] = {}
 
@@ -39,7 +40,7 @@ func spawn_camps(city: CityDef, t: float) -> void:
 			_apply_stats(u, def, int(camp["tier"]))
 			u.position = home
 			var m := {"unit": u, "def": def, "tier": int(camp["tier"]), "home": home, "respawn_at": 0.0,
-				"wander_to": home, "next_wander": t + rng.randf_range(2.0, 8.0)}
+				"wander_to": home, "next_wander": t + rng.randf_range(2.0, 8.0), "returning": false}
 			monsters.append(m)
 			by_id[u.id] = m
 			combat.add(u)
@@ -73,6 +74,9 @@ func update(t: float, dt: float) -> void:
 		if u.is_stunned(t) or u.casting_until > t:
 			continue
 		var home: Vector3 = m["home"]
+		if m["returning"]:
+			_return_home(m, u, t, dt)
+			continue
 		var tgt: Combatant = combat.get_unit(u.target)
 		if tgt and (not tgt.alive or tgt.team == u.team):
 			tgt = null
@@ -83,10 +87,8 @@ func update(t: float, dt: float) -> void:
 				u.target = tgt.id
 		if tgt:
 			if _flat(u.position).distance_to(home) > def.leash or _flat(tgt.position).distance_to(home) > def.leash + 6.0:
-				u.target = &"" # leash: give up and go home
-				u.hp = u.max_hp
-				u.effects.clear()
-				m["wander_to"] = home
+				m["returning"] = true # leash: give up and walk home
+				_return_home(m, u, t, dt)
 				continue
 			_fight(u, def, tgt, t, dt)
 		else:
@@ -124,6 +126,22 @@ func _fight(u: Combatant, def: MonsterDef, tgt: Combatant, t: float, dt: float) 
 		combat.cast(u.id, auto.id, t, tgt.id)
 
 
+## Leashed: walks home faster than usual, ignores attackers and heals on the way;
+## fully healed once home.
+func _return_home(m: Dictionary, u: Combatant, t: float, dt: float) -> void:
+	var home: Vector3 = m["home"]
+	u.target = &""
+	u.effects = u.effects.filter(func(e: Dictionary) -> bool: return e["type"] == "slow" or e["type"] == "stun")
+	var d := _flat(u.position).distance_to(_flat(home))
+	if d <= 0.5:
+		m["returning"] = false
+		m["wander_to"] = home
+		u.hp = u.max_hp
+		return
+	_move(u, home, d, t, dt * 1.5)
+	u.hp = minf(u.max_hp, u.hp + u.max_hp * 0.1 * dt)
+
+
 func _idle(m: Dictionary, u: Combatant, def: MonsterDef, t: float, dt: float) -> void:
 	var home: Vector3 = m["home"]
 	if t >= m["next_wander"]:
@@ -156,6 +174,7 @@ func reset_all() -> void:
 		u.restore()
 		u.position = m["home"]
 		m["wander_to"] = m["home"]
+		m["returning"] = false
 
 
 func _on_event(e: Dictionary) -> void:

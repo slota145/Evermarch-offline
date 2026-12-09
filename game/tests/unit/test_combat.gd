@@ -192,3 +192,35 @@ func test_fast_forward_resets_monsters() -> void:
 	wolf.position += Vector3(10, 0, 0)
 	w.update(w.sim_time + 3600.0)
 	assert_almost_eq(wolf.hp, wolf.max_hp, 0.01)
+
+
+func test_leashed_monster_walks_home_instead_of_healing_in_place() -> void:
+	var w := _world()
+	var bandit := _monster(w, &"bandit", 1)
+	var m: Dictionary = w.monsters.by_id[bandit.id]
+	var home: Vector3 = m["home"]
+	var def: MonsterDef = m["def"]
+	# Fight at the edge of its territory: monster beyond the leash, player right next to it.
+	var away := Vector3(1, 0, 0) * (def.leash + 2.0)
+	bandit.position = home + away
+	w.player_position = home + away + Vector3(1.5, 0, 0)
+	bandit.hp = bandit.max_hp * 0.5
+	var t := w.sim_time
+	for i in 10: # one second
+		t += 0.1
+		w.update(t)
+		w.player_position = bandit.position + Vector3(1.5, 0, 0) # player follows it
+	assert_true(bandit.position.distance_to(home) < away.length() - 2.0, "it walks home (%.1f m left)" % bandit.position.distance_to(home))
+	assert_eq(bandit.target, &"", "ignores the player while returning")
+	assert_true(bandit.hp < bandit.max_hp, "not instantly healed")
+	# Back home it is healed and can be pulled again.
+	w.player_position = home + Vector3(40, 0, 0)
+	for i in 100:
+		t += 0.1
+		w.update(t)
+	assert_true(bandit.position.distance_to(home) < def.wander + 2.0)
+	assert_almost_eq(bandit.hp, bandit.max_hp, 0.5)
+	w.player_position = bandit.position + Vector3(2, 0, 0)
+	t += 0.1
+	w.update(t)
+	assert_eq(bandit.target, &"player", "aggro again after returning")

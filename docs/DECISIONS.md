@@ -17,6 +17,7 @@ Najnowsze na górze.
 | D-068 | Łupy: **skóry** (wilk, dzik) i **tkaniny** + srebro (bandyta) trafiają od razu do torby; z nich (oraz z sztabek i desek) zbroje i bronie w nowej **zbrojowni** w mieście. Sklep miejski sprzedaje gear T1 (2× ceny) | Walka zasila gospodarkę; agenci jeszcze nie wytwarzają gearu | Claude |
 | D-069 | Każda postać (także w starych zapisach, zapis v5) dostaje miecz T1 i skórzany komplet T1 | Od razu można walczyć | Claude |
 | D-070 | Agenci są na razie niewidzialni dla potworów | Walczący agenci w M7b | Claude |
+| D-071 | Smycz potwora: po wyjściu poza swój teren potwór **wraca do obozu** (szybciej niż zwykle), ignoruje atakujących i leczy się po drodze (10%/s); pełne zdrowie dopiero w domu | Poprawka: wcześniej leczył się do pełna w miejscu i od razu znów atakował (pętla) | Autor (zgłoszenie) |
 
 ## 2026-12-09: M6, postacie i sloty
 
