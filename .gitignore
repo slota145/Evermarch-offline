@@ -1,0 +1,28 @@
+# Godot
+.godot/
+.import/
+*.translation
+export_presets.cfg.bak
+mono_crash.*
+
+# Buildy
+build/
+builds/
+*.apk
+*.aab
+*.exe
+*.pck
+*.x86_64
+
+# Klucze i sekrety (NIGDY w repo)
+*.keystore
+*.jks
+.env
+secrets/
+
+# Edytory / system
+.vscode/
+.idea/
+*.tmp
+.DS_Store
+Thumbs.db

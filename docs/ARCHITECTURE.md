@@ -1,0 +1,97 @@
+# Architektura techniczna
+
+> Plan wstępny. Szczegóły doprecyzowujemy w miarę budowania; zmiany zapisujemy w `DECISIONS.md`.
+
+## Silnik i język
+
+- **Godot 4.7.x** (stable; w CI przypinamy konkretną wersję, np. 4.7.2), renderer **Mobile**
+  (Vulkan; fallback Compatibility dla słabych telefonów do rozważenia).
+- **GDScript ze statycznym typowaniem.** Gorące ścieżki symulacji (tysiące agentów, dopasowywanie
+  zleceń) w razie potrzeby przeniesiemy do **GDExtension (C++)**, dopiero po zmierzeniu, że trzeba.
+- C# świadomie pomijamy: eksport .NET na Androida jest mniej dojrzały i komplikuje CI.
+
+## Warstwy
+
+```
+┌──────────────────────────────────────────────┐
+│ Prezentacja (world/, ui/)                     │  węzły 3D, animacje, kamera, HUD
+│   ↑ czyta stan / wysyła komendy               │
+├──────────────────────────────────────────────┤
+│ Symulacja (sim/)                              │  czysta logika: ekonomia, agenci, walka,
+│   tick-based, deterministyczna (seed)         │  świat, miasta, gildie; bez węzłów 3D
+├──────────────────────────────────────────────┤
+│ Dane (data/)                                  │  definicje przedmiotów, receptur, mobów...
+└──────────────────────────────────────────────┘
+```
+
+- **Symulacja nie zna prezentacji.** Prezentacja subskrybuje zdarzenia (EventBus) i odczytuje stan.
+  Dzięki temu: testy headless, przyspieszanie czasu, symulacja dalekiego świata bez renderu.
+- **Stała częstotliwość ticków** symulacji (np. 10/s dla logiki świata, wolniejsze ticki ekonomii),
+  niezależna od FPS.
+- **Deterministyczny RNG z seedem** per świat, co ułatwia odtwarzanie błędów.
+
+## Symulowani gracze (agenci)
+
+- Agent = dane (`AgentState`) + mózg (utility AI: ocena celów → plan → akcje).
+- **LOD symulacji**:
+  - `FULL`: agent ma węzeł 3D, nawigację, animacje (promień wokół gracza);
+  - `REDUCED`: logika na grafie punktów/ścieżek bez fizyki (załadowane sektory);
+  - `ABSTRACT`: symulacja statystyczna co N sekund (niezaładowane sektory).
+- Przejścia między poziomami muszą być spójne (agent nie „teleportuje” towaru ani pozycji).
+- Budżet: setki agentów FULL/REDUCED nie jest celem na telefonie; zakładamy ~20–40 widocznych,
+  kilkaset–kilka tysięcy ABSTRACT (do zmierzenia).
+
+## Gospodarka
+
+- Rynek per miasto: księga zleceń (bid/ask), dopasowywanie przy składaniu zlecenia, prowizje, podatki.
+- Wszystkie przepływy pieniędzy i towarów przez jedną warstwę transakcji (audyt w trybie dev,
+  wykrywanie „drukowania” pieniędzy/przedmiotów).
+- Źródła i ujścia (faucets/sinks) mierzone i widoczne w panelu dev, bo balans gospodarki to podstawa.
+
+## Świat i sektory
+
+- Świat = siatka sektorów (rozmiar do ustalenia, np. 256×256 m). Każdy sektor to osobna scena/zasób
+  danych (teren, węzły, obiekty), ładowana w tle (`ResourceLoader.load_threaded_request`).
+- Ładowane: sektor gracza + sąsiedzi; zwalnianie z histerezą.
+- Stan sektora (wyczerpane węzły, właściciel, budowle) żyje w symulacji, nie w scenie.
+
+## Zapis
+
+- Format: wersjonowany (np. JSON skompresowany lub binarny `FileAccess` + `var_to_bytes`), z migracjami.
+- Jeden plik świata (ekonomia, miasta, agenci, sektory) + pliki postaci gracza w tym świecie.
+- Autozapis okresowy i przy wyjściu do tła (Android `NOTIFICATION_APPLICATION_PAUSED`).
+
+## UI i wejście
+
+- Wejście przez **akcje** (`InputMap`) i warstwę abstrakcji: joystick dotykowy i klawiatura/mysz
+  generują te same komendy.
+- Dwa układy HUD (pion/poziom) przełączane przy zmianie rozmiaru okna; wspólne komponenty.
+- Bezpieczne obszary (notch) na telefonach.
+
+## Kamera
+
+- `CameraRig` z trybami: `TopDown` (domyślny), `Boat`, `Ship`, `Flying`, `Interior`;
+  płynne przejścia, ustawienia użytkownika (kąt, zoom).
+
+## Auto-aktualizacja (Android)
+
+1. Gra pobiera `latest.json` (wersja, numer buildu, URL APK, sha256, changelog).
+2. Jeśli nowsza, pobiera APK (`HTTPRequest`, z postępem), weryfikuje sha256.
+3. Uruchamia instalator systemowy przez plugin Androida (FileProvider + intent
+   `ACTION_VIEW`/`PackageInstaller`), wymaga `REQUEST_INSTALL_PACKAGES` i zgody użytkownika
+   na „instalację z nieznanych źródeł”.
+4. APK musi być zawsze podpisany **tym samym kluczem** (keystore trzymany w sekretach CI, nigdy w repo).
+- Hosting APK: do ustalenia (patrz `OPEN_QUESTIONS.md`), bo prywatne repo nie udostępnia publicznie plików z Releases.
+- Na PC: na start komunikat „jest nowa wersja” + link; automatyczna podmiana później.
+
+## CI/CD (GitHub Actions)
+
+- Każdy push: testy headless (`godot --headless`), lint (gdtoolkit / `gdformat --check`).
+- Push do `main`: buildy debug APK + Windows + Linux jako artefakty.
+- Tag `vX.Y.Z`: podpisany release APK + `latest.json` → publikacja.
+
+## Tryb deweloperski
+
+- Włączany flagą builda (`debug` / feature tag `dev`) lub ukrytym gestem w buildach testowych.
+- Konsola komend z rejestrem (`DevCommands.register("tp", ...)`), nakładki debug, inspektory.
+- W buildzie dla „graczy” kod dev wyłączony.

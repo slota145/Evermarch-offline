@@ -1,0 +1,126 @@
+# Roadmapa Evermarch
+
+Zasada: **małe kroki, zawsze grywalnie.** Najpierw greybox (szare bryły, placeholdery), potem
+stopniowe pogłębianie systemów, a grafika i szlif na końcu każdego obszaru.
+Każdy punkt `- [ ]` to porcja pracy na jedną sesję lub mniej. Po zrobieniu odhaczamy `- [x]`.
+
+Legenda: 🟦 fundament techniczny · 🟩 rozgrywka · 🟨 gospodarka · 🟥 symulowani gracze · 🟪 świat
+
+---
+
+## M0: Fundament projektu 🟦
+Cel: pusty, ale poprawnie skonfigurowany projekt, który buduje się na Androida i PC.
+
+- [x] Repo: README, CLAUDE.md, GDD, roadmapa, decyzje, pytania otwarte, grafiki koncepcyjne
+- [ ] Projekt Godot 4.7 w `game/` (renderer Mobile, struktura folderów z CLAUDE.md)
+- [ ] Ustawienia okna: obsługa pionu i poziomu (`sensor` orientation), skalowanie UI
+- [ ] Framework testów (GUT lub gdUnit4) + pierwszy test
+- [ ] CI (GitHub Actions): testy headless przy każdym pushu
+- [ ] CI: eksport APK (debug) i build Windows/Linux jako artefakty
+- [ ] Wersjonowanie (`version` w projekcie + numer buildu z CI)
+- [ ] Szkielet autoloadów: `EventBus`, `GameClock`, `Log`
+- [ ] Szkielet trybu deweloperskiego: nakładka FPS + konsola z 1–2 komendami
+
+## M1: Greybox, chodzenie po świecie 🟩
+Cel: postać chodzi po szarym terenie na telefonie i PC.
+
+- [ ] Scena testowa: płaski teren, kilka brył (drzewa, skały, budynki jako kostki)
+- [ ] Postać-kapsuła: ruch WSAD + klik, by iść (nawigacja)
+- [ ] Wirtualny joystick na dotyk
+- [ ] Kamera z góry 3/4: zoom, obrót, płynne podążanie; ustawienia kąta
+- [ ] HUD-szkielet w dwóch układach (pion / poziom) przełączanych w locie
+- [ ] Menu główne: Nowa gra / Kontynuuj / Ustawienia / Wyjście
+
+## M2: Pierwsza pętla, zbieraj → przetwarzaj → wytwarzaj 🟨
+- [ ] System przedmiotów oparty na danych (`ItemDef`: id, tier, waga, stack, kategoria)
+- [ ] Ekwipunek i torba (sloty, waga, udźwig)
+- [ ] Węzły surowców (drzewo, skała, ruda): zbieranie z paskiem postępu, wyczerpanie, odnawianie
+- [ ] Pływające napisy „+Iron Ore”
+- [ ] Rafinacja w budynku (ruda → sztabka) i crafting z receptur (dane)
+- [ ] Narzędzia zbierackie T1–T3 jako wymóg tieru surowca
+- [ ] Zapis/odczyt świata (wersjonowany format, migracje)
+- [ ] Tryb dev: spawn przedmiotów, dodanie surowców, reset węzłów
+
+## M3: Auto-aktualizacja i testy na telefonie 🟦
+Wcześnie, bo ułatwia testowanie każdego następnego etapu na telefonie.
+- [ ] Pipeline wydań: CI buduje podpisany APK i publikuje go z plikiem `latest.json`
+- [ ] Ekran „Aktualizacje” w menu: sprawdź wersję → pobierz → zainstaluj (Android installer intent)
+- [ ] Plugin Androida (lub gotowy addon) do uruchomienia instalacji APK + uprawnienie `REQUEST_INSTALL_PACKAGES`
+- [ ] Changelog wyświetlany w grze
+
+## M4: Rynek (bez symulowanych graczy) 🟨
+- [ ] Księga zleceń per miasto: kupno/sprzedaż, dopasowywanie, prowizja, wygasanie
+- [ ] UI rynku (mobile-friendly): szybka sprzedaż, zlecenia, historia cen
+- [ ] „Fałszywi” uczestnicy rynku (generator zleceń) jako tymczasowa płynność
+- [ ] Tryb dev: podgląd księgi zleceń i wykres cen
+
+## M5: Symulowani gracze v1 🟥
+- [ ] Model agenta (profil, archetyp, cechy, majątek, ekwipunek, specjalizacje)
+- [ ] Utility AI: wybór celu (zbieraj / sprzedaj / crafting / odpocznij)
+- [ ] Agenci 3D w pobliżu gracza: chodzą, zbierają z tych samych węzłów, wracają do miasta
+- [ ] Agenci składają zlecenia na rynku, więc ceny zaczynają żyć (zastępują generator z M4)
+- [ ] LOD symulacji: pełny / uproszczony / statystyczny
+- [ ] Symulacja „w tle” przy przyspieszonym czasie (headless test ekonomii: 30 dni w kilka sekund)
+- [ ] Tryb dev: inspektor agenta (cel, ekwipunek, portfel), lista agentów, przyspieszenie czasu
+
+## M6: Postacie i sloty 🟩
+- [ ] Kreator postaci (greybox: imię, kolor, prosta sylwetka)
+- [ ] Wiele slotów postaci w jednym świecie
+- [ ] Nieaktywne postaci gracza jako agenci w świecie (z ustawieniami zachowania)
+- [ ] System party: zapraszanie agentów i własnych postaci, podążanie, wspólne cele
+
+## M7: Walka i śmierć 🟩
+- [ ] Statystyki, obrażenia, leczenie, efekty (dane)
+- [ ] Umiejętności z broni (wybór skilli na slot), cooldowny, przyciski dotykowe
+- [ ] Telegrafy ataków obszarowych (kręgi/stożki na ziemi)
+- [ ] Potwory PvE: wilk, dzik, bandyta (greybox), respawn, loot
+- [ ] Specjalizacje bojowe rozwijane przez używanie broni/zbroi
+- [ ] Śmierć i strefy (niebieska/żółta/czerwona/czarna), utrata przedmiotów, wytrzymałość i naprawy
+- [ ] Agenci walczą z mobami; PK agentów + przełącznik „bez PK” w ustawieniach świata
+
+## M8: Otwarty świat z sektorami 🟪
+- [ ] Siatka sektorów + streaming (ładowanie/zwalnianie w tle, bez zacięć)
+- [ ] Narzędzie/generator do budowy sektorów greybox (heightmap, rozmieszczenie węzłów)
+- [ ] 3–4 miasta w różnych biomach, różne surowce, osobne rynki
+- [ ] Udźwig, zwierzęta juczne i wierzchowce lądowe, handel między miastami
+- [ ] Mapa świata i minimapa (strefy, sektory, właściciele)
+
+## M9: Miasta, które rosną 🟨🟪
+- [ ] Poziom miasta, budynki, zapotrzebowanie na surowce
+- [ ] Zlecenia miejskie (kontrakty dostaw) dla gracza i agentów
+- [ ] Wpływ rozwoju miasta na ceny, usługi i populację agentów
+
+## M10: Gildie 🟥🟨
+- [ ] Gildie agentów i gildia gracza (członkowie, ranga, skarbiec)
+- [ ] Budynki gildyjne jako wieloetapowe projekty budowy (surowce + czas)
+- [ ] Zlecenia gildyjne i rekrutacja
+
+## M11: Terytoria i bitwy o sektory 🟪
+- [ ] Własność sektorów (miasto/gildia), korzyści z posiadania (podatki, dostęp do surowców)
+- [ ] Bitwy o sektory (zapowiadane), uczestnictwo agentów
+- [ ] Machiny oblężnicze (taran, balista) jako wymagające surowców przedmioty
+- [ ] Fortyfikacje
+
+## M12: Woda i żegluga 🟪🟨
+- [ ] Woda (rzeki, jeziora, morze) i pływanie łodzi; kamera „wodna”
+- [ ] Wędkowanie (łódka wiosłowa)
+- [ ] Stocznie i budowa: łódź rzeczna → żaglowiec → okręt (komponenty, wiele surowców)
+- [ ] Transport towarów statkami, walka morska (działa, abordaż później)
+
+## M13: Lochy i bossowie 🟩
+- [ ] Wejścia do lochów, instancje, boss z mechanikami (golem z grafiki)
+- [ ] Rzadkie surowce i esencje jako nagrody
+
+## M14: Pass graficzny i dźwięk 🎨
+Prowadzony stopniowo, obszar po obszarze, gdy dany system jest stabilny.
+- [ ] Wytyczne stylu (paleta, shadery, oświetlenie) na podstawie `concept-art/`
+- [ ] Postać i animacje, otoczenie, budynki, woda, efekty, UI w stylu docelowym
+- [ ] Muzyka i efekty dźwiękowe
+- [ ] Optymalizacja pod telefony (LOD modeli, batching, budżety)
+
+## Później / pomysły
+- Latające wierzchowce (zmiana kamery, szybka podróż)
+- Rolnictwo i hodowla, domy graczy
+- Wydarzenia świata (inwazje, karawany, sezony)
+- Wiele światów / ustawienia generowania świata
+- iOS (jeśli kiedyś)
