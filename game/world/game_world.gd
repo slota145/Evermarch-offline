@@ -260,7 +260,7 @@ func _register_dev_commands() -> void:
 	DevConsole.register("tp", _cmd_tp, "Teleport player", "<x> <z>")
 	DevConsole.register("speed", _cmd_speed, "Get/set player move speed", "[value]")
 	DevConsole.register("pos", _cmd_pos, "Show player position and camera")
-	DevConsole.register("give", _cmd_give, "Add items to the bag", "<item_id|all_t1|all_t2|all_t3> [count]")
+	DevConsole.register("give", _cmd_give, "Add items to the bag", "<item_id|all_tN|tools_tN> [count]")
 	DevConsole.register("items", _cmd_items, "List item ids (optional filter)", "[filter]")
 	DevConsole.register("clearbag", _cmd_clearbag, "Empty the bag")
 	DevConsole.register("resetnodes", _cmd_resetnodes, "Refill all resource nodes")
@@ -297,13 +297,14 @@ func _cmd_pos(_args: PackedStringArray) -> String:
 
 func _cmd_give(args: PackedStringArray) -> String:
 	if args.is_empty():
-		return "Usage: give <item_id|all_t1|all_t2|all_t3> [count]"
+		return "Usage: give <item_id|all_tN|tools_tN> [count]"
 	var count := args[1].to_int() if args.size() > 1 and args[1].is_valid_int() else 1
 	var ids: Array[StringName] = []
-	if args[0].begins_with("all_t"):
-		var tier := args[0].trim_prefix("all_t").to_int()
+	if args[0].begins_with("all_t") or args[0].begins_with("tools_t"):
+		var tools := args[0].begins_with("tools_t")
+		var tier := args[0].get_slice("_t", 1).to_int()
 		for def: ItemDef in Data.gd.items.values():
-			if def.tier == tier and def.category != &"tool":
+			if def.tier == tier and (def.category == &"tool") == tools:
 				ids.append(def.id)
 	elif Data.gd.items.has(StringName(args[0])):
 		ids.append(StringName(args[0]))
@@ -312,7 +313,7 @@ func _cmd_give(args: PackedStringArray) -> String:
 	var lines := PackedStringArray()
 	for id in ids:
 		var left := world.player_inventory.add(id, count)
-		lines.append("+%d %s%s" % [count - left, id, " (bag full)" if left > 0 else ""])
+		lines.append("+%d %s%s" % [count - left, Data.item_name(id), " (torba pełna)" if left > 0 else ""])
 	return "\n".join(lines)
 
 

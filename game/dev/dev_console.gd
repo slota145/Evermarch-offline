@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## Developer mode: FPS overlay + command console.
 ## Active in debug builds or exports with the "dev" feature tag.
-## Toggle: ` or F1 on PC, the "DEV" button on touch screens.
+## The "DEV" button opens the clickable DevMenu; ` or F1 toggles the text console.
 ## Systems add their own commands via DevConsole.register(...).
 
 const TOGGLE_KEYS: Array[Key] = [KEY_QUOTELEFT, KEY_F1]
@@ -16,6 +16,7 @@ var _output: RichTextLabel
 var _input_line: LineEdit
 var _history: PackedStringArray = []
 var _history_index: int = -1
+var _menu: DevMenu
 
 
 func _ready() -> void:
@@ -57,11 +58,21 @@ func toggle() -> void:
 		_input_line.release_focus()
 
 
-func run(line: String) -> void:
+func open_menu() -> void:
+	if _menu.visible:
+		_menu.close()
+	else:
+		_panel.visible = false
+		_menu.open()
+
+
+## Runs a command, echoes it in the console and returns the reply.
+func run(line: String) -> String:
 	_output.append_text("[color=#9fd]> %s[/color]\n" % line)
 	var reply := registry.execute(line)
 	if not reply.is_empty():
 		_output.append_text(reply + "\n")
+	return reply
 
 
 func _process(_delta: float) -> void:
@@ -120,8 +131,12 @@ func _build_ui() -> void:
 	_toggle_button.offset_top = 26
 	_toggle_button.offset_bottom = 62
 	_toggle_button.modulate.a = 0.7
-	_toggle_button.pressed.connect(toggle)
+	_toggle_button.pressed.connect(open_menu)
 	root.add_child(_toggle_button)
+
+	_menu = DevMenu.new()
+	_menu.console_requested.connect(toggle)
+	root.add_child(_menu)
 
 	_panel = PanelContainer.new()
 	_panel.visible = false

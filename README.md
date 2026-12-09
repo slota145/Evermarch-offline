@@ -36,4 +36,4 @@ Artefakty są spakowane w ZIP; APK instaluje się po rozpakowaniu (wymaga zgody 
 Sterowanie: PC – WSAD/strzałki lub LPM (klik/przytrzymanie; klik w drzewo/skałę/budynek = podejdź i użyj), F – akcja, I/B – torba, Q/E lub PPM – obrót kamery, kółko – zoom, Esc – menu.
 Telefon – joystick (lewy dół), tap – idź / zbieraj / użyj budynku, przeciąganie – obrót, dwa palce – zoom.
 
-Tryb deweloperski: klawisz `~` / `F1` albo przycisk **DEV** na ekranie (w buildach debug).
+Tryb deweloperski (buildy debug): przycisk **DEV** otwiera menu z przyciskami (przedmioty, teleporty, czas, zapis); klawisz `~` / `F1` – konsola tekstowa.

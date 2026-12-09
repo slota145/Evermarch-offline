@@ -44,6 +44,7 @@ Cel: postać chodzi po szarym terenie na telefonie i PC.
 - [x] Narzędzia zbierackie T1–T3 jako wymóg tieru surowca (lepsze narzędzie = szybciej)
 - [x] Zapis/odczyt świata (wersjonowany JSON, migracje, autozapis co 60 s, przy menu, wyjściu i zejściu aplikacji w tło)
 - [x] Tryb dev: `give`, `items`, `clearbag`, `resetnodes`, `save`, `wipesave`
+- [x] Klikalne menu deweloperskie (przycisk DEV): przedmioty, narzędzia, teleporty, czas, zapis; konsola tekstowa jako opcja
 
 ## M3: Auto-aktualizacja i testy na telefonie 🟦
 Wcześnie, bo ułatwia testowanie każdego następnego etapu na telefonie.
