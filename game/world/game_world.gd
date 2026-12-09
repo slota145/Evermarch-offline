@@ -397,7 +397,7 @@ func _update_zone() -> void:
 	var sector := ""
 	var biome := ""
 	if world.map:
-		sector = WorldMap.sector_name(world.map.sector_at(p))
+		sector = "%s · T%d" % [WorldMap.sector_name(world.map.sector_at(p)), world.map.tier_at(p)]
 		biome = world.map.biome_id_at(p)
 	if z == _zone and area == _zone_area and sector == _zone_sector and biome == _zone_biome:
 		return
@@ -1127,12 +1127,28 @@ func _cmd_zone(_args: PackedStringArray) -> String:
 
 
 func _cmd_tpzone(args: PackedStringArray) -> String:
-	var spots := {"blue": Vector2(0, 4), "yellow": Vector2(10, 60), "red": Vector2(12, 160), "black": Vector2(80, 262)}
 	var key := args[0] if not args.is_empty() else "red"
-	if not spots.has(key):
+	if not key in ["blue", "yellow", "red", "black"]:
 		return "Usage: tpzone <blue|yellow|red|black>"
-	var v: Vector2 = spots[key]
-	return _cmd_tp(PackedStringArray([str(v.x), str(v.y)]))
+	if world.map == null:
+		return "No world map"
+	# Centre of the nearest sector whose tier gives that zone.
+	var p := player.global_position
+	var best := Vector2.ZERO
+	var best_d := INF
+	for sy in world.map.sectors.y:
+		for sx in world.map.sectors.x:
+			var s := Vector2i(sx, sy)
+			if String(world.zones.zone_of_tier(world.map.tier_of_sector(s))) != key:
+				continue
+			var c := world.map.sector_rect(s).get_center()
+			var d := c.distance_to(Vector2(p.x, p.z))
+			if d < best_d:
+				best_d = d
+				best = c
+	if best_d == INF:
+		return "No %s sector" % key
+	return _cmd_tp(PackedStringArray([str(best.x), str(best.y)]))
 
 
 func _cmd_pk(args: PackedStringArray) -> String:

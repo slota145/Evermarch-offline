@@ -1,8 +1,9 @@
 class_name ZoneMap
 extends RefCounted
-## Danger zones of the world (rules.json "zones"): rings around cities (blue near
-## the town, yellow further out, red beyond) plus special areas (the black
-## "Dark Forest"). Each zone type has its rules: durability loss on death, whether
+## Danger zones of the world (rules.json "zones"). With a world map the zone
+## follows the sector tier ("tiers": T1–T2 blue, T3–T4 yellow, T5 red, T6 black);
+## without one (tests), rings around cities plus optional special areas. Each zone
+## type has its rules: durability loss on death, whether
 ## the bag is lost, whether outlaws (PK) operate there, loot and gathering bonuses.
 
 const BLUE := &"blue"
@@ -17,6 +18,9 @@ var _outer: StringName = RED
 var _areas: Array[Dictionary] = [] # {zone, rect: Rect2 (x, z), name}
 var _types: Dictionary = {}
 var _centers: Array[Vector3] = []
+var _tier_zones: Array[StringName] = []
+## Set once the world exists: zones then follow its sector tiers.
+var map: WorldMap
 
 
 func _init(game_data: GameData) -> void:
@@ -31,6 +35,8 @@ func _init(game_data: GameData) -> void:
 		var rect := Rect2(Vector2(float(r[0]), float(r[1])), Vector2(float(r[2]) - float(r[0]), float(r[3]) - float(r[1])))
 		_areas.append({"zone": StringName(str(ar.get("zone", "black"))), "rect": rect.abs(), "name": str(ar.get("name", ""))})
 	_types = cfg.get("types", {})
+	for z: String in cfg.get("tiers", []):
+		_tier_zones.append(StringName(z))
 	for c: CityDef in data.cities.values():
 		_centers.append(c.center)
 
@@ -41,6 +47,8 @@ func zone_at(pos: Vector3) -> StringName:
 	for ar in _areas:
 		if (ar["rect"] as Rect2).has_point(p):
 			return ar["zone"]
+	if map and not _tier_zones.is_empty():
+		return zone_of_tier(map.tier_at(pos))
 	if _rings.is_empty():
 		return BLUE
 	var d := INF
@@ -50,6 +58,12 @@ func zone_at(pos: Vector3) -> StringName:
 		if d < r["radius"]:
 			return r["zone"]
 	return _outer
+
+
+func zone_of_tier(tier: int) -> StringName:
+	if _tier_zones.is_empty():
+		return BLUE
+	return _tier_zones[clampi(tier, 1, _tier_zones.size()) - 1]
 
 
 ## Name key of a special area at `pos` ("" if none).

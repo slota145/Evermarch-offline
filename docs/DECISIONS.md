@@ -3,6 +3,22 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-09: M8a+, poprawki świata po teście na telefonie
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-103 | Sektory **160 m** (pole 4× większe), dalej 8×8 → świat 1280×1280 m; `origin` w `world.json` stawia miasto na środku sektora **D4** | Prośba autora o większe strefy; miasto w środku swojego sektora | Autor (ankieta) |
+| D-104 | Nowa mapa biomów: każdy biom ma swój główny region (śnieg na północy, lasy na zachodzie, bagna na wschodzie, pustynia na południu, polany wokół miasta), ale pojedyncze sektory są porozrzucane po całej mapie | Układ jak w Albionie: skupienie + rozrzut | Autor (referencje) |
+| D-105 | **Każdy sektor ma tier T1–T6**: 1 + odległość od miasta (w sektorach) × 0,75 + premia biomu (śnieg +0,8, wyżyny/bagna/pustynia +0,4, polany −0,3) + premia krawędzi świata 0,7 ± 0,45 losowo; sąsiedzi różnią się najwyżej o 2; sektor miasta zawsze T1. Opcjonalnie ręczna `tier_map` w danych | Tiery rosną od miasta z lekkim rozrzutem | Autor (ankieta) |
+| D-106 | **Strefa wynika z tieru sektora**: T1–T2 niebieska, T3–T4 żółta, T5 czerwona, T6 czarna (`rules.json` → `zones.tiers`); pierścienie wokół miasta zostają tylko dla testów bez mapy; czarne krainy z nazwami usunięte | Jasna zasada: kolor strefy = ryzyko = tier | Autor (ankieta) |
+| D-107 | Tier węzłów = tier sektora (±1 z szansą 20%); węzły powyżej T3 do czasu M8b spadają do T3; tier dzikich obozów = tier sektora, na razie najwyżej T3 (`camps.max_tier`) | Surowce i potwory pasują do koloru strefy; łupy istnieją tylko do T3 | Claude |
+| D-108 | **Teren z płaskowyży** zamiast pomarszczonych wzgórz: poziomy co 3 m z kwantyzowanego szumu, rozdzielone klifami (2–3,5 m, nie do przejścia) i łączone rampami (~10 m). Liczba poziomów zależy od biomu (`terraces`: bagna 0,6, polany 1,1, lasy 1,8, pustynia 2,2, wyżyny 3,0, śnieg 3,6); drobne nierówności tylko kosmetyczne | Styl Albionu: czytelne płaskowyże, więcej pięter w górach | Autor (referencje) |
+| D-109 | Rampy: część krawędzi z szumu (25%), drogi zawsze łagodne, a generator **dokłada rampę do każdego większego płaskowyżu**, który inaczej byłby nieosiągalny (poziom po poziomie); małe kieszenie zostają zamknięte | Każdy płaskowyż z surowcami da się zdobyć | Claude |
+| D-110 | Góry nie do przejścia to teraz osobne masywy skalne (szum FBM), nie grzbiety | Grzbiety odcinały całe połacie mapy | Claude |
+| D-111 | Siatka ścieżek liczona raz w wątkach i **zapisywana w `user://cache`** (klucz: ziarno + dane świata); kolejne uruchomienia wczytują ją w ~10 ms | Budowa siatki 1280×1280 m trwa ~0,8 s na PC | Claude |
+| D-112 | Siatka terenu co 1,25 m (kolory co 2,5 m, skała wg nachylenia per wierzchołek), przekątne trójkątów dopasowane do terenu | Ostre krawędzie klifów bez „ząbków” | Claude |
+| D-113 | Wydajność dużego świata: potwory wybudzane przez kubełki przestrzenne, walka tyka tylko nieśpiące jednostki, węzły sprawdzane porcjami co 3 s; trasy: ważony A* + tylko zakręty ścieżki przed wygładzaniem | ~800 potworów i ~6400 węzłów przy ~0,4–0,6 ms/tik; trasa przez pół świata < 1 ms średnio | Claude |
+
 ## 2026-12-09: M8a, otwarty świat
 
 | # | Decyzja | Uzasadnienie | Źródło |

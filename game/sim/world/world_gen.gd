@@ -1,8 +1,8 @@
 class_name WorldGen
 extends RefCounted
 ## Fills the open world, deterministically from the world seed: resource nodes per
-## sector (kind by the biome's richness, tier by distance to the nearest city) and
-## wild monster camps (biome monsters, tougher further out). Run once per world
+## sector (kind by the biome's richness, tier by the sector's tier) and wild
+## monster camps (biome monsters of the sector's tier). Run once per world
 ## start, before saved state is applied (node ids are stable).
 
 
@@ -31,7 +31,6 @@ static func _place_nodes(world: WorldState, s: Vector2i, rng: RandomNumberGenera
 	var rect := map.sector_rect(s)
 	var want := int(biome.get("density", 25))
 	var spacing := float(ncfg.get("min_spacing", 3.4))
-	var tiers: Array = ncfg.get("tier_distance", [75, 155])
 	var variety := float(ncfg.get("tier_variety", 0.2))
 	var taken: Array[Vector3] = []
 	var uids := PackedStringArray()
@@ -53,11 +52,7 @@ static func _place_nodes(world: WorldState, s: Vector2i, rng: RandomNumberGenera
 			continue
 		var b := map.biome_at(pos)
 		var kind := _pick(b.get("nodes", {"tree": 1.0}), rng)
-		var dist := map.city_distance(pos)
-		var tier := 1
-		for d in tiers:
-			if dist >= float(d):
-				tier += 1
+		var tier := map.tier_at(pos)
 		if rng.randf() < variety:
 			tier += 1 if rng.randf() < 0.5 else -1
 		var def := _node_def(world.data, kind, tier)
@@ -105,10 +100,10 @@ static func _place_camps(world: WorldState, s: Vector2i, rng: RandomNumberGenera
 	var rect := map.sector_rect(s).grow(-12.0)
 	var per: Array = ccfg.get("per_sector", [1, 2])
 	var want := rng.randi_range(int(per[0]), int(per[1]))
-	var tiers: Array = ccfg.get("tier_distance", [140, 230])
+	var top := int(ccfg.get("max_tier", 3))
 	var counts: Array = ccfg.get("count", [2, 4])
 	var attempts := 0
-	while out.size() < want and attempts < 30:
+	while out.size() < want and attempts < 60:
 		attempts += 1
 		var pos := Vector3(rng.randf_range(rect.position.x, rect.end.x), 0, rng.randf_range(rect.position.y, rect.end.y))
 		var dist := map.city_distance(pos)
@@ -122,10 +117,7 @@ static func _place_camps(world: WorldState, s: Vector2i, rng: RandomNumberGenera
 				close = true
 		if close:
 			continue
-		var tier := 1
-		for d in tiers:
-			if dist >= float(d):
-				tier += 1
+		var tier := clampi(map.tier_at(pos), 1, top)
 		var monster := StringName(_pick(monsters, rng))
 		if not world.data.monsters.has(monster):
 			continue

@@ -1246,7 +1246,7 @@ func _camps(city: StringName) -> Array[Dictionary]:
 	var c: CityDef = data.cities[city]
 	var out: Array[Dictionary] = []
 	out.append_array(c.camps)
-	var reach := _hf("wild_camp_radius", 200.0)
+	var reach := _hf("wild_camp_radius", 300.0)
 	for w in wild_camps:
 		var p: Vector3 = w["pos"]
 		if Vector2(p.x - c.center.x, p.z - c.center.z).length() <= reach:

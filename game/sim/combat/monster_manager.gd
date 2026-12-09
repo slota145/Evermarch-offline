@@ -15,6 +15,9 @@ var rng := RandomNumberGenerator.new()
 ## `returning`: left its territory (leash); walks home ignoring everyone, healing.
 var monsters: Array[Dictionary] = []
 var by_id: Dictionary[StringName, Dictionary] = {}
+## Monsters by the coarse cell of their home (wake checks look only nearby).
+var _by_cell: Dictionary = {}
+var _last_active: Array[Dictionary] = []
 ## Terrain (optional): monsters don't walk into water or mountains.
 var map: WorldMap
 ## Wild camps (WorldGen) were spawned.
@@ -60,7 +63,12 @@ func spawn_list(camps: Array[Dictionary], t: float) -> void:
 			var m := {"unit": u, "def": def, "tier": int(camp["tier"]), "home": home, "respawn_at": 0.0,
 				"wander_to": home, "next_wander": t + rng.randf_range(2.0, 8.0), "returning": false}
 			monsters.append(m)
+			_last_active.append(m)
 			by_id[u.id] = m
+			var cell := _wake_cell(home)
+			if not _by_cell.has(cell):
+				_by_cell[cell] = []
+			(_by_cell[cell] as Array).append(m)
 			combat.add(u)
 
 
@@ -94,9 +102,14 @@ func update(t: float, dt: float) -> void:
 				combat.event.emit({"type": "respawn", "id": u.id})
 			continue
 		if not _awake_ids.has(u.id) and u.target == &"" and not m["returning"]:
-			u.dormant = u.hp >= u.max_hp and u.effects.is_empty()
+			var sleep := u.hp >= u.max_hp and u.effects.is_empty()
+			if sleep != u.dormant:
+				u.dormant = sleep
+				combat.awake_dirty = true
 			continue # asleep: nobody around
-		u.dormant = false
+		if u.dormant:
+			u.dormant = false
+			combat.awake_dirty = true
 		if u.is_stunned(t) or u.casting_until > t:
 			continue
 		var home: Vector3 = m["home"]
@@ -126,18 +139,35 @@ func _update_awake() -> void:
 	_awake_ids.clear()
 	_prey.clear()
 	_active.clear()
-	for c: Combatant in combat.units.values():
+	for c: Combatant in combat.non_monsters():
 		if c.alive and c.team != &"monster":
 			_prey.append(c)
-	for m in monsters:
+	for c in _prey:
+		var cc := _wake_cell(c.position)
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				var list: Array = _by_cell.get(cc + Vector2i(dx, dy), [])
+				for m: Dictionary in list:
+					var home: Vector3 = m["home"]
+					if absf(c.position.x - home.x) < WAKE_RADIUS and absf(c.position.z - home.z) < WAKE_RADIUS:
+						_awake_ids[(m["unit"] as Combatant).id] = true
+	# Active: monsters near someone, plus those not yet settled (dead, chasing,
+	# going home, hurt). Settled sleepers far from everyone are skipped entirely.
+	var keep: Dictionary = {}
+	for m in _last_active:
 		var u: Combatant = m["unit"]
-		var home: Vector3 = m["home"]
-		for c in _prey:
-			if absf(c.position.x - home.x) < WAKE_RADIUS and absf(c.position.z - home.z) < WAKE_RADIUS:
-				_awake_ids[u.id] = true
-				break
-		if _awake_ids.has(u.id) or not u.alive or u.target != &"" or m["returning"] or not u.dormant:
-			_active.append(m)
+		if not u.dormant or not u.alive or u.target != &"" or m["returning"] or _awake_ids.has(u.id):
+			keep[u.id] = m
+	for id: StringName in _awake_ids:
+		if by_id.has(id):
+			keep[id] = by_id[id]
+	for m: Dictionary in keep.values():
+		_active.append(m)
+	_last_active = _active.duplicate()
+
+
+func _wake_cell(p: Vector3) -> Vector2i:
+	return Vector2i(floori(p.x / WAKE_RADIUS), floori(p.z / WAKE_RADIUS))
 
 
 func _find_prey(u: Combatant, def: MonsterDef) -> Combatant:

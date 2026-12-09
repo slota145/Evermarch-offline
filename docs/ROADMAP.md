@@ -95,19 +95,20 @@ Wcześnie, bo ułatwia testowanie każdego następnego etapu na telefonie.
 - [x] Budżet na telefon (cząsteczki CPU, proste materiały bez oświetlenia) + ustawienie jakości efektów
 
 ## M8a: Otwarty świat – sektory, teren, biomy 🟪 ✅
-- [x] Świat 8×8 sektorów po 80 m (640×640 m); układ biomów, dróg i miast w danych (`world.json`), detale z ziarna świata
+- [x] Świat 8×8 sektorów (najpierw po 80 m, po M8a+ po 160 m); układ biomów, dróg i miast w danych (`world.json`), detale z ziarna świata
 - [x] Teren proceduralny: łagodne wzgórza, góry i woda nie do przejścia, drogi, wyrównany teren wokół miast
 - [x] Biomy: **śnieżne góry, wyżyny, lasy, bagna, polany, pustynie** – własne kolory, dekoracje i bogactwo surowców (proporcje drewno/kamień/ruda w danych)
 - [x] Generator: węzły surowców w każdym sektorze (tier rośnie z odległością od miasta) i dzikie obozy potworów (potwory zależne od biomu)
 - [x] Streaming sektorów: ładowanie w tle (wątki), zwalnianie dalekich, bez nawigacji z navmesh (ścieżki po siatce A*)
 - [x] Agenci, potwory i gracz omijają wodę i góry; daleko od ludzi potwory „śpią” (oszczędność na telefonie)
-- [x] Strefy w nowej skali: niebieska do 60 m, żółta do 140 m, dalej czerwona; 4 czarne krainy w rogach świata
+- [x] Strefy w nowej skali (po M8a+ zależne od tieru sektora)
 - [x] Minimapa (obraca się z kamerą) i mapa świata (sektory, biomy, strefy, surowce; teleport w trybie dev)
+- [x] Poprawki po teście (M8a+): sektory 160 m (świat 1280 m), biomy skupione w regionach z rozrzutem, **tier T1–T6 każdego sektora wyznacza strefę** (T1–2 niebieska, T3–4 żółta, T5 czerwona, T6 czarna), teren z **płaskowyży, klifów i ramp** (więcej pięter w górach), siatka ścieżek w pamięci podręcznej
 
 ## M8b: Tiery T1–T6 i nowe surowce 🟪
 - [ ] Nowe surowce: **włókno** (len/bawełna → tkanina), **skóry ze zwierząt łownych** (polowanie na zwierzęta, nie tylko potwory → garbowana skóra), **rośliny alchemiczne** (pod alchemię)
 - [ ] Biomy dostają nowe surowce: lasy → zwierzyna; bagna → włókno, rośliny; polany → włókno, zwierzyna, rośliny; pustynie → rzadkie rośliny
-- [ ] **Tiery T1–T6**: surowce, półprodukty, narzędzia, bronie i zbroje; wyższe tiery dalej od miast i w groźniejszych strefach; wymagania specjalizacji rozłożone na 6 tierów
+- [ ] **Tiery T1–T6**: surowce, półprodukty, narzędzia, bronie i zbroje (tiery sektorów już są – M8a+; brakuje przedmiotów T4–T6 i potworów T4–T6); wymagania specjalizacji rozłożone na 6 tierów
 
 ## M8c: Miasta i handel 🟪
 - [ ] 3–4 miasta w różnych biomach (na końcach dróg), różne surowce, osobne rynki

@@ -84,47 +84,14 @@
    }
   ],
   "outer": "red",
-  "areas": [
-   {
-    "zone": "black",
-    "rect": [
-     0,
-     215,
-     160,
-     320
-    ],
-    "name": "AREA_DARK_FOREST"
-   },
-   {
-    "zone": "black",
-    "rect": [
-     -320,
-     -320,
-     -170,
-     -215
-    ],
-    "name": "AREA_FROZEN_PEAKS"
-   },
-   {
-    "zone": "black",
-    "rect": [
-     -320,
-     180,
-     -175,
-     320
-    ],
-    "name": "AREA_SCORCHED_WASTES"
-   },
-   {
-    "zone": "black",
-    "rect": [
-     215,
-     170,
-     320,
-     320
-    ],
-    "name": "AREA_DROWNED_MIRE"
-   }
+  "_tiers": "Zone of each sector tier (T1..T6); rings/outer apply only without a world map.",
+  "tiers": [
+   "blue",
+   "blue",
+   "yellow",
+   "yellow",
+   "red",
+   "black"
   ],
   "sack_minutes": 30,
   "sack_pickup_range": 1.8,

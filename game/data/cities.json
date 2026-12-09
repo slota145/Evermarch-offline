@@ -45,9 +45,9 @@
    ]
   },
   "gather_distance": [
-   45,
-   110,
-   180
+   80,
+   200,
+   330
   ],
   "demand_price": 0.95,
   "demand_per_day": {

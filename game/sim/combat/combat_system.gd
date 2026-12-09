@@ -14,6 +14,11 @@ const BODY_RADIUS := 0.5
 
 var data: GameData
 var units: Dictionary[StringName, Combatant] = {}
+## Units ticked each update: all but sleeping monsters (rebuilt when that changes).
+var _awake: Array[Combatant] = []
+var awake_dirty: bool = true
+var _others: Array[Combatant] = []
+var _others_dirty: bool = true
 var pending: Array[Dictionary] = []
 var now: float = 0.0
 var _resist_k: float = 100.0
@@ -31,11 +36,26 @@ func _init(game_data: GameData) -> void:
 
 func add(c: Combatant) -> void:
 	units[c.id] = c
+	awake_dirty = true
+	_others_dirty = true
 
 
 func remove(id: StringName) -> void:
 	units.erase(id)
+	awake_dirty = true
+	_others_dirty = true
 	pending = pending.filter(func(p: Dictionary) -> bool: return p["caster"] != id)
+
+
+## Units that are not monsters (player, agents' fighters), cached.
+func non_monsters() -> Array[Combatant]:
+	if _others_dirty:
+		_others_dirty = false
+		_others.clear()
+		for c: Combatant in units.values():
+			if c.team != &"monster":
+				_others.append(c)
+	return _others
 
 
 func get_unit(id: StringName) -> Combatant:
@@ -159,7 +179,13 @@ func update(t: float) -> void:
 		pending = rest
 		for p in due:
 			_resolve(p)
-	for c: Combatant in units.values():
+	if awake_dirty:
+		awake_dirty = false
+		_awake.clear()
+		for c: Combatant in units.values():
+			if not c.dormant:
+				_awake.append(c)
+	for c: Combatant in _awake:
 		if not c.alive or c.dormant:
 			continue
 		_tick_effects(c, t)

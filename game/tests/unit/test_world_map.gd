@@ -17,14 +17,104 @@ func _generated(seed_value: int = 3) -> WorldState:
 func test_sectors_names_and_biomes() -> void:
 	var m := WorldMap.new(gd, 1)
 	assert_eq(m.sectors, Vector2i(8, 8))
-	assert_eq(m.bounds, Rect2(-320, -320, 640, 640))
+	assert_eq(m.bounds, Rect2(-560, -590, 1280, 1280))
 	var home: CityDef = gd.cities[&"dawnhold"]
-	assert_eq(m.sector_at(home.center), Vector2i(4, 3))
-	assert_eq(WorldMap.sector_name(Vector2i(4, 3)), "E4")
-	assert_eq(m.biome_of_sector(Vector2i(4, 3)).get("id"), "glade")
+	assert_eq(m.sector_at(home.center), Vector2i(3, 3), "the town sits in the middle of its sector")
+	assert_eq(m.sector_rect(Vector2i(3, 3)).get_center(), Vector2(home.center.x, home.center.z))
+	assert_eq(WorldMap.sector_name(Vector2i(3, 3)), "D4")
+	assert_eq(m.biome_of_sector(Vector2i(3, 3)).get("id"), "glade")
 	assert_eq(m.biome_of_sector(Vector2i(0, 0)).get("id"), "snow")
-	assert_eq(m.biome_of_sector(Vector2i(0, 4)).get("id"), "desert")
-	assert_eq(m.biome_of_sector(Vector2i(7, 4)).get("id"), "swamp")
+	assert_eq(m.biome_of_sector(Vector2i(0, 5)).get("id"), "desert")
+	assert_eq(m.biome_of_sector(Vector2i(7, 3)).get("id"), "swamp")
+
+
+func test_sector_tiers_grow_from_the_town_and_set_the_zone() -> void:
+	var m := WorldMap.new(gd, 1)
+	var zones := ZoneMap.new(gd)
+	zones.map = m
+	assert_eq(m.tier_of_sector(Vector2i(3, 3)), 1, "home sector")
+	var seen := {}
+	for sy in m.sectors.y:
+		for sx in m.sectors.x:
+			var t := m.tier_of_sector(Vector2i(sx, sy))
+			seen[t] = true
+			assert_true(t >= 1 and t <= 6)
+			if sx + 1 < m.sectors.x:
+				assert_true(absi(t - m.tier_of_sector(Vector2i(sx + 1, sy))) <= 2, "gentle steps")
+			if maxi(absi(sx - 3), absi(sy - 3)) == 1:
+				assert_true(t <= 2, "safe around the town")
+	for t in range(1, 7):
+		assert_true(seen.has(t), "tier %d somewhere" % t)
+	assert_eq(zones.zone_of_tier(1), ZoneMap.BLUE)
+	assert_eq(zones.zone_of_tier(2), ZoneMap.BLUE)
+	assert_eq(zones.zone_of_tier(3), ZoneMap.YELLOW)
+	assert_eq(zones.zone_of_tier(4), ZoneMap.YELLOW)
+	assert_eq(zones.zone_of_tier(5), ZoneMap.RED)
+	assert_eq(zones.zone_of_tier(6), ZoneMap.BLACK)
+	for sy in m.sectors.y:
+		for sx in m.sectors.x:
+			var c := m.sector_rect(Vector2i(sx, sy)).get_center()
+			assert_eq(zones.zone_at(Vector3(c.x, 0, c.y)), zones.zone_of_tier(m.tier_of_sector(Vector2i(sx, sy))))
+	assert_eq(zones.zone_at(gd.cities[&"dawnhold"].center), ZoneMap.BLUE)
+	var other := WorldMap.new(gd, 2)
+	var differs := false
+	for sy in m.sectors.y:
+		for sx in m.sectors.x:
+			if other.tier_of_sector(Vector2i(sx, sy)) != m.tier_of_sector(Vector2i(sx, sy)):
+				differs = true
+	assert_true(differs, "a little randomness per world")
+
+
+func test_plateaus_have_cliffs_and_every_large_one_a_ramp() -> void:
+	var m := WorldMap.new(gd, 1)
+	# Snowy north: several levels stacked; glades by the town: mostly flat.
+	var high := 0
+	var levels := {}
+	var snow := m.sector_rect(Vector2i(0, 0))
+	for i in 400:
+		var x := snow.position.x + 20.0 + (i % 20) * 6.0
+		var z := snow.position.y + 20.0 + (i / 20) * 6.0
+		var h := m.height_at(x, z)
+		levels[int(floorf(m._eval(x, z).w))] = true
+		if h > 5.5:
+			high += 1
+	assert_true(levels.size() >= 3, "stacked plateaus in the mountains: %s" % [levels.keys()])
+	assert_true(high > 20)
+	# Find a cliff: two points 4 m apart, one level apart, not walkable between.
+	var cliff_found := false
+	var ramp_found := false
+	var r := m.sector_rect(Vector2i(2, 1))
+	for i in 4000:
+		var x := r.position.x + float(i % 80) * 2.0
+		var z := r.position.y + float(i / 80) * 3.2
+		var a := m._eval(x, z)
+		var b := m._eval(x + 4.0, z)
+		if floorf(a.w) == floorf(b.w) or a.y >= 0.5 or b.y >= 0.5 or a.z >= 0.5 or b.z >= 0.5:
+			continue
+		var blocked := false
+		for k in 9:
+			if not m.is_walkable(Vector3(x + k * 0.5, 0, z)):
+				blocked = true
+		if blocked:
+			cliff_found = true
+		else:
+			ramp_found = true
+	assert_true(cliff_found, "cliffs between levels")
+	assert_true(ramp_found, "ramps between levels")
+	# Open ground on the path grid is reachable from the town.
+	var home: CityDef = gd.cities[&"dawnhold"]
+	var start := home.center + Vector3(0, 0, home.half_size + 4.0)
+	var checked := 0
+	for i in 30:
+		var p := Vector3(-500 + (i * 157) % 1150, 0, -530 + (i * 311) % 1150)
+		if not m.cell_open(p):
+			continue
+		var route := m.route(start, p)
+		assert_true(route[route.size() - 1].distance_to(p) < 0.01)
+		for k in route.size() - 1:
+			assert_true(m._line_clear(route[k], route[k + 1]) or k == 0, "route stays on open ground")
+		checked += 1
+	assert_true(checked > 10)
 
 
 func test_terrain_is_deterministic_and_flat_in_town() -> void:
@@ -40,16 +130,16 @@ func test_terrain_is_deterministic_and_flat_in_town() -> void:
 	var home: CityDef = gd.cities[&"dawnhold"]
 	assert_almost_eq(a.height_at(home.center.x + 5, home.center.z), 0.0, 1e-4, "town is flat")
 	assert_true(a.is_walkable(WorldState.SPAWN))
-	assert_false(a.is_walkable(Vector3(-318, 0, 0)), "mountains rim the world")
-	assert_false(a.is_walkable(Vector3(400, 0, 0)), "outside")
+	assert_false(a.is_walkable(Vector3(-557, 0, 0)), "mountains rim the world")
+	assert_false(a.is_walkable(Vector3(800, 0, 0)), "outside")
 
 
 func test_route_goes_around_water_and_through_the_gate() -> void:
 	var m := WorldMap.new(gd, 1)
 	# Find a lake in the swamp and two open points on its sides.
 	var lake := Vector3.ZERO
-	for z in range(60, 300, 4):
-		for x in range(160, 300, 4):
+	for z in range(-110, 370, 4):
+		for x in range(400, 700, 4):
 			if m.is_water(x, z) and m.is_water(x + 6, z) and m.is_water(x - 6, z):
 				lake = Vector3(x, 0, z)
 				break
@@ -84,11 +174,12 @@ func test_world_gen_places_nodes_by_biome_and_distance() -> void:
 	var far := 0
 	for n: ResourceNodeState in w.nodes.values():
 		assert_true(w.map.is_walkable(n.position), "node on open ground")
-		var d := w.map.city_distance(n.position)
-		if d < 70.0:
+		var t := w.map.tier_at(n.position)
+		assert_true(absi(n.def.tier - mini(t, 3)) <= 1, "node tier follows the sector tier")
+		if t == 1:
 			near_tiers += n.def.tier
 			near += 1
-		elif d > 200.0:
+		elif t >= 3:
 			far_tiers += n.def.tier
 			far += 1
 	assert_true(near > 0 and far > 0)
@@ -112,9 +203,10 @@ func test_world_gen_places_nodes_by_biome_and_distance() -> void:
 
 func test_wild_camps_spawn_far_out_and_sleep_without_anyone_near() -> void:
 	var w := _generated()
-	assert_true(w.wild_camps.size() > 40)
+	assert_true(w.wild_camps.size() > 150)
 	for c in w.wild_camps:
-		assert_true(w.map.city_distance(c["pos"]) >= 85.0)
+		assert_true(w.map.city_distance(c["pos"]) >= 90.0)
+		assert_eq(int(c["tier"]), mini(w.map.tier_at(c["pos"]), 3))
 	var far: Combatant = null
 	for m in w.monsters.monsters:
 		if w.map.city_distance(m["home"]) > 250.0:

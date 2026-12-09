@@ -61,6 +61,9 @@ var wild_camps: Array[Dictionary] = []
 var sacks: Array[Dictionary] = []
 var _next_sack: int = 1
 var _next_node_check: float = 0.0
+var _node_list: Array[ResourceNodeState] = []
+const NODE_CHECK := 3.0
+var _node_cursor: int = 0
 
 ## The active character died (respawn with respawn_player()). `info`: {zone,
 ## durability_loss, sack (bool), killer (display name)}.
@@ -120,12 +123,14 @@ func _create_combat() -> void:
 ## before apply_dict / before playing; tests without it get a world without nodes.
 func generate_world() -> void:
 	map = WorldMap.new(data, seed_value) if not data.world.is_empty() else null
+	zones.map = map
 	WorldGen.populate(self)
 	_attach_map()
 
 
 ## Hands the map and the wild camps to the systems that move units around.
 func _attach_map() -> void:
+	zones.map = map
 	population.map = map
 	population.wild_camps = wild_camps
 	monsters.map = map
@@ -508,17 +513,24 @@ func add_node(uid: String, def: NodeDef, pos: Vector3) -> ResourceNodeState:
 	var n := ResourceNodeState.new(uid, def, pos)
 	n.bonus = zones.gather_bonus(zones.zone_at(pos))
 	nodes[uid] = n
+	_node_list.clear()
 	return n
 
 
 ## Advance world-level timers (respawns). Called on sim ticks.
 func update(now: float) -> void:
 	sim_time = now
-	# Respawns: checking ~2000 nodes every tick is costly; once a second is plenty.
-	if now >= _next_node_check or now < _next_node_check - 2.0:
-		_next_node_check = now + 1.0
-		for n: ResourceNodeState in nodes.values():
-			n.update(now)
+	# Respawns: each node is checked every NODE_CHECK seconds, a slice per tick
+	# (thousands of nodes in the open world).
+	if _node_list.size() != nodes.size():
+		_node_list.assign(nodes.values())
+		_node_cursor = 0
+	var dt := clampf(now - _next_node_check, 0.0, 1.0)
+	_next_node_check = now
+	var count := mini(_node_list.size(), ceili(_node_list.size() * dt / NODE_CHECK) + 1) if not _node_list.is_empty() else 0
+	for k in count:
+		_node_cursor = (_node_cursor + 1) % _node_list.size()
+		(_node_list[_node_cursor] as ResourceNodeState).update(now)
 	var detailed := now - econ_time <= DETAIL_MAX_GAP
 	population.set_leader(player_position, now)
 	_update_combat(now)

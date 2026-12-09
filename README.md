@@ -4,7 +4,7 @@ Offline'owy „symulator MMO” w świecie fantasy, inspirowany Albion Online: g
 przez graczy (tutaj: **symulowanych graczy**), crafting, zbieractwo, handel między miastami,
 gildie, terytoria, łodzie i okręty. Gra 3D z kamerą z góry, na **Androida** (pion i poziom) i **PC**.
 
-> Status: **M8a – otwarty świat (sektory, teren, biomy, minimapa)** gotowe. Następny etap: M8b – tiery T1–T6 i nowe surowce.
+> Status: **M8a – otwarty świat (sektory 160 m z tierami T1–T6, płaskowyże i klify, biomy, minimapa)** gotowe. Następny etap: M8b – tiery T1–T6 i nowe surowce.
 
 ## Dokumenty
 

@@ -122,6 +122,15 @@ torbie, specjalizacje w oknie umiejętności, naprawa w zbrojowni, PK w menu pau
   (siatka terenu z kolorami wierzchołków, woda, dekoracje MultiMesh, widoki węzłów),
   `TownBuilder` (mury, stacje). Gracz chodzi po wysokości terenu, `walkable` i `router` z mapy.
 - UI: `MapImage` (obraz świata liczony w tle), `Minimap` w HUD, `WorldMapPanel`.
+- M8a+: sektory 160 m, `origin` świata w danych. `WorldMap` liczy **tier sektora** (`tier_of_sector`,
+  `tier_at` z falującymi granicami jak biomy); `ZoneMap.map` – strefa = `zones.tiers[tier]`.
+  Teren: `_eval(x, z)` → (wysokość, blokada = skała lub klif, woda, poziom płaskowyżu z flagą rampy);
+  poziom = podłoga z szumu × `terraces` biomu, krawędź poziomu to klif albo rampa (szerokość z maski
+  ramp: szum, drogi, punkty ramp). Siatka ścieżek: narożniki co 4 m liczone w `WorkerThreadPool`,
+  komórka otwarta, gdy narożniki wolne i na jednym poziomie (albo przy rampie); `_connect_plateaus`
+  dokłada punkty ramp do nieosiągalnych płaskowyży; wynik i punkty ramp w `user://cache`
+  (`WorldMap.cache_dir`, ustawiane przez `Game`). `SectorBuilder`: siatka 1,25 m, kolory 2,5 m,
+  skała wg nachylenia, przekątne wg terenu.
 
 ## Efekty walki (M7c)
 

@@ -66,7 +66,7 @@ func _draw() -> void:
 	var p := player.global_position
 	draw_set_transform(center, rot, Vector2.ONE)
 	if texture:
-		var s := ppm * MapImage.SCALE
+		var s := ppm * MapImage.scale(world.map)
 		var px := MapImage.to_pixel(world.map, p)
 		draw_texture_rect(texture, Rect2(-px * s, texture.get_size() * s), false)
 	# Markers (in rotated map space, metres * ppm relative to the player).

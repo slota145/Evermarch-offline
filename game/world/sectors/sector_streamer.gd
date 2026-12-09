@@ -30,6 +30,13 @@ func setup(w: WorldState, player: Node3D) -> void:
 
 ## Loads the sectors around `pos` right away (start, teleport, respawn).
 func load_around_now(pos: Vector3) -> void:
+	# Compute the missing sectors in parallel, then build them.
+	for s in _wanted(pos):
+		_mutex.lock()
+		var ready := _results.has(s)
+		_mutex.unlock()
+		if not loaded.has(s) and not _tasks.has(s) and not ready:
+			_start(s)
 	for s in _wanted(pos):
 		if loaded.has(s):
 			continue

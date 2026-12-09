@@ -61,14 +61,13 @@ func _park_monsters(w: WorldState, except: Combatant = null) -> void:
 			m["respawn_at"] = 1.0e12
 
 
-func test_zones_rings_and_dark_forest() -> void:
+func test_zones_rings_without_a_world_map() -> void:
 	var z := ZoneMap.new(gd)
 	assert_eq(z.zone_at(Vector3(0, 0, -30)), ZoneMap.BLUE, "town")
 	assert_eq(z.zone_at(Vector3(0, 0, 6)), ZoneMap.BLUE, "spawn")
 	assert_eq(z.zone_at(Vector3(0, 0, 60)), ZoneMap.YELLOW)
 	assert_eq(z.zone_at(Vector3(0, 0, 150)), ZoneMap.RED)
-	assert_eq(z.zone_at(Vector3(80, 0, 260)), ZoneMap.BLACK)
-	assert_eq(z.area_at(Vector3(80, 0, 260)), "AREA_DARK_FOREST")
+	assert_eq(z.area_at(Vector3(80, 0, 260)), "")
 	assert_true(z.bag_loss(ZoneMap.RED, &"full"))
 	assert_false(z.bag_loss(ZoneMap.RED, &"off"), "no PK: red acts like yellow")
 	assert_false(z.bag_loss(ZoneMap.YELLOW, &"full"))

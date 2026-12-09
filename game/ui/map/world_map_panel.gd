@@ -79,9 +79,9 @@ func _on_picked(pos: Vector3) -> void:
 	var lines := PackedStringArray()
 	lines.append(tr("MAP_SECTOR") % WorldMap.sector_name(s))
 	lines.append(tr("MAP_BIOME") % tr(WorldMap.biome_key(str(b.get("id", "")))))
-	var zone := world.zones.zone_at(pos)
-	var area := world.zones.area_at(pos)
-	lines.append(tr("MAP_ZONE") % (tr(ZoneMap.name_key(zone)) + ("" if area.is_empty() else " – " + tr(area))))
+	var tier := map.tier_of_sector(s)
+	lines.append(tr("MAP_TIER") % tier)
+	lines.append(tr("MAP_ZONE") % tr(ZoneMap.name_key(world.zones.zone_of_tier(tier))))
 	var nodes: Dictionary = b.get("nodes", {})
 	var total := 0.0
 	for k: String in nodes:
@@ -90,8 +90,6 @@ func _on_picked(pos: Vector3) -> void:
 	for k: String in nodes:
 		parts.append("%s %d%%" % [tr("MAP_RES_" + k.to_upper()), roundi(100.0 * float(nodes[k]) / maxf(0.001, total))])
 	lines.append(tr("MAP_RESOURCES") % ", ".join(parts))
-	var dist := map.city_distance(pos)
-	lines.append(tr("MAP_TIER_HINT") % clampi(1 + int(dist >= 75.0) + int(dist >= 155.0), 1, 3))
 	lines.append("")
 	lines.append(tr("MAP_HINT"))
 	_info.text = "\n".join(lines)
@@ -141,9 +139,16 @@ class MapView:
 			for sx in map.sectors.x:
 				var cr := Rect2(r.position + Vector2(sx, sy) * cell, cell)
 				draw_rect(cr, Color(1, 1, 1, 0.18), false, 1.0)
+				var tier := map.tier_of_sector(Vector2i(sx, sy))
+				var zone := world.zones.zone_of_tier(tier)
+				var zc := Color("c9a6ff") if zone == ZoneMap.BLACK else world.zones.color(zone).lightened(0.25)
 				if cell.x > 34.0:
 					draw_string(font, cr.position + Vector2(3, 13), WorldMap.sector_name(Vector2i(sx, sy)),
 						HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(1, 1, 1, 0.55))
+				draw_string_outline(font, cr.end - Vector2(cell.x * 0.5 + 9, 5), "T%d" % tier,
+					HORIZONTAL_ALIGNMENT_LEFT, -1, 13 if cell.x > 34.0 else 10, 3, Color(0, 0, 0, 0.7))
+				draw_string(font, cr.end - Vector2(cell.x * 0.5 + 9, 5), "T%d" % tier,
+					HORIZONTAL_ALIGNMENT_LEFT, -1, 13 if cell.x > 34.0 else 10, zc)
 		if selected.x >= 0:
 			draw_rect(Rect2(r.position + Vector2(selected) * cell, cell), Color("ffd36a"), false, 3.0)
 		var k := r.size / world.map.bounds.size

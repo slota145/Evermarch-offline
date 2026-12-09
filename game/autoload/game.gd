@@ -13,6 +13,10 @@ var pending_character: StringName = &""
 var pending_new_look: Dictionary = {}
 
 
+func _ready() -> void:
+	WorldMap.cache_dir = "user://cache" # path grids of the open world
+
+
 func goto_main_menu() -> void:
 	world = null
 	GameClock.paused = false

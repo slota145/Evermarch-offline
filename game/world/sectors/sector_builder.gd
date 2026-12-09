@@ -4,15 +4,18 @@ extends RefCounted
 ## spots) and runs on a worker thread; `build()` turns its result into nodes on the
 ## main thread: terrain mesh, water, decor (multimeshes) and resource node views.
 
-## Terrain vertex spacing (metres).
-const STEP := 2.0
-const ROCK := Color("5c5751")
-const SNOW_PEAK := Color("dfe5ea")
+## Terrain vertex spacing (metres): fine enough for crisp cliff edges.
+const STEP := 1.25
+## Ground colours are worked out on a coarser grid and blended in between.
+const COLOR_STEP := 2.5
+## Slopes steeper than this turn to rock (cliff faces).
+const ROCK_SLOPE := Vector2(0.55, 1.0)
+const CLIFF := Color("6b6258")
 const MUD := Color("4a4130")
 const ROAD := Color("7d6644")
 const WATER := Color(0.22, 0.42, 0.62, 0.82)
 const ZONE_MIX := {&"blue": 0.03, &"yellow": 0.06, &"red": 0.08, &"black": 0.32}
-const DECOR_MAX := 140
+const DECOR_MAX := 600
 ## Decor meshes are centred: lift each kind so it stands on the ground.
 ## Decor kinds drawn as several meshes (same transforms).
 const DECOR_PARTS := {"oak": ["oak_trunk", "oak_crown"], "dead_tree": ["dead_tree"]}
@@ -31,15 +34,47 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 	heights.resize(n * n)
 	colors.resize(n * n)
 	var water := false
+	var wet := PackedByteArray()
+	wet.resize(n * n)
+	var rocky := PackedFloat32Array()
+	rocky.resize(n * n)
 	for j in n:
 		for i in n:
-			var x := rect.position.x + i * STEP
-			var z := rect.position.y + j * STEP
-			var smp := map.sample(x, z)
+			var smp := map.sample(rect.position.x + i * STEP, rect.position.y + j * STEP)
 			heights[j * n + i] = smp.x
 			if smp.z > 0.5:
 				water = true
-			colors[j * n + i] = _color(map, zones, x, z, smp)
+			wet[j * n + i] = 1 if smp.z > 0.15 else 0
+			rocky[j * n + i] = smp.y
+	var cn := int(map.sector_size / COLOR_STEP) + 1
+	var coarse := PackedColorArray()
+	coarse.resize(cn * cn)
+	for j in cn:
+		for i in cn:
+			var x := rect.position.x + i * COLOR_STEP
+			var z := rect.position.y + j * COLOR_STEP
+			coarse[j * cn + i] = _color(map, zones, x, z, map.sample(x, z))
+	var ratio := COLOR_STEP / STEP
+	for j in n:
+		for i in n:
+			var fx := minf(i / ratio, cn - 1.001)
+			var fz := minf(j / ratio, cn - 1.001)
+			var ci := int(fx)
+			var cj := int(fz)
+			var tx := fx - ci
+			var tz := fz - cj
+			var top := coarse[cj * cn + ci].lerp(coarse[cj * cn + ci + 1], tx)
+			var bottom := coarse[(cj + 1) * cn + ci].lerp(coarse[(cj + 1) * cn + ci + 1], tx)
+			var c := top.lerp(bottom, tz)
+			if wet[j * n + i] == 0:
+				var h := heights[j * n + i]
+				var hx := heights[j * n + mini(i + 1, n - 1)] - heights[j * n + maxi(i - 1, 0)]
+				var hz := heights[mini(j + 1, n - 1) * n + i] - heights[maxi(j - 1, 0) * n + i]
+				var slope := Vector2(hx, hz).length() / (2.0 * STEP)
+				var rock := maxf(smoothstep(ROCK_SLOPE.x, ROCK_SLOPE.y, slope), smoothstep(0.2, 0.6, rocky[j * n + i]))
+				if rock > 0.0:
+					c = c.lerp(CLIFF.darkened(0.08 * fposmod(h, 3.0)), rock * 0.85)
+			colors[j * n + i] = c
 	# Decor spots: {type: [Transform3D]}
 	var decor := {}
 	var biome := map.biome_of_sector(s)
@@ -71,12 +106,7 @@ static func _color(map: WorldMap, zones: ZoneMap, x: float, z: float, smp: Vecto
 	var g1 := Color.from_string(str(b.get("ground", "6a8a4a")), Color.DARK_OLIVE_GREEN)
 	var g2 := Color.from_string(str(b.get("ground2", "6a8a4a")), g1)
 	var c := g1.lerp(g2, clampf(map.patch_noise(x, z) * 0.8 + 0.5, 0.0, 1.0))
-	c = c.lightened(clampf(smp.x / 12.0, 0.0, 0.12))
-	if smp.y > 0.2:
-		var rock := ROCK
-		if str(b.get("id", "")) == "snow" and smp.x > 6.0:
-			rock = SNOW_PEAK
-		c = c.lerp(rock, smoothstep(0.2, 0.6, smp.y))
+	c = c.lightened(clampf(smp.x / 40.0, 0.0, 0.2)) # higher plateaus a bit brighter
 	if smp.z > 0.15:
 		c = c.lerp(MUD, smoothstep(0.15, 0.5, smp.z))
 	var rd := map.road_distance(Vector2(x, z))
@@ -146,12 +176,21 @@ static func _terrain(data: Dictionary) -> MeshInstance3D:
 			var b := a + 1
 			var c := a + n
 			var d := c + 1
-			idx[w] = a
-			idx[w + 1] = b
-			idx[w + 2] = c
-			idx[w + 3] = b
-			idx[w + 4] = d
-			idx[w + 5] = c
+			# Split along the diagonal that follows the terrain (no sawtooth on cliffs).
+			if absf(heights[a] - heights[d]) <= absf(heights[b] - heights[c]):
+				idx[w] = a
+				idx[w + 1] = b
+				idx[w + 2] = d
+				idx[w + 3] = a
+				idx[w + 4] = d
+				idx[w + 5] = c
+			else:
+				idx[w] = a
+				idx[w + 1] = b
+				idx[w + 2] = c
+				idx[w + 3] = b
+				idx[w + 4] = d
+				idx[w + 5] = c
 			w += 6
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
