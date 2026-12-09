@@ -14,6 +14,8 @@ const DOWNLOAD_DIR := "user://updates"
 var state: State = State.IDLE
 var latest: UpdateManifest
 var error_text: String = ""
+## Testing aid: pretend to be Android so download() fetches the APK on PC.
+var simulate_android: bool = false
 
 var _http: HTTPRequest
 var _download_path: String = ""
@@ -29,7 +31,7 @@ func _ready() -> void:
 
 
 func can_install_in_app() -> bool:
-	return OS.get_name() == "Android"
+	return OS.get_name() == "Android" or simulate_android
 
 
 func check() -> void:
