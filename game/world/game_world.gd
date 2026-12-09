@@ -17,6 +17,7 @@ var agent_views: AgentViewManager
 var agent_panel: AgentPanel
 var member_card: MemberCard
 var combat_views: CombatViews
+var skill_fx: SkillFx
 var player_combat: PlayerCombat
 var death_screen: DeathScreen
 var skill_panel: SkillPanel
@@ -81,6 +82,9 @@ func _ready() -> void:
 	combat_views = CombatViews.new()
 	add_child(combat_views)
 	combat_views.bind(world, player)
+	skill_fx = SkillFx.new()
+	add_child(skill_fx)
+	skill_fx.bind(world, combat_views)
 	player_combat = PlayerCombat.new()
 	player_combat.world = world
 	player_combat.player = player
@@ -658,6 +662,7 @@ func _register_dev_commands() -> void:
 	DevConsole.register("zone", _cmd_zone, "Zone at the player's position and its rules")
 	DevConsole.register("tpzone", _cmd_tpzone, "Teleport into a zone", "<blue|yellow|red|black>")
 	DevConsole.register("pk", _cmd_pk, "World PK setting", "[full|no_player|off]")
+	DevConsole.register("fx", _cmd_fx, "Get/set combat effects quality", "[high|low]")
 	DevConsole.register("mastery", _cmd_mastery, "Show / set specialization levels", "[type|all] [level]")
 	DevConsole.register("durability", _cmd_durability, "Set durability of worn gear (percent)", "<0-100>")
 	DevConsole.register("sack", _cmd_sack, "Drop the bag as a sack here")
@@ -1020,6 +1025,15 @@ func _cmd_pk(args: PackedStringArray) -> String:
 			return "Usage: pk [full|no_player|off]"
 		world.pk_mode = StringName(args[0])
 	return "PK: %s" % world.pk_mode
+
+
+func _cmd_fx(args: PackedStringArray) -> String:
+	if not args.is_empty():
+		if args[0] != "high" and args[0] != "low":
+			return "Usage: fx [high|low]"
+		Settings.data.fx_quality = args[0]
+		Settings.save()
+	return "FX quality: %s" % Settings.data.fx_quality
 
 
 func _cmd_mastery(args: PackedStringArray) -> String:

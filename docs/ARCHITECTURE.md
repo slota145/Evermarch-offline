@@ -106,6 +106,17 @@ Warstwa świata: nakładka kolorów stref na ziemi (`TestZoneBuilder._zone_overl
 paski zdrowia i wygląd rozbójników w `AgentView`; UI: strefa w HUD, wytrzymałość i wymagania w
 torbie, specjalizacje w oknie umiejętności, naprawa w zbrojowni, PK w menu pauzy.
 
+## Efekty walki (M7c)
+
+- `SkillDef.fx` (z `combat.json`): opis efektu umiejętności; `GameData` sprawdza typy.
+- `CombatSystem` emituje zdarzenie `hit` (skill, cele, punkt, kierunek) oraz `skill` w
+  `telegraph` i `from` w `dash`.
+- `world/combat/SkillFx`: słucha zdarzeń walki i rysuje cięcia, pociski, wybuchy, promienie,
+  aury, smugi doskoków, iskry trafień, leczenie i śmierć (siatki + `CPUParticles3D`, sprzątane
+  po zakończeniu). `StatusMarker`: znaczniki stanów nad jednostką (ogłuszenie, spowolnienie,
+  krwawienie, podpalenie, leczenie w czasie, tarcza, wzmocnienie).
+- Jakość: `GameSettings.fx_quality` (`high` / `low`), komenda deweloperska `fx`.
+
 ## Gospodarka
 
 - Rynek per miasto: księga zleceń (bid/ask), dopasowywanie przy składaniu zlecenia, prowizje, podatki.

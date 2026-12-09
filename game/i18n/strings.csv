@@ -405,3 +405,6 @@ PK_BUTTON,Rozbójnicy (PK): %s,Outlaws (PK): %s
 PK_MODE_FULL,napadają wszystkich,attack everyone
 PK_MODE_NO_PLAYER,bez gracza,not the player
 PK_MODE_OFF,wyłączeni,off
+SETTINGS_FX,Efekty walki,Combat effects
+SETTINGS_FX_HIGH,Pełne,Full
+SETTINGS_FX_LOW,Oszczędne (słabszy telefon),Light (weaker phones)

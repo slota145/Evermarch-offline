@@ -227,3 +227,25 @@ func test_leashed_monster_walks_home_instead_of_healing_in_place() -> void:
 	t += 0.1
 	w.update(t)
 	assert_eq(bandit.target, &"player", "aggro again after returning")
+
+
+func test_hit_event_carries_skill_and_targets_for_effects() -> void:
+	var w := _world()
+	var wolf := _monster(w, &"wolf", 1)
+	w.player_position = wolf.position + Vector3(2, 0, 0)
+	w.update(w.sim_time + 0.1)
+	var hits: Array[Dictionary] = []
+	var tele: Array[Dictionary] = []
+	w.combat.event.connect(func(e: Dictionary) -> void:
+		if e["type"] == "hit":
+			hits.append(e)
+		elif e["type"] == "telegraph":
+			tele.append(e))
+	assert_eq(w.combat.cast(&"player", &"sword_slash", w.sim_time, wolf.id), "")
+	assert_eq(hits.size(), 1)
+	assert_eq(hits[0]["skill"], &"sword_slash")
+	assert_true((hits[0]["targets"] as Array).has(wolf.id))
+	assert_false(gd.skills[&"sword_slash"].fx.is_empty(), "skill has fx data")
+	w.player_unit.cooldowns.clear()
+	assert_eq(w.combat.cast(&"player", &"sword_cleave", w.sim_time, wolf.id), "")
+	assert_eq(tele[0]["skill"], &"sword_cleave")

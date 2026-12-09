@@ -122,6 +122,10 @@ func _validate_combat() -> PackedStringArray:
 				errors.append("armor %s has no stats for %s/%s" % [it.id, it.armor_type, it.slot])
 			if not skills.has(StringName("%s_%s" % [it.armor_type, it.slot])):
 				errors.append("armor %s has no skill %s_%s" % [it.id, it.armor_type, it.slot])
+	var fx_types := ["slash", "projectile", "burst", "beam", "aura", "dash"]
+	for sk: SkillDef in skills.values():
+		if not sk.fx.is_empty() and not fx_types.has(str(sk.fx.get("type", ""))):
+			errors.append("skill %s has unknown fx type %s" % [sk.id, sk.fx.get("type")])
 	for m: MonsterDef in monsters.values():
 		for sid in [m.auto_skill, m.special_skill]:
 			if sid != &"" and not skills.has(sid):

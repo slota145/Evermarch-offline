@@ -23,6 +23,10 @@ var language: String = "pl":
 var joystick_mode: String = "auto":
 	set(v):
 		joystick_mode = v if v in ["auto", "on", "off"] else "auto"
+## Combat effects: "high" (meshes + particles) or "low" (meshes only, for weak phones).
+var fx_quality: String = "high":
+	set(v):
+		fx_quality = v if v in ["high", "low"] else "high"
 
 
 func to_dict() -> Dictionary:
@@ -31,6 +35,7 @@ func to_dict() -> Dictionary:
 		"ui_scale": ui_scale,
 		"language": language,
 		"joystick_mode": joystick_mode,
+		"fx_quality": fx_quality,
 	}
 
 
@@ -39,3 +44,4 @@ func from_dict(d: Dictionary) -> void:
 	ui_scale = float(d.get("ui_scale", ui_scale))
 	language = str(d.get("language", language))
 	joystick_mode = str(d.get("joystick_mode", joystick_mode))
+	fx_quality = str(d.get("fx_quality", fx_quality))

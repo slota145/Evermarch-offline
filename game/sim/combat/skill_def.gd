@@ -17,6 +17,9 @@ var angle: float = 90.0 # cone, degrees
 var width: float = 2.0 # line
 var cast_time: float = 0.0
 var effects: Array[Dictionary] = []
+## Visual effect (presentation only): {type: slash|projectile|burst|beam|aura|dash, color,
+## size, pre (fall|rain: shown during the cast), ...}. See SkillFx.
+var fx: Dictionary = {}
 
 
 static func from_dict(d: Dictionary) -> SkillDef:
@@ -32,6 +35,7 @@ static func from_dict(d: Dictionary) -> SkillDef:
 	s.width = float(d.get("width", 2.0))
 	s.cast_time = float(d.get("cast", 0.0))
 	s.effects.assign(d.get("effects", []))
+	s.fx = d.get("fx", {})
 	return s
 
 

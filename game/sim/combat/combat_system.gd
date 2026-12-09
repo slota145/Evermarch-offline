@@ -5,7 +5,9 @@ extends RefCounted
 ## damage/heal over time, buffs, slows, stuns, dashes, regeneration and deaths.
 ## Presentation listens to `event` (damage numbers, telegraphs, deaths, dashes).
 
-## {type: cast|telegraph|damage|heal|death|dash|effect, ...}
+## {type: cast|telegraph|hit|damage|heal|death|dash|effect, ...}
+## `hit`: a skill resolved {id (caster), skill, targets (unit ids), origin, point, dir}
+## (before its damage/heal events), for visual effects.
 signal event(e: Dictionary)
 
 const BODY_RADIUS := 0.5
@@ -135,7 +137,7 @@ func cast(caster_id: StringName, skill_id: StringName, t: float, target_id: Stri
 	if sk.cast_time > 0.0:
 		c.casting_until = t + sk.cast_time
 		pending.append(p)
-		event.emit({"type": "telegraph", "id": c.id, "team": c.team, "shape": sk.shape, "origin": origin,
+		event.emit({"type": "telegraph", "id": c.id, "skill": sk.id, "team": c.team, "shape": sk.shape, "origin": origin,
 			"point": point, "dir": dir, "radius": sk.radius, "reach": sk.reach, "angle": sk.angle,
 			"width": sk.width, "duration": sk.cast_time, "target": p["target"]})
 	else:
@@ -196,6 +198,11 @@ func _resolve(p: Dictionary) -> void:
 	var sk: SkillDef = p["skill"]
 	var power: float = p["power"]
 	var targets := _targets(c, sk, p)
+	var ids: Array[StringName] = []
+	for tg in targets:
+		ids.append(tg.id)
+	event.emit({"type": "hit", "id": c.id, "skill": sk.id, "targets": ids, "origin": p["origin"],
+		"point": p["point"], "dir": p["dir"]})
 	for e in sk.effects:
 		var amount := float(e.get("amount", 0.0)) * power
 		match str(e.get("type")):
@@ -316,7 +323,7 @@ func _dash(c: Combatant, e: Dictionary, p: Dictionary) -> void:
 		_:
 			to = from + (p["dir"] as Vector3) * float(e.get("distance", 5.0))
 	c.position = Vector3(to.x, c.position.y, to.z)
-	event.emit({"type": "dash", "id": c.id, "to": c.position})
+	event.emit({"type": "dash", "id": c.id, "from": from, "to": c.position})
 
 
 static func _flat(v: Vector3) -> Vector3:

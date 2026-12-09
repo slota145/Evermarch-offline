@@ -9,6 +9,7 @@ var _language: OptionButton
 var _ui_scale: HSlider
 var _pitch: HSlider
 var _joystick: OptionButton
+var _fx: OptionButton
 var _ui_scale_value: Label
 var _pitch_value: Label
 
@@ -48,6 +49,13 @@ func _ready() -> void:
 	_joystick.add_item("SETTINGS_JOYSTICK_OFF")
 	_joystick.item_selected.connect(_on_joystick)
 	box.add_child(_row("SETTINGS_JOYSTICK", _joystick))
+	_fx = OptionButton.new()
+	_fx.add_item("SETTINGS_FX_HIGH")
+	_fx.add_item("SETTINGS_FX_LOW")
+	_fx.item_selected.connect(func(i: int) -> void:
+		Settings.data.fx_quality = ["high", "low"][i]
+		Settings.commit())
+	box.add_child(_row("SETTINGS_FX", _fx))
 
 	var close := Button.new()
 	close.text = "COMMON_CLOSE"
@@ -93,6 +101,7 @@ func _sync_from_settings() -> void:
 	_pitch.set_value_no_signal(d.camera_pitch)
 	_pitch_value.text = "%d°" % roundi(d.camera_pitch)
 	_joystick.select(["auto", "on", "off"].find(d.joystick_mode))
+	_fx.select(["high", "low"].find(d.fx_quality))
 
 
 func _on_language(index: int) -> void:

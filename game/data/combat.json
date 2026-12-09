@@ -144,7 +144,11 @@
      "kind": "phys"
     }
    ],
-   "range": 2.6
+   "range": 2.6,
+   "fx": {
+    "type": "slash",
+    "color": "e8eef8"
+   }
   },
   {
    "id": "sword_slash",
@@ -159,7 +163,12 @@
      "kind": "phys"
     }
    ],
-   "range": 3.0
+   "range": 3.0,
+   "fx": {
+    "type": "slash",
+    "color": "ffffff",
+    "size": 1.3
+   }
   },
   {
    "id": "sword_bleed",
@@ -181,7 +190,12 @@
      "kind": "phys"
     }
    ],
-   "range": 3.0
+   "range": 3.0,
+   "fx": {
+    "type": "slash",
+    "color": "e04040",
+    "size": 1.2
+   }
   },
   {
    "id": "sword_charge",
@@ -204,7 +218,12 @@
      "duration": 0.8
     }
    ],
-   "range": 10.0
+   "range": 10.0,
+   "fx": {
+    "type": "dash",
+    "color": "d0dcff",
+    "impact": true
+   }
   },
   {
    "id": "sword_whirl",
@@ -220,7 +239,13 @@
     }
    ],
    "radius": 3.5,
-   "cast": 0.3
+   "cast": 0.3,
+   "fx": {
+    "type": "burst",
+    "color": "e0e8ff",
+    "ring": true,
+    "spin": true
+   }
   },
   {
    "id": "sword_cleave",
@@ -237,7 +262,12 @@
    ],
    "range": 5.0,
    "angle": 100,
-   "cast": 0.6
+   "cast": 0.6,
+   "fx": {
+    "type": "slash",
+    "color": "fff2c0",
+    "size": 1.6
+   }
   },
   {
    "id": "bow_auto",
@@ -252,7 +282,13 @@
      "kind": "phys"
     }
    ],
-   "range": 11.0
+   "range": 11.0,
+   "fx": {
+    "type": "projectile",
+    "color": "e8d8b0",
+    "shape": "arrow",
+    "speed": 34
+   }
   },
   {
    "id": "bow_quick",
@@ -267,7 +303,13 @@
      "kind": "phys"
     }
    ],
-   "range": 12.0
+   "range": 12.0,
+   "fx": {
+    "type": "projectile",
+    "color": "fff0c0",
+    "shape": "arrow",
+    "speed": 40
+   }
   },
   {
    "id": "bow_poison",
@@ -289,7 +331,13 @@
      "kind": "magic"
     }
    ],
-   "range": 12.0
+   "range": 12.0,
+   "fx": {
+    "type": "projectile",
+    "color": "7ad040",
+    "shape": "arrow",
+    "speed": 34
+   }
   },
   {
    "id": "bow_leap",
@@ -309,7 +357,11 @@
      "amount": 30,
      "duration": 2.0
     }
-   ]
+   ],
+   "fx": {
+    "type": "dash",
+    "color": "c8e8a0"
+   }
   },
   {
    "id": "bow_slow",
@@ -329,7 +381,13 @@
      "duration": 3.0
     }
    ],
-   "range": 12.0
+   "range": 12.0,
+   "fx": {
+    "type": "projectile",
+    "color": "8cc8ff",
+    "shape": "arrow",
+    "speed": 34
+   }
   },
   {
    "id": "bow_rain",
@@ -346,7 +404,12 @@
    ],
    "range": 14.0,
    "radius": 4.0,
-   "cast": 0.8
+   "cast": 0.8,
+   "fx": {
+    "type": "burst",
+    "color": "e8d8b0",
+    "pre": "rain"
+   }
   },
   {
    "id": "fire_auto",
@@ -361,7 +424,13 @@
      "kind": "magic"
     }
    ],
-   "range": 10.0
+   "range": 10.0,
+   "fx": {
+    "type": "projectile",
+    "color": "ff8a30",
+    "shape": "orb",
+    "speed": 22
+   }
   },
   {
    "id": "fire_bolt",
@@ -376,7 +445,14 @@
      "kind": "magic"
     }
    ],
-   "range": 11.0
+   "range": 11.0,
+   "fx": {
+    "type": "projectile",
+    "color": "ff6a20",
+    "shape": "orb",
+    "speed": 24,
+    "size": 1.5
+   }
   },
   {
    "id": "fire_ignite",
@@ -393,7 +469,13 @@
      "kind": "magic"
     }
    ],
-   "range": 11.0
+   "range": 11.0,
+   "fx": {
+    "type": "projectile",
+    "color": "ff4a10",
+    "shape": "orb",
+    "speed": 20
+   }
   },
   {
    "id": "fire_ring",
@@ -414,7 +496,12 @@
     }
    ],
    "radius": 4.0,
-   "cast": 0.3
+   "cast": 0.3,
+   "fx": {
+    "type": "burst",
+    "color": "ff6a20",
+    "ring": true
+   }
   },
   {
    "id": "fire_wall",
@@ -431,7 +518,11 @@
    ],
    "range": 8.0,
    "width": 2.5,
-   "cast": 0.5
+   "cast": 0.5,
+   "fx": {
+    "type": "beam",
+    "color": "ff5a18"
+   }
   },
   {
    "id": "fire_meteor",
@@ -452,7 +543,13 @@
    ],
    "range": 13.0,
    "radius": 3.5,
-   "cast": 1.2
+   "cast": 1.2,
+   "fx": {
+    "type": "burst",
+    "color": "ff5010",
+    "pre": "fall",
+    "size": 1.6
+   }
   },
   {
    "id": "holy_auto",
@@ -467,7 +564,13 @@
      "kind": "magic"
     }
    ],
-   "range": 10.0
+   "range": 10.0,
+   "fx": {
+    "type": "projectile",
+    "color": "fff2a0",
+    "shape": "orb",
+    "speed": 22
+   }
   },
   {
    "id": "holy_heal",
@@ -480,7 +583,11 @@
      "type": "heal",
      "amount": 220
     }
-   ]
+   ],
+   "fx": {
+    "type": "aura",
+    "color": "8cff8c"
+   }
   },
   {
    "id": "holy_renew",
@@ -495,7 +602,11 @@
      "ticks": 6,
      "interval": 1.0
     }
-   ]
+   ],
+   "fx": {
+    "type": "aura",
+    "color": "b0ffb0"
+   }
   },
   {
    "id": "holy_shield",
@@ -509,7 +620,11 @@
      "amount": 300,
      "duration": 5.0
     }
-   ]
+   ],
+   "fx": {
+    "type": "aura",
+    "color": "fff0a0"
+   }
   },
   {
    "id": "holy_flash",
@@ -530,7 +645,12 @@
     }
    ],
    "radius": 4.0,
-   "cast": 0.2
+   "cast": 0.2,
+   "fx": {
+    "type": "burst",
+    "color": "fff8c8",
+    "ring": true
+   }
   },
   {
    "id": "holy_grand",
@@ -544,7 +664,12 @@
      "amount": 700
     }
    ],
-   "cast": 0.8
+   "cast": 0.8,
+   "fx": {
+    "type": "aura",
+    "color": "a0ffb8",
+    "size": 2.0
+   }
   },
   {
    "id": "plate_head",
@@ -559,7 +684,11 @@
      "amount": 60,
      "duration": 6.0
     }
-   ]
+   ],
+   "fx": {
+    "type": "aura",
+    "color": "c8ccd8"
+   }
   },
   {
    "id": "plate_chest",
@@ -573,7 +702,11 @@
      "amount": 400,
      "duration": 4.0
     }
-   ]
+   ],
+   "fx": {
+    "type": "aura",
+    "color": "d8dce8"
+   }
   },
   {
    "id": "plate_feet",
@@ -588,7 +721,11 @@
      "amount": 40,
      "duration": 3.0
     }
-   ]
+   ],
+   "fx": {
+    "type": "aura",
+    "color": "b8c0d0"
+   }
   },
   {
    "id": "leather_head",
@@ -603,7 +740,11 @@
      "amount": 25,
      "duration": 6.0
     }
-   ]
+   ],
+   "fx": {
+    "type": "aura",
+    "color": "ffb060"
+   }
   },
   {
    "id": "leather_chest",
@@ -618,7 +759,11 @@
      "ticks": 6,
      "interval": 1.0
     }
-   ]
+   ],
+   "fx": {
+    "type": "aura",
+    "color": "a0e890"
+   }
   },
   {
    "id": "leather_feet",
@@ -633,7 +778,11 @@
      "amount": 60,
      "duration": 3.0
     }
-   ]
+   ],
+   "fx": {
+    "type": "aura",
+    "color": "e8d090"
+   }
   },
   {
    "id": "cloth_head",
@@ -646,7 +795,11 @@
      "type": "energy",
      "amount": 40
     }
-   ]
+   ],
+   "fx": {
+    "type": "aura",
+    "color": "80b8ff"
+   }
   },
   {
    "id": "cloth_chest",
@@ -660,7 +813,11 @@
      "amount": 300,
      "duration": 5.0
     }
-   ]
+   ],
+   "fx": {
+    "type": "aura",
+    "color": "b8a0ff"
+   }
   },
   {
    "id": "cloth_feet",
@@ -674,7 +831,11 @@
      "to": "forward",
      "distance": 7.0
     }
-   ]
+   ],
+   "fx": {
+    "type": "dash",
+    "color": "a8c0ff"
+   }
   },
   {
    "id": "wolf_bite",
@@ -689,7 +850,12 @@
      "kind": "phys"
     }
    ],
-   "range": 2.0
+   "range": 2.0,
+   "fx": {
+    "type": "slash",
+    "color": "d0d0d0",
+    "size": 0.8
+   }
   },
   {
    "id": "wolf_pounce",
@@ -706,7 +872,11 @@
    ],
    "range": 6.0,
    "width": 1.6,
-   "cast": 0.9
+   "cast": 0.9,
+   "fx": {
+    "type": "beam",
+    "color": "b0b0b8"
+   }
   },
   {
    "id": "boar_gore",
@@ -721,7 +891,12 @@
      "kind": "phys"
     }
    ],
-   "range": 2.2
+   "range": 2.2,
+   "fx": {
+    "type": "slash",
+    "color": "c8a080",
+    "size": 0.9
+   }
   },
   {
    "id": "boar_charge",
@@ -742,7 +917,11 @@
    ],
    "range": 8.0,
    "width": 2.0,
-   "cast": 1.1
+   "cast": 1.1,
+   "fx": {
+    "type": "beam",
+    "color": "a07040"
+   }
   },
   {
    "id": "bandit_hit",
@@ -757,7 +936,11 @@
      "kind": "phys"
     }
    ],
-   "range": 2.2
+   "range": 2.2,
+   "fx": {
+    "type": "slash",
+    "color": "e0d0c0"
+   }
   },
   {
    "id": "bandit_smash",
@@ -773,7 +956,12 @@
     }
    ],
    "radius": 3.2,
-   "cast": 1.0
+   "cast": 1.0,
+   "fx": {
+    "type": "burst",
+    "color": "a08060",
+    "ring": true
+   }
   }
  ],
  "monsters": [

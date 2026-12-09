@@ -89,10 +89,10 @@ Wcześnie, bo ułatwia testowanie każdego następnego etapu na telefonie.
 - [x] Agenci walczą z mobami (i są widoczni dla potworów); członkowie drużyny walczą razem z graczem
 - [x] PK agentów + przełącznik „bez PK” w ustawieniach świata (3 tryby)
 
-## M7c: Efekty umiejętności 🟩🎨
-- [ ] Efekty wizualne każdej umiejętności (pociski, wybuchy, smugi cięć, aury, leczenie, tarcze), zapisane w danych (`combat.json`)
-- [ ] Efekty stanów i trafień: ogłuszenie, spowolnienie, podpalenie, krwawienie, błysk trafienia, śmierć
-- [ ] Budżet na telefon (cząsteczki GPU, proste shadery) + ustawienie jakości efektów
+## M7c: Efekty umiejętności 🟩🎨 ✅
+- [x] Efekty wizualne każdej umiejętności (pociski, wybuchy, smugi cięć, aury, leczenie, tarcze), zapisane w danych (`combat.json`)
+- [x] Efekty stanów i trafień: ogłuszenie, spowolnienie, podpalenie, krwawienie, błysk trafienia, śmierć
+- [x] Budżet na telefon (cząsteczki CPU, proste materiały bez oświetlenia) + ustawienie jakości efektów
 
 ## M8: Otwarty świat z sektorami 🟪
 - [ ] Siatka sektorów + streaming (ładowanie/zwalnianie w tle, bez zacięć)

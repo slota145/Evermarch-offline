@@ -47,7 +47,7 @@ func _scan() -> void:
 			views.erase(u.id)
 
 
-func _pos_of(id: StringName) -> Vector3:
+func pos_of(id: StringName) -> Vector3:
 	if id == &"player":
 		return focus.global_position
 	if views.has(id):
@@ -83,7 +83,7 @@ func _on_event(e: Dictionary) -> void:
 
 
 func _float(id: StringName, text: String, color: Color, height: float) -> void:
-	var p := _pos_of(id)
+	var p := pos_of(id)
 	if p.distance_to(focus.global_position) > VIEW_RADIUS:
 		return
 	FloatingText.spawn(self, p + Vector3(randf_range(-0.3, 0.3), height, 0), text, color)

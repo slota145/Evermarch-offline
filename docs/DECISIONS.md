@@ -3,6 +3,15 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-09: M7c, efekty umiejętności
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-088 | Efekt każdej umiejętności opisany w danych: pole `fx` w `combat.json` (typy: `slash`, `projectile`, `burst`, `beam`, `aura`, `dash`; kolor, rozmiar, kształt, efekt wstępny) | Nowe bronie z M9 dostaną efekty bez zmian w kodzie | Claude |
+| D-089 | Efekty to proste siatki bez oświetlenia animowane tweenami + `CPUParticles3D`, mieszanie przez przezroczystość (bez addytywnego) | Działa jednakowo na każdym telefonie; addytywne efekty znikały na jasnej trawie | Claude |
+| D-090 | Ustawienie **Efekty walki: Pełne / Oszczędne**; tryb oszczędny wyłącza większość cząsteczek i dodatkowe warstwy; znaczniki stanów tylko dla jednostek w promieniu 45 m | Budżet słabszych telefonów | Claude |
+| D-091 | Symulacja wysyła zdarzenie `hit` (umiejętność, cele, punkt, kierunek) przed zadaniem obrażeń; efekty tylko słuchają zdarzeń | Efekty nie wpływają na logikę walki i nie są potrzebne w testach headless | Claude |
+
 ## 2026-12-09: Plan grafiki i broni
 
 | # | Decyzja | Uzasadnienie | Źródło |
