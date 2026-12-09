@@ -105,13 +105,15 @@ Wcześnie, bo ułatwia testowanie każdego następnego etapu na telefonie.
 Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
 - [ ] Wybór jednej rodziny darmowych paczek CC0 (spójny styl low-poly), plik `ASSETS.md` ze źródłami i licencjami
 - [ ] Postacie gracza i agentów z animacjami (chód, bieg, atak, zbieranie, śmierć), potwory
-- [ ] Drzewa, skały, żyły rudy, budynki miasta i stanowiska, broń i zbroje widoczne na postaci
+- [ ] Drzewa, skały, żyły rudy, budynki miasta i stanowiska
+- [ ] Założony ekwipunek widoczny na postaci (broń i tarcza w dłoniach, części zbroi, rękawice, peleryna/plecak; kolor/zdobienia wg tieru) – też u agentów
 - [ ] Z kodu: shader terenu, woda, niebo i oświetlenie, trawa, mgła/klimat stref (Mroczny las)
 - [ ] Ikony przedmiotów (render modeli do ikon) i odświeżony styl UI
 
 ## M9: Więcej broni i zbroi 🟩
 - [ ] Nowe typy broni (np. topór, sztylet, włócznia, kusza, kostur mrozu, kostur natury, młot) z własnymi umiejętnościami i specjalizacjami
-- [ ] Ręka pomocnicza (tarcza, księga, pochodnia) i peleryny
+- [ ] Ręka pomocnicza (tarcza, księga, pochodnia)
+- [ ] Nowe sloty: **rękawice** oraz **plecy** (peleryna albo plecak – plecak zwiększa udźwig/torbę)
 - [ ] Receptury i miejsce w gospodarce (agenci je wytwarzają i kupują)
 
 ## M10: Miasta, które rosną 🟨🟪
