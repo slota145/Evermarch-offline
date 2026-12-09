@@ -92,8 +92,20 @@ func _mat(color: Color, alpha: float) -> StandardMaterial3D:
 	return m
 
 
-## Flat disc (fan) in the XZ plane, pointing -Z; full circle for angle 360.
+static var _fan_cache: Dictionary[Vector2, ArrayMesh] = {}
+
+
+## Flat disc (fan) in the XZ plane, pointing -Z; full circle for angle 360 (shared mesh).
 func _fan(radius: float, angle_deg: float) -> ArrayMesh:
+	var key := Vector2(radius, angle_deg)
+	if not _fan_cache.has(key):
+		if _fan_cache.size() > 256:
+			_fan_cache.clear()
+		_fan_cache[key] = _build_fan(radius, angle_deg)
+	return _fan_cache[key]
+
+
+static func _build_fan(radius: float, angle_deg: float) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var steps := maxi(8, int(angle_deg / 8.0))

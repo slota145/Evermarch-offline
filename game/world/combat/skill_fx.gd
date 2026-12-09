@@ -33,7 +33,7 @@ func bind(w: WorldState, v: CombatViews) -> void:
 func _prewarm() -> void:
 	if views == null or views.focus == null:
 		return
-	var p := views.focus.global_position + Vector3(0, -6.0, 0)
+	var p := views.focus.global_position + Vector3(0, -30.0, 0)
 	var c := Color(1, 0.5, 0.2)
 	_burst(p, 2.0, c, 1.0)
 	_spark(p, c, 1.0)
@@ -45,9 +45,37 @@ func _prewarm() -> void:
 	_projectile_to(p, p + Vector3(3, 0, 0), {}, c, 1.0)
 	var orb := _sphere(0.45, c, 1.0)
 	orb.add_child(_particles(c, 8, 0.5, Vector3(0, 1, 0), 2.0, 0.25, false))
+	orb.position = to_local(p)
 	add_child(orb)
-	orb.position = p
 	get_tree().create_timer(0.6, false).timeout.connect(orb.queue_free)
+	# Status markers (all kinds at once), under the ground as well.
+	var marker := StatusMarker.new()
+	marker.position = to_local(p)
+	add_child(marker)
+	marker.show_state({"stun": true, "slow": true, "bleed": true, "burn": true, "hot": true, "shield": true, "buff": true}, _high())
+	get_tree().create_timer(0.6, false).timeout.connect(marker.queue_free)
+	# Ground telegraphs and floating texts ignore depth, so they are shrunk to a
+	# dot / made almost transparent. Texts also rasterize their glyphs now.
+	for team: StringName in [&"player", &"monster"]:
+		var tv := TelegraphView.new()
+		views.add_child(tv)
+		tv.setup({"shape": &"circle", "point": p, "radius": 1.0, "duration": 0.3, "team": team})
+		tv.scale = Vector3.ONE * 0.001
+	var digits := "-0123456789 ()+"
+	for key in ["FX_STUN", "FX_SLOW", "FX_SHIELD", "FX_BUFF"]:
+		digits += " " + tr(key)
+	FloatingText.spawn(views, p, digits, Color(1, 1, 1, 0.01))
+	var ft: Label3D = views.get_child(views.get_child_count() - 1)
+	ft.outline_modulate = Color(0, 0, 0, 0.01)
+	var bar := Label3D.new()
+	bar.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	bar.font_size = 40
+	bar.pixel_size = 0.01
+	bar.outline_size = 6
+	bar.text = "■□"
+	views.add_child(bar)
+	bar.global_position = p
+	get_tree().create_timer(0.6, false).timeout.connect(bar.queue_free)
 
 
 func _high() -> bool:
@@ -210,8 +238,8 @@ func _projectile_to(from: Vector3, to: Vector3, fx: Dictionary, color: Color, si
 		node.add_child(glow)
 		if _high():
 			node.add_child(_particles(color, 16, 0.3, Vector3.ZERO, 0.3, 0.12 * size, false))
-	add_child(node)
 	node.position = start
+	add_child(node)
 	if start.distance_to(to) > 0.01:
 		node.look_at_from_position(start, to, Vector3.UP)
 	var t := node.create_tween()
@@ -437,8 +465,21 @@ static func _box(size: Vector3, color: Color, alpha: float) -> MeshInstance3D:
 	return m
 
 
-## Flat ring sector on the XZ plane (forward = -Z), `angle` in degrees.
+static var _arc_cache: Dictionary[Vector3, ArrayMesh] = {}
+
+
+## Flat ring sector on the XZ plane (forward = -Z), `angle` in degrees. Shared
+## (effects only change their own materials and transforms).
 static func _arc_mesh(inner: float, outer: float, angle: float) -> ArrayMesh:
+	var key := Vector3(inner, outer, angle)
+	if not _arc_cache.has(key):
+		if _arc_cache.size() > 256:
+			_arc_cache.clear()
+		_arc_cache[key] = _build_arc(inner, outer, angle)
+	return _arc_cache[key]
+
+
+static func _build_arc(inner: float, outer: float, angle: float) -> ArrayMesh:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var steps := maxi(6, int(angle / 10.0))
@@ -482,8 +523,10 @@ static func _particles(color: Color, amount: int, lifetime: float, direction: Ve
 	return p
 
 
+## Placed before entering the tree: particles emitted on the first frame would
+## otherwise start at the world origin.
 func _one_shot(p: CPUParticles3D, at: Vector3) -> void:
+	p.position = to_local(at)
 	add_child(p)
-	p.global_position = at
 	p.emitting = true
 	get_tree().create_timer(p.lifetime + 0.2, false).timeout.connect(p.queue_free)
