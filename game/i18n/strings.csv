@@ -1,0 +1,21 @@
+keys,pl,en
+MENU_SUBTITLE,Offline'owe MMO w świecie fantasy,Offline fantasy MMO
+MENU_NEW_GAME,Nowa gra,New game
+MENU_CONTINUE,Kontynuuj,Continue
+MENU_CONTINUE_NO_SAVE,Brak zapisu (zapis pojawi się w M2),No save yet (saving arrives in M2)
+MENU_SETTINGS,Ustawienia,Settings
+MENU_QUIT,Wyjście,Quit
+SETTINGS_TITLE,Ustawienia,Settings
+SETTINGS_LANGUAGE,Język,Language
+SETTINGS_UI_SCALE,Skala interfejsu,UI scale
+SETTINGS_CAMERA_ANGLE,Kąt kamery,Camera angle
+SETTINGS_JOYSTICK,Joystick ekranowy,On-screen joystick
+SETTINGS_JOYSTICK_AUTO,Automatycznie,Automatic
+SETTINGS_JOYSTICK_ON,Włączony,On
+SETTINGS_JOYSTICK_OFF,Wyłączony,Off
+COMMON_CLOSE,Zamknij,Close
+PAUSE_TITLE,Pauza,Paused
+PAUSE_RESUME,Wznów,Resume
+PAUSE_MAIN_MENU,Menu główne,Main menu
+HUD_MAP,Mapa,Map
+HUD_ACTION,Akcja,Action

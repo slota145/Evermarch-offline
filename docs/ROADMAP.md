@@ -25,12 +25,15 @@ Cel: pusty, ale poprawnie skonfigurowany projekt, który buduje się na Androida
 ## M1: Greybox, chodzenie po świecie 🟩
 Cel: postać chodzi po szarym terenie na telefonie i PC.
 
-- [ ] Scena testowa: płaski teren, kilka brył (drzewa, skały, budynki jako kostki)
-- [ ] Postać-kapsuła: ruch WSAD + klik, by iść (nawigacja)
-- [ ] Wirtualny joystick na dotyk
-- [ ] Kamera z góry 3/4: zoom, obrót, płynne podążanie; ustawienia kąta
-- [ ] HUD-szkielet w dwóch układach (pion / poziom) przełączanych w locie
-- [ ] Menu główne: Nowa gra / Kontynuuj / Ustawienia / Wyjście
+- [x] Scena testowa: płaski teren 120×120 m, ~140 drzew i skał, miasto z murami i bramą (kostki)
+- [x] Postać-kapsuła: ruch WSAD + klik/przytrzymanie, by iść (navmesh wypiekany w locie, `PathFollower`)
+- [x] Wirtualny joystick na dotyk (wbudowany `VirtualJoystick` z Godota 4.7) + tap, by iść, przeciąganie = obrót, szczypanie = zoom
+- [x] Kamera z góry 3/4: zoom (kółko, +/-, szczypanie), obrót (Q/E, PPM, przeciąganie), płynne podążanie; kąt w ustawieniach
+- [x] HUD-szkielet w dwóch układach (pion / poziom) przełączanych w locie, z bezpiecznym obszarem (notch)
+- [x] Menu główne: Nowa gra / Kontynuuj (od M2) / Ustawienia / Wyjście
+- [x] Menu pauzy (Esc / ☰) i ustawienia: język PL/EN, skala UI, kąt kamery, joystick
+- [x] Tłumaczenia PL/EN (`game/i18n/strings.csv`), zapis ustawień w `user://settings.cfg`
+- [x] Komendy dev: `tp`, `speed`, `pos`
 
 ## M2: Pierwsza pętla, zbieraj → przetwarzaj → wytwarzaj 🟨
 - [ ] System przedmiotów oparty na danych (`ItemDef`: id, tier, waga, stack, kategoria)

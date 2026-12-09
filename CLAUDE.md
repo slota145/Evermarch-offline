@@ -74,6 +74,11 @@ tools/                # skrypty pomocnicze (build, eksport, generatory danych)
   `tools/ci/install_godot.sh 4.7.2 <katalog>` pobiera edytor (z `--templates` także szablony eksportu).
 - Testy: `GODOT=<ścieżka> tools/run_tests.sh [filtr]`. Nowe testy: `game/tests/unit/test_*.gd`,
   klasa dziedziczy po `TestCase`, metody `test_*`.
+- Runner testów działa przez `-s`, gdzie **autoloady nie istnieją**: testy jednostkowe tylko dla
+  czystych klas (`core/`, `sim/`). Logikę wymagającą autoloadów/scen sprawdzaj tymczasową sceną-sondą
+  (np. `game/zz_probe.tscn` uruchamianą `godot --headless --path game res://zz_probe.tscn`), którą potem usuwasz.
+- Kontrolki tworzone w kodzie: używaj `set_anchors_and_offsets_preset(...)`, nie samego `set_anchors_preset`
+  (to drugie zostawia rozmiar 0).
 - Po dodaniu skryptów z `class_name` uruchom `godot --headless --path game --import` (cache klas).
 - Podgląd wizualny bez ekranu: `xvfb-run godot --path game --rendering-driver opengl3
   --write-movie out.png --fixed-fps 30 --quit-after N` (rozdzielczość przez tymczasowy `override.cfg`).

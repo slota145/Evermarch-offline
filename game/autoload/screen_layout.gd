@@ -37,6 +37,9 @@ func _apply() -> void:
 
 ## Safe area (notch, rounded corners) in window pixels.
 func safe_area() -> Rect2i:
+	# On desktop the "safe area" is the screen minus taskbars, not window-relative.
+	if not OS.has_feature("mobile"):
+		return Rect2i(Vector2i.ZERO, get_window().size)
 	var area := DisplayServer.get_display_safe_area()
 	if area.size == Vector2i.ZERO:
 		return Rect2i(Vector2i.ZERO, get_window().size)

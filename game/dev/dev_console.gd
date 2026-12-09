@@ -39,6 +39,10 @@ func register(name: String, handler: Callable, help: String = "", usage: String 
 	registry.register(name, handler, help, usage)
 
 
+func unregister(name: String) -> void:
+	registry.unregister(name)
+
+
 func is_open() -> bool:
 	return _panel != null and _panel.visible
 
@@ -90,12 +94,16 @@ func _input(event: InputEvent) -> void:
 
 func _build_ui() -> void:
 	var root := Control.new()
-	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 
+	# Top-center, so it doesn't cover HUD corners.
 	_stats_label = Label.new()
-	_stats_label.position = Vector2(8, 4)
+	_stats_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_stats_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_stats_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_stats_label.offset_top = 2
 	_stats_label.add_theme_font_size_override("font_size", 14)
 	_stats_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	_stats_label.add_theme_constant_override("outline_size", 4)
@@ -106,11 +114,12 @@ func _build_ui() -> void:
 	_toggle_button.text = "DEV"
 	_toggle_button.focus_mode = Control.FOCUS_NONE
 	_toggle_button.custom_minimum_size = Vector2(64, 40)
-	_toggle_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_toggle_button.offset_left = -72
-	_toggle_button.offset_right = -8
-	_toggle_button.offset_top = 4
-	_toggle_button.offset_bottom = 44
+	_toggle_button.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_toggle_button.offset_left = -32
+	_toggle_button.offset_right = 32
+	_toggle_button.offset_top = 26
+	_toggle_button.offset_bottom = 62
+	_toggle_button.modulate.a = 0.7
 	_toggle_button.pressed.connect(toggle)
 	root.add_child(_toggle_button)
 
@@ -152,7 +161,7 @@ func _on_layout_changed(is_portrait: bool) -> void:
 	_panel.anchor_bottom = 0.55 if is_portrait else 0.6
 	_panel.offset_left = 4
 	_panel.offset_right = -4
-	_panel.offset_top = 52
+	_panel.offset_top = 66
 	_panel.offset_bottom = 0
 
 

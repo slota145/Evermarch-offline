@@ -4,7 +4,7 @@ Offline'owy „symulator MMO” w świecie fantasy, inspirowany Albion Online: g
 przez graczy (tutaj: **symulowanych graczy**), crafting, zbieractwo, handel między miastami,
 gildie, terytoria, łodzie i okręty. Gra 3D z kamerą z góry, na **Androida** (pion i poziom) i **PC**.
 
-> Status: **M0 – fundament** gotowy (projekt Godot, CI, buildy). Następny etap: M1 – greybox.
+> Status: **M1 – greybox** gotowy (chodzenie, kamera, HUD, menu). Następny etap: M2 – zbieraj → przetwarzaj → wytwarzaj.
 
 ## Dokumenty
 
@@ -32,5 +32,8 @@ Artefakty są spakowane w ZIP; APK instaluje się po rozpakowaniu (wymaga zgody 
 1. Zainstaluj [Godot 4.7.2](https://godotengine.org/download).
 2. Otwórz `game/project.godot` w edytorze i naciśnij F5.
 3. Testy: `GODOT=/ścieżka/do/godot tools/run_tests.sh`.
+
+Sterowanie: PC – WSAD/strzałki lub LPM (klik/przytrzymanie), Q/E lub PPM – obrót kamery, kółko – zoom, Esc – menu.
+Telefon – joystick (lewy dół), tap – idź, przeciąganie – obrót, dwa palce – zoom.
 
 Tryb deweloperski: klawisz `~` / `F1` albo przycisk **DEV** na ekranie (w buildach debug).

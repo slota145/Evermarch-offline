@@ -3,6 +3,17 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-09: M1, greybox
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-020 | Joystick: **wbudowany `VirtualJoystick` (Godot 4.7)** w trybie dynamicznym, steruje akcjami `move_*` | Mniej własnego kodu; obsługuje multitouch | Claude |
+| D-021 | Chodzenie po ścieżce: **własny `PathFollower`** + `NavigationServer3D.map_get_path` zamiast `NavigationAgent3D` | Agent mierzył odległość w 3D i nie „dochodził” do punktów (navmesh ~0,5 m nad gruntem); własny follower działa bez węzłów, więc przyda się symulowanym graczom (LOD REDUCED) | Claude |
+| D-022 | Sterowanie dotykiem w świecie: tap = idź, 1 palec = obrót kamery, 2 palce = zoom; joystick w lewym dolnym rogu | Standard gier mobilnych; nie koliduje z przyciskami | Claude |
+| D-023 | Menu pauzy **zatrzymuje grę** | Gra offline, gracz może odejść od telefonu | Claude (łatwe do zmiany) |
+| D-024 | Kamera w pionie: szerszy kąt w poziomie i +12° nachylenia | W pionie bez tego widać głównie niebo | Claude |
+| D-025 | Tłumaczenia przez CSV (`i18n/strings.csv`, klucze w tekstach kontrolek); pliki `.translation` generowane przy imporcie | Standard Godota, łatwe dodawanie języków | Claude |
+
 ## 2026-12-09: M0, fundament
 
 | # | Decyzja | Uzasadnienie | Źródło |

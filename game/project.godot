@@ -8,7 +8,7 @@ config_version=5
 config/name="Evermarch"
 config/description="Offline MMO life simulator in a fantasy world."
 config/version="0.1.0"
-run/main_scene="res://ui/boot/boot.tscn"
+run/main_scene="res://ui/main_menu/main_menu.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://icon.svg"
 
@@ -19,6 +19,9 @@ EventBus="*res://autoload/event_bus.gd"
 BuildInfo="*res://autoload/build_info.gd"
 GameClock="*res://autoload/game_clock.gd"
 ScreenLayout="*res://autoload/screen_layout.gd"
+Settings="*res://autoload/settings.gd"
+GameInput="*res://autoload/game_input.gd"
+Game="*res://autoload/game.gd"
 DevConsole="*res://dev/dev_console.gd"
 
 [debug]
@@ -35,9 +38,18 @@ window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=6
 
+[gui]
+
+theme/custom="res://ui/theme/main_theme.tres"
+
 [input_devices]
 
 pointing/emulate_touch_from_mouse=false
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://i18n/strings.pl.translation", "res://i18n/strings.en.translation")
+locale/fallback="en"
 
 [rendering]
 

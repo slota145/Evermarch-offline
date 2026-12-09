@@ -1,0 +1,41 @@
+class_name GameSettings
+extends RefCounted
+## Player-facing settings with validation. Persistence lives in the Settings autoload.
+
+const LANGUAGES: PackedStringArray = ["pl", "en"]
+
+const PITCH_MIN := 30.0
+const PITCH_MAX := 75.0
+const UI_SCALE_MIN := 0.75
+const UI_SCALE_MAX := 1.5
+
+## Camera pitch in degrees below horizon (higher = more top-down).
+var camera_pitch: float = 50.0:
+	set(v):
+		camera_pitch = clampf(v, PITCH_MIN, PITCH_MAX)
+var ui_scale: float = 1.0:
+	set(v):
+		ui_scale = clampf(v, UI_SCALE_MIN, UI_SCALE_MAX)
+var language: String = "pl":
+	set(v):
+		language = v if v in LANGUAGES else "en"
+## Virtual joystick: "auto" (only on touch screens), "on", "off".
+var joystick_mode: String = "auto":
+	set(v):
+		joystick_mode = v if v in ["auto", "on", "off"] else "auto"
+
+
+func to_dict() -> Dictionary:
+	return {
+		"camera_pitch": camera_pitch,
+		"ui_scale": ui_scale,
+		"language": language,
+		"joystick_mode": joystick_mode,
+	}
+
+
+func from_dict(d: Dictionary) -> void:
+	camera_pitch = float(d.get("camera_pitch", camera_pitch))
+	ui_scale = float(d.get("ui_scale", ui_scale))
+	language = str(d.get("language", language))
+	joystick_mode = str(d.get("joystick_mode", joystick_mode))

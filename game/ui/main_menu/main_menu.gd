@@ -1,0 +1,79 @@
+extends Control
+## Main menu: New game / Continue / Settings / Exit.
+
+var _menu: VBoxContainer
+var _settings: SettingsPanel
+
+
+func _ready() -> void:
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var bg := ColorRect.new()
+	bg.color = Color("1c2b24")
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(bg)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(center)
+
+	_menu = VBoxContainer.new()
+	_menu.custom_minimum_size.x = 380
+	_menu.add_theme_constant_override("separation", 14)
+	center.add_child(_menu)
+
+	var title := Label.new()
+	title.text = "EVERMARCH"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 64)
+	title.add_theme_color_override("font_color", Color("d9b25f"))
+	_menu.add_child(title)
+
+	var subtitle := Label.new()
+	subtitle.text = "MENU_SUBTITLE"
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.add_theme_color_override("font_color", Color("a9b8ae"))
+	_menu.add_child(subtitle)
+
+	var spacer := Control.new()
+	spacer.custom_minimum_size.y = 24
+	_menu.add_child(spacer)
+
+	_button("MENU_NEW_GAME", Game.start_new_game)
+	var cont := _button("MENU_CONTINUE", func() -> void: pass)
+	cont.disabled = true
+	cont.tooltip_text = "MENU_CONTINUE_NO_SAVE"
+	_button("MENU_SETTINGS", _open_settings)
+	if not OS.has_feature("web"):
+		_button("MENU_QUIT", Game.quit)
+
+	var version := Label.new()
+	version.text = BuildInfo.full_version()
+	version.add_theme_font_size_override("font_size", 14)
+	version.add_theme_color_override("font_color", Color("6f7f75"))
+	version.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	version.offset_left = 12
+	version.offset_top = -32
+	add_child(version)
+
+	_settings = SettingsPanel.new()
+	_settings.hide()
+	_settings.closed.connect(func() -> void: _menu.show())
+	var sc := CenterContainer.new()
+	sc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	sc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sc.add_child(_settings)
+	add_child(sc)
+
+
+func _button(key: String, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = key
+	b.custom_minimum_size.y = 64
+	b.pressed.connect(cb)
+	_menu.add_child(b)
+	return b
+
+
+func _open_settings() -> void:
+	_menu.hide()
+	_settings.show()

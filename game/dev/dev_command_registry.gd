@@ -21,6 +21,10 @@ func register(name: String, handler: Callable, help: String = "", usage: String 
 	_commands[cmd.name] = cmd
 
 
+func unregister(name: String) -> void:
+	_commands.erase(name.to_lower())
+
+
 func has(name: String) -> bool:
 	return _commands.has(name.to_lower())
 
