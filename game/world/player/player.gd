@@ -52,6 +52,13 @@ func stop() -> void:
 		destination_changed.emit(Vector3.ZERO, false)
 
 
+## Direction the character looks (flat, unit length).
+func facing() -> Vector3:
+	var f := -_body.global_transform.basis.z
+	f.y = 0.0
+	return f.normalized() if f.length() > 0.01 else Vector3(0, 0, -1)
+
+
 func face_towards(point: Vector3) -> void:
 	var d := point - global_position
 	if Vector2(d.x, d.z).length() > 0.01:

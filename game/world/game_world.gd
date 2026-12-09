@@ -148,7 +148,7 @@ func _build_ui() -> void:
 	hud.minimap.world = world
 	hud.minimap.player = player
 	hud.minimap.yaw_of = func() -> float: return camera_rig.yaw
-	hud.minimap.facing_of = func() -> Vector3: return world.player_unit.facing
+	hud.minimap.facing_of = func() -> Vector3: return player.facing()
 	hud.minimap.agents_of = func() -> Array: return world.population.agents.filter(func(a: Agent) -> bool: return a.in_world)
 	hud.map_pressed.connect(_open_world_map)
 	map_panel = WorldMapPanel.new()

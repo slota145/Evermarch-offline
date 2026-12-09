@@ -253,7 +253,8 @@ static func _multimesh(kind: String, list: Array, decor_colors: Dictionary) -> M
 	inst.name = "Decor_" + kind
 	inst.multimesh = mm
 	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if kind in ["grass", "flower", "pebble", "fern", "reed", "oak_trunk"] else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	inst.visibility_range_end = 70.0
+	# No visibility range: it applies to the whole multimesh (a 160 m sector), so
+	# decor would pop in and out as a block; far sectors are unloaded anyway.
 	return inst
 
 
