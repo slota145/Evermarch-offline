@@ -53,12 +53,13 @@ Pełna wizja: `docs/GAME_DESIGN.md`. Plan: `docs/ROADMAP.md`. Technika: `docs/AR
 
 ```
 game/                 # projekt Godot (project.godot)
-  autoload/           # globalne usługi (GameClock, SaveService, EventBus, DevConsole...)
+  autoload/           # globalne usługi (Log, EventBus, BuildInfo, GameClock, ScreenLayout...)
+  core/               # ogólne narzędzia bez węzłów (SemVer, FixedStepper...)
   sim/                # czysta logika symulacji, bez węzłów 3D (ekonomia, agenci, świat)
   world/              # sceny i skrypty świata 3D (sektory, kamera, gracz, obiekty)
   ui/                 # interfejs (responsywny, pion/poziom)
   data/               # dane gry (.tres / .json): przedmioty, receptury, surowce...
-  dev/                # tryb deweloperski
+  dev/                # tryb deweloperski (DevConsole jest autoloadem)
   tests/              # testy jednostkowe
   addons/             # zewnętrzne addony (tylko zatwierdzone)
 docs/                 # dokumentacja projektowa
@@ -66,6 +67,19 @@ concept-art/          # grafiki koncepcyjne
 tools/                # skrypty pomocnicze (build, eksport, generatory danych)
 .github/workflows/    # CI: testy, buildy APK / PC, wydania
 ```
+
+## Uruchamianie i testy
+
+- Godot 4.7.2 (wersja przypięta w `.github/workflows/ci.yml`). Lokalnie w sesji Claude:
+  `tools/ci/install_godot.sh 4.7.2 <katalog>` pobiera edytor (z `--templates` także szablony eksportu).
+- Testy: `GODOT=<ścieżka> tools/run_tests.sh [filtr]`. Nowe testy: `game/tests/unit/test_*.gd`,
+  klasa dziedziczy po `TestCase`, metody `test_*`.
+- Po dodaniu skryptów z `class_name` uruchom `godot --headless --path game --import` (cache klas).
+- Podgląd wizualny bez ekranu: `xvfb-run godot --path game --rendering-driver opengl3
+  --write-movie out.png --fixed-fps 30 --quit-after N` (rozdzielczość przez tymczasowy `override.cfg`).
+- CI przy każdym pushu: import + testy; poza PR także buildy APK/Windows/Linux jako artefakty.
+  Po pushu sprawdź wynik: `gh api repos/slota145/Evermarch-offline/actions/runs?per_page=3`.
+- Pliki `*.uid` i `*.import` commitujemy (Godot 4 ich wymaga). `.godot/` i `build/` nie.
 
 ## Commity
 

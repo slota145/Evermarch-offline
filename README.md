@@ -4,7 +4,7 @@ Offline'owy „symulator MMO” w świecie fantasy, inspirowany Albion Online: g
 przez graczy (tutaj: **symulowanych graczy**), crafting, zbieractwo, handel między miastami,
 gildie, terytoria, łodzie i okręty. Gra 3D z kamerą z góry, na **Androida** (pion i poziom) i **PC**.
 
-> Status: **przygotowanie projektu**. Kod gry jeszcze nie istnieje, zaczynamy od prototypu greybox.
+> Status: **M0 – fundament** gotowy (projekt Godot, CI, buildy). Następny etap: M1 – greybox.
 
 ## Dokumenty
 
@@ -20,3 +20,17 @@ gildie, terytoria, łodzie i okręty. Gra 3D z kamerą z góry, na **Androida** 
 
 - Silnik: **Godot 4.7.x** (renderer Mobile), GDScript ze statycznym typowaniem
 - Platformy: Android (APK, auto-aktualizacja z menu gry), Windows, Linux
+
+## Jak pobrać testowy build
+
+Każdy push buduje grę w GitHub Actions: zakładka **Actions** → ostatni udany przebieg „CI” →
+sekcja **Artifacts** (`evermarch-android-N` = APK, `evermarch-windows-N`, `evermarch-linux-N`).
+Artefakty są spakowane w ZIP; APK instaluje się po rozpakowaniu (wymaga zgody na instalację z nieznanych źródeł).
+
+## Jak uruchomić lokalnie
+
+1. Zainstaluj [Godot 4.7.2](https://godotengine.org/download).
+2. Otwórz `game/project.godot` w edytorze i naciśnij F5.
+3. Testy: `GODOT=/ścieżka/do/godot tools/run_tests.sh`.
+
+Tryb deweloperski: klawisz `~` / `F1` albo przycisk **DEV** na ekranie (w buildach debug).

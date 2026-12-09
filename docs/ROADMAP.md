@@ -12,14 +12,15 @@ Legenda: 🟦 fundament techniczny · 🟩 rozgrywka · 🟨 gospodarka · 🟥 
 Cel: pusty, ale poprawnie skonfigurowany projekt, który buduje się na Androida i PC.
 
 - [x] Repo: README, CLAUDE.md, GDD, roadmapa, decyzje, pytania otwarte, grafiki koncepcyjne
-- [ ] Projekt Godot 4.7 w `game/` (renderer Mobile, struktura folderów z CLAUDE.md)
-- [ ] Ustawienia okna: obsługa pionu i poziomu (`sensor` orientation), skalowanie UI
-- [ ] Framework testów (GUT lub gdUnit4) + pierwszy test
-- [ ] CI (GitHub Actions): testy headless przy każdym pushu
-- [ ] CI: eksport APK (debug) i build Windows/Linux jako artefakty
-- [ ] Wersjonowanie (`version` w projekcie + numer buildu z CI)
-- [ ] Szkielet autoloadów: `EventBus`, `GameClock`, `Log`
-- [ ] Szkielet trybu deweloperskiego: nakładka FPS + konsola z 1–2 komendami
+- [x] Projekt Godot 4.7 w `game/` (renderer Mobile, struktura folderów z CLAUDE.md)
+- [x] Ustawienia okna: obsługa pionu i poziomu (`sensor` orientation), skalowanie UI (`ScreenLayout`)
+- [x] Framework testów (własny, lekki runner) + pierwsze testy
+- [x] CI (GitHub Actions): testy headless przy każdym pushu
+- [x] CI: eksport APK (debug) i build Windows/Linux jako artefakty
+- [x] Wersjonowanie (`version` w projekcie + numer buildu z CI)
+- [x] Szkielet autoloadów: `EventBus`, `GameClock`, `Log`, `BuildInfo`, `ScreenLayout`
+- [x] Szkielet trybu deweloperskiego: nakładka FPS + konsola (help, version, timescale, pause, fps, clear, quit)
+- [x] Scena startowa (greybox) do sprawdzenia renderowania i orientacji na telefonie
 
 ## M1: Greybox, chodzenie po świecie 🟩
 Cel: postać chodzi po szarym terenie na telefonie i PC.

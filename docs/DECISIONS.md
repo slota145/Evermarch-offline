@@ -3,6 +3,16 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-09: M0, fundament
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-015 | Wersja silnika przypięta: **Godot 4.7.2-stable** (zmienna `GODOT_VERSION` w CI) | Najnowsza stabilna w dniu startu | Claude |
+| D-016 | **Własny, lekki runner testów** (`game/tests/run_tests.gd`, klasa `TestCase`) zamiast GUT/gdUnit4 | Zero zależności, brak ryzyka niezgodności addonu z 4.7, prosty w CI; migracja możliwa później | Claude (Q-003) |
+| D-017 | Skalowanie UI: `canvas_items` + `expand`, bazowy rozmiar 1280×720 (poziom) / 720×1280 (pion) przełączany przez `ScreenLayout` | Ten sam rozmiar elementów UI w obu orientacjach | Claude |
+| D-018 | Pakiet Androida: `com.evermarch.offline`; tylko arm64-v8a; eksport bez Gradle (do M3) | Nazwa pakietu jest trwała dla aktualizacji; arm64 = wszystkie telefony docelowe | Claude |
+| D-019 | Debug APK w CI podpisywany kluczem generowanym w każdym buildzie | Tylko do testów; stały klucz release dojdzie w M3 (sekrety CI) | Claude |
+
 ## 2026-12-09: Start projektu
 
 | # | Decyzja | Uzasadnienie | Źródło |

@@ -26,3 +26,8 @@ secrets/
 *.tmp
 .DS_Store
 Thumbs.db
+
+# Lokalne nadpisania ustawień Godota
+override.cfg
+# Generowane przez CI
+game/build_info.json
