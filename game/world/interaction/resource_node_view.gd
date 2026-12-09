@@ -78,12 +78,21 @@ func _refresh() -> void:
 	_label.modulate = Color(1, 1, 1, 0.35) if depleted else Color.WHITE
 
 
+## Shared box meshes (with their material) by size and colour: thousands of node
+## views use a few dozen distinct boxes.
+static var _boxes: Dictionary = {}
+
+
 func _add_box(parent: Node3D, size: Vector3, pos: Vector3, color: Color) -> MeshInstance3D:
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mesh.material = mat
+	var key := [size.snapped(Vector3.ONE * 0.01), color.to_html()]
+	var mesh: BoxMesh = _boxes.get(key)
+	if mesh == null:
+		mesh = BoxMesh.new()
+		mesh.size = size
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = color
+		mesh.material = mat
+		_boxes[key] = mesh
 	var inst := MeshInstance3D.new()
 	inst.mesh = mesh
 	inst.position = pos

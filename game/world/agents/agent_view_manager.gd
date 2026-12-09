@@ -6,6 +6,8 @@ extends Node3D
 
 const VIEW_RADIUS := 45.0
 const SCAN_SECONDS := 0.25
+## New views per frame at most (a crowd in town would otherwise appear in one frame).
+const MAX_NEW_PER_FRAME := 3
 
 var world: WorldState
 var focus: Node3D # usually the player
@@ -52,8 +54,13 @@ func _scan() -> void:
 		if not wanted.has(id):
 			_views[id].queue_free()
 			_views.erase(id)
+	var created := 0
 	for id: StringName in wanted:
 		if not _views.has(id):
+			if created >= MAX_NEW_PER_FRAME:
+				_scan_left = 0.0 # more next frame
+				continue
+			created += 1
 			var v := AgentView.new()
 			var ag: Agent = world.population.by_id[id]
 			v.setup(ag, world.character(id) if ag.owned else null, world.population.is_bandit(ag))

@@ -24,27 +24,23 @@ func setup(a: Agent, look: PlayerCharacter = null, is_bandit: bool = false) -> v
 	bandit = is_bandit
 	collision_layer = PhysicsLayers.AGENT
 	collision_mask = 0
-	var capsule := CapsuleMesh.new()
-	capsule.radius = 0.35
-	capsule.height = 1.7
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = COLORS.get(a.kind, Color.GRAY).lightened(0.12 * (a.tier - 1))
+	var color: Color = COLORS.get(a.kind, Color.GRAY).lightened(0.12 * (a.tier - 1))
 	if look:
-		mat.albedo_color = look.color
+		color = look.color
 	if bandit:
-		mat.albedo_color = Color("5a2a2a")
-	capsule.material = mat
+		color = Color("5a2a2a")
 	_mesh = MeshInstance3D.new()
-	_mesh.mesh = capsule
+	_mesh.mesh = _capsule(color)
 	_mesh.position.y = 0.85
 	if look:
 		_mesh.scale = Vector3(look.build, look.height, look.build)
 		_mesh.position.y = 0.85 * look.height
 	add_child(_mesh)
 	var nose := MeshInstance3D.new() # shows facing direction
-	var box := BoxMesh.new()
-	box.size = Vector3(0.2, 0.2, 0.3)
-	nose.mesh = box
+	if _nose == null:
+		_nose = BoxMesh.new()
+		_nose.size = Vector3(0.2, 0.2, 0.3)
+	nose.mesh = _nose
 	_mesh.add_child(nose)
 	nose.position = Vector3(0, 0.45, -0.35)
 	var shape := CapsuleShape3D.new()
@@ -74,6 +70,24 @@ func setup(a: Agent, look: PlayerCharacter = null, is_bandit: bool = false) -> v
 	_hp.visible = false
 	add_child(_hp)
 	set_in_party(false)
+
+
+static var _capsules: Dictionary = {}
+static var _nose: BoxMesh
+
+
+## Shared capsule mesh (and material) per colour.
+static func _capsule(color: Color) -> CapsuleMesh:
+	var key := color.to_html()
+	if not _capsules.has(key):
+		var capsule := CapsuleMesh.new()
+		capsule.radius = 0.35
+		capsule.height = 1.7
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = color
+		capsule.material = mat
+		_capsules[key] = capsule
+	return _capsules[key]
 
 
 ## Health bar over the head while hurt / fighting (ratio < 0 hides it).

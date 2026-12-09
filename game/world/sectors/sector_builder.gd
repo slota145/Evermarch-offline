@@ -96,64 +96,26 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 			var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sc, sc * rng.randf_range(0.85, 1.2), sc))
 			list.append(Transform3D(basis, Vector3(x, map.height_at(x, z), z)))
 		decor[kind] = list
-	return {"sector": s, "n": n, "origin": rect.position, "heights": heights, "colors": colors,
+	var out := {"sector": s, "n": n, "origin": rect.position, "heights": heights, "colors": colors,
 		"water": water, "decor": decor}
-
-
-static func _color(map: WorldMap, zones: ZoneMap, x: float, z: float, smp: Vector3) -> Color:
-	var p := Vector3(x, 0, z)
-	var b := map.biome_at(p)
-	var g1 := Color.from_string(str(b.get("ground", "6a8a4a")), Color.DARK_OLIVE_GREEN)
-	var g2 := Color.from_string(str(b.get("ground2", "6a8a4a")), g1)
-	var c := g1.lerp(g2, clampf(map.patch_noise(x, z) * 0.8 + 0.5, 0.0, 1.0))
-	c = c.lightened(clampf(smp.x / 40.0, 0.0, 0.2)) # higher plateaus a bit brighter
-	if smp.z > 0.15:
-		c = c.lerp(MUD, smoothstep(0.15, 0.5, smp.z))
-	var rd := map.road_distance(Vector2(x, z))
-	if rd < 3.2:
-		c = c.lerp(ROAD, 1.0 - smoothstep(1.4, 3.2, rd))
-	if zones:
-		var zone := zones.zone_at(p)
-		var mix: float = ZONE_MIX.get(zone, 0.1)
-		for d: Vector2 in [Vector2(2.5, 0), Vector2(-2.5, 0), Vector2(0, 2.5), Vector2(0, -2.5)]:
-			if zones.zone_at(Vector3(x + d.x, 0, z + d.y)) != zone:
-				mix = maxf(mix, 0.5) # border line
-				break
-		c = c.lerp(zones.color(zone), mix)
-	return c
-
-
-## Main thread: nodes for a computed sector (added under `parent`).
-static func build(data: Dictionary, world: WorldState, decor_colors: Dictionary) -> Node3D:
-	var root := Node3D.new()
-	var s: Vector2i = data["sector"]
-	root.name = "Sector_%s" % WorldMap.sector_name(s)
-	root.add_child(_terrain(data))
-	if data["water"]:
-		root.add_child(_water(world.map.sector_rect(s)))
-	var decor: Dictionary = data["decor"]
+	_mesh_arrays(out)
+	# Decor as ready MultiMesh buffers: {part: PackedFloat32Array}.
+	var buffers := {}
 	for kind: String in decor:
 		var list: Array = decor[kind]
 		if list.is_empty():
 			continue
 		for part: String in DECOR_PARTS.get(kind, [kind]):
-			root.add_child(_multimesh(part, list, decor_colors))
-	var uids: PackedStringArray = world.sector_nodes.get(s, PackedStringArray())
-	for uid in uids:
-		var st: ResourceNodeState = world.nodes.get(uid)
-		if st == null:
-			continue
-		var view := ResourceNodeView.new()
-		view.setup(st)
-		root.add_child(view)
-	return root
+			buffers[part] = _decor_buffer(part, list)
+	out["decor_buffers"] = buffers
+	return out
 
 
-static func _terrain(data: Dictionary) -> MeshInstance3D:
+## Terrain vertices, normals and triangles (pure, worker thread).
+static func _mesh_arrays(data: Dictionary) -> void:
 	var n: int = data["n"]
 	var origin: Vector2 = data["origin"]
 	var heights: PackedFloat32Array = data["heights"]
-	var colors: PackedColorArray = data["colors"]
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
 	verts.resize(n * n)
@@ -192,12 +154,98 @@ static func _terrain(data: Dictionary) -> MeshInstance3D:
 				idx[w + 4] = d
 				idx[w + 5] = c
 			w += 6
+	data["verts"] = verts
+	data["normals"] = normals
+	data["idx"] = idx
+
+
+## MultiMesh transform buffer (12 floats per instance), decor lifted onto the ground.
+static func _decor_buffer(kind: String, list: Array) -> PackedFloat32Array:
+	var buf := PackedFloat32Array()
+	buf.resize(list.size() * 12)
+	var lift := float(DECOR_LIFT.get(kind, 0.1))
+	for i in list.size():
+		var tr: Transform3D = list[i]
+		var o := tr.origin + Vector3(0, lift * tr.basis.y.length(), 0)
+		var b := tr.basis
+		var k := i * 12
+		buf[k] = b.x.x
+		buf[k + 1] = b.y.x
+		buf[k + 2] = b.z.x
+		buf[k + 3] = o.x
+		buf[k + 4] = b.x.y
+		buf[k + 5] = b.y.y
+		buf[k + 6] = b.z.y
+		buf[k + 7] = o.y
+		buf[k + 8] = b.x.z
+		buf[k + 9] = b.y.z
+		buf[k + 10] = b.z.z
+		buf[k + 11] = o.z
+	return buf
+
+
+static func _color(map: WorldMap, zones: ZoneMap, x: float, z: float, smp: Vector3) -> Color:
+	var p := Vector3(x, 0, z)
+	var b := map.biome_at(p)
+	var g1 := Color.from_string(str(b.get("ground", "6a8a4a")), Color.DARK_OLIVE_GREEN)
+	var g2 := Color.from_string(str(b.get("ground2", "6a8a4a")), g1)
+	var c := g1.lerp(g2, clampf(map.patch_noise(x, z) * 0.8 + 0.5, 0.0, 1.0))
+	c = c.lightened(clampf(smp.x / 40.0, 0.0, 0.2)) # higher plateaus a bit brighter
+	if smp.z > 0.15:
+		c = c.lerp(MUD, smoothstep(0.15, 0.5, smp.z))
+	var rd := map.road_distance(Vector2(x, z))
+	if rd < 3.2:
+		c = c.lerp(ROAD, 1.0 - smoothstep(1.4, 3.2, rd))
+	if zones:
+		var zone := zones.zone_at(p)
+		var mix: float = ZONE_MIX.get(zone, 0.1)
+		for d: Vector2 in [Vector2(2.5, 0), Vector2(-2.5, 0), Vector2(0, 2.5), Vector2(0, -2.5)]:
+			if zones.zone_at(Vector3(x + d.x, 0, z + d.y)) != zone:
+				mix = maxf(mix, 0.5) # border line
+				break
+		c = c.lerp(zones.color(zone), mix)
+	return c
+
+
+## Main thread: nodes for a computed sector (added under `parent`).
+## Terrain, water and decor of a sector. Resource node views are added separately
+## (add_node_views), a few per frame by the streamer.
+static func build(data: Dictionary, world: WorldState, decor_colors: Dictionary) -> Node3D:
+	var root := Node3D.new()
+	var s: Vector2i = data["sector"]
+	root.name = "Sector_%s" % WorldMap.sector_name(s)
+	if not data.has("verts"):
+		_mesh_arrays(data)
+	root.add_child(_terrain(data))
+	if data["water"]:
+		root.add_child(_water(world.map.sector_rect(s)))
+	var buffers: Dictionary = data.get("decor_buffers", {})
+	for part: String in buffers:
+		root.add_child(_multimesh(part, buffers[part], decor_colors))
+	return root
+
+
+## Adds views for up to `limit` of `uids` starting at `from`; returns the next index.
+static func add_node_views(root: Node3D, world: WorldState, uids: PackedStringArray, from: int, limit: int) -> int:
+	var i := from
+	while i < uids.size() and i < from + limit:
+		var st: ResourceNodeState = world.nodes.get(uids[i])
+		i += 1
+		if st == null:
+			continue
+		var view := ResourceNodeView.new()
+		view.setup(st)
+		root.add_child(view)
+	return i
+
+
+static func _terrain(data: Dictionary) -> MeshInstance3D:
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = verts
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	arrays[Mesh.ARRAY_COLOR] = colors
-	arrays[Mesh.ARRAY_INDEX] = idx
+	arrays[Mesh.ARRAY_VERTEX] = data["verts"]
+	arrays[Mesh.ARRAY_NORMAL] = data["normals"]
+	arrays[Mesh.ARRAY_COLOR] = data["colors"]
+	arrays[Mesh.ARRAY_INDEX] = data["idx"]
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	mesh.surface_set_material(0, _terrain_material())
@@ -239,16 +287,12 @@ static func _water(rect: Rect2) -> MeshInstance3D:
 	return inst
 
 
-static func _multimesh(kind: String, list: Array, decor_colors: Dictionary) -> MultiMeshInstance3D:
+static func _multimesh(kind: String, buffer: PackedFloat32Array, decor_colors: Dictionary) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = _decor_mesh(kind, Color.from_string(str(decor_colors.get(kind, "6a8a4a")), Color.OLIVE_DRAB))
-	mm.instance_count = list.size()
-	var lift := float(DECOR_LIFT.get(kind, 0.1))
-	for i in list.size():
-		var tr: Transform3D = list[i]
-		tr.origin.y += lift * tr.basis.y.length()
-		mm.set_instance_transform(i, tr)
+	mm.instance_count = buffer.size() / 12
+	mm.buffer = buffer
 	var inst := MultiMeshInstance3D.new()
 	inst.name = "Decor_" + kind
 	inst.multimesh = mm

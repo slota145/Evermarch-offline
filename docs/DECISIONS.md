@@ -34,6 +34,7 @@ Najnowsze na górze.
 | D-127 | Gospodarka agentów: przetwórcy kupują partie do 40 (było 12), więc konkurują o surowce; zbieracz wybiera tier o najlepszym zarobku na godzinę; przy cenie poniżej 60% bazowej część zbieraczy bierze pracę w mieście (podaż spada) | Surowce leżały na dolnej granicy cen (0,15 ceny bazowej): przetwórcy zawsze dostawali towar i obniżali oferty, a zbieracze nie mieli lepszego zajęcia | Claude |
 | D-128 | Sklep miejski sprzedaje narzędzia T1–T6 (×2,0 do ×1,5 ceny bazowej, sufit cenowy); zbieracz z narzędziem niższego tieru kupuje swoje za ≤60% oszczędności i wystawia zlecenie kupna; przetwórcy wyższych tierów dostają większy kapitał startowy | Kowale narzędzi bankrutowali, więc zbieracze T3+ zbierali T1–T2 i zalewali rynek | Claude |
 | D-129 | Zakupy miasta (zlecenia popytu) liczone w 6 częściach rozłożonych w czasie zamiast wszystkich naraz co 5 minut gry | Mniejszy jednorazowy koszt klatki | Claude |
+| D-130 | Sektor: siatka terenu i bufory dekoracji liczone w wątku roboczym; widoki węzłów surowców dodawane po 8 na klatkę (najbliższe sektory najpierw) i współdzielą siatki/materiały; widoki agentów tworzone najwyżej po 3 na klatkę, kapsuły współdzielone, glify imion rozgrzewane na starcie | Ścinki 45–65 ms przy wchodzeniu w nowy sektor i do miasta pełnego agentów (zrzut z telefonu) | Claude |
 
 ## 2026-12-09: M8a, otwarty świat
 

@@ -108,6 +108,22 @@ func _prewarm() -> void:
 	keep.outline_modulate = Color(0, 0, 0, 0.01)
 	views.add_child(keep)
 	keep.global_position = p
+	# Agent name tags: rasterize their glyphs now (a crowd in town would do it in one frame).
+	var glyphs := {}
+	for n: Variant in world.data.agents.get("names", []):
+		for ch in str(n):
+			glyphs[ch] = true
+	var names := Label3D.new()
+	names.text = "★☠ " + "".join(PackedStringArray(glyphs.keys())) + " " + "".join(PackedStringArray(glyphs.keys())).to_upper()
+	names.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	names.font_size = 48
+	names.pixel_size = 0.01
+	names.outline_size = 8
+	names.modulate = Color(1, 1, 1, 0.01)
+	names.outline_modulate = Color(0, 0, 0, 0.01)
+	views.add_child(names)
+	names.global_position = p
+	get_tree().create_timer(0.6).timeout.connect(names.queue_free)
 
 
 func _high() -> bool:
