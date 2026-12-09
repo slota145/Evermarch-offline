@@ -852,7 +852,7 @@ func _cmd_give(args: PackedStringArray) -> String:
 		var tools := args[0].begins_with("tools_t")
 		var tier := args[0].get_slice("_t", 1).to_int()
 		for def: ItemDef in Data.gd.items.values():
-			if def.tier == tier and (def.category == &"tool") == tools:
+			if def.tier == tier and (def.category == &"tool" if tools else def.category in [&"resource", &"refined"]):
 				ids.append(def.id)
 	elif Data.gd.items.has(StringName(args[0])):
 		ids.append(StringName(args[0]))
@@ -1105,7 +1105,7 @@ func _cmd_heal(_args: PackedStringArray) -> String:
 func _cmd_gear(args: PackedStringArray) -> String:
 	if args.size() < 2:
 		return "Usage: gear <sword|bow|fire_staff|holy_staff> <plate|leather|cloth> [tier]"
-	var tier := clampi(args[2].to_int(), 1, 3) if args.size() > 2 else 1
+	var tier := clampi(args[2].to_int(), 1, GameData.MAX_TIER) if args.size() > 2 else 1
 	var eq := world.active_character().equipment
 	var ids := ["%s_t%d" % [args[0], tier]]
 	for slot in ["head", "chest", "feet"]:
@@ -1119,12 +1119,21 @@ func _cmd_gear(args: PackedStringArray) -> String:
 
 func _cmd_tpcamp(args: PackedStringArray) -> String:
 	var kind := StringName(args[0]) if not args.is_empty() else &"wolf"
-	var tier := args[1].to_int() if args.size() > 1 else 1
+	var tier := args[1].to_int() if args.size() > 1 else 0
+	# Exact tier first (any tier when not given), then the closest tier; nearest camp wins ties.
+	var best: Dictionary = {}
+	var best_score := INF
 	for m in world.monsters.monsters:
-		if m["def"].id == kind and m["tier"] == tier:
-			var h: Vector3 = m["home"]
-			return _cmd_tp(PackedStringArray([str(h.x + 12.0), str(h.z)]))
-	return "No camp %s T%d" % [kind, tier]
+		if m["def"].id != kind:
+			continue
+		var score := (0.0 if tier == 0 else absf(float(m["tier"]) - tier) * 1.0e6) + (m["home"] as Vector3).distance_to(world.player_position)
+		if score < best_score:
+			best_score = score
+			best = m
+	if best.is_empty():
+		return "No camp %s" % kind
+	var h: Vector3 = best["home"]
+	return _cmd_tp(PackedStringArray([str(h.x + 12.0), str(h.z)])) + " (%s T%d)" % [kind, best["tier"]]
 
 
 func _cmd_killnear(_args: PackedStringArray) -> String:

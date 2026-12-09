@@ -59,6 +59,69 @@
   "time": 1.0
  },
  {
+  "id": "plank_t4",
+  "station": "sawmill",
+  "inputs": [
+   {
+    "item": "log_t4",
+    "count": 2
+   },
+   {
+    "item": "plank_t3",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "plank_t4",
+    "count": 1
+   }
+  ],
+  "time": 1.0
+ },
+ {
+  "id": "plank_t5",
+  "station": "sawmill",
+  "inputs": [
+   {
+    "item": "log_t5",
+    "count": 2
+   },
+   {
+    "item": "plank_t4",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "plank_t5",
+    "count": 1
+   }
+  ],
+  "time": 1.0
+ },
+ {
+  "id": "plank_t6",
+  "station": "sawmill",
+  "inputs": [
+   {
+    "item": "log_t6",
+    "count": 2
+   },
+   {
+    "item": "plank_t5",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "plank_t6",
+    "count": 1
+   }
+  ],
+  "time": 1.0
+ },
+ {
   "id": "block_t1",
   "station": "stonemason",
   "inputs": [
@@ -112,6 +175,69 @@
   "outputs": [
    {
     "item": "block_t3",
+    "count": 1
+   }
+  ],
+  "time": 1.0
+ },
+ {
+  "id": "block_t4",
+  "station": "stonemason",
+  "inputs": [
+   {
+    "item": "stone_t4",
+    "count": 2
+   },
+   {
+    "item": "block_t3",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "block_t4",
+    "count": 1
+   }
+  ],
+  "time": 1.0
+ },
+ {
+  "id": "block_t5",
+  "station": "stonemason",
+  "inputs": [
+   {
+    "item": "stone_t5",
+    "count": 2
+   },
+   {
+    "item": "block_t4",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "block_t5",
+    "count": 1
+   }
+  ],
+  "time": 1.0
+ },
+ {
+  "id": "block_t6",
+  "station": "stonemason",
+  "inputs": [
+   {
+    "item": "stone_t6",
+    "count": 2
+   },
+   {
+    "item": "block_t5",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "block_t6",
     "count": 1
    }
   ],
@@ -177,6 +303,313 @@
   "time": 1.0
  },
  {
+  "id": "bar_t4",
+  "station": "smelter",
+  "inputs": [
+   {
+    "item": "ore_t4",
+    "count": 2
+   },
+   {
+    "item": "bar_t3",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "bar_t4",
+    "count": 1
+   }
+  ],
+  "time": 1.0
+ },
+ {
+  "id": "bar_t5",
+  "station": "smelter",
+  "inputs": [
+   {
+    "item": "ore_t5",
+    "count": 2
+   },
+   {
+    "item": "bar_t4",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "bar_t5",
+    "count": 1
+   }
+  ],
+  "time": 1.0
+ },
+ {
+  "id": "bar_t6",
+  "station": "smelter",
+  "inputs": [
+   {
+    "item": "ore_t6",
+    "count": 2
+   },
+   {
+    "item": "bar_t5",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "bar_t6",
+    "count": 1
+   }
+  ],
+  "time": 1.0
+ },
+ {
+  "id": "cloth_t1",
+  "station": "loom",
+  "inputs": [
+   {
+    "item": "fiber_t1",
+    "count": 2
+   }
+  ],
+  "outputs": [
+   {
+    "item": "cloth_t1",
+    "count": 1
+   }
+  ],
+  "time": 1.0
+ },
+ {
+  "id": "cloth_t2",
+  "station": "loom",
+  "inputs": [
+   {
+    "item": "fiber_t2",
+    "count": 2
+   },
+   {
+    "item": "cloth_t1",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "cloth_t2",
+    "count": 1
+   }
+  ],
+  "time": 1.0
+ },
+ {
+  "id": "cloth_t3",
+  "station": "loom",
+  "inputs": [
+   {
+    "item": "fiber_t3",
+    "count": 2
+   },
+   {
+    "item": "cloth_t2",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "cloth_t3",
+    "count": 1
+   }
+  ],
+  "time": 1.0
+ },
+ {
+  "id": "cloth_t4",
+  "station": "loom",
+  "inputs": [
+   {
+    "item": "fiber_t4",
+    "count": 2
+   },
+   {
+    "item": "cloth_t3",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "cloth_t4",
+    "count": 1
+   }
+  ],
+  "time": 1.0
+ },
+ {
+  "id": "cloth_t5",
+  "station": "loom",
+  "inputs": [
+   {
+    "item": "fiber_t5",
+    "count": 2
+   },
+   {
+    "item": "cloth_t4",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "cloth_t5",
+    "count": 1
+   }
+  ],
+  "time": 1.0
+ },
+ {
+  "id": "cloth_t6",
+  "station": "loom",
+  "inputs": [
+   {
+    "item": "fiber_t6",
+    "count": 2
+   },
+   {
+    "item": "cloth_t5",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "cloth_t6",
+    "count": 1
+   }
+  ],
+  "time": 1.0
+ },
+ {
+  "id": "leather_t1",
+  "station": "tannery",
+  "inputs": [
+   {
+    "item": "hide_t1",
+    "count": 2
+   }
+  ],
+  "outputs": [
+   {
+    "item": "leather_t1",
+    "count": 1
+   }
+  ],
+  "time": 1.0
+ },
+ {
+  "id": "leather_t2",
+  "station": "tannery",
+  "inputs": [
+   {
+    "item": "hide_t2",
+    "count": 2
+   },
+   {
+    "item": "leather_t1",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "leather_t2",
+    "count": 1
+   }
+  ],
+  "time": 1.0
+ },
+ {
+  "id": "leather_t3",
+  "station": "tannery",
+  "inputs": [
+   {
+    "item": "hide_t3",
+    "count": 2
+   },
+   {
+    "item": "leather_t2",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "leather_t3",
+    "count": 1
+   }
+  ],
+  "time": 1.0
+ },
+ {
+  "id": "leather_t4",
+  "station": "tannery",
+  "inputs": [
+   {
+    "item": "hide_t4",
+    "count": 2
+   },
+   {
+    "item": "leather_t3",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "leather_t4",
+    "count": 1
+   }
+  ],
+  "time": 1.0
+ },
+ {
+  "id": "leather_t5",
+  "station": "tannery",
+  "inputs": [
+   {
+    "item": "hide_t5",
+    "count": 2
+   },
+   {
+    "item": "leather_t4",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "leather_t5",
+    "count": 1
+   }
+  ],
+  "time": 1.0
+ },
+ {
+  "id": "leather_t6",
+  "station": "tannery",
+  "inputs": [
+   {
+    "item": "hide_t6",
+    "count": 2
+   },
+   {
+    "item": "leather_t5",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "leather_t6",
+    "count": 1
+   }
+  ],
+  "time": 1.0
+ },
+ {
   "id": "axe_t1",
   "station": "workbench",
   "inputs": [
@@ -192,27 +625,6 @@
   "outputs": [
    {
     "item": "axe_t1",
-    "count": 1
-   }
-  ],
-  "time": 3.0
- },
- {
-  "id": "pickaxe_t1",
-  "station": "workbench",
-  "inputs": [
-   {
-    "item": "plank_t1",
-    "count": 3
-   },
-   {
-    "item": "bar_t1",
-    "count": 2
-   }
-  ],
-  "outputs": [
-   {
-    "item": "pickaxe_t1",
     "count": 1
    }
   ],
@@ -240,27 +652,6 @@
   "time": 3.0
  },
  {
-  "id": "pickaxe_t2",
-  "station": "workbench",
-  "inputs": [
-   {
-    "item": "plank_t2",
-    "count": 6
-   },
-   {
-    "item": "bar_t2",
-    "count": 4
-   }
-  ],
-  "outputs": [
-   {
-    "item": "pickaxe_t2",
-    "count": 1
-   }
-  ],
-  "time": 3.0
- },
- {
   "id": "axe_t3",
   "station": "workbench",
   "inputs": [
@@ -282,6 +673,111 @@
   "time": 3.0
  },
  {
+  "id": "axe_t4",
+  "station": "workbench",
+  "inputs": [
+   {
+    "item": "plank_t4",
+    "count": 6
+   },
+   {
+    "item": "bar_t4",
+    "count": 9
+   }
+  ],
+  "outputs": [
+   {
+    "item": "axe_t4",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "axe_t5",
+  "station": "workbench",
+  "inputs": [
+   {
+    "item": "plank_t5",
+    "count": 6
+   },
+   {
+    "item": "bar_t5",
+    "count": 9
+   }
+  ],
+  "outputs": [
+   {
+    "item": "axe_t5",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "axe_t6",
+  "station": "workbench",
+  "inputs": [
+   {
+    "item": "plank_t6",
+    "count": 6
+   },
+   {
+    "item": "bar_t6",
+    "count": 9
+   }
+  ],
+  "outputs": [
+   {
+    "item": "axe_t6",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "pickaxe_t1",
+  "station": "workbench",
+  "inputs": [
+   {
+    "item": "plank_t1",
+    "count": 3
+   },
+   {
+    "item": "bar_t1",
+    "count": 2
+   }
+  ],
+  "outputs": [
+   {
+    "item": "pickaxe_t1",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "pickaxe_t2",
+  "station": "workbench",
+  "inputs": [
+   {
+    "item": "plank_t2",
+    "count": 6
+   },
+   {
+    "item": "bar_t2",
+    "count": 4
+   }
+  ],
+  "outputs": [
+   {
+    "item": "pickaxe_t2",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
   "id": "pickaxe_t3",
   "station": "workbench",
   "inputs": [
@@ -297,6 +793,195 @@
   "outputs": [
    {
     "item": "pickaxe_t3",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "pickaxe_t4",
+  "station": "workbench",
+  "inputs": [
+   {
+    "item": "plank_t4",
+    "count": 9
+   },
+   {
+    "item": "bar_t4",
+    "count": 6
+   }
+  ],
+  "outputs": [
+   {
+    "item": "pickaxe_t4",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "pickaxe_t5",
+  "station": "workbench",
+  "inputs": [
+   {
+    "item": "plank_t5",
+    "count": 9
+   },
+   {
+    "item": "bar_t5",
+    "count": 6
+   }
+  ],
+  "outputs": [
+   {
+    "item": "pickaxe_t5",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "pickaxe_t6",
+  "station": "workbench",
+  "inputs": [
+   {
+    "item": "plank_t6",
+    "count": 9
+   },
+   {
+    "item": "bar_t6",
+    "count": 6
+   }
+  ],
+  "outputs": [
+   {
+    "item": "pickaxe_t6",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "sickle_t1",
+  "station": "workbench",
+  "inputs": [
+   {
+    "item": "plank_t1",
+    "count": 2
+   },
+   {
+    "item": "bar_t1",
+    "count": 2
+   }
+  ],
+  "outputs": [
+   {
+    "item": "sickle_t1",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "sickle_t2",
+  "station": "workbench",
+  "inputs": [
+   {
+    "item": "plank_t2",
+    "count": 4
+   },
+   {
+    "item": "bar_t2",
+    "count": 4
+   }
+  ],
+  "outputs": [
+   {
+    "item": "sickle_t2",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "sickle_t3",
+  "station": "workbench",
+  "inputs": [
+   {
+    "item": "plank_t3",
+    "count": 6
+   },
+   {
+    "item": "bar_t3",
+    "count": 6
+   }
+  ],
+  "outputs": [
+   {
+    "item": "sickle_t3",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "sickle_t4",
+  "station": "workbench",
+  "inputs": [
+   {
+    "item": "plank_t4",
+    "count": 6
+   },
+   {
+    "item": "bar_t4",
+    "count": 6
+   }
+  ],
+  "outputs": [
+   {
+    "item": "sickle_t4",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "sickle_t5",
+  "station": "workbench",
+  "inputs": [
+   {
+    "item": "plank_t5",
+    "count": 6
+   },
+   {
+    "item": "bar_t5",
+    "count": 6
+   }
+  ],
+  "outputs": [
+   {
+    "item": "sickle_t5",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "sickle_t6",
+  "station": "workbench",
+  "inputs": [
+   {
+    "item": "plank_t6",
+    "count": 6
+   },
+   {
+    "item": "bar_t6",
+    "count": 6
+   }
+  ],
+  "outputs": [
+   {
+    "item": "sickle_t6",
     "count": 1
    }
   ],
@@ -366,6 +1051,69 @@
   "time": 3.0
  },
  {
+  "id": "sword_t4",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "bar_t4",
+    "count": 4
+   },
+   {
+    "item": "plank_t4",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "sword_t4",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "sword_t5",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "bar_t5",
+    "count": 4
+   },
+   {
+    "item": "plank_t5",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "sword_t5",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "sword_t6",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "bar_t6",
+    "count": 4
+   },
+   {
+    "item": "plank_t6",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "sword_t6",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
   "id": "bow_t1",
   "station": "armory",
   "inputs": [
@@ -411,6 +1159,57 @@
   "outputs": [
    {
     "item": "bow_t3",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "bow_t4",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "plank_t4",
+    "count": 5
+   }
+  ],
+  "outputs": [
+   {
+    "item": "bow_t4",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "bow_t5",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "plank_t5",
+    "count": 5
+   }
+  ],
+  "outputs": [
+   {
+    "item": "bow_t5",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "bow_t6",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "plank_t6",
+    "count": 5
+   }
+  ],
+  "outputs": [
+   {
+    "item": "bow_t6",
     "count": 1
    }
   ],
@@ -480,6 +1279,69 @@
   "time": 3.0
  },
  {
+  "id": "fire_staff_t4",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "plank_t4",
+    "count": 3
+   },
+   {
+    "item": "bar_t4",
+    "count": 2
+   }
+  ],
+  "outputs": [
+   {
+    "item": "fire_staff_t4",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "fire_staff_t5",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "plank_t5",
+    "count": 3
+   },
+   {
+    "item": "bar_t5",
+    "count": 2
+   }
+  ],
+  "outputs": [
+   {
+    "item": "fire_staff_t5",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "fire_staff_t6",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "plank_t6",
+    "count": 3
+   },
+   {
+    "item": "bar_t6",
+    "count": 2
+   }
+  ],
+  "outputs": [
+   {
+    "item": "fire_staff_t6",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
   "id": "holy_staff_t1",
   "station": "armory",
   "inputs": [
@@ -543,6 +1405,69 @@
   "time": 3.0
  },
  {
+  "id": "holy_staff_t4",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "plank_t4",
+    "count": 3
+   },
+   {
+    "item": "block_t4",
+    "count": 2
+   }
+  ],
+  "outputs": [
+   {
+    "item": "holy_staff_t4",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "holy_staff_t5",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "plank_t5",
+    "count": 3
+   },
+   {
+    "item": "block_t5",
+    "count": 2
+   }
+  ],
+  "outputs": [
+   {
+    "item": "holy_staff_t5",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "holy_staff_t6",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "plank_t6",
+    "count": 3
+   },
+   {
+    "item": "block_t6",
+    "count": 2
+   }
+  ],
+  "outputs": [
+   {
+    "item": "holy_staff_t6",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
   "id": "plate_head_t1",
   "station": "armory",
   "inputs": [
@@ -588,6 +1513,57 @@
   "outputs": [
    {
     "item": "plate_head_t3",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "plate_head_t4",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "bar_t4",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "plate_head_t4",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "plate_head_t5",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "bar_t5",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "plate_head_t5",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "plate_head_t6",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "bar_t6",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "plate_head_t6",
     "count": 1
    }
   ],
@@ -645,6 +1621,57 @@
   "time": 3.0
  },
  {
+  "id": "plate_chest_t4",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "bar_t4",
+    "count": 6
+   }
+  ],
+  "outputs": [
+   {
+    "item": "plate_chest_t4",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "plate_chest_t5",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "bar_t5",
+    "count": 6
+   }
+  ],
+  "outputs": [
+   {
+    "item": "plate_chest_t5",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "plate_chest_t6",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "bar_t6",
+    "count": 6
+   }
+  ],
+  "outputs": [
+   {
+    "item": "plate_chest_t6",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
   "id": "plate_feet_t1",
   "station": "armory",
   "inputs": [
@@ -696,11 +1723,62 @@
   "time": 3.0
  },
  {
+  "id": "plate_feet_t4",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "bar_t4",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "plate_feet_t4",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "plate_feet_t5",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "bar_t5",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "plate_feet_t5",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "plate_feet_t6",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "bar_t6",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "plate_feet_t6",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
   "id": "leather_head_t1",
   "station": "armory",
   "inputs": [
    {
-    "item": "hide_t1",
+    "item": "leather_t1",
     "count": 3
    }
   ],
@@ -717,7 +1795,7 @@
   "station": "armory",
   "inputs": [
    {
-    "item": "hide_t2",
+    "item": "leather_t2",
     "count": 3
    }
   ],
@@ -734,7 +1812,7 @@
   "station": "armory",
   "inputs": [
    {
-    "item": "hide_t3",
+    "item": "leather_t3",
     "count": 3
    }
   ],
@@ -747,11 +1825,62 @@
   "time": 3.0
  },
  {
+  "id": "leather_head_t4",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "leather_t4",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "leather_head_t4",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "leather_head_t5",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "leather_t5",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "leather_head_t5",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "leather_head_t6",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "leather_t6",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "leather_head_t6",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
   "id": "leather_chest_t1",
   "station": "armory",
   "inputs": [
    {
-    "item": "hide_t1",
+    "item": "leather_t1",
     "count": 6
    }
   ],
@@ -768,7 +1897,7 @@
   "station": "armory",
   "inputs": [
    {
-    "item": "hide_t2",
+    "item": "leather_t2",
     "count": 6
    }
   ],
@@ -785,7 +1914,7 @@
   "station": "armory",
   "inputs": [
    {
-    "item": "hide_t3",
+    "item": "leather_t3",
     "count": 6
    }
   ],
@@ -798,11 +1927,62 @@
   "time": 3.0
  },
  {
+  "id": "leather_chest_t4",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "leather_t4",
+    "count": 6
+   }
+  ],
+  "outputs": [
+   {
+    "item": "leather_chest_t4",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "leather_chest_t5",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "leather_t5",
+    "count": 6
+   }
+  ],
+  "outputs": [
+   {
+    "item": "leather_chest_t5",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "leather_chest_t6",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "leather_t6",
+    "count": 6
+   }
+  ],
+  "outputs": [
+   {
+    "item": "leather_chest_t6",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
   "id": "leather_feet_t1",
   "station": "armory",
   "inputs": [
    {
-    "item": "hide_t1",
+    "item": "leather_t1",
     "count": 3
    }
   ],
@@ -819,7 +1999,7 @@
   "station": "armory",
   "inputs": [
    {
-    "item": "hide_t2",
+    "item": "leather_t2",
     "count": 3
    }
   ],
@@ -836,13 +2016,64 @@
   "station": "armory",
   "inputs": [
    {
-    "item": "hide_t3",
+    "item": "leather_t3",
     "count": 3
    }
   ],
   "outputs": [
    {
     "item": "leather_feet_t3",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "leather_feet_t4",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "leather_t4",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "leather_feet_t4",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "leather_feet_t5",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "leather_t5",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "leather_feet_t5",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "leather_feet_t6",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "leather_t6",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "leather_feet_t6",
     "count": 1
    }
   ],
@@ -900,6 +2131,57 @@
   "time": 3.0
  },
  {
+  "id": "cloth_head_t4",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "cloth_t4",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "cloth_head_t4",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "cloth_head_t5",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "cloth_t5",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "cloth_head_t5",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "cloth_head_t6",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "cloth_t6",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "cloth_head_t6",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
   "id": "cloth_chest_t1",
   "station": "armory",
   "inputs": [
@@ -951,6 +2233,57 @@
   "time": 3.0
  },
  {
+  "id": "cloth_chest_t4",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "cloth_t4",
+    "count": 6
+   }
+  ],
+  "outputs": [
+   {
+    "item": "cloth_chest_t4",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "cloth_chest_t5",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "cloth_t5",
+    "count": 6
+   }
+  ],
+  "outputs": [
+   {
+    "item": "cloth_chest_t5",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "cloth_chest_t6",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "cloth_t6",
+    "count": 6
+   }
+  ],
+  "outputs": [
+   {
+    "item": "cloth_chest_t6",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
   "id": "cloth_feet_t1",
   "station": "armory",
   "inputs": [
@@ -996,6 +2329,57 @@
   "outputs": [
    {
     "item": "cloth_feet_t3",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "cloth_feet_t4",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "cloth_t4",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "cloth_feet_t4",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "cloth_feet_t5",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "cloth_t5",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "cloth_feet_t5",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "cloth_feet_t6",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "cloth_t6",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "cloth_feet_t6",
     "count": 1
    }
   ],

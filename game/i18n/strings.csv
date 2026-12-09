@@ -46,6 +46,8 @@ STATION_SMELTER,Huta,Smelter
 STATION_SAWMILL,Tartak,Sawmill
 STATION_STONEMASON,Kamieniarz,Stonemason
 STATION_WORKBENCH,Warsztat,Workbench
+STATION_LOOM,Tkalnia,Loom
+STATION_TANNERY,Garbarnia,Tannery
 CATEGORY_RESOURCE,surowiec,resource
 CATEGORY_REFINED,materiał,material
 CATEGORY_TOOL,narzędzie,tool
@@ -150,6 +152,10 @@ PROF_SAWYER,tracz,sawyer
 PROF_MASON,kamieniarz,mason
 PROF_SMELTER,hutnik,smelter
 PROF_TOOLSMITH,kowal narzędzi,toolsmith
+PROF_HARVESTER,zbieracz włókna,fiber harvester
+PROF_HERBALIST,zielarz,herbalist
+PROF_WEAVER,tkacz,weaver
+PROF_TANNER,garbarz,tanner
 MENU_CHARACTERS,Postacie,Characters
 PAUSE_CHARACTERS,Postacie,Characters
 COMMON_CANCEL,Anuluj,Cancel
@@ -176,6 +182,8 @@ ACT_REST,Odpoczywa,Resting
 ACT_TREE,Zbiera drewno,Gathers wood
 ACT_ROCK,Łupie kamień,Quarries stone
 ACT_ORE,Wydobywa rudę,Mines ore
+ACT_FIBER,Zbiera włókno,Gathers fiber
+ACT_HERB,Zbiera zioła,Gathers herbs
 CARD_OWN,Twoja postać · %s,Your character · %s
 CARD_AGENT,Symulowany gracz · %s T%d,Simulated player · %s T%d
 CARD_STATUS,Teraz: %s,Now: %s
@@ -204,9 +212,9 @@ PARTY_NOTHING,Nie ma czego wziąć.,Nothing to take.
 PARTY_BAG_FULL,Twoja torba jest pełna.,Your bag is full.
 PARTY_LEFT_UNPAID,%s odchodzi z drużyny – nie masz srebra na zapłatę.,%s leaves the party – you can't pay.
 PARTY_LEFT_TIME,%s odchodzi z drużyny – kończy na dziś.,%s leaves the party – done for today.
-ITEM_HIDE_T1,Skóra T1,Hide T1
-ITEM_HIDE_T2,Skóra T2,Hide T2
-ITEM_HIDE_T3,Skóra T3,Hide T3
+ITEM_HIDE_T1,Skóra surowa T1,Raw hide T1
+ITEM_HIDE_T2,Skóra surowa T2,Raw hide T2
+ITEM_HIDE_T3,Skóra surowa T3,Raw hide T3
 ITEM_CLOTH_T1,Tkanina T1,Cloth T1
 ITEM_CLOTH_T2,Tkanina T2,Cloth T2
 ITEM_CLOTH_T3,Tkanina T3,Cloth T3
@@ -255,6 +263,9 @@ CATEGORY_ARMOR,zbroja,armor
 MONSTER_WOLF,Wilk,Wolf
 MONSTER_BOAR,Dzik,Boar
 MONSTER_BANDIT,Bandyta,Bandit
+MONSTER_BEAR,Niedźwiedź,Bear
+MONSTER_BANDIT_WARRIOR,Herszt bandytów,Bandit warlord
+MONSTER_DEER,Jeleń,Deer
 SKILL_SWORD_AUTO,Cios mieczem,Sword strike
 SKILL_SWORD_SLASH,Cięcie,Slash
 SKILL_SWORD_BLEED,Krwawe cięcie,Bleeding cut
@@ -294,6 +305,10 @@ SKILL_BOAR_GORE,Kły,Gore
 SKILL_BOAR_CHARGE,Szarża dzika,Boar charge
 SKILL_BANDIT_HIT,Cios,Hit
 SKILL_BANDIT_SMASH,Ciężki cios,Smash
+SKILL_BEAR_SWIPE,Cios łapą,Swipe
+SKILL_BEAR_MAUL,Szarpanie,Maul
+SKILL_WARRIOR_STRIKE,Cięcie,Strike
+SKILL_WARRIOR_WHIRL,Młyniec,Whirlwind
 COMBAT_DEAD,Nie żyjesz.,You are dead.
 COMBAT_STUNNED,Jesteś ogłuszony!,You are stunned!
 COMBAT_BUSY,Jeszcze rzucasz poprzednią umiejętność.,Still casting.
@@ -392,7 +407,7 @@ REPAIR_NOTHING,Ekwipunek nie wymaga naprawy.,Your gear needs no repair.
 REPAIR_NO_SILVER,Za mało srebra na naprawę.,Not enough silver for the repair.
 REPAIR_DONE,Ekwipunek naprawiony.,Gear repaired.
 MASTERY_TITLE,Specjalizacje,Specializations
-MASTERY_HINT,"Rosną od zabijania potworów i rozbójników używaną bronią i zbroją. T2 wymaga poziomu %d, T3 – %d.","They grow by killing monsters and outlaws with the weapon and armor you use. T2 needs level %d, T3 – %d."
+MASTERY_HINT,Rosną od zabijania potworów i rozbójników używaną bronią i zbroją. Wymagany poziom dla tierów T2–T6: %s.,They grow by killing monsters and outlaws with the weapon and armor you use. Level needed for tiers T2–T6: %s.
 MASTERY_UP,%s: poziom %d!,%s: level %d!
 MASTERY_SWORD,Miecz,Sword
 MASTERY_BOW,Łuk,Bow
@@ -426,3 +441,96 @@ MAP_TIER,"Tier: T%d (surowce, potwory, strefa)","Tier: T%d (resources, monsters,
 MAP_HINT,"Dotknij sektora, by zobaczyć szczegóły.",Tap a sector to see details.
 MAP_TELEPORT,Teleportuj tutaj (dev),Teleport here (dev)
 BIOME_ENTER,Teren: %s,Terrain: %s
+ITEM_LOG_T4,Kłoda T4,Log T4
+ITEM_LOG_T5,Kłoda T5,Log T5
+ITEM_LOG_T6,Kłoda T6,Log T6
+ITEM_STONE_T4,Kamień T4,Stone T4
+ITEM_STONE_T5,Kamień T5,Stone T5
+ITEM_STONE_T6,Kamień T6,Stone T6
+ITEM_ORE_T4,Ruda żelaza T4,Iron ore T4
+ITEM_ORE_T5,Ruda żelaza T5,Iron ore T5
+ITEM_ORE_T6,Ruda żelaza T6,Iron ore T6
+ITEM_FIBER_T1,Włókno T1,Fiber T1
+ITEM_FIBER_T2,Włókno T2,Fiber T2
+ITEM_FIBER_T3,Włókno T3,Fiber T3
+ITEM_FIBER_T4,Włókno T4,Fiber T4
+ITEM_FIBER_T5,Włókno T5,Fiber T5
+ITEM_FIBER_T6,Włókno T6,Fiber T6
+ITEM_HERB_T1,Zioła T1,Herbs T1
+ITEM_HERB_T2,Zioła T2,Herbs T2
+ITEM_HERB_T3,Zioła T3,Herbs T3
+ITEM_HERB_T4,Zioła T4,Herbs T4
+ITEM_HERB_T5,Zioła T5,Herbs T5
+ITEM_HERB_T6,Zioła T6,Herbs T6
+ITEM_HIDE_T4,Skóra surowa T4,Raw hide T4
+ITEM_HIDE_T5,Skóra surowa T5,Raw hide T5
+ITEM_HIDE_T6,Skóra surowa T6,Raw hide T6
+ITEM_PLANK_T4,Deska T4,Plank T4
+ITEM_PLANK_T5,Deska T5,Plank T5
+ITEM_PLANK_T6,Deska T6,Plank T6
+ITEM_BLOCK_T4,Blok kamienny T4,Stone block T4
+ITEM_BLOCK_T5,Blok kamienny T5,Stone block T5
+ITEM_BLOCK_T6,Blok kamienny T6,Stone block T6
+ITEM_BAR_T4,Sztabka żelaza T4,Iron bar T4
+ITEM_BAR_T5,Sztabka żelaza T5,Iron bar T5
+ITEM_BAR_T6,Sztabka żelaza T6,Iron bar T6
+ITEM_CLOTH_T4,Tkanina T4,Cloth T4
+ITEM_CLOTH_T5,Tkanina T5,Cloth T5
+ITEM_CLOTH_T6,Tkanina T6,Cloth T6
+ITEM_LEATHER_T1,Skóra garbowana T1,Leather T1
+ITEM_LEATHER_T2,Skóra garbowana T2,Leather T2
+ITEM_LEATHER_T3,Skóra garbowana T3,Leather T3
+ITEM_LEATHER_T4,Skóra garbowana T4,Leather T4
+ITEM_LEATHER_T5,Skóra garbowana T5,Leather T5
+ITEM_LEATHER_T6,Skóra garbowana T6,Leather T6
+ITEM_AXE_T4,Topór T4,Axe T4
+ITEM_AXE_T5,Topór T5,Axe T5
+ITEM_AXE_T6,Topór T6,Axe T6
+ITEM_PICKAXE_T4,Kilof T4,Pickaxe T4
+ITEM_PICKAXE_T5,Kilof T5,Pickaxe T5
+ITEM_PICKAXE_T6,Kilof T6,Pickaxe T6
+ITEM_SICKLE_T1,Sierp T1,Sickle T1
+ITEM_SICKLE_T2,Sierp T2,Sickle T2
+ITEM_SICKLE_T3,Sierp T3,Sickle T3
+ITEM_SICKLE_T4,Sierp T4,Sickle T4
+ITEM_SICKLE_T5,Sierp T5,Sickle T5
+ITEM_SICKLE_T6,Sierp T6,Sickle T6
+ITEM_SWORD_T4,Miecz T4,Sword T4
+ITEM_SWORD_T5,Miecz T5,Sword T5
+ITEM_SWORD_T6,Miecz T6,Sword T6
+ITEM_BOW_T4,Łuk T4,Bow T4
+ITEM_BOW_T5,Łuk T5,Bow T5
+ITEM_BOW_T6,Łuk T6,Bow T6
+ITEM_FIRE_STAFF_T4,Kostur ognia T4,Fire staff T4
+ITEM_FIRE_STAFF_T5,Kostur ognia T5,Fire staff T5
+ITEM_FIRE_STAFF_T6,Kostur ognia T6,Fire staff T6
+ITEM_HOLY_STAFF_T4,Kostur światła T4,Holy staff T4
+ITEM_HOLY_STAFF_T5,Kostur światła T5,Holy staff T5
+ITEM_HOLY_STAFF_T6,Kostur światła T6,Holy staff T6
+ITEM_PLATE_HEAD_T4,Hełm płytowy T4,Plate helmet T4
+ITEM_PLATE_HEAD_T5,Hełm płytowy T5,Plate helmet T5
+ITEM_PLATE_HEAD_T6,Hełm płytowy T6,Plate helmet T6
+ITEM_PLATE_CHEST_T4,Zbroja płytowa T4,Plate armor T4
+ITEM_PLATE_CHEST_T5,Zbroja płytowa T5,Plate armor T5
+ITEM_PLATE_CHEST_T6,Zbroja płytowa T6,Plate armor T6
+ITEM_PLATE_FEET_T4,Buty płytowe T4,Plate boots T4
+ITEM_PLATE_FEET_T5,Buty płytowe T5,Plate boots T5
+ITEM_PLATE_FEET_T6,Buty płytowe T6,Plate boots T6
+ITEM_LEATHER_HEAD_T4,Kaptur skórzany T4,Leather hood T4
+ITEM_LEATHER_HEAD_T5,Kaptur skórzany T5,Leather hood T5
+ITEM_LEATHER_HEAD_T6,Kaptur skórzany T6,Leather hood T6
+ITEM_LEATHER_CHEST_T4,Kurtka skórzana T4,Leather jacket T4
+ITEM_LEATHER_CHEST_T5,Kurtka skórzana T5,Leather jacket T5
+ITEM_LEATHER_CHEST_T6,Kurtka skórzana T6,Leather jacket T6
+ITEM_LEATHER_FEET_T4,Buty skórzane T4,Leather shoes T4
+ITEM_LEATHER_FEET_T5,Buty skórzane T5,Leather shoes T5
+ITEM_LEATHER_FEET_T6,Buty skórzane T6,Leather shoes T6
+ITEM_CLOTH_HEAD_T4,Kaptur maga T4,Mage cowl T4
+ITEM_CLOTH_HEAD_T5,Kaptur maga T5,Mage cowl T5
+ITEM_CLOTH_HEAD_T6,Kaptur maga T6,Mage cowl T6
+ITEM_CLOTH_CHEST_T4,Szata maga T4,Mage robe T4
+ITEM_CLOTH_CHEST_T5,Szata maga T5,Mage robe T5
+ITEM_CLOTH_CHEST_T6,Szata maga T6,Mage robe T6
+ITEM_CLOTH_FEET_T4,Sandały maga T4,Mage sandals T4
+ITEM_CLOTH_FEET_T5,Sandały maga T5,Mage sandals T5
+ITEM_CLOTH_FEET_T6,Sandały maga T6,Mage sandals T6

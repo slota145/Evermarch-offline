@@ -12,8 +12,8 @@ var half_size: float = 12.0
 var gate: Vector3 = Vector3(0, 0, 12)
 ## Station id -> offset from center (includes "market").
 var stations: Dictionary[StringName, Vector3] = {}
-## Typical distance from the town to resource nodes of tier 1..3 (abstract gathering trips).
-var gather_distance: Array[float] = [24.0, 44.0, 60.0]
+## Typical distance from the town to resource nodes of tier 1..6 (abstract gathering trips).
+var gather_distance: Array[float] = [80.0, 200.0, 330.0, 450.0, 560.0, 680.0]
 ## Units per day the city itself consumes (buys on its market): a source of silver, a sink of goods.
 var demand_per_day: Dictionary[StringName, float] = {}
 ## City buy price as a ratio of the base price (adapts over time).
@@ -36,8 +36,8 @@ static func from_dict(d: Dictionary) -> CityDef:
 	for k: String in st:
 		c.stations[StringName(k)] = _v(st[k])
 	var gdist: Array = d.get("gather_distance", [])
-	if gdist.size() >= 3:
-		c.gather_distance.assign(gdist.map(func(x: Variant) -> float: return float(x)))
+	for i in mini(gdist.size(), c.gather_distance.size()):
+		c.gather_distance[i] = float(gdist[i])
 	var dem: Dictionary = d.get("demand_per_day", {})
 	for k: String in dem:
 		c.demand_per_day[StringName(k)] = float(dem[k])
@@ -46,7 +46,7 @@ static func from_dict(d: Dictionary) -> CityDef:
 	for k: String in sh:
 		c.shop[StringName(k)] = float(sh[k])
 	for camp: Dictionary in d.get("camps", []):
-		c.camps.append({"monster": StringName(str(camp.get("monster", ""))), "tier": clampi(int(camp.get("tier", 1)), 1, 3),
+		c.camps.append({"monster": StringName(str(camp.get("monster", ""))), "tier": clampi(int(camp.get("tier", 1)), 1, GameData.MAX_TIER),
 			"pos": _v(camp.get("pos", [0, 0])), "count": maxi(1, int(camp.get("count", 1)))})
 	return c
 

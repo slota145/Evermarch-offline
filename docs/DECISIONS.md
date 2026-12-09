@@ -25,6 +25,12 @@ Najnowsze na górze.
 | D-118 | Materiały efektów (efekty, znaczniki obszaru, etykiety): po jednym egzemplarzu każdego rodzaju jest **trzymany przez całą grę i narysowany raz przy rozgrzewce** | Godot zwalnia skompilowane pipeline'y shadera razem z jego ostatnim materiałem, więc każdy nowy efekt kompilował je od nowa (ścinka 100–500 ms na telefonie, potwierdzone na programowym Vulkanie przez liczniki kompilacji) | Claude |
 | D-119 | Widoki potworów tworzone najwyżej po 2 na klatkę | Obóz wchodzący w zasięg tworzył kilka widoków naraz (~60 ms na telefonie) | Claude |
 | D-120 | Materiał potwora ma emisję włączoną na stałe (czarna = brak błysku); błysk trafienia zmienia tylko kolor. Materiały widoku potwora (ciało, głowa, paski HP, pierścień) trzymane na stałe i rysowane przy rozgrzewce | Przełączanie `emission_enabled` przy trafieniu to inny wariant shadera – kompilowany przy pierwszym trafieniu po przerwie (ścinka ~400 ms przy meteorycie w obozie) | Claude |
+| D-121 | Wszystkie przedmioty T1–T6 (surowce, półprodukty, narzędzia, bronie, zbroje), receptury i węzły generuje `tools/gen_items.py` (zastępuje `gen_gear.py`); wartości T1–T3 bez zmian, wyżej ×2,7 na tier; półprodukt = 2× surowiec + półprodukt tieru niżej | Jedno źródło prawdy dla łańcuchów; balans przez tabelę w skrypcie | Claude |
+| D-122 | Siła przedmiotów rośnie ~20%/tier liniowo (`tier_mult` 0,3 → T6 = 2,5×); potwory: HP +70%/tier, obrażenia +50%/tier, pancerz +40%/tier (wcześniej 90/60/50) | Ankieta autora: umiarkowany wzrost; potwory T6 nie mogą być gąbkami na HP | Autor (ankieta) + Claude |
+| D-123 | Nowe surowce: włókno → tkalnia → tkanina (zbroje materiałowe), skóra surowa (łup) → garbarnia → skóra garbowana (zbroje skórzane), zioła (na sprzedaż, pod alchemię); narzędzie: sierp (włókno, zioła) w zestawie startowym | Ankieta autora: tiery i nowe surowce naraz | Autor (ankieta) |
+| D-124 | Potwory: te same + niedźwiedź (od T4) i herszt bandytów (od T5) – pole `min_tier`; jeleń to zwierzyna łowna (`flee`): nie atakuje, ucieka od napastnika w obrębie smyczy | Ankieta autora: te same + 1–2 nowe | Autor (ankieta) |
+| D-125 | Wymagania specjalizacji tierów: poziomy 0/10/30/50/70/90, mnożnik sławy za tier 1/2,5/6/12/22/40 | Rozłożenie 100 poziomów na 6 tierów | Claude |
+| D-126 | Agenci: nowe zawody (zbieracz włókna, zielarz, tkacz, garbarz), 50 agentów na miasto, wzór tierów sięga T6; myśliwi sprzedają też łup-półprodukty (tkanina) | Łańcuchy nowych surowców działają bez gracza; T4–T6 rzadkie | Claude |
 
 ## 2026-12-09: M8a, otwarty świat
 

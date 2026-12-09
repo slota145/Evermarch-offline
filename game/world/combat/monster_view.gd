@@ -45,7 +45,7 @@ func setup(u: Combatant, d: MonsterDef, t: int) -> void:
 	_body.scale = Vector3.ONE * s
 	add_child(_body)
 	_mat = StandardMaterial3D.new()
-	_mat.albedo_color = d.color.darkened(0.15 * (t - 1))
+	_mat.albedo_color = d.color.darkened(minf(0.5, 0.1 * (t - 1)))
 	# Emission always on (black = no glow): toggling it would switch to another
 	# shader and compile it on the first hit.
 	_mat.emission_enabled = true
@@ -64,6 +64,16 @@ func setup(u: Combatant, d: MonsterDef, t: int) -> void:
 			b.size = Vector3(0.85, 0.8, 1.35)
 			mesh = b
 			height = 0.8
+		&"bear":
+			var b := BoxMesh.new()
+			b.size = Vector3(1.1, 1.1, 1.8)
+			mesh = b
+			height = 1.1
+		&"deer":
+			var b := BoxMesh.new()
+			b.size = Vector3(0.45, 0.7, 1.15)
+			mesh = b
+			height = 1.15
 		_:
 			var c := CapsuleMesh.new()
 			c.radius = 0.38
@@ -99,7 +109,7 @@ func setup(u: Combatant, d: MonsterDef, t: int) -> void:
 	_label.font_size = 40
 	_label.pixel_size = 0.01
 	_label.outline_size = 8
-	_label.modulate = Color("ffb0a0")
+	_label.modulate = Color("d8e8b0") if d.flee else Color("ffb0a0")
 	_label.position.y = top + 0.3
 	_label.visibility_range_end = 35.0
 	add_child(_label)

@@ -1,0 +1,162 @@
+#!/usr/bin/env python3
+"""Generates every item tier T1..T6 into game/data: items.json, recipes.json,
+resource_nodes.json, plus item names in game/i18n/strings.csv.
+
+Chains: raw resource (gathered or looted) -> refined (station) -> tools / weapons / armor.
+T1..T3 values of the original chains are kept as they were; higher tiers grow about x2.7.
+Replaces gen_gear.py. Edit the tables below and re-run:
+    python3 tools/gen_items.py
+"""
+import csv
+import json
+import os
+
+ROOT = os.path.join(os.path.dirname(__file__), "..", "game")
+TIERS = [1, 2, 3, 4, 5, 6]
+GROWTH = 2.7
+
+
+def grow(base):
+    """Extends a list of values for the first tiers to all TIERS (x GROWTH per tier, rounded)."""
+    out = list(base)
+    while len(out) < len(TIERS):
+        v = out[-1] * GROWTH
+        step = 10 if v < 1000 else 50 if v < 10000 else 100
+        out.append(int(round(v / step) * step))
+    return out
+
+
+# Raw resources: id: (pl, en, values, weight, node shape or None for loot, tool, node color)
+RAW = {
+    "log": ("Kłoda", "Log", grow([30, 90, 250]), 2.0, "tree", "axe", "4b6b3c"),
+    "stone": ("Kamień", "Stone", grow([30, 90, 250]), 3.0, "rock", "pickaxe", "8a8a84"),
+    "ore": ("Ruda żelaza", "Iron ore", grow([40, 120, 320]), 2.5, "ore", "pickaxe", "9a6b4f"),
+    "fiber": ("Włókno", "Fiber", grow([30, 90, 250]), 0.5, "fiber", "sickle", "c9b56a"),
+    "herb": ("Zioła", "Herbs", grow([40, 110, 300]), 0.3, "herb", "sickle", "6fae5a"),
+    "hide": ("Skóra surowa", "Raw hide", grow([40, 110, 300]), 1.5, None, None, ""),
+}
+# Refined: id: (pl, en, raw, station, weight, fixed values for the first tiers)
+REFINED = {
+    "plank": ("Deska", "Plank", "log", "sawmill", 1.0, [80, 300, 900]),
+    "block": ("Blok kamienny", "Stone block", "stone", "stonemason", 2.0, [80, 300, 900]),
+    "bar": ("Sztabka żelaza", "Iron bar", "ore", "smelter", 1.0, [100, 380, 1150]),
+    "cloth": ("Tkanina", "Cloth", "fiber", "loom", 0.5, []),
+    "leather": ("Skóra garbowana", "Leather", "hide", "tannery", 1.0, []),
+}
+REFINED_MARGIN = 1.13
+# Tools: type: (pl, en, inputs at T1 (scaled by tier), fixed values for the first tiers)
+TOOLS = {
+    "axe": ("Topór", "Axe", {"plank": 2, "bar": 3}, [550, 4000, 18000]),
+    "pickaxe": ("Kilof", "Pickaxe", {"plank": 3, "bar": 2}, [550, 4000, 18000]),
+    "sickle": ("Sierp", "Sickle", {"plank": 2, "bar": 2}, []),
+}
+TOOL_MARGIN = 1.15
+WEAPONS = {  # type: (pl, en, inputs {material: count}, weight)
+    "sword": ("Miecz", "Sword", {"bar": 4, "plank": 1}, 4.0),
+    "bow": ("Łuk", "Bow", {"plank": 5}, 3.0),
+    "fire_staff": ("Kostur ognia", "Fire staff", {"plank": 3, "bar": 2}, 3.0),
+    "holy_staff": ("Kostur światła", "Holy staff", {"plank": 3, "block": 2}, 3.0),
+}
+ARMOR_TYPES = {  # type: (pl by slot, en by slot, material)
+    "plate": ({"head": "Hełm płytowy", "chest": "Zbroja płytowa", "feet": "Buty płytowe"},
+              {"head": "Plate helmet", "chest": "Plate armor", "feet": "Plate boots"}, "bar"),
+    "leather": ({"head": "Kaptur skórzany", "chest": "Kurtka skórzana", "feet": "Buty skórzane"},
+                {"head": "Leather hood", "chest": "Leather jacket", "feet": "Leather shoes"}, "leather"),
+    "cloth": ({"head": "Kaptur maga", "chest": "Szata maga", "feet": "Sandały maga"},
+              {"head": "Mage cowl", "chest": "Mage robe", "feet": "Mage sandals"}, "cloth"),
+}
+ARMOR_COUNT = {"head": 3, "chest": 6, "feet": 3}
+ARMOR_WEIGHT = {"plate": 1.0, "leather": 0.6, "cloth": 0.35}
+SLOT_WEIGHT = {"head": 4.0, "chest": 8.0, "feet": 4.0}
+GEAR_MARGIN = 1.25
+
+
+def round_value(v):
+    step = 1 if v < 1000 else 5 if v < 10000 else 50
+    return int(round(v / step) * step)
+
+
+def main():
+    items, recipes, nodes, names = [], [], [], []
+    value = {}
+
+    def item(iid, category, t, weight, stack, v, pl, en, **extra):
+        items.append(dict({"id": iid, "category": category, "tier": t, "weight": weight, "max_stack": stack, "value": v}, **extra))
+        value[iid] = v
+        names.append((iid, f"{pl} T{t}", f"{en} T{t}"))
+
+    def recipe(iid, station, inputs, time):
+        recipes.append({"id": iid, "station": station,
+                        "inputs": [{"item": m, "count": n} for m, n in inputs.items()],
+                        "outputs": [{"item": iid, "count": 1}], "time": time})
+
+    for key, (pl, en, values, weight, shape, tool, color) in RAW.items():
+        for t in TIERS:
+            iid = f"{key}_t{t}"
+            item(iid, "resource", t, weight, 100, values[t - 1], pl, en)
+            if shape:
+                nodes.append({"id": f"{shape}_t{t}", "shape": shape, "item": iid, "tool_type": tool, "tier": t,
+                              "charges": 3 + t, "yield": 1, "gather_time": 2.0 + 0.5 * (t - 1),
+                              "respawn_time": 150 + 60 * (t - 1), "color": color})
+
+    for key, (pl, en, raw, station, weight, fixed) in REFINED.items():
+        for t in TIERS:
+            iid = f"{key}_t{t}"
+            inputs = {f"{raw}_t{t}": 2}
+            if t > 1:
+                inputs[f"{key}_t{t - 1}"] = 1
+            cost = sum(value[m] * n for m, n in inputs.items())
+            v = fixed[t - 1] if t <= len(fixed) else round_value(cost * REFINED_MARGIN)
+            item(iid, "refined", t, weight, 100, v, pl, en)
+            recipe(iid, station, inputs, 1.0)
+
+    for key, (pl, en, base, fixed) in TOOLS.items():
+        for t in TIERS:
+            iid = f"{key}_t{t}"
+            inputs = {f"{m}_t{t}": n * min(t, 3) for m, n in base.items()}  # T3+ costs grow with materials
+            cost = sum(value[m] * n for m, n in inputs.items())
+            v = fixed[t - 1] if t <= len(fixed) else round_value(cost * TOOL_MARGIN)
+            item(iid, "tool", t, 3.0, 1, v, pl, en, tool_type=key)
+            recipe(iid, "workbench", inputs, 3.0)
+
+    def gear(iid, extra, mats, weight, pl, en, t):
+        inputs = {f"{m}_t{t}": n for m, n in mats.items()}
+        cost = sum(value[m] * n for m, n in inputs.items())
+        item(iid, extra.pop("category"), t, weight, 1, round_value(cost * GEAR_MARGIN), pl, en, **extra)
+        recipe(iid, "armory", inputs, 3.0)
+
+    for wtype, (pl, en, mats, weight) in WEAPONS.items():
+        for t in TIERS:
+            gear(f"{wtype}_t{t}", {"category": "weapon", "weapon_type": wtype}, mats, weight, pl, en, t)
+    for atype, (pl, en, mat) in ARMOR_TYPES.items():
+        for slot, n in ARMOR_COUNT.items():
+            for t in TIERS:
+                w = round(SLOT_WEIGHT[slot] * ARMOR_WEIGHT[atype], 1)
+                gear(f"{atype}_{slot}_t{t}", {"category": "armor", "armor_type": atype, "slot": slot},
+                     {mat: n}, w, pl[slot], en[slot], t)
+
+    def dump(name, data):
+        with open(os.path.join(ROOT, "data", name), "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, indent=1)
+            f.write("\n")
+
+    dump("items.json", items)
+    dump("recipes.json", recipes)
+    dump("resource_nodes.json", nodes)
+
+    strings_path = os.path.join(ROOT, "i18n", "strings.csv")
+    rows = list(csv.reader(open(strings_path, encoding="utf-8")))
+    have = {r[0]: i for i, r in enumerate(rows)}
+    for iid, pl, en in names:
+        key = "ITEM_" + iid.upper()
+        if key in have:
+            rows[have[key]] = [key, pl, en]
+        else:
+            rows.append([key, pl, en])
+    with open(strings_path, "w", encoding="utf-8", newline="") as f:
+        csv.writer(f, lineterminator="\n").writerows(rows)
+    print(f"items: {len(items)}, recipes: {len(recipes)}, nodes: {len(nodes)}, names: {len(names)}")
+
+
+if __name__ == "__main__":
+    main()

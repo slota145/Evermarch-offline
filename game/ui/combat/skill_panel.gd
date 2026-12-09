@@ -81,7 +81,10 @@ func _add_mastery(m: Mastery) -> void:
 	head.add_theme_color_override("font_color", Color("d9b25f"))
 	_list.add_child(head)
 	var hint := Label.new()
-	hint.text = tr("MASTERY_HINT") % [Mastery.required_level(world.data, 2), Mastery.required_level(world.data, 3)]
+	var levels := PackedStringArray()
+	for tier in range(2, GameData.MAX_TIER + 1):
+		levels.append(str(Mastery.required_level(world.data, tier)))
+	hint.text = tr("MASTERY_HINT") % " / ".join(levels)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.add_theme_font_size_override("font_size", 14)
 	_list.add_child(hint)

@@ -13,7 +13,7 @@ func test_groups_follow_item_types() -> void:
 	var cloth: Array[StringName] = cat[&"armor"][&"cloth"]
 	assert_eq(cloth[0], &"cloth_head_t1")
 	assert_eq(cloth[1], &"cloth_chest_t1")
-	assert_eq(ItemCatalog.tiers_of(gd.items, cloth), [1, 2, 3] as Array[int])
+	assert_eq(ItemCatalog.tiers_of(gd.items, cloth), [1, 2, 3, 4, 5, 6] as Array[int])
 	var total := 0
 	for groups: Dictionary in cat.values():
 		for ids: Array[StringName] in groups.values():

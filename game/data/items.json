@@ -24,6 +24,30 @@
   "value": 250
  },
  {
+  "id": "log_t4",
+  "category": "resource",
+  "tier": 4,
+  "weight": 2.0,
+  "max_stack": 100,
+  "value": 680
+ },
+ {
+  "id": "log_t5",
+  "category": "resource",
+  "tier": 5,
+  "weight": 2.0,
+  "max_stack": 100,
+  "value": 1850
+ },
+ {
+  "id": "log_t6",
+  "category": "resource",
+  "tier": 6,
+  "weight": 2.0,
+  "max_stack": 100,
+  "value": 5000
+ },
+ {
   "id": "stone_t1",
   "category": "resource",
   "tier": 1,
@@ -46,6 +70,30 @@
   "weight": 3.0,
   "max_stack": 100,
   "value": 250
+ },
+ {
+  "id": "stone_t4",
+  "category": "resource",
+  "tier": 4,
+  "weight": 3.0,
+  "max_stack": 100,
+  "value": 680
+ },
+ {
+  "id": "stone_t5",
+  "category": "resource",
+  "tier": 5,
+  "weight": 3.0,
+  "max_stack": 100,
+  "value": 1850
+ },
+ {
+  "id": "stone_t6",
+  "category": "resource",
+  "tier": 6,
+  "weight": 3.0,
+  "max_stack": 100,
+  "value": 5000
  },
  {
   "id": "ore_t1",
@@ -72,130 +120,124 @@
   "value": 320
  },
  {
-  "id": "plank_t1",
-  "category": "refined",
-  "tier": 1,
-  "weight": 1.0,
+  "id": "ore_t4",
+  "category": "resource",
+  "tier": 4,
+  "weight": 2.5,
   "max_stack": 100,
-  "value": 80
+  "value": 860
  },
  {
-  "id": "plank_t2",
-  "category": "refined",
+  "id": "ore_t5",
+  "category": "resource",
+  "tier": 5,
+  "weight": 2.5,
+  "max_stack": 100,
+  "value": 2300
+ },
+ {
+  "id": "ore_t6",
+  "category": "resource",
+  "tier": 6,
+  "weight": 2.5,
+  "max_stack": 100,
+  "value": 6200
+ },
+ {
+  "id": "fiber_t1",
+  "category": "resource",
+  "tier": 1,
+  "weight": 0.5,
+  "max_stack": 100,
+  "value": 30
+ },
+ {
+  "id": "fiber_t2",
+  "category": "resource",
   "tier": 2,
-  "weight": 1.0,
+  "weight": 0.5,
+  "max_stack": 100,
+  "value": 90
+ },
+ {
+  "id": "fiber_t3",
+  "category": "resource",
+  "tier": 3,
+  "weight": 0.5,
+  "max_stack": 100,
+  "value": 250
+ },
+ {
+  "id": "fiber_t4",
+  "category": "resource",
+  "tier": 4,
+  "weight": 0.5,
+  "max_stack": 100,
+  "value": 680
+ },
+ {
+  "id": "fiber_t5",
+  "category": "resource",
+  "tier": 5,
+  "weight": 0.5,
+  "max_stack": 100,
+  "value": 1850
+ },
+ {
+  "id": "fiber_t6",
+  "category": "resource",
+  "tier": 6,
+  "weight": 0.5,
+  "max_stack": 100,
+  "value": 5000
+ },
+ {
+  "id": "herb_t1",
+  "category": "resource",
+  "tier": 1,
+  "weight": 0.3,
+  "max_stack": 100,
+  "value": 40
+ },
+ {
+  "id": "herb_t2",
+  "category": "resource",
+  "tier": 2,
+  "weight": 0.3,
+  "max_stack": 100,
+  "value": 110
+ },
+ {
+  "id": "herb_t3",
+  "category": "resource",
+  "tier": 3,
+  "weight": 0.3,
   "max_stack": 100,
   "value": 300
  },
  {
-  "id": "plank_t3",
-  "category": "refined",
-  "tier": 3,
-  "weight": 1.0,
+  "id": "herb_t4",
+  "category": "resource",
+  "tier": 4,
+  "weight": 0.3,
   "max_stack": 100,
-  "value": 900
+  "value": 810
  },
  {
-  "id": "block_t1",
-  "category": "refined",
-  "tier": 1,
-  "weight": 2.0,
+  "id": "herb_t5",
+  "category": "resource",
+  "tier": 5,
+  "weight": 0.3,
   "max_stack": 100,
-  "value": 80
+  "value": 2200
  },
  {
-  "id": "block_t2",
-  "category": "refined",
-  "tier": 2,
-  "weight": 2.0,
+  "id": "herb_t6",
+  "category": "resource",
+  "tier": 6,
+  "weight": 0.3,
   "max_stack": 100,
-  "value": 300
- },
- {
-  "id": "block_t3",
-  "category": "refined",
-  "tier": 3,
-  "weight": 2.0,
-  "max_stack": 100,
-  "value": 900
- },
- {
-  "id": "bar_t1",
-  "category": "refined",
-  "tier": 1,
-  "weight": 1.0,
-  "max_stack": 100,
-  "value": 100
- },
- {
-  "id": "bar_t2",
-  "category": "refined",
-  "tier": 2,
-  "weight": 1.0,
-  "max_stack": 100,
-  "value": 380
- },
- {
-  "id": "bar_t3",
-  "category": "refined",
-  "tier": 3,
-  "weight": 1.0,
-  "max_stack": 100,
-  "value": 1150
- },
- {
-  "id": "axe_t1",
-  "category": "tool",
-  "tier": 1,
-  "weight": 3.0,
-  "max_stack": 1,
-  "tool_type": "axe",
-  "value": 550
- },
- {
-  "id": "axe_t2",
-  "category": "tool",
-  "tier": 2,
-  "weight": 3.0,
-  "max_stack": 1,
-  "tool_type": "axe",
-  "value": 4000
- },
- {
-  "id": "axe_t3",
-  "category": "tool",
-  "tier": 3,
-  "weight": 3.0,
-  "max_stack": 1,
-  "tool_type": "axe",
-  "value": 18000
- },
- {
-  "id": "pickaxe_t1",
-  "category": "tool",
-  "tier": 1,
-  "weight": 3.0,
-  "max_stack": 1,
-  "tool_type": "pickaxe",
-  "value": 550
- },
- {
-  "id": "pickaxe_t2",
-  "category": "tool",
-  "tier": 2,
-  "weight": 3.0,
-  "max_stack": 1,
-  "tool_type": "pickaxe",
-  "value": 4000
- },
- {
-  "id": "pickaxe_t3",
-  "category": "tool",
-  "tier": 3,
-  "weight": 3.0,
-  "max_stack": 1,
-  "tool_type": "pickaxe",
-  "value": 18000
+  "value": 5950
  },
  {
   "id": "hide_t1",
@@ -222,404 +264,1184 @@
   "value": 300
  },
  {
-  "id": "cloth_t1",
+  "id": "hide_t4",
   "category": "resource",
+  "tier": 4,
+  "weight": 1.5,
+  "max_stack": 100,
+  "value": 810
+ },
+ {
+  "id": "hide_t5",
+  "category": "resource",
+  "tier": 5,
+  "weight": 1.5,
+  "max_stack": 100,
+  "value": 2200
+ },
+ {
+  "id": "hide_t6",
+  "category": "resource",
+  "tier": 6,
+  "weight": 1.5,
+  "max_stack": 100,
+  "value": 5950
+ },
+ {
+  "id": "plank_t1",
+  "category": "refined",
   "tier": 1,
-  "weight": 0.5,
+  "weight": 1.0,
   "max_stack": 100,
-  "value": 40
+  "value": 80
  },
  {
-  "id": "cloth_t2",
-  "category": "resource",
+  "id": "plank_t2",
+  "category": "refined",
   "tier": 2,
-  "weight": 0.5,
-  "max_stack": 100,
-  "value": 110
- },
- {
-  "id": "cloth_t3",
-  "category": "resource",
-  "tier": 3,
-  "weight": 0.5,
+  "weight": 1.0,
   "max_stack": 100,
   "value": 300
  },
  {
-  "id": "sword_t1",
-  "tier": 1,
-  "weight": 4.0,
-  "max_stack": 1,
-  "value": 600,
-  "category": "weapon",
-  "weapon_type": "sword"
- },
- {
-  "id": "sword_t2",
-  "tier": 2,
-  "weight": 4.0,
-  "max_stack": 1,
-  "value": 2275,
-  "category": "weapon",
-  "weapon_type": "sword"
- },
- {
-  "id": "sword_t3",
+  "id": "plank_t3",
+  "category": "refined",
   "tier": 3,
-  "weight": 4.0,
-  "max_stack": 1,
-  "value": 6875,
-  "category": "weapon",
-  "weapon_type": "sword"
+  "weight": 1.0,
+  "max_stack": 100,
+  "value": 900
  },
  {
-  "id": "bow_t1",
+  "id": "plank_t4",
+  "category": "refined",
+  "tier": 4,
+  "weight": 1.0,
+  "max_stack": 100,
+  "value": 2555
+ },
+ {
+  "id": "plank_t5",
+  "category": "refined",
+  "tier": 5,
+  "weight": 1.0,
+  "max_stack": 100,
+  "value": 7070
+ },
+ {
+  "id": "plank_t6",
+  "category": "refined",
+  "tier": 6,
+  "weight": 1.0,
+  "max_stack": 100,
+  "value": 19300
+ },
+ {
+  "id": "block_t1",
+  "category": "refined",
   "tier": 1,
-  "weight": 3.0,
-  "max_stack": 1,
-  "value": 500,
-  "category": "weapon",
-  "weapon_type": "bow"
+  "weight": 2.0,
+  "max_stack": 100,
+  "value": 80
  },
  {
-  "id": "bow_t2",
+  "id": "block_t2",
+  "category": "refined",
   "tier": 2,
-  "weight": 3.0,
-  "max_stack": 1,
-  "value": 1875,
-  "category": "weapon",
-  "weapon_type": "bow"
+  "weight": 2.0,
+  "max_stack": 100,
+  "value": 300
  },
  {
-  "id": "bow_t3",
+  "id": "block_t3",
+  "category": "refined",
   "tier": 3,
-  "weight": 3.0,
-  "max_stack": 1,
-  "value": 5625,
-  "category": "weapon",
-  "weapon_type": "bow"
+  "weight": 2.0,
+  "max_stack": 100,
+  "value": 900
  },
  {
-  "id": "fire_staff_t1",
+  "id": "block_t4",
+  "category": "refined",
+  "tier": 4,
+  "weight": 2.0,
+  "max_stack": 100,
+  "value": 2555
+ },
+ {
+  "id": "block_t5",
+  "category": "refined",
+  "tier": 5,
+  "weight": 2.0,
+  "max_stack": 100,
+  "value": 7070
+ },
+ {
+  "id": "block_t6",
+  "category": "refined",
+  "tier": 6,
+  "weight": 2.0,
+  "max_stack": 100,
+  "value": 19300
+ },
+ {
+  "id": "bar_t1",
+  "category": "refined",
+  "tier": 1,
+  "weight": 1.0,
+  "max_stack": 100,
+  "value": 100
+ },
+ {
+  "id": "bar_t2",
+  "category": "refined",
+  "tier": 2,
+  "weight": 1.0,
+  "max_stack": 100,
+  "value": 380
+ },
+ {
+  "id": "bar_t3",
+  "category": "refined",
+  "tier": 3,
+  "weight": 1.0,
+  "max_stack": 100,
+  "value": 1150
+ },
+ {
+  "id": "bar_t4",
+  "category": "refined",
+  "tier": 4,
+  "weight": 1.0,
+  "max_stack": 100,
+  "value": 3245
+ },
+ {
+  "id": "bar_t5",
+  "category": "refined",
+  "tier": 5,
+  "weight": 1.0,
+  "max_stack": 100,
+  "value": 8865
+ },
+ {
+  "id": "bar_t6",
+  "category": "refined",
+  "tier": 6,
+  "weight": 1.0,
+  "max_stack": 100,
+  "value": 24050
+ },
+ {
+  "id": "cloth_t1",
+  "category": "refined",
+  "tier": 1,
+  "weight": 0.5,
+  "max_stack": 100,
+  "value": 68
+ },
+ {
+  "id": "cloth_t2",
+  "category": "refined",
+  "tier": 2,
+  "weight": 0.5,
+  "max_stack": 100,
+  "value": 280
+ },
+ {
+  "id": "cloth_t3",
+  "category": "refined",
+  "tier": 3,
+  "weight": 0.5,
+  "max_stack": 100,
+  "value": 881
+ },
+ {
+  "id": "cloth_t4",
+  "category": "refined",
+  "tier": 4,
+  "weight": 0.5,
+  "max_stack": 100,
+  "value": 2530
+ },
+ {
+  "id": "cloth_t5",
+  "category": "refined",
+  "tier": 5,
+  "weight": 0.5,
+  "max_stack": 100,
+  "value": 7040
+ },
+ {
+  "id": "cloth_t6",
+  "category": "refined",
+  "tier": 6,
+  "weight": 0.5,
+  "max_stack": 100,
+  "value": 19250
+ },
+ {
+  "id": "leather_t1",
+  "category": "refined",
+  "tier": 1,
+  "weight": 1.0,
+  "max_stack": 100,
+  "value": 90
+ },
+ {
+  "id": "leather_t2",
+  "category": "refined",
+  "tier": 2,
+  "weight": 1.0,
+  "max_stack": 100,
+  "value": 350
+ },
+ {
+  "id": "leather_t3",
+  "category": "refined",
+  "tier": 3,
+  "weight": 1.0,
+  "max_stack": 100,
+  "value": 1075
+ },
+ {
+  "id": "leather_t4",
+  "category": "refined",
+  "tier": 4,
+  "weight": 1.0,
+  "max_stack": 100,
+  "value": 3045
+ },
+ {
+  "id": "leather_t5",
+  "category": "refined",
+  "tier": 5,
+  "weight": 1.0,
+  "max_stack": 100,
+  "value": 8415
+ },
+ {
+  "id": "leather_t6",
+  "category": "refined",
+  "tier": 6,
+  "weight": 1.0,
+  "max_stack": 100,
+  "value": 22950
+ },
+ {
+  "id": "axe_t1",
+  "category": "tool",
   "tier": 1,
   "weight": 3.0,
   "max_stack": 1,
   "value": 550,
-  "category": "weapon",
-  "weapon_type": "fire_staff"
+  "tool_type": "axe"
  },
  {
-  "id": "fire_staff_t2",
+  "id": "axe_t2",
+  "category": "tool",
   "tier": 2,
   "weight": 3.0,
   "max_stack": 1,
-  "value": 2075,
-  "category": "weapon",
-  "weapon_type": "fire_staff"
+  "value": 4000,
+  "tool_type": "axe"
  },
  {
-  "id": "fire_staff_t3",
+  "id": "axe_t3",
+  "category": "tool",
   "tier": 3,
   "weight": 3.0,
   "max_stack": 1,
-  "value": 6250,
-  "category": "weapon",
-  "weapon_type": "fire_staff"
+  "value": 18000,
+  "tool_type": "axe"
  },
  {
-  "id": "holy_staff_t1",
+  "id": "axe_t4",
+  "category": "tool",
+  "tier": 4,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 51200,
+  "tool_type": "axe"
+ },
+ {
+  "id": "axe_t5",
+  "category": "tool",
+  "tier": 5,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 140550,
+  "tool_type": "axe"
+ },
+ {
+  "id": "axe_t6",
+  "category": "tool",
+  "tier": 6,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 382100,
+  "tool_type": "axe"
+ },
+ {
+  "id": "pickaxe_t1",
+  "category": "tool",
+  "tier": 1,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 550,
+  "tool_type": "pickaxe"
+ },
+ {
+  "id": "pickaxe_t2",
+  "category": "tool",
+  "tier": 2,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 4000,
+  "tool_type": "pickaxe"
+ },
+ {
+  "id": "pickaxe_t3",
+  "category": "tool",
+  "tier": 3,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 18000,
+  "tool_type": "pickaxe"
+ },
+ {
+  "id": "pickaxe_t4",
+  "category": "tool",
+  "tier": 4,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 48850,
+  "tool_type": "pickaxe"
+ },
+ {
+  "id": "pickaxe_t5",
+  "category": "tool",
+  "tier": 5,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 134350,
+  "tool_type": "pickaxe"
+ },
+ {
+  "id": "pickaxe_t6",
+  "category": "tool",
+  "tier": 6,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 365700,
+  "tool_type": "pickaxe"
+ },
+ {
+  "id": "sickle_t1",
+  "category": "tool",
+  "tier": 1,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 414,
+  "tool_type": "sickle"
+ },
+ {
+  "id": "sickle_t2",
+  "category": "tool",
+  "tier": 2,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 3130,
+  "tool_type": "sickle"
+ },
+ {
+  "id": "sickle_t3",
+  "category": "tool",
+  "tier": 3,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 14150,
+  "tool_type": "sickle"
+ },
+ {
+  "id": "sickle_t4",
+  "category": "tool",
+  "tier": 4,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 40000,
+  "tool_type": "sickle"
+ },
+ {
+  "id": "sickle_t5",
+  "category": "tool",
+  "tier": 5,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 109950,
+  "tool_type": "sickle"
+ },
+ {
+  "id": "sickle_t6",
+  "category": "tool",
+  "tier": 6,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 299100,
+  "tool_type": "sickle"
+ },
+ {
+  "id": "sword_t1",
+  "category": "weapon",
+  "tier": 1,
+  "weight": 4.0,
+  "max_stack": 1,
+  "value": 600,
+  "weapon_type": "sword"
+ },
+ {
+  "id": "sword_t2",
+  "category": "weapon",
+  "tier": 2,
+  "weight": 4.0,
+  "max_stack": 1,
+  "value": 2275,
+  "weapon_type": "sword"
+ },
+ {
+  "id": "sword_t3",
+  "category": "weapon",
+  "tier": 3,
+  "weight": 4.0,
+  "max_stack": 1,
+  "value": 6875,
+  "weapon_type": "sword"
+ },
+ {
+  "id": "sword_t4",
+  "category": "weapon",
+  "tier": 4,
+  "weight": 4.0,
+  "max_stack": 1,
+  "value": 19400,
+  "weapon_type": "sword"
+ },
+ {
+  "id": "sword_t5",
+  "category": "weapon",
+  "tier": 5,
+  "weight": 4.0,
+  "max_stack": 1,
+  "value": 53150,
+  "weapon_type": "sword"
+ },
+ {
+  "id": "sword_t6",
+  "category": "weapon",
+  "tier": 6,
+  "weight": 4.0,
+  "max_stack": 1,
+  "value": 144400,
+  "weapon_type": "sword"
+ },
+ {
+  "id": "bow_t1",
+  "category": "weapon",
   "tier": 1,
   "weight": 3.0,
   "max_stack": 1,
   "value": 500,
-  "category": "weapon",
-  "weapon_type": "holy_staff"
+  "weapon_type": "bow"
  },
  {
-  "id": "holy_staff_t2",
+  "id": "bow_t2",
+  "category": "weapon",
   "tier": 2,
   "weight": 3.0,
   "max_stack": 1,
   "value": 1875,
-  "category": "weapon",
-  "weapon_type": "holy_staff"
+  "weapon_type": "bow"
  },
  {
-  "id": "holy_staff_t3",
+  "id": "bow_t3",
+  "category": "weapon",
   "tier": 3,
   "weight": 3.0,
   "max_stack": 1,
   "value": 5625,
+  "weapon_type": "bow"
+ },
+ {
+  "id": "bow_t4",
   "category": "weapon",
+  "tier": 4,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 15950,
+  "weapon_type": "bow"
+ },
+ {
+  "id": "bow_t5",
+  "category": "weapon",
+  "tier": 5,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 44200,
+  "weapon_type": "bow"
+ },
+ {
+  "id": "bow_t6",
+  "category": "weapon",
+  "tier": 6,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 120600,
+  "weapon_type": "bow"
+ },
+ {
+  "id": "fire_staff_t1",
+  "category": "weapon",
+  "tier": 1,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 550,
+  "weapon_type": "fire_staff"
+ },
+ {
+  "id": "fire_staff_t2",
+  "category": "weapon",
+  "tier": 2,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 2075,
+  "weapon_type": "fire_staff"
+ },
+ {
+  "id": "fire_staff_t3",
+  "category": "weapon",
+  "tier": 3,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 6250,
+  "weapon_type": "fire_staff"
+ },
+ {
+  "id": "fire_staff_t4",
+  "category": "weapon",
+  "tier": 4,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 17700,
+  "weapon_type": "fire_staff"
+ },
+ {
+  "id": "fire_staff_t5",
+  "category": "weapon",
+  "tier": 5,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 48700,
+  "weapon_type": "fire_staff"
+ },
+ {
+  "id": "fire_staff_t6",
+  "category": "weapon",
+  "tier": 6,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 132500,
+  "weapon_type": "fire_staff"
+ },
+ {
+  "id": "holy_staff_t1",
+  "category": "weapon",
+  "tier": 1,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 500,
+  "weapon_type": "holy_staff"
+ },
+ {
+  "id": "holy_staff_t2",
+  "category": "weapon",
+  "tier": 2,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 1875,
+  "weapon_type": "holy_staff"
+ },
+ {
+  "id": "holy_staff_t3",
+  "category": "weapon",
+  "tier": 3,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 5625,
+  "weapon_type": "holy_staff"
+ },
+ {
+  "id": "holy_staff_t4",
+  "category": "weapon",
+  "tier": 4,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 15950,
+  "weapon_type": "holy_staff"
+ },
+ {
+  "id": "holy_staff_t5",
+  "category": "weapon",
+  "tier": 5,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 44200,
+  "weapon_type": "holy_staff"
+ },
+ {
+  "id": "holy_staff_t6",
+  "category": "weapon",
+  "tier": 6,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 120600,
   "weapon_type": "holy_staff"
  },
  {
   "id": "plate_head_t1",
+  "category": "armor",
   "tier": 1,
   "weight": 4.0,
   "max_stack": 1,
   "value": 375,
-  "category": "armor",
   "armor_type": "plate",
   "slot": "head"
  },
  {
   "id": "plate_head_t2",
+  "category": "armor",
   "tier": 2,
   "weight": 4.0,
   "max_stack": 1,
   "value": 1425,
-  "category": "armor",
   "armor_type": "plate",
   "slot": "head"
  },
  {
   "id": "plate_head_t3",
+  "category": "armor",
   "tier": 3,
   "weight": 4.0,
   "max_stack": 1,
-  "value": 4312,
+  "value": 4310,
+  "armor_type": "plate",
+  "slot": "head"
+ },
+ {
+  "id": "plate_head_t4",
   "category": "armor",
+  "tier": 4,
+  "weight": 4.0,
+  "max_stack": 1,
+  "value": 12150,
+  "armor_type": "plate",
+  "slot": "head"
+ },
+ {
+  "id": "plate_head_t5",
+  "category": "armor",
+  "tier": 5,
+  "weight": 4.0,
+  "max_stack": 1,
+  "value": 33250,
+  "armor_type": "plate",
+  "slot": "head"
+ },
+ {
+  "id": "plate_head_t6",
+  "category": "armor",
+  "tier": 6,
+  "weight": 4.0,
+  "max_stack": 1,
+  "value": 90200,
   "armor_type": "plate",
   "slot": "head"
  },
  {
   "id": "plate_chest_t1",
+  "category": "armor",
   "tier": 1,
   "weight": 8.0,
   "max_stack": 1,
   "value": 750,
-  "category": "armor",
   "armor_type": "plate",
   "slot": "chest"
  },
  {
   "id": "plate_chest_t2",
+  "category": "armor",
   "tier": 2,
   "weight": 8.0,
   "max_stack": 1,
   "value": 2850,
-  "category": "armor",
   "armor_type": "plate",
   "slot": "chest"
  },
  {
   "id": "plate_chest_t3",
+  "category": "armor",
   "tier": 3,
   "weight": 8.0,
   "max_stack": 1,
   "value": 8625,
+  "armor_type": "plate",
+  "slot": "chest"
+ },
+ {
+  "id": "plate_chest_t4",
   "category": "armor",
+  "tier": 4,
+  "weight": 8.0,
+  "max_stack": 1,
+  "value": 24350,
+  "armor_type": "plate",
+  "slot": "chest"
+ },
+ {
+  "id": "plate_chest_t5",
+  "category": "armor",
+  "tier": 5,
+  "weight": 8.0,
+  "max_stack": 1,
+  "value": 66500,
+  "armor_type": "plate",
+  "slot": "chest"
+ },
+ {
+  "id": "plate_chest_t6",
+  "category": "armor",
+  "tier": 6,
+  "weight": 8.0,
+  "max_stack": 1,
+  "value": 180400,
   "armor_type": "plate",
   "slot": "chest"
  },
  {
   "id": "plate_feet_t1",
+  "category": "armor",
   "tier": 1,
   "weight": 4.0,
   "max_stack": 1,
   "value": 375,
-  "category": "armor",
   "armor_type": "plate",
   "slot": "feet"
  },
  {
   "id": "plate_feet_t2",
+  "category": "armor",
   "tier": 2,
   "weight": 4.0,
   "max_stack": 1,
   "value": 1425,
-  "category": "armor",
   "armor_type": "plate",
   "slot": "feet"
  },
  {
   "id": "plate_feet_t3",
+  "category": "armor",
   "tier": 3,
   "weight": 4.0,
   "max_stack": 1,
-  "value": 4312,
+  "value": 4310,
+  "armor_type": "plate",
+  "slot": "feet"
+ },
+ {
+  "id": "plate_feet_t4",
   "category": "armor",
+  "tier": 4,
+  "weight": 4.0,
+  "max_stack": 1,
+  "value": 12150,
+  "armor_type": "plate",
+  "slot": "feet"
+ },
+ {
+  "id": "plate_feet_t5",
+  "category": "armor",
+  "tier": 5,
+  "weight": 4.0,
+  "max_stack": 1,
+  "value": 33250,
+  "armor_type": "plate",
+  "slot": "feet"
+ },
+ {
+  "id": "plate_feet_t6",
+  "category": "armor",
+  "tier": 6,
+  "weight": 4.0,
+  "max_stack": 1,
+  "value": 90200,
   "armor_type": "plate",
   "slot": "feet"
  },
  {
   "id": "leather_head_t1",
+  "category": "armor",
   "tier": 1,
   "weight": 2.4,
   "max_stack": 1,
-  "value": 150,
-  "category": "armor",
+  "value": 338,
   "armor_type": "leather",
   "slot": "head"
  },
  {
   "id": "leather_head_t2",
+  "category": "armor",
   "tier": 2,
   "weight": 2.4,
   "max_stack": 1,
-  "value": 412,
-  "category": "armor",
+  "value": 1310,
   "armor_type": "leather",
   "slot": "head"
  },
  {
   "id": "leather_head_t3",
+  "category": "armor",
   "tier": 3,
   "weight": 2.4,
   "max_stack": 1,
-  "value": 1125,
+  "value": 4030,
+  "armor_type": "leather",
+  "slot": "head"
+ },
+ {
+  "id": "leather_head_t4",
   "category": "armor",
+  "tier": 4,
+  "weight": 2.4,
+  "max_stack": 1,
+  "value": 11400,
+  "armor_type": "leather",
+  "slot": "head"
+ },
+ {
+  "id": "leather_head_t5",
+  "category": "armor",
+  "tier": 5,
+  "weight": 2.4,
+  "max_stack": 1,
+  "value": 31550,
+  "armor_type": "leather",
+  "slot": "head"
+ },
+ {
+  "id": "leather_head_t6",
+  "category": "armor",
+  "tier": 6,
+  "weight": 2.4,
+  "max_stack": 1,
+  "value": 86050,
   "armor_type": "leather",
   "slot": "head"
  },
  {
   "id": "leather_chest_t1",
+  "category": "armor",
   "tier": 1,
   "weight": 4.8,
   "max_stack": 1,
-  "value": 300,
-  "category": "armor",
+  "value": 675,
   "armor_type": "leather",
   "slot": "chest"
  },
  {
   "id": "leather_chest_t2",
+  "category": "armor",
   "tier": 2,
   "weight": 4.8,
   "max_stack": 1,
-  "value": 825,
-  "category": "armor",
+  "value": 2625,
   "armor_type": "leather",
   "slot": "chest"
  },
  {
   "id": "leather_chest_t3",
+  "category": "armor",
   "tier": 3,
   "weight": 4.8,
   "max_stack": 1,
-  "value": 2250,
+  "value": 8060,
+  "armor_type": "leather",
+  "slot": "chest"
+ },
+ {
+  "id": "leather_chest_t4",
   "category": "armor",
+  "tier": 4,
+  "weight": 4.8,
+  "max_stack": 1,
+  "value": 22850,
+  "armor_type": "leather",
+  "slot": "chest"
+ },
+ {
+  "id": "leather_chest_t5",
+  "category": "armor",
+  "tier": 5,
+  "weight": 4.8,
+  "max_stack": 1,
+  "value": 63100,
+  "armor_type": "leather",
+  "slot": "chest"
+ },
+ {
+  "id": "leather_chest_t6",
+  "category": "armor",
+  "tier": 6,
+  "weight": 4.8,
+  "max_stack": 1,
+  "value": 172100,
   "armor_type": "leather",
   "slot": "chest"
  },
  {
   "id": "leather_feet_t1",
+  "category": "armor",
   "tier": 1,
   "weight": 2.4,
   "max_stack": 1,
-  "value": 150,
-  "category": "armor",
+  "value": 338,
   "armor_type": "leather",
   "slot": "feet"
  },
  {
   "id": "leather_feet_t2",
+  "category": "armor",
   "tier": 2,
   "weight": 2.4,
   "max_stack": 1,
-  "value": 412,
-  "category": "armor",
+  "value": 1310,
   "armor_type": "leather",
   "slot": "feet"
  },
  {
   "id": "leather_feet_t3",
+  "category": "armor",
   "tier": 3,
   "weight": 2.4,
   "max_stack": 1,
-  "value": 1125,
+  "value": 4030,
+  "armor_type": "leather",
+  "slot": "feet"
+ },
+ {
+  "id": "leather_feet_t4",
   "category": "armor",
+  "tier": 4,
+  "weight": 2.4,
+  "max_stack": 1,
+  "value": 11400,
+  "armor_type": "leather",
+  "slot": "feet"
+ },
+ {
+  "id": "leather_feet_t5",
+  "category": "armor",
+  "tier": 5,
+  "weight": 2.4,
+  "max_stack": 1,
+  "value": 31550,
+  "armor_type": "leather",
+  "slot": "feet"
+ },
+ {
+  "id": "leather_feet_t6",
+  "category": "armor",
+  "tier": 6,
+  "weight": 2.4,
+  "max_stack": 1,
+  "value": 86050,
   "armor_type": "leather",
   "slot": "feet"
  },
  {
   "id": "cloth_head_t1",
+  "category": "armor",
   "tier": 1,
   "weight": 1.4,
   "max_stack": 1,
-  "value": 150,
-  "category": "armor",
+  "value": 255,
   "armor_type": "cloth",
   "slot": "head"
  },
  {
   "id": "cloth_head_t2",
+  "category": "armor",
   "tier": 2,
   "weight": 1.4,
   "max_stack": 1,
-  "value": 412,
-  "category": "armor",
+  "value": 1050,
   "armor_type": "cloth",
   "slot": "head"
  },
  {
   "id": "cloth_head_t3",
+  "category": "armor",
   "tier": 3,
   "weight": 1.4,
   "max_stack": 1,
-  "value": 1125,
+  "value": 3305,
+  "armor_type": "cloth",
+  "slot": "head"
+ },
+ {
+  "id": "cloth_head_t4",
   "category": "armor",
+  "tier": 4,
+  "weight": 1.4,
+  "max_stack": 1,
+  "value": 9490,
+  "armor_type": "cloth",
+  "slot": "head"
+ },
+ {
+  "id": "cloth_head_t5",
+  "category": "armor",
+  "tier": 5,
+  "weight": 1.4,
+  "max_stack": 1,
+  "value": 26400,
+  "armor_type": "cloth",
+  "slot": "head"
+ },
+ {
+  "id": "cloth_head_t6",
+  "category": "armor",
+  "tier": 6,
+  "weight": 1.4,
+  "max_stack": 1,
+  "value": 72200,
   "armor_type": "cloth",
   "slot": "head"
  },
  {
   "id": "cloth_chest_t1",
+  "category": "armor",
   "tier": 1,
   "weight": 2.8,
   "max_stack": 1,
-  "value": 300,
-  "category": "armor",
+  "value": 510,
   "armor_type": "cloth",
   "slot": "chest"
  },
  {
   "id": "cloth_chest_t2",
+  "category": "armor",
   "tier": 2,
   "weight": 2.8,
   "max_stack": 1,
-  "value": 825,
-  "category": "armor",
+  "value": 2100,
   "armor_type": "cloth",
   "slot": "chest"
  },
  {
   "id": "cloth_chest_t3",
+  "category": "armor",
   "tier": 3,
   "weight": 2.8,
   "max_stack": 1,
-  "value": 2250,
+  "value": 6610,
+  "armor_type": "cloth",
+  "slot": "chest"
+ },
+ {
+  "id": "cloth_chest_t4",
   "category": "armor",
+  "tier": 4,
+  "weight": 2.8,
+  "max_stack": 1,
+  "value": 19000,
+  "armor_type": "cloth",
+  "slot": "chest"
+ },
+ {
+  "id": "cloth_chest_t5",
+  "category": "armor",
+  "tier": 5,
+  "weight": 2.8,
+  "max_stack": 1,
+  "value": 52800,
+  "armor_type": "cloth",
+  "slot": "chest"
+ },
+ {
+  "id": "cloth_chest_t6",
+  "category": "armor",
+  "tier": 6,
+  "weight": 2.8,
+  "max_stack": 1,
+  "value": 144400,
   "armor_type": "cloth",
   "slot": "chest"
  },
  {
   "id": "cloth_feet_t1",
+  "category": "armor",
   "tier": 1,
   "weight": 1.4,
   "max_stack": 1,
-  "value": 150,
-  "category": "armor",
+  "value": 255,
   "armor_type": "cloth",
   "slot": "feet"
  },
  {
   "id": "cloth_feet_t2",
+  "category": "armor",
   "tier": 2,
   "weight": 1.4,
   "max_stack": 1,
-  "value": 412,
-  "category": "armor",
+  "value": 1050,
   "armor_type": "cloth",
   "slot": "feet"
  },
  {
   "id": "cloth_feet_t3",
+  "category": "armor",
   "tier": 3,
   "weight": 1.4,
   "max_stack": 1,
-  "value": 1125,
+  "value": 3305,
+  "armor_type": "cloth",
+  "slot": "feet"
+ },
+ {
+  "id": "cloth_feet_t4",
   "category": "armor",
+  "tier": 4,
+  "weight": 1.4,
+  "max_stack": 1,
+  "value": 9490,
+  "armor_type": "cloth",
+  "slot": "feet"
+ },
+ {
+  "id": "cloth_feet_t5",
+  "category": "armor",
+  "tier": 5,
+  "weight": 1.4,
+  "max_stack": 1,
+  "value": 26400,
+  "armor_type": "cloth",
+  "slot": "feet"
+ },
+ {
+  "id": "cloth_feet_t6",
+  "category": "armor",
+  "tier": 6,
+  "weight": 1.4,
+  "max_stack": 1,
+  "value": 72200,
   "armor_type": "cloth",
   "slot": "feet"
  }

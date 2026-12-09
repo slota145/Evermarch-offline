@@ -175,7 +175,7 @@ func test_world_gen_places_nodes_by_biome_and_distance() -> void:
 	for n: ResourceNodeState in w.nodes.values():
 		assert_true(w.map.is_walkable(n.position), "node on open ground")
 		var t := w.map.tier_at(n.position)
-		assert_true(absi(n.def.tier - mini(t, 3)) <= 1, "node tier follows the sector tier")
+		assert_true(absi(n.def.tier - mini(t, GameData.MAX_TIER)) <= 1, "node tier follows the sector tier")
 		if t == 1:
 			near_tiers += n.def.tier
 			near += 1
@@ -206,10 +206,11 @@ func test_wild_camps_spawn_far_out_and_sleep_without_anyone_near() -> void:
 	assert_true(w.wild_camps.size() > 150)
 	for c in w.wild_camps:
 		assert_true(w.map.city_distance(c["pos"]) >= 90.0)
-		assert_eq(int(c["tier"]), mini(w.map.tier_at(c["pos"]), 3))
+		assert_eq(int(c["tier"]), mini(w.map.tier_at(c["pos"]), GameData.MAX_TIER))
+		assert_true(gd.monsters[c["monster"]].min_tier <= int(c["tier"]), "no bears below their tier")
 	var far: Combatant = null
 	for m in w.monsters.monsters:
-		if w.map.city_distance(m["home"]) > 250.0:
+		if w.map.city_distance(m["home"]) > 250.0 and not m["def"].flee:
 			far = m["unit"]
 			break
 	var before := far.position

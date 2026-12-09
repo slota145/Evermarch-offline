@@ -4,6 +4,8 @@ extends RefCounted
 ## loaded headless and in tests. Use validate() after loading.
 
 const DATA_DIR := "res://data"
+## Highest item / sector / monster tier.
+const MAX_TIER := 6
 
 var items: Dictionary[StringName, ItemDef] = {}
 var recipes: Dictionary[StringName, RecipeDef] = {}

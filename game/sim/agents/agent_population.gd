@@ -105,7 +105,7 @@ func populate(t: float) -> void:
 			var a := _new_agent(StringName("a%d" % n), prof, city_id)
 			a.display_name = name
 			var pattern: Array = _cfg.get("tier_pattern", [1])
-			a.tier = clampi(int(pattern[(per_prof[prof] - 1) % pattern.size()]), 1, 3)
+			a.tier = clampi(int(pattern[(per_prof[prof] - 1) % pattern.size()]), 1, GameData.MAX_TIER)
 			a.wallet.silver = rng.randi_range(int(_f("start_silver_min", 500)), int(_f("start_silver_max", 1500)))
 			var ang := rng.randf() * TAU
 			a.spot = Vector3(cos(ang), 0, sin(ang)) * rng.randf_range(3.2, 4.5)
@@ -533,7 +533,7 @@ func _do_market(a: Agent, t: float) -> void:
 func _sell_resources(a: Agent, m: CityMarket, t: float) -> void:
 	for id in _items_in_bag(a):
 		var def := data.item(id)
-		if def.category == &"resource":
+		if def.category == &"resource" or (a.kind == &"hunt" and def.category == &"refined"):
 			_dispose(a, m, id, a.inventory.count_of(id), t)
 
 
@@ -1007,7 +1007,7 @@ func _pf(key: String, default: float) -> float:
 
 ## Hourly wage an agent expects for joining (silver).
 func expected_wage(a: Agent) -> int:
-	var wages: Array = _party_cfg.get("wage_per_tier", [100, 200, 350])
+	var wages: Array = _party_cfg.get("wage_per_tier", [100, 200, 350, 550, 800, 1100])
 	return int(wages[clampi(a.tier, 1, wages.size()) - 1]) if not wages.is_empty() else 100
 
 
@@ -1423,7 +1423,7 @@ func ensure_professions(t: float) -> void:
 				var a := _new_agent(StringName("a%d" % top), prof, city_id)
 				a.display_name = str(names[(top - 1) % names.size()]) if not names.is_empty() else "Agent"
 				var pattern: Array = _cfg.get("tier_pattern", [1])
-				a.tier = clampi(int(pattern[k % pattern.size()]), 1, 3)
+				a.tier = clampi(int(pattern[k % pattern.size()]), 1, GameData.MAX_TIER)
 				if is_bandit(a):
 					a.tier = 3
 				a.wallet.silver = rng.randi_range(int(_f("start_silver_min", 500)), int(_f("start_silver_max", 1500)))

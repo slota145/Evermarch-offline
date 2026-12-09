@@ -171,7 +171,7 @@ func gear_for(a: Agent) -> Equipment:
 	var role := "bandit" if pop.is_bandit(a) else String(a.kind)
 	var types: Array = _cfg.get("weapons", {}).get(role, ["sword"])
 	var wt := str(types[absi(hash(a.id)) % types.size()]) if not types.is_empty() else "sword"
-	var tier := clampi(a.tier, 1, 3)
+	var tier := clampi(a.tier, 1, GameData.MAX_TIER)
 	eq.wear(StringName("%s_t%d" % [wt, tier]))
 	var armor := str(_cfg.get("armor", {}).get(role, "leather"))
 	for slot in ["head", "chest", "feet"]:

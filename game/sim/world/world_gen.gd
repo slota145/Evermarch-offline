@@ -100,7 +100,7 @@ static func _place_camps(world: WorldState, s: Vector2i, rng: RandomNumberGenera
 	var rect := map.sector_rect(s).grow(-12.0)
 	var per: Array = ccfg.get("per_sector", [1, 2])
 	var want := rng.randi_range(int(per[0]), int(per[1]))
-	var top := int(ccfg.get("max_tier", 3))
+	var top := int(ccfg.get("max_tier", GameData.MAX_TIER))
 	var counts: Array = ccfg.get("count", [2, 4])
 	var attempts := 0
 	while out.size() < want and attempts < 60:
@@ -118,9 +118,14 @@ static func _place_camps(world: WorldState, s: Vector2i, rng: RandomNumberGenera
 		if close:
 			continue
 		var tier := clampi(map.tier_at(pos), 1, top)
-		var monster := StringName(_pick(monsters, rng))
-		if not world.data.monsters.has(monster):
+		var allowed := {}
+		for k: String in monsters:
+			var def: MonsterDef = world.data.monsters.get(StringName(k))
+			if def and def.min_tier <= tier:
+				allowed[k] = monsters[k]
+		if allowed.is_empty():
 			continue
+		var monster := StringName(_pick(allowed, rng))
 		out.append({"monster": monster, "tier": tier, "pos": pos, "count": rng.randi_range(int(counts[0]), int(counts[1])), "wild": true})
 	return out
 

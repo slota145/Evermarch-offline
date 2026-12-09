@@ -7,7 +7,13 @@
    "log_t3": 0.9,
    "ore_t1": 1.1,
    "ore_t2": 1.1,
-   "ore_t3": 1.1
+   "ore_t3": 1.1,
+   "log_t4": 0.9,
+   "ore_t4": 1.1,
+   "log_t5": 0.9,
+   "ore_t5": 1.1,
+   "log_t6": 0.9,
+   "ore_t6": 1.1
   },
   "center": [
    0,
@@ -42,32 +48,73 @@
    "armory": [
     0,
     -8
+   ],
+   "loom": [
+    -6,
+    9
+   ],
+   "tannery": [
+    6,
+    9
    ]
   },
   "gather_distance": [
    80,
    200,
-   330
+   330,
+   450,
+   560,
+   680
   ],
   "demand_price": 0.95,
   "demand_per_day": {
    "plank_t1": 800,
    "block_t1": 800,
    "bar_t1": 800,
+   "cloth_t1": 400,
+   "leather_t1": 400,
    "plank_t2": 250,
    "block_t2": 250,
    "bar_t2": 250,
+   "cloth_t2": 125,
+   "leather_t2": 125,
    "plank_t3": 60,
    "block_t3": 60,
-   "bar_t3": 60
+   "bar_t3": 60,
+   "cloth_t3": 30,
+   "leather_t3": 30,
+   "plank_t4": 18,
+   "block_t4": 18,
+   "bar_t4": 18,
+   "cloth_t4": 9,
+   "leather_t4": 9,
+   "plank_t5": 6,
+   "block_t5": 6,
+   "bar_t5": 6,
+   "cloth_t5": 3,
+   "leather_t5": 3,
+   "plank_t6": 2,
+   "block_t6": 2,
+   "bar_t6": 2,
+   "cloth_t6": 1,
+   "leather_t6": 1,
+   "herb_t1": 300,
+   "herb_t2": 100,
+   "herb_t3": 30,
+   "herb_t4": 10,
+   "herb_t5": 4,
+   "herb_t6": 1
   },
   "shop": {
    "axe_t1": 2.0,
    "pickaxe_t1": 2.0,
+   "sickle_t1": 2.0,
    "axe_t2": 2.5,
    "pickaxe_t2": 2.5,
+   "sickle_t2": 2.5,
    "axe_t3": 3.0,
    "pickaxe_t3": 3.0,
+   "sickle_t3": 3.0,
    "sword_t1": 2.0,
    "bow_t1": 2.0,
    "fire_staff_t1": 2.0,

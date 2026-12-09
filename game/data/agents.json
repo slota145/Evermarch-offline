@@ -1,5 +1,5 @@
 {
- "per_city": 43,
+ "per_city": 50,
  "move_speed": 4.5,
  "start_silver_min": 500,
  "start_silver_max": 1500,
@@ -40,6 +40,18 @@
    "node_shape": "ore"
   },
   {
+   "id": "harvester",
+   "weight": 2,
+   "kind": "gather",
+   "node_shape": "fiber"
+  },
+  {
+   "id": "herbalist",
+   "weight": 2,
+   "kind": "gather",
+   "node_shape": "herb"
+  },
+  {
    "id": "sawyer",
    "weight": 3,
    "kind": "craft",
@@ -56,6 +68,18 @@
    "weight": 3,
    "kind": "craft",
    "station": "smelter"
+  },
+  {
+   "id": "weaver",
+   "weight": 2,
+   "kind": "craft",
+   "station": "loom"
+  },
+  {
+   "id": "tanner",
+   "weight": 2,
+   "kind": "craft",
+   "station": "tannery"
   },
   {
    "id": "toolsmith",
@@ -143,13 +167,15 @@
   2,
   1,
   3,
+  4,
   1,
   2,
+  5,
   1,
+  3,
+  6,
   1,
-  2,
-  1,
-  3
+  2
  ],
  "crafter_silver_bonus": 1500,
  "party": {
@@ -158,7 +184,10 @@
   "wage_per_tier": [
    100,
    200,
-   350
+   350,
+   550,
+   800,
+   1100
   ],
   "refuse_minutes": 20,
   "follow_speed": 6.5,

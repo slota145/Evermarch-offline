@@ -106,10 +106,11 @@ Wcześnie, bo ułatwia testowanie każdego następnego etapu na telefonie.
 - [x] Poprawki po teście (M8a+): sektory 160 m (świat 1280 m), biomy skupione w regionach z rozrzutem, **tier T1–T6 każdego sektora wyznacza strefę** (T1–2 niebieska, T3–4 żółta, T5 czerwona, T6 czarna), teren z **płaskowyży, klifów i ramp** (więcej pięter w górach), siatka ścieżek w pamięci podręcznej
 - [x] Przewijanie list palcem na telefonie; wybór przedmiotu w menu deweloperskim po kategoriach i podkategoriach
 
-## M8b: Tiery T1–T6 i nowe surowce 🟪
-- [ ] Nowe surowce: **włókno** (len/bawełna → tkanina), **skóry ze zwierząt łownych** (polowanie na zwierzęta, nie tylko potwory → garbowana skóra), **rośliny alchemiczne** (pod alchemię)
-- [ ] Biomy dostają nowe surowce: lasy → zwierzyna; bagna → włókno, rośliny; polany → włókno, zwierzyna, rośliny; pustynie → rzadkie rośliny
-- [ ] **Tiery T1–T6**: surowce, półprodukty, narzędzia, bronie i zbroje (tiery sektorów już są – M8a+; brakuje przedmiotów T4–T6 i potworów T4–T6); wymagania specjalizacji rozłożone na 6 tierów
+## M8b: Tiery T1–T6 i nowe surowce ✅
+- [x] Nowe surowce: **włókno** (sierp → tkalnia → tkanina), **skóry surowe** z potworów i zwierzyny łownej (garbarnia → skóra garbowana, z niej zbroje skórzane), **zioła** (sierp; na razie na sprzedaż, pod alchemię)
+- [x] Biomy dostają nowe surowce i zwierzynę: polany i bagna → włókno, zioła, jelenie; lasy → zioła, jelenie, niedźwiedzie; góry/śnieg → niedźwiedzie; pustynia → rzadkie zioła, hersztowie bandytów
+- [x] **Tiery T1–T6**: surowce, półprodukty, narzędzia (z nowym sierpem), bronie i zbroje z generatora `tools/gen_items.py`; potwory T4–T6 (obozy do T6), niedźwiedź od T4, herszt bandytów od T5, uciekający jeleń; wymagania specjalizacji rozłożone na 6 tierów (poziomy 0/10/30/50/70/90)
+- [x] Agenci: zbieracze włókna, zielarze, tkacze, garbarze; część agentów od razu na T4–T6; miasto kupuje półprodukty T1–T6 i zioła
 
 ## M8c: Miasta i handel 🟪
 - [ ] 3–4 miasta w różnych biomach (na końcach dróg), różne surowce, osobne rynki

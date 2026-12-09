@@ -1,18 +1,135 @@
 {
  "sector_size": 160,
- "sectors": [8, 8],
+ "sectors": [
+  8,
+  8
+ ],
  "_origin": "North-west corner (x, z) of the world; puts the first city in the middle of sector D4.",
- "origin": [-560, -590],
+ "origin": [
+  -560,
+  -590
+ ],
  "_map": "One letter per sector (biomes keys), row 0 = north (smallest z), column 0 = west.",
- "map": ["SSSHSSHF", "SFSHGHSH", "FFGGFHGW", "FFGGGFWW", "FWFGFWWW", "DFHGDGWF", "DDGDDHWW", "SDDDHDDW"],
+ "map": [
+  "SSSHSSHF",
+  "SFSHGHSH",
+  "FFGGFHGW",
+  "FFGGGFWW",
+  "FWFGFWWW",
+  "DFHGDGWF",
+  "DDGDDHWW",
+  "SDDDHDDW"
+ ],
  "_tiers": "Sector tier = 1 + distance in sectors to the nearest city * per_sector + the biome's tier_bonus +- jitter (1..max); neighbours differ by max_step at most. Optional tier_map (rows of digits) overrides.",
- "tiers": {"per_sector": 0.75, "jitter": 0.45, "max": 6, "max_step": 2, "edge_bonus": 0.7},
+ "tiers": {
+  "per_sector": 0.75,
+  "jitter": 0.45,
+  "max": 6,
+  "max_step": 2,
+  "edge_bonus": 0.7
+ },
  "_roads": "Polylines (x, z) kept free of water and mountains; lead to the sites of future cities.",
  "roads": [
-  [[0, -16], [6, 40], [-30, 150], [-70, 300], [-50, 460], [-80, 600]],
-  [[0, -14], [30, -6], [90, -60], [170, -180], [260, -300], [330, -440]],
-  [[0, -14], [-30, -6], [-100, -20], [-200, 30], [-320, 40], [-460, 90]],
-  [[6, 40], [110, 70], [240, 120], [400, 110], [560, 160]]
+  [
+   [
+    0,
+    -16
+   ],
+   [
+    6,
+    40
+   ],
+   [
+    -30,
+    150
+   ],
+   [
+    -70,
+    300
+   ],
+   [
+    -50,
+    460
+   ],
+   [
+    -80,
+    600
+   ]
+  ],
+  [
+   [
+    0,
+    -14
+   ],
+   [
+    30,
+    -6
+   ],
+   [
+    90,
+    -60
+   ],
+   [
+    170,
+    -180
+   ],
+   [
+    260,
+    -300
+   ],
+   [
+    330,
+    -440
+   ]
+  ],
+  [
+   [
+    0,
+    -14
+   ],
+   [
+    -30,
+    -6
+   ],
+   [
+    -100,
+    -20
+   ],
+   [
+    -200,
+    30
+   ],
+   [
+    -320,
+    40
+   ],
+   [
+    -460,
+    90
+   ]
+  ],
+  [
+   [
+    6,
+    40
+   ],
+   [
+    110,
+    70
+   ],
+   [
+    240,
+    120
+   ],
+   [
+    400,
+    110
+   ],
+   [
+    560,
+    160
+   ]
+  ]
  ],
  "noise": {
   "terrace_frequency": 0.008,
@@ -32,11 +149,23 @@
   "ramp_share": 0.25,
   "max_slope": 0.55,
   "contrast": 0.85,
-  "road_ramp": [6, 14]
+  "road_ramp": [
+   6,
+   14
+  ]
  },
- "city_flat_radius": [6, 40],
- "road_clear_radius": [3, 10],
- "edge_mountains": [8, 24],
+ "city_flat_radius": [
+  6,
+  40
+ ],
+ "road_clear_radius": [
+  3,
+  10
+ ],
+ "edge_mountains": [
+  8,
+  24
+ ],
  "nodes": {
   "_tier": "Node tier = the tier of its sector, one up or down with tier_variety chance.",
   "tier_variety": 0.2,
@@ -45,11 +174,17 @@
   "road_margin": 3
  },
  "camps": {
-  "per_sector": [3, 5],
+  "per_sector": [
+   3,
+   5
+  ],
   "min_city_distance": 90,
-  "count": [2, 4],
-  "_max_tier": "Highest monster tier with loot items (raised with new tiers).",
-  "max_tier": 3
+  "count": [
+   2,
+   4
+  ],
+  "_max_tier": "Highest monster tier (monsters with min_tier above a camp's tier are skipped).",
+  "max_tier": 6
  },
  "_biomes": "terraces: how many plateau levels pile up; hills: small bumps (m); mountains/water: share of impassable rock/water; density: resource nodes per sector.",
  "biomes": {
@@ -63,9 +198,24 @@
    "water": 0.3,
    "density": 100,
    "tier_bonus": -0.3,
-   "nodes": {"tree": 0.4, "rock": 0.32, "ore": 0.28},
-   "monsters": {"wolf": 1, "boar": 2},
-   "decor": {"grass": 280, "bush": 32, "flower": 88, "oak": 20}
+   "nodes": {
+    "tree": 0.32,
+    "rock": 0.24,
+    "ore": 0.2,
+    "fiber": 0.14,
+    "herb": 0.1
+   },
+   "monsters": {
+    "wolf": 1,
+    "boar": 2,
+    "deer": 2
+   },
+   "decor": {
+    "grass": 280,
+    "bush": 32,
+    "flower": 88,
+    "oak": 20
+   }
   },
   "F": {
    "id": "forest",
@@ -77,9 +227,26 @@
    "water": 0.22,
    "density": 130,
    "tier_bonus": 0.0,
-   "nodes": {"tree": 0.68, "rock": 0.16, "ore": 0.16},
-   "monsters": {"wolf": 2, "boar": 1, "bandit": 1},
-   "decor": {"grass": 160, "bush": 104, "fern": 120, "oak": 104}
+   "nodes": {
+    "tree": 0.6,
+    "rock": 0.12,
+    "ore": 0.12,
+    "fiber": 0.04,
+    "herb": 0.12
+   },
+   "monsters": {
+    "wolf": 2,
+    "boar": 1,
+    "bandit": 1,
+    "deer": 2,
+    "bear": 1
+   },
+   "decor": {
+    "grass": 160,
+    "bush": 104,
+    "fern": 120,
+    "oak": 104
+   }
   },
   "H": {
    "id": "highlands",
@@ -91,9 +258,23 @@
    "water": 0.0,
    "density": 110,
    "tier_bonus": 0.4,
-   "nodes": {"tree": 0.16, "rock": 0.44, "ore": 0.4},
-   "monsters": {"wolf": 1, "bandit": 2},
-   "decor": {"grass": 180, "pebble": 96, "bush": 24}
+   "nodes": {
+    "tree": 0.14,
+    "rock": 0.4,
+    "ore": 0.38,
+    "herb": 0.08
+   },
+   "monsters": {
+    "wolf": 1,
+    "bandit": 2,
+    "bear": 1,
+    "bandit_warrior": 1
+   },
+   "decor": {
+    "grass": 180,
+    "pebble": 96,
+    "bush": 24
+   }
   },
   "S": {
    "id": "snow",
@@ -105,9 +286,20 @@
    "water": 0.1,
    "density": 90,
    "tier_bonus": 0.8,
-   "nodes": {"tree": 0.12, "rock": 0.38, "ore": 0.5},
-   "monsters": {"wolf": 3},
-   "decor": {"pebble": 120, "snow_pine": 48}
+   "nodes": {
+    "tree": 0.1,
+    "rock": 0.36,
+    "ore": 0.48,
+    "herb": 0.06
+   },
+   "monsters": {
+    "wolf": 3,
+    "bear": 1
+   },
+   "decor": {
+    "pebble": 120,
+    "snow_pine": 48
+   }
   },
   "W": {
    "id": "swamp",
@@ -119,9 +311,24 @@
    "water": 0.5,
    "density": 90,
    "tier_bonus": 0.4,
-   "nodes": {"tree": 0.42, "rock": 0.28, "ore": 0.3},
-   "monsters": {"boar": 2, "bandit": 1},
-   "decor": {"reed": 240, "grass": 120, "bush": 40, "dead_tree": 32}
+   "nodes": {
+    "tree": 0.32,
+    "rock": 0.14,
+    "ore": 0.14,
+    "fiber": 0.22,
+    "herb": 0.18
+   },
+   "monsters": {
+    "boar": 2,
+    "bandit": 1,
+    "deer": 2
+   },
+   "decor": {
+    "reed": 240,
+    "grass": 120,
+    "bush": 40,
+    "dead_tree": 32
+   }
   },
   "D": {
    "id": "desert",
@@ -133,9 +340,23 @@
    "water": 0.0,
    "density": 75,
    "tier_bonus": 0.4,
-   "nodes": {"tree": 0.1, "rock": 0.6, "ore": 0.3},
-   "monsters": {"bandit": 2, "boar": 1},
-   "decor": {"cactus": 40, "pebble": 104, "dry_bush": 56}
+   "nodes": {
+    "tree": 0.08,
+    "rock": 0.52,
+    "ore": 0.28,
+    "fiber": 0.04,
+    "herb": 0.08
+   },
+   "monsters": {
+    "bandit": 2,
+    "boar": 1,
+    "bandit_warrior": 1
+   },
+   "decor": {
+    "cactus": 40,
+    "pebble": 104,
+    "dry_bush": 56
+   }
   }
  },
  "decor_colors": {

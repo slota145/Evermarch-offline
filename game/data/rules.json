@@ -7,6 +7,10 @@
   {
    "item": "pickaxe_t1",
    "count": 1
+  },
+  {
+   "item": "sickle_t1",
+   "count": 1
   }
  ],
  "bag_slots": 30,
@@ -19,6 +23,8 @@
   "sawmill",
   "stonemason",
   "workbench",
+  "loom",
+  "tannery",
   "armory"
  ],
  "start_silver": 2000,

@@ -962,6 +962,96 @@
     "color": "a08060",
     "ring": true
    }
+  },
+  {
+   "id": "bear_swipe",
+   "slot": "auto",
+   "cooldown": 1.6,
+   "cost": 0,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 60,
+     "kind": "phys"
+    }
+   ],
+   "range": 2.4,
+   "fx": {
+    "type": "slash",
+    "color": "c8b8a0",
+    "size": 1.1
+   }
+  },
+  {
+   "id": "bear_maul",
+   "slot": "special",
+   "cooldown": 11,
+   "cost": 0,
+   "shape": "cone",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 260,
+     "kind": "phys"
+    },
+    {
+     "type": "stun",
+     "duration": 1.2
+    }
+   ],
+   "range": 4.0,
+   "angle": 90,
+   "cast": 1.3,
+   "fx": {
+    "type": "burst",
+    "color": "8a6040",
+    "ring": true
+   }
+  },
+  {
+   "id": "warrior_strike",
+   "slot": "auto",
+   "cooldown": 1.1,
+   "cost": 0,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 55,
+     "kind": "phys"
+    }
+   ],
+   "range": 2.4,
+   "fx": {
+    "type": "slash",
+    "color": "f0e0c0"
+   }
+  },
+  {
+   "id": "warrior_whirl",
+   "slot": "special",
+   "cooldown": 10,
+   "cost": 0,
+   "shape": "self_circle",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 220,
+     "kind": "phys"
+    },
+    {
+     "type": "stun",
+     "duration": 0.8
+    }
+   ],
+   "radius": 3.6,
+   "cast": 1.2,
+   "fx": {
+    "type": "burst",
+    "color": "c05040",
+    "ring": true
+   }
   }
  ],
  "monsters": [
@@ -1045,12 +1135,96 @@
    ],
    "wander": 4.0,
    "fame": 30
+  },
+  {
+   "id": "bear",
+   "hp": 1100,
+   "armor": 30,
+   "resist": 10,
+   "speed": 4.4,
+   "aggro": 7.0,
+   "leash": 20.0,
+   "auto": "bear_swipe",
+   "special": "bear_maul",
+   "respawn": 150,
+   "shape": "bear",
+   "color": "5a4030",
+   "loot": [
+    {
+     "item": "hide",
+     "min": 3,
+     "max": 4
+    }
+   ],
+   "silver": [
+    0,
+    0
+   ],
+   "wander": 3.0,
+   "fame": 55,
+   "min_tier": 4
+  },
+  {
+   "id": "bandit_warrior",
+   "hp": 900,
+   "armor": 30,
+   "resist": 25,
+   "speed": 4.8,
+   "aggro": 10.0,
+   "leash": 24.0,
+   "auto": "warrior_strike",
+   "special": "warrior_whirl",
+   "respawn": 160,
+   "shape": "bandit",
+   "color": "5a2a2a",
+   "loot": [
+    {
+     "item": "cloth",
+     "min": 1,
+     "max": 3
+    }
+   ],
+   "silver": [
+    40,
+    120
+   ],
+   "wander": 4.0,
+   "fame": 55,
+   "min_tier": 5
+  },
+  {
+   "id": "deer",
+   "hp": 260,
+   "armor": 5,
+   "resist": 5,
+   "speed": 6.0,
+   "aggro": 0.0,
+   "leash": 26.0,
+   "auto": "",
+   "special": "",
+   "respawn": 75,
+   "shape": "deer",
+   "color": "a07a50",
+   "loot": [
+    {
+     "item": "hide",
+     "min": 1,
+     "max": 2
+    }
+   ],
+   "silver": [
+    0,
+    0
+   ],
+   "wander": 6.0,
+   "fame": 8,
+   "flee": true
   }
  ],
  "monster_tier": {
-  "hp": 0.9,
-  "damage": 0.6,
-  "armor": 0.5
+  "hp": 0.7,
+  "damage": 0.5,
+  "armor": 0.4
  },
  "start_gear": [
   "sword_t1",
@@ -1065,7 +1239,10 @@
   "tier_levels": [
    0,
    10,
-   30
+   30,
+   50,
+   70,
+   90
   ],
   "weapon_damage_per_level": 0.5,
   "armor_bonus_per_level": 0.3,
@@ -1073,7 +1250,10 @@
   "tier_fame": [
    1,
    2.5,
-   6
+   6,
+   12,
+   22,
+   40
   ],
   "pk_fame": 60,
   "party_share_seconds": 10

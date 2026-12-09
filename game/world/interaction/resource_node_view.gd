@@ -15,14 +15,15 @@ func setup(node_state: ResourceNodeState) -> void:
 	collision_layer = PhysicsLayers.WORLD | PhysicsLayers.RESOURCE_NODE
 	var def := state.def
 	# Higher tiers: darker, larger.
-	var color := def.color.lightened(0.25 - 0.15 * def.tier)
-	var s := 0.85 + 0.15 * def.tier
+	var k := 0.25 - 0.12 * def.tier
+	var color := def.color.lightened(k) if k >= 0.0 else def.color.darkened(minf(0.6, -k))
+	var s := 0.9 + 0.1 * def.tier
 	_full = Node3D.new()
 	add_child(_full)
 	var col_size: Vector3
 	match def.shape:
 		&"tree":
-			var h := 3.0 + def.tier
+			var h := 3.0 + 0.7 * def.tier
 			_add_box(_full, Vector3(0.7, h, 0.7) * Vector3(s, 1, s), Vector3(0, h / 2, 0), color.darkened(0.3))
 			_add_box(_full, Vector3(2.2, 1.6, 2.2) * s, Vector3(0, h, 0), color)
 			col_size = Vector3(0.9, h, 0.9) * Vector3(s, 1, s)
@@ -31,6 +32,17 @@ func setup(node_state: ResourceNodeState) -> void:
 			for o: Vector3 in [Vector3(0.45, 0.8, 0.3), Vector3(-0.35, 0.6, -0.4), Vector3(0.1, 1.05, -0.1)]:
 				_add_box(_full, Vector3(0.45, 0.35, 0.45) * s, o * s, color)
 			col_size = Vector3(1.6, 1.2, 1.6) * s
+		&"fiber": # a tuft of tall stalks
+			for o: Vector3 in [Vector3(0, 0, 0), Vector3(0.35, 0, 0.2), Vector3(-0.3, 0, 0.25), Vector3(0.1, 0, -0.35), Vector3(-0.25, 0, -0.2)]:
+				var h := (1.3 + 0.3 * absf(o.x + o.z)) * s
+				_add_box(_full, Vector3(0.22, h, 0.22), o * s * 1.4 + Vector3(0, h / 2, 0), color)
+				_add_box(_full, Vector3(0.38, 0.4, 0.38), o * s * 1.4 + Vector3(0, h, 0), color.lightened(0.3))
+			col_size = Vector3(1.4, 1.5, 1.4) * s
+		&"herb": # a low bush with flowers
+			_add_box(_full, Vector3(1.4, 0.7, 1.4) * s, Vector3(0, 0.35 * s, 0), color)
+			for o: Vector3 in [Vector3(0.4, 0.75, 0.3), Vector3(-0.35, 0.7, -0.4), Vector3(-0.15, 0.8, 0.4), Vector3(0.3, 0.72, -0.35)]:
+				_add_box(_full, Vector3(0.3, 0.3, 0.3) * s, o * s, Color("d070c0").darkened(0.08 * def.tier))
+			col_size = Vector3(1.4, 0.9, 1.4) * s
 		_:
 			_add_box(_full, Vector3(1.8, 1.2, 1.6) * s, Vector3(0, 0.6 * s, 0), color)
 			col_size = Vector3(1.8, 1.2, 1.6) * s

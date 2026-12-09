@@ -6,7 +6,7 @@ extends RefCounted
 ## by all characters of the player (one account); bags and positions are not.
 
 ## Activities of inactive characters: rest or gather one kind of resource node.
-const ACTIVITIES: Array[StringName] = [&"rest", &"tree", &"rock", &"ore"]
+const ACTIVITIES: Array[StringName] = [&"rest", &"tree", &"rock", &"ore", &"fiber", &"herb"]
 
 var id: StringName
 var display_name: String = "Wędrowiec"

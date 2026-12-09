@@ -124,7 +124,9 @@ func update(t: float, dt: float) -> void:
 			tgt = _find_prey(u, def)
 			if tgt:
 				u.target = tgt.id
-		if tgt:
+		if tgt and def.flee:
+			_flee(u, def, home, tgt, t, dt)
+		elif tgt:
 			if _flat(u.position).distance_to(home) > def.leash or _flat(tgt.position).distance_to(home) > def.leash + 6.0:
 				m["returning"] = true # leash: give up and walk home
 				_return_home(m, u, t, dt)
@@ -199,6 +201,27 @@ func _fight(u: Combatant, def: MonsterDef, tgt: Combatant, t: float, dt: float) 
 		_move(u, tgt.position, d - auto_reach * 0.7, t, dt)
 	elif auto and u.cooldown_left(auto.id, t) <= 0.0:
 		combat.cast(u.id, auto.id, t, tgt.id)
+
+
+## Game animal: runs away from the attacker, staying inside its leash (circles along the
+## edge when cornered); calms down once the attacker is far away.
+func _flee(u: Combatant, def: MonsterDef, home: Vector3, tgt: Combatant, t: float, dt: float) -> void:
+	var from := _flat(tgt.position)
+	var pos := _flat(u.position)
+	if pos.distance_to(from) > def.leash:
+		u.target = &""
+		return
+	var away := pos - from
+	away = (away.normalized() if away.length() > 0.01 else Vector3.RIGHT) * 4.0
+	var to := pos + away
+	var off := to - _flat(home)
+	var edge := def.leash * 0.85
+	if off.length() > edge:
+		to = _flat(home) + off.normalized() * edge
+		if to.distance_to(pos) < 1.0: # cornered: run along the edge
+			var side := Vector3(-away.z, 0, away.x)
+			to = pos + (side if (pos + side).distance_to(from) > (pos - side).distance_to(from) else -side)
+	_move(u, to, to.distance_to(pos), t, dt)
 
 
 ## Leashed: walks home faster than usual, ignores attackers and heals on the way;

@@ -119,7 +119,7 @@ func to_dict() -> Dictionary:
 ## from data before this. Order references are resolved through `book`.
 func load_dict(d: Dictionary, book: OrderBook) -> void:
 	display_name = str(d.get("name", display_name))
-	tier = clampi(int(d.get("tier", tier)), 1, 3)
+	tier = clampi(int(d.get("tier", tier)), 1, GameData.MAX_TIER)
 	var sp: Array = d.get("spot", [0, 0])
 	spot = Vector3(float(sp[0]), 0, float(sp[1]))
 	wallet.silver = int(d.get("silver", 0))
