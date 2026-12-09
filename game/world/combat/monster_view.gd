@@ -3,6 +3,8 @@ extends StaticBody3D
 ## Greybox monster (box / capsule by shape) with name, health bar and a target ring.
 ## Pure presentation: follows its Combatant from the simulation.
 
+const BAR_WIDTH := 1.2
+
 var unit: Combatant
 var def: MonsterDef
 var tier: int = 1
@@ -15,6 +17,7 @@ var selected: bool = false:
 var _body: Node3D
 var _hp_back: MeshInstance3D
 var _hp_fill: MeshInstance3D
+var _shown_ratio: float = 1.0
 var _label: Label3D
 var _ring: MeshInstance3D
 var _hit_flash: float = 0.0
@@ -102,7 +105,7 @@ func setup(u: Combatant, d: MonsterDef, t: int) -> void:
 
 func _bar(color: Color, y: float, z_offset: float) -> MeshInstance3D:
 	var q := QuadMesh.new()
-	q.size = Vector2(1.2, 0.12)
+	q.size = Vector2(BAR_WIDTH, 0.12)
 	var m := StandardMaterial3D.new()
 	m.albedo_color = color
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -135,7 +138,12 @@ func refresh(delta: float) -> void:
 	var show_bar := ratio < 0.999 or selected
 	_hp_back.visible = show_bar
 	_hp_fill.visible = show_bar
-	_hp_fill.scale.x = maxf(0.001, ratio)
+	if show_bar and absf(ratio - _shown_ratio) > 0.002:
+		# Billboard materials ignore node scale: resize the quad itself, anchored left.
+		_shown_ratio = ratio
+		var q := _hp_fill.mesh as QuadMesh
+		q.size.x = maxf(0.001, BAR_WIDTH * ratio)
+		q.center_offset.x = -BAR_WIDTH * 0.5 * (1.0 - ratio)
 	_hit_flash -= delta
 	_mat.emission_enabled = _hit_flash > 0.0
 	_mat.emission = Color(1, 0.4, 0.3)
