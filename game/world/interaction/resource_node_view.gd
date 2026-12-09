@@ -11,7 +11,7 @@ var _label: Label3D
 func setup(node_state: ResourceNodeState) -> void:
 	state = node_state
 	add_to_group(&"resource_nodes")
-	position = state.position
+	position = Ground.at(state.position)
 	collision_layer = PhysicsLayers.WORLD | PhysicsLayers.RESOURCE_NODE
 	var def := state.def
 	# Higher tiers: darker, larger.

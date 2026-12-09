@@ -49,7 +49,7 @@
 - Poziomy szczegółowości v1: **szczegółowy** (normalna gra: zbieracze chodzą do prawdziwych węzłów
   i je wyczerpują; widok `AgentView` tylko w promieniu 45 m od gracza) i **abstrakcyjny**
   (przewijanie czasu, rozgrzewka świata: cała wyprawa to jedno zdarzenie z wyliczonym wynikiem).
-  Ruch po prostych odcinkach (przez bramę miasta), bez navmesha – wystarczy w greyboxie.
+  Ruch po trasach z `WorldMap.route` (od M8a omija wodę i góry, przez bramę miasta).
 - `WorldState.update` przesuwa gospodarkę (rynki + agenci) odcinkami po 60 s (`ECON_SLICE`), więc
   przy długim przewijaniu zdarzenia zostają mniej więcej w kolejności czasu.
 - Agenci handlują przez to samo API rynku co gracz (`CityMarket.sell/buy`, prawdziwe srebro i towar).
@@ -102,9 +102,26 @@ ekwipunek w torbie, `DeathScreen`.
   lidera, polowanie, napad), ruch i umiejętności, ucieczka, śmierć. `AgentPopulation` daje
   zadania `fight` / `patrol` / `dead` (myśliwi i rozbójnicy, `begin_fight` / `end_fight`).
 
-Warstwa świata: nakładka kolorów stref na ziemi (`TestZoneBuilder._zone_overlay`), `SackView`,
+Warstwa świata: kolory stref wpisane w teren (`SectorBuilder`), `SackView`,
 paski zdrowia i wygląd rozbójników w `AgentView`; UI: strefa w HUD, wytrzymałość i wymagania w
 torbie, specjalizacje w oknie umiejętności, naprawa w zbrojowni, PK w menu pauzy.
+
+## Otwarty świat (M8a)
+
+- Dane: `data/world.json` – siatka sektorów, mapa biomów (litera na sektor), parametry biomów
+  (wzgórza, góry, woda, gęstość i proporcje węzłów, potwory, dekoracje), drogi, szum.
+- `sim/world/WorldMap` (bez węzłów): sektory i nazwy (A1–H8), biom w punkcie (falujące
+  granice), `sample(x, z)` → wysokość / góry / woda, przejezdność, `route(from, to)` – A* po
+  siatce 4 m (`AStarGrid2D`, współdzielona dla ziarna) z wygładzaniem, przez bramy miast.
+- `sim/world/WorldGen`: węzły surowców per sektor i dzikie obozy, deterministycznie z ziarna;
+  `WorldState.generate_world()` (wywoływane przez scenę świata przed wczytaniem zapisu) ustawia
+  `map`, `sector_nodes`, `wild_camps` i podpina mapę do agentów (`route`) i potworów (omijanie
+  wody, usypianie dalekich).
+- Symulacja jest płaska (y = 0). Warstwa świata: `world/sectors/Ground` (wysokość terenu dla
+  widoków, raycast kamery), `SectorStreamer` (ładowanie sektorów w wątkach), `SectorBuilder`
+  (siatka terenu z kolorami wierzchołków, woda, dekoracje MultiMesh, widoki węzłów),
+  `TownBuilder` (mury, stacje). Gracz chodzi po wysokości terenu, `walkable` i `router` z mapy.
+- UI: `MapImage` (obraz świata liczony w tle), `Minimap` w HUD, `WorldMapPanel`.
 
 ## Efekty walki (M7c)
 

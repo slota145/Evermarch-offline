@@ -61,6 +61,11 @@ var _leader_moved_at: float = -1.0e9
 var _party_cfg: Dictionary = {}
 ## Danger zones (set by WorldState; null in bare tests).
 var zones: ZoneMap
+## Open world terrain (routes around water and mountains); null = straight lines.
+var map: WorldMap
+## Wild monster camps (WorldGen); hunters use those near their city.
+var wild_camps: Array[Dictionary] = []
+var _camp_cache: Dictionary = {} # city -> Array[Dictionary]
 var _hunt_cfg: Dictionary = {}
 
 
@@ -305,9 +310,7 @@ func _set_task(a: Agent, task: StringName, t: float, seconds: float, info: Strin
 
 
 func _travel(a: Agent, t: float, to: Vector3, info: String) -> void:
-	var city := data.cities[a.city]
-	var pts := city.route(a.position, to)
-	a.route = pts
+	a.route = _route(a, to)
 	a.in_world = true
 	var length := a.route_length()
 	var dur := maxf(1.0, length / _f("move_speed", 4.5))
@@ -1134,7 +1137,7 @@ func _party_step(a: Agent, t: float) -> void:
 
 ## Party walk at follow speed. `replan` > 0 ends the step early (keeps following).
 func _walk(a: Agent, t: float, to: Vector3, info: String, replan: float) -> void:
-	a.route = data.cities[a.city].route(a.position, to)
+	a.route = _route(a, to)
 	var dur := maxf(0.1, a.route_length() / _pf("follow_speed", 6.5))
 	a.route_start = t
 	a.route_end = t + dur
@@ -1229,10 +1232,33 @@ func is_bandit(a: Agent) -> bool:
 	return bool(_professions.get(a.profession, {}).get("pk", false)) and not a.owned
 
 
+func _route(a: Agent, to: Vector3) -> PackedVector3Array:
+	if map:
+		return map.route(a.position, to)
+	return data.cities[a.city].route(a.position, to)
+
+
+## Monster camps of a city: its own (cities.json) plus wild camps within reach.
+func _camps(city: StringName) -> Array[Dictionary]:
+	var key := "%s:%d" % [city, wild_camps.size()]
+	if _camp_cache.has(key):
+		return _camp_cache[key]
+	var c: CityDef = data.cities[city]
+	var out: Array[Dictionary] = []
+	out.append_array(c.camps)
+	var reach := _hf("wild_camp_radius", 200.0)
+	for w in wild_camps:
+		var p: Vector3 = w["pos"]
+		if Vector2(p.x - c.center.x, p.z - c.center.z).length() <= reach:
+			out.append(w)
+	_camp_cache[key] = out
+	return out
+
+
 ## Gatherers keep away from monster camps (hunters handle those).
 func _near_camp(a: Agent, p: Vector3) -> bool:
 	var r := _hf("camp_avoid_radius", 9.0)
-	for camp in data.cities[a.city].camps:
+	for camp in _camps(a.city):
 		var c: Vector3 = camp["pos"]
 		if Vector2(p.x - c.x, p.z - c.z).length() < r:
 			return true
@@ -1242,7 +1268,7 @@ func _near_camp(a: Agent, p: Vector3) -> bool:
 ## Camps an agent hunts at: hunters their own tier (or lower), bandits any camp in
 ## a lawless zone (where they also wait for victims).
 func _hunt_camps(a: Agent) -> Array[int]:
-	var camps := data.cities[a.city].camps
+	var camps := _camps(a.city)
 	var out: Array[int] = []
 	var bandit := is_bandit(a)
 	for i in camps.size():
@@ -1273,12 +1299,12 @@ func _start_hunt(a: Agent, t: float) -> void:
 
 
 func _hunt_leg(a: Agent, t: float, camp_index: int) -> void:
-	var c: Vector3 = data.cities[a.city].camps[camp_index]["pos"]
+	var c: Vector3 = _camps(a.city)[camp_index]["pos"]
 	var ang := rng.randf() * TAU
 	var r := rng.randf_range(13.0, 19.0) if is_bandit(a) else rng.randf_range(4.0, 9.0)
 	var to := c + Vector3(cos(ang), 0.0, sin(ang)) * r
-	to.x = clampf(to.x, -58.0, 58.0)
-	to.z = clampf(to.z, -58.0, 58.0)
+	if map and not map.is_walkable(to):
+		to = c
 	var legs := a.task_amount
 	_travel(a, t, to, "hunt:%d" % camp_index)
 	a.task_amount = legs
@@ -1288,7 +1314,7 @@ func _hunt_leg(a: Agent, t: float, camp_index: int) -> void:
 func _patrol(a: Agent, t: float) -> void:
 	a.task_amount -= 1
 	var parts := a.task_info.split(":")
-	var camps := data.cities[a.city].camps
+	var camps := _camps(a.city)
 	var i := int(parts[1]) if parts.size() > 1 else -1
 	if a.task_amount <= 0 or i < 0 or i >= camps.size() or t >= a.session_end \
 			or a.inventory.load_ratio() > _hf("bag_return_ratio", 0.7):
@@ -1299,7 +1325,7 @@ func _patrol(a: Agent, t: float) -> void:
 
 ## Abstract hunt (fast-forward): a few kills worth of loot, as one trip event.
 func _start_hunt_trip(a: Agent, t: float, camp_index: int) -> void:
-	var camp: Dictionary = data.cities[a.city].camps[camp_index]
+	var camp: Dictionary = _camps(a.city)[camp_index]
 	var def: MonsterDef = data.monsters.get(camp["monster"])
 	if def == null or def.loot.is_empty():
 		_set_task(a, &"wait", t, _f("wait_seconds", 240.0))

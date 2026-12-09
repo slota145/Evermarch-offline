@@ -53,7 +53,7 @@ func pos_of(id: StringName) -> Vector3:
 	if views.has(id):
 		return views[id].global_position
 	var u := world.combat.get_unit(id)
-	return u.position if u else Vector3.ZERO
+	return Ground.at(u.position) if u else Vector3.ZERO
 
 
 func _on_event(e: Dictionary) -> void:

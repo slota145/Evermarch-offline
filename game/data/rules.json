@@ -76,11 +76,11 @@
   "rings": [
    {
     "zone": "blue",
-    "radius": 38
+    "radius": 60
    },
    {
     "zone": "yellow",
-    "radius": 62
+    "radius": 140
    }
   ],
   "outer": "red",
@@ -88,12 +88,42 @@
    {
     "zone": "black",
     "rect": [
-     -60,
-     30,
-     -38,
-     60
+     0,
+     215,
+     160,
+     320
     ],
     "name": "AREA_DARK_FOREST"
+   },
+   {
+    "zone": "black",
+    "rect": [
+     -320,
+     -320,
+     -170,
+     -215
+    ],
+    "name": "AREA_FROZEN_PEAKS"
+   },
+   {
+    "zone": "black",
+    "rect": [
+     -320,
+     180,
+     -175,
+     320
+    ],
+    "name": "AREA_SCORCHED_WASTES"
+   },
+   {
+    "zone": "black",
+    "rect": [
+     215,
+     170,
+     320,
+     320
+    ],
+    "name": "AREA_DROWNED_MIRE"
    }
   ],
   "sack_minutes": 30,

@@ -24,9 +24,16 @@ var skill_panel: SkillPanel
 var _aim_indicator: TelegraphView
 var _aim_skill: StringName = &""
 var _aim_slot: int = 0
+var streamer: SectorStreamer
+var map_panel: WorldMapPanel
+var map_texture: Texture2D
+var _map_task: int = -1
+var _map_image: Image
 var _aim_screen := Vector2.ZERO
 var _sack_views: Dictionary[int, SackView] = {}
 var _zone: StringName = &""
+var _zone_sector: String = ""
+var _zone_biome: String = ""
 var _zone_area: String = ""
 var _zone_check_left: float = 0.0
 
@@ -42,7 +49,10 @@ func _ready() -> void:
 		Game.world = WorldState.create_new(Data.gd, 1)
 	world = Game.world
 	_build_environment()
-	TestZoneBuilder.build(self, world)
+	world.generate_world()
+	Ground.map = world.map
+	for city: CityDef in world.data.cities.values():
+		TownBuilder.build(self, city)
 	if not Game.pending_save.is_empty():
 		world.apply_dict(Game.pending_save)
 		Game.pending_save = {}
@@ -64,8 +74,16 @@ func _ready() -> void:
 	player.body_color = look.color
 	player.height_scale = look.height
 	player.build_scale = look.build
-	player.position = world.player_position
+	player.position = Ground.at(world.player_position)
+	if world.map:
+		player.router = world.map.route
+		player.walkable = world.map.is_walkable
 	add_child(player)
+	streamer = SectorStreamer.new()
+	streamer.name = "Sectors"
+	streamer.setup(world, player)
+	add_child(streamer)
+	streamer.load_around_now(player.global_position)
 	player.destination_changed.connect(_on_destination_changed)
 
 	camera_rig = CameraRig.new()
@@ -127,6 +145,16 @@ func _build_ui() -> void:
 	hud.skill_aim_changed.connect(_on_skill_aim_changed)
 	hud.skill_aimed.connect(_on_skill_aimed)
 	hud.target_clear_pressed.connect(func() -> void: player_combat.clear_target())
+	hud.minimap.world = world
+	hud.minimap.player = player
+	hud.minimap.yaw_of = func() -> float: return camera_rig.yaw
+	hud.minimap.facing_of = func() -> Vector3: return world.player_unit.facing
+	hud.minimap.agents_of = func() -> Array: return world.population.agents.filter(func(a: Agent) -> bool: return a.in_world)
+	hud.map_pressed.connect(_open_world_map)
+	map_panel = WorldMapPanel.new()
+	ui.add_child(map_panel)
+	map_panel.teleport_requested.connect(teleport_player)
+	_start_map_image()
 	player_combat.toast.connect(hud.show_toast)
 	world.active_character().equipment.changed.connect(_on_equipment_changed)
 	_on_equipment_changed()
@@ -185,8 +213,9 @@ func _build_ui() -> void:
 
 func _process(delta: float) -> void:
 	player.camera_yaw = camera_rig.yaw
-	world.player_position = player.global_position
+	world.player_position = _flat(player.global_position)
 	_update_combat_hud()
+	_poll_map_image()
 	if _aim_slot > 0:
 		_update_aim_indicator()
 	_zone_check_left -= delta
@@ -258,7 +287,7 @@ func _use_skill(index: int, keyboard: bool) -> void:
 func _mouse_ground_point() -> Variant:
 	var cam := camera_rig.camera
 	var mp := get_viewport().get_mouse_position()
-	return Plane(Vector3.UP, 0.0).intersects_ray(cam.project_ray_origin(mp), cam.project_ray_normal(mp))
+	return Ground.raycast(cam.project_ray_origin(mp), cam.project_ray_normal(mp))
 
 
 ## Drag on a skill button: the skill aims at the ground under the finger
@@ -266,7 +295,7 @@ func _mouse_ground_point() -> Variant:
 func _aim_point(sk: SkillDef, screen: Vector2) -> Vector3:
 	var p := Vector3(player.global_position.x, 0, player.global_position.z)
 	var cam := camera_rig.camera
-	var hit: Variant = Plane(Vector3.UP, 0.0).intersects_ray(cam.project_ray_origin(screen), cam.project_ray_normal(screen))
+	var hit: Variant = Ground.raycast(cam.project_ray_origin(screen), cam.project_ray_normal(screen))
 	var to := (Vector3(hit.x, 0, hit.z) - p) if hit is Vector3 else Vector3.ZERO
 	if to.length() < 0.3:
 		to = world.player_unit.facing * 0.3
@@ -321,8 +350,8 @@ func _on_skill_aimed(slot: int, screen: Vector2) -> void:
 func _on_combat_event(e: Dictionary) -> void:
 	if e["type"] == "dash" and e["id"] == &"player":
 		player.stop()
-		player.global_position = Vector3(e["to"].x, player.global_position.y, e["to"].z)
-		world.player_position = player.global_position
+		player.global_position = Ground.at(e["to"])
+		world.player_position = _flat(player.global_position)
 
 
 func _on_player_died(info: Dictionary) -> void:
@@ -341,7 +370,7 @@ func _on_player_died(info: Dictionary) -> void:
 
 func _respawn() -> void:
 	world.respawn_player(GameClock.sim_time)
-	player.global_position = world.player_position
+	teleport_player(world.player_position)
 	player.velocity = Vector3.ZERO
 	player.set_physics_process(true)
 	camera_rig.snap_to_target()
@@ -365,16 +394,28 @@ func _update_zone() -> void:
 	var p := player.global_position
 	var z := world.zones.zone_at(p)
 	var area := world.zones.area_at(p)
-	if z == _zone and area == _zone_area:
+	var sector := ""
+	var biome := ""
+	if world.map:
+		sector = WorldMap.sector_name(world.map.sector_at(p))
+		biome = world.map.biome_id_at(p)
+	if z == _zone and area == _zone_area and sector == _zone_sector and biome == _zone_biome:
 		return
 	var first := _zone == &""
+	var zone_changed := z != _zone or area != _zone_area
+	if not first and biome != _zone_biome and not biome.is_empty():
+		hud.show_toast(tr("BIOME_ENTER") % tr(WorldMap.biome_key(biome)))
 	_zone = z
 	_zone_area = area
+	_zone_sector = sector
+	_zone_biome = biome
 	var text := tr(ZoneMap.name_key(z))
 	if not area.is_empty():
-		text = tr(area) + "\n" + text
+		text = tr(area) + " · " + text
+	if not sector.is_empty():
+		text = "%s · %s\n%s" % [sector, tr(WorldMap.biome_key(biome)), text]
 	hud.set_zone(text, world.zones.color(z))
-	if not first:
+	if not first and zone_changed:
 		var key := "ZONE_ENTER_" + String(z).to_upper()
 		var msg := tr(key) % tr(ZoneMap.name_key(z))
 		if world.zones.is_lawless(z) and world.pk_mode == &"off":
@@ -431,7 +472,7 @@ func _on_station_opened(station: StringName) -> void:
 
 
 func open_market(dev: bool) -> void:
-	var m := world.market(TestZoneBuilder.CITY_ID)
+	var m := world.market(world.home_city())
 	if m:
 		market_panel.open_market(m, world.player_inventory, world.player_wallet, dev)
 
@@ -589,14 +630,14 @@ func _pick(screen_pos: Vector2) -> Object:
 
 func _walk_to_screen_point(screen_pos: Vector2) -> void:
 	var cam := camera_rig.camera
-	var hit: Variant = Plane(Vector3.UP, 0.0).intersects_ray(cam.project_ray_origin(screen_pos), cam.project_ray_normal(screen_pos))
+	var hit: Variant = Ground.raycast(cam.project_ray_origin(screen_pos), cam.project_ray_normal(screen_pos))
 	if hit != null:
 		player.move_to(hit as Vector3)
 
 
 func _on_destination_changed(target: Vector3, active: bool) -> void:
 	_marker.visible = active
-	_marker.global_position = target + Vector3(0, 0.05, 0)
+	_marker.global_position = Ground.at(target, 0.05)
 
 
 func _make_marker() -> MeshInstance3D:
@@ -613,6 +654,56 @@ func _make_marker() -> MeshInstance3D:
 	m.mesh = mesh
 	m.visible = false
 	return m
+
+
+## Renders the world picture on a worker thread (minimap + world map).
+func _start_map_image() -> void:
+	if world.map == null:
+		return
+	var map := world.map
+	var zones := world.zones
+	_map_task = WorkerThreadPool.add_task(func() -> void: _map_image = MapImage.render(map, zones))
+
+
+func _poll_map_image() -> void:
+	if _map_task < 0 or not WorkerThreadPool.is_task_completed(_map_task):
+		return
+	WorkerThreadPool.wait_for_task_completion(_map_task)
+	_map_task = -1
+	if _map_image:
+		map_texture = ImageTexture.create_from_image(_map_image)
+		_map_image = null
+		hud.minimap.texture = map_texture
+
+
+func _open_world_map() -> void:
+	if world.map == null:
+		return
+	map_panel.open_map(world, map_texture, player.global_position, DevConsole.enabled)
+
+
+func _exit_tree() -> void:
+	if _map_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_map_task)
+		_map_task = -1
+
+
+## Puts the player on the ground at `pos` (x, z) and loads the sectors there.
+func teleport_player(pos: Vector3) -> void:
+	player.stop()
+	if world.map:
+		pos = world.map.nearest_open(pos)
+	player.global_position = Ground.at(pos)
+	world.player_position = _flat(player.global_position)
+	if streamer:
+		streamer.load_around_now(player.global_position)
+	if camera_rig:
+		camera_rig.snap_to_target()
+
+
+## Simulation position of a 3D point (flat world, y = 0.1 like before M8).
+static func _flat(p: Vector3) -> Vector3:
+	return Vector3(p.x, 0.1, p.z)
 
 
 func _build_environment() -> void:
@@ -640,7 +731,8 @@ const DEV_COMMANDS: PackedStringArray = ["tp", "speed", "pos", "give", "items", 
 	"agents", "agent", "tpagent", "econ", "agentsim", "agentviews", "agentpanel",
 	"chars", "newchar", "switchchar", "activity", "invite", "dismiss", "party",
 	"god", "heal", "gear", "tpcamp", "killnear", "monsters",
-	"zone", "tpzone", "pk", "mastery", "durability", "sack", "fighters", "bandit"]
+	"zone", "tpzone", "pk", "mastery", "durability", "sack", "fighters", "bandit",
+	"sector", "tpsector", "worldmap", "camps"]
 
 
 func _register_dev_commands() -> void:
@@ -682,6 +774,10 @@ func _register_dev_commands() -> void:
 	DevConsole.register("zone", _cmd_zone, "Zone at the player's position and its rules")
 	DevConsole.register("tpzone", _cmd_tpzone, "Teleport into a zone", "<blue|yellow|red|black>")
 	DevConsole.register("pk", _cmd_pk, "World PK setting", "[full|no_player|off]")
+	DevConsole.register("sector", _cmd_sector, "Current sector, biome, terrain and streaming")
+	DevConsole.register("tpsector", _cmd_tpsector, "Teleport to a sector centre", "<A1..H8>")
+	DevConsole.register("worldmap", _cmd_worldmap, "Open the world map (with teleport)")
+	DevConsole.register("camps", _cmd_camps, "Wild monster camps (nearest first)", "[count]")
 	DevConsole.register("fx", _cmd_fx, "Get/set combat effects quality", "[high|low]")
 	DevConsole.register("mastery", _cmd_mastery, "Show / set specialization levels", "[type|all] [level]")
 	DevConsole.register("durability", _cmd_durability, "Set durability of worn gear (percent)", "<0-100>")
@@ -700,7 +796,7 @@ func _cmd_tp(args: PackedStringArray) -> String:
 		return "Usage: tp <x> <z>"
 	interaction.cancel()
 	player.stop()
-	player.global_position = Vector3(args[0].to_float(), 0.5, args[1].to_float())
+	teleport_player(Vector3(args[0].to_float(), 0.0, args[1].to_float()))
 	camera_rig.snap_to_target()
 	return "Teleported to %s" % player.global_position
 
@@ -785,7 +881,7 @@ func _cmd_market(_args: PackedStringArray) -> String:
 func _cmd_book(args: PackedStringArray) -> String:
 	if args.is_empty() or not Data.gd.items.has(StringName(args[0])):
 		return "Usage: book <item_id> (see 'items')"
-	var m := world.market(TestZoneBuilder.CITY_ID)
+	var m := world.market(world.home_city())
 	var id := StringName(args[0])
 	var lines := PackedStringArray()
 	var s := m.stats(id)
@@ -915,7 +1011,7 @@ func _cmd_invite(args: PackedStringArray) -> String:
 		id = &""
 		for a in world.population.agents:
 			if a.online and a.in_world and not world.population.party.has(a.id):
-				var d := a.position_at(GameClock.sim_time).distance_to(player.global_position)
+				var d := a.position_at(GameClock.sim_time).distance_to(world.player_position)
 				if d < best:
 					best = d
 					id = a.id
@@ -1005,7 +1101,7 @@ func _cmd_killnear(_args: PackedStringArray) -> String:
 	var n := 0
 	for m in world.monsters.monsters:
 		var u: Combatant = m["unit"]
-		if u.alive and u.position.distance_to(player.global_position) < 15.0:
+		if u.alive and u.position.distance_to(world.player_position) < 15.0:
 			world.combat._damage(world.player_unit, u, 1.0e9, "true", true)
 			n += 1
 	return "Killed %d" % n
@@ -1031,7 +1127,7 @@ func _cmd_zone(_args: PackedStringArray) -> String:
 
 
 func _cmd_tpzone(args: PackedStringArray) -> String:
-	var spots := {"blue": Vector2(0, 4), "yellow": Vector2(10, 24), "red": Vector2(12, 52), "black": Vector2(-50, 54)}
+	var spots := {"blue": Vector2(0, 4), "yellow": Vector2(10, 60), "red": Vector2(12, 160), "black": Vector2(80, 262)}
 	var key := args[0] if not args.is_empty() else "red"
 	if not spots.has(key):
 		return "Usage: tpzone <blue|yellow|red|black>"
@@ -1045,6 +1141,48 @@ func _cmd_pk(args: PackedStringArray) -> String:
 			return "Usage: pk [full|no_player|off]"
 		world.pk_mode = StringName(args[0])
 	return "PK: %s" % world.pk_mode
+
+
+func _cmd_sector(_args: PackedStringArray) -> String:
+	if world.map == null:
+		return "No world map"
+	var p := player.global_position
+	var s := world.map.sector_at(p)
+	var smp := world.map.sample(p.x, p.z)
+	var nodes: PackedStringArray = world.sector_nodes.get(s, PackedStringArray())
+	return "%s %s · height %.1f · mountain %.2f · water %.2f · nodes %d · loaded sectors %d · monsters %d" % [
+		WorldMap.sector_name(s), world.map.biome_id_at(p), smp.x, smp.y, smp.z, nodes.size(),
+		streamer.loaded.size(), world.monsters.monsters.size()]
+
+
+func _cmd_tpsector(args: PackedStringArray) -> String:
+	if world.map == null or args.is_empty() or args[0].length() < 2:
+		return "Usage: tpsector <A1..H8>"
+	var name := args[0].to_upper()
+	var s := Vector2i(name.unicode_at(0) - 65, name.substr(1).to_int() - 1)
+	if s.x < 0 or s.y < 0 or s.x >= world.map.sectors.x or s.y >= world.map.sectors.y:
+		return "No sector %s" % name
+	var c := world.map.sector_rect(s).get_center()
+	teleport_player(Vector3(c.x, 0, c.y))
+	return "Teleported to %s (%s)" % [name, world.map.biome_of_sector(s).get("id", "")]
+
+
+func _cmd_worldmap(_args: PackedStringArray) -> String:
+	_open_world_map()
+	return "World map"
+
+
+func _cmd_camps(args: PackedStringArray) -> String:
+	var n := args[0].to_int() if not args.is_empty() else 8
+	var p := world.player_position
+	var list := world.wild_camps.duplicate()
+	list.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return (a["pos"] as Vector3).distance_to(p) < (b["pos"] as Vector3).distance_to(p))
+	var lines := PackedStringArray(["%d wild camps" % list.size()])
+	for c: Dictionary in list.slice(0, n):
+		var cp: Vector3 = c["pos"]
+		lines.append("  %s T%d x%d at (%d, %d) %s, %dm" % [c["monster"], c["tier"], c["count"], cp.x, cp.z,
+			WorldMap.sector_name(world.map.sector_at(cp)), cp.distance_to(p)])
+	return "\n".join(lines)
 
 
 func _cmd_fx(args: PackedStringArray) -> String:

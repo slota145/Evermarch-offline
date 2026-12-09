@@ -1,0 +1,94 @@
+{
+ "sector_size": 80,
+ "sectors": [8, 8],
+ "_map": "One letter per sector (biomes keys), row 0 = north (smallest z), column 0 = west.",
+ "map": [
+  "SSSHHSSS",
+  "SSHHFFHS",
+  "HHFFFGFH",
+  "DHGFGGFW",
+  "DDGGFGWW",
+  "DDHGFWWW",
+  "DHHGFFWF",
+  "DDHHFFFW"
+ ],
+ "_roads": "Polylines (x, z) kept free of water and mountains; lead to the sites of future cities.",
+ "roads": [
+  [[0, -16], [6, 40], [-30, 120], [-60, 200], [-50, 270]],
+  [[0, -14], [30, -6], [80, -40], [150, -110], [200, -190], [230, -250]],
+  [[0, -14], [-30, -6], [-90, -20], [-170, 20], [-240, 40]],
+  [[6, 40], [90, 70], [170, 110], [240, 130]]
+ ],
+ "noise": {
+  "hills_frequency": 0.011,
+  "ridge_frequency": 0.009,
+  "water_frequency": 0.013,
+  "border_jitter": 24.0,
+  "mountain_height": 8.0
+ },
+ "city_flat_radius": [6, 34],
+ "road_clear_radius": [3, 9],
+ "edge_mountains": [6, 20],
+ "nodes": {
+  "_tiers": "Node tier by distance to the nearest city (metres); beyond the last = next tier.",
+  "tier_distance": [75, 155],
+  "tier_variety": 0.2,
+  "min_spacing": 3.4,
+  "city_margin": 5,
+  "road_margin": 3
+ },
+ "camps": {
+  "per_sector": [1, 2],
+  "min_city_distance": 85,
+  "tier_distance": [140, 230],
+  "count": [2, 4]
+ },
+ "biomes": {
+  "G": {
+   "id": "glade", "ground": "5f7f44", "ground2": "6f8c4c",
+   "hills": 1.4, "mountains": 0.0, "water": 0.3,
+   "density": 26, "nodes": {"tree": 0.4, "rock": 0.32, "ore": 0.28},
+   "monsters": {"wolf": 1, "boar": 2},
+   "decor": {"grass": 70, "bush": 8, "flower": 22, "oak": 5}
+  },
+  "F": {
+   "id": "forest", "ground": "3d6330", "ground2": "34582a",
+   "hills": 2.2, "mountains": 0.0, "water": 0.22,
+   "density": 34, "nodes": {"tree": 0.68, "rock": 0.16, "ore": 0.16},
+   "monsters": {"wolf": 2, "boar": 1, "bandit": 1},
+   "decor": {"grass": 40, "bush": 26, "fern": 30, "oak": 26}
+  },
+  "H": {
+   "id": "highlands", "ground": "7a7650", "ground2": "6c6646",
+   "hills": 3.6, "mountains": 0.36, "water": 0.0,
+   "density": 28, "nodes": {"tree": 0.16, "rock": 0.44, "ore": 0.4},
+   "monsters": {"wolf": 1, "bandit": 2},
+   "decor": {"grass": 45, "pebble": 24, "bush": 6}
+  },
+  "S": {
+   "id": "snow", "ground": "c4ccd3", "ground2": "aeb9c4",
+   "hills": 3.2, "mountains": 0.45, "water": 0.12,
+   "density": 22, "nodes": {"tree": 0.12, "rock": 0.38, "ore": 0.5},
+   "monsters": {"wolf": 3},
+   "decor": {"pebble": 30, "snow_pine": 12}
+  },
+  "W": {
+   "id": "swamp", "ground": "3e4930", "ground2": "4a5536",
+   "hills": 0.6, "mountains": 0.0, "water": 0.55,
+   "density": 22, "nodes": {"tree": 0.42, "rock": 0.28, "ore": 0.3},
+   "monsters": {"boar": 2, "bandit": 1},
+   "decor": {"reed": 60, "grass": 30, "bush": 10, "dead_tree": 8}
+  },
+  "D": {
+   "id": "desert", "ground": "b49b63", "ground2": "a68c56",
+   "hills": 2.4, "mountains": 0.22, "water": 0.0,
+   "density": 18, "nodes": {"tree": 0.1, "rock": 0.6, "ore": 0.3},
+   "monsters": {"bandit": 2, "boar": 1},
+   "decor": {"cactus": 10, "pebble": 26, "dry_bush": 14}
+  }
+ },
+ "decor_colors": {
+  "grass": "6f9a45", "bush": "3f6b30", "flower": "e0c050", "fern": "2f5a28",
+  "pebble": "8e8a82", "snow_pine": "35553a", "reed": "8a8a4a", "cactus": "5c8a45", "oak_trunk": "5a4632", "oak_crown": "3b6a2e", "dead_tree": "5b5146", "dry_bush": "8a7448"
+ }
+}

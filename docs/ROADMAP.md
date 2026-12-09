@@ -94,17 +94,25 @@ Wcześnie, bo ułatwia testowanie każdego następnego etapu na telefonie.
 - [x] Efekty stanów i trafień: ogłuszenie, spowolnienie, podpalenie, krwawienie, błysk trafienia, śmierć
 - [x] Budżet na telefon (cząsteczki CPU, proste materiały bez oświetlenia) + ustawienie jakości efektów
 
-## M8: Otwarty świat z sektorami 🟪
-- [ ] Siatka sektorów + streaming (ładowanie/zwalnianie w tle, bez zacięć)
-- [ ] Generator sektorów: teren proceduralny (wysokości, kolory podłoża, ścieżki), rozmieszczenie węzłów i obozów
-- [ ] Biomy: **śnieżne góry, wyżyny, lasy, bagna, polany, pustynie** – każdy z własnym wyglądem terenu i bogactwem surowców (jak w Albionie):
-      lasy → drewno, zwierzyna; wyżyny → kamień, ruda; śnieżne góry → ruda, kamień; bagna → włókno, rośliny alchemiczne;
-      polany → włókno, zwierzyna, rośliny; pustynie → kamień, rzadkie rośliny (proporcje w danych)
+## M8a: Otwarty świat – sektory, teren, biomy 🟪 ✅
+- [x] Świat 8×8 sektorów po 80 m (640×640 m); układ biomów, dróg i miast w danych (`world.json`), detale z ziarna świata
+- [x] Teren proceduralny: łagodne wzgórza, góry i woda nie do przejścia, drogi, wyrównany teren wokół miast
+- [x] Biomy: **śnieżne góry, wyżyny, lasy, bagna, polany, pustynie** – własne kolory, dekoracje i bogactwo surowców (proporcje drewno/kamień/ruda w danych)
+- [x] Generator: węzły surowców w każdym sektorze (tier rośnie z odległością od miasta) i dzikie obozy potworów (potwory zależne od biomu)
+- [x] Streaming sektorów: ładowanie w tle (wątki), zwalnianie dalekich, bez nawigacji z navmesh (ścieżki po siatce A*)
+- [x] Agenci, potwory i gracz omijają wodę i góry; daleko od ludzi potwory „śpią” (oszczędność na telefonie)
+- [x] Strefy w nowej skali: niebieska do 60 m, żółta do 140 m, dalej czerwona; 4 czarne krainy w rogach świata
+- [x] Minimapa (obraca się z kamerą) i mapa świata (sektory, biomy, strefy, surowce; teleport w trybie dev)
+
+## M8b: Tiery T1–T6 i nowe surowce 🟪
 - [ ] Nowe surowce: **włókno** (len/bawełna → tkanina), **skóry ze zwierząt łownych** (polowanie na zwierzęta, nie tylko potwory → garbowana skóra), **rośliny alchemiczne** (pod alchemię)
+- [ ] Biomy dostają nowe surowce: lasy → zwierzyna; bagna → włókno, rośliny; polany → włókno, zwierzyna, rośliny; pustynie → rzadkie rośliny
 - [ ] **Tiery T1–T6**: surowce, półprodukty, narzędzia, bronie i zbroje; wyższe tiery dalej od miast i w groźniejszych strefach; wymagania specjalizacji rozłożone na 6 tierów
-- [ ] 3–4 miasta w różnych biomach, różne surowce, osobne rynki
+
+## M8c: Miasta i handel 🟪
+- [ ] 3–4 miasta w różnych biomach (na końcach dróg), różne surowce, osobne rynki
 - [ ] Udźwig, zwierzęta juczne i wierzchowce lądowe, handel między miastami
-- [ ] Mapa świata i minimapa (strefy, sektory, właściciele)
+- [ ] Mapa świata: właściciele sektorów (pod terytoria z M11)
 
 ## G1: Grafika tymczasowa – paczki CC0 i grafika z kodu 🎨
 Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.

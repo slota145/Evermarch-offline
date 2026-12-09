@@ -3,6 +3,21 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-09: M8a, otwarty świat
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-093 | M8 podzielony na **M8a** (świat, sektory, teren, biomy, minimapa), **M8b** (tiery T1–T6, nowe surowce), **M8c** (miasta, handel, wierzchowce) | Mniejsze kroki, każdy grywalny | Autor (ankieta) |
+| D-094 | Świat **8×8 sektorów po 80 m** (640×640 m); miasto startowe w sektorze E4 | Kompromis: przestrzeń na 3–4 miasta i 6 biomów, lekki dla telefonu | Autor (ankieta) |
+| D-095 | **Stała mapa + losowe detale**: biomy, drogi i miasta w `world.json`, wzgórza, woda, węzły i obozy z ziarna świata | Świat da się dopracować ręcznie, a każda gra ma inne detale | Autor (ankieta) |
+| D-096 | Teren: **łagodne wzgórza**, góry i woda nie do przejścia, drogi zawsze wolne; symulacja pozostaje płaska (y = 0), wysokość dodaje tylko warstwa 3D | Czytelne z kamery z góry; logika bez zmian i testowalna headless | Autor (ankieta) + Claude |
+| D-097 | Ścieżki po siatce 4 m (A* `AStarGrid2D`) zamiast navmesh; komórka zablokowana, jeśli róg albo środek jest w wodzie lub górach; zamknięte kieszenie terenu też blokowane | Jedna nawigacja dla gracza, agentów i testów; bez pieczenia navmesh przy streamingu | Claude |
+| D-098 | Streaming: sektory w zasięgu 70 m ładowane w tle (WorkerThreadPool), jeden sektor na klatkę na scenę, zwalnianie od 115 m; dekoracje jako MultiMesh | Płynny ruch po świecie na telefonie | Claude |
+| D-099 | Potwory śpią, gdy w promieniu 55 m od obozu nie ma gracza ani walczącego agenta | ~350 potworów na mapie bez kosztu na telefonie | Claude |
+| D-100 | Strefy w nowej skali: niebieska do 60 m od miasta, żółta do 140 m, dalej czerwona; czarne krainy w rogach (Mroczny las, Lodowe Szczyty, Spalone Pustkowia, Topielisko) | Dłuższa droga do niebezpiecznych stref i lepszych surowców | Claude |
+| D-101 | Węzły: tier z odległości od miasta (T1 < 75 m, T2 < 155 m, dalej T3; do T6 w M8b); dzikie obozy co najmniej 85 m od miasta, tier potworów rośnie z odległością | Prosta progresja przestrzenna, jak w Albionie | Claude |
+| D-102 | Minimapa obraca się razem z kamerą (góra mapy = góra ekranu), z literą N na brzegu; dotknięcie otwiera mapę świata | Na telefonie łatwiej się orientować | Claude |
+
 ## 2026-12-09: M7c, efekty umiejętności
 
 | # | Decyzja | Uzasadnienie | Źródło |

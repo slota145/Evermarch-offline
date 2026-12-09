@@ -92,7 +92,7 @@ func set_in_party(v: bool) -> void:
 
 func refresh(t: float, delta: float) -> void:
 	var p := agent.position_at(t)
-	position = Vector3(p.x, 0.0, p.z)
+	position = Ground.at(p)
 	var dir := agent.heading_at(t)
 	if dir.length_squared() > 0.0:
 		rotation.y = lerp_angle(rotation.y, atan2(-dir.x, -dir.z), minf(1.0, delta * 10.0))

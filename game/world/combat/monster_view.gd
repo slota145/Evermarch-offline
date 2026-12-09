@@ -129,8 +129,8 @@ func refresh(delta: float) -> void:
 	visible = unit.alive
 	if not unit.alive:
 		return
-	var p := unit.position
-	position = position.lerp(Vector3(p.x, 0.0, p.z), minf(1.0, delta * 15.0)) if position.distance_to(p) < 4.0 else Vector3(p.x, 0.0, p.z)
+	var p := Ground.at(unit.position)
+	position = position.lerp(p, minf(1.0, delta * 15.0)) if position.distance_to(p) < 4.0 else p
 	var f := unit.facing
 	if f.length_squared() > 0.0:
 		rotation.y = lerp_angle(rotation.y, atan2(-f.x, -f.z), minf(1.0, delta * 10.0))

@@ -127,6 +127,7 @@ func test_player_dies_and_respawns_in_town() -> void:
 	var w := _world()
 	var died := []
 	w.player_died.connect(func(_info: Dictionary) -> void: died.append(true))
+	w.generate_world()
 	var bandit := _monster(w, &"bandit", 3)
 	w.player_position = bandit.position + Vector3(1.5, 0, 0)
 	var t := w.sim_time

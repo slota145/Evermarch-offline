@@ -1,0 +1,293 @@
+class_name SectorBuilder
+extends RefCounted
+## Builds one sector's 3D content. `compute()` is pure (heights, colours, decor
+## spots) and runs on a worker thread; `build()` turns its result into nodes on the
+## main thread: terrain mesh, water, decor (multimeshes) and resource node views.
+
+## Terrain vertex spacing (metres).
+const STEP := 2.0
+const ROCK := Color("5c5751")
+const SNOW_PEAK := Color("dfe5ea")
+const MUD := Color("4a4130")
+const ROAD := Color("7d6644")
+const WATER := Color(0.22, 0.42, 0.62, 0.82)
+const ZONE_MIX := {&"blue": 0.03, &"yellow": 0.06, &"red": 0.08, &"black": 0.32}
+const DECOR_MAX := 140
+## Decor meshes are centred: lift each kind so it stands on the ground.
+## Decor kinds drawn as several meshes (same transforms).
+const DECOR_PARTS := {"oak": ["oak_trunk", "oak_crown"], "dead_tree": ["dead_tree"]}
+const DECOR_LIFT := {"oak_trunk": 1.1, "oak_crown": 3.0, "dead_tree": 1.3, "grass": 0.2, "fern": 0.18, "flower": 0.25, "snow_pine": 1.35, "reed": 0.5,
+	"cactus": 0.75, "bush": 0.22, "dry_bush": 0.12, "pebble": 0.06}
+
+static var _decor_meshes: Dictionary = {}
+
+
+## Pure: everything needed to build sector `s` (safe on a worker thread).
+static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Dictionary, seed_value: int) -> Dictionary:
+	var rect := map.sector_rect(s)
+	var n := int(map.sector_size / STEP) + 1
+	var heights := PackedFloat32Array()
+	var colors := PackedColorArray()
+	heights.resize(n * n)
+	colors.resize(n * n)
+	var water := false
+	for j in n:
+		for i in n:
+			var x := rect.position.x + i * STEP
+			var z := rect.position.y + j * STEP
+			var smp := map.sample(x, z)
+			heights[j * n + i] = smp.x
+			if smp.z > 0.5:
+				water = true
+			colors[j * n + i] = _color(map, zones, x, z, smp)
+	# Decor spots: {type: [Transform3D]}
+	var decor := {}
+	var biome := map.biome_of_sector(s)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([seed_value, "decor", s.x, s.y])
+	var wanted: Dictionary = biome.get("decor", {})
+	for kind: String in wanted:
+		var list: Array[Transform3D] = []
+		var count := mini(int(wanted[kind]), DECOR_MAX)
+		for k in count:
+			var x := rng.randf_range(rect.position.x, rect.end.x)
+			var z := rng.randf_range(rect.position.y, rect.end.y)
+			var p := Vector3(x, 0, z)
+			if not map.is_walkable(p) or map.road_distance(Vector2(x, z)) < 2.5 or map.city_distance(p) < 26.0:
+				continue
+			if map.biome_id_at(p) != str(biome.get("id", "")):
+				continue # keep decor true to the local biome near borders
+			var sc := rng.randf_range(0.75, 1.3)
+			var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sc, sc * rng.randf_range(0.85, 1.2), sc))
+			list.append(Transform3D(basis, Vector3(x, map.height_at(x, z), z)))
+		decor[kind] = list
+	return {"sector": s, "n": n, "origin": rect.position, "heights": heights, "colors": colors,
+		"water": water, "decor": decor}
+
+
+static func _color(map: WorldMap, zones: ZoneMap, x: float, z: float, smp: Vector3) -> Color:
+	var p := Vector3(x, 0, z)
+	var b := map.biome_at(p)
+	var g1 := Color.from_string(str(b.get("ground", "6a8a4a")), Color.DARK_OLIVE_GREEN)
+	var g2 := Color.from_string(str(b.get("ground2", "6a8a4a")), g1)
+	var c := g1.lerp(g2, clampf(map.patch_noise(x, z) * 0.8 + 0.5, 0.0, 1.0))
+	c = c.lightened(clampf(smp.x / 12.0, 0.0, 0.12))
+	if smp.y > 0.2:
+		var rock := ROCK
+		if str(b.get("id", "")) == "snow" and smp.x > 6.0:
+			rock = SNOW_PEAK
+		c = c.lerp(rock, smoothstep(0.2, 0.6, smp.y))
+	if smp.z > 0.15:
+		c = c.lerp(MUD, smoothstep(0.15, 0.5, smp.z))
+	var rd := map.road_distance(Vector2(x, z))
+	if rd < 3.2:
+		c = c.lerp(ROAD, 1.0 - smoothstep(1.4, 3.2, rd))
+	if zones:
+		var zone := zones.zone_at(p)
+		var mix: float = ZONE_MIX.get(zone, 0.1)
+		for d: Vector2 in [Vector2(2.5, 0), Vector2(-2.5, 0), Vector2(0, 2.5), Vector2(0, -2.5)]:
+			if zones.zone_at(Vector3(x + d.x, 0, z + d.y)) != zone:
+				mix = maxf(mix, 0.5) # border line
+				break
+		c = c.lerp(zones.color(zone), mix)
+	return c
+
+
+## Main thread: nodes for a computed sector (added under `parent`).
+static func build(data: Dictionary, world: WorldState, decor_colors: Dictionary) -> Node3D:
+	var root := Node3D.new()
+	var s: Vector2i = data["sector"]
+	root.name = "Sector_%s" % WorldMap.sector_name(s)
+	root.add_child(_terrain(data))
+	if data["water"]:
+		root.add_child(_water(world.map.sector_rect(s)))
+	var decor: Dictionary = data["decor"]
+	for kind: String in decor:
+		var list: Array = decor[kind]
+		if list.is_empty():
+			continue
+		for part: String in DECOR_PARTS.get(kind, [kind]):
+			root.add_child(_multimesh(part, list, decor_colors))
+	var uids: PackedStringArray = world.sector_nodes.get(s, PackedStringArray())
+	for uid in uids:
+		var st: ResourceNodeState = world.nodes.get(uid)
+		if st == null:
+			continue
+		var view := ResourceNodeView.new()
+		view.setup(st)
+		root.add_child(view)
+	return root
+
+
+static func _terrain(data: Dictionary) -> MeshInstance3D:
+	var n: int = data["n"]
+	var origin: Vector2 = data["origin"]
+	var heights: PackedFloat32Array = data["heights"]
+	var colors: PackedColorArray = data["colors"]
+	var verts := PackedVector3Array()
+	var normals := PackedVector3Array()
+	verts.resize(n * n)
+	normals.resize(n * n)
+	for j in n:
+		for i in n:
+			var k := j * n + i
+			verts[k] = Vector3(origin.x + i * STEP, heights[k], origin.y + j * STEP)
+			var hl := heights[j * n + maxi(i - 1, 0)]
+			var hr := heights[j * n + mini(i + 1, n - 1)]
+			var hd := heights[maxi(j - 1, 0) * n + i]
+			var hu := heights[mini(j + 1, n - 1) * n + i]
+			normals[k] = Vector3(hl - hr, 2.0 * STEP, hd - hu).normalized()
+	var idx := PackedInt32Array()
+	idx.resize((n - 1) * (n - 1) * 6)
+	var w := 0
+	for j in n - 1:
+		for i in n - 1:
+			var a := j * n + i
+			var b := a + 1
+			var c := a + n
+			var d := c + 1
+			idx[w] = a
+			idx[w + 1] = b
+			idx[w + 2] = c
+			idx[w + 3] = b
+			idx[w + 4] = d
+			idx[w + 5] = c
+			w += 6
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.surface_set_material(0, _terrain_material())
+	var inst := MeshInstance3D.new()
+	inst.name = "Terrain"
+	inst.mesh = mesh
+	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return inst
+
+
+static var _terrain_mat: StandardMaterial3D
+static var _water_mat: StandardMaterial3D
+
+
+static func _terrain_material() -> StandardMaterial3D:
+	if _terrain_mat == null:
+		_terrain_mat = StandardMaterial3D.new()
+		_terrain_mat.vertex_color_use_as_albedo = true
+		_terrain_mat.vertex_color_is_srgb = true
+		_terrain_mat.roughness = 1.0
+	return _terrain_mat
+
+
+static func _water(rect: Rect2) -> MeshInstance3D:
+	if _water_mat == null:
+		_water_mat = StandardMaterial3D.new()
+		_water_mat.albedo_color = WATER
+		_water_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_water_mat.roughness = 0.15
+		_water_mat.metallic_specular = 0.8
+	var plane := PlaneMesh.new()
+	plane.size = rect.size
+	plane.material = _water_mat
+	var inst := MeshInstance3D.new()
+	inst.name = "Water"
+	inst.mesh = plane
+	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	inst.position = Vector3(rect.get_center().x, WorldMap.WATER_LEVEL, rect.get_center().y)
+	return inst
+
+
+static func _multimesh(kind: String, list: Array, decor_colors: Dictionary) -> MultiMeshInstance3D:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = _decor_mesh(kind, Color.from_string(str(decor_colors.get(kind, "6a8a4a")), Color.OLIVE_DRAB))
+	mm.instance_count = list.size()
+	var lift := float(DECOR_LIFT.get(kind, 0.1))
+	for i in list.size():
+		var tr: Transform3D = list[i]
+		tr.origin.y += lift * tr.basis.y.length()
+		mm.set_instance_transform(i, tr)
+	var inst := MultiMeshInstance3D.new()
+	inst.name = "Decor_" + kind
+	inst.multimesh = mm
+	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if kind in ["grass", "flower", "pebble", "fern", "reed", "oak_trunk"] else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	inst.visibility_range_end = 70.0
+	return inst
+
+
+## Shared greybox meshes for decor kinds.
+static func _decor_mesh(kind: String, color: Color) -> Mesh:
+	if _decor_meshes.has(kind):
+		return _decor_meshes[kind]
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = 1.0
+	var mesh: PrimitiveMesh
+	match kind:
+		"grass", "fern":
+			var m := PrismMesh.new()
+			m.size = Vector3(0.35, 0.45, 0.12) if kind == "grass" else Vector3(0.6, 0.4, 0.5)
+			mesh = m
+		"bush", "dry_bush":
+			var m := SphereMesh.new()
+			m.radius = 0.55 if kind == "bush" else 0.4
+			m.height = 0.8 if kind == "bush" else 0.55
+			m.radial_segments = 8
+			m.rings = 4
+			mesh = m
+		"flower":
+			var m := SphereMesh.new()
+			m.radius = 0.09
+			m.height = 0.18
+			m.radial_segments = 6
+			m.rings = 3
+			mesh = m
+		"oak_trunk", "dead_tree":
+			var m := CylinderMesh.new()
+			m.top_radius = 0.18 if kind == "oak_trunk" else 0.1
+			m.bottom_radius = 0.28 if kind == "oak_trunk" else 0.18
+			m.height = 2.2 if kind == "oak_trunk" else 2.6
+			m.radial_segments = 6
+			m.rings = 1
+			mesh = m
+		"oak_crown":
+			var m := SphereMesh.new()
+			m.radius = 1.5
+			m.height = 2.4
+			m.radial_segments = 8
+			m.rings = 4
+			mesh = m
+		"pebble":
+			var m := BoxMesh.new()
+			m.size = Vector3(0.5, 0.25, 0.4)
+			mesh = m
+		"snow_pine":
+			var m := CylinderMesh.new()
+			m.top_radius = 0.0
+			m.bottom_radius = 0.9
+			m.height = 2.8
+			m.radial_segments = 6
+			mesh = m
+		"reed":
+			var m := CylinderMesh.new()
+			m.top_radius = 0.03
+			m.bottom_radius = 0.05
+			m.height = 1.1
+			m.radial_segments = 4
+			mesh = m
+		"cactus":
+			var m := CapsuleMesh.new()
+			m.radius = 0.25
+			m.height = 1.6
+			m.radial_segments = 6
+			mesh = m
+		_:
+			var m := BoxMesh.new()
+			m.size = Vector3(0.3, 0.3, 0.3)
+			mesh = m
+	mesh.material = mat
+	_decor_meshes[kind] = mesh
+	return mesh

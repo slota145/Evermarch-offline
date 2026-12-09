@@ -12,6 +12,7 @@ signal target_clear_pressed
 signal action_pressed
 signal bag_pressed
 signal party_member_pressed(id: StringName)
+signal map_pressed
 
 const PAD := 8.0
 const SKILL_SLOTS := 6
@@ -23,6 +24,8 @@ var _hp_bar: ProgressBar
 var _energy_bar: ProgressBar
 var _minimap: PanelContainer
 var _zone_label: Label
+## The minimap drawing (world, player, markers); configured by the world scene.
+var minimap: Minimap
 var _menu_button: Button
 var _skills: GridContainer
 var _action_button: Button
@@ -113,11 +116,11 @@ func set_action_text(key: String) -> void:
 	_action_button.text = key
 
 
-## Map placeholder shows the current zone (name, colour).
+## Minimap frame: current sector / zone text, border in the zone colour.
 func set_zone(text_value: String, color: Color) -> void:
 	_zone_label.text = text_value
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(color.r, color.g, color.b, 0.55)
+	sb.bg_color = Color(0.08, 0.1, 0.09, 0.9)
 	sb.border_color = color.lightened(0.3)
 	sb.set_border_width_all(3)
 	sb.set_corner_radius_all(6)
@@ -195,14 +198,25 @@ func _build() -> void:
 
 	_minimap = PanelContainer.new()
 	_minimap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var stack := Control.new()
+	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_minimap.add_child(stack)
+	minimap = Minimap.new()
+	minimap.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	minimap.pressed.connect(func() -> void: map_pressed.emit())
+	stack.add_child(minimap)
 	_zone_label = Label.new()
 	_zone_label.text = "HUD_MAP"
+	_zone_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_zone_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_zone_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_zone_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_zone_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_zone_label.add_theme_font_size_override("font_size", 13)
 	_zone_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	_zone_label.add_theme_constant_override("outline_size", 5)
-	_minimap.add_child(_zone_label)
+	_zone_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_zone_label.offset_bottom = -2
+	stack.add_child(_zone_label)
 	_frame.add_child(_minimap)
 
 	_menu_button = Button.new()

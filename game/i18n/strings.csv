@@ -408,3 +408,24 @@ PK_MODE_OFF,wyłączeni,off
 SETTINGS_FX,Efekty walki,Combat effects
 SETTINGS_FX_HIGH,Pełne,Full
 SETTINGS_FX_LOW,Oszczędne (słabszy telefon),Light (weaker phones)
+AREA_FROZEN_PEAKS,Lodowe Szczyty,Frozen Peaks
+AREA_SCORCHED_WASTES,Spalone Pustkowia,Scorched Wastes
+AREA_DROWNED_MIRE,Topielisko,Drowned Mire
+BIOME_GLADE,Polany,Glades
+BIOME_FOREST,Las,Forest
+BIOME_HIGHLANDS,Wyżyny,Highlands
+BIOME_SNOW,Śnieżne góry,Snowy mountains
+BIOME_SWAMP,Bagna,Swamp
+BIOME_DESERT,Pustynia,Desert
+MAP_TITLE,Mapa świata,World map
+MAP_SECTOR,Sektor %s,Sector %s
+MAP_BIOME,Teren: %s,Terrain: %s
+MAP_ZONE,Strefa: %s,Zone: %s
+MAP_RESOURCES,Surowce: %s,Resources: %s
+MAP_RES_TREE,drewno,wood
+MAP_RES_ROCK,kamień,stone
+MAP_RES_ORE,ruda,ore
+MAP_TIER_HINT,Surowce do tieru T%d,Resources up to tier T%d
+MAP_HINT,"Dotknij sektora, by zobaczyć szczegóły.",Tap a sector to see details.
+MAP_TELEPORT,Teleportuj tutaj (dev),Teleport here (dev)
+BIOME_ENTER,Teren: %s,Terrain: %s

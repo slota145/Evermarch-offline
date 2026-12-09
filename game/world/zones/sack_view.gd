@@ -9,7 +9,7 @@ var _t: float = 0.0
 
 func setup(sack: Dictionary) -> void:
 	sack_id = int(sack["id"])
-	position = sack["pos"]
+	position = Ground.at(sack["pos"])
 	var mesh := SphereMesh.new()
 	mesh.radius = 0.4
 	mesh.height = 0.6

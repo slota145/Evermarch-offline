@@ -45,9 +45,9 @@
    ]
   },
   "gather_distance": [
-   24,
-   44,
-   60
+   45,
+   110,
+   180
   ],
   "demand_price": 0.95,
   "demand_per_day": {
@@ -112,10 +112,19 @@
    },
    {
     "monster": "boar",
+    "tier": 1,
+    "pos": [
+     -14,
+     24
+    ],
+    "count": 2
+   },
+   {
+    "monster": "boar",
     "tier": 2,
     "pos": [
-     -38,
-     2
+     -48,
+     12
     ],
     "count": 2
    },
@@ -123,8 +132,8 @@
     "monster": "wolf",
     "tier": 2,
     "pos": [
-     38,
-     4
+     48,
+     8
     ],
     "count": 3
    },
@@ -132,55 +141,10 @@
     "monster": "bandit",
     "tier": 2,
     "pos": [
-     22,
-     14
+     28,
+     34
     ],
     "count": 3
-   },
-   {
-    "monster": "bandit",
-    "tier": 3,
-    "pos": [
-     -34,
-     44
-    ],
-    "count": 3
-   },
-   {
-    "monster": "boar",
-    "tier": 3,
-    "pos": [
-     36,
-     44
-    ],
-    "count": 2
-   },
-   {
-    "monster": "wolf",
-    "tier": 3,
-    "pos": [
-     0,
-     50
-    ],
-    "count": 3
-   },
-   {
-    "monster": "wolf",
-    "tier": 3,
-    "pos": [
-     -49,
-     47
-    ],
-    "count": 4
-   },
-   {
-    "monster": "boar",
-    "tier": 3,
-    "pos": [
-     -52,
-     36
-    ],
-    "count": 2
    }
   ]
  }

@@ -51,6 +51,12 @@ var pk_mode: StringName = &"full":
 		pk_mode = v if PK_MODES.has(v) else &"full"
 		if combat:
 			combat.pk_mode = pk_mode
+## Open world terrain, sectors and paths (null without data/world.json).
+var map: WorldMap
+## Resource node ids per sector (Vector2i -> PackedStringArray), from WorldGen.
+var sector_nodes: Dictionary = {}
+## Monster camps in the wilds (WorldGen): {monster, tier, pos, count, wild}.
+var wild_camps: Array[Dictionary] = []
 ## Dropped bags: {id, pos, items (id -> count), owner, expires}.
 var sacks: Array[Dictionary] = []
 var _next_sack: int = 1
@@ -101,11 +107,30 @@ func _create_combat() -> void:
 	combat.add(player_unit)
 	for id: StringName in markets:
 		monsters.spawn_camps(data.cities[id], sim_time)
+	_attach_map()
 	fighters = AgentFighters.new(data, population, combat, monsters, zones)
 	fighters.character_of = character
 	fighters.agent_died.connect(_on_agent_died)
 	_combat_time = sim_time
 	refresh_player_unit()
+
+
+## Builds the open world (terrain, nodes, wild camps) from the seed. Call once
+## before apply_dict / before playing; tests without it get a world without nodes.
+func generate_world() -> void:
+	map = WorldMap.new(data, seed_value) if not data.world.is_empty() else null
+	WorldGen.populate(self)
+	_attach_map()
+
+
+## Hands the map and the wild camps to the systems that move units around.
+func _attach_map() -> void:
+	population.map = map
+	population.wild_camps = wild_camps
+	monsters.map = map
+	if not wild_camps.is_empty() and not monsters.has_wild:
+		monsters.spawn_list(wild_camps, sim_time)
+		monsters.has_wild = true
 
 
 ## Recomputes the player's combat stats and skills from the active character's gear.

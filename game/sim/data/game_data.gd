@@ -16,10 +16,12 @@ var agents: Dictionary = {}
 var combat: Dictionary = {}
 var skills: Dictionary[StringName, SkillDef] = {}
 var monsters: Dictionary[StringName, MonsterDef] = {}
+## Open world layout (data/world.json): sectors, biomes, terrain, roads.
+var world: Dictionary = {}
 
 
 static func load_from_dir(dir: String = DATA_DIR) -> GameData:
-	return from_dicts(
+	var gd := from_dicts(
 		_read_json(dir.path_join("items.json")),
 		_read_json(dir.path_join("recipes.json")),
 		_read_json(dir.path_join("resource_nodes.json")),
@@ -28,6 +30,10 @@ static func load_from_dir(dir: String = DATA_DIR) -> GameData:
 		_read_json(dir.path_join("agents.json")),
 		_read_json(dir.path_join("combat.json")),
 	)
+	var w: Variant = _read_json(dir.path_join("world.json"))
+	if w is Dictionary:
+		gd.world = w
+	return gd
 
 
 static func from_dicts(item_list: Variant, recipe_list: Variant, node_list: Variant, rules_dict: Variant, city_list: Variant = [], agent_dict: Variant = {}, combat_dict: Variant = {}) -> GameData:

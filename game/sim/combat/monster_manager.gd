@@ -15,6 +15,17 @@ var rng := RandomNumberGenerator.new()
 ## `returning`: left its territory (leash); walks home ignoring everyone, healing.
 var monsters: Array[Dictionary] = []
 var by_id: Dictionary[StringName, Dictionary] = {}
+## Terrain (optional): monsters don't walk into water or mountains.
+var map: WorldMap
+## Wild camps (WorldGen) were spawned.
+var has_wild: bool = false
+## Monsters with nobody (player, fighting agents) nearby sleep: no AI updates.
+const WAKE_RADIUS := 55.0
+const WAKE_CHECK := 1.0
+var _wake_left: float = 0.0
+var _awake_ids: Dictionary[StringName, bool] = {}
+## Living non-monster units (refreshed with the awake check).
+var _prey: Array[Combatant] = []
 
 
 func _init(game_data: GameData, combat_system: CombatSystem, seed_value: int) -> void:
@@ -25,8 +36,13 @@ func _init(game_data: GameData, combat_system: CombatSystem, seed_value: int) ->
 
 
 func spawn_camps(city: CityDef, t: float) -> void:
+	spawn_list(city.camps, t)
+
+
+## Spawns camps {monster, tier, pos, count}.
+func spawn_list(camps: Array[Dictionary], t: float) -> void:
 	var n := monsters.size()
-	for camp in city.camps:
+	for camp in camps:
 		var def: MonsterDef = data.monsters.get(camp["monster"])
 		if def == null:
 			continue
@@ -62,6 +78,10 @@ func _apply_stats(u: Combatant, def: MonsterDef, tier: int) -> void:
 
 
 func update(t: float, dt: float) -> void:
+	_wake_left -= dt
+	if _wake_left <= 0.0:
+		_wake_left = WAKE_CHECK
+		_update_awake()
 	for m in monsters:
 		var u: Combatant = m["unit"]
 		var def: MonsterDef = m["def"]
@@ -71,6 +91,8 @@ func update(t: float, dt: float) -> void:
 				u.position = m["home"]
 				combat.event.emit({"type": "respawn", "id": u.id})
 			continue
+		if not _awake_ids.has(u.id) and u.target == &"" and not m["returning"]:
+			continue # asleep: nobody around
 		if u.is_stunned(t) or u.casting_until > t:
 			continue
 		var home: Vector3 = m["home"]
@@ -95,10 +117,28 @@ func update(t: float, dt: float) -> void:
 			_idle(m, u, def, t, dt)
 
 
+## Marks monsters near any non-monster unit as awake (checked once a second).
+func _update_awake() -> void:
+	_awake_ids.clear()
+	_prey.clear()
+	for c: Combatant in combat.units.values():
+		if c.alive and c.team != &"monster":
+			_prey.append(c)
+	if _prey.is_empty():
+		return
+	for m in monsters:
+		var u: Combatant = m["unit"]
+		var home: Vector3 = m["home"]
+		for c in _prey:
+			if absf(c.position.x - home.x) < WAKE_RADIUS and absf(c.position.z - home.z) < WAKE_RADIUS:
+				_awake_ids[u.id] = true
+				break
+
+
 func _find_prey(u: Combatant, def: MonsterDef) -> Combatant:
 	var best: Combatant = null
 	var best_d := def.aggro
-	for c: Combatant in combat.units.values():
+	for c: Combatant in _prey:
 		if c.alive and c.team != u.team and c.team != &"monster":
 			var d := _flat(c.position).distance_to(_flat(u.position))
 			if d <= best_d:
@@ -163,7 +203,13 @@ func _move(u: Combatant, to: Vector3, max_dist: float, t: float, dt: float) -> v
 		return
 	dir = dir.normalized()
 	var step := minf(max_dist, u.move_speed * u.speed_mult(t) * dt)
-	u.position += dir * step
+	var next := u.position + dir * step
+	if map and not map.is_walkable(next):
+		# Slide along the shore / cliff instead of walking in.
+		var sx := u.position + Vector3(dir.x, 0, 0) * step
+		var sz := u.position + Vector3(0, 0, dir.z) * step
+		next = sx if map.is_walkable(sx) else (sz if map.is_walkable(sz) else u.position)
+	u.position = next
 	u.facing = dir
 
 

@@ -41,7 +41,7 @@ func setup(e: Dictionary) -> void:
 			var r := float(e["radius"]) if float(e.get("radius", 0.0)) > 0.0 else 1.2
 			outline = _disc(r)
 			fill = _disc(r)
-	position.y = 0.04
+	position.y = Ground.height(position.x, position.z) + 0.06
 	var o := MeshInstance3D.new()
 	o.mesh = outline
 	o.material_override = _mat(color, 0.22)
@@ -58,13 +58,13 @@ func setup(e: Dictionary) -> void:
 ## Moves an aim indicator (shape kept): circle at `point`, cone/line from `origin` along `dir`.
 func place(origin: Vector3, point: Vector3, dir: Vector3) -> void:
 	if _shape == &"cone" or _shape == &"line":
-		position = Vector3(origin.x, 0.04, origin.z)
+		position = Ground.at(origin, 0.06)
 		if dir.length_squared() > 0.0:
 			rotation.y = atan2(-dir.x, -dir.z)
 	elif _shape == &"circle":
-		position = Vector3(point.x, 0.04, point.z)
+		position = Ground.at(point, 0.06)
 	else:
-		position = Vector3(origin.x, 0.04, origin.z)
+		position = Ground.at(origin, 0.06)
 
 
 func _process(delta: float) -> void:
@@ -88,6 +88,7 @@ func _mat(color: Color, alpha: float) -> StandardMaterial3D:
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.no_depth_test = true # stays visible on slopes
 	return m
 
 

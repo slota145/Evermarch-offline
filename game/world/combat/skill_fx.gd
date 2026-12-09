@@ -37,8 +37,7 @@ func _near(p: Vector3) -> bool:
 
 
 func _pos(id: StringName) -> Vector3:
-	var p := views.pos_of(id)
-	return Vector3(p.x, 0.0, p.z)
+	return Ground.at(views.pos_of(id))
 
 
 func _on_event(e: Dictionary) -> void:
@@ -65,7 +64,7 @@ func _on_event(e: Dictionary) -> void:
 			var from: Vector3 = e.get("from", e["to"])
 			if _near(from):
 				var sk: SkillDef = world.data.skills.get(_last_skill.get(e["id"], &""))
-				_trail(from, e["to"], _color(sk.fx if sk else {}, Color("d0dcff")))
+				_trail(Ground.at(from), Ground.at(e["to"]), _color(sk.fx if sk else {}, Color("d0dcff")))
 
 
 # --- Skills ---------------------------------------------------------------------
@@ -97,16 +96,16 @@ func _skill(e: Dictionary) -> void:
 				_projectile(caster, tid, fx, color, size)
 			if targets.is_empty():
 				var point: Vector3 = e["point"]
-				_projectile_to(caster, Vector3(point.x, CHEST, point.z), fx, color, size)
+				_projectile_to(caster, Ground.at(point, CHEST), fx, color, size)
 		"burst":
 			var center: Vector3 = caster if sk.shape == &"self_circle" or sk.shape == &"self" else e["point"]
 			var r := sk.radius if sk.radius > 0.0 else 1.5 * size
-			_burst(Vector3(center.x, 0.0, center.z), r, color, size)
+			_burst(Ground.at(center), r, color, size)
 			if bool(fx.get("spin", false)):
 				_slash(caster, dir, r, 360.0, color)
 		"beam":
 			var origin: Vector3 = e["origin"]
-			_beam(Vector3(origin.x, 0.0, origin.z), dir, sk.reach, sk.width, color)
+			_beam(Ground.at(origin), dir, sk.reach, sk.width, color)
 		"aura":
 			_aura(e["id"], color, size)
 		"dash":
@@ -122,7 +121,7 @@ func _pre(e: Dictionary) -> void:
 	var sk: SkillDef = world.data.skills.get(e.get("skill", &""))
 	if sk == null:
 		return
-	var point: Vector3 = e["point"]
+	var point: Vector3 = Ground.at(e["point"])
 	if not _near(point):
 		return
 	var color := _color(sk.fx, Color.WHITE)
@@ -132,9 +131,9 @@ func _pre(e: Dictionary) -> void:
 			var size := float(sk.fx.get("size", 1.0))
 			var orb := _sphere(0.45 * size, color, 1.0)
 			add_child(orb)
-			orb.position = Vector3(point.x + 3.0, 14.0, point.z - 2.0)
+			orb.position = point + Vector3(3.0, 14.0, -2.0)
 			var t := orb.create_tween()
-			t.tween_property(orb, "position", Vector3(point.x, 0.3, point.z), dur).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+			t.tween_property(orb, "position", point + Vector3(0, 0.3, 0), dur).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 			t.tween_callback(orb.queue_free)
 			if _high():
 				orb.add_child(_particles(color, 24, 0.5, Vector3(0, 1, 0), 2.0, 0.25, false))
@@ -143,7 +142,7 @@ func _pre(e: Dictionary) -> void:
 			for i in n:
 				var a := randf() * TAU
 				var r := sqrt(randf()) * sk.radius
-				var p := Vector3(point.x + cos(a) * r, 0.0, point.z + sin(a) * r)
+				var p := Ground.at(Vector3(point.x + cos(a) * r, 0.0, point.z + sin(a) * r))
 				var arrow := _box(Vector3(0.05, 0.9, 0.05), color, 1.0)
 				add_child(arrow)
 				arrow.position = p + Vector3(0, 10.0, 0)

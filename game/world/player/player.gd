@@ -1,12 +1,13 @@
 class_name Player
 extends CharacterBody3D
 ## Player character (greybox capsule). Moves by direct input (keyboard/joystick,
-## camera-relative) or by click/tap-to-move along the navigation mesh.
+## camera-relative) or by click/tap-to-move along a route around water and
+## mountains (`router`). Walks on the terrain height (Ground); `walkable` keeps it
+## out of lakes and off cliffs.
 ## Direct input always cancels click-to-move.
 
 signal destination_changed(target: Vector3, active: bool)
 
-const GRAVITY := 20.0
 const TURN_SHARPNESS := 14.0
 
 @export var move_speed: float = 5.5
@@ -20,20 +21,27 @@ var body_color: Color = Color("3d6fb6")
 var height_scale: float = 1.0
 var build_scale: float = 1.0
 
+## (from, to) -> PackedVector3Array; empty Callable = straight line.
+var router: Callable
+## (Vector3) -> bool; empty Callable = everywhere.
+var walkable: Callable
+
 var _follower := PathFollower.new()
 var _body: Node3D
 
 
 func _ready() -> void:
+	motion_mode = CharacterBody3D.MOTION_MODE_FLOATING # height comes from the terrain
 	_build_greybox()
 
 
-## Walks to `point` along the navigation mesh (straight line if no path found).
+## Walks to `point` around obstacles (straight line without a router).
 func move_to(point: Vector3) -> void:
-	var map := get_world_3d().navigation_map
-	var path := NavigationServer3D.map_get_path(map, global_position, point, true)
-	if path.is_empty():
-		path = PackedVector3Array([point])
+	var path := PackedVector3Array([point])
+	if router.is_valid():
+		path = router.call(global_position, point)
+		if path.size() > 1:
+			path = path.slice(1) # starts where we stand
 	_follower.set_path(path)
 	destination_changed.emit(_follower.final_point(), true)
 
@@ -68,17 +76,31 @@ func _physics_process(delta: float) -> void:
 			destination_changed.emit(Vector3.ZERO, false)
 
 	var speed := move_speed * speed_factor * load_speed_factor
+	if dir.length() > 0.01 and walkable.is_valid():
+		dir = _open_direction(dir)
 	velocity.x = dir.x * speed
 	velocity.z = dir.z * speed
-	if is_on_floor():
-		velocity.y = -0.5
-	else:
-		velocity.y -= GRAVITY * delta
+	velocity.y = 0.0
 	move_and_slide()
+	global_position.y = Ground.height(global_position.x, global_position.z)
 
 	if dir.length() > 0.01:
 		var target_yaw := atan2(-dir.x, -dir.z)
 		_body.rotation.y = lerp_angle(_body.rotation.y, target_yaw, 1.0 - exp(-TURN_SHARPNESS * delta))
+
+
+## Direction that doesn't walk into water / a cliff: slides along the edge.
+func _open_direction(dir: Vector3) -> Vector3:
+	const LOOK := 0.6
+	var p := global_position
+	if walkable.call(p + dir * LOOK):
+		return dir
+	for d: Vector3 in [Vector3(dir.x, 0, 0), Vector3(0, 0, dir.z)]:
+		if d.length() > 0.2 and walkable.call(p + d.normalized() * LOOK):
+			return d.normalized() * d.length()
+	if not walkable.call(p):
+		return dir # stuck inside: let it walk out
+	return Vector3.ZERO
 
 
 func _build_greybox() -> void:

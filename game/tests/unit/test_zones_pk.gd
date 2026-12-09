@@ -65,10 +65,10 @@ func test_zones_rings_and_dark_forest() -> void:
 	var z := ZoneMap.new(gd)
 	assert_eq(z.zone_at(Vector3(0, 0, -30)), ZoneMap.BLUE, "town")
 	assert_eq(z.zone_at(Vector3(0, 0, 6)), ZoneMap.BLUE, "spawn")
-	assert_eq(z.zone_at(Vector3(0, 0, 20)), ZoneMap.YELLOW)
-	assert_eq(z.zone_at(Vector3(0, 0, 50)), ZoneMap.RED)
-	assert_eq(z.zone_at(Vector3(-50, 0, 50)), ZoneMap.BLACK)
-	assert_eq(z.area_at(Vector3(-50, 0, 50)), "AREA_DARK_FOREST")
+	assert_eq(z.zone_at(Vector3(0, 0, 60)), ZoneMap.YELLOW)
+	assert_eq(z.zone_at(Vector3(0, 0, 150)), ZoneMap.RED)
+	assert_eq(z.zone_at(Vector3(80, 0, 260)), ZoneMap.BLACK)
+	assert_eq(z.area_at(Vector3(80, 0, 260)), "AREA_DARK_FOREST")
 	assert_true(z.bag_loss(ZoneMap.RED, &"full"))
 	assert_false(z.bag_loss(ZoneMap.RED, &"off"), "no PK: red acts like yellow")
 	assert_false(z.bag_loss(ZoneMap.YELLOW, &"full"))
@@ -78,7 +78,7 @@ func test_zones_rings_and_dark_forest() -> void:
 func test_death_in_yellow_wears_gear_and_keeps_bag() -> void:
 	var w := _world()
 	w.player_inventory.add(&"log_t1", 5)
-	var info := _kill_player(w, Vector3(0, 0.1, 20))
+	var info := _kill_player(w, Vector3(0, 0.1, 60))
 	assert_eq(info["zone"], ZoneMap.YELLOW)
 	assert_false(info["sack"])
 	var eq := w.active_character().equipment
@@ -90,14 +90,14 @@ func test_death_in_yellow_wears_gear_and_keeps_bag() -> void:
 func test_death_in_red_drops_sack_and_walking_over_it_picks_it_up() -> void:
 	var w := _world()
 	w.player_inventory.add(&"log_t1", 5)
-	var info := _kill_player(w, Vector3(0, 0.1, 50))
+	var info := _kill_player(w, Vector3(0, 0.1, 150))
 	assert_true(info["sack"])
 	assert_eq(w.player_inventory.used_slots(), 0, "bag lost")
 	assert_eq(w.sacks.size(), 1)
 	assert_eq(int(w.sacks[0]["items"][&"log_t1"]), 5)
 	assert_eq(w.active_character().equipment.item_in(&"weapon"), &"sword_t1", "gear is never lost")
 	w.respawn_player(w.sim_time)
-	w.player_position = Vector3(0.5, 0.1, 50)
+	w.player_position = Vector3(0.5, 0.1, 150)
 	_step(w, 0.2)
 	assert_eq(w.player_inventory.count_of(&"log_t1"), 5, "picked up")
 	assert_true(w.sacks.is_empty())
@@ -107,12 +107,12 @@ func test_pk_off_keeps_bag_in_red_and_sacks_expire() -> void:
 	var w := _world()
 	w.pk_mode = &"off"
 	w.player_inventory.add(&"log_t1", 5)
-	var info := _kill_player(w, Vector3(0, 0.1, 50))
+	var info := _kill_player(w, Vector3(0, 0.1, 150))
 	assert_false(info["sack"])
 	assert_eq(w.player_inventory.count_of(&"log_t1"), 5)
 	var inv := Inventory.new(gd)
 	inv.add(&"stone_t1", 2)
-	w.drop_sack(Vector3(10, 0, 50), inv, &"x")
+	w.drop_sack(Vector3(10, 0, 150), inv, &"x")
 	assert_eq(w.sacks.size(), 1)
 	w.respawn_player(w.sim_time)
 	_step(w, 2.0, 1.0)
@@ -233,7 +233,7 @@ func test_bandit_robs_citizen_only_when_pk_allows() -> void:
 		var w := _world()
 		w.pk_mode = mode
 		_park_monsters(w)
-		var spot := Vector3(10, 0, 52) # red zone
+		var spot := Vector3(10, 0, 152) # red zone
 		var b := _agent(w, &"bandit", 3, spot)
 		var v := _agent(w, &"woodcutter", 1, spot + Vector3(4, 0, 0))
 		v.inventory.add(&"log_t1", 6)
@@ -250,7 +250,7 @@ func test_bandit_ignores_player_when_excluded() -> void:
 	var w := _world()
 	w.pk_mode = &"no_player"
 	_park_monsters(w)
-	var spot := Vector3(10, 0, 52)
+	var spot := Vector3(10, 0, 152)
 	var b := _agent(w, &"bandit", 3, spot)
 	w.player_position = spot + Vector3(3, 0.1, 0)
 	_step(w, 5.0)
@@ -290,7 +290,7 @@ func test_save_keeps_pk_sacks_and_wear() -> void:
 	w.pk_mode = &"no_player"
 	var inv := Inventory.new(gd)
 	inv.add(&"stone_t1", 2)
-	w.drop_sack(Vector3(10, 0, 50), inv, &"c1")
+	w.drop_sack(Vector3(10, 0, 150), inv, &"c1")
 	w.active_character().equipment.damage_all(20.0)
 	var saved: Dictionary = JSON.parse_string(JSON.stringify(w.to_dict()))
 	assert_eq(int(saved["version"]), 6)
