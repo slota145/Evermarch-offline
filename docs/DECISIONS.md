@@ -17,4 +17,7 @@ Najnowsze na górze.
 | D-008 | Rynek **osobny dla każdego miasta**, transport fizyczny | Różnice cen między miastami tworzą handel | Claude (z wizji autora) |
 | D-009 | Symulacja oddzielona od prezentacji, tickowa, deterministyczna, z LOD agentów | Testy headless, przyspieszanie czasu, wydajność na telefonie | Claude (domyślne) |
 | D-010 | Kolejność: greybox najpierw, grafika na końcu każdego obszaru; auto-aktualizacja wcześnie (M3) | Szybkie testy na telefonie od początku | Claude (z prośby autora) |
+| D-012 | Hosting aktualizacji: **to repo będzie publiczne**; APK + `latest.json` w GitHub Releases | Najprostsza ścieżka; kod gry jawny | Autor (ankieta) |
+| D-013 | Minimalny sprzęt: **średnia półka z ostatnich 3–4 lat** (Android 10+, Vulkan, np. Snapdragon 7xx / Dimensity 7xxx) | Kompromis grafika/zasięg; renderer Mobile | Autor (ankieta) |
+| D-014 | Czas świata offline: **opcja w ustawieniach świata** (świat stoi albo nadrabia czas przy starcie, z limitem) | Wybór gracza przy tworzeniu świata | Autor (ankieta) |
 | D-011 | Claude może pushować do `main` bez pytania (bez przepisywania historii) | Ogólna zgoda autora | Autor |

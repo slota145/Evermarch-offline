@@ -59,6 +59,7 @@
 
 - Format: wersjonowany (np. JSON skompresowany lub binarny `FileAccess` + `var_to_bytes`), z migracjami.
 - Jeden plik świata (ekonomia, miasta, agenci, sektory) + pliki postaci gracza w tym świecie.
+- Opcja świata „nadrabianie czasu” (D-014): przy wczytaniu symulacja ABSTRACT przewija czas od ostatniego zapisu (z limitem).
 - Autozapis okresowy i przy wyjściu do tła (Android `NOTIFICATION_APPLICATION_PAUSED`).
 
 ## UI i wejście
@@ -81,7 +82,7 @@
    `ACTION_VIEW`/`PackageInstaller`), wymaga `REQUEST_INSTALL_PACKAGES` i zgody użytkownika
    na „instalację z nieznanych źródeł”.
 4. APK musi być zawsze podpisany **tym samym kluczem** (keystore trzymany w sekretach CI, nigdy w repo).
-- Hosting APK: do ustalenia (patrz `OPEN_QUESTIONS.md`), bo prywatne repo nie udostępnia publicznie plików z Releases.
+- Hosting APK: **GitHub Releases tego repo** (repo publiczne, D-012); `latest.json` jako asset najnowszego wydania.
 - Na PC: na start komunikat „jest nowa wersja” + link; automatyczna podmiana później.
 
 ## CI/CD (GitHub Actions)
