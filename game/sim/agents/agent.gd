@@ -14,6 +14,9 @@ var tool_type: StringName # gatherers: axe | pickaxe
 var station: StringName # crafters
 var tier: int = 1 # highest tier the agent can gather / craft
 var city: StringName
+## One of the player's own (inactive) characters: no market account, gathers and
+## stores into the player's town storage. Its inventory is the character's bag.
+var owned: bool = false
 ## Personal spot around buildings (so agents don't stand inside each other).
 var spot: Vector3 = Vector3.ZERO
 var wallet := Wallet.new()
@@ -100,7 +103,7 @@ func to_dict() -> Dictionary:
 	for p in route:
 		route_arr.append([snappedf(p.x, 0.01), snappedf(p.z, 0.01)])
 	return {
-		"id": String(id), "name": display_name, "profession": String(profession), "tier": tier,
+		"id": String(id), "owned": owned, "name": display_name, "profession": String(profession), "tier": tier,
 		"city": String(city), "spot": [spot.x, spot.z], "silver": wallet.silver,
 		"inventory": inventory.to_dict(), "beliefs": b, "orders": orders.keys(),
 		"tool_uses": tool_uses, "online": online, "session_end": session_end,

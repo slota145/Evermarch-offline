@@ -36,7 +36,7 @@ func _scan() -> void:
 			if not a.online or not a.in_world:
 				continue
 			var p := a.position_at(t)
-			if Vector2(p.x - center.x, p.z - center.z).length() <= VIEW_RADIUS:
+			if world.population.party.has(a.id) or Vector2(p.x - center.x, p.z - center.z).length() <= VIEW_RADIUS:
 				wanted[a.id] = true
 	for id: StringName in _views.keys():
 		if not wanted.has(id):
@@ -45,10 +45,12 @@ func _scan() -> void:
 	for id: StringName in wanted:
 		if not _views.has(id):
 			var v := AgentView.new()
-			v.setup(world.population.by_id[id])
+			var ag: Agent = world.population.by_id[id]
+			v.setup(ag, world.character(id) if ag.owned else null)
 			add_child(v)
 			_views[id] = v
 		var a := _views[id].agent
+		_views[id].set_in_party(world.population.party.has(id))
 		if a.task == &"gather" and world.nodes.has(a.task_info):
 			_views[id].target_position = world.nodes[a.task_info].position
 

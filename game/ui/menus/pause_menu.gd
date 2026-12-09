@@ -2,6 +2,8 @@ class_name PauseMenu
 extends OverlayMenu
 ## In-game menu. Pauses the game tree while open (offline game, so that's fair).
 
+signal characters_pressed
+
 var _settings: SettingsPanel
 
 
@@ -13,6 +15,7 @@ func _ready() -> void:
 	title.add_theme_font_size_override("font_size", 36)
 	content.add_child(title)
 	add_button("PAUSE_RESUME", close)
+	add_button("PAUSE_CHARACTERS", func() -> void: characters_pressed.emit())
 	add_button("MENU_SETTINGS", _open_settings)
 	add_button("PAUSE_MAIN_MENU", _to_main_menu)
 	_settings = SettingsPanel.new()

@@ -49,6 +49,14 @@ const SECTIONS := [
 		["Pokaż agentów: wł.", "agentviews on"],
 		["Pokaż agentów: wył.", "agentviews off"],
 	]],
+	["Postacie i drużyna", [
+		["Lista postaci", "chars"],
+		["Nowa postać (losowa)", "newchar"],
+		["Zaproś najbliższego agenta", "invite near"],
+		["Zaproś najbliższego (płatnie)", "invite near pay"],
+		["Drużyna: stan", "party"],
+		["Rozwiąż drużynę", "dismiss all"],
+	]],
 	["Zapis", [
 		["Zapisz teraz", "save"],
 		["Usuń zapis", "wipesave"],

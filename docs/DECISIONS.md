@@ -3,6 +3,18 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-09: M6, postacie i sloty
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-054 | Zmiana postaci: ekran **Postacie** w menu głównym i w menu pauzy; świat zapisuje się i wczytuje jako wybrana postać, tam gdzie stała | Szybkie przełączanie bez wychodzenia do menu | Autor (ankieta) |
+| D-055 | Nieaktywna postać **tylko zbiera i odkłada**: wybierasz zajęcie (odpoczywa / drewno / kamień / ruda), zebrane surowce trafiają do magazynu gracza na rynku (zakładka Odbiór); nie handluje | Bezpieczne i przewidywalne | Autor (ankieta) |
+| D-056 | **4 sloty** postaci na świat; **srebro, zlecenia i magazyn wspólne** (konto gracza), torby i pozycje osobne; narzędzia własnych postaci się nie zużywają | Prostota; jak „konto” w MMO. Limit slotów w `rules.json` | Claude |
+| D-057 | Kreator greybox: imię (z losowaniem), 8 kolorów, wzrost i budowa (3 warianty); podgląd 2D | Wystarczy przed docelową grafiką | Claude |
+| D-058 | **Drużyna do 5 osób**: członkowie idą za liderem, a gdy lider stoi, zbierają pasujące węzły w promieniu 10 m do swoich toreb; z ich toreb możesz wziąć (własne postacie) lub kupić po ich cenie (agenci) | Wspólne cele przed walką; walka w drużynie dojdzie w M7 | Autor (ankieta) + Claude |
+| D-059 | Agent decyduje sam: bez zapłaty zgadza się w ~30%, z pełną stawką (100/200/350 srebra/h dla T1/T2/T3) zawsze; po odmowie czeka 20 min; odchodzi, gdy nie płacisz albo (bez zapłaty) kończy sesję; zajęty wytwarzaniem lub offline – nie dołączy | Zaproszenie ma znaczenie, a srebro dostaje nowe zastosowanie | Autor (ankieta) |
+| D-060 | Zmiana postaci rozwiązuje drużynę; zapis w wersji 4 (postacie, drużyna), stary zapis staje się postacią „c1” | Prostota i zgodność wstecz | Claude |
+
 ## 2026-12-09: M5, symulowani gracze
 
 | # | Decyzja | Uzasadnienie | Źródło |

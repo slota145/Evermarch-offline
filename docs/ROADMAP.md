@@ -68,11 +68,12 @@ Wcześnie, bo ułatwia testowanie każdego następnego etapu na telefonie.
 - [ ] Symulacja „w tle” przy przyspieszonym czasie (headless test ekonomii: 30 dni w kilka sekund)
 - [ ] Tryb dev: inspektor agenta (cel, ekwipunek, portfel), lista agentów, przyspieszenie czasu
 
-## M6: Postacie i sloty 🟩
-- [ ] Kreator postaci (greybox: imię, kolor, prosta sylwetka)
-- [ ] Wiele slotów postaci w jednym świecie
-- [ ] Nieaktywne postaci gracza jako agenci w świecie (z ustawieniami zachowania)
-- [ ] System party: zapraszanie agentów i własnych postaci, podążanie, wspólne cele
+## M6: Postacie i sloty 🟩 ✅
+- [x] Kreator postaci (greybox: imię, kolor, prosta sylwetka)
+- [x] Wiele slotów postaci w jednym świecie (4 sloty, wspólne srebro i magazyn)
+- [x] Nieaktywne postaci gracza jako agenci w świecie (ustawienie zajęcia: odpoczywa / drewno / kamień / ruda; urobek do magazynu na rynku)
+- [x] System party: zapraszanie agentów (za darmo lub za srebro/h) i własnych postaci, podążanie, wspólne zbieranie obok lidera, przejmowanie/kupno z ich toreb
+- [ ] Później: wspólne cele bojowe w party (M7), więcej ustawień zachowania (handel, wytwarzanie)
 
 ## M7: Walka i śmierć 🟩
 - [ ] Statystyki, obrażenia, leczenie, efekty (dane)

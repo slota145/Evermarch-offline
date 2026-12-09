@@ -15,6 +15,6 @@ _Rozstrzygnięte: Q-003 → D-016, Q-001 → D-012, Q-002 → D-013, Q-013 (czas
 - **Q-012 Śmierć w PvE w czerwonej strefie**: full loot także od potworów, czy tylko od graczy?
 - **Q-013 Cykl dnia i nocy**: czy jest i jak wpływa na rozgrywkę (np. mocniejsze potwory nocą)?
 - **Q-014 Waluta**: jedna (srebro) czy dwie (np. srebro + rzadka waluta z lochów)?
-- **Q-015 Rozmiar party i bitew**: party do 5? Ilu uczestników w bitwach o sektory na telefonie?
+- **Q-015 Rozmiar bitew**: ilu uczestników w bitwach o sektory na telefonie? (party: do 5, D-058)
 - **Q-016 Symulowany czat**: czy agenci mają „pisać” na czacie (ogłoszenia, handel, zaczepki)?
 - **Q-017 Grafika docelowa**: modele ręcznie / generowane AI (np. Tripo) / paczki assetów?

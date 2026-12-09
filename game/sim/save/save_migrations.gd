@@ -9,6 +9,7 @@ static func _steps() -> Dictionary[int, Callable]:
 	return {
 		1: _v1_to_v2,
 		2: _v2_to_v3,
+		3: _v3_to_v4,
 	}
 
 
@@ -44,4 +45,17 @@ static func _v1_to_v2(d: Dictionary) -> Dictionary:
 static func _v2_to_v3(d: Dictionary) -> Dictionary:
 	if not d.has("agents"):
 		d["agents"] = {}
+	return d
+
+
+## v4 (M6): character slots. The single player becomes character "c1".
+static func _v3_to_v4(d: Dictionary) -> Dictionary:
+	var p: Dictionary = d.get("player", {})
+	var ch := {"id": "c1", "name": p.get("name", "Wędrowiec"), "activity": "rest"}
+	if p.has("position"):
+		ch["position"] = p["position"]
+	if p.has("inventory"):
+		ch["inventory"] = p["inventory"]
+	d["characters"] = [ch]
+	d["player"] = {"silver": p.get("silver", 0), "active": "c1"}
 	return d

@@ -185,6 +185,16 @@ func take_claims_of(owner: StringName, inv: Inventory) -> int:
 	return moved
 
 
+## Puts goods straight into the owner's pickup storage (e.g. the player's other
+## characters storing what they gathered).
+func deposit(owner: StringName, item: StringName, n: int) -> void:
+	if n <= 0:
+		return
+	var store := _claims_of(owner)
+	store[item] = int(store.get(item, 0)) + n
+	changed.emit()
+
+
 # --- Player shortcuts ---------------------------------------------------------------
 
 func player_sell(inv: Inventory, item: StringName, amount: int, price: int, instant: bool) -> Dictionary:

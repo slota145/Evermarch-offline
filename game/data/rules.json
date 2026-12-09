@@ -47,5 +47,28 @@
    "impact_per_lot": 0.08,
    "enabled": false
   }
+ },
+ "characters": {
+  "max_slots": 4,
+  "colors": [
+   "3d6fb6",
+   "b63d4a",
+   "3db67a",
+   "b6973d",
+   "7a3db6",
+   "3db0b6",
+   "d97a3a",
+   "e0e0e0"
+  ],
+  "default_names": [
+   "Wędrowiec",
+   "Mira",
+   "Bogdan",
+   "Zora",
+   "Radek",
+   "Wila",
+   "Leszek",
+   "Jaga"
+  ]
  }
 }

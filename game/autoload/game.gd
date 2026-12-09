@@ -8,6 +8,9 @@ const GAME_WORLD := "res://world/game_world.tscn"
 var world: WorldState
 ## Saved data to apply once the world scene has placed its nodes ({} for a new game).
 var pending_save: Dictionary = {}
+## After loading: switch to this character / create a character with this look.
+var pending_character: StringName = &""
+var pending_new_look: Dictionary = {}
 
 
 func goto_main_menu() -> void:
@@ -16,21 +19,49 @@ func goto_main_menu() -> void:
 	_change(MAIN_MENU)
 
 
-func start_new_game() -> void:
-	world = WorldState.create_new(Data.gd, 1)
+## New world with a first character (`look` from the creator).
+func start_new_game(look: Dictionary = {}) -> void:
+	world = WorldState.create_new(Data.gd, 1, look)
 	pending_save = {}
 	_start()
 
 
-func continue_game() -> void:
+## Loads the saved world; optionally plays `character` or creates a new one (`new_look`).
+func continue_game(character: StringName = &"", new_look: Dictionary = {}) -> void:
 	var saved := SaveService.load_save()
 	if saved.is_empty():
-		start_new_game()
+		start_new_game(new_look)
 		return
+	pending_character = character
+	pending_new_look = new_look
 	world = WorldState.new(Data.gd)
 	world.seed_value = int(saved.get("seed", 1))
 	pending_save = saved
 	_start()
+
+
+## Rows for the main menu character list (reads the save without loading the world).
+func saved_characters() -> Array[Dictionary]:
+	var saved := SaveService.load_save()
+	return WorldState.summaries_from_save(saved) if not saved.is_empty() else ([] as Array[Dictionary])
+
+
+## In game: switch to another character (save, then reload the world as that one).
+func switch_character(id: StringName) -> void:
+	if world == null:
+		return
+	get_tree().paused = false
+	save_now()
+	continue_game(id)
+
+
+## In game: create a character and play it right away.
+func create_character(look: Dictionary) -> void:
+	if world == null:
+		return
+	get_tree().paused = false
+	save_now()
+	continue_game(&"", look)
 
 
 func save_now() -> void:

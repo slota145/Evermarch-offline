@@ -41,8 +41,10 @@ func _ready() -> void:
 	_menu.add_child(spacer)
 
 	_button("MENU_NEW_GAME", _on_new_game)
-	var cont := _button("MENU_CONTINUE", Game.continue_game)
+	var cont := _button("MENU_CONTINUE", func() -> void: Game.continue_game())
 	cont.disabled = not SaveService.has_save()
+	var chars := _button("MENU_CHARACTERS", _open_characters)
+	chars.disabled = not SaveService.has_save()
 	_button("MENU_SETTINGS", _open_settings)
 	_update_btn = _button("MENU_UPDATES", func() -> void: _update_panel.open())
 	if not OS.has_feature("web"):
@@ -94,7 +96,7 @@ func _button(key: String, cb: Callable) -> Button:
 
 func _on_new_game() -> void:
 	if not SaveService.has_save():
-		Game.start_new_game()
+		_open_creator()
 		return
 	var confirm := OverlayMenu.new()
 	add_child(confirm)
@@ -103,8 +105,31 @@ func _on_new_game() -> void:
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	confirm.content.add_child(l)
-	confirm.add_button("COMMON_YES", Game.start_new_game)
+	confirm.add_button("COMMON_YES", func() -> void:
+		confirm.queue_free()
+		_open_creator())
 	confirm.add_button("COMMON_NO", confirm.queue_free)
+
+
+## New world: create the first character.
+func _open_creator() -> void:
+	var c := CharacterCreator.new()
+	c.created.connect(func(look: Dictionary) -> void: Game.start_new_game(look))
+	c.cancelled.connect(func() -> void: _menu.show())
+	_menu.hide()
+	add_child(c)
+
+
+func _open_characters() -> void:
+	var rows := Game.saved_characters()
+	var list := CharacterList.new()
+	var max_slots := int(Data.gd.rules.get("characters", {}).get("max_slots", 4))
+	list.setup(rows, false, max_slots)
+	list.play_requested.connect(func(id: StringName) -> void: Game.continue_game(id))
+	list.create_requested.connect(func(look: Dictionary) -> void: Game.continue_game(&"", look))
+	list.closed.connect(func() -> void: _menu.show())
+	_menu.hide()
+	add_child(list)
 
 
 func _open_settings() -> void:

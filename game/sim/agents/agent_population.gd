@@ -16,8 +16,18 @@ extends RefCounted
 ## - crafters (sawyer, mason, smelter, toolsmith): pick the most profitable recipe
 ##   by their price beliefs, buy inputs, craft at their station, sell the results.
 ## Online sessions alternate with offline time, like real players.
+##
+## Also runs the player's inactive characters (owned agents: gather and store, no
+## trading) and the party of the active character (members follow the leader and
+## gather nodes next to them when the leader stands still).
+
+signal party_changed
+## Something happened to a party member (toast): key with one %s for the name.
+signal party_event(text_key: String, member_name: String)
 
 const CATCH_UP_GUARD := 20000
+## Session end of owned agents (they never log out). JSON-safe "infinity".
+const NEVER := 1.0e15
 
 var data: GameData
 var agents: Array[Agent] = []
@@ -34,6 +44,18 @@ var _reserved: Dictionary[String, StringName] = {}
 var _professions: Dictionary[StringName, Dictionary] = {}
 var _detailed: bool = true
 
+# Party of the active player character.
+var party: Array[StringName] = []
+var party_pay: Dictionary[StringName, int] = {} # silver per hour
+var party_paid_until: Dictionary[StringName, float] = {}
+## Agent id -> time until which it refuses new invitations.
+var refusals: Dictionary[StringName, float] = {}
+## Pays party wages (the player's account; set by WorldState).
+var player_wallet: Wallet
+var leader_pos: Vector3 = Vector3.ZERO
+var _leader_moved_at: float = -1.0e9
+var _party_cfg: Dictionary = {}
+
 
 func _init(game_data: GameData, nodes: Dictionary[String, ResourceNodeState], markets: Dictionary[StringName, CityMarket], seed_value: int) -> void:
 	data = game_data
@@ -43,14 +65,17 @@ func _init(game_data: GameData, nodes: Dictionary[String, ResourceNodeState], ma
 	rng.seed = hash([seed_value, "agents"])
 	for p: Dictionary in _cfg.get("professions", []):
 		_professions[StringName(str(p["id"]))] = p
+	_party_cfg = _cfg.get("party", {})
 
 
 # --- Creation -----------------------------------------------------------------
 
 ## Creates the starting population of every city (deterministic from the seed).
 func populate(t: float) -> void:
-	agents.clear()
-	by_id.clear()
+	for a in agents.duplicate():
+		if not a.owned:
+			agents.erase(a)
+			by_id.erase(a.id)
 	var names: Array = _cfg.get("names", [])
 	var n := 0
 	var city_ids: Array[StringName] = []
@@ -155,6 +180,12 @@ func update(t_end: float, detailed: bool) -> void:
 
 
 func _advance(a: Agent, t: float) -> void:
+	if party.has(a.id):
+		_party_step(a, t)
+		return
+	if a.owned and (a.task == &"rest" or a.task == &"wait" or a.task == &"idle"):
+		_owned_plan(a, t)
+		return
 	match a.task:
 		&"offline":
 			a.online = true
@@ -199,6 +230,9 @@ func _after_travel(a: Agent, t: float) -> void:
 
 
 func _after_trade(a: Agent, t: float) -> void:
+	if a.owned:
+		_owned_plan(a, t)
+		return
 	if t >= a.session_end:
 		_go_offline(a, t, rng.randf_range(_f("offline_hours_min", 2.0), _f("offline_hours_max", 6.0)) * 3600.0)
 		return
@@ -386,6 +420,8 @@ func _finish_trip(a: Agent, t: float) -> void:
 func _on_gathered(a: Agent, units: int) -> void:
 	a.stats["gathered"] += units
 	totals["gathered"] += units
+	if a.owned:
+		return # the player's tools don't wear out (yet)
 	a.tool_uses -= units
 	if a.tool_uses <= 0:
 		var tool := _best_tool(a)
@@ -454,6 +490,9 @@ func _finish_craft(a: Agent, t: float) -> void:
 ## Everything an agent does during a market visit.
 func _do_market(a: Agent, t: float) -> void:
 	var m: CityMarket = _markets[a.city]
+	if a.owned:
+		_owned_deposit(a, m, t)
+		return
 	m.take_claims_of(a.id, a.inventory)
 	_review_orders(a, m, t)
 	_pay_upkeep(a, t)
@@ -717,6 +756,10 @@ func describe_task(a: Agent) -> String:
 			return "czeka"
 		&"work":
 			return "praca dorywcza"
+		&"rest":
+			return "odpoczywa" if a.task_info != "no_tool" else "brak narzędzia"
+		&"follow":
+			return "w drużynie"
 	return String(a.task)
 
 
@@ -765,7 +808,10 @@ func to_dict() -> Dictionary:
 	var list := []
 	for a in agents:
 		list.append(a.to_dict())
-	return {"agents": list, "rng_state": str(rng.state), "totals": totals.duplicate()}
+	var members := []
+	for id in party:
+		members.append({"id": String(id), "pay": party_pay.get(id, 0), "paid_until": party_paid_until.get(id, 0.0)})
+	return {"agents": list, "rng_state": str(rng.state), "totals": totals.duplicate(), "party": members}
 
 
 ## Restores agents (call after markets were loaded: order references are resolved).
@@ -773,14 +819,30 @@ func load_dict(d: Dictionary) -> void:
 	agents.clear()
 	by_id.clear()
 	_reserved.clear()
+	party.clear()
+	party_pay.clear()
+	party_paid_until.clear()
 	for ad: Dictionary in d.get("agents", []):
 		var prof := StringName(str(ad.get("profession", "")))
 		var city_id := StringName(str(ad.get("city", "")))
-		if not _professions.has(prof) or not _markets.has(city_id):
+		if not _markets.has(city_id):
 			continue
-		var a := _new_agent(StringName(str(ad["id"])), prof, city_id)
-		a.load_dict(ad, _markets[city_id].book)
-		_add(a)
+		var a: Agent
+		if bool(ad.get("owned", false)):
+			a = Agent.new(data, 1, 1.0) # bag is linked to the character by WorldState
+			a.id = StringName(str(ad["id"]))
+			a.owned = true
+			a.city = city_id
+			_apply_owned_activity(a, prof)
+			a.load_dict(ad, null)
+			agents.append(a)
+			by_id[a.id] = a
+		else:
+			if not _professions.has(prof):
+				continue
+			a = _new_agent(StringName(str(ad["id"])), prof, city_id)
+			a.load_dict(ad, _markets[city_id].book)
+			_add(a)
 		if a.task == &"gather" or (a.task == &"travel" and _nodes.has(a.task_info)):
 			_reserved[a.task_info] = a.id
 	if d.has("rng_state"):
@@ -788,3 +850,332 @@ func load_dict(d: Dictionary) -> void:
 	var tot: Dictionary = d.get("totals", {})
 	for k: String in tot:
 		totals[k] = int(tot[k])
+	for m: Dictionary in d.get("party", []):
+		var id := StringName(str(m.get("id", "")))
+		if by_id.has(id):
+			party.append(id)
+			party_pay[id] = int(m.get("pay", 0))
+			party_paid_until[id] = float(m.get("paid_until", 0.0))
+
+
+# --- Player's own characters (owned agents) ---------------------------------------
+
+## Puts an inactive player character into the world as an owned agent.
+func add_owned(ch: PlayerCharacter, city_id: StringName, t: float) -> Agent:
+	var a := Agent.new(data, 1, 1.0)
+	a.id = ch.id
+	a.owned = true
+	a.city = city_id
+	a.tier = 3 # limited by the tools in the bag
+	a.inventory = ch.inventory
+	a.display_name = ch.display_name
+	a.position = Vector3(ch.position.x, 0.0, ch.position.z)
+	a.session_end = NEVER
+	a.online = true
+	a.in_world = true
+	var ang := rng.randf() * TAU
+	a.spot = Vector3(cos(ang), 0, sin(ang)) * rng.randf_range(3.2, 4.5)
+	agents.append(a)
+	by_id[a.id] = a
+	set_activity(a, ch.activity, t)
+	return a
+
+
+## Takes an owned agent out of the simulation (the player switches to it).
+func remove_owned(id: StringName, t: float) -> Agent:
+	var a: Agent = by_id.get(id)
+	if a == null or not a.owned:
+		return null
+	if party.has(id):
+		leave_party(id, t)
+	a.position = a.position_at(t)
+	_release(a)
+	agents.erase(a)
+	by_id.erase(id)
+	return a
+
+
+func set_activity(a: Agent, activity: StringName, t: float) -> void:
+	_apply_owned_activity(a, activity)
+	if not party.has(a.id):
+		a.position = a.position_at(t)
+		_release(a)
+		_owned_plan(a, t)
+
+
+func _apply_owned_activity(a: Agent, activity: StringName) -> void:
+	a.profession = activity
+	if activity == &"rest" or data.nodes_by_shape(activity).is_empty():
+		a.kind = &"rest"
+		a.node_shape = &""
+		a.tool_type = &""
+	else:
+		a.kind = &"gather"
+		a.node_shape = activity
+		a.tool_type = data.nodes_by_shape(activity)[0].tool_type
+
+
+## Next task of an owned agent: gather until the bag is full, store at the market.
+func _owned_plan(a: Agent, t: float) -> void:
+	a.in_world = true
+	if a.kind != &"gather":
+		_set_task(a, &"rest", t, 3600.0)
+		return
+	if _best_tool(a) == &"":
+		_set_task(a, &"rest", t, 600.0, "no_tool")
+		return
+	if _free_units(a, _gather_item(a)) < 3:
+		_travel(a, t, _market_pos(a), "market")
+	elif _detailed and _has_world_nodes(a):
+		_go_to_next_node(a, t)
+	else:
+		_start_trip(a, t)
+
+
+## Owned agents put gathered resources into the player's storage at the market.
+func _owned_deposit(a: Agent, m: CityMarket, t: float) -> void:
+	var moved := 0
+	for id in _items_in_bag(a):
+		if data.item(id).category != &"resource":
+			continue
+		var n := a.inventory.count_of(id)
+		a.inventory.remove(id, n)
+		m.deposit(MarketOrder.PLAYER, id, n)
+		moved += n
+	if moved > 0:
+		a.add_log(t, "stored %d" % moved)
+
+
+func _release(a: Agent) -> void:
+	if _reserved.get(a.task_info, &"") == a.id:
+		_reserved.erase(a.task_info)
+
+
+# --- Party -------------------------------------------------------------------------
+
+## Leader (active player character) position; call before update().
+func set_leader(pos: Vector3, t: float) -> void:
+	var p := Vector3(pos.x, 0.0, pos.z)
+	if p.distance_to(leader_pos) > 0.25:
+		_leader_moved_at = t
+	leader_pos = p
+
+
+func _pf(key: String, default: float) -> float:
+	return float(_party_cfg.get(key, default))
+
+
+## Hourly wage an agent expects for joining (silver).
+func expected_wage(a: Agent) -> int:
+	var wages: Array = _party_cfg.get("wage_per_tier", [100, 200, 350])
+	return int(wages[clampi(a.tier, 1, wages.size()) - 1]) if not wages.is_empty() else 100
+
+
+func max_party_size() -> int:
+	return int(_pf("max_size", 5))
+
+
+## Invites agent `id` (pay = silver per hour, 0 = free). Returns "" when it joined,
+## otherwise a localization key with the reason.
+func invite(id: StringName, pay: int, t: float) -> String:
+	var a: Agent = by_id.get(id)
+	if a == null:
+		return "PARTY_NO_ONE"
+	if party.has(id):
+		return "PARTY_ALREADY"
+	if party.size() + 1 >= max_party_size():
+		return "PARTY_FULL"
+	if a.owned:
+		_join(a, 0, t)
+		return ""
+	if not a.online or not a.in_world:
+		return "PARTY_AWAY"
+	if a.task == &"craft":
+		return "PARTY_BUSY"
+	if refusals.get(id, -1.0) > t:
+		return "PARTY_REFUSED"
+	if pay > 0 and (player_wallet == null or not player_wallet.can_pay(pay)):
+		return "PARTY_NO_SILVER"
+	var free := _pf("free_accept", 0.3)
+	var chance := free + (1.0 - free) * clampf(float(pay) / maxf(1.0, expected_wage(a)), 0.0, 1.0)
+	if rng.randf() >= chance:
+		refusals[id] = t + _pf("refuse_minutes", 20.0) * 60.0
+		a.add_log(t, "refused party")
+		return "PARTY_REFUSED"
+	_join(a, pay, t)
+	return ""
+
+
+func _join(a: Agent, pay: int, t: float) -> void:
+	a.position = a.position_at(t)
+	_release(a)
+	party.append(a.id)
+	party_pay[a.id] = pay
+	if pay > 0:
+		_pay_wage(a, pay)
+		party_paid_until[a.id] = t + 3600.0
+	a.in_world = true
+	a.online = true
+	_set_task(a, &"follow", t, 1.0)
+	a.busy_until = t
+	a.add_log(t, "joined party" + (" (%d/h)" % pay if pay > 0 else ""))
+	party_changed.emit()
+
+
+func _pay_wage(a: Agent, pay: int) -> void:
+	player_wallet.pay(pay)
+	a.wallet.add(pay)
+	a.stats["earned"] += pay
+
+
+func leave_party(id: StringName, t: float, reason_key: String = "") -> void:
+	var a: Agent = by_id.get(id)
+	if a == null or not party.has(id):
+		return
+	party.erase(id)
+	party_pay.erase(id)
+	party_paid_until.erase(id)
+	a.position = a.position_at(t)
+	_release(a)
+	a.add_log(t, "left party")
+	if a.owned:
+		_owned_plan(a, t)
+	else:
+		_travel(a, t, _market_pos(a), "market")
+	if not reason_key.is_empty():
+		party_event.emit(reason_key, a.display_name)
+	party_changed.emit()
+
+
+func dissolve_party(t: float) -> void:
+	for id in party.duplicate():
+		leave_party(id, t)
+
+
+func _party_step(a: Agent, t: float) -> void:
+	a.position = a.position_at(t)
+	if a.task == &"gather":
+		_finish_gather(a, t)
+	if not a.owned:
+		var pay: int = party_pay.get(a.id, 0)
+		if pay > 0 and t >= party_paid_until.get(a.id, t):
+			if player_wallet and player_wallet.can_pay(pay):
+				_pay_wage(a, pay)
+				party_paid_until[a.id] = party_paid_until.get(a.id, t) + 3600.0
+			else:
+				leave_party(a.id, t, "PARTY_LEFT_UNPAID")
+				return
+		elif pay == 0 and t >= a.session_end:
+			leave_party(a.id, t, "PARTY_LEFT_TIME")
+			return
+	var slot := _party_slot(a)
+	if not _detailed: # fast-forward: just stay with the leader
+		a.route = PackedVector3Array()
+		a.position = slot
+		_set_task(a, &"follow", t, 30.0)
+		return
+	if a.task == &"travel" and _nodes.has(a.task_info):
+		var uid := a.task_info
+		if _nodes[uid].position.distance_to(leader_pos) <= _pf("gather_radius", 10.0) + 2.0 and _party_gather_at(a, t, uid):
+			return
+		_reserved.erase(uid)
+	if a.kind == &"gather" and t - _leader_moved_at > _pf("leader_still_seconds", 1.5) \
+			and _best_tool(a) != &"" and _free_units(a, _gather_item(a)) > 0:
+		var node := _party_node(a)
+		if node:
+			_reserved[node.uid] = a.id
+			var to := node.position + (a.position - node.position).normalized() * 1.4
+			_walk(a, t, to, node.uid, -1.0)
+			return
+	if Vector2(a.position.x - slot.x, a.position.z - slot.z).length() > 0.8:
+		_walk(a, t, slot, "", _pf("replan_seconds", 0.5))
+	else:
+		a.route = PackedVector3Array()
+		_set_task(a, &"follow", t, 1.0)
+		a.busy_until = t + _pf("replan_seconds", 0.5)
+
+
+## Party walk at follow speed. `replan` > 0 ends the step early (keeps following).
+func _walk(a: Agent, t: float, to: Vector3, info: String, replan: float) -> void:
+	a.route = data.cities[a.city].route(a.position, to)
+	var dur := maxf(0.1, a.route_length() / _pf("follow_speed", 6.5))
+	a.route_start = t
+	a.route_end = t + dur
+	a.task = &"travel" if not info.is_empty() else &"follow"
+	a.task_info = info
+	a.position = to
+	a.busy_until = t + (minf(dur, replan) if replan > 0.0 else dur)
+
+
+func _party_gather_at(a: Agent, t: float, uid: String) -> bool:
+	var n: ResourceNodeState = _nodes.get(uid)
+	var tool := _best_tool(a)
+	if n == null or n.is_depleted() or tool == &"":
+		return false
+	var units := mini(mini(n.charges, int(_pf("gather_burst", 2))), _free_units(a, n.def.item) / n.def.yield_count)
+	if units <= 0:
+		return false
+	var gt := Gathering.gather_time(n.def, data.item(tool), data.rule_float("tool_tier_speed_bonus", 0.15))
+	_set_task(a, &"gather", t, gt * units, uid, units)
+	return true
+
+
+## Closest free node the member can work, near the leader.
+func _party_node(a: Agent) -> ResourceNodeState:
+	var tier := _gather_tier(a)
+	var best: ResourceNodeState = null
+	var best_d := INF
+	var radius := _pf("gather_radius", 10.0)
+	for n: ResourceNodeState in _nodes.values():
+		if n.def.shape != a.node_shape or n.def.tier > tier or n.is_depleted() or _reserved.has(n.uid):
+			continue
+		if n.position.distance_to(leader_pos) > radius:
+			continue
+		var d := n.position.distance_to(a.position)
+		if d < best_d:
+			best_d = d
+			best = n
+	return best
+
+
+## Formation spot around the leader.
+func _party_slot(a: Agent) -> Vector3:
+	var i := party.find(a.id)
+	var ang := 2.4 + i * TAU / float(maxi(1, max_party_size() - 1))
+	return leader_pos + Vector3(cos(ang), 0.0, sin(ang)) * _pf("follow_distance", 2.2)
+
+
+## Price the member asks for one unit from its bag (own characters: free).
+func member_price(a: Agent, item: StringName) -> int:
+	if a.owned:
+		return 0
+	var m: CityMarket = _markets[a.city]
+	var ref := m.reference_price(item)
+	return maxi(1, roundi(maxf(float(a.beliefs.get(item, ref)), ref)))
+
+
+## Moves up to `amount` of `item` from a party member's bag into `inv`, paying the
+## member's price from `wallet`. Returns {error, moved, silver}.
+func take_from_member(id: StringName, item: StringName, amount: int, inv: Inventory, wallet: Wallet) -> Dictionary:
+	var a: Agent = by_id.get(id)
+	if a == null or not party.has(id):
+		return {"error": "PARTY_NO_ONE", "moved": 0, "silver": 0}
+	var n := mini(amount, a.inventory.count_of(item))
+	var price := member_price(a, item)
+	if price > 0:
+		n = mini(n, wallet.silver / price)
+		if n <= 0:
+			return {"error": "PARTY_NO_SILVER", "moved": 0, "silver": 0}
+	if n <= 0:
+		return {"error": "PARTY_NOTHING", "moved": 0, "silver": 0}
+	var moved := n - inv.add(item, n)
+	if moved <= 0:
+		return {"error": "PARTY_BAG_FULL", "moved": 0, "silver": 0}
+	a.inventory.remove(item, moved)
+	var silver := moved * price
+	if silver > 0:
+		wallet.pay(silver)
+		a.wallet.add(silver)
+		a.stats["earned"] += silver
+		_learn(a, item, float(price))
+	return {"error": "", "moved": moved, "silver": silver}

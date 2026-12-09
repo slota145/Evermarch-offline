@@ -1,0 +1,55 @@
+class_name PlayerCharacter
+extends RefCounted
+## One of the player's character slots in a world. The active one is controlled by
+## the player; the others live on as simulated players (AgentPopulation, owned agents)
+## doing their chosen activity. Silver, market orders and town storage are shared
+## by all characters of the player (one account); bags and positions are not.
+
+## Activities of inactive characters: rest or gather one kind of resource node.
+const ACTIVITIES: Array[StringName] = [&"rest", &"tree", &"rock", &"ore"]
+
+var id: StringName
+var display_name: String = "Wędrowiec"
+var color: Color = Color("3d6fb6")
+## Silhouette scales (greybox): height 0.9–1.1, build (width) 0.85–1.2.
+var height: float = 1.0
+var build: float = 1.0
+var position: Vector3 = Vector3(0, 0.1, 6)
+var inventory: Inventory
+var activity: StringName = &"rest"
+var created_at: float = 0.0
+
+
+func _init(game_data: GameData) -> void:
+	inventory = Inventory.new(game_data, game_data.rule_int("bag_slots", 30), game_data.rule_float("bag_capacity", 100.0))
+
+
+## Applies creator choices: {name, color (html), height, build}.
+func apply_look(desc: Dictionary) -> void:
+	var n := str(desc.get("name", display_name)).strip_edges()
+	if not n.is_empty():
+		display_name = n.left(20)
+	color = Color.from_string(str(desc.get("color", color.to_html(false))), color)
+	height = clampf(float(desc.get("height", height)), 0.85, 1.15)
+	build = clampf(float(desc.get("build", build)), 0.8, 1.25)
+
+
+func to_dict() -> Dictionary:
+	return {
+		"id": String(id), "name": display_name, "color": color.to_html(false),
+		"height": height, "build": build,
+		"position": [position.x, position.y, position.z],
+		"inventory": inventory.to_dict(), "activity": String(activity), "created_at": created_at,
+	}
+
+
+func load_dict(d: Dictionary) -> void:
+	id = StringName(str(d.get("id", "c1")))
+	apply_look(d)
+	var pos: Array = d.get("position", [])
+	if pos.size() == 3:
+		position = Vector3(float(pos[0]), float(pos[1]), float(pos[2]))
+	inventory.load_dict(d.get("inventory", {}))
+	var act := StringName(str(d.get("activity", "rest")))
+	activity = act if ACTIVITIES.has(act) else &"rest"
+	created_at = float(d.get("created_at", 0.0))

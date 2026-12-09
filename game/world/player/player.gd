@@ -15,6 +15,10 @@ var camera_yaw: float = 0.0
 ## Multiplier from carried weight (set by the world from the inventory).
 var load_speed_factor: float = 1.0
 var display_name: String = "Wędrowiec"
+## Greybox look from the character creator.
+var body_color: Color = Color("3d6fb6")
+var height_scale: float = 1.0
+var build_scale: float = 1.0
 
 var _follower := PathFollower.new()
 var _body: Node3D
@@ -87,12 +91,13 @@ func _build_greybox() -> void:
 	add_child(col)
 
 	_body = Node3D.new()
+	_body.scale = Vector3(build_scale, height_scale, build_scale)
 	add_child(_body)
 	var capsule := CapsuleMesh.new()
 	capsule.radius = 0.4
 	capsule.height = 1.8
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color("3d6fb6")
+	mat.albedo_color = body_color
 	capsule.material = mat
 	var mesh := MeshInstance3D.new()
 	mesh.mesh = capsule

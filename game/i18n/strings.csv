@@ -150,3 +150,57 @@ PROF_SAWYER,tracz,sawyer
 PROF_MASON,kamieniarz,mason
 PROF_SMELTER,hutnik,smelter
 PROF_TOOLSMITH,kowal narzędzi,toolsmith
+MENU_CHARACTERS,Postacie,Characters
+PAUSE_CHARACTERS,Postacie,Characters
+COMMON_CANCEL,Anuluj,Cancel
+CHAR_CREATE_TITLE,Nowa postać,New character
+CHAR_NAME,Imię,Name
+CHAR_HEIGHT,Wzrost,Height
+CHAR_BUILD,Budowa,Build
+CHAR_SHORT,Niski,Short
+CHAR_MEDIUM,Średni,Medium
+CHAR_TALL,Wysoki,Tall
+CHAR_SLIM,Szczupły,Slim
+CHAR_STOCKY,Krępy,Stocky
+CHAR_CREATE,Stwórz i graj,Create and play
+CHAR_LIST_TITLE,Postacie (%d/%d),Characters (%d/%d)
+CHAR_LIST_HINT,"Nieaktywne postacie żyją dalej w świecie. Wybierz, czym mają się zajmować: zebrane surowce odkładają do magazynu na rynku (zakładka Odbiór). Srebro jest wspólne.",Inactive characters keep living in the world. Choose what they do: gathered resources go to the market storage (Pickup tab). Silver is shared.
+CHAR_LIST_HINT_MENU,Wybierz postać. Zajęcia pozostałych postaci ustawisz w grze (menu → Postacie).,Choose a character. Set what the others do in game (menu → Characters).
+CHAR_NEW,+ Nowa postać,+ New character
+CHAR_PLAY,Graj,Play
+CHAR_PLAYING,Grasz,Playing
+CHAR_ACTIVE,Ta postać jest aktywna,This character is active
+CHAR_DELETE,Usuń,Delete
+CHAR_DELETE_CONFIRM,Usunąć postać %s? Zawartość jej torby trafi do magazynu na rynku.,Delete %s? Their bag goes to the market storage.
+ACT_REST,Odpoczywa,Resting
+ACT_TREE,Zbiera drewno,Gathers wood
+ACT_ROCK,Łupie kamień,Quarries stone
+ACT_ORE,Wydobywa rudę,Mines ore
+CARD_OWN,Twoja postać · %s,Your character · %s
+CARD_AGENT,Symulowany gracz · %s T%d,Simulated player · %s T%d
+CARD_STATUS,Teraz: %s,Now: %s
+CARD_WAGE,Płacisz mu %d srebra za godzinę,You pay %d silver per hour
+CARD_BAG,Torba: %.0f/%.0f kg,Bag: %.0f/%.0f kg
+CARD_BAG_EMPTY,Torba jest pusta.,The bag is empty.
+CARD_TAKE,Weź wszystko,Take all
+CARD_BUY,Kup (%d),Buy (%d)
+CARD_TOOK,Wzięto %d× %s.,Took %d× %s.
+CARD_PAID, Zapłacono %d srebra., Paid %d silver.
+CARD_DISMISS,Usuń z drużyny,Remove from party
+CARD_PAY,Zapłata: ,Pay: 
+CARD_PAY_FREE,bez zapłaty,no pay
+CARD_PAY_HOUR,%d srebra / h,%d silver / h
+CARD_INVITE,Zaproś do drużyny,Invite to party
+CARD_SWITCH,Graj tą postacią,Play this character
+PARTY_JOINED,%s dołącza do drużyny!,%s joins the party!
+PARTY_NO_ONE,Tej osoby już tu nie ma.,This person is gone.
+PARTY_ALREADY,Już jest w drużynie.,Already in the party.
+PARTY_FULL,Drużyna jest pełna.,The party is full.
+PARTY_AWAY,%s nie ma teraz w świecie.,%s is not in the world right now.
+PARTY_BUSY,%s jest zajęty wytwarzaniem. Spróbuj później.,%s is busy crafting. Try later.
+PARTY_REFUSED,%s odmawia. Może za zapłatą albo później?,%s refuses. Maybe for pay or later?
+PARTY_NO_SILVER,Za mało srebra.,Not enough silver.
+PARTY_NOTHING,Nie ma czego wziąć.,Nothing to take.
+PARTY_BAG_FULL,Twoja torba jest pełna.,Your bag is full.
+PARTY_LEFT_UNPAID,%s odchodzi z drużyny – nie masz srebra na zapłatę.,%s leaves the party – you can't pay.
+PARTY_LEFT_TIME,%s odchodzi z drużyny – kończy na dziś.,%s leaves the party – done for today.

@@ -7,6 +7,7 @@ signal menu_pressed
 signal skill_pressed(slot: int)
 signal action_pressed
 signal bag_pressed
+signal party_member_pressed(id: StringName)
 
 const PAD := 8.0
 const SKILL_SLOTS := 6
@@ -24,6 +25,7 @@ var _joystick: VirtualJoystick
 var _bag_button: Button
 var _weight_label: Label
 var _silver_label: Label
+var _party_box: VBoxContainer
 var _progress: ProgressBar
 var _toast: Label
 var _toast_tween: Tween
@@ -42,6 +44,28 @@ func _ready() -> void:
 
 func set_player_name(n: String) -> void:
 	_name_label.text = n
+
+
+## Party bar under the player panel: one button per member ({id, name, color}).
+func set_party(members: Array[Dictionary]) -> void:
+	for c in _party_box.get_children():
+		c.queue_free()
+	for m in members:
+		var b := Button.new()
+		b.text = "● " + str(m["name"])
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(220, 44)
+		b.add_theme_font_size_override("font_size", 16)
+		b.add_theme_color_override("font_color", m.get("color", Color.WHITE))
+		var id: StringName = m["id"]
+		b.pressed.connect(func() -> void: party_member_pressed.emit(id))
+		_party_box.add_child(b)
+	_place_party_box.call_deferred()
+
+
+func _place_party_box() -> void:
+	_place(_party_box, Vector2(0, 0), Vector2(0, 0), Vector2(0, _player_panel.get_combined_minimum_size().y + PAD))
 
 
 func set_health(value: float, max_value: float) -> void:
@@ -118,6 +142,10 @@ func _build() -> void:
 	pbox.add_child(_silver_label)
 	_frame.add_child(_player_panel)
 
+	_party_box = VBoxContainer.new()
+	_party_box.add_theme_constant_override("separation", 4)
+	_frame.add_child(_party_box)
+
 	_minimap = PanelContainer.new()
 	_minimap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var map_label := Label.new()
@@ -192,6 +220,7 @@ func _make_bar(color: Color) -> ProgressBar:
 
 func _apply_layout(is_portrait: bool) -> void:
 	_place(_player_panel, Vector2(0, 0), Vector2(0, 0), Vector2(0, 0))
+	_place_party_box()
 	if is_portrait:
 		_minimap.custom_minimum_size = Vector2(140, 140)
 		_skills.columns = 3

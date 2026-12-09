@@ -57,6 +57,17 @@
 - Test `test_agents::test_economy_30_days`: 30 dni gry bez ekranu (~10 s), sprawdza że rynek żyje,
   ceny i ilość srebra mają granice.
 
+**Postacie gracza i drużyna (M6)** – `game/sim/characters/player_character.gd`:
+- `WorldState.characters` (sloty) + `active_id`. Aktywna postać = węzeł `Player`; pozostałe to
+  **własne agenty** (`Agent.owned`) w tej samej `AgentPopulation`, korzystające z torby postaci
+  (ten sam obiekt `Inventory`). Nie mają konta na rynku: zebrane surowce `CityMarket.deposit()`
+  do magazynu gracza. Srebro (`player_wallet`) jest wspólne.
+- Zmiana postaci: `WorldState.switch_to()` (stara postać → agent, nowa ← agent), zapis i
+  ponowne wczytanie sceny świata (`Game.switch_character`).
+- Drużyna: `AgentPopulation.party` + `set_leader()` (pozycja gracza w każdym kroku). Członek
+  ma zadanie `follow` (krótkie odcinki co 0,5 s do miejsca w szyku); gdy lider stoi, idzie do
+  wolnego węzła w promieniu 10 m i zbiera w krótkich seriach. Płace co godzinę z `player_wallet`.
+
 ## Gospodarka
 
 - Rynek per miasto: księga zleceń (bid/ask), dopasowywanie przy składaniu zlecenia, prowizje, podatki.

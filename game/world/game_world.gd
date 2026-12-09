@@ -15,6 +15,7 @@ var craft_panel: CraftingPanel
 var market_panel: MarketPanel
 var agent_views: AgentViewManager
 var agent_panel: AgentPanel
+var member_card: MemberCard
 
 var _gestures := TouchGestures.new()
 var _mouse_move_held: bool = false
@@ -33,11 +34,23 @@ func _ready() -> void:
 		world.apply_dict(Game.pending_save)
 		Game.pending_save = {}
 		Log.info("World loaded (t=%.0f)" % world.sim_time)
+	if not Game.pending_new_look.is_empty():
+		var ch := world.create_character(Game.pending_new_look, world.sim_time)
+		if ch:
+			world.switch_to(ch.id, world.sim_time)
+	elif Game.pending_character != &"":
+		world.switch_to(Game.pending_character, world.sim_time)
+	Game.pending_new_look = {}
+	Game.pending_character = &""
 	GameClock.set_time(world.sim_time)
 	GameClock.sim_tick.connect(_on_sim_tick)
 
 	player = Player.new()
 	player.display_name = world.player_name
+	var look := world.active_character()
+	player.body_color = look.color
+	player.height_scale = look.height
+	player.build_scale = look.build
 	player.position = world.player_position
 	add_child(player)
 	player.destination_changed.connect(_on_destination_changed)
@@ -106,7 +119,16 @@ func _build_ui() -> void:
 	ui.add_child(agent_panel)
 	agent_panel.teleport_requested.connect(func(id: StringName) -> void: _cmd_tpagent(PackedStringArray([String(id)])))
 
+	member_card = MemberCard.new()
+	ui.add_child(member_card)
+	member_card.switch_requested.connect(Game.switch_character)
+	hud.party_member_pressed.connect(func(id: StringName) -> void: member_card.open_for(world, id))
+	world.population.party_changed.connect(_on_party_changed)
+	world.population.party_event.connect(func(key: String, who: String) -> void: hud.show_toast(tr(key) % who))
+	_on_party_changed()
+
 	pause_menu = PauseMenu.new()
+	pause_menu.characters_pressed.connect(_open_characters)
 	ui.add_child(pause_menu)
 
 
@@ -159,6 +181,33 @@ func _on_player_traded(item: StringName, amount: int, silver: int, sold: bool) -
 
 func _on_player_order_expired(o: MarketOrder) -> void:
 	hud.show_toast(tr("MARKET_EXPIRED") % Data.item_name(o.item))
+
+
+func _on_party_changed() -> void:
+	var rows: Array[Dictionary] = []
+	for id in world.population.party:
+		var a: Agent = world.population.by_id.get(id)
+		if a:
+			var ch := world.character(id)
+			rows.append({"id": id, "name": a.display_name, "color": ch.color.lightened(0.3) if ch else Color("ffd36a")})
+	hud.set_party(rows)
+
+
+## Character list over the pause menu (switch, create, activities, delete).
+func _open_characters() -> void:
+	var list := CharacterList.new()
+	list.setup(world.character_summaries(), true, world.max_characters())
+	pause_menu.add_child(list)
+	pause_menu.content.hide()
+	list.closed.connect(func() -> void: pause_menu.content.show())
+	list.play_requested.connect(Game.switch_character)
+	list.create_requested.connect(Game.create_character)
+	list.activity_changed.connect(func(id: StringName, act: StringName) -> void:
+		world.set_activity(id, act, GameClock.sim_time)
+		list.setup(world.character_summaries(), true, world.max_characters()))
+	list.delete_requested.connect(func(id: StringName) -> void:
+		world.delete_character(id, GameClock.sim_time)
+		list.setup(world.character_summaries(), true, world.max_characters()))
 
 
 func _open_pause() -> void:
@@ -237,8 +286,7 @@ func _notification(what: int) -> void:
 func _tap(screen_pos: Vector2) -> bool:
 	var hit := _pick(screen_pos)
 	if hit is AgentView:
-		var a := (hit as AgentView).agent
-		hud.show_toast(tr("AGENT_TAP") % [a.display_name, tr("PROF_" + String(a.profession).to_upper()), a.tier])
+		member_card.open_for(world, (hit as AgentView).agent.id)
 		return true
 	if hit and interaction.interact_with(hit):
 		return true
@@ -307,7 +355,8 @@ func _build_environment() -> void:
 
 const DEV_COMMANDS: PackedStringArray = ["tp", "speed", "pos", "give", "items", "clearbag", "resetnodes", "save", "wipesave",
 	"silver", "market", "book", "skiptime", "traders", "marketreset",
-	"agents", "agent", "tpagent", "econ", "agentsim", "agentviews", "agentpanel"]
+	"agents", "agent", "tpagent", "econ", "agentsim", "agentviews", "agentpanel",
+	"chars", "newchar", "switchchar", "activity", "invite", "dismiss", "party"]
 
 
 func _register_dev_commands() -> void:
@@ -333,6 +382,13 @@ func _register_dev_commands() -> void:
 	DevConsole.register("agentsim", _cmd_agentsim, "Simulated players on/off", "[on|off]")
 	DevConsole.register("agentviews", _cmd_agentviews, "Show simulated players in the world on/off", "[on|off]")
 	DevConsole.register("agentpanel", _cmd_agentpanel, "Open the simulated players panel")
+	DevConsole.register("chars", _cmd_chars, "List the player's characters")
+	DevConsole.register("newchar", _cmd_newchar, "Create a character (stays in the world)", "[name]")
+	DevConsole.register("switchchar", _cmd_switchchar, "Play another character", "<id>")
+	DevConsole.register("activity", _cmd_activity, "Set what an inactive character does", "<id> <rest|tree|rock|ore>")
+	DevConsole.register("invite", _cmd_invite, "Invite to party (near = closest agent)", "<id|near> [pay|silver/h]")
+	DevConsole.register("dismiss", _cmd_dismiss, "Remove from party", "<id|all>")
+	DevConsole.register("party", _cmd_party, "Show the party")
 
 
 func _unregister_dev_commands() -> void:
@@ -519,3 +575,75 @@ func _cmd_agentviews(args: PackedStringArray) -> String:
 func _cmd_agentpanel(_args: PackedStringArray) -> String:
 	agent_panel.open_for(world)
 	return "Agent panel opened"
+
+
+func _cmd_chars(_args: PackedStringArray) -> String:
+	var lines := PackedStringArray()
+	for r in world.character_summaries():
+		lines.append("%s %s%s · %s %s" % [r["id"], r["name"], " (aktywna)" if r["active"] else "", r["activity"], r["status"]])
+	return "\n".join(lines)
+
+
+func _cmd_newchar(args: PackedStringArray) -> String:
+	var names: Array = Data.gd.rules.get("characters", {}).get("default_names", ["Wędrowiec"])
+	var colors: Array = Data.gd.rules.get("characters", {}).get("colors", ["3d6fb6"])
+	var look := {"name": " ".join(args) if not args.is_empty() else str(names[randi() % names.size()]),
+		"color": str(colors[randi() % colors.size()]), "height": randf_range(0.9, 1.1), "build": randf_range(0.85, 1.2)}
+	var ch := world.create_character(look, GameClock.sim_time)
+	return "Created %s (%s)" % [ch.display_name, ch.id] if ch else "No free character slot"
+
+
+func _cmd_switchchar(args: PackedStringArray) -> String:
+	if args.is_empty() or world.character(StringName(args[0])) == null:
+		return "Usage: switchchar <id> (see 'chars')"
+	Game.switch_character(StringName(args[0]))
+	return "Switching..."
+
+
+func _cmd_activity(args: PackedStringArray) -> String:
+	if args.size() < 2 or world.character(StringName(args[0])) == null:
+		return "Usage: activity <id> <rest|tree|rock|ore>"
+	world.set_activity(StringName(args[0]), StringName(args[1]), GameClock.sim_time)
+	return "%s: %s" % [args[0], world.character(StringName(args[0])).activity]
+
+
+func _cmd_invite(args: PackedStringArray) -> String:
+	if args.is_empty():
+		return "Usage: invite <id|near> [pay|silver/h]"
+	var id := StringName(args[0])
+	if args[0] == "near":
+		var best := INF
+		id = &""
+		for a in world.population.agents:
+			if a.online and a.in_world and not world.population.party.has(a.id):
+				var d := a.position_at(GameClock.sim_time).distance_to(player.global_position)
+				if d < best:
+					best = d
+					id = a.id
+	var a: Agent = world.population.by_id.get(id)
+	if a == null:
+		return "No such agent"
+	var pay := 0
+	if args.size() > 1:
+		pay = world.population.expected_wage(a) if args[1] == "pay" else args[1].to_int()
+	var err := world.population.invite(id, pay, GameClock.sim_time)
+	return "%s joined (%d/h)" % [a.display_name, pay] if err.is_empty() else "%s: %s" % [a.display_name, tr(err).replace("%s", a.display_name)]
+
+
+func _cmd_dismiss(args: PackedStringArray) -> String:
+	if args.is_empty() or args[0] == "all":
+		world.population.dissolve_party(GameClock.sim_time)
+		return "Party dissolved"
+	world.population.leave_party(StringName(args[0]), GameClock.sim_time)
+	return "Removed %s" % args[0]
+
+
+func _cmd_party(_args: PackedStringArray) -> String:
+	var pop := world.population
+	if pop.party.is_empty():
+		return "Party is empty"
+	var lines := PackedStringArray()
+	for id in pop.party:
+		var a: Agent = pop.by_id[id]
+		lines.append("%s %s · %s · %d/h · bag %.0f kg" % [id, a.display_name, pop.describe_task(a), pop.party_pay.get(id, 0), a.inventory.total_weight()])
+	return "\n".join(lines)

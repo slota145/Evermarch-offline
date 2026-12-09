@@ -16,7 +16,8 @@ var _bob: float = 0.0
 var target_position: Vector3 = Vector3.ZERO
 
 
-func setup(a: Agent) -> void:
+## `look`: the player's own character (colour and silhouette), else null.
+func setup(a: Agent, look: PlayerCharacter = null) -> void:
 	agent = a
 	collision_layer = PhysicsLayers.AGENT
 	collision_mask = 0
@@ -25,10 +26,15 @@ func setup(a: Agent) -> void:
 	capsule.height = 1.7
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = COLORS.get(a.kind, Color.GRAY).lightened(0.12 * (a.tier - 1))
+	if look:
+		mat.albedo_color = look.color
 	capsule.material = mat
 	_mesh = MeshInstance3D.new()
 	_mesh.mesh = capsule
 	_mesh.position.y = 0.85
+	if look:
+		_mesh.scale = Vector3(look.build, look.height, look.build)
+		_mesh.position.y = 0.85 * look.height
 	add_child(_mesh)
 	var nose := MeshInstance3D.new() # shows facing direction
 	var box := BoxMesh.new()
@@ -49,10 +55,16 @@ func setup(a: Agent) -> void:
 	_label.font_size = 48
 	_label.pixel_size = 0.01
 	_label.outline_size = 8
-	_label.modulate = Color("e8e8f0")
+	_label.modulate = Color("9fd8ff") if a.owned else Color("e8e8f0")
 	_label.position.y = 2.15
 	_label.visibility_range_end = 30.0
 	add_child(_label)
+
+
+## Party members get a golden name tag.
+func set_in_party(v: bool) -> void:
+	_label.modulate = Color("ffd36a") if v else (Color("9fd8ff") if agent.owned else Color("e8e8f0"))
+	_label.text = ("★ " if v else "") + agent.display_name
 
 
 func refresh(t: float, delta: float) -> void:
