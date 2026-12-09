@@ -8,7 +8,10 @@ func before_each() -> void:
 
 
 func _market(seed_value: int) -> CityMarket:
-	return CityMarket.new(gd.cities.values()[0], gd, Wallet.new(0), seed_value)
+	var m := CityMarket.new(gd.cities.values()[0], gd, Wallet.new(0), seed_value)
+	m.traders.enabled = true # off by default since M5 (simulated players trade instead)
+	m.buyer.enabled = false
+	return m
 
 
 func test_traders_create_a_living_market() -> void:

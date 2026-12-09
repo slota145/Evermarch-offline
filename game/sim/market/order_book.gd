@@ -11,6 +11,8 @@ var next_id: int = 1
 var _buys: Dictionary[StringName, Array] = {}
 var _sells: Dictionary[StringName, Array] = {}
 var _by_id: Dictionary[int, MarketOrder] = {}
+## Earliest expiry in the book (lower bound), so expire() can skip the scan.
+var _min_expiry: float = INF
 
 
 ## Matches `order` against the other side (mutating both), then rests what is
@@ -57,6 +59,7 @@ func insert(order: MarketOrder) -> void:
 		i += 1
 	list.insert(i, order)
 	_by_id[order.id] = order
+	_min_expiry = minf(_min_expiry, order.expires)
 
 
 func get_order(id: int) -> MarketOrder:
@@ -76,9 +79,14 @@ func cancel(id: int) -> MarketOrder:
 ## Removes and returns all orders that expired at `now`.
 func expire(now: float) -> Array[MarketOrder]:
 	var out: Array[MarketOrder] = []
+	if now < _min_expiry:
+		return out
+	_min_expiry = INF
 	for o: MarketOrder in _by_id.values():
 		if o.expires <= now:
 			out.append(o)
+		else:
+			_min_expiry = minf(_min_expiry, o.expires)
 	for o in out:
 		cancel(o.id)
 	return out
@@ -151,6 +159,7 @@ func clear() -> void:
 	_buys.clear()
 	_sells.clear()
 	_by_id.clear()
+	_min_expiry = INF
 
 
 func to_list() -> Array:

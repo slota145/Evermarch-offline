@@ -12,6 +12,7 @@ func before_each() -> void:
 	inv = Inventory.new(gd, 10, 500.0)
 	m = CityMarket.new(gd.cities.values()[0], gd, wallet, 1)
 	m.traders.enabled = false
+	m.buyer.enabled = false
 	m.setup_fee = 0.02
 	m.sales_tax = 0.05
 

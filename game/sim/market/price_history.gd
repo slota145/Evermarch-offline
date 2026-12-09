@@ -19,7 +19,7 @@ func record(price: int, amount: int, now: float) -> void:
 		return
 	last_price = price
 	var start := floorf(now / bucket_seconds) * bucket_seconds
-	if not buckets.is_empty() and is_equal_approx(float(buckets[-1]["t"]), start):
+	if not buckets.is_empty() and start <= float(buckets[-1]["t"]) + 0.001: # same (or slightly late) bucket
 		var b := buckets[-1]
 		var vol := int(b["volume"]) + amount
 		b["avg"] = (float(b["avg"]) * int(b["volume"]) + price * amount) / vol

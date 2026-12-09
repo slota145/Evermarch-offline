@@ -41,6 +41,22 @@
 - Budżet: setki agentów FULL/REDUCED nie jest celem na telefonie; zakładamy ~20–40 widocznych,
   kilkaset–kilka tysięcy ABSTRACT (do zmierzenia).
 
+**Stan po M5 (v1)** – `game/sim/agents/`, dane `game/data/agents.json`:
+- `Agent` = stan (zawód, poziom, sakiewka, torba, „ceny w głowie”, zlecenia, zadanie, trasa, dziennik).
+  `AgentPopulation` = decyzje i pętla zdarzeń: każde zadanie kończy się w `busy_until`, wtedy
+  stosujemy efekt i wybieramy następne (handel → wyprawa/wytwarzanie → powrót → handel; sesje
+  online/offline; przerwy; praca dorywcza, gdy agent utknie bez srebra).
+- Poziomy szczegółowości v1: **szczegółowy** (normalna gra: zbieracze chodzą do prawdziwych węzłów
+  i je wyczerpują; widok `AgentView` tylko w promieniu 45 m od gracza) i **abstrakcyjny**
+  (przewijanie czasu, rozgrzewka świata: cała wyprawa to jedno zdarzenie z wyliczonym wynikiem).
+  Ruch po prostych odcinkach (przez bramę miasta), bez navmesha – wystarczy w greyboxie.
+- `WorldState.update` przesuwa gospodarkę (rynki + agenci) odcinkami po 60 s (`ECON_SLICE`), więc
+  przy długim przewijaniu zdarzenia zostają mniej więcej w kolejności czasu.
+- Agenci handlują przez to samo API rynku co gracz (`CityMarket.sell/buy`, prawdziwe srebro i towar).
+  Popyt miasta (`CityBuyer`) i sklep miejski (sufit cen narzędzi) domykają obieg pieniądza.
+- Test `test_agents::test_economy_30_days`: 30 dni gry bez ekranu (~10 s), sprawdza że rynek żyje,
+  ceny i ilość srebra mają granice.
+
 ## Gospodarka
 
 - Rynek per miasto: księga zleceń (bid/ask), dopasowywanie przy składaniu zlecenia, prowizje, podatki.

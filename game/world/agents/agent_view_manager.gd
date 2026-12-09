@@ -1,0 +1,57 @@
+class_name AgentViewManager
+extends Node3D
+## Shows simulated players near the player (the detailed level of detail):
+## creates views for agents that are online, in the world and within VIEW_RADIUS,
+## frees the others. Positions update every frame from the simulation.
+
+const VIEW_RADIUS := 45.0
+const SCAN_SECONDS := 0.25
+
+var world: WorldState
+var focus: Node3D # usually the player
+var visible_agents: bool = true
+
+var _views: Dictionary[StringName, AgentView] = {}
+var _scan_left: float = 0.0
+
+
+func _process(delta: float) -> void:
+	if world == null or focus == null:
+		return
+	_scan_left -= delta
+	if _scan_left <= 0.0:
+		_scan_left = SCAN_SECONDS
+		_scan()
+	var t := GameClock.sim_time
+	for v: AgentView in _views.values():
+		v.refresh(t, delta)
+
+
+func _scan() -> void:
+	var t := GameClock.sim_time
+	var center := focus.global_position
+	var wanted: Dictionary[StringName, bool] = {}
+	if visible_agents:
+		for a in world.population.agents:
+			if not a.online or not a.in_world:
+				continue
+			var p := a.position_at(t)
+			if Vector2(p.x - center.x, p.z - center.z).length() <= VIEW_RADIUS:
+				wanted[a.id] = true
+	for id: StringName in _views.keys():
+		if not wanted.has(id):
+			_views[id].queue_free()
+			_views.erase(id)
+	for id: StringName in wanted:
+		if not _views.has(id):
+			var v := AgentView.new()
+			v.setup(world.population.by_id[id])
+			add_child(v)
+			_views[id] = v
+		var a := _views[id].agent
+		if a.task == &"gather" and world.nodes.has(a.task_info):
+			_views[id].target_position = world.nodes[a.task_info].position
+
+
+func visible_count() -> int:
+	return _views.size()

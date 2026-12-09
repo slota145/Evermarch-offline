@@ -8,6 +8,62 @@
    "ore_t1": 1.1,
    "ore_t2": 1.1,
    "ore_t3": 1.1
+  },
+  "center": [
+   0,
+   -30
+  ],
+  "half_size": 12,
+  "gate": [
+   0,
+   12
+  ],
+  "stations": {
+   "smelter": [
+    -6,
+    -6
+   ],
+   "sawmill": [
+    6,
+    -6
+   ],
+   "stonemason": [
+    -6,
+    4
+   ],
+   "workbench": [
+    6,
+    4
+   ],
+   "market": [
+    0,
+    -1
+   ]
+  },
+  "gather_distance": [
+   24,
+   44,
+   60
+  ],
+  "demand_price": 0.95,
+  "demand_per_day": {
+   "plank_t1": 800,
+   "block_t1": 800,
+   "bar_t1": 800,
+   "plank_t2": 250,
+   "block_t2": 250,
+   "bar_t2": 250,
+   "plank_t3": 60,
+   "block_t3": 60,
+   "bar_t3": 60
+  },
+  "shop": {
+   "axe_t1": 2.0,
+   "pickaxe_t1": 2.0,
+   "axe_t2": 2.5,
+   "pickaxe_t2": 2.5,
+   "axe_t3": 3.0,
+   "pickaxe_t3": 3.0
   }
  }
 ]

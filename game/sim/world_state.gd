@@ -1,10 +1,16 @@
 class_name WorldState
 extends RefCounted
-## Everything that makes up one saved world: time, player, resource nodes, markets.
+## Everything that makes up one saved world: time, player, resource nodes, markets,
+## simulated players.
 ## Grows with each milestone (markets, agents, cities...). Serialization is
 ## versioned: bump SAVE_VERSION and add a step in SaveMigrations when the format changes.
 
-const SAVE_VERSION := 2
+const SAVE_VERSION := 3
+## Economy (markets, agents) advances in slices of this many seconds, so long
+## fast-forwards keep events roughly in time order.
+const ECON_SLICE := 60.0
+## A gap bigger than this means fast-forward: agents switch to abstract trips.
+const DETAIL_MAX_GAP := 5.0
 
 var data: GameData
 var seed_value: int = 1
@@ -15,6 +21,9 @@ var player_inventory: Inventory
 var nodes: Dictionary[String, ResourceNodeState] = {}
 var player_wallet: Wallet
 var markets: Dictionary[StringName, CityMarket] = {}
+var population: AgentPopulation
+## Time up to which markets and agents were simulated.
+var econ_time: float = 0.0
 
 
 func _init(game_data: GameData) -> void:
@@ -31,6 +40,7 @@ func _create_markets() -> void:
 	ids.sort()
 	for id in ids:
 		markets[id] = CityMarket.new(data.cities[id], data, player_wallet, seed_value)
+	population = AgentPopulation.new(data, nodes, markets, seed_value)
 
 
 ## Fresh world: start kit in the bag.
@@ -39,10 +49,7 @@ static func create_new(game_data: GameData, world_seed: int = 1) -> WorldState:
 	w.seed_value = world_seed
 	w._create_markets() # reseed traders
 	w.player_wallet.silver = game_data.rule_int("start_silver", 0)
-	var warmup := game_data.market_rules().get("warmup_hours", 0.0) as float * 3600.0
-	for m: CityMarket in w.markets.values(): # fake traders fill the book with some history
-		m.traders.next_step = -warmup
-		m.update(0.0)
+	w._warm_up(0.0)
 	for e: Dictionary in game_data.rules.get("start_kit", []):
 		w.player_inventory.add(StringName(e["item"]), int(e.get("count", 1)))
 	return w
@@ -59,8 +66,28 @@ func update(now: float) -> void:
 	sim_time = now
 	for n: ResourceNodeState in nodes.values():
 		n.update(now)
+	var detailed := now - econ_time <= DETAIL_MAX_GAP
+	var t := econ_time
+	while t < now:
+		t = minf(t + ECON_SLICE, now)
+		for m: CityMarket in markets.values():
+			m.update(t)
+		population.update(t, detailed)
+	econ_time = maxf(econ_time, now)
+
+
+## New population that has already lived a few hours before `at` (abstract mode),
+## so the market has orders and price history from the start.
+func _warm_up(at: float) -> void:
+	var hours := float(data.agents.get("warmup_hours", 0.0))
+	var start := at - hours * 3600.0
 	for m: CityMarket in markets.values():
-		m.update(now)
+		m.traders.next_step = start
+		m.buyer.next_step = start
+		m.now = start
+	population.populate(start)
+	econ_time = start
+	update(at)
 
 
 func market(city: StringName) -> CityMarket:
@@ -88,6 +115,8 @@ func to_dict() -> Dictionary:
 		},
 		"nodes": node_states,
 		"markets": market_states,
+		"agents": population.to_dict(),
+		"econ_time": econ_time,
 	}
 
 
@@ -111,6 +140,12 @@ func apply_dict(d: Dictionary) -> void:
 	for id: StringName in markets:
 		if saved_markets.has(String(id)):
 			markets[id].load_dict(saved_markets[String(id)])
+	var saved_agents: Dictionary = d.get("agents", {})
+	if saved_agents.get("agents", []).is_empty():
+		_warm_up(sim_time) # older world: simulated players move in now
+	else:
+		population.load_dict(saved_agents)
+		econ_time = float(d.get("econ_time", sim_time))
 	var saved_nodes: Dictionary = d.get("nodes", {})
 	for uid: String in nodes:
 		if saved_nodes.has(uid):

@@ -5,4 +5,5 @@ extends RefCounted
 const WORLD := 1 # everything solid
 const RESOURCE_NODE := 2 # pickable resource nodes
 const STATION := 4 # pickable crafting stations
-const PICKABLE := RESOURCE_NODE | STATION
+const AGENT := 8 # simulated players (tap to see who it is; not solid)
+const PICKABLE := RESOURCE_NODE | STATION | AGENT

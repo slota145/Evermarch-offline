@@ -5,20 +5,19 @@ extends RefCounted
 ## from the town. Deterministic from the world seed. Replaced by sectors in M8.
 
 const SIZE := 120.0
-const TOWN_CENTER := Vector3(0, 0, -30)
-const TOWN_HALF := 12.0
-## City this town belongs to (data/cities.json); its market is the station "market".
+## City this town belongs to (data/cities.json): its layout (center, size, gate,
+## station positions) comes from the data, so the simulation knows it too.
 const CITY_ID := &"dawnhold"
 const NODE_COUNT := 140
 const COLOR_GROUND := Color("5d7a4a")
 const COLOR_ROCK := Color("85857f")
 const COLOR_WALL := Color("77736b")
-const STATIONS := {
-	&"smelter": [Vector3(-6, 0, -6), Color("a0695a")],
-	&"sawmill": [Vector3(6, 0, -6), Color("a08a6a")],
-	&"stonemason": [Vector3(-6, 0, 4), Color("9a9a90")],
-	&"workbench": [Vector3(6, 0, 4), Color("8a7a5a")],
-	&"market": [Vector3(0, 0, -1), Color("c9a24a")],
+const STATION_COLORS := {
+	&"smelter": Color("a0695a"),
+	&"sawmill": Color("a08a6a"),
+	&"stonemason": Color("9a9a90"),
+	&"workbench": Color("8a7a5a"),
+	&"market": Color("c9a24a"),
 }
 
 
@@ -36,15 +35,16 @@ static func build(parent: Node3D, world: WorldState) -> NavigationRegion3D:
 	parent.add_child(region)
 
 	_add_block(region, Vector3(SIZE, 1.0, SIZE), Vector3(0, -0.5, 0), COLOR_GROUND)
-	_build_town(region)
-	_place_nodes(region, world)
+	var city: CityDef = world.data.cities[CITY_ID]
+	_build_town(region, city)
+	_place_nodes(region, world, city)
 	region.bake_navigation_mesh(true)
 	return region
 
 
-static func _build_town(region: Node3D) -> void:
-	var c := TOWN_CENTER
-	var half := TOWN_HALF
+static func _build_town(region: Node3D, city: CityDef) -> void:
+	var c := city.center
+	var half := city.half_size
 	var t := 0.8
 	var h := 3.0
 	_add_block(region, Vector3(half * 2, h, t), c + Vector3(0, h / 2, -half), COLOR_WALL)
@@ -52,13 +52,13 @@ static func _build_town(region: Node3D) -> void:
 	_add_block(region, Vector3(t, h, half * 2), c + Vector3(half, h / 2, 0), COLOR_WALL)
 	_add_block(region, Vector3(half - 2.5, h, t), c + Vector3(-(half + 2.5) / 2, h / 2, half), COLOR_WALL)
 	_add_block(region, Vector3(half - 2.5, h, t), c + Vector3((half + 2.5) / 2, h / 2, half), COLOR_WALL)
-	for id: StringName in STATIONS:
+	for id: StringName in city.stations:
 		var view := StationView.new()
-		view.setup(id, c + (STATIONS[id][0] as Vector3), STATIONS[id][1] as Color)
+		view.setup(id, city.station_pos(id), STATION_COLORS.get(id, Color.GRAY))
 		region.add_child(view)
 
 
-static func _place_nodes(region: Node3D, world: WorldState) -> void:
+static func _place_nodes(region: Node3D, world: WorldState, city: CityDef) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = world.seed_value
 	var placed := 0
@@ -67,7 +67,7 @@ static func _place_nodes(region: Node3D, world: WorldState) -> void:
 	while placed < NODE_COUNT and attempts < NODE_COUNT * 20:
 		attempts += 1
 		var pos := Vector3(rng.randf_range(-SIZE / 2 + 3, SIZE / 2 - 3), 0, rng.randf_range(-SIZE / 2 + 3, SIZE / 2 - 3))
-		if absf(pos.x - TOWN_CENTER.x) < TOWN_HALF + 4 and absf(pos.z - TOWN_CENTER.z) < TOWN_HALF + 4:
+		if absf(pos.x - city.center.x) < city.half_size + 4 and absf(pos.z - city.center.z) < city.half_size + 4:
 			continue
 		if pos.length() < 6.0: # keep spawn clear
 			continue
@@ -81,7 +81,7 @@ static func _place_nodes(region: Node3D, world: WorldState) -> void:
 		taken.append(pos)
 		var roll := rng.randf()
 		var kind := "tree" if roll < 0.55 else ("rock" if roll < 0.8 else "ore")
-		var dist := pos.distance_to(TOWN_CENTER)
+		var dist := pos.distance_to(city.center)
 		var tier := 1 if dist < 32 else (2 if dist < 52 else 3)
 		if rng.randf() < 0.2: # some variety
 			tier = clampi(tier + (1 if rng.randf() < 0.5 else -1), 1, 3)

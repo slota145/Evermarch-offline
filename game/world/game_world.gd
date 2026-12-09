@@ -13,6 +13,8 @@ var pause_menu: PauseMenu
 var bag_panel: InventoryPanel
 var craft_panel: CraftingPanel
 var market_panel: MarketPanel
+var agent_views: AgentViewManager
+var agent_panel: AgentPanel
 
 var _gestures := TouchGestures.new()
 var _mouse_move_held: bool = false
@@ -44,6 +46,11 @@ func _ready() -> void:
 	camera_rig.target = player
 	add_child(camera_rig)
 	camera_rig.snap_to_target()
+
+	agent_views = AgentViewManager.new()
+	agent_views.world = world
+	agent_views.focus = player
+	add_child(agent_views)
 
 	_marker = _make_marker()
 	add_child(_marker)
@@ -94,6 +101,10 @@ func _build_ui() -> void:
 		m.player_order_expired.connect(_on_player_order_expired)
 	world.player_wallet.changed.connect(_on_wallet_changed)
 	_on_wallet_changed()
+
+	agent_panel = AgentPanel.new()
+	ui.add_child(agent_panel)
+	agent_panel.teleport_requested.connect(func(id: StringName) -> void: _cmd_tpagent(PackedStringArray([String(id)])))
 
 	pause_menu = PauseMenu.new()
 	ui.add_child(pause_menu)
@@ -225,6 +236,10 @@ func _notification(what: int) -> void:
 ## Tap/click in the world. Returns true if it hit something interactive.
 func _tap(screen_pos: Vector2) -> bool:
 	var hit := _pick(screen_pos)
+	if hit is AgentView:
+		var a := (hit as AgentView).agent
+		hud.show_toast(tr("AGENT_TAP") % [a.display_name, tr("PROF_" + String(a.profession).to_upper()), a.tier])
+		return true
 	if hit and interaction.interact_with(hit):
 		return true
 	interaction.cancel()
@@ -291,7 +306,8 @@ func _build_environment() -> void:
 # --- Dev commands ------------------------------------------------------------
 
 const DEV_COMMANDS: PackedStringArray = ["tp", "speed", "pos", "give", "items", "clearbag", "resetnodes", "save", "wipesave",
-	"silver", "market", "book", "skiptime", "traders", "marketreset"]
+	"silver", "market", "book", "skiptime", "traders", "marketreset",
+	"agents", "agent", "tpagent", "econ", "agentsim", "agentviews", "agentpanel"]
 
 
 func _register_dev_commands() -> void:
@@ -310,6 +326,13 @@ func _register_dev_commands() -> void:
 	DevConsole.register("skiptime", _cmd_skiptime, "Jump world time forward (markets, respawns catch up)", "<minutes>")
 	DevConsole.register("traders", _cmd_traders, "Fake market traders on/off", "[on|off]")
 	DevConsole.register("marketreset", _cmd_marketreset, "Reset markets (player orders refunded)")
+	DevConsole.register("agents", _cmd_agents, "List simulated players", "[filter]")
+	DevConsole.register("agent", _cmd_agent, "Inspect a simulated player", "<id>")
+	DevConsole.register("tpagent", _cmd_tpagent, "Teleport next to a simulated player", "<id>")
+	DevConsole.register("econ", _cmd_econ, "Economy totals")
+	DevConsole.register("agentsim", _cmd_agentsim, "Simulated players on/off", "[on|off]")
+	DevConsole.register("agentviews", _cmd_agentviews, "Show simulated players in the world on/off", "[on|off]")
+	DevConsole.register("agentpanel", _cmd_agentpanel, "Open the simulated players panel")
 
 
 func _unregister_dev_commands() -> void:
@@ -450,3 +473,49 @@ func _cmd_marketreset(_args: PackedStringArray) -> String:
 		m.traders.next_step = GameClock.sim_time - 3600.0
 		m.update(GameClock.sim_time)
 	return "Markets reset (player orders returned to pickup)"
+
+
+func _cmd_agents(args: PackedStringArray) -> String:
+	var lines := PackedStringArray()
+	for a in world.population.agents:
+		var line := "%s %s %s T%d · %s · %d" % [a.id, a.display_name, a.profession, a.tier, world.population.describe_task(a), a.wallet.silver]
+		if args.is_empty() or args[0] in line:
+			lines.append(line)
+	return "\n".join(lines)
+
+
+func _cmd_agent(args: PackedStringArray) -> String:
+	if args.is_empty() or not world.population.by_id.has(StringName(args[0])):
+		return "Usage: agent <id> (see 'agents')"
+	return world.population.describe(world.population.by_id[StringName(args[0])], GameClock.sim_time)
+
+
+func _cmd_tpagent(args: PackedStringArray) -> String:
+	if args.is_empty() or not world.population.by_id.has(StringName(args[0])):
+		return "Usage: tpagent <id>"
+	var a: Agent = world.population.by_id[StringName(args[0])]
+	if not a.online or not a.in_world:
+		return "%s is not in the world now (%s)" % [a.display_name, world.population.describe_task(a)]
+	var p := a.position_at(GameClock.sim_time)
+	return _cmd_tp(PackedStringArray([str(p.x + 2.0), str(p.z + 2.0)]))
+
+
+func _cmd_econ(_args: PackedStringArray) -> String:
+	return AgentPanel.economy_summary(world)
+
+
+func _cmd_agentsim(args: PackedStringArray) -> String:
+	if not args.is_empty():
+		world.population.enabled = args[0] != "off"
+	return "simulated players: %s" % ("on" if world.population.enabled else "off")
+
+
+func _cmd_agentviews(args: PackedStringArray) -> String:
+	if not args.is_empty():
+		agent_views.visible_agents = args[0] != "off"
+	return "agent views: %s (%d visible)" % ["on" if agent_views.visible_agents else "off", agent_views.visible_count()]
+
+
+func _cmd_agentpanel(_args: PackedStringArray) -> String:
+	agent_panel.open_for(world)
+	return "Agent panel opened"

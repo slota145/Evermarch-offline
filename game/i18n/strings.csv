@@ -142,3 +142,11 @@ MARKET_REMOTE_SOLD,Rynek: sprzedano %d× %s (+%d srebra),Market: sold %d× %s (+
 MARKET_REMOTE_BOUGHT,Rynek: kupiono %d× %s – czeka do odebrania,Market: bought %d× %s – waiting for pickup
 MARKET_EXPIRED,Rynek: zlecenie wygasło (%s),Market: order expired (%s)
 MARKET_BOOK_LINE,%d srebra × %d szt.,%d silver × %d pcs
+AGENT_TAP,%s – %s T%d,%s – %s T%d
+PROF_WOODCUTTER,drwal,woodcutter
+PROF_QUARRIER,łamacz kamienia,quarrier
+PROF_MINER,górnik,miner
+PROF_SAWYER,tracz,sawyer
+PROF_MASON,kamieniarz,mason
+PROF_SMELTER,hutnik,smelter
+PROF_TOOLSMITH,kowal narzędzi,toolsmith

@@ -4,7 +4,7 @@ Offline'owy „symulator MMO” w świecie fantasy, inspirowany Albion Online: g
 przez graczy (tutaj: **symulowanych graczy**), crafting, zbieractwo, handel między miastami,
 gildie, terytoria, łodzie i okręty. Gra 3D z kamerą z góry, na **Androida** (pion i poziom) i **PC**.
 
-> Status: **M4 – rynek** gotowy. Następny etap: M5 – symulowani gracze.
+> Status: **M5 – symulowani gracze** gotowi. Następny etap: M6 – postacie i sloty.
 
 ## Dokumenty
 
@@ -37,5 +37,6 @@ Sterowanie: PC – WSAD/strzałki lub LPM (klik/przytrzymanie; klik w drzewo/ska
 Telefon – joystick (lewy dół), tap – idź / zbieraj / użyj budynku, przeciąganie – obrót, dwa palce – zoom.
 
 Rynek: złoty budynek na środku miasta (kupno/sprzedaż od ręki, zlecenia, odbiór towarów).
+W świecie żyje 36 symulowanych graczy (drwale, górnicy, rzemieślnicy…) – handlują na tym samym rynku; dotknij postaci, by zobaczyć kto to.
 
-Tryb deweloperski (buildy debug): przycisk **DEV** otwiera menu z przyciskami (przedmioty, teleporty, czas, rynek, zapis); klawisz `~` / `F1` – konsola tekstowa.
+Tryb deweloperski (buildy debug): przycisk **DEV** otwiera menu z przyciskami (przedmioty, teleporty, czas, rynek, symulowani gracze, zapis); klawisz `~` / `F1` – konsola tekstowa.

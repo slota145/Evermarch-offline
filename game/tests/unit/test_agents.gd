@@ -1,0 +1,112 @@
+extends TestCase
+## Simulated players: population, detailed gathering on real nodes, save/load,
+## and the headless economy run (30 days of game time).
+
+var gd: GameData
+
+
+func before_each() -> void:
+	gd = GameData.load_from_dir()
+
+
+func test_population_is_complete_and_deterministic() -> void:
+	var a := WorldState.create_new(gd, 11)
+	var b := WorldState.create_new(gd, 11)
+	var per_city := int(gd.agents["per_city"])
+	assert_eq(a.population.agents.size(), per_city * gd.cities.size())
+	var profs := {}
+	for ag in a.population.agents:
+		profs[ag.profession] = true
+	assert_eq(profs.size(), gd.agents["professions"].size(), "every profession present")
+	assert_eq(JSON.stringify(a.population.to_dict()), JSON.stringify(b.population.to_dict()))
+
+
+func test_agents_gather_real_nodes_in_detailed_mode() -> void:
+	var w := WorldState.create_new(gd, 5)
+	var city: CityDef = gd.cities.values()[0]
+	var i := 0
+	for shape in ["tree", "rock", "ore"]:
+		for n in gd.nodes_by_shape(StringName(shape)):
+			for k in 6:
+				var ang := TAU * i / 54.0
+				w.add_node("t%d" % i, n, city.center + Vector3(cos(ang), 0, sin(ang)) * (20.0 + n.tier * 8.0))
+				i += 1
+	var start := w.sim_time
+	var t := start
+	while t < start + 3 * 3600.0:
+		t += 1.0
+		w.update(t)
+	var harvested := 0
+	for n: ResourceNodeState in w.nodes.values():
+		if n.charges < n.def.charges or n.respawn_at > start:
+			harvested += 1
+	assert_true(harvested > 0, "agents harvested real nodes (%d)" % harvested)
+	var walked := 0
+	for a in w.population.agents:
+		if a.stats["gathered"] > 0 and a.kind == &"gather":
+			walked += 1
+	assert_true(walked > 0)
+
+
+func test_save_and_load_keeps_agents_and_their_orders() -> void:
+	var w := WorldState.create_new(gd, 3)
+	w.update(86400.0)
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(w.to_dict()))
+	var loaded := WorldState.new(gd)
+	loaded.apply_dict(SaveMigrations.migrate(saved))
+	assert_eq(loaded.population.agents.size(), w.population.agents.size())
+	var orders_before := 0
+	var orders_after := 0
+	for i in w.population.agents.size():
+		var a := w.population.agents[i]
+		var b := loaded.population.agents[i]
+		assert_eq(b.wallet.silver, a.wallet.silver)
+		assert_eq(b.task, a.task)
+		orders_before += w.markets[a.city].book.orders_of(a.id).size()
+		orders_after += b.orders.size() # loaded refs = the agent's orders still in the book
+		var m: CityMarket = loaded.markets[b.city]
+		assert_true(m.accounts.get(b.id) == b.wallet, "market knows the agent's wallet")
+	assert_eq(orders_after, orders_before)
+	loaded.update(2 * 86400.0) # keeps running after load
+	assert_true(loaded.markets.values()[0].totals["trades"] > w.markets.values()[0].totals["trades"])
+
+
+func test_old_save_gets_a_population() -> void:
+	var v2 := {"version": 2, "seed": 3, "sim_time": 100.0, "player": {"name": "A", "position": [0, 0, 0], "inventory": {}, "silver": 50}, "nodes": {}, "markets": {}}
+	var w := WorldState.new(gd)
+	w.apply_dict(SaveMigrations.migrate(v2))
+	assert_eq(w.population.agents.size(), int(gd.agents["per_city"]) * gd.cities.size())
+	assert_eq(w.player_wallet.silver, 50)
+
+
+## The headless economy run: 30 days in fast-forward. The market must stay alive
+## and bounded (no crash to zero, no runaway prices or money).
+func test_economy_30_days() -> void:
+	var w := WorldState.create_new(gd, 1)
+	var m: CityMarket = w.markets.values()[0]
+	var started := Time.get_ticks_msec()
+	w.update(29 * 86400.0)
+	var trades_before: int = m.totals["trades"]
+	var gathered_before: int = w.population.totals["gathered"]
+	var crafted_before: int = w.population.totals["crafted"]
+	w.update(30 * 86400.0)
+	print("    30 days in %d ms; trades %d, agents' silver %d" % [Time.get_ticks_msec() - started, m.totals["trades"], w.population.total_silver()])
+	assert_true(m.totals["trades"] - trades_before > 200, "trading on the last day")
+	assert_true(w.population.totals["gathered"] > gathered_before, "gathering on the last day")
+	assert_true(w.population.totals["crafted"] > crafted_before, "crafting on the last day")
+	var traded_items := 0
+	for id: StringName in gd.items:
+		var h := m.history_of(id)
+		var avg := h.average(w.sim_time, 3 * 86400.0)
+		if avg <= 0.0:
+			continue
+		traded_items += 1
+		var city: CityDef = gd.cities.values()[0]
+		var ratio := avg / city.base_price(gd.item(id))
+		assert_true(ratio > 0.1 and ratio < 6.5, "%s price ratio %.2f" % [id, ratio])
+	assert_true(traded_items >= 12, "items traded in the last 3 days: %d" % traded_items)
+	for a in w.population.agents:
+		assert_true(a.wallet.silver >= 0)
+	var per_agent := w.population.total_silver() / w.population.agents.size()
+	assert_true(per_agent < 500000, "money stays bounded (%d per agent)" % per_agent)
+	assert_true(m.book.size() < 1000, "book size %d" % m.book.size())

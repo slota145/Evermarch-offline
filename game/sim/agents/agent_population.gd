@@ -1,0 +1,790 @@
+class_name AgentPopulation
+extends RefCounted
+## All simulated players of a world and their decisions (data: agents.json).
+##
+## Event-driven: every agent has one task that ends at `busy_until`; when it ends,
+## its effect is applied and the next task is chosen. Two levels of detail:
+## - detailed: gatherers walk to real resource nodes and deplete them (the player
+##   sees and competes with them);
+## - abstract: during fast-forward (time skip, offline catch-up, world warm-up)
+##   a whole gathering trip is one event with a statistically computed result.
+## Agents trade through the same market API as the player (real silver and goods).
+##
+## Professions:
+## - gatherers (woodcutter, quarrier, miner): gather raw resources, sell them,
+##   buy replacement tools (agent tools wear out);
+## - crafters (sawyer, mason, smelter, toolsmith): pick the most profitable recipe
+##   by their price beliefs, buy inputs, craft at their station, sell the results.
+## Online sessions alternate with offline time, like real players.
+
+const CATCH_UP_GUARD := 20000
+
+var data: GameData
+var agents: Array[Agent] = []
+var by_id: Dictionary[StringName, Agent] = {}
+var enabled: bool = true
+var rng := RandomNumberGenerator.new()
+## Counters since the world started (dev view).
+var totals: Dictionary = {"upkeep": 0, "wages": 0, "tools_broken": 0, "gathered": 0, "crafted": 0}
+
+var _nodes: Dictionary[String, ResourceNodeState]
+var _markets: Dictionary[StringName, CityMarket]
+var _cfg: Dictionary
+var _reserved: Dictionary[String, StringName] = {}
+var _professions: Dictionary[StringName, Dictionary] = {}
+var _detailed: bool = true
+
+
+func _init(game_data: GameData, nodes: Dictionary[String, ResourceNodeState], markets: Dictionary[StringName, CityMarket], seed_value: int) -> void:
+	data = game_data
+	_nodes = nodes
+	_markets = markets
+	_cfg = game_data.agents
+	rng.seed = hash([seed_value, "agents"])
+	for p: Dictionary in _cfg.get("professions", []):
+		_professions[StringName(str(p["id"]))] = p
+
+
+# --- Creation -----------------------------------------------------------------
+
+## Creates the starting population of every city (deterministic from the seed).
+func populate(t: float) -> void:
+	agents.clear()
+	by_id.clear()
+	var names: Array = _cfg.get("names", [])
+	var n := 0
+	var city_ids: Array[StringName] = []
+	city_ids.assign(_markets.keys())
+	city_ids.sort()
+	for city_id in city_ids:
+		var per_prof: Dictionary[StringName, int] = {}
+		for prof: StringName in _profession_plan(int(_cfg.get("per_city", 0))):
+			n += 1
+			per_prof[prof] = per_prof.get(prof, 0) + 1
+			var name := str(names[(n - 1) % names.size()]) if not names.is_empty() else "Agent"
+			if names.size() > 0 and n > names.size():
+				name += " %d" % ((n - 1) / names.size() + 1)
+			var a := _new_agent(StringName("a%d" % n), prof, city_id)
+			a.display_name = name
+			var pattern: Array = _cfg.get("tier_pattern", [1])
+			a.tier = clampi(int(pattern[(per_prof[prof] - 1) % pattern.size()]), 1, 3)
+			a.wallet.silver = rng.randi_range(int(_f("start_silver_min", 500)), int(_f("start_silver_max", 1500)))
+			var ang := rng.randf() * TAU
+			a.spot = Vector3(cos(ang), 0, sin(ang)) * rng.randf_range(3.2, 4.5)
+			if a.kind == &"craft":
+				a.wallet.add(int(_f("crafter_silver_bonus", 0.0))) # needs capital for materials
+			if a.kind == &"gather":
+				var tool := _tool_for(a.tool_type, a.tier)
+				if tool != &"":
+					a.inventory.add(tool, 1)
+					a.tool_uses = rng.randi_range(int(_f("tool_uses", 250)) / 3, int(_f("tool_uses", 250)))
+			a.position = _market_pos(a)
+			if rng.randf() < 0.6: # most start offline, coming online at different times
+				_go_offline(a, t, rng.randf_range(0.0, _f("offline_hours_max", 6.0) * 3600.0))
+			else:
+				a.online = true
+				a.session_end = t + rng.randf_range(0.2, 1.0) * _f("online_hours_max", 3.0) * 3600.0
+				_set_task(a, &"trade", t, _f("trade_seconds", 40.0) * rng.randf_range(0.2, 1.0))
+			_add(a)
+
+
+## Professions for `count` agents, in proportion to their weights.
+func _profession_plan(count: int) -> Array[StringName]:
+	var out: Array[StringName] = []
+	var total := 0.0
+	for p: Dictionary in _professions.values():
+		total += float(p.get("weight", 1.0))
+	if total <= 0.0:
+		return out
+	var acc := 0.0
+	for id: StringName in _professions:
+		acc += float(_professions[id].get("weight", 1.0))
+		while out.size() < roundi(count * acc / total):
+			out.append(id)
+	return out
+
+
+func _new_agent(id: StringName, prof: StringName, city_id: StringName) -> Agent:
+	var a := Agent.new(data, data.rule_int("bag_slots", 30), data.rule_float("bag_capacity", 120.0))
+	a.id = id
+	a.city = city_id
+	_apply_profession(a, prof)
+	return a
+
+
+func _apply_profession(a: Agent, prof: StringName) -> void:
+	var p: Dictionary = _professions.get(prof, {})
+	a.profession = prof
+	a.kind = StringName(str(p.get("kind", "gather")))
+	a.station = StringName(str(p.get("station", "")))
+	a.node_shape = StringName(str(p.get("node_shape", "")))
+	if a.kind == &"gather":
+		var defs := data.nodes_by_shape(a.node_shape)
+		a.tool_type = defs[0].tool_type if not defs.is_empty() else &""
+
+
+func _add(a: Agent) -> void:
+	agents.append(a)
+	by_id[a.id] = a
+	var m := _markets[a.city]
+	m.register_account(a.id, a.wallet)
+	if not m.account_filled.is_connected(_on_account_filled):
+		m.account_filled.connect(_on_account_filled)
+
+
+## Fills of resting orders (the agent was away from the market).
+func _on_account_filled(owner: StringName, _item: StringName, _amount: int, silver: int, sold: bool) -> void:
+	var a: Agent = by_id.get(owner)
+	if a:
+		a.stats["earned" if sold else "spent"] += silver
+
+
+# --- Update ---------------------------------------------------------------------
+
+## Runs all agent events up to `t_end`. `detailed` = normal play (agents use real
+## nodes); false during fast-forward (abstract trips).
+func update(t_end: float, detailed: bool) -> void:
+	if not enabled:
+		return
+	_detailed = detailed
+	for a in agents:
+		var guard := 0
+		while a.busy_until <= t_end and guard < CATCH_UP_GUARD:
+			_advance(a, a.busy_until)
+			guard += 1
+
+
+func _advance(a: Agent, t: float) -> void:
+	match a.task:
+		&"offline":
+			a.online = true
+			a.in_world = true
+			a.position = _market_pos(a)
+			a.session_end = t + rng.randf_range(_f("online_hours_min", 1.0), _f("online_hours_max", 3.0)) * 3600.0
+			a.add_log(t, "online")
+			_set_task(a, &"trade", t, _f("trade_seconds", 40.0))
+		&"travel":
+			a.position = a.route[-1] if a.route.size() > 0 else a.position
+			_after_travel(a, t)
+		&"gather":
+			_finish_gather(a, t)
+			_after_gather(a, t)
+		&"trip":
+			_finish_trip(a, t)
+			_set_task(a, &"trade", t, _f("trade_seconds", 40.0))
+		&"trade":
+			_do_market(a, t)
+			_after_trade(a, t)
+		&"craft":
+			_finish_craft(a, t)
+			_travel(a, t, _market_pos(a), "market")
+		&"work":
+			var wage := roundi(_f("odd_job_wage_per_hour", 120.0) * (a.task_amount / 3600.0))
+			a.wallet.add(wage)
+			totals["wages"] += wage
+			a.add_log(t, "odd job +%d" % wage)
+			_set_task(a, &"trade", t, _f("trade_seconds", 40.0))
+		_: # wait, break, idle
+			_set_task(a, &"trade", t, _f("trade_seconds", 40.0))
+
+
+func _after_travel(a: Agent, t: float) -> void:
+	match a.task_info:
+		"market":
+			_set_task(a, &"trade", t, _f("trade_seconds", 40.0))
+		"station":
+			_start_craft(a, t)
+		_: # a node uid
+			_start_gather_at(a, t, a.task_info)
+
+
+func _after_trade(a: Agent, t: float) -> void:
+	if t >= a.session_end:
+		_go_offline(a, t, rng.randf_range(_f("offline_hours_min", 2.0), _f("offline_hours_max", 6.0)) * 3600.0)
+		return
+	if rng.randf() < _f("break_chance", 0.3):
+		_set_task(a, &"break", t, rng.randf_range(_f("break_minutes_min", 5.0), _f("break_minutes_max", 25.0)) * 60.0)
+		return
+	if _is_stuck(a):
+		_set_task(a, &"work", t, 3600.0, "", 3600) # odd job in town: a small, steady wage
+		return
+	if a.kind == &"gather":
+		if _best_tool(a) == &"" or _free_units(a, _gather_item(a)) < 5:
+			_set_task(a, &"wait", t, _f("wait_seconds", 240.0))
+		elif _detailed and _has_world_nodes(a):
+			_go_to_next_node(a, t)
+		else:
+			_start_trip(a, t)
+	else:
+		var r: RecipeDef = data.recipes.get(a.plan_recipe)
+		if r and Crafting.max_craftable(a.inventory, r) > 0:
+			_travel(a, t, _station_pos(a), "station")
+		else:
+			_set_task(a, &"wait", t, _f("wait_seconds", 240.0))
+
+
+## Out of silver and unable to work (no tool / nothing to craft): needs an odd job.
+func _is_stuck(a: Agent) -> bool:
+	if a.wallet.silver >= 150 or not a.orders.is_empty():
+		return false
+	if a.kind == &"gather":
+		return _best_tool(a) == &"" or _free_units(a, _gather_item(a)) < 5
+	var r: RecipeDef = data.recipes.get(a.plan_recipe)
+	return r == null or Crafting.max_craftable(a.inventory, r) == 0
+
+
+func _go_offline(a: Agent, t: float, seconds: float) -> void:
+	a.online = false
+	a.in_world = false
+	a.route = PackedVector3Array()
+	a.add_log(t, "offline")
+	_set_task(a, &"offline", t, seconds)
+
+
+func _set_task(a: Agent, task: StringName, t: float, seconds: float, info: String = "", amount: int = 0) -> void:
+	a.task = task
+	a.task_info = info
+	a.task_amount = amount
+	a.busy_until = t + maxf(1.0, seconds)
+	if task != &"travel":
+		a.route = PackedVector3Array()
+
+
+func _travel(a: Agent, t: float, to: Vector3, info: String) -> void:
+	var city := data.cities[a.city]
+	var pts := city.route(a.position, to)
+	a.route = pts
+	a.in_world = true
+	var length := a.route_length()
+	var dur := maxf(1.0, length / _f("move_speed", 4.5))
+	a.route_start = t
+	a.route_end = t + dur
+	a.task = &"travel"
+	a.task_info = info
+	a.busy_until = a.route_end
+	a.position = to # final position; position_at() interpolates while walking
+
+
+# --- Gathering ------------------------------------------------------------------
+
+func _gather_tier(a: Agent) -> int:
+	var tool := _best_tool(a)
+	return mini(a.tier, data.item(tool).tier) if tool != &"" else 0
+
+
+func _gather_item(a: Agent) -> StringName:
+	var tier := maxi(1, _gather_tier(a))
+	for n in data.nodes_by_shape(a.node_shape):
+		if n.tier == tier:
+			return n.item
+	return &""
+
+
+func _has_world_nodes(a: Agent) -> bool:
+	for n: ResourceNodeState in _nodes.values():
+		if n.def.shape == a.node_shape:
+			return true
+	return false
+
+
+func _go_to_next_node(a: Agent, t: float) -> void:
+	var tier := _gather_tier(a)
+	var best: ResourceNodeState = null
+	var best_score := INF
+	for n: ResourceNodeState in _nodes.values():
+		if n.def.shape != a.node_shape or n.def.tier > tier or n.is_depleted() or _reserved.has(n.uid):
+			continue
+		var score := a.position.distance_to(n.position) + (tier - n.def.tier) * 40.0 # prefer own tier
+		if score < best_score:
+			best_score = score
+			best = n
+	if best == null:
+		if data.cities[a.city].is_inside(a.position):
+			_set_task(a, &"wait", t, 60.0)
+		else:
+			_travel(a, t, _market_pos(a), "market")
+		return
+	_reserved[best.uid] = a.id
+	var to := best.position + (a.position - best.position).normalized() * 1.4
+	_travel(a, t, to, best.uid)
+
+
+func _start_gather_at(a: Agent, t: float, uid: String) -> void:
+	var n: ResourceNodeState = _nodes.get(uid)
+	var tool := _best_tool(a)
+	if n == null or n.is_depleted() or tool == &"":
+		_reserved.erase(uid)
+		_after_gather(a, t)
+		return
+	var units := mini(n.charges, _free_units(a, n.def.item) / n.def.yield_count)
+	if units <= 0:
+		_reserved.erase(uid)
+		_travel(a, t, _market_pos(a), "market")
+		return
+	var gt := Gathering.gather_time(n.def, data.item(tool), data.rule_float("tool_tier_speed_bonus", 0.15))
+	_set_task(a, &"gather", t, gt * units, uid, units)
+
+
+func _finish_gather(a: Agent, t: float) -> void:
+	var n: ResourceNodeState = _nodes.get(a.task_info)
+	_reserved.erase(a.task_info)
+	if n == null:
+		return
+	var got := 0
+	for i in a.task_amount:
+		if not n.harvest(t):
+			break
+		got += n.def.yield_count
+	if got > 0:
+		a.inventory.add(n.def.item, got)
+		_on_gathered(a, got)
+
+
+func _after_gather(a: Agent, t: float) -> void:
+	if t < a.session_end and _detailed and _free_units(a, _gather_item(a)) >= 3 and _best_tool(a) != &"":
+		_go_to_next_node(a, t)
+	else:
+		_travel(a, t, _market_pos(a), "market")
+
+
+## Abstract trip: walk out, gather until the bag is full, come back. One event.
+func _start_trip(a: Agent, t: float) -> void:
+	var tier := _gather_tier(a)
+	var node: NodeDef = null
+	for n in data.nodes_by_shape(a.node_shape):
+		if n.tier == tier:
+			node = n
+	var tool := _best_tool(a)
+	if node == null or tool == &"":
+		_set_task(a, &"wait", t, _f("wait_seconds", 240.0))
+		return
+	var units := _free_units(a, node.item)
+	units -= units % node.yield_count
+	units = mini(units, maxi(node.yield_count, a.tool_uses))
+	if units <= 0:
+		_set_task(a, &"wait", t, _f("wait_seconds", 240.0))
+		return
+	var speed := _f("move_speed", 4.5)
+	var dist: float = data.cities[a.city].gather_distance[tier - 1]
+	var gathers := float(units) / node.yield_count
+	var gt := Gathering.gather_time(node, data.item(tool), data.rule_float("tool_tier_speed_bonus", 0.15))
+	var walking := 2.0 * dist / speed + gathers / node.charges * 10.0 / speed
+	a.in_world = false
+	_set_task(a, &"trip", t, gathers * gt + walking, String(node.item), units)
+
+
+func _finish_trip(a: Agent, t: float) -> void:
+	a.in_world = true
+	a.position = _market_pos(a)
+	var item := StringName(a.task_info)
+	if data.items.has(item) and a.task_amount > 0:
+		var left := a.inventory.add(item, a.task_amount)
+		_on_gathered(a, a.task_amount - left)
+	a.stats["trips"] += 1
+
+
+func _on_gathered(a: Agent, units: int) -> void:
+	a.stats["gathered"] += units
+	totals["gathered"] += units
+	a.tool_uses -= units
+	if a.tool_uses <= 0:
+		var tool := _best_tool(a)
+		if tool != &"":
+			a.inventory.remove(tool, 1)
+			totals["tools_broken"] += 1
+			a.add_log(a.busy_until, "broke %s" % tool)
+		a.tool_uses = int(_f("tool_uses", 250)) if _best_tool(a) != &"" else 0
+
+
+## Units of `item` that still fit (slots and weight).
+func _free_units(a: Agent, item: StringName) -> int:
+	var def := data.item(item)
+	if def == null:
+		return 0
+	var by_weight := floori((a.inventory.capacity - a.inventory.total_weight()) / maxf(0.01, def.weight))
+	return maxi(0, mini(a.inventory.space_for(item), by_weight))
+
+
+func _best_tool(a: Agent) -> StringName:
+	var best: StringName = &""
+	var best_tier := 0
+	for slot in a.inventory.slots:
+		if slot.is_empty():
+			continue
+		var def := data.item(slot["id"])
+		if def.tool_type == a.tool_type and a.tool_type != &"" and def.tier > best_tier:
+			best = def.id
+			best_tier = def.tier
+	return best
+
+
+func _tool_for(tool_type: StringName, tier: int) -> StringName:
+	for def: ItemDef in data.items.values():
+		if def.tool_type == tool_type and def.tier == tier:
+			return def.id
+	return &""
+
+
+# --- Crafting --------------------------------------------------------------------
+
+func _start_craft(a: Agent, t: float) -> void:
+	var r: RecipeDef = data.recipes.get(a.plan_recipe)
+	var n := Crafting.max_craftable(a.inventory, r) if r else 0
+	n = mini(n, int(_f("max_batch", 12)) * 2)
+	if n <= 0:
+		_travel(a, t, _market_pos(a), "market")
+		return
+	_set_task(a, &"craft", t, n * maxf(2.0, r.time * 2.0), String(r.id), n)
+
+
+func _finish_craft(a: Agent, t: float) -> void:
+	var r: RecipeDef = data.recipes.get(StringName(a.task_info))
+	if r == null:
+		return
+	var n := mini(a.task_amount, Crafting.max_craftable(a.inventory, r))
+	if n > 0 and Crafting.craft(a.inventory, r, n).is_empty():
+		var made: int = r.outputs.values()[0] * n
+		a.stats["crafted"] += made
+		totals["crafted"] += made
+		a.add_log(t, "crafted %d× %s" % [made, r.outputs.keys()[0]])
+
+
+# --- Trading ------------------------------------------------------------------------
+
+## Everything an agent does during a market visit.
+func _do_market(a: Agent, t: float) -> void:
+	var m: CityMarket = _markets[a.city]
+	m.take_claims_of(a.id, a.inventory)
+	_review_orders(a, m, t)
+	_pay_upkeep(a, t)
+	if a.kind == &"gather":
+		_gatherer_market(a, m, t)
+	else:
+		_crafter_market(a, m, t)
+
+
+func _gatherer_market(a: Agent, m: CityMarket, t: float) -> void:
+	# Sell everything gathered.
+	for id in _items_in_bag(a):
+		var def := data.item(id)
+		if def.category == &"resource":
+			_dispose(a, m, id, a.inventory.count_of(id), t)
+	# Tool: without one the agent can't work, so it buys the best it can afford right
+	# away (city shop included). With a tool it upgrades only when clearly rich.
+	var have := _best_tool(a)
+	var have_tier := data.item(have).tier if have != &"" else 0
+	var bought := false
+	for tier in range(a.tier, have_tier, -1):
+		var tool := _tool_for(a.tool_type, tier)
+		var ask := m.book.best_sell(tool)
+		var budget := a.wallet.silver if have == &"" else a.wallet.silver / 3
+		if tool == &"" or ask <= 0 or ask > budget:
+			continue
+		_cancel_buys(a, m, tool)
+		var r := m.buy(a.id, a.inventory, tool, 1, ask, true)
+		if int(r["filled"]) > 0:
+			a.stats["spent"] += int(r["silver"])
+			_learn(a, tool, float(r["silver"]))
+			a.add_log(t, "bought %s for %d" % [tool, r["silver"]])
+			a.tool_uses = int(_f("tool_uses", 250))
+			bought = true
+			break
+	if have == &"" and not bought:
+		_acquire(a, m, _tool_for(a.tool_type, 1), 1, t, true)
+	if a.tool_uses <= 0 and _best_tool(a) != &"":
+		a.tool_uses = int(_f("tool_uses", 250))
+
+
+func _crafter_market(a: Agent, m: CityMarket, t: float) -> void:
+	var r := _choose_recipe(a, m)
+	a.plan_recipe = r.id if r else &""
+	# Sell products not needed for the plan.
+	for id in _items_in_bag(a):
+		var keep := 0
+		if r and r.inputs.has(id):
+			keep = r.inputs[id] * int(_f("max_batch", 12))
+		var extra := a.inventory.count_of(id) - keep
+		if extra > 0:
+			_dispose(a, m, id, extra, t)
+	if r == null:
+		return
+	var unit_cost := 0.0
+	for id: StringName in r.inputs:
+		unit_cost += _belief(a, m, id) * r.inputs[id]
+	var batch := mini(int(_f("max_batch", 12)), floori(a.wallet.silver * 0.8 / maxf(1.0, unit_cost)))
+	for id: StringName in r.inputs:
+		var need := r.inputs[id] * batch - a.inventory.count_of(id)
+		if need > 0:
+			_acquire(a, m, id, need, t, true)
+
+
+## Most profitable affordable recipe of the agent's station (null = none).
+## Score = profit per craft × how many crafts the agent can afford (max_batch).
+## Outputs are valued at the agent's belief or the best current bid, whichever is higher.
+func _choose_recipe(a: Agent, m: CityMarket) -> RecipeDef:
+	var best: RecipeDef = null
+	var best_score := 0.0
+	for r in data.recipes_for_station(a.station):
+		var out_id: StringName = r.outputs.keys()[0]
+		if data.item(out_id).tier > a.tier:
+			continue
+		var value := maxf(_belief(a, m, out_id), m.book.best_buy(out_id)) * r.outputs[out_id]
+		var cost := 0.0
+		for id: StringName in r.inputs:
+			cost += _belief(a, m, id) * r.inputs[id]
+		var batch := mini(int(_f("max_batch", 12)), floori(a.wallet.silver * 0.8 / maxf(1.0, cost)))
+		batch = maxi(batch, Crafting.max_craftable(a.inventory, r)) # already has the inputs
+		# A little noise so agents of one profession don't all make the same thing.
+		var score := (value - cost) * batch * rng.randf_range(0.85, 1.15)
+		if score > best_score:
+			best_score = score
+			best = r
+	return best
+
+
+## Looks at the agent's open orders: learns from fills, reprices stale ones.
+func _review_orders(a: Agent, m: CityMarket, t: float) -> void:
+	for oid: int in a.orders.keys():
+		var o := a.orders[oid]
+		var in_book := m.book.get_order(oid) != null
+		if o.amount <= 0:
+			_nudge(a, o.item, 1.04 if not o.is_buy() else 0.97)
+			a.orders.erase(oid)
+		elif not in_book:
+			_nudge(a, o.item, 0.93 if not o.is_buy() else 1.06)
+			a.orders.erase(oid)
+		elif t - o.created > _f("reprice_seconds", 1500.0):
+			var filled_part := o.amount < o.initial
+			m.cancel_order(a.id, oid, a.inventory)
+			if not filled_part:
+				_nudge(a, o.item, 0.94 if not o.is_buy() else 1.06)
+			a.orders.erase(oid)
+
+
+## Sells `count` of an item: to good bids right away, the rest as a sell order.
+func _dispose(a: Agent, m: CityMarket, item: StringName, count: int, t: float) -> void:
+	count = mini(count, a.inventory.count_of(item))
+	if count <= 0 or _open_orders(a, item, false) >= 2:
+		return
+	var b := _belief(a, m, item)
+	var bid := m.book.best_buy(item)
+	if bid >= b * 0.97:
+		var r := m.sell(a.id, a.inventory, item, count, maxi(1, roundi(b * 0.97)), true)
+		if int(r["filled"]) > 0:
+			a.stats["earned"] += int(r["silver"])
+			_learn(a, item, float(r["silver"]) / r["filled"] / (1.0 - m.sales_tax))
+			count -= int(r["filled"])
+	if count <= 0:
+		return
+	var price := maxi(1, roundi(b))
+	var ask := m.book.best_sell(item)
+	if ask > 0 and ask <= price:
+		price = maxi(maxi(1, roundi(b * 0.9)), ask - 1)
+	if not a.wallet.can_pay(m.fee_for(price * count)):
+		# No silver for the order fee: take whatever reasonable bids there are.
+		var r2 := m.sell(a.id, a.inventory, item, count, maxi(1, roundi(b * 0.6)), true)
+		a.stats["earned"] += int(r2["silver"])
+		return
+	var res := m.sell(a.id, a.inventory, item, count, price, false, _f("order_hours", 6.0) * 3600.0)
+	if res["order"]:
+		a.orders[res["order"].id] = res["order"]
+	a.stats["earned"] += int(res["silver"])
+
+
+## Buys `need` units: cheap asks right away, the rest as a buy order (if `order`).
+## Returns true if anything was bought or ordered.
+func _acquire(a: Agent, m: CityMarket, item: StringName, need: int, t: float, order: bool) -> bool:
+	if need <= 0 or _open_orders(a, item, true) > 0:
+		return false
+	var b := _belief(a, m, item)
+	var limit := maxi(1, ceili(b * 1.08))
+	var q := m.book.quote(item, true, need, limit)
+	var got := 0
+	if int(q["amount"]) > 0 and a.wallet.can_pay(q["total"]):
+		var r := m.buy(a.id, a.inventory, item, q["amount"], q["worst_price"], true)
+		got = int(r["filled"])
+		if got > 0:
+			a.stats["spent"] += int(r["silver"])
+			_learn(a, item, float(r["silver"]) / got)
+	var rest := need - got
+	if rest > 0 and order:
+		var price := maxi(1, roundi(b * 0.97))
+		var bid := m.book.best_buy(item)
+		if bid > 0 and bid >= price:
+			price = mini(bid + 1, maxi(1, roundi(b * 1.05)))
+		if a.wallet.can_pay(price * rest + m.fee_for(price * rest)):
+			var res := m.buy(a.id, a.inventory, item, rest, price, false, _f("order_hours", 6.0) * 3600.0)
+			if res["order"]:
+				a.orders[res["order"].id] = res["order"]
+				return true
+	return got > 0
+
+
+func _cancel_buys(a: Agent, m: CityMarket, item: StringName) -> void:
+	for oid: int in a.orders.keys():
+		var o := a.orders[oid]
+		if o.item == item and o.is_buy():
+			m.cancel_order(a.id, oid, a.inventory)
+			a.orders.erase(oid)
+
+
+func _open_orders(a: Agent, item: StringName, buy_side: bool) -> int:
+	var n := 0
+	for o: MarketOrder in a.orders.values():
+		if o.item == item and o.is_buy() == buy_side and o.amount > 0:
+			n += 1
+	return n
+
+
+## The agent's believed price; starts near the market price and follows it a little.
+func _belief(a: Agent, m: CityMarket, item: StringName) -> float:
+	var ref := m.reference_price(item)
+	if not a.beliefs.has(item):
+		a.beliefs[item] = ref * rng.randf_range(0.85, 1.15)
+	else:
+		a.beliefs[item] = lerpf(a.beliefs[item], ref, 0.05)
+	return _clamp_belief(item, a.city, a.beliefs[item])
+
+
+func _nudge(a: Agent, item: StringName, factor: float) -> void:
+	if a.beliefs.has(item):
+		a.beliefs[item] = _clamp_belief(item, a.city, a.beliefs[item] * factor)
+
+
+func _learn(a: Agent, item: StringName, paid: float) -> void:
+	if a.beliefs.has(item) and paid > 0.0:
+		a.beliefs[item] = _clamp_belief(item, a.city, lerpf(a.beliefs[item], paid, 0.3))
+
+
+func _clamp_belief(item: StringName, city: StringName, v: float) -> float:
+	var base := data.cities[city].base_price(data.item(item))
+	return clampf(v, base * 0.15, base * 6.0)
+
+
+func _pay_upkeep(a: Agent, t: float) -> void:
+	var day := floori(t / 86400.0)
+	if day <= a.last_upkeep_day:
+		return
+	var days := day - a.last_upkeep_day
+	a.last_upkeep_day = day
+	var luxury := maxf(0.0, a.wallet.silver - _f("luxury_threshold", 4000.0)) * _f("luxury_rate_per_day", 0.05)
+	var cost := mini(a.wallet.silver, roundi((_f("upkeep_per_day", 80.0) + luxury) * days))
+	a.wallet.pay(cost)
+	totals["upkeep"] += cost
+
+
+func _items_in_bag(a: Agent) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for slot in a.inventory.slots:
+		if not slot.is_empty() and not out.has(slot["id"]):
+			out.append(slot["id"])
+	return out
+
+
+func _market_pos(a: Agent) -> Vector3:
+	return data.cities[a.city].station_pos(&"market") + a.spot
+
+
+func _station_pos(a: Agent) -> Vector3:
+	var p := data.cities[a.city].station_pos(a.station)
+	return p + a.spot.normalized() * 3.0
+
+
+func _f(key: String, default: float) -> float:
+	return float(_cfg.get(key, default))
+
+
+# --- Info / dev ------------------------------------------------------------------------
+
+## One-line status for lists.
+func describe_task(a: Agent) -> String:
+	match a.task:
+		&"travel":
+			return "→ " + ("rynek" if a.task_info == "market" else ("warsztat" if a.task_info == "station" else "węzeł"))
+		&"gather":
+			return "zbiera (%d)" % a.task_amount
+		&"trip":
+			return "wyprawa: %d× %s" % [a.task_amount, a.task_info]
+		&"craft":
+			return "wytwarza %d× %s" % [a.task_amount, a.task_info]
+		&"trade":
+			return "handluje"
+		&"offline":
+			return "offline"
+		&"break":
+			return "przerwa"
+		&"wait":
+			return "czeka"
+		&"work":
+			return "praca dorywcza"
+	return String(a.task)
+
+
+## Multi-line report for the dev inspector.
+func describe(a: Agent, now: float) -> String:
+	var lines := PackedStringArray()
+	lines.append("%s (%s) – %s T%d, %s" % [a.display_name, a.id, a.profession, a.tier, "online" if a.online else "offline"])
+	lines.append("Zadanie: %s (koniec za %d s)" % [describe_task(a), roundi(a.busy_until - now)])
+	lines.append("Srebro: %d · zarobił %d · wydał %d · zebrał %d · wytworzył %d" % [
+		a.wallet.silver, a.stats["earned"], a.stats["spent"], a.stats["gathered"], a.stats["crafted"]])
+	if a.kind == &"gather":
+		lines.append("Narzędzie: %s (zostało %d użyć)" % [_best_tool(a), a.tool_uses])
+	else:
+		lines.append("Plan: %s" % a.plan_recipe)
+	var inv := PackedStringArray()
+	for id in _items_in_bag(a):
+		inv.append("%s×%d" % [id, a.inventory.count_of(id)])
+	lines.append("Torba (%.0f/%.0f kg): %s" % [a.inventory.total_weight(), a.inventory.capacity, ", ".join(inv) if not inv.is_empty() else "—"])
+	var ords := PackedStringArray()
+	for o: MarketOrder in a.orders.values():
+		ords.append("%s %s %d×%d" % ["K" if o.is_buy() else "S", o.item, o.amount, o.price])
+	lines.append("Zlecenia: %s" % (", ".join(ords) if not ords.is_empty() else "—"))
+	var bel := PackedStringArray()
+	var keys: Array[StringName] = []
+	keys.assign(a.beliefs.keys())
+	keys.sort()
+	for k in keys:
+		bel.append("%s %.0f" % [k, a.beliefs[k]])
+	lines.append("Ceny w głowie: %s" % ", ".join(bel))
+	lines.append("Dziennik:")
+	for l in a.log_lines:
+		lines.append("  " + l)
+	return "\n".join(lines)
+
+
+func total_silver() -> int:
+	var s := 0
+	for a in agents:
+		s += a.wallet.silver
+	return s
+
+
+# --- Save ------------------------------------------------------------------------------
+
+func to_dict() -> Dictionary:
+	var list := []
+	for a in agents:
+		list.append(a.to_dict())
+	return {"agents": list, "rng_state": str(rng.state), "totals": totals.duplicate()}
+
+
+## Restores agents (call after markets were loaded: order references are resolved).
+func load_dict(d: Dictionary) -> void:
+	agents.clear()
+	by_id.clear()
+	_reserved.clear()
+	for ad: Dictionary in d.get("agents", []):
+		var prof := StringName(str(ad.get("profession", "")))
+		var city_id := StringName(str(ad.get("city", "")))
+		if not _professions.has(prof) or not _markets.has(city_id):
+			continue
+		var a := _new_agent(StringName(str(ad["id"])), prof, city_id)
+		a.load_dict(ad, _markets[city_id].book)
+		_add(a)
+		if a.task == &"gather" or (a.task == &"travel" and _nodes.has(a.task_info)):
+			_reserved[a.task_info] = a.id
+	if d.has("rng_state"):
+		rng.state = str(d["rng_state"]).to_int()
+	var tot: Dictionary = d.get("totals", {})
+	for k: String in tot:
+		totals[k] = int(tot[k])

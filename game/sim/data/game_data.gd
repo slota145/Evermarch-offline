@@ -10,6 +10,8 @@ var recipes: Dictionary[StringName, RecipeDef] = {}
 var nodes: Dictionary[StringName, NodeDef] = {}
 var rules: Dictionary = {}
 var cities: Dictionary[StringName, CityDef] = {}
+## Simulated players settings (data/agents.json).
+var agents: Dictionary = {}
 
 
 static func load_from_dir(dir: String = DATA_DIR) -> GameData:
@@ -19,10 +21,11 @@ static func load_from_dir(dir: String = DATA_DIR) -> GameData:
 		_read_json(dir.path_join("resource_nodes.json")),
 		_read_json(dir.path_join("rules.json")),
 		_read_json(dir.path_join("cities.json")),
+		_read_json(dir.path_join("agents.json")),
 	)
 
 
-static func from_dicts(item_list: Variant, recipe_list: Variant, node_list: Variant, rules_dict: Variant, city_list: Variant = []) -> GameData:
+static func from_dicts(item_list: Variant, recipe_list: Variant, node_list: Variant, rules_dict: Variant, city_list: Variant = [], agent_dict: Variant = {}) -> GameData:
 	var gd := GameData.new()
 	if item_list is Array:
 		for d: Dictionary in item_list:
@@ -42,6 +45,8 @@ static func from_dicts(item_list: Variant, recipe_list: Variant, node_list: Vari
 		for d: Dictionary in city_list:
 			var c := CityDef.from_dict(d)
 			gd.cities[c.id] = c
+	if agent_dict is Dictionary:
+		gd.agents = agent_dict
 	return gd
 
 
@@ -65,10 +70,33 @@ func validate() -> PackedStringArray:
 		if not items.has(StringName(e.get("item", ""))):
 			errors.append("start kit has unknown item %s" % e.get("item"))
 	for c: CityDef in cities.values():
+		for st: StringName in c.stations:
+			if st != &"market" and not st in get_stations():
+				errors.append("city %s has unknown station %s" % [c.id, st])
+		for id: StringName in c.shop:
+			if not items.has(id):
+				errors.append("city %s shop sells unknown item %s" % [c.id, id])
+		for id: StringName in c.demand_per_day:
+			if not items.has(id):
+				errors.append("city %s demands unknown item %s" % [c.id, id])
 		for key: String in c.price_mod:
 			if not items.has(StringName(key)) and not _has_category(StringName(key)):
 				errors.append("city %s price_mod references unknown item/category %s" % [c.id, key])
+	for p: Dictionary in agents.get("professions", []):
+		if p.get("kind") == "craft" and not StringName(str(p.get("station", ""))) in get_stations():
+			errors.append("profession %s uses unknown station %s" % [p.get("id"), p.get("station")])
+		if p.get("kind") == "gather" and nodes_by_shape(StringName(str(p.get("node_shape", "")))).is_empty():
+			errors.append("profession %s gathers unknown node shape %s" % [p.get("id"), p.get("node_shape")])
 	return errors
+
+
+## Node types of one shape (tree / rock / ore), any tier.
+func nodes_by_shape(shape: StringName) -> Array[NodeDef]:
+	var out: Array[NodeDef] = []
+	for n: NodeDef in nodes.values():
+		if n.shape == shape:
+			out.append(n)
+	return out
 
 
 func _has_category(cat: StringName) -> bool:

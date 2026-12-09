@@ -1,6 +1,7 @@
 class_name FakeTraders
 extends RefCounted
-## Temporary market liquidity (M4) until simulated players trade in M5.
+## Temporary market liquidity from M4. Since M5 simulated players trade instead;
+## fake traders are off by default (rules.market.npc.enabled) and stay as a dev toggle.
 ## Every step (data: rules.market.npc) the traders:
 ## - let each reference price drift back toward the city's base price, with noise;
 ## - place a few buy orders below and sell orders above the reference price;
@@ -25,6 +26,7 @@ var _tools: Dictionary[StringName, bool] = {}
 
 func _init(city: CityDef, data: GameData, seed_value: int) -> void:
 	_cfg = data.market_rules().get("npc", {})
+	enabled = bool(_cfg.get("enabled", true))
 	for id: StringName in data.items:
 		_items.append(id)
 	_items.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))

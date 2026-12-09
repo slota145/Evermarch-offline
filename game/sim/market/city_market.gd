@@ -1,41 +1,62 @@
 class_name CityMarket
 extends RefCounted
-## One city's market: order book + fees + escrow + price history + the player's
-## pickup storage ("claims"). Fake traders (FakeTraders) provide liquidity
-## until simulated players arrive in M5.
+## One city's market: order book + fees + escrow + price history + pickup storage.
 ##
-## Money flow for the player:
+## Order owners:
+## - accounts with real money (the player, simulated players): registered with
+##   register_account(); their silver and goods move for real;
+## - CITY (the city's own demand, see CityBuyer) and NPC (fake traders, M4): unlimited
+##   silver and goods. Silver the city pays is created (faucet), goods it buys are
+##   consumed (sink).
+##
+## Money flow for an account:
 ## - sell order: items leave the bag when placed; silver (minus sales tax) goes
 ##   straight to the wallet on each fill;
 ## - buy order: silver (price × amount) is held when placed; bought items go to
-##   the bag if the player is buying instantly, otherwise to claims;
+##   the bag when buying instantly, otherwise to the owner's pickup storage;
 ## - setup fee (non-refundable) is paid for the part of an order that rests in the book;
-## - cancelled/expired sells return items (to the bag or claims), buys return held silver.
+## - cancelled/expired sells return items (to the bag or pickup), buys return held silver.
 
 signal player_traded(item: StringName, amount: int, silver: int, sold: bool)
 signal player_order_expired(order: MarketOrder)
+## A resting order of any account was (partly) filled; silver is net for sellers.
+signal account_filled(owner: StringName, item: StringName, amount: int, silver: int, sold: bool)
 signal changed
+
+const CITY := &"city"
 
 var city: CityDef
 var data: GameData
 var book := OrderBook.new()
 var history: Dictionary[StringName, PriceHistory] = {}
+## The player's pickup storage.
 var claims: Dictionary[StringName, int] = {}
+## Pickup storage of other accounts (owner -> {item: count}).
+var account_claims: Dictionary[StringName, Dictionary] = {}
+var accounts: Dictionary[StringName, Wallet] = {}
 var traders: FakeTraders
+var buyer: CityBuyer
 var player_wallet: Wallet
 var now: float = 0.0
+## Economy counters since the world started (for the dev view).
+var totals: Dictionary = {"trades": 0, "volume": 0, "fees": 0, "taxes": 0, "city_paid": 0}
 
 var setup_fee: float = 0.015
 var sales_tax: float = 0.04
 var player_order_life: float = 86400.0
 var _bucket_seconds: float = 600.0
 var _bucket_count: int = 48
+## reference_price() cache: item -> price; cleared for an item when it trades,
+## and fully when time moves to a new history bucket.
+var _ref_cache: Dictionary[StringName, float] = {}
+var _ref_cache_bucket: int = -1
 
 
 func _init(city_def: CityDef, game_data: GameData, wallet: Wallet, world_seed: int = 1) -> void:
 	city = city_def
 	data = game_data
 	player_wallet = wallet
+	accounts[MarketOrder.PLAYER] = wallet
 	var r := game_data.market_rules()
 	setup_fee = float(r.get("setup_fee", setup_fee))
 	sales_tax = float(r.get("sales_tax", sales_tax))
@@ -43,31 +64,37 @@ func _init(city_def: CityDef, game_data: GameData, wallet: Wallet, world_seed: i
 	_bucket_seconds = float(r.get("history_bucket_seconds", _bucket_seconds))
 	_bucket_count = int(r.get("history_buckets", _bucket_count))
 	traders = FakeTraders.new(city_def, game_data, hash([world_seed, String(city_def.id)]))
+	buyer = CityBuyer.new(city_def, game_data)
+
+
+func register_account(owner: StringName, wallet: Wallet) -> void:
+	accounts[owner] = wallet
 
 
 # --- Time -------------------------------------------------------------------
 
-## Advances the market to time `t` (fake trader steps, expiries).
+## Advances the market to time `t` (fake traders, city demand, expiries).
 ## Emits `changed` only when something happened.
 func update(t: float) -> void:
 	var steps := traders.update(self, t)
+	steps += buyer.update(self, t)
 	var expired := expire_until(t)
-	now = t
+	now = maxf(now, t)
 	if steps > 0 or expired > 0:
 		changed.emit()
 
 
-## Removes expired orders (player's go back to claims / wallet). Returns how many.
+## Removes expired orders (accounts get goods / silver back). Returns how many.
 func expire_until(t: float) -> int:
 	var expired := book.expire(t)
 	for o in expired:
+		_give_back(o, null)
 		if o.is_player():
-			_give_back(o, null)
 			player_order_expired.emit(o)
 	return expired.size()
 
 
-# --- Player -----------------------------------------------------------------
+# --- Orders for accounts ---------------------------------------------------------
 
 ## Fee for resting an order of this total value.
 func fee_for(value: int) -> int:
@@ -78,57 +105,63 @@ func tax_for(value: int) -> int:
 	return roundi(value * sales_tax)
 
 
-## Sell from the bag. `instant` = only take existing buy orders priced >= `price`
-## (nothing rests). Result: {error, filled, silver, listed, fee}.
-func player_sell(inv: Inventory, item: StringName, amount: int, price: int, instant: bool) -> Dictionary:
+## Sell from `inv`. `instant` = only take existing buy orders priced >= `price`
+## (nothing rests). Result: {error, filled, silver, listed, fee, order}.
+func sell(owner: StringName, inv: Inventory, item: StringName, amount: int, price: int, instant: bool, life: float = -1.0) -> Dictionary:
+	var wallet: Wallet = accounts.get(owner)
+	if wallet == null:
+		return _err("MARKET_ERR_AMOUNT")
 	if amount <= 0 or inv.count_of(item) < amount:
 		return _err("MARKET_ERR_NOT_ENOUGH_ITEMS")
 	price = maxi(1, price)
-	if not instant and not player_wallet.can_pay(fee_for(price * amount)):
+	if not instant and not wallet.can_pay(fee_for(price * amount)):
 		return _err("MARKET_ERR_NO_SILVER_FEE")
 	inv.remove(item, amount)
-	var order := MarketOrder.create(MarketOrder.OrderSide.SELL, item, price, amount, MarketOrder.PLAYER, now, player_order_life)
+	var order := MarketOrder.create(MarketOrder.OrderSide.SELL, item, price, amount, owner, now, player_order_life if life < 0.0 else life)
 	var fills := book.submit(order, not instant)
 	var res := _settle(fills, order, inv, now)
 	var fee := 0
 	if order.amount > 0:
 		if instant:
-			_deliver(item, order.amount, inv)
+			_deliver(owner, item, order.amount, inv)
 		else:
 			fee = fee_for(price * order.amount)
-			player_wallet.pay(fee)
+			_burn_fee(wallet, fee)
 	changed.emit()
-	return {"error": "", "filled": res["sold"], "silver": res["earned"], "listed": order.amount if not instant else 0, "fee": fee}
+	return {"error": "", "filled": res["sold"], "silver": res["earned"], "listed": order.amount if not instant else 0,
+		"fee": fee, "order": order if order.amount > 0 and not instant else null}
 
 
-## Buy with silver. `instant` = only take existing sell orders priced <= `price`.
-## Result: {error, filled, silver (spent), listed, fee}.
-func player_buy(inv: Inventory, item: StringName, amount: int, price: int, instant: bool) -> Dictionary:
-	if amount <= 0 or not data.items.has(item):
+## Buy with the owner's silver. `instant` = only take existing sell orders priced <= `price`.
+## Result: {error, filled, silver (spent), listed, fee, order}.
+func buy(owner: StringName, inv: Inventory, item: StringName, amount: int, price: int, instant: bool, life: float = -1.0) -> Dictionary:
+	var wallet: Wallet = accounts.get(owner)
+	if wallet == null or amount <= 0 or not data.items.has(item):
 		return _err("MARKET_ERR_AMOUNT")
 	price = maxi(1, price)
 	var cost := price * amount
-	if not player_wallet.can_pay(cost + (0 if instant else fee_for(cost))):
+	if not wallet.can_pay(cost + (0 if instant else fee_for(cost))):
 		return _err("MARKET_ERR_NO_SILVER")
-	player_wallet.pay(cost) # held until filled / cancelled
-	var order := MarketOrder.create(MarketOrder.OrderSide.BUY, item, price, amount, MarketOrder.PLAYER, now, player_order_life)
+	wallet.pay(cost) # held until filled / cancelled
+	var order := MarketOrder.create(MarketOrder.OrderSide.BUY, item, price, amount, owner, now, player_order_life if life < 0.0 else life)
 	var fills := book.submit(order, not instant)
 	var res := _settle(fills, order, inv, now)
 	var fee := 0
 	if order.amount > 0:
 		if instant:
-			player_wallet.add(order.amount * price)
+			wallet.add(order.amount * price)
 		else:
 			fee = fee_for(price * order.amount)
-			player_wallet.pay(fee)
+			_burn_fee(wallet, fee)
 	changed.emit()
-	return {"error": "", "filled": res["bought"], "silver": res["spent"], "listed": order.amount if not instant else 0, "fee": fee}
+	return {"error": "", "filled": res["bought"], "silver": res["spent"], "listed": order.amount if not instant else 0,
+		"fee": fee, "order": order if order.amount > 0 and not instant else null}
 
 
-## Cancels one of the player's orders. Items return to `inv` (or claims if it is full / null).
-func cancel_player_order(id: int, inv: Inventory) -> bool:
+## Cancels an order of `owner`. Items return to `inv` (or pickup if it is full / null).
+func cancel_order(owner: StringName, id: int, inv: Inventory) -> bool:
 	var o := book.get_order(id)
-	if o == null or not o.is_player():
+	if o == null or o.owner != owner:
 		return false
 	book.cancel(id)
 	_give_back(o, inv)
@@ -136,23 +169,42 @@ func cancel_player_order(id: int, inv: Inventory) -> bool:
 	return true
 
 
+## Moves the owner's pickup storage into `inv`; returns how many units moved.
+func take_claims_of(owner: StringName, inv: Inventory) -> int:
+	var store := _claims_of(owner)
+	var moved := 0
+	for id: StringName in store.keys():
+		var left := inv.add(id, store[id])
+		moved += int(store[id]) - left
+		if left > 0:
+			store[id] = left
+		else:
+			store.erase(id)
+	if moved > 0:
+		changed.emit()
+	return moved
+
+
+# --- Player shortcuts ---------------------------------------------------------------
+
+func player_sell(inv: Inventory, item: StringName, amount: int, price: int, instant: bool) -> Dictionary:
+	return sell(MarketOrder.PLAYER, inv, item, amount, price, instant)
+
+
+func player_buy(inv: Inventory, item: StringName, amount: int, price: int, instant: bool) -> Dictionary:
+	return buy(MarketOrder.PLAYER, inv, item, amount, price, instant)
+
+
+func cancel_player_order(id: int, inv: Inventory) -> bool:
+	return cancel_order(MarketOrder.PLAYER, id, inv)
+
+
 func player_orders() -> Array[MarketOrder]:
 	return book.orders_of(MarketOrder.PLAYER)
 
 
-## Moves claimed items into the bag; returns how many units moved.
 func take_claims(inv: Inventory) -> int:
-	var moved := 0
-	for id: StringName in claims.keys():
-		var left := inv.add(id, claims[id])
-		moved += claims[id] - left
-		if left > 0:
-			claims[id] = left
-		else:
-			claims.erase(id)
-	if moved > 0:
-		changed.emit()
-	return moved
+	return take_claims_of(MarketOrder.PLAYER, inv)
 
 
 func claims_count() -> int:
@@ -162,19 +214,19 @@ func claims_count() -> int:
 	return n
 
 
-# --- Fake traders / agents ---------------------------------------------------
+# --- Unlimited traders (fake NPC, city) ---------------------------------------------
 
-## Places a resting order for a non-player trader. Returns the fills.
-func npc_order(buy: bool, item: StringName, price: int, amount: int, life: float, t: float, owner: StringName = MarketOrder.NPC) -> Array[Dictionary]:
-	var order := MarketOrder.create(MarketOrder.OrderSide.BUY if buy else MarketOrder.OrderSide.SELL, item, price, amount, owner, t, life)
+## Places a resting order for an unlimited trader. Returns the fills.
+func npc_order(is_buy: bool, item: StringName, price: int, amount: int, life: float, t: float, owner: StringName = MarketOrder.NPC) -> Array[Dictionary]:
+	var order := MarketOrder.create(MarketOrder.OrderSide.BUY if is_buy else MarketOrder.OrderSide.SELL, item, price, amount, owner, t, life)
 	var fills := book.submit(order, true)
 	_settle(fills, order, null, t)
 	return fills
 
 
 ## Takes existing orders up to `limit` price, nothing rests. Returns the fills.
-func npc_take(buy: bool, item: StringName, amount: int, limit: int, t: float, owner: StringName = MarketOrder.NPC) -> Array[Dictionary]:
-	var order := MarketOrder.create(MarketOrder.OrderSide.BUY if buy else MarketOrder.OrderSide.SELL, item, limit, amount, owner, t, 0.0)
+func npc_take(is_buy: bool, item: StringName, amount: int, limit: int, t: float, owner: StringName = MarketOrder.NPC) -> Array[Dictionary]:
+	var order := MarketOrder.create(MarketOrder.OrderSide.BUY if is_buy else MarketOrder.OrderSide.SELL, item, limit, amount, owner, t, 0.0)
 	var fills := book.submit(order, false)
 	_settle(fills, order, null, t)
 	return fills
@@ -199,17 +251,42 @@ func stats(item: StringName) -> Dictionary:
 	}
 
 
+## A sensible current price for an item (avg > last > mid of book > base).
+func reference_price(item: StringName) -> float:
+	var bucket := floori(now / _bucket_seconds)
+	if bucket != _ref_cache_bucket:
+		_ref_cache.clear()
+		_ref_cache_bucket = bucket
+	if _ref_cache.has(item):
+		return _ref_cache[item]
+	var v := _reference_price(item)
+	_ref_cache[item] = v
+	return v
+
+
+func _reference_price(item: StringName) -> float:
+	var s := stats(item)
+	if s["avg"] > 0.0:
+		return s["avg"]
+	if s["last"] > 0:
+		return float(s["last"])
+	if s["best_buy"] > 0 and s["best_sell"] > 0:
+		return (s["best_buy"] + s["best_sell"]) * 0.5
+	return city.base_price(data.item(item))
+
+
 # --- Save --------------------------------------------------------------------
 
 func to_dict() -> Dictionary:
 	var hist := {}
 	for id: StringName in history:
 		hist[String(id)] = history[id].to_dict()
-	var cl := {}
-	for id: StringName in claims:
-		cl[String(id)] = claims[id]
-	return {"orders": book.to_list(), "next_id": book.next_id, "history": hist, "claims": cl,
-		"traders": traders.to_dict(), "now": now}
+	var acc := {}
+	for owner: StringName in account_claims:
+		if not account_claims[owner].is_empty():
+			acc[String(owner)] = _str_keys(account_claims[owner])
+	return {"orders": book.to_list(), "next_id": book.next_id, "history": hist, "claims": _str_keys(claims),
+		"account_claims": acc, "traders": traders.to_dict(), "buyer": buyer.to_dict(), "totals": totals.duplicate(), "now": now}
 
 
 func load_dict(d: Dictionary) -> void:
@@ -219,62 +296,111 @@ func load_dict(d: Dictionary) -> void:
 	for id: String in hist:
 		history_of(StringName(id)).load_dict(hist[id])
 	claims.clear()
-	var cl: Dictionary = d.get("claims", {})
-	for id: String in cl:
-		if data.items.has(StringName(id)) and int(cl[id]) > 0:
-			claims[StringName(id)] = int(cl[id])
+	_load_items(claims, d.get("claims", {}))
+	account_claims.clear()
+	var acc: Dictionary = d.get("account_claims", {})
+	for owner: String in acc:
+		_load_items(_claims_of(StringName(owner)), acc[owner])
 	traders.load_dict(d.get("traders", {}))
+	buyer.load_dict(d.get("buyer", {}), book)
+	var tot: Dictionary = d.get("totals", {})
+	for k: String in tot:
+		totals[k] = int(tot[k])
 	now = float(d.get("now", now))
 
 
 # --- Internals -----------------------------------------------------------------
 
-## Pays out fills. `taker` is the order just submitted; `inv` receives the player's
-## bought items when the player is the taker. Returns the player's totals.
+## Pays out fills. `taker` is the order just submitted; `inv` receives bought items
+## when the taker is buying. Returns the taker's totals.
 func _settle(fills: Array[Dictionary], taker: MarketOrder, inv: Inventory, at: float) -> Dictionary:
 	var res := {"earned": 0, "spent": 0, "sold": 0, "bought": 0}
 	for f in fills:
 		var item: StringName = f["item"]
 		var price: int = f["price"]
 		var n: int = f["amount"]
-		var buy: MarketOrder = f["buy"]
-		var sell: MarketOrder = f["sell"]
+		var b: MarketOrder = f["buy"]
+		var s: MarketOrder = f["sell"]
 		var value := price * n
 		history_of(item).record(price, n, at)
-		if sell.is_player():
-			var net := value - tax_for(value)
-			player_wallet.add(net)
-			res["earned"] += net
-			res["sold"] += n
-			traders.impact(item, -n)
-			if sell != taker:
-				player_traded.emit(item, n, net, true)
-		if buy.is_player():
-			if buy.price > price: # held at the order's limit; refund the difference
-				player_wallet.add((buy.price - price) * n)
-			_deliver(item, n, inv if buy == taker else null)
-			res["spent"] += value
-			res["bought"] += n
-			traders.impact(item, n)
-			if buy != taker:
-				player_traded.emit(item, n, value, false)
+		_ref_cache.erase(item)
+		totals["trades"] += 1
+		totals["volume"] += value
+		var seller: Wallet = accounts.get(s.owner)
+		var buyer_wallet: Wallet = accounts.get(b.owner)
+		if seller:
+			var tax := tax_for(value)
+			seller.add(value - tax)
+			totals["taxes"] += tax
+			if b.owner == CITY:
+				totals["city_paid"] += value
+			if s == taker:
+				res["earned"] += value - tax
+				res["sold"] += n
+			else:
+				account_filled.emit(s.owner, item, n, value - tax, true)
+				if s.is_player():
+					player_traded.emit(item, n, value - tax, true)
+		if buyer_wallet:
+			if b.price > price: # held at the order's limit; refund the difference
+				buyer_wallet.add((b.price - price) * n)
+			_deliver(b.owner, item, n, inv if b == taker else null)
+			if b == taker:
+				res["spent"] += value
+				res["bought"] += n
+			else:
+				account_filled.emit(b.owner, item, n, value, false)
+				if b.is_player():
+					player_traded.emit(item, n, value, false)
+		if traders.enabled and (s.owner == MarketOrder.NPC) != (b.owner == MarketOrder.NPC):
+			traders.impact(item, n if s.owner == MarketOrder.NPC else -n)
 	return res
 
 
 func _give_back(o: MarketOrder, inv: Inventory) -> void:
-	if o.amount <= 0:
+	var wallet: Wallet = accounts.get(o.owner)
+	if o.amount <= 0 or wallet == null:
 		return
 	if o.is_buy():
-		player_wallet.add(o.price * o.amount)
+		wallet.add(o.price * o.amount)
 	else:
-		_deliver(o.item, o.amount, inv)
+		_deliver(o.owner, o.item, o.amount, inv)
 
 
-func _deliver(item: StringName, n: int, inv: Inventory) -> void:
+func _deliver(owner: StringName, item: StringName, n: int, inv: Inventory) -> void:
+	if not accounts.has(owner):
+		return # city / NPC: consumed
 	var left := inv.add(item, n) if inv else n
 	if left > 0:
-		claims[item] = claims.get(item, 0) + left
+		var store := _claims_of(owner)
+		store[item] = int(store.get(item, 0)) + left
+
+
+func _burn_fee(wallet: Wallet, fee: int) -> void:
+	wallet.pay(fee)
+	totals["fees"] += fee
+
+
+func _claims_of(owner: StringName) -> Dictionary:
+	if owner == MarketOrder.PLAYER:
+		return claims
+	if not account_claims.has(owner):
+		account_claims[owner] = {}
+	return account_claims[owner]
+
+
+func _load_items(into: Dictionary, src: Dictionary) -> void:
+	for id: String in src:
+		if data.items.has(StringName(id)) and int(src[id]) > 0:
+			into[StringName(id)] = int(src[id])
+
+
+static func _str_keys(d: Dictionary) -> Dictionary:
+	var out := {}
+	for k: Variant in d:
+		out[String(k)] = d[k]
+	return out
 
 
 static func _err(key: String) -> Dictionary:
-	return {"error": key, "filled": 0, "silver": 0, "listed": 0, "fee": 0}
+	return {"error": key, "filled": 0, "silver": 0, "listed": 0, "fee": 0, "order": null}

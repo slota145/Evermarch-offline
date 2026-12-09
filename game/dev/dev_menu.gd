@@ -26,6 +26,7 @@ const SECTIONS := [
 		["Czas ×1", "timescale 1"],
 		["Czas ×5", "timescale 5"],
 		["Czas ×20", "timescale 20"],
+		["Czas ×100", "timescale 100"],
 		["Pauza symulacji", "pause"],
 		["Szybkość ×1", "speed 5.5"],
 		["Szybkość ×3", "speed 16"],
@@ -39,6 +40,14 @@ const SECTIONS := [
 		["Handlarze NPC: wł.", "traders on"],
 		["Handlarze NPC: wył.", "traders off"],
 		["Reset rynku", "marketreset"],
+	]],
+	["Symulowani gracze", [
+		["Lista i inspektor agentów", "agentpanel"],
+		["Statystyki gospodarki", "econ"],
+		["Agenci: wł.", "agentsim on"],
+		["Agenci: wył. (pauza)", "agentsim off"],
+		["Pokaż agentów: wł.", "agentviews on"],
+		["Pokaż agentów: wył.", "agentviews off"],
 	]],
 	["Zapis", [
 		["Zapisz teraz", "save"],
@@ -150,7 +159,7 @@ func _item_row() -> Control:
 
 
 func _run(command: String) -> void:
-	if command == "market": # opens a window under this one
+	if command == "market" or command == "agentpanel": # opens a window under this one
 		close()
 	var reply := DevConsole.run(command)
 	_result.text = reply if not reply.is_empty() else "OK: " + command

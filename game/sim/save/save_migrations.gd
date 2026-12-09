@@ -8,6 +8,7 @@ extends RefCounted
 static func _steps() -> Dictionary[int, Callable]:
 	return {
 		1: _v1_to_v2,
+		2: _v2_to_v3,
 	}
 
 
@@ -35,4 +36,12 @@ static func _v1_to_v2(d: Dictionary) -> Dictionary:
 	d["player"] = p
 	if not d.has("markets"):
 		d["markets"] = {}
+	return d
+
+
+## v3 (M5): simulated players. Nothing to convert: a world without agents gets a
+## fresh, warmed-up population when loaded.
+static func _v2_to_v3(d: Dictionary) -> Dictionary:
+	if not d.has("agents"):
+		d["agents"] = {}
 	return d

@@ -3,6 +3,21 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-09: M5, symulowani gracze
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-044 | **36 symulowanych graczy na miasto** w 7 zawodach (drwal, łamacz kamienia, górnik, tracz, kamieniarz, hutnik, kowal narzędzi), poziomy T1–T3 rozłożone wzorem w każdym zawodzie; imiona słowiańskie z listy | Każde ogniwo łańcucha (surowiec → materiał → narzędzie) ma wykonawców na każdym poziomie | Claude (`agents.json`) |
+| D-045 | Agenci mają **sesje online/offline** (1,5–3,5 h / 2–5 h) i przerwy; ich zlecenia zostają na rynku, gdy są offline | Zachowanie jak prawdziwi gracze; mniej zdarzeń do liczenia | Claude |
+| D-046 | Ceny: każdy agent ma własne **„ceny w głowie”** – uczy się z transakcji (sprzedało się → drożej, nie sprzedało → taniej) i lekko podąża za średnią rynkową. Rzemieślnik wybiera recepturę o największym zysku na tyle partii, na ile go stać | Proste, sprawdzone podejście (agent-based markets); ceny wyłaniają się same | Claude |
+| D-047 | **Miasto jako ujście i źródło**: kupuje materiały (`demand_per_day`, cena dopasowuje się do niedoboru/nadmiaru, 0,6–1,4× bazowej) i prowadzi **sklep** z narzędziami po 2–3× ceny bazowej (zawsze dostępne) | Bez tego gospodarka zamarzała (brak narzędzi, brak popytu); sklep to sufit cen i pomoc dla gracza | Claude |
+| D-048 | Narzędzia agentów **zużywają się** (1000 użyć); narzędzia gracza na razie nie (wytrzymałość przyjdzie z walką w M7) | Popyt na narzędzia napędza kowali | Claude |
+| D-049 | Ujścia srebra: utrzymanie (80/dzień) + „luksus” 5%/dzień od nadwyżki ponad 4000 srebra, opłaty i podatki rynku; agent bez srebra i bez możliwości pracy bierze **pracę dorywczą** (120/h) | Ilość pieniędzy ma sufit, nikt nie utyka na zawsze | Claude |
+| D-050 | „Fałszywi handlarze” z M4 **domyślnie wyłączeni** (zostają jako przełącznik w menu dev) | Ceny tworzą teraz agenci | Claude |
+| D-051 | LOD v1: **szczegółowy** (prawdziwe węzły, widoczni do 45 m od gracza) i **abstrakcyjny** (przewijanie czasu, rozgrzewka 12 h nowego świata); ruch po prostych odcinkach przez bramę, bez navmesha | Wystarczy na jedną strefę greybox; poziom pośredni i navmesh dojdą z sektorami (M8) | Claude |
+| D-052 | Układ miasta (środek, brama, pozycje warsztatów i rynku) przeniesiony do `cities.json` | Symulacja zna miasto bez sceny 3D | Claude |
+| D-053 | Zapis w wersji 3 (agenci); starsze zapisy dostają nową, rozgrzaną populację przy wczytaniu | Zgodność wstecz | Claude |
+
 ## 2026-12-09: M4, rynek
 
 | # | Decyzja | Uzasadnienie | Źródło |

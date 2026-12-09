@@ -44,8 +44,8 @@
    "noise": 0.012,
    "min_ratio": 0.4,
    "max_ratio": 2.5,
-   "impact_per_lot": 0.08
-  },
-  "warmup_hours": 2
+   "impact_per_lot": 0.08,
+   "enabled": false
+  }
  }
 }
