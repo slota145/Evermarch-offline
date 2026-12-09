@@ -16,6 +16,9 @@ var pending: Array[Dictionary] = []
 var now: float = 0.0
 var _resist_k: float = 100.0
 var _ooc_seconds: float = 6.0
+## World setting: full (outlaws attack everyone), no_player (the player's
+## characters are left alone), off (nobody fights people).
+var pk_mode: StringName = &"full"
 
 
 func _init(game_data: GameData) -> void:
@@ -37,8 +40,23 @@ func get_unit(id: StringName) -> Combatant:
 	return units.get(id)
 
 
+## Teams: player (the player's characters and party), citizen (simulated players),
+## bandit (outlaw agents), monster. Monsters fight everyone; outlaws fight people
+## depending on `pk_mode`; the player and citizens never fight each other.
 func is_enemy(a: Combatant, b: Combatant) -> bool:
-	return a.team != b.team
+	if a.team == b.team:
+		return false
+	if a.team == &"monster" or b.team == &"monster":
+		return true
+	if a.team == &"bandit" or b.team == &"bandit":
+		var other := b if a.team == &"bandit" else a
+		match pk_mode:
+			&"off":
+				return false
+			&"no_player":
+				return other.team != &"player"
+		return true
+	return false
 
 
 ## Nearest living enemy of `c` within `radius` (null if none).

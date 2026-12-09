@@ -360,6 +360,48 @@ EQUIP_NOT_IN_BAG,Nie masz tego w torbie.,Not in your bag.
 EQUIP_BAG_FULL,Torba jest pełna.,Your bag is full.
 DEATH_TITLE,Zginąłeś,You died
 DEATH_WAIT,Odrodzisz się w mieście za %d s.,You can respawn in town in %d s.
-DEATH_READY,Nic nie tracisz. Kary za śmierć dojdą razem ze strefami.,You lose nothing. Death penalties come with zones.
+DEATH_READY,Możesz się odrodzić.,You can respawn now.
 DEATH_RESPAWN,Odródź się w mieście,Respawn in town
 LOOT_BAG_FULL,Torba pełna – część łupu przepadła.,Bag full – some loot was lost.
+DEATH_KILLER,Zabójca: %s,Killed by: %s
+DEATH_ZONE,Miejsce: %s,Place: %s
+DEATH_DURABILITY,Ekwipunek: −%d%% wytrzymałości,Gear: −%d%% durability
+DEATH_SACK,Torba została na ziemi jako worek – wróć po nią (30 min).,Your bag stayed on the ground as a sack – come back for it (30 min).
+DEATH_BAG_KEPT,Torba zostaje przy tobie.,You keep your bag.
+ZONE_BLUE,Strefa niebieska,Blue zone
+ZONE_YELLOW,Strefa żółta,Yellow zone
+ZONE_RED,Strefa czerwona,Red zone
+ZONE_BLACK,Strefa czarna,Black zone
+AREA_DARK_FOREST,Mroczny las,Dark Forest
+ZONE_ENTER_BLUE,%s – bezpiecznie.,%s – safe.
+ZONE_ENTER_YELLOW,%s – po śmierci tylko zużycie ekwipunku.,%s – dying only wears your gear.
+ZONE_ENTER_RED,%s – rozbójnicy! Po śmierci tracisz torbę.,%s – outlaws! Dying drops your bag.
+ZONE_ENTER_BLACK,"%s – najlepsze łupy, najgroźniej. Po śmierci tracisz torbę.","%s – best loot, most danger. Dying drops your bag."
+SACK_LABEL,Worek (%d),Sack (%d)
+SACK_PICKED,Podniesiono worek.,Picked up a sack.
+AGENT_FELL,%s ginie (%s).,%s has fallen (%s).
+AGENT_FELL_NO_KILLER,%s ginie.,%s has fallen.
+PARTY_LEFT_DIED,%s ginie i wraca do miasta.,%s has fallen and returns to town.
+EQUIP_MASTERY,Za niska specjalizacja na ten tier.,Your specialization is too low for this tier.
+EQUIP_REQUIRES,Wymaga: %s poz. %d (masz %d),Requires: %s level %d (you have %d)
+EQUIP_DURABILITY,wytrzymałość %d%%,durability %d%%
+EQUIP_BROKEN,ZEPSUTE – napraw w zbrojowni!,BROKEN – repair it at the armory!
+REPAIR_ROW,Napraw cały ekwipunek: %d srebra,Repair all worn gear: %d silver
+REPAIR_BUTTON,Napraw,Repair
+REPAIR_NOTHING,Ekwipunek nie wymaga naprawy.,Your gear needs no repair.
+REPAIR_NO_SILVER,Za mało srebra na naprawę.,Not enough silver for the repair.
+REPAIR_DONE,Ekwipunek naprawiony.,Gear repaired.
+MASTERY_TITLE,Specjalizacje,Specializations
+MASTERY_HINT,"Rosną od zabijania potworów i rozbójników używaną bronią i zbroją. T2 wymaga poziomu %d, T3 – %d.","They grow by killing monsters and outlaws with the weapon and armor you use. T2 needs level %d, T3 – %d."
+MASTERY_UP,%s: poziom %d!,%s: level %d!
+MASTERY_SWORD,Miecz,Sword
+MASTERY_BOW,Łuk,Bow
+MASTERY_FIRE_STAFF,Kostur ognia,Fire staff
+MASTERY_HOLY_STAFF,Kostur światła,Holy staff
+MASTERY_PLATE,Płyty,Plate
+MASTERY_LEATHER,Skóra,Leather
+MASTERY_CLOTH,Szata,Cloth
+PK_BUTTON,Rozbójnicy (PK): %s,Outlaws (PK): %s
+PK_MODE_FULL,napadają wszystkich,attack everyone
+PK_MODE_NO_PLAYER,bez gracza,not the player
+PK_MODE_OFF,wyłączeni,off

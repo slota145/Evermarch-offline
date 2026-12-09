@@ -11,6 +11,7 @@ static func _steps() -> Dictionary[int, Callable]:
 		2: _v2_to_v3,
 		3: _v3_to_v4,
 		4: _v4_to_v5,
+		5: _v5_to_v6,
 	}
 
 
@@ -68,4 +69,14 @@ static func _v4_to_v5(d: Dictionary) -> Dictionary:
 	for ch: Dictionary in d.get("characters", []):
 		if not ch.has("equipment"):
 			ch["equipment"] = gear.duplicate()
+	return d
+
+
+## v6 (M7b): zones and PK. Worlds get the default PK setting and no dropped sacks;
+## gear wear and specializations start fresh (full durability, level 0).
+static func _v5_to_v6(d: Dictionary) -> Dictionary:
+	if not d.has("world"):
+		d["world"] = {"pk_mode": "full"}
+	if not d.has("sacks"):
+		d["sacks"] = []
 	return d

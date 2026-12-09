@@ -22,6 +22,10 @@ var death_screen: DeathScreen
 var skill_panel: SkillPanel
 var _aim_indicator: TelegraphView
 var _aim_skill: StringName = &""
+var _sack_views: Dictionary[int, SackView] = {}
+var _zone: StringName = &""
+var _zone_area: String = ""
+var _zone_check_left: float = 0.0
 
 var _gestures := TouchGestures.new()
 var _mouse_move_held: bool = false
@@ -85,6 +89,11 @@ func _ready() -> void:
 	world.combat.event.connect(_on_combat_event)
 	world.player_died.connect(_on_player_died)
 	world.player_looted.connect(_on_player_looted)
+	world.sacks_changed.connect(_sync_sacks)
+	world.sack_picked.connect(_on_sack_picked)
+	world.agent_fell.connect(_on_agent_fell)
+	world.active_character().mastery.level_up.connect(_on_mastery_up)
+	_sync_sacks()
 
 	interaction = PlayerInteraction.new()
 	interaction.player = player
@@ -132,6 +141,8 @@ func _build_ui() -> void:
 	craft_panel = CraftingPanel.new()
 	ui.add_child(craft_panel)
 	craft_panel.bind(world.player_inventory)
+	craft_panel.repair_cost = func() -> int: return world.active_character().equipment.repair_cost_all()
+	craft_panel.repair_requested.connect(_on_repair)
 	craft_panel.crafted.connect(func(id: StringName, n: int) -> void:
 		FloatingText.spawn(self, player.global_position + Vector3(0, 2.4, 0), "+%d %s" % [n, Data.item_name(id)]))
 	interaction.station_opened.connect(_on_station_opened)
@@ -161,6 +172,7 @@ func _build_ui() -> void:
 	death_screen.respawn_pressed.connect(_respawn)
 
 	pause_menu = PauseMenu.new()
+	pause_menu.world = world
 	pause_menu.characters_pressed.connect(_open_characters)
 	ui.add_child(pause_menu)
 
@@ -169,6 +181,10 @@ func _process(delta: float) -> void:
 	player.camera_yaw = camera_rig.yaw
 	world.player_position = player.global_position
 	_update_combat_hud()
+	_zone_check_left -= delta
+	if _zone_check_left <= 0.0:
+		_zone_check_left = 0.3
+		_update_zone()
 	if _mouse_move_held and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		_mouse_move_held = false
 	if _mouse_move_held:
@@ -285,12 +301,18 @@ func _on_combat_event(e: Dictionary) -> void:
 		world.player_position = player.global_position
 
 
-func _on_player_died() -> void:
+func _on_player_died(info: Dictionary) -> void:
 	interaction.cancel()
 	player_combat.clear_target()
 	player.stop()
 	player.set_physics_process(false)
-	death_screen.open(float(Data.gd.combat.get("player", {}).get("respawn_seconds", 5.0)))
+	var lines := PackedStringArray()
+	if not str(info.get("killer", "")).is_empty():
+		lines.append(tr("DEATH_KILLER") % tr(str(info["killer"])))
+	lines.append(tr("DEATH_ZONE") % tr(ZoneMap.name_key(info["zone"])))
+	lines.append(tr("DEATH_DURABILITY") % roundi(float(info["durability_loss"])))
+	lines.append(tr("DEATH_SACK") if info["sack"] else tr("DEATH_BAG_KEPT"))
+	death_screen.open(float(Data.gd.combat.get("player", {}).get("respawn_seconds", 5.0)), "\n".join(lines))
 
 
 func _respawn() -> void:
@@ -311,6 +333,70 @@ func _on_player_looted(items: Dictionary, silver: int, lost: int) -> void:
 		FloatingText.spawn(self, player.global_position + Vector3(0, 2.6, 0), "  ".join(parts), Color("ffe08a"))
 	if lost > 0:
 		hud.show_toast(tr("LOOT_BAG_FULL"))
+
+
+# --- Zones, sacks, repairs ---------------------------------------------------------
+
+func _update_zone() -> void:
+	var p := player.global_position
+	var z := world.zones.zone_at(p)
+	var area := world.zones.area_at(p)
+	if z == _zone and area == _zone_area:
+		return
+	var first := _zone == &""
+	_zone = z
+	_zone_area = area
+	var text := tr(ZoneMap.name_key(z))
+	if not area.is_empty():
+		text = tr(area) + "\n" + text
+	hud.set_zone(text, world.zones.color(z))
+	if not first:
+		var key := "ZONE_ENTER_" + String(z).to_upper()
+		var msg := tr(key) % tr(ZoneMap.name_key(z))
+		if world.zones.is_lawless(z) and world.pk_mode == &"off":
+			msg = tr("ZONE_ENTER_YELLOW") % tr(ZoneMap.name_key(z))
+		hud.show_toast(msg)
+
+
+func _sync_sacks() -> void:
+	var alive: Dictionary[int, bool] = {}
+	for s in world.sacks:
+		var id := int(s["id"])
+		alive[id] = true
+		if _sack_views.has(id):
+			_sack_views[id].update_items(s)
+		else:
+			var v := SackView.new()
+			add_child(v)
+			v.setup(s)
+			_sack_views[id] = v
+	for id: int in _sack_views.keys():
+		if not alive.has(id):
+			_sack_views[id].queue_free()
+			_sack_views.erase(id)
+
+
+func _on_sack_picked(items: Dictionary) -> void:
+	var parts := PackedStringArray()
+	for id: StringName in items:
+		parts.append("+%d %s" % [items[id], Data.item_name(id)])
+	FloatingText.spawn(self, player.global_position + Vector3(0, 2.6, 0), "  ".join(parts), Color("ffd98a"))
+	hud.show_toast(tr("SACK_PICKED"))
+
+
+func _on_agent_fell(who: String, killer: String, _owned: bool) -> void:
+	hud.show_toast(tr("AGENT_FELL") % [who, tr(killer)] if not killer.is_empty() else tr("AGENT_FELL_NO_KILLER") % who)
+
+
+func _on_mastery_up(type: StringName, level: int) -> void:
+	hud.show_toast(tr("MASTERY_UP") % [tr("MASTERY_" + String(type).to_upper()), level])
+	_on_equipment_changed()
+
+
+func _on_repair() -> void:
+	var err := world.repair_gear()
+	hud.show_toast(tr("REPAIR_DONE") if err.is_empty() else tr(err))
+	craft_panel.refresh()
 
 
 func _on_station_opened(station: StringName) -> void:
@@ -450,7 +536,13 @@ func _tap(screen_pos: Vector2) -> bool:
 		player_combat.select((hit as MonsterView).unit.id, true)
 		return true
 	if hit is AgentView:
-		member_card.open_for(world, (hit as AgentView).agent.id)
+		var aid := (hit as AgentView).agent.id
+		var u := world.combat.get_unit(aid)
+		if u and u.alive and world.combat.is_enemy(world.player_unit, u):
+			interaction.cancel()
+			player_combat.select(aid, true)
+		else:
+			member_card.open_for(world, aid)
 		return true
 	if hit and interaction.interact_with(hit):
 		player_combat.disengage()
@@ -523,7 +615,8 @@ const DEV_COMMANDS: PackedStringArray = ["tp", "speed", "pos", "give", "items", 
 	"silver", "market", "book", "skiptime", "traders", "marketreset",
 	"agents", "agent", "tpagent", "econ", "agentsim", "agentviews", "agentpanel",
 	"chars", "newchar", "switchchar", "activity", "invite", "dismiss", "party",
-	"god", "heal", "gear", "tpcamp", "killnear", "monsters"]
+	"god", "heal", "gear", "tpcamp", "killnear", "monsters",
+	"zone", "tpzone", "pk", "mastery", "durability", "sack", "fighters", "bandit"]
 
 
 func _register_dev_commands() -> void:
@@ -562,6 +655,14 @@ func _register_dev_commands() -> void:
 	DevConsole.register("tpcamp", _cmd_tpcamp, "Teleport next to a monster camp", "<wolf|boar|bandit> [tier]")
 	DevConsole.register("killnear", _cmd_killnear, "Kill monsters within 15 m (loot included)")
 	DevConsole.register("monsters", _cmd_monsters, "Monster camps and their state")
+	DevConsole.register("zone", _cmd_zone, "Zone at the player's position and its rules")
+	DevConsole.register("tpzone", _cmd_tpzone, "Teleport into a zone", "<blue|yellow|red|black>")
+	DevConsole.register("pk", _cmd_pk, "World PK setting", "[full|no_player|off]")
+	DevConsole.register("mastery", _cmd_mastery, "Show / set specialization levels", "[type|all] [level]")
+	DevConsole.register("durability", _cmd_durability, "Set durability of worn gear (percent)", "<0-100>")
+	DevConsole.register("sack", _cmd_sack, "Drop the bag as a sack here")
+	DevConsole.register("fighters", _cmd_fighters, "Simulated players with combat units")
+	DevConsole.register("bandit", _cmd_bandit, "Put an outlaw next to the player")
 
 
 func _unregister_dev_commands() -> void:
@@ -892,3 +993,84 @@ func _cmd_monsters(_args: PackedStringArray) -> String:
 		lines.append("%s %s T%d hp %d/%d %s" % [u.id, m["def"].id, m["tier"], u.hp, u.max_hp,
 			("→ " + String(u.target)) if u.target != &"" else ("dead %ds" % (m["respawn_at"] - GameClock.sim_time) if not u.alive else "")])
 	return "\n".join(lines)
+
+
+
+func _cmd_zone(_args: PackedStringArray) -> String:
+	var p := player.global_position
+	var z := world.zones.zone_at(p)
+	var zs := world.zones
+	return "%s %s · durability -%d%% · bag loss %s · outlaws %s · loot x%.1f · gather +%d%% · PK %s" % [
+		z, zs.area_at(p), zs.durability_loss(z), zs.bag_loss(z, world.pk_mode), zs.is_lawless(z),
+		zs.loot_mult(z), roundi(zs.gather_bonus(z) * 100.0), world.pk_mode]
+
+
+func _cmd_tpzone(args: PackedStringArray) -> String:
+	var spots := {"blue": Vector2(0, 4), "yellow": Vector2(10, 24), "red": Vector2(12, 52), "black": Vector2(-50, 54)}
+	var key := args[0] if not args.is_empty() else "red"
+	if not spots.has(key):
+		return "Usage: tpzone <blue|yellow|red|black>"
+	var v: Vector2 = spots[key]
+	return _cmd_tp(PackedStringArray([str(v.x), str(v.y)]))
+
+
+func _cmd_pk(args: PackedStringArray) -> String:
+	if not args.is_empty():
+		if not WorldState.PK_MODES.has(StringName(args[0])):
+			return "Usage: pk [full|no_player|off]"
+		world.pk_mode = StringName(args[0])
+	return "PK: %s" % world.pk_mode
+
+
+func _cmd_mastery(args: PackedStringArray) -> String:
+	var m := world.active_character().mastery
+	if args.size() >= 2 and args[1].is_valid_int():
+		var types: Array[StringName] = []
+		if args[0] == "all":
+			types.assign(SkillPanel.MASTERY_TYPES)
+		else:
+			types.append(StringName(args[0]))
+		for t in types:
+			m.set_level(t, args[1].to_int())
+		_on_equipment_changed()
+	var parts := PackedStringArray()
+	for t in SkillPanel.MASTERY_TYPES:
+		parts.append("%s %d (%.0f xp)" % [t, m.level(t), m.xp.get(t, 0.0)])
+	return ", ".join(parts)
+
+
+func _cmd_durability(args: PackedStringArray) -> String:
+	if args.is_empty() or not args[0].is_valid_float():
+		return "Usage: durability <0-100>"
+	world.active_character().equipment.set_all_durability(args[0].to_float())
+	return "Durability %s%%" % args[0]
+
+
+func _cmd_sack(_args: PackedStringArray) -> String:
+	var s := world.drop_sack(player.global_position + Vector3(2, 0, 0), world.player_inventory, world.active_id)
+	return "Sack dropped" if not s.is_empty() else "Bag is empty"
+
+
+func _cmd_fighters(_args: PackedStringArray) -> String:
+	var lines := PackedStringArray()
+	for id: StringName in world.fighters.units:
+		var u: Combatant = world.fighters.units[id]
+		var a: Agent = world.population.by_id.get(id)
+		lines.append("%s %s [%s] hp %d/%d %s%s" % [id, u.display_name, u.team, u.hp, u.max_hp,
+			world.population.describe_task(a) if a else "", (" → " + String(world.fighters.engaged[id])) if world.fighters.engaged.has(id) else ""])
+	return "\n".join(lines) if not lines.is_empty() else "No fighters"
+
+
+func _cmd_bandit(_args: PackedStringArray) -> String:
+	for a in world.population.agents:
+		if world.population.is_bandit(a) and a.task != &"dead":
+			var p := player.global_position + Vector3(7, 0, 0)
+			world.population.leave_party(a.id, GameClock.sim_time)
+			a.online = true
+			a.in_world = true
+			a.route = PackedVector3Array()
+			a.position = Vector3(p.x, 0, p.z)
+			a.task = &"wait"
+			a.busy_until = GameClock.sim_time + 120.0
+			return "%s (%s) stands next to you; PK %s, zone %s" % [a.display_name, a.id, world.pk_mode, world.zones.zone_at(p)]
+	return "No outlaw found"

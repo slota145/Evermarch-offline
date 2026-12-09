@@ -8,7 +8,8 @@ const BUTTON_SLOTS: Array[StringName] = [&"q", &"w", &"e", &"head", &"chest", &"
 
 
 ## Stat block: max_hp, max_energy, energy_regen, hp_regen, armor, resist, damage_pct, speed_pct.
-static func stats(gd: GameData, eq: Equipment) -> Dictionary:
+## Broken items count as not worn. `mastery` adds specialization bonuses.
+static func stats(gd: GameData, eq: Equipment, mastery: Mastery = null) -> Dictionary:
 	var base: Dictionary = gd.combat.get("player", {})
 	var st := {
 		"max_hp": float(base.get("max_hp", 1000)), "max_energy": float(base.get("max_energy", 100)),
@@ -17,16 +18,27 @@ static func stats(gd: GameData, eq: Equipment) -> Dictionary:
 	}
 	var armor_cfg: Dictionary = gd.combat.get("armor", {})
 	for slot in [&"head", &"chest", &"feet"]:
-		var id := eq.item_in(slot)
+		var id := eq.usable(slot)
 		if id == &"":
 			continue
 		var def := gd.item(id)
-		var mult := tier_mult(gd, def.tier)
+		var mult := tier_mult(gd, def.tier) * (1.0 + armor_bonus(gd, mastery, def.armor_type))
 		var add: Dictionary = armor_cfg.get(String(def.armor_type), {}).get(String(def.slot), {})
 		for k: String in add:
 			var v := float(add[k])
 			st[k] = float(st.get(k, 0.0)) + (v * mult if k != "speed_pct" else v)
+	if mastery:
+		var wt := weapon_type(gd, eq)
+		if wt != &"":
+			st["damage_pct"] += mastery.level(wt) * float(gd.combat.get("mastery", {}).get("weapon_damage_per_level", 0.5))
 	return st
+
+
+## Stat multiplier bonus of an armor type from its specialization level.
+static func armor_bonus(gd: GameData, mastery: Mastery, armor_type: StringName) -> float:
+	if mastery == null:
+		return 0.0
+	return mastery.level(armor_type) * float(gd.combat.get("mastery", {}).get("armor_bonus_per_level", 0.3)) / 100.0
 
 
 static func tier_mult(gd: GameData, tier: int) -> float:
@@ -34,13 +46,13 @@ static func tier_mult(gd: GameData, tier: int) -> float:
 
 
 static func weapon_type(gd: GameData, eq: Equipment) -> StringName:
-	var id := eq.item_in(&"weapon")
+	var id := eq.usable(&"weapon")
 	return gd.item(id).weapon_type if id != &"" else &""
 
 
 ## Damage multiplier of the weapon (tier).
 static func weapon_power(gd: GameData, eq: Equipment) -> float:
-	var id := eq.item_in(&"weapon")
+	var id := eq.usable(&"weapon")
 	return tier_mult(gd, gd.item(id).tier) if id != &"" else 0.6
 
 
@@ -59,7 +71,7 @@ static func options(gd: GameData, eq: Equipment, slot: StringName) -> Array[Stri
 		for sid: Variant in gd.combat.get("weapons", {}).get(String(wt), {}).get(String(slot), []):
 			out.append(StringName(str(sid)))
 	else:
-		var id := eq.item_in(slot)
+		var id := eq.usable(slot)
 		if id != &"":
 			var sid := StringName("%s_%s" % [gd.item(id).armor_type, slot])
 			if gd.skills.has(sid):
@@ -81,6 +93,6 @@ static func buttons(gd: GameData, eq: Equipment, choices: Dictionary) -> Array[S
 ## Power of a skill: weapon tier for weapon skills, armor tier for armor skills.
 static func skill_power(gd: GameData, eq: Equipment, skill: SkillDef) -> float:
 	if skill.slot == &"head" or skill.slot == &"chest" or skill.slot == &"feet":
-		var id := eq.item_in(skill.slot)
+		var id := eq.usable(skill.slot)
 		return tier_mult(gd, gd.item(id).tier) if id != &"" else 1.0
 	return weapon_power(gd, eq)

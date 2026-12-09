@@ -9,6 +9,8 @@ var def: NodeDef
 var position: Vector3
 var charges: int
 var respawn_at: float = -1.0 # sim time when it refills; -1 = not depleted
+## Chance of one extra unit per gather (zone bonus, e.g. the Dark Forest).
+var bonus: float = 0.0
 
 
 func _init(node_uid: String, node_def: NodeDef, pos: Vector3) -> void:
@@ -16,6 +18,11 @@ func _init(node_uid: String, node_def: NodeDef, pos: Vector3) -> void:
 	def = node_def
 	position = pos
 	charges = node_def.charges
+
+
+## Units one gather yields: the base yield, maybe one more (zone bonus).
+func roll_yield(roll: float) -> int:
+	return def.yield_count + (1 if roll < bonus else 0)
 
 
 func is_depleted() -> bool:

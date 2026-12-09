@@ -38,6 +38,7 @@ func _build() -> void:
 	var eq := ch.equipment
 	var wt := String(Loadout.weapon_type(world.data, eq))
 	var current := world.player_skills()
+	_add_mastery(ch.mastery)
 	for i in Loadout.BUTTON_SLOTS.size():
 		var slot := Loadout.BUTTON_SLOTS[i]
 		var head := Label.new()
@@ -66,3 +67,38 @@ func _build() -> void:
 				choices_changed.emit()
 				_build())
 			_list.add_child(b)
+
+
+const MASTERY_TYPES: Array[StringName] = [&"sword", &"bow", &"fire_staff", &"holy_staff", &"plate", &"leather", &"cloth"]
+
+
+## Specialization levels (weapon and armor types) with progress bars.
+func _add_mastery(m: Mastery) -> void:
+	var head := Label.new()
+	head.text = "MASTERY_TITLE"
+	head.add_theme_font_size_override("font_size", 20)
+	head.add_theme_color_override("font_color", Color("d9b25f"))
+	_list.add_child(head)
+	var hint := Label.new()
+	hint.text = tr("MASTERY_HINT") % [Mastery.required_level(world.data, 2), Mastery.required_level(world.data, 3)]
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.add_theme_font_size_override("font_size", 14)
+	_list.add_child(hint)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 12)
+	_list.add_child(grid)
+	for type in MASTERY_TYPES:
+		var l := Label.new()
+		l.text = "%s · %d" % [tr("MASTERY_" + String(type).to_upper()), m.level(type)]
+		l.custom_minimum_size.x = 220
+		grid.add_child(l)
+		var bar := ProgressBar.new()
+		bar.show_percentage = false
+		bar.custom_minimum_size = Vector2(0, 14)
+		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		bar.max_value = 1.0
+		bar.step = 0.001
+		bar.value = m.progress(type)
+		grid.add_child(bar)

@@ -50,12 +50,15 @@ func test_equip_and_unequip() -> void:
 	var w := _world()
 	var ch := w.active_character()
 	ch.inventory.add(&"bow_t2", 1)
+	assert_eq(ch.equipment.equip(&"bow_t2", ch.inventory), "EQUIP_MASTERY", "T2 needs bow level 10")
+	ch.mastery.set_level(&"bow", 10)
 	assert_eq(ch.equipment.equip(&"bow_t2", ch.inventory), "")
 	assert_eq(ch.equipment.item_in(&"weapon"), &"bow_t2")
 	assert_eq(ch.inventory.count_of(&"sword_t1"), 1, "old weapon back in the bag")
 	w.refresh_player_unit()
 	assert_eq(w.player_unit.auto_skill, &"bow_auto")
 	assert_almost_eq(w.player_unit.power_of(&"bow_quick"), 1.3, 0.001)
+	assert_almost_eq(w.player_unit.damage_pct, 5.0 + 3.0 + 10 * 0.5, 0.001, "leather + bow level bonus")
 	assert_eq(ch.equipment.equip(&"log_t1", ch.inventory), "EQUIP_NOT_GEAR")
 	assert_eq(ch.equipment.unequip(&"head", ch.inventory), "")
 	assert_eq(ch.inventory.count_of(&"leather_head_t1"), 1)
@@ -123,7 +126,7 @@ func test_monster_telegraph_can_be_dodged() -> void:
 func test_player_dies_and_respawns_in_town() -> void:
 	var w := _world()
 	var died := []
-	w.player_died.connect(func() -> void: died.append(true))
+	w.player_died.connect(func(_info: Dictionary) -> void: died.append(true))
 	var bandit := _monster(w, &"bandit", 3)
 	w.player_position = bandit.position + Vector3(1.5, 0, 0)
 	var t := w.sim_time

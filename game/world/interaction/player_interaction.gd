@@ -103,7 +103,8 @@ func _complete_gather() -> void:
 		cancel()
 		return
 	node.harvest(GameClock.sim_time)
-	var got := node.def.yield_count - inv.add(node.def.item, node.def.yield_count)
+	var amount := node.roll_yield(randf())
+	var got := amount - inv.add(node.def.item, amount)
 	FloatingText.spawn(fx_parent, view.global_position + Vector3(0, 2.5, 0), "+%d %s" % [got, Data.item_name(node.def.item)])
 	var next_err := Gathering.check(inv, node)
 	if next_err.is_empty():

@@ -4,6 +4,11 @@ extends WindowPanel
 ## Crafting is instant for now (recipe "time" is reserved for later).
 
 signal crafted(item_id: StringName, count: int)
+## The armory offers repairs of worn gear.
+signal repair_requested
+
+## Repair price of the active character's gear (set by the world; 0 = nothing to repair).
+var repair_cost: Callable
 
 var inventory: Inventory
 var station: StringName
@@ -48,8 +53,35 @@ func _rebuild() -> void:
 	set_title(tr("STATION_" + String(station).to_upper()))
 	for c in _list.get_children():
 		c.queue_free()
+	if station == &"armory" and repair_cost.is_valid():
+		_list.add_child(_make_repair_row(int(repair_cost.call())))
 	for r in Data.gd.recipes_for_station(station):
 		_list.add_child(_make_row(r))
+
+
+func _make_repair_row(cost: int) -> Control:
+	var panel := PanelContainer.new()
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	panel.add_child(row)
+	var l := Label.new()
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_font_size_override("font_size", 20)
+	l.text = tr("REPAIR_ROW") % cost if cost > 0 else tr("REPAIR_NOTHING")
+	row.add_child(l)
+	var b := Button.new()
+	b.text = "REPAIR_BUTTON"
+	b.custom_minimum_size = Vector2(140, 56)
+	b.disabled = cost <= 0
+	b.pressed.connect(func() -> void: repair_requested.emit())
+	row.add_child(b)
+	return panel
+
+
+## Rebuilds the list (e.g. after a repair).
+func refresh() -> void:
+	_rebuild()
 
 
 func _make_row(r: RecipeDef) -> Control:

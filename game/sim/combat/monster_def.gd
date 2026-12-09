@@ -20,6 +20,8 @@ var color: Color = Color.GRAY
 var loot: Array[Dictionary] = []
 var silver_min: int = 0
 var silver_max: int = 0
+## Specialization experience for killing it (tier 1; scaled by tier).
+var fame: float = 10.0
 
 
 static func from_dict(d: Dictionary) -> MonsterDef:
@@ -41,6 +43,7 @@ static func from_dict(d: Dictionary) -> MonsterDef:
 	var s: Array = d.get("silver", [0, 0])
 	m.silver_min = int(s[0])
 	m.silver_max = int(s[1]) if s.size() > 1 else int(s[0])
+	m.fame = float(d.get("fame", 10.0))
 	return m
 
 

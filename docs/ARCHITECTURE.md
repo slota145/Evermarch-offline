@@ -87,6 +87,25 @@ Warstwa świata (`game/world/combat/`): `MonsterView`, `TelegraphView` (też pod
 kolejkowanie umiejętności poza zasięgiem). UI: `SkillButton` (tap/przeciągnięcie), `SkillPanel`,
 ekwipunek w torbie, `DeathScreen`.
 
+## Strefy, kary i walczący agenci (M7b)
+
+- `sim/zones/ZoneMap`: strefa z pozycji (pierścienie wokół miast + prostokątne obszary z
+  `rules.json` → `zones`) i jej zasady (zużycie, utrata torby, rozbójnicy, łupy, zbieranie).
+- `Equipment`: wytrzymałość noszonych rzeczy (`durability`), zużycie zdjętych (`bag_wear`),
+  naprawy; `Loadout` pomija zepsute. `Mastery` (sim/combat): sława → poziomy typów broni i zbroi,
+  wymagania tierów (sprawdzane w `Equipment.equip`), bonusy w `Loadout.stats`.
+- `WorldState`: `zones`, `pk_mode` (full / no_player / off → `CombatSystem.is_enemy`), kary za
+  śmierć, `sacks` (worki z torbą; podnoszone automatycznie), naprawy, sława.
+- Drużyny walki: `player` (gracz, jego postacie, drużyna), `citizen` (agenci), `bandit`
+  (rozbójnicy), `monster`. Potwory walczą ze wszystkimi; rozbójnicy z ludźmi zależnie od PK.
+- `sim/agents/AgentFighters`: jednostki walki agentów poza miastem; wybór wroga (odwet, cel
+  lidera, polowanie, napad), ruch i umiejętności, ucieczka, śmierć. `AgentPopulation` daje
+  zadania `fight` / `patrol` / `dead` (myśliwi i rozbójnicy, `begin_fight` / `end_fight`).
+
+Warstwa świata: nakładka kolorów stref na ziemi (`TestZoneBuilder._zone_overlay`), `SackView`,
+paski zdrowia i wygląd rozbójników w `AgentView`; UI: strefa w HUD, wytrzymałość i wymagania w
+torbie, specjalizacje w oknie umiejętności, naprawa w zbrojowni, PK w menu pauzy.
+
 ## Gospodarka
 
 - Rynek per miasto: księga zleceń (bid/ask), dopasowywanie przy składaniu zlecenia, prowizje, podatki.

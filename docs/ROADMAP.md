@@ -84,10 +84,10 @@ Wcześnie, bo ułatwia testowanie każdego następnego etapu na telefonie.
 - [x] Śmierć i odrodzenie w mieście (bez kar do czasu stref)
 
 ## M7b: Śmierć, strefy i walczący agenci 🟩
-- [ ] Specjalizacje bojowe rozwijane przez używanie broni/zbroi
-- [ ] Strefy (niebieska/żółta/czerwona/czarna), utrata przedmiotów, wytrzymałość i naprawy
-- [ ] Agenci walczą z mobami (i są widoczni dla potworów); członkowie drużyny walczą razem z graczem
-- [ ] PK agentów + przełącznik „bez PK” w ustawieniach świata
+- [x] Specjalizacje bojowe rozwijane przez używanie broni/zbroi
+- [x] Strefy (niebieska/żółta/czerwona/czarna), utrata przedmiotów, wytrzymałość i naprawy
+- [x] Agenci walczą z mobami (i są widoczni dla potworów); członkowie drużyny walczą razem z graczem
+- [x] PK agentów + przełącznik „bez PK” w ustawieniach świata (3 tryby)
 
 ## M8: Otwarty świat z sektorami 🟪
 - [ ] Siatka sektorów + streaming (ładowanie/zwalnianie w tle, bez zacięć)

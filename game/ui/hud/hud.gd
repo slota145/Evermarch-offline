@@ -22,6 +22,7 @@ var _name_label: Label
 var _hp_bar: ProgressBar
 var _energy_bar: ProgressBar
 var _minimap: PanelContainer
+var _zone_label: Label
 var _menu_button: Button
 var _skills: GridContainer
 var _action_button: Button
@@ -112,6 +113,17 @@ func set_action_text(key: String) -> void:
 	_action_button.text = key
 
 
+## Map placeholder shows the current zone (name, colour).
+func set_zone(text_value: String, color: Color) -> void:
+	_zone_label.text = text_value
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(color.r, color.g, color.b, 0.55)
+	sb.border_color = color.lightened(0.3)
+	sb.set_border_width_all(3)
+	sb.set_corner_radius_all(6)
+	_minimap.add_theme_stylebox_override("panel", sb)
+
+
 func set_load(weight: float, capacity: float) -> void:
 	_weight_label.text = "%.0f / %.0f kg" % [weight, capacity]
 	_weight_label.add_theme_color_override("font_color", Color("ff8a6a") if weight > capacity else Color("dddddd"))
@@ -183,11 +195,14 @@ func _build() -> void:
 
 	_minimap = PanelContainer.new()
 	_minimap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var map_label := Label.new()
-	map_label.text = "HUD_MAP"
-	map_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	map_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_minimap.add_child(map_label)
+	_zone_label = Label.new()
+	_zone_label.text = "HUD_MAP"
+	_zone_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_zone_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_zone_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_zone_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_zone_label.add_theme_constant_override("outline_size", 5)
+	_minimap.add_child(_zone_label)
 	_frame.add_child(_minimap)
 
 	_menu_button = Button.new()

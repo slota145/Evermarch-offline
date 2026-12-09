@@ -17,6 +17,10 @@ extends RefCounted
 ##   by their price beliefs, buy inputs, craft at their station, sell the results.
 ## Online sessions alternate with offline time, like real players.
 ##
+## - hunters and bandits (kind "hunt"): patrol monster camps (bandits: lawless
+##   zones, where they also rob people when PK allows), sell the loot.
+## Fights themselves are run by AgentFighters (begin_fight / end_fight).
+##
 ## Also runs the player's inactive characters (owned agents: gather and store, no
 ## trading) and the party of the active character (members follow the leader and
 ## gather nodes next to them when the leader stands still).
@@ -55,6 +59,9 @@ var player_wallet: Wallet
 var leader_pos: Vector3 = Vector3.ZERO
 var _leader_moved_at: float = -1.0e9
 var _party_cfg: Dictionary = {}
+## Danger zones (set by WorldState; null in bare tests).
+var zones: ZoneMap
+var _hunt_cfg: Dictionary = {}
 
 
 func _init(game_data: GameData, nodes: Dictionary[String, ResourceNodeState], markets: Dictionary[StringName, CityMarket], seed_value: int) -> void:
@@ -66,6 +73,7 @@ func _init(game_data: GameData, nodes: Dictionary[String, ResourceNodeState], ma
 	for p: Dictionary in _cfg.get("professions", []):
 		_professions[StringName(str(p["id"]))] = p
 	_party_cfg = _cfg.get("party", {})
+	_hunt_cfg = _cfg.get("hunt", {})
 
 
 # --- Creation -----------------------------------------------------------------
@@ -98,6 +106,8 @@ func populate(t: float) -> void:
 			a.spot = Vector3(cos(ang), 0, sin(ang)) * rng.randf_range(3.2, 4.5)
 			if a.kind == &"craft":
 				a.wallet.add(int(_f("crafter_silver_bonus", 0.0))) # needs capital for materials
+			if is_bandit(a):
+				a.tier = 3 # outlaws work the dangerous zones
 			if a.kind == &"gather":
 				var tool := _tool_for(a.tool_type, a.tier)
 				if tool != &"":
@@ -209,6 +219,12 @@ func _advance(a: Agent, t: float) -> void:
 		&"craft":
 			_finish_craft(a, t)
 			_travel(a, t, _market_pos(a), "market")
+		&"patrol":
+			_patrol(a, t)
+		&"dead":
+			_respawn(a, t)
+		&"fight": # normally driven by AgentFighters; resume if left hanging
+			end_fight(a, t, false)
 		&"work":
 			var wage := roundi(_f("odd_job_wage_per_hour", 120.0) * (a.task_amount / 3600.0))
 			a.wallet.add(wage)
@@ -225,6 +241,8 @@ func _after_travel(a: Agent, t: float) -> void:
 			_set_task(a, &"trade", t, _f("trade_seconds", 40.0))
 		"station":
 			_start_craft(a, t)
+		_ when a.task_info.begins_with("hunt:"):
+			_set_task(a, &"patrol", t, _hf("patrol_wait", 12.0) * rng.randf_range(0.5, 1.5), a.task_info, a.task_amount)
 		_: # a node uid
 			_start_gather_at(a, t, a.task_info)
 
@@ -242,7 +260,9 @@ func _after_trade(a: Agent, t: float) -> void:
 	if _is_stuck(a):
 		_set_task(a, &"work", t, 3600.0, "", 3600) # odd job in town: a small, steady wage
 		return
-	if a.kind == &"gather":
+	if a.kind == &"hunt":
+		_start_hunt(a, t)
+	elif a.kind == &"gather":
 		if _best_tool(a) == &"" or _free_units(a, _gather_item(a)) < 5:
 			_set_task(a, &"wait", t, _f("wait_seconds", 240.0))
 		elif _detailed and _has_world_nodes(a):
@@ -259,7 +279,7 @@ func _after_trade(a: Agent, t: float) -> void:
 
 ## Out of silver and unable to work (no tool / nothing to craft): needs an odd job.
 func _is_stuck(a: Agent) -> bool:
-	if a.wallet.silver >= 150 or not a.orders.is_empty():
+	if a.wallet.silver >= 150 or not a.orders.is_empty() or a.kind == &"hunt":
 		return false
 	if a.kind == &"gather":
 		return _best_tool(a) == &"" or _free_units(a, _gather_item(a)) < 5
@@ -328,6 +348,8 @@ func _go_to_next_node(a: Agent, t: float) -> void:
 	for n: ResourceNodeState in _nodes.values():
 		if n.def.shape != a.node_shape or n.def.tier > tier or n.is_depleted() or _reserved.has(n.uid):
 			continue
+		if _near_camp(a, n.position):
+			continue
 		var score := a.position.distance_to(n.position) + (tier - n.def.tier) * 40.0 # prefer own tier
 		if score < best_score:
 			best_score = score
@@ -368,7 +390,7 @@ func _finish_gather(a: Agent, t: float) -> void:
 	for i in a.task_amount:
 		if not n.harvest(t):
 			break
-		got += n.def.yield_count
+		got += n.roll_yield(rng.randf())
 	if got > 0:
 		a.inventory.add(n.def.item, got)
 		_on_gathered(a, got)
@@ -498,16 +520,22 @@ func _do_market(a: Agent, t: float) -> void:
 	_pay_upkeep(a, t)
 	if a.kind == &"gather":
 		_gatherer_market(a, m, t)
+	elif a.kind == &"hunt":
+		_sell_resources(a, m, t)
 	else:
 		_crafter_market(a, m, t)
 
 
-func _gatherer_market(a: Agent, m: CityMarket, t: float) -> void:
-	# Sell everything gathered.
+## Sells everything gathered / looted.
+func _sell_resources(a: Agent, m: CityMarket, t: float) -> void:
 	for id in _items_in_bag(a):
 		var def := data.item(id)
 		if def.category == &"resource":
 			_dispose(a, m, id, a.inventory.count_of(id), t)
+
+
+func _gatherer_market(a: Agent, m: CityMarket, t: float) -> void:
+	_sell_resources(a, m, t)
 	# Tool: without one the agent can't work, so it buys the best it can afford right
 	# away (city shop included). With a tool it upgrades only when clearly rich.
 	var have := _best_tool(a)
@@ -760,6 +788,12 @@ func describe_task(a: Agent) -> String:
 			return "odpoczywa" if a.task_info != "no_tool" else "brak narzędzia"
 		&"follow":
 			return "w drużynie"
+		&"fight":
+			return "walczy"
+		&"patrol":
+			return "poluje" if not is_bandit(a) else "czai się"
+		&"dead":
+			return "poległ"
 	return String(a.task)
 
 
@@ -843,6 +877,9 @@ func load_dict(d: Dictionary) -> void:
 			a = _new_agent(StringName(str(ad["id"])), prof, city_id)
 			a.load_dict(ad, _markets[city_id].book)
 			_add(a)
+		if a.task == &"fight": # fights are not saved: carry on
+			a.task = &"idle"
+			a.busy_until = 0.0
 		if a.task == &"gather" or (a.task == &"travel" and _nodes.has(a.task_info)):
 			_reserved[a.task_info] = a.id
 	if d.has("rng_state"):
@@ -1179,3 +1216,193 @@ func take_from_member(id: StringName, item: StringName, amount: int, inv: Invent
 		a.stats["earned"] += silver
 		_learn(a, item, float(price))
 	return {"error": "", "moved": moved, "silver": silver}
+
+
+# --- Hunting and fights ------------------------------------------------------------
+
+func _hf(key: String, default: float) -> float:
+	return float(_hunt_cfg.get(key, default))
+
+
+## Outlaw profession (agents.json "pk": true).
+func is_bandit(a: Agent) -> bool:
+	return bool(_professions.get(a.profession, {}).get("pk", false)) and not a.owned
+
+
+## Gatherers keep away from monster camps (hunters handle those).
+func _near_camp(a: Agent, p: Vector3) -> bool:
+	var r := _hf("camp_avoid_radius", 9.0)
+	for camp in data.cities[a.city].camps:
+		var c: Vector3 = camp["pos"]
+		if Vector2(p.x - c.x, p.z - c.z).length() < r:
+			return true
+	return false
+
+
+## Camps an agent hunts at: hunters their own tier (or lower), bandits any camp in
+## a lawless zone (where they also wait for victims).
+func _hunt_camps(a: Agent) -> Array[int]:
+	var camps := data.cities[a.city].camps
+	var out: Array[int] = []
+	var bandit := is_bandit(a)
+	for i in camps.size():
+		var c: Dictionary = camps[i]
+		if bandit:
+			if zones == null or zones.is_lawless(zones.zone_at(c["pos"])):
+				out.append(i)
+		elif int(c["tier"]) == a.tier:
+			out.append(i)
+	if out.is_empty() and not bandit:
+		for i in camps.size():
+			if int(camps[i]["tier"]) <= a.tier:
+				out.append(i)
+	return out
+
+
+func _start_hunt(a: Agent, t: float) -> void:
+	var camps := _hunt_camps(a)
+	if camps.is_empty() or a.inventory.load_ratio() > _hf("bag_return_ratio", 0.7):
+		_set_task(a, &"wait", t, _f("wait_seconds", 240.0))
+		return
+	var i := camps[rng.randi() % camps.size()]
+	if not _detailed:
+		_start_hunt_trip(a, t, i)
+		return
+	a.task_amount = rng.randi_range(int(_hf("patrol_legs_min", 3)), int(_hf("patrol_legs_max", 7)))
+	_hunt_leg(a, t, i)
+
+
+func _hunt_leg(a: Agent, t: float, camp_index: int) -> void:
+	var c: Vector3 = data.cities[a.city].camps[camp_index]["pos"]
+	var ang := rng.randf() * TAU
+	var r := rng.randf_range(13.0, 19.0) if is_bandit(a) else rng.randf_range(4.0, 9.0)
+	var to := c + Vector3(cos(ang), 0.0, sin(ang)) * r
+	to.x = clampf(to.x, -58.0, 58.0)
+	to.z = clampf(to.z, -58.0, 58.0)
+	var legs := a.task_amount
+	_travel(a, t, to, "hunt:%d" % camp_index)
+	a.task_amount = legs
+
+
+## End of a patrol stop: next leg, or home when done / the bag is full / time is up.
+func _patrol(a: Agent, t: float) -> void:
+	a.task_amount -= 1
+	var parts := a.task_info.split(":")
+	var camps := data.cities[a.city].camps
+	var i := int(parts[1]) if parts.size() > 1 else -1
+	if a.task_amount <= 0 or i < 0 or i >= camps.size() or t >= a.session_end \
+			or a.inventory.load_ratio() > _hf("bag_return_ratio", 0.7):
+		_travel(a, t, _market_pos(a), "market")
+		return
+	_hunt_leg(a, t, i)
+
+
+## Abstract hunt (fast-forward): a few kills worth of loot, as one trip event.
+func _start_hunt_trip(a: Agent, t: float, camp_index: int) -> void:
+	var camp: Dictionary = data.cities[a.city].camps[camp_index]
+	var def: MonsterDef = data.monsters.get(camp["monster"])
+	if def == null or def.loot.is_empty():
+		_set_task(a, &"wait", t, _f("wait_seconds", 240.0))
+		return
+	var kills := rng.randi_range(int(_hf("trip_kills_min", 2)), int(_hf("trip_kills_max", 7)))
+	var l: Dictionary = def.loot[0]
+	var item := StringName("%s_t%d" % [l["item"], camp["tier"]])
+	var count := 0
+	for k in kills:
+		count += rng.randi_range(int(l.get("min", 1)), int(l.get("max", 1)))
+	count = mini(count, _free_units(a, item))
+	var silver := 0
+	for k in kills:
+		silver += rng.randi_range(def.silver_min, def.silver_max) * int(camp["tier"])
+	a.wallet.add(silver)
+	a.in_world = false
+	var minutes := rng.randf_range(_hf("trip_minutes_min", 20.0), _hf("trip_minutes_max", 45.0))
+	_set_task(a, &"trip", t, minutes * 60.0, String(item), count)
+
+
+## Called by AgentFighters when the agent starts fighting.
+func begin_fight(a: Agent, t: float) -> void:
+	a.position = a.position_at(t)
+	if a.task == &"gather" or a.task == &"travel":
+		_release(a)
+	a.route = PackedVector3Array()
+	a.task = &"fight"
+	a.busy_until = NEVER
+
+
+## Fight over: resume plans (`retreat`: badly hurt, go back to town).
+func end_fight(a: Agent, t: float, retreat: bool) -> void:
+	a.route = PackedVector3Array()
+	if party.has(a.id):
+		a.task = &"follow"
+		a.task_info = ""
+		a.busy_until = t
+		return
+	if retreat:
+		_travel(a, t, _market_pos(a), "market")
+		return
+	if a.owned:
+		_owned_plan(a, t)
+	elif a.kind == &"hunt" and a.task_info.begins_with("hunt:"):
+		_patrol(a, t)
+	elif a.kind == &"gather":
+		_after_gather(a, t)
+	else:
+		_travel(a, t, _market_pos(a), "market")
+
+
+## The agent was killed: out of the world for a while, back in town afterwards.
+func agent_died(a: Agent, t: float) -> void:
+	if party.has(a.id):
+		leave_party(a.id, t, "PARTY_LEFT_DIED")
+	_release(a)
+	a.add_log(t, "died")
+	a.in_world = false
+	_set_task(a, &"dead", t, float(data.combat.get("agent_combat", {}).get("respawn_seconds", 90.0)))
+
+
+func _respawn(a: Agent, t: float) -> void:
+	a.in_world = true
+	a.online = true
+	a.position = _market_pos(a)
+	if a.owned:
+		_owned_plan(a, t)
+	else:
+		_set_task(a, &"trade", t, _f("trade_seconds", 40.0))
+
+
+## Adds missing professions to an older world (e.g. hunters after an update).
+func ensure_professions(t: float) -> void:
+	var have: Dictionary[StringName, int] = {}
+	var top := 0
+	for a in agents:
+		have[a.profession] = have.get(a.profession, 0) + 1
+		if String(a.id).begins_with("a"):
+			top = maxi(top, String(a.id).substr(1).to_int())
+	if agents.filter(func(a: Agent) -> bool: return not a.owned).is_empty():
+		return
+	var names: Array = _cfg.get("names", [])
+	var city_ids: Array[StringName] = []
+	city_ids.assign(_markets.keys())
+	city_ids.sort()
+	for city_id in city_ids:
+		var plan: Dictionary[StringName, int] = {}
+		for prof in _profession_plan(int(_f("per_city", 0))):
+			plan[prof] = plan.get(prof, 0) + 1
+		for prof: StringName in plan:
+			if have.get(prof, 0) > 0:
+				continue
+			for k in plan[prof]:
+				top += 1
+				var a := _new_agent(StringName("a%d" % top), prof, city_id)
+				a.display_name = str(names[(top - 1) % names.size()]) if not names.is_empty() else "Agent"
+				var pattern: Array = _cfg.get("tier_pattern", [1])
+				a.tier = clampi(int(pattern[k % pattern.size()]), 1, 3)
+				if is_bandit(a):
+					a.tier = 3
+				a.wallet.silver = rng.randi_range(int(_f("start_silver_min", 500)), int(_f("start_silver_max", 1500)))
+				var ang := rng.randf() * TAU
+				a.spot = Vector3(cos(ang), 0, sin(ang)) * rng.randf_range(3.2, 4.5)
+				a.position = _market_pos(a)
+				_go_offline(a, t, rng.randf_range(0.0, 3600.0))
+				_add(a)

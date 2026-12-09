@@ -123,6 +123,7 @@ func _refresh() -> void:
 		for i in Equipment.SLOTS.size():
 			var id := equipment.item_in(Equipment.SLOTS[i])
 			_equip_slots[i].show_slot({"id": id, "count": 1} if id != &"" else {})
+			_equip_slots[i].show_durability(equipment.durability_of(Equipment.SLOTS[i]))
 			if id == &"":
 				_equip_slots[i].show_placeholder(tr("EQUIP_SLOT_" + String(Equipment.SLOTS[i]).to_upper()))
 	_summary.text = tr("BAG_SUMMARY") % [inventory.used_slots(), inventory.slots.size(), inventory.total_weight(), inventory.capacity]
@@ -141,7 +142,9 @@ func _refresh_details() -> void:
 			_details.text = tr("EQUIP_EMPTY")
 			return
 		var edef := Data.gd.item(eid)
-		_details.text = "%s  ·  T%d  ·  %s\n%s" % [Data.item_name(eid), edef.tier, tr("EQUIP_WORN"), SkillText.gear(Data.gd, edef)]
+		var dur := equipment.durability_of(Equipment.SLOTS[_equip_selected])
+		_details.text = "%s  ·  T%d  ·  %s  ·  %s\n%s%s" % [Data.item_name(eid), edef.tier, tr("EQUIP_WORN"),
+			tr("EQUIP_DURABILITY") % floori(dur), tr("EQUIP_BROKEN") + "\n" if dur <= 0.0 else "", SkillText.gear(Data.gd, edef)]
 		_action_btn.text = "EQUIP_TAKE_OFF"
 		_action_row.visible = true
 		return
@@ -155,5 +158,11 @@ func _refresh_details() -> void:
 		slot["count"], def.weight * int(slot["count"])]
 	if equipment and def.equip_slot() != &"":
 		_details.text += "\n" + SkillText.gear(Data.gd, def)
+		var need := Mastery.required_level(Data.gd, def.tier)
+		if need > 0 and equipment.mastery:
+			var have := equipment.mastery.level(Mastery.type_of(def))
+			_details.text += "\n" + tr("EQUIP_REQUIRES") % [tr("MASTERY_" + String(Mastery.type_of(def)).to_upper()), need, have]
+		if equipment.bag_wear.has(def.id):
+			_details.text += "\n" + tr("EQUIP_DURABILITY") % floori(equipment.bag_wear[def.id])
 		_action_btn.text = "EQUIP_PUT_ON"
 		_action_row.visible = true

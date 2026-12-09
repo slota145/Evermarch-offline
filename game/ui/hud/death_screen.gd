@@ -6,6 +6,7 @@ signal respawn_pressed
 
 var _wait: float = 0.0
 var _info: Label
+var _details: Label
 var _button: Button
 
 
@@ -20,14 +21,22 @@ func _ready() -> void:
 	_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(_info)
+	_details = Label.new()
+	_details.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_details.add_theme_color_override("font_color", Color("e8d8c0"))
+	content.add_child(_details)
 	_button = add_button("DEATH_RESPAWN", func() -> void:
 		hide()
 		respawn_pressed.emit())
 	hide()
 
 
-func open(wait_seconds: float) -> void:
+## `details`: what was lost (zone, durability, bag).
+func open(wait_seconds: float, details: String = "") -> void:
 	_wait = wait_seconds
+	_details.text = details
+	_details.visible = not details.is_empty()
 	show()
 	_update()
 

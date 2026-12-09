@@ -36,11 +36,48 @@ static func build(parent: Node3D, world: WorldState) -> NavigationRegion3D:
 	parent.add_child(region)
 
 	_add_block(region, Vector3(SIZE, 1.0, SIZE), Vector3(0, -0.5, 0), COLOR_GROUND)
+	parent.add_child(_zone_overlay(world))
 	var city: CityDef = world.data.cities[CITY_ID]
 	_build_town(region, city)
 	_place_nodes(region, world, city)
 	region.bake_navigation_mesh(true)
 	return region
+
+
+## Ground tint of the danger zones (1 texel per metre, darker edges at borders).
+static func _zone_overlay(world: WorldState) -> MeshInstance3D:
+	var n := int(SIZE)
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	var alpha := {&"blue": 0.10, &"yellow": 0.16, &"red": 0.22, &"black": 0.62}
+	var zone_grid: Array[StringName] = []
+	zone_grid.resize(n * n)
+	for j in n:
+		for i in n:
+			zone_grid[j * n + i] = world.zones.zone_at(Vector3(-SIZE / 2 + i + 0.5, 0, -SIZE / 2 + j + 0.5))
+	for j in n:
+		for i in n:
+			var z := zone_grid[j * n + i]
+			var c := world.zones.color(z)
+			var a: float = alpha.get(z, 0.15)
+			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var x := i + d.x
+				var y := j + d.y
+				if x >= 0 and y >= 0 and x < n and y < n and zone_grid[y * n + x] != z:
+					a = maxf(a, 0.5) # border line
+			img.set_pixel(i, j, Color(c.r, c.g, c.b, a))
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = ImageTexture.create_from_image(img)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(SIZE, SIZE)
+	plane.material = mat
+	var inst := MeshInstance3D.new()
+	inst.name = "ZoneOverlay"
+	inst.mesh = plane
+	inst.position.y = 0.02
+	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return inst
 
 
 static func _build_town(region: Node3D, city: CityDef) -> void:

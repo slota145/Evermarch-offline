@@ -21,11 +21,15 @@ var created_at: float = 0.0
 var equipment: Equipment
 ## Chosen skill per weapon type and button: "sword.q" -> skill id.
 var skill_choices: Dictionary = {}
+## Combat specializations (weapon and armor types).
+var mastery: Mastery
 
 
 func _init(game_data: GameData) -> void:
 	inventory = Inventory.new(game_data, game_data.rule_int("bag_slots", 30), game_data.rule_float("bag_capacity", 100.0))
 	equipment = Equipment.new(game_data)
+	mastery = Mastery.new(game_data)
+	equipment.mastery = mastery
 
 
 ## Starting gear (combat.json "start_gear"), worn.
@@ -51,6 +55,7 @@ func to_dict() -> Dictionary:
 		"position": [position.x, position.y, position.z],
 		"inventory": inventory.to_dict(), "activity": String(activity), "created_at": created_at,
 		"equipment": equipment.to_dict(), "skills": skill_choices.duplicate(),
+		"wear": equipment.wear_to_dict(), "mastery": mastery.to_dict(),
 	}
 
 
@@ -66,3 +71,5 @@ func load_dict(d: Dictionary) -> void:
 	created_at = float(d.get("created_at", 0.0))
 	equipment.load_dict(d.get("equipment", {}))
 	skill_choices = (d.get("skills", {}) as Dictionary).duplicate()
+	equipment.wear_load_dict(d.get("wear", {}))
+	mastery.load_dict(d.get("mastery", {}))

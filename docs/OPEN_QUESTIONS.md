@@ -6,13 +6,11 @@ Po rozstrzygnięciu: przenieść do `DECISIONS.md`.
 ## Potrzebne wkrótce (M0–M3)
 
 
-_Rozstrzygnięte: Q-003 → D-016, Q-001 → D-012, Q-002 → D-013, Q-013 (czas offline) → D-014. Q-014 (waluta) częściowo → D-037 (na razie tylko srebro)._
+_Rozstrzygnięte: Q-003 → D-016, Q-001 → D-012, Q-002 → D-013, Q-013 (czas offline) → D-014. Q-014 (waluta) częściowo → D-037 (na razie tylko srebro). Q-010 → D-076, Q-012 → D-073._
 
 ## Później
 
-- **Q-010 PK między symulowanymi graczami** przy wyłączonym PK: czy agenci nadal napadają na siebie nawzajem?
 - **Q-011 Skala świata**: liczba sektorów i miast na start (propozycja: 4 miasta, ~40–60 sektorów).
-- **Q-012 Śmierć w PvE w czerwonej strefie**: full loot także od potworów, czy tylko od graczy?
 - **Q-013 Cykl dnia i nocy**: czy jest i jak wpływa na rozgrywkę (np. mocniejsze potwory nocą)?
 - **Q-014 Waluta**: jedna (srebro) czy dwie (np. srebro + rzadka waluta z lochów)?
 - **Q-015 Rozmiar bitew**: ilu uczestników w bitwach o sektory na telefonie? (party: do 5, D-058)

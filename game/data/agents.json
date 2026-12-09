@@ -1,5 +1,5 @@
 {
- "per_city": 36,
+ "per_city": 43,
  "move_speed": 4.5,
  "start_silver_min": 500,
  "start_silver_max": 1500,
@@ -62,6 +62,17 @@
    "weight": 3,
    "kind": "craft",
    "station": "workbench"
+  },
+  {
+   "id": "hunter",
+   "weight": 3,
+   "kind": "hunt"
+  },
+  {
+   "id": "bandit",
+   "weight": 2,
+   "kind": "hunt",
+   "pk": true
   }
  ],
  "names": [
@@ -156,5 +167,16 @@
   "gather_radius": 10.0,
   "leader_still_seconds": 1.5,
   "gather_burst": 2
+ },
+ "hunt": {
+  "patrol_legs_min": 3,
+  "patrol_legs_max": 7,
+  "patrol_wait": 12,
+  "camp_avoid_radius": 9,
+  "trip_minutes_min": 20,
+  "trip_minutes_max": 45,
+  "trip_kills_min": 2,
+  "trip_kills_max": 7,
+  "bag_return_ratio": 0.7
  }
 }

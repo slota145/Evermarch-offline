@@ -3,6 +3,20 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-09: M7b, strefy, kary i walczący agenci
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-072 | Strefy jako **pierścienie od miasta**: niebieska (miasto i okolice, < 38 m od centrum), żółta (< 62 m), czerwona (dalej, głównie południe) + **Mroczny las** (czarna strefa w rogu SW: łupy ×1,6, +50% szans na dodatkową sztukę przy zbieraniu). Kolor strefy na ziemi i w HUD (pole mapy) | Działa na mapie testowej; sektory w M8 przejmą strefy | Autor (ankieta) |
+| D-073 | Kary za śmierć **łagodniej** (Q-012): ekwipunek nigdy nie przepada. Każda śmierć zużywa ekwipunek (niebieska 4%, żółta 8%, czerwona 12%, czarna 15% wytrzymałości). W czerwonej i czarnej strefie torba zostaje na ziemi jako **worek** (30 min; podnosisz, przechodząc obok) | Ryzyko bez frustracji | Autor (ankieta) |
+| D-074 | Wytrzymałość tylko dla noszonych przedmiotów; zepsuty (0%) nic nie daje. Zdjęty uszkodzony przedmiot pamięta zużycie (per rodzaj przedmiotu, uszkodzona sztuka idzie pierwsza). Naprawa w **zbrojowni**: 30% wartości × brakująca część | Torba nie ma stanów per sztuka; prosto i bez nadużyć | Claude |
+| D-075 | **Specjalizacje**: poziom 0–100 dla każdego typu broni i zbroi, rosną od sławy za zabójstwa (broń 100%, każda część zbroi 34%; T2 ×2,5, T3 ×6). Bonus: broń +0,5% obrażeń/poziom, zbroja +0,3% statystyk/poziom. **T2 wymaga poziomu 10, T3 – 30** (T1 bez wymagań) | Rozwój przez używanie, jak w Albionie | Autor (ankieta) |
+| D-076 | Ustawienie świata **PK w 3 trybach** (Q-010): *napadają wszystkich* / *bez gracza* (gracz i jego postacie bezpieczni, agenci napadają się nawzajem) / *wyłączeni* (nikt nie napada, czerwona i czarna działają jak żółta). Zmiana w menu pauzy; domyślnie pełne | Każdy wybiera poziom ryzyka | Autor |
+| D-077 | Agenci poza miastem (i drużyna wszędzie) dostają jednostkę walki: potwory ich widzą. Zbieracze omijają obozy (9 m), bronią się i uciekają przy 30% zdrowia; po śmierci wracają do miasta po 90 s (w czerwonej/czarnej zostawiają worek) | Żywy, niebezpieczny świat bez masakry ekonomii | Claude |
+| D-078 | Nowe profesje: **myśliwi** (polują przy obozach swojego tieru, sprzedają skóry/tkaniny) i **rozbójnicy** (T3, czają się w czerwonej/czarnej strefie, napadają ludzi gdy PK pozwala, zabierają worek ofiary). Starsze światy dostają ich przy wczytaniu; populacja 43 na miasto | Walka zasila rynek, PK ma twarz | Claude |
+| D-079 | Drużyna walczy z liderem: atakuje jego cel i tych, którzy atakują lidera lub drużynę (Q + E + auto-atak), nie ucieka; po śmierci członek wypada z drużyny. Sława za zabójstwa drużyny trafia do gracza, jeśli walczył | Wspólna walka | Claude |
+| D-080 | Drużyna i własne postacie są w drużynie gracza (nie da się ich trafić); gracz nie atakuje zwykłych agentów, rozbójników tylko przy pełnym PK. Zapis v6: ustawienie PK, worki, zużycie i specjalizacje | Proste, czytelne zasady | Claude |
+
 ## 2026-12-09: M7a, walka
 
 | # | Decyzja | Uzasadnienie | Źródło |

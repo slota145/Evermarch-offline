@@ -9,16 +9,19 @@ const COLORS := {
 }
 
 var agent: Agent
+var bandit: bool = false
 var _mesh: MeshInstance3D
 var _label: Label3D
+var _hp: Label3D
 var _bob: float = 0.0
 ## Where the agent is working (resource node), set by the manager.
 var target_position: Vector3 = Vector3.ZERO
 
 
 ## `look`: the player's own character (colour and silhouette), else null.
-func setup(a: Agent, look: PlayerCharacter = null) -> void:
+func setup(a: Agent, look: PlayerCharacter = null, is_bandit: bool = false) -> void:
 	agent = a
+	bandit = is_bandit
 	collision_layer = PhysicsLayers.AGENT
 	collision_mask = 0
 	var capsule := CapsuleMesh.new()
@@ -28,6 +31,8 @@ func setup(a: Agent, look: PlayerCharacter = null) -> void:
 	mat.albedo_color = COLORS.get(a.kind, Color.GRAY).lightened(0.12 * (a.tier - 1))
 	if look:
 		mat.albedo_color = look.color
+	if bandit:
+		mat.albedo_color = Color("5a2a2a")
 	capsule.material = mat
 	_mesh = MeshInstance3D.new()
 	_mesh.mesh = capsule
@@ -59,12 +64,30 @@ func setup(a: Agent, look: PlayerCharacter = null) -> void:
 	_label.position.y = 2.15
 	_label.visibility_range_end = 30.0
 	add_child(_label)
+	_hp = Label3D.new()
+	_hp.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_hp.font_size = 40
+	_hp.pixel_size = 0.01
+	_hp.outline_size = 6
+	_hp.position.y = 2.5
+	_hp.modulate = Color("ff6a5a")
+	_hp.visible = false
+	add_child(_hp)
+	set_in_party(false)
+
+
+## Health bar over the head while hurt / fighting (ratio < 0 hides it).
+func set_health(ratio: float) -> void:
+	_hp.visible = ratio >= 0.0 and ratio < 0.999
+	if _hp.visible:
+		var full := clampi(roundi(ratio * 10.0), 0, 10)
+		_hp.text = "■".repeat(full) + "□".repeat(10 - full)
 
 
 ## Party members get a golden name tag.
 func set_in_party(v: bool) -> void:
-	_label.modulate = Color("ffd36a") if v else (Color("9fd8ff") if agent.owned else Color("e8e8f0"))
-	_label.text = ("★ " if v else "") + agent.display_name
+	_label.modulate = Color("ffd36a") if v else (Color("9fd8ff") if agent.owned else (Color("ff7a6a") if bandit else Color("e8e8f0")))
+	_label.text = ("★ " if v else "") + ("☠ " if bandit else "") + agent.display_name
 
 
 func refresh(t: float, delta: float) -> void:
@@ -78,7 +101,7 @@ func refresh(t: float, delta: float) -> void:
 		if n.length_squared() > 0.0:
 			rotation.y = atan2(-n.x, -n.z)
 	# Working animation: a little bob while gathering / crafting.
-	if agent.task == &"gather" or agent.task == &"craft":
+	if agent.task == &"gather" or agent.task == &"craft" or agent.task == &"fight":
 		_bob += delta * 8.0
 		_mesh.rotation.x = sin(_bob) * 0.25
 	else:

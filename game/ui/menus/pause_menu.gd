@@ -5,6 +5,9 @@ extends OverlayMenu
 signal characters_pressed
 
 var _settings: SettingsPanel
+var _pk_button: Button
+## World whose settings (PK) the menu changes; set by the game world.
+var world: WorldState
 
 
 func _ready() -> void:
@@ -16,6 +19,7 @@ func _ready() -> void:
 	content.add_child(title)
 	add_button("PAUSE_RESUME", close)
 	add_button("PAUSE_CHARACTERS", func() -> void: characters_pressed.emit())
+	_pk_button = add_button("", _cycle_pk)
 	add_button("MENU_SETTINGS", _open_settings)
 	add_button("PAUSE_MAIN_MENU", _to_main_menu)
 	_settings = SettingsPanel.new()
@@ -26,6 +30,7 @@ func _ready() -> void:
 
 
 func open() -> void:
+	_update_pk()
 	show()
 	content.show()
 	_settings.hide()
@@ -52,6 +57,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			close()
 		get_viewport().set_input_as_handled()
+
+
+## World setting "outlaws (PK)": full -> player excluded -> off.
+func _cycle_pk() -> void:
+	if world == null:
+		return
+	var modes := WorldState.PK_MODES
+	world.pk_mode = modes[(modes.find(world.pk_mode) + 1) % modes.size()]
+	_update_pk()
+
+
+func _update_pk() -> void:
+	_pk_button.visible = world != null
+	if world:
+		_pk_button.text = tr("PK_BUTTON") % tr("PK_MODE_" + String(world.pk_mode).to_upper())
 
 
 func _open_settings() -> void:

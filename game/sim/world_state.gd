@@ -5,13 +5,14 @@ extends RefCounted
 ## Grows with each milestone (markets, agents, cities...). Serialization is
 ## versioned: bump SAVE_VERSION and add a step in SaveMigrations when the format changes.
 
-const SAVE_VERSION := 5
+const SAVE_VERSION := 6
 ## Economy (markets, agents) advances in slices of this many seconds, so long
 ## fast-forwards keep events roughly in time order.
 const ECON_SLICE := 60.0
 ## A gap bigger than this means fast-forward: agents switch to abstract trips.
 const DETAIL_MAX_GAP := 5.0
 const SPAWN := Vector3(0, 0.1, 6)
+const PK_MODES: Array[StringName] = [&"full", &"no_player", &"off"]
 
 var data: GameData
 var seed_value: int = 1
@@ -40,9 +41,29 @@ var combat: CombatSystem
 var monsters: MonsterManager
 var player_unit: Combatant
 var _combat_time: float = 0.0
+## Simulated players in combat (hunters, bandits, the party, attacked gatherers).
+var fighters: AgentFighters
+var zones: ZoneMap
+## World setting: full (outlaws attack everyone in red/black zones), no_player
+## (the player's characters are safe), off (no outlaws; red/black act like yellow).
+var pk_mode: StringName = &"full":
+	set(v):
+		pk_mode = v if PK_MODES.has(v) else &"full"
+		if combat:
+			combat.pk_mode = pk_mode
+## Dropped bags: {id, pos, items (id -> count), owner, expires}.
+var sacks: Array[Dictionary] = []
+var _next_sack: int = 1
 
-## The active character died (respawn with respawn_player()).
-signal player_died
+## The active character died (respawn with respawn_player()). `info`: {zone,
+## durability_loss, sack (bool), killer (display name)}.
+signal player_died(info: Dictionary)
+## Sacks appeared / disappeared / changed.
+signal sacks_changed
+## The player picked up a sack (items: id -> count taken).
+signal sack_picked(items: Dictionary)
+## A simulated player (or own character) fell: name, killer's name.
+signal agent_fell(name: String, killer: String, owned: bool)
 ## Loot from a monster the player killed (items: id -> count actually added, lost: didn't fit).
 signal player_looted(items: Dictionary, silver: int, lost: int)
 
@@ -63,11 +84,14 @@ func _create_markets() -> void:
 		markets[id] = CityMarket.new(data.cities[id], data, player_wallet, seed_value)
 	population = AgentPopulation.new(data, nodes, markets, seed_value)
 	population.player_wallet = player_wallet
+	zones = ZoneMap.new(data)
+	population.zones = zones
 	_create_combat()
 
 
 func _create_combat() -> void:
 	combat = CombatSystem.new(data)
+	combat.pk_mode = pk_mode
 	monsters = MonsterManager.new(data, combat, seed_value)
 	monsters.killed.connect(_on_monster_killed)
 	combat.event.connect(_on_combat_event)
@@ -77,6 +101,9 @@ func _create_combat() -> void:
 	combat.add(player_unit)
 	for id: StringName in markets:
 		monsters.spawn_camps(data.cities[id], sim_time)
+	fighters = AgentFighters.new(data, population, combat, monsters, zones)
+	fighters.character_of = character
+	fighters.agent_died.connect(_on_agent_died)
 	_combat_time = sim_time
 	refresh_player_unit()
 
@@ -87,7 +114,7 @@ func refresh_player_unit() -> void:
 	if ch == null or player_unit == null:
 		return
 	var eq := ch.equipment
-	var st := Loadout.stats(data, eq)
+	var st := Loadout.stats(data, eq, ch.mastery)
 	var ratio := player_unit.hp_ratio() if player_unit.max_hp > 0.0 else 1.0
 	var u := player_unit
 	u.display_name = ch.display_name
@@ -127,13 +154,23 @@ func respawn_player(t: float) -> void:
 
 func _on_combat_event(e: Dictionary) -> void:
 	if e["type"] == "death" and e["id"] == &"player":
-		player_died.emit()
+		_on_player_death(e.get("killer", &""))
 	elif e["type"] == "dash" and e["id"] == &"player":
 		player_position = Vector3(e["to"].x, player_position.y, e["to"].z)
 
 
-func _on_monster_killed(_unit: Combatant, killer: StringName, loot: Dictionary, silver: int) -> void:
+func _on_monster_killed(unit: Combatant, killer: StringName, loot: Dictionary, silver: int) -> void:
+	var mult := zones.loot_mult(zones.zone_at(unit.position))
+	if mult != 1.0:
+		for id: StringName in loot:
+			loot[id] = ceili(int(loot[id]) * mult)
+	_award_fame(killer, Mastery.kill_fame(data, monsters.def_of(unit.id).fame, monsters.tier_of(unit.id)))
 	if killer != &"player":
+		var a: Agent = population.by_id.get(killer)
+		if a:
+			for id: StringName in loot:
+				a.inventory.add(id, int(loot[id]))
+			a.wallet.add(silver)
 		return
 	var got := {}
 	var lost := 0
@@ -145,6 +182,146 @@ func _on_monster_killed(_unit: Combatant, killer: StringName, loot: Dictionary, 
 	if silver > 0:
 		player_wallet.add(silver)
 	player_looted.emit(got, silver, lost)
+
+
+## Specialization fame for the active character: its own kills, and kills by
+## party members while the player fights too.
+func _award_fame(killer: StringName, fame: float) -> void:
+	var ch := active_character()
+	if ch == null or fame <= 0.0:
+		return
+	var share_s := float(data.combat.get("mastery", {}).get("party_share_seconds", 10.0))
+	if killer == &"player" or (population.party.has(killer) and player_unit.in_combat(combat.now, share_s)):
+		ch.mastery.award(ch.equipment, fame)
+		refresh_player_unit()
+
+
+# --- Death, zones and sacks ------------------------------------------------------------
+
+func zone_at(pos: Vector3) -> StringName:
+	return zones.zone_at(pos)
+
+
+## Penalties for the active character's death: worn items lose durability (more
+## in dangerous zones); in red/black zones the bag drops as a sack (unless PK is off).
+func _on_player_death(killer: StringName) -> void:
+	var ch := active_character()
+	var zone := zones.zone_at(player_position)
+	var loss := zones.durability_loss(zone)
+	var info := {"zone": zone, "durability_loss": loss, "sack": false, "killer": _unit_name(killer)}
+	if ch:
+		ch.equipment.damage_all(loss)
+		if zones.bag_loss(zone, pk_mode) and player_inventory.used_slots() > 0:
+			var sack := drop_sack(player_position, player_inventory, ch.id)
+			info["sack"] = true
+			_robbed_by(killer, sack)
+	player_died.emit(info)
+
+
+func _on_agent_died(a: Agent, killer: StringName, pos: Vector3) -> void:
+	var zone := zones.zone_at(pos)
+	var ch := character(a.id) if a.owned else null
+	if ch:
+		ch.equipment.damage_all(zones.durability_loss(zone))
+	if zones.bag_loss(zone, pk_mode) and a.inventory.used_slots() > 0:
+		_robbed_by(killer, drop_sack(pos, a.inventory, a.id))
+	if a.owned or population.party.has(a.id) or killer == &"player":
+		agent_fell.emit(a.display_name, _unit_name(killer), a.owned)
+	if killer == &"player" and population.is_bandit(a):
+		_award_fame(&"player", float(data.combat.get("mastery", {}).get("pk_fame", 60.0)) * a.tier)
+
+
+## An outlaw who killed someone takes what fits from the dropped sack.
+func _robbed_by(killer: StringName, sack: Dictionary) -> void:
+	var b: Agent = population.by_id.get(killer)
+	if b == null or not population.is_bandit(b) or sack.is_empty():
+		return
+	take_from_sack(sack, b.inventory)
+	b.add_log(combat.now, "robbed someone")
+
+
+func _unit_name(id: StringName) -> String:
+	var u := combat.get_unit(id)
+	if u == null:
+		return ""
+	var def := monsters.def_of(id)
+	return tr_monster(def) if def else u.display_name
+
+
+## Monster name key (translated by the presentation).
+static func tr_monster(def: MonsterDef) -> String:
+	return def.name_key()
+
+
+## Moves everything from `inv` into a new sack on the ground. Returns the sack.
+func drop_sack(pos: Vector3, inv: Inventory, owner: StringName) -> Dictionary:
+	var items := {}
+	for slot in inv.slots:
+		if not slot.is_empty():
+			items[slot["id"]] = int(items.get(slot["id"], 0)) + int(slot["count"])
+	if items.is_empty():
+		return {}
+	inv.clear()
+	var minutes := float(data.rules.get("zones", {}).get("sack_minutes", 30.0))
+	var sack := {"id": _next_sack, "pos": Vector3(pos.x, 0.0, pos.z), "items": items, "owner": owner,
+		"expires": sim_time + minutes * 60.0}
+	_next_sack += 1
+	sacks.append(sack)
+	sacks_changed.emit()
+	return sack
+
+
+## Moves what fits from a sack into `inv`; empty sacks disappear. Returns items taken.
+func take_from_sack(sack: Dictionary, inv: Inventory) -> Dictionary:
+	var taken := {}
+	var items: Dictionary = sack["items"]
+	for id: StringName in items.keys():
+		var n := int(items[id])
+		var moved := n - inv.add(id, n)
+		if moved > 0:
+			taken[id] = moved
+			if moved >= n:
+				items.erase(id)
+			else:
+				items[id] = n - moved
+	if items.is_empty():
+		sacks.erase(sack)
+	sacks_changed.emit()
+	return taken
+
+
+func _update_sacks(now: float) -> void:
+	var before := sacks.size()
+	sacks.assign(sacks.filter(func(s: Dictionary) -> bool: return s["expires"] > now))
+	var changed := sacks.size() != before
+	if player_unit and player_unit.alive:
+		var r := float(data.rules.get("zones", {}).get("sack_pickup_range", 1.8))
+		for s in sacks.duplicate():
+			var p: Vector3 = s["pos"]
+			if Vector2(p.x - player_position.x, p.z - player_position.z).length() <= r:
+				var taken := take_from_sack(s, player_inventory)
+				if not taken.is_empty():
+					sack_picked.emit(taken)
+				changed = false # take_from_sack already signalled
+	if changed:
+		sacks_changed.emit()
+
+
+## Repairs everything the active character wears, paying from shared silver.
+## Returns "" or an error key.
+func repair_gear() -> String:
+	var ch := active_character()
+	if ch == null:
+		return "REPAIR_NOTHING"
+	var cost := ch.equipment.repair_cost_all()
+	if cost <= 0:
+		return "REPAIR_NOTHING"
+	if not player_wallet.can_pay(cost):
+		return "REPAIR_NO_SILVER"
+	player_wallet.pay(cost)
+	ch.equipment.repair_all()
+	refresh_player_unit()
+	return ""
 
 
 ## Fresh world with one character (`look`: creator choices, see PlayerCharacter).
@@ -303,6 +480,7 @@ func _sync_owned(t: float) -> void:
 
 func add_node(uid: String, def: NodeDef, pos: Vector3) -> ResourceNodeState:
 	var n := ResourceNodeState.new(uid, def, pos)
+	n.bonus = zones.gather_bonus(zones.zone_at(pos))
 	nodes[uid] = n
 	return n
 
@@ -315,6 +493,7 @@ func update(now: float) -> void:
 	var detailed := now - econ_time <= DETAIL_MAX_GAP
 	population.set_leader(player_position, now)
 	_update_combat(now)
+	_update_sacks(now)
 	var t := econ_time
 	while t < now:
 		t = minf(t + ECON_SLICE, now)
@@ -331,12 +510,14 @@ func _update_combat(now: float) -> void:
 		combat.pending.clear()
 		combat.now = now
 		monsters.reset_all()
+		fighters.reset_all(now)
 		if player_unit.alive:
 			player_unit.hp = player_unit.max_hp
 		return
 	player_unit.position = player_position
 	combat.update(now)
 	monsters.update(now, dt)
+	fighters.update(now, dt)
 
 
 ## New population that has already lived a few hours before `at` (abstract mode),
@@ -382,7 +563,37 @@ func to_dict() -> Dictionary:
 		"markets": market_states,
 		"agents": population.to_dict(),
 		"econ_time": econ_time,
+		"world": {"pk_mode": String(pk_mode)},
+		"sacks": _sacks_to_list(),
 	}
+
+
+func _sacks_to_list() -> Array:
+	var out := []
+	for s in sacks:
+		var items := {}
+		for id: StringName in s["items"]:
+			items[String(id)] = s["items"][id]
+		out.append({"pos": [snappedf(s["pos"].x, 0.01), snappedf(s["pos"].z, 0.01)], "items": items,
+			"owner": String(s["owner"]), "expires": s["expires"]})
+	return out
+
+
+func _sacks_from_list(list: Array) -> void:
+	sacks.clear()
+	for sd: Dictionary in list:
+		var items := {}
+		var raw: Dictionary = sd.get("items", {})
+		for k: String in raw:
+			if data.items.has(StringName(k)) and int(raw[k]) > 0:
+				items[StringName(k)] = int(raw[k])
+		if items.is_empty():
+			continue
+		var p: Array = sd.get("pos", [0, 0])
+		sacks.append({"id": _next_sack, "pos": Vector3(float(p[0]), 0.0, float(p[1])), "items": items,
+			"owner": StringName(str(sd.get("owner", ""))), "expires": float(sd.get("expires", 0.0))})
+		_next_sack += 1
+	sacks_changed.emit()
 
 
 ## Applies saved data on top of a world whose nodes were already placed
@@ -393,6 +604,8 @@ func apply_dict(d: Dictionary) -> void:
 	if seed_value != old_seed:
 		_create_markets()
 	sim_time = float(d.get("sim_time", 0.0))
+	pk_mode = StringName(str(d.get("world", {}).get("pk_mode", "full")))
+	_sacks_from_list(d.get("sacks", []))
 	_combat_time = sim_time
 	combat.now = sim_time
 	var p: Dictionary = d.get("player", {})
@@ -420,6 +633,7 @@ func apply_dict(d: Dictionary) -> void:
 	else:
 		population.load_dict(saved_agents)
 		econ_time = float(d.get("econ_time", sim_time))
+		population.ensure_professions(econ_time)
 	var saved_nodes: Dictionary = d.get("nodes", {})
 	for uid: String in nodes:
 		if saved_nodes.has(uid):

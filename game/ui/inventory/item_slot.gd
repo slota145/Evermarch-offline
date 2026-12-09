@@ -65,6 +65,15 @@ func show_slot(slot: Dictionary) -> void:
 	_set_bg(CATEGORY_COLORS.get(def.category, Color("444444")).lightened(0.08 * (def.tier - 1)))
 
 
+## Durability of a worn item (shown when below 100 %; red when broken).
+func show_durability(pct: float) -> void:
+	if pct >= 100.0:
+		_count.remove_theme_color_override("font_color")
+		return
+	_count.text = "%d%%" % floori(pct)
+	_count.add_theme_color_override("font_color", Color("ff5a4a") if pct <= 0.0 else (Color("ffb060") if pct < 30.0 else Color("e8e8e8")))
+
+
 ## Empty equipment slot with a label (e.g. "Weapon").
 func show_placeholder(text_value: String) -> void:
 	_name.text = text_value

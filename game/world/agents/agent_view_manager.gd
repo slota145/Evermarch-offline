@@ -25,6 +25,10 @@ func _process(delta: float) -> void:
 	var t := GameClock.sim_time
 	for v: AgentView in _views.values():
 		v.refresh(t, delta)
+		var u: Combatant = world.fighters.units.get(v.agent.id)
+		v.set_health(u.hp_ratio() if u and u.alive else -1.0)
+		if u and v.agent.task == &"fight":
+			v.rotation.y = atan2(-u.facing.x, -u.facing.z)
 
 
 func _scan() -> void:
@@ -46,7 +50,7 @@ func _scan() -> void:
 		if not _views.has(id):
 			var v := AgentView.new()
 			var ag: Agent = world.population.by_id[id]
-			v.setup(ag, world.character(id) if ag.owned else null)
+			v.setup(ag, world.character(id) if ag.owned else null, world.population.is_bandit(ag))
 			add_child(v)
 			_views[id] = v
 		var a := _views[id].agent

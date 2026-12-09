@@ -801,7 +801,8 @@
     0,
     0
    ],
-   "wander": 4.0
+   "wander": 4.0,
+   "fame": 20
   },
   {
    "id": "boar",
@@ -827,7 +828,8 @@
     0,
     0
    ],
-   "wander": 3.0
+   "wander": 3.0,
+   "fame": 35
   },
   {
    "id": "bandit",
@@ -853,7 +855,8 @@
     15,
     45
    ],
-   "wander": 4.0
+   "wander": 4.0,
+   "fame": 30
   }
  ],
  "monster_tier": {
@@ -866,5 +869,58 @@
   "leather_head_t1",
   "leather_chest_t1",
   "leather_feet_t1"
- ]
+ ],
+ "mastery": {
+  "max_level": 100,
+  "xp_base": 15,
+  "xp_exp": 1.6,
+  "tier_levels": [
+   0,
+   10,
+   30
+  ],
+  "weapon_damage_per_level": 0.5,
+  "armor_bonus_per_level": 0.3,
+  "armor_xp_share": 0.34,
+  "tier_fame": [
+   1,
+   2.5,
+   6
+  ],
+  "pk_fame": 60,
+  "party_share_seconds": 10
+ },
+ "repair": {
+  "cost_rate": 0.3
+ },
+ "agent_combat": {
+  "max_hp_mult": 0.8,
+  "move_speed": 4.6,
+  "flee_hp": 0.3,
+  "respawn_seconds": 90,
+  "hunt_radius": 12,
+  "pk_radius": 12,
+  "engage_max": 26,
+  "leash": 30,
+  "weapons": {
+   "gather": [
+    "sword"
+   ],
+   "hunt": [
+    "sword",
+    "bow",
+    "fire_staff"
+   ],
+   "bandit": [
+    "sword",
+    "bow",
+    "fire_staff"
+   ]
+  },
+  "armor": {
+   "gather": "leather",
+   "hunt": "leather",
+   "bandit": "plate"
+  }
+ }
 }

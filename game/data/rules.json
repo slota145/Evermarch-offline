@@ -71,5 +71,71 @@
    "Leszek",
    "Jaga"
   ]
- }
+ },
+ "zones": {
+  "rings": [
+   {
+    "zone": "blue",
+    "radius": 38
+   },
+   {
+    "zone": "yellow",
+    "radius": 62
+   }
+  ],
+  "outer": "red",
+  "areas": [
+   {
+    "zone": "black",
+    "rect": [
+     -60,
+     30,
+     -38,
+     60
+    ],
+    "name": "AREA_DARK_FOREST"
+   }
+  ],
+  "sack_minutes": 30,
+  "sack_pickup_range": 1.8,
+  "types": {
+   "blue": {
+    "color": "4f86d9",
+    "durability_loss": 4,
+    "bag_loss": false,
+    "pk": false,
+    "loot_mult": 1.0,
+    "gather_bonus": 0.0
+   },
+   "yellow": {
+    "color": "e0c040",
+    "durability_loss": 8,
+    "bag_loss": false,
+    "pk": false,
+    "loot_mult": 1.0,
+    "gather_bonus": 0.0
+   },
+   "red": {
+    "color": "d9483b",
+    "durability_loss": 12,
+    "bag_loss": true,
+    "pk": true,
+    "loot_mult": 1.2,
+    "gather_bonus": 0.15
+   },
+   "black": {
+    "color": "201a26",
+    "durability_loss": 15,
+    "bag_loss": true,
+    "pk": true,
+    "loot_mult": 1.6,
+    "gather_bonus": 0.5
+   }
+  }
+ },
+ "pk_modes": [
+  "full",
+  "no_player",
+  "off"
+ ]
 }

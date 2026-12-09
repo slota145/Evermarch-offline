@@ -163,6 +163,24 @@
      50
     ],
     "count": 3
+   },
+   {
+    "monster": "wolf",
+    "tier": 3,
+    "pos": [
+     -49,
+     47
+    ],
+    "count": 4
+   },
+   {
+    "monster": "boar",
+    "tier": 3,
+    "pos": [
+     -52,
+     36
+    ],
+    "count": 2
    }
   ]
  }
