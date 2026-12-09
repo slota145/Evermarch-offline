@@ -1,0 +1,68 @@
+class_name SkillPanel
+extends WindowPanel
+## Choose skills for the buttons: Q and W have options per weapon type; E and the
+## armor skills (head, chest, feet) are fixed by the worn item.
+
+signal choices_changed
+
+const SLOT_KEYS := ["SLOT_Q", "SLOT_W", "SLOT_E", "SLOT_HEAD", "SLOT_CHEST", "SLOT_FEET"]
+
+var world: WorldState
+var _list: VBoxContainer
+
+
+func _ready() -> void:
+	set_title(tr("SKILLS_TITLE"))
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	body.add_child(scroll)
+	_list = VBoxContainer.new()
+	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_list.add_theme_constant_override("separation", 10)
+	scroll.add_child(_list)
+	ScreenLayout.layout_changed.connect(func(p: bool) -> void: set_body_size(Vector2(620, 1000) if p else Vector2(860, 600)))
+	set_body_size(Vector2(620, 1000) if ScreenLayout.is_portrait else Vector2(860, 600))
+
+
+func open_for(w: WorldState) -> void:
+	world = w
+	open()
+	_build()
+
+
+func _build() -> void:
+	for c in _list.get_children():
+		c.queue_free()
+	var ch := world.active_character()
+	var eq := ch.equipment
+	var wt := String(Loadout.weapon_type(world.data, eq))
+	var current := world.player_skills()
+	for i in Loadout.BUTTON_SLOTS.size():
+		var slot := Loadout.BUTTON_SLOTS[i]
+		var head := Label.new()
+		head.text = "%d · %s" % [i + 1, tr(SLOT_KEYS[i])]
+		head.add_theme_font_size_override("font_size", 20)
+		head.add_theme_color_override("font_color", Color("d9b25f"))
+		_list.add_child(head)
+		var opts := Loadout.options(world.data, eq, slot)
+		if opts.is_empty():
+			var l := Label.new()
+			l.text = "SKILLS_NONE"
+			_list.add_child(l)
+			continue
+		for sid in opts:
+			var sk: SkillDef = world.data.skills[sid]
+			var b := Button.new()
+			b.toggle_mode = true
+			b.button_pressed = current[i] == sid
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			b.custom_minimum_size.y = 64
+			b.text = "%s%s\n%s" % ["● " if current[i] == sid else "", tr(sk.name_key()), SkillText.describe(sk, Loadout.skill_power(world.data, eq, sk))]
+			b.add_theme_font_size_override("font_size", 15)
+			b.pressed.connect(func() -> void:
+				ch.skill_choices["%s.%s" % [wt, slot]] = String(sid)
+				choices_changed.emit()
+				_build())
+			_list.add_child(b)

@@ -6,6 +6,8 @@ const CATEGORY_COLORS := {
 	&"resource": Color("4a5d3a"),
 	&"refined": Color("5a4a6d"),
 	&"tool": Color("6d5a3a"),
+	&"weapon": Color("7a3a3a"),
+	&"armor": Color("3a4f6d"),
 }
 
 var item_id: StringName = &""
@@ -55,11 +57,18 @@ func show_slot(slot: Dictionary) -> void:
 		_set_bg(Color(0.15, 0.17, 0.16, 0.9))
 		return
 	item_id = slot["id"]
+	_name.modulate = Color.WHITE
 	var def := Data.gd.item(item_id)
 	_name.text = Data.item_name(item_id)
 	_tier.text = "T%d" % def.tier
 	_count.text = str(slot["count"]) if def.max_stack > 1 else ""
 	_set_bg(CATEGORY_COLORS.get(def.category, Color("444444")).lightened(0.08 * (def.tier - 1)))
+
+
+## Empty equipment slot with a label (e.g. "Weapon").
+func show_placeholder(text_value: String) -> void:
+	_name.text = text_value
+	_name.modulate = Color(1, 1, 1, 0.45)
 
 
 func _set_bg(color: Color) -> void:

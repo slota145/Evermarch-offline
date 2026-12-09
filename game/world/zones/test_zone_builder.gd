@@ -18,6 +18,7 @@ const STATION_COLORS := {
 	&"stonemason": Color("9a9a90"),
 	&"workbench": Color("8a7a5a"),
 	&"market": Color("c9a24a"),
+	&"armory": Color("7a4a4a"),
 }
 
 

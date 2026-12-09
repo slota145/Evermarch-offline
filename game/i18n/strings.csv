@@ -204,3 +204,162 @@ PARTY_NOTHING,Nie ma czego wziąć.,Nothing to take.
 PARTY_BAG_FULL,Twoja torba jest pełna.,Your bag is full.
 PARTY_LEFT_UNPAID,%s odchodzi z drużyny – nie masz srebra na zapłatę.,%s leaves the party – you can't pay.
 PARTY_LEFT_TIME,%s odchodzi z drużyny – kończy na dziś.,%s leaves the party – done for today.
+ITEM_HIDE_T1,Skóra T1,Hide T1
+ITEM_HIDE_T2,Skóra T2,Hide T2
+ITEM_HIDE_T3,Skóra T3,Hide T3
+ITEM_CLOTH_T1,Tkanina T1,Cloth T1
+ITEM_CLOTH_T2,Tkanina T2,Cloth T2
+ITEM_CLOTH_T3,Tkanina T3,Cloth T3
+ITEM_SWORD_T1,Miecz T1,Sword T1
+ITEM_SWORD_T2,Miecz T2,Sword T2
+ITEM_SWORD_T3,Miecz T3,Sword T3
+ITEM_BOW_T1,Łuk T1,Bow T1
+ITEM_BOW_T2,Łuk T2,Bow T2
+ITEM_BOW_T3,Łuk T3,Bow T3
+ITEM_FIRE_STAFF_T1,Kostur ognia T1,Fire staff T1
+ITEM_FIRE_STAFF_T2,Kostur ognia T2,Fire staff T2
+ITEM_FIRE_STAFF_T3,Kostur ognia T3,Fire staff T3
+ITEM_HOLY_STAFF_T1,Kostur światła T1,Holy staff T1
+ITEM_HOLY_STAFF_T2,Kostur światła T2,Holy staff T2
+ITEM_HOLY_STAFF_T3,Kostur światła T3,Holy staff T3
+ITEM_PLATE_HEAD_T1,Hełm płytowy T1,Plate helmet T1
+ITEM_PLATE_HEAD_T2,Hełm płytowy T2,Plate helmet T2
+ITEM_PLATE_HEAD_T3,Hełm płytowy T3,Plate helmet T3
+ITEM_PLATE_CHEST_T1,Zbroja płytowa T1,Plate armor T1
+ITEM_PLATE_CHEST_T2,Zbroja płytowa T2,Plate armor T2
+ITEM_PLATE_CHEST_T3,Zbroja płytowa T3,Plate armor T3
+ITEM_PLATE_FEET_T1,Buty płytowe T1,Plate boots T1
+ITEM_PLATE_FEET_T2,Buty płytowe T2,Plate boots T2
+ITEM_PLATE_FEET_T3,Buty płytowe T3,Plate boots T3
+ITEM_LEATHER_HEAD_T1,Kaptur skórzany T1,Leather hood T1
+ITEM_LEATHER_HEAD_T2,Kaptur skórzany T2,Leather hood T2
+ITEM_LEATHER_HEAD_T3,Kaptur skórzany T3,Leather hood T3
+ITEM_LEATHER_CHEST_T1,Kurtka skórzana T1,Leather jacket T1
+ITEM_LEATHER_CHEST_T2,Kurtka skórzana T2,Leather jacket T2
+ITEM_LEATHER_CHEST_T3,Kurtka skórzana T3,Leather jacket T3
+ITEM_LEATHER_FEET_T1,Buty skórzane T1,Leather shoes T1
+ITEM_LEATHER_FEET_T2,Buty skórzane T2,Leather shoes T2
+ITEM_LEATHER_FEET_T3,Buty skórzane T3,Leather shoes T3
+ITEM_CLOTH_HEAD_T1,Kaptur maga T1,Mage cowl T1
+ITEM_CLOTH_HEAD_T2,Kaptur maga T2,Mage cowl T2
+ITEM_CLOTH_HEAD_T3,Kaptur maga T3,Mage cowl T3
+ITEM_CLOTH_CHEST_T1,Szata maga T1,Mage robe T1
+ITEM_CLOTH_CHEST_T2,Szata maga T2,Mage robe T2
+ITEM_CLOTH_CHEST_T3,Szata maga T3,Mage robe T3
+ITEM_CLOTH_FEET_T1,Sandały maga T1,Mage sandals T1
+ITEM_CLOTH_FEET_T2,Sandały maga T2,Mage sandals T2
+ITEM_CLOTH_FEET_T3,Sandały maga T3,Mage sandals T3
+STATION_ARMORY,Zbrojownia,Armory
+CATEGORY_WEAPON,broń,weapon
+CATEGORY_ARMOR,zbroja,armor
+MONSTER_WOLF,Wilk,Wolf
+MONSTER_BOAR,Dzik,Boar
+MONSTER_BANDIT,Bandyta,Bandit
+SKILL_SWORD_AUTO,Cios mieczem,Sword strike
+SKILL_SWORD_SLASH,Cięcie,Slash
+SKILL_SWORD_BLEED,Krwawe cięcie,Bleeding cut
+SKILL_SWORD_CHARGE,Szarża,Charge
+SKILL_SWORD_WHIRL,Wir,Whirlwind
+SKILL_SWORD_CLEAVE,Rozłupanie,Cleave
+SKILL_BOW_AUTO,Strzał,Shot
+SKILL_BOW_QUICK,Szybki strzał,Quick shot
+SKILL_BOW_POISON,Zatruta strzała,Poison arrow
+SKILL_BOW_LEAP,Odskok,Leap back
+SKILL_BOW_SLOW,Strzała w nogę,Crippling shot
+SKILL_BOW_RAIN,Deszcz strzał,Arrow rain
+SKILL_FIRE_AUTO,Iskra,Spark
+SKILL_FIRE_BOLT,Ognisty pocisk,Fire bolt
+SKILL_FIRE_IGNITE,Podpalenie,Ignite
+SKILL_FIRE_RING,Pierścień ognia,Ring of fire
+SKILL_FIRE_WALL,Ściana płomieni,Wall of flames
+SKILL_FIRE_METEOR,Meteor,Meteor
+SKILL_HOLY_AUTO,Promień,Ray
+SKILL_HOLY_HEAL,Leczenie,Heal
+SKILL_HOLY_RENEW,Odnowa,Renew
+SKILL_HOLY_SHIELD,Tarcza światła,Light shield
+SKILL_HOLY_FLASH,Święty błysk,Holy flash
+SKILL_HOLY_GRAND,Wielkie uzdrowienie,Great heal
+SKILL_PLATE_HEAD,Niezłomność,Steadfast
+SKILL_PLATE_CHEST,Tarcza,Shield wall
+SKILL_PLATE_FEET,Pęd,Rush
+SKILL_LEATHER_HEAD,Skupienie,Focus
+SKILL_LEATHER_CHEST,Drugi oddech,Second wind
+SKILL_LEATHER_FEET,Sprint,Sprint
+SKILL_CLOTH_HEAD,Medytacja,Meditate
+SKILL_CLOTH_CHEST,Bariera,Barrier
+SKILL_CLOTH_FEET,Mignięcie,Blink
+SKILL_WOLF_BITE,Ugryzienie,Bite
+SKILL_WOLF_POUNCE,Skok,Pounce
+SKILL_BOAR_GORE,Kły,Gore
+SKILL_BOAR_CHARGE,Szarża dzika,Boar charge
+SKILL_BANDIT_HIT,Cios,Hit
+SKILL_BANDIT_SMASH,Ciężki cios,Smash
+COMBAT_DEAD,Nie żyjesz.,You are dead.
+COMBAT_STUNNED,Jesteś ogłuszony!,You are stunned!
+COMBAT_BUSY,Jeszcze rzucasz poprzednią umiejętność.,Still casting.
+COMBAT_COOLDOWN,Jeszcze się odnawia.,Not ready yet.
+COMBAT_NO_ENERGY,Za mało energii.,Not enough energy.
+COMBAT_NO_TARGET,Brak celu w pobliżu – dotknij potwora.,No target nearby – tap a monster.
+COMBAT_OUT_OF_RANGE,Za daleko.,Too far.
+COMBAT_NO_SKILL,Brak umiejętności na tym przycisku (załóż broń / zbroję).,No skill on this button (equip a weapon / armor).
+FX_STUN,Ogłuszenie!,Stunned!
+FX_SLOW,Spowolnienie,Slowed
+FX_SHIELD,Tarcza,Shield
+FX_BUFF,Wzmocnienie,Buff
+SKT_DAMAGE_PHYS,%d obrażeń,%d damage
+SKT_DAMAGE_MAGIC,%d obrażeń magicznych,%d magic damage
+SKT_DOT,%d obrażeń co sekundę × %d,%d damage per second × %d
+SKT_HEAL,leczy %d,heals %d
+SKT_HOT,leczy %d co sekundę × %d,heals %d per second × %d
+SKT_SHIELD,tarcza %d na %.0f s,%d shield for %.0f s
+SKT_BUFF_ARMOR_PCT,pancerz +%d%% na %.0f s,armor +%d%% for %.0f s
+SKT_BUFF_SPEED_PCT,szybkość +%d%% na %.0f s,speed +%d%% for %.0f s
+SKT_BUFF_DAMAGE_PCT,obrażenia +%d%% na %.0f s,damage +%d%% for %.0f s
+SKT_SLOW,spowalnia o %d%% na %.0f s,slows by %d%% for %.0f s
+SKT_STUN,ogłusza na %.1f s,stuns for %.1f s
+SKT_DASH_TARGET,doskok do celu,leap to the target
+SKT_DASH_BACK,odskok do tyłu,leap back
+SKT_DASH_FORWARD,skok do przodu,blink forward
+SKT_ENERGY,+%d energii,+%d energy
+SKT_SHAPE_SELF_CIRCLE,wokół ciebie %.1f m,around you %.1f m
+SKT_SHAPE_CIRCLE,obszar %.1f m,area %.1f m
+SKT_SHAPE_CONE,stożek %.0f m,cone %.0f m
+SKT_SHAPE_LINE,linia %.0f m,line %.0f m
+SKT_RANGE,zasięg %.0f m,range %.0f m
+SKT_CAST,rzucanie %.1f s,cast %.1f s
+SKT_COOLDOWN,odnowienie %.0f s,cooldown %.0f s
+SKT_COST,%d energii,%d energy
+STAT_MAX_HP,+%.0f zdrowia,+%.0f health
+STAT_ARMOR,pancerz %.0f,armor %.0f
+STAT_RESIST,odporność magiczna %.0f,magic resist %.0f
+STAT_DAMAGE_PCT,obrażenia +%.0f%%,damage +%.0f%%
+STAT_SPEED_PCT,szybkość %+.0f%%,speed %+.0f%%
+STAT_MAX_ENERGY,+%.0f energii,+%.0f energy
+STAT_ENERGY_REGEN,odnowa energii +%.1f/s,energy regen +%.1f/s
+GEAR_POWER,moc ×%.2f,power ×%.2f
+GEAR_AUTO,atak: %s,attack: %s
+SLOT_Q,broń (Q),weapon (Q)
+SLOT_W,broń (W),weapon (W)
+SLOT_E,broń – specjalna (E),weapon – special (E)
+SLOT_HEAD,głowa,head
+SLOT_CHEST,tułów,chest
+SLOT_FEET,stopy,feet
+SKILLS_TITLE,Umiejętności,Skills
+SKILLS_NONE,Brak – załóż przedmiot w tym miejscu.,None – equip an item here.
+BAG_SKILLS,Umiejętności,Skills
+EQUIP_SLOT_WEAPON,Broń,Weapon
+EQUIP_SLOT_HEAD,Głowa,Head
+EQUIP_SLOT_CHEST,Tułów,Chest
+EQUIP_SLOT_FEET,Stopy,Feet
+EQUIP_EMPTY,Pusto – wybierz przedmiot w torbie i załóż go.,Empty – pick an item in the bag and put it on.
+EQUIP_WORN,założone,worn
+EQUIP_TAKE_OFF,Zdejmij,Take off
+EQUIP_PUT_ON,Załóż,Put on
+EQUIP_NOT_GEAR,Tego nie da się założyć.,This can't be worn.
+EQUIP_NOT_IN_BAG,Nie masz tego w torbie.,Not in your bag.
+EQUIP_BAG_FULL,Torba jest pełna.,Your bag is full.
+DEATH_TITLE,Zginąłeś,You died
+DEATH_WAIT,Odrodzisz się w mieście za %d s.,You can respawn in town in %d s.
+DEATH_READY,Nic nie tracisz. Kary za śmierć dojdą razem ze strefami.,You lose nothing. Death penalties come with zones.
+DEATH_RESPAWN,Odródź się w mieście,Respawn in town
+LOOT_BAG_FULL,Torba pełna – część łupu przepadła.,Bag full – some loot was lost.

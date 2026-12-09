@@ -1,0 +1,89 @@
+class_name CombatViews
+extends Node3D
+## Presentation of combat: monster views near the player, ground telegraphs,
+## damage/heal numbers and effect texts (from CombatSystem events).
+
+const VIEW_RADIUS := 60.0
+const SCAN_SECONDS := 0.3
+
+var world: WorldState
+var focus: Node3D
+var views: Dictionary[StringName, MonsterView] = {}
+var selected_id: StringName = &""
+var _scan_left: float = 0.0
+
+
+func bind(w: WorldState, player: Node3D) -> void:
+	world = w
+	focus = player
+	world.combat.event.connect(_on_event)
+
+
+func _process(delta: float) -> void:
+	if world == null:
+		return
+	_scan_left -= delta
+	if _scan_left <= 0.0:
+		_scan_left = SCAN_SECONDS
+		_scan()
+	for v: MonsterView in views.values():
+		v.selected = v.unit.id == selected_id
+		v.refresh(delta)
+
+
+func _scan() -> void:
+	var c := focus.global_position
+	for m in world.monsters.monsters:
+		var u: Combatant = m["unit"]
+		var near := Vector2(u.position.x - c.x, u.position.z - c.z).length() <= VIEW_RADIUS
+		if near and not views.has(u.id):
+			var v := MonsterView.new()
+			v.setup(u, m["def"], m["tier"])
+			add_child(v)
+			v.position = Vector3(u.position.x, 0, u.position.z)
+			views[u.id] = v
+		elif not near and views.has(u.id):
+			views[u.id].queue_free()
+			views.erase(u.id)
+
+
+func _pos_of(id: StringName) -> Vector3:
+	if id == &"player":
+		return focus.global_position
+	if views.has(id):
+		return views[id].global_position
+	var u := world.combat.get_unit(id)
+	return u.position if u else Vector3.ZERO
+
+
+func _on_event(e: Dictionary) -> void:
+	match str(e["type"]):
+		"damage":
+			var on_player: bool = e["id"] == &"player"
+			var text := "-%d" % e["amount"]
+			if int(e["absorbed"]) > 0:
+				text += " (%d)" % e["absorbed"]
+			var color := Color("ff6a5a") if on_player else (Color("fff3b0") if e["direct"] else Color("ffb070"))
+			_float(e["id"], text, color, 1.8)
+			if views.has(e["id"]):
+				views[e["id"]].flash()
+		"heal":
+			if int(e["amount"]) > 0:
+				_float(e["id"], "+%d" % e["amount"], Color("7dff8a"), 2.0)
+		"effect":
+			var key := "FX_" + str(e["effect"]).to_upper()
+			_float(e["id"], tr(key), Color("c8d8ff"), 2.6)
+		"telegraph":
+			var t := TelegraphView.new()
+			add_child(t)
+			t.setup(e)
+		"death":
+			if e["id"] == selected_id:
+				selected_id = &""
+
+
+func _float(id: StringName, text: String, color: Color, height: float) -> void:
+	var p := _pos_of(id)
+	if p.distance_to(focus.global_position) > VIEW_RADIUS:
+		return
+	FloatingText.spawn(self, p + Vector3(randf_range(-0.3, 0.3), height, 0), text, color)

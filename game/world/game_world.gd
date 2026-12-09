@@ -16,6 +16,12 @@ var market_panel: MarketPanel
 var agent_views: AgentViewManager
 var agent_panel: AgentPanel
 var member_card: MemberCard
+var combat_views: CombatViews
+var player_combat: PlayerCombat
+var death_screen: DeathScreen
+var skill_panel: SkillPanel
+var _aim_indicator: TelegraphView
+var _aim_skill: StringName = &""
 
 var _gestures := TouchGestures.new()
 var _mouse_move_held: bool = false
@@ -68,6 +74,18 @@ func _ready() -> void:
 	_marker = _make_marker()
 	add_child(_marker)
 
+	combat_views = CombatViews.new()
+	add_child(combat_views)
+	combat_views.bind(world, player)
+	player_combat = PlayerCombat.new()
+	player_combat.world = world
+	player_combat.player = player
+	player_combat.views = combat_views
+	add_child(player_combat)
+	world.combat.event.connect(_on_combat_event)
+	world.player_died.connect(_on_player_died)
+	world.player_looted.connect(_on_player_looted)
+
 	interaction = PlayerInteraction.new()
 	interaction.player = player
 	interaction.world = world
@@ -90,7 +108,13 @@ func _build_ui() -> void:
 	hud.set_player_name(player.display_name)
 	hud.menu_pressed.connect(_open_pause)
 	hud.bag_pressed.connect(_toggle_bag)
-	hud.skill_pressed.connect(func(slot: int) -> void: hud.show_toast(tr("HUD_SKILL_SOON") % slot))
+	hud.skill_pressed.connect(func(slot: int) -> void: _use_skill(slot - 1, false))
+	hud.skill_aim_changed.connect(_on_skill_aim_changed)
+	hud.skill_aimed.connect(_on_skill_aimed)
+	hud.target_clear_pressed.connect(func() -> void: player_combat.clear_target())
+	player_combat.toast.connect(hud.show_toast)
+	world.active_character().equipment.changed.connect(_on_equipment_changed)
+	_on_equipment_changed()
 	hud.action_pressed.connect(interaction.action)
 	interaction.toast.connect(hud.show_toast)
 	interaction.gather_progress.connect(hud.set_progress)
@@ -99,6 +123,11 @@ func _build_ui() -> void:
 	bag_panel = InventoryPanel.new()
 	ui.add_child(bag_panel)
 	bag_panel.bind(world.player_inventory)
+	bag_panel.bind_equipment(world.active_character().equipment)
+	skill_panel = SkillPanel.new()
+	ui.add_child(skill_panel)
+	bag_panel.skills_pressed.connect(func() -> void: skill_panel.open_for(world))
+	skill_panel.choices_changed.connect(_on_equipment_changed)
 
 	craft_panel = CraftingPanel.new()
 	ui.add_child(craft_panel)
@@ -127,6 +156,10 @@ func _build_ui() -> void:
 	world.population.party_event.connect(func(key: String, who: String) -> void: hud.show_toast(tr(key) % who))
 	_on_party_changed()
 
+	death_screen = DeathScreen.new()
+	ui.add_child(death_screen)
+	death_screen.respawn_pressed.connect(_respawn)
+
 	pause_menu = PauseMenu.new()
 	pause_menu.characters_pressed.connect(_open_characters)
 	ui.add_child(pause_menu)
@@ -135,6 +168,7 @@ func _build_ui() -> void:
 func _process(delta: float) -> void:
 	player.camera_yaw = camera_rig.yaw
 	world.player_position = player.global_position
+	_update_combat_hud()
 	if _mouse_move_held and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		_mouse_move_held = false
 	if _mouse_move_held:
@@ -152,7 +186,131 @@ func _on_sim_tick(_tick: int, _dt: float) -> void:
 func _on_inventory_changed() -> void:
 	var inv := world.player_inventory
 	hud.set_load(inv.total_weight(), inv.capacity)
-	player.load_speed_factor = inv.speed_multiplier()
+
+
+# --- Combat ------------------------------------------------------------------
+
+func _update_combat_hud() -> void:
+	var u := world.player_unit
+	var t := GameClock.sim_time
+	hud.set_health(u.hp, u.max_hp)
+	hud.set_energy(u.energy, u.max_energy)
+	var skills := world.player_skills()
+	for i in skills.size():
+		var sid := skills[i]
+		if sid == &"":
+			hud.set_skill_state(i, 0.0, 0.0, false)
+			continue
+		var sk: SkillDef = Data.gd.skills[sid]
+		var left := u.cooldown_left(sid, t)
+		hud.set_skill_state(i, left / maxf(0.01, sk.cooldown), left, u.energy >= sk.cost)
+	var tgt := player_combat.target()
+	if tgt:
+		hud.set_target("%s T%d" % [tr(world.monsters.def_of(tgt.id).name_key()), world.monsters.tier_of(tgt.id)] if world.monsters.def_of(tgt.id) else tgt.display_name, tgt.hp_ratio())
+	else:
+		hud.set_target("", -1.0)
+	var stunned := u.is_stunned(t) or not u.alive
+	player.load_speed_factor = 0.0 if stunned else world.player_inventory.speed_multiplier() * u.speed_mult(t)
+
+
+func _on_equipment_changed() -> void:
+	world.refresh_player_unit()
+	var names: Array[String] = []
+	for sid in world.player_skills():
+		names.append(tr(Data.gd.skills[sid].name_key()) if sid != &"" else "")
+	hud.set_skills(names)
+
+
+func _use_skill(index: int, keyboard: bool) -> void:
+	var aim: Variant = null
+	var skills := world.player_skills()
+	if keyboard and index < skills.size() and skills[index] != &"" and Data.gd.skills[skills[index]].is_aimed() \
+			and not GameInput.is_touch_ui_enabled():
+		aim = _mouse_ground_point()
+	interaction.cancel()
+	player_combat.use_skill(index, aim)
+
+
+func _mouse_ground_point() -> Variant:
+	var cam := camera_rig.camera
+	var mp := get_viewport().get_mouse_position()
+	return Plane(Vector3.UP, 0.0).intersects_ray(cam.project_ray_origin(mp), cam.project_ray_normal(mp))
+
+
+## Drag on a skill button: world point from the drag offset (camera-relative).
+func _aim_point(sk: SkillDef, offset: Vector2) -> Vector3:
+	var dir := MoveMath.input_to_world(offset.normalized(), camera_rig.yaw)
+	var dist := sk.reach * offset.length() if sk.shape == &"circle" else sk.reach
+	var p := player.global_position
+	return Vector3(p.x, 0, p.z) + dir * maxf(0.5, dist)
+
+
+func _on_skill_aim_changed(slot: int, offset: Vector2, active: bool) -> void:
+	var skills := world.player_skills()
+	var sid: StringName = skills[slot - 1] if slot - 1 < skills.size() else &""
+	if not active or sid == &"" or not Data.gd.skills[sid].is_aimed():
+		if _aim_indicator:
+			_aim_indicator.queue_free()
+			_aim_indicator = null
+		return
+	var sk: SkillDef = Data.gd.skills[sid]
+	var origin := Vector3(player.global_position.x, 0, player.global_position.z)
+	var point := _aim_point(sk, offset)
+	var dir := (point - origin).normalized()
+	if _aim_indicator == null or _aim_skill != sid:
+		if _aim_indicator:
+			_aim_indicator.queue_free()
+		_aim_indicator = TelegraphView.new()
+		add_child(_aim_indicator)
+		_aim_indicator.setup({"shape": sk.shape, "origin": origin, "point": point, "dir": dir, "radius": sk.radius,
+			"reach": sk.reach, "angle": sk.angle, "width": sk.width, "duration": 0.0, "team": &"player"})
+		_aim_skill = sid
+	_aim_indicator.place(origin, point, dir)
+
+
+func _on_skill_aimed(slot: int, offset: Vector2) -> void:
+	var skills := world.player_skills()
+	var sid: StringName = skills[slot - 1] if slot - 1 < skills.size() else &""
+	if sid == &"":
+		return
+	var sk: SkillDef = Data.gd.skills[sid]
+	interaction.cancel()
+	player_combat.use_skill(slot - 1, _aim_point(sk, offset) if sk.is_aimed() else null)
+
+
+func _on_combat_event(e: Dictionary) -> void:
+	if e["type"] == "dash" and e["id"] == &"player":
+		player.stop()
+		player.global_position = Vector3(e["to"].x, player.global_position.y, e["to"].z)
+		world.player_position = player.global_position
+
+
+func _on_player_died() -> void:
+	interaction.cancel()
+	player_combat.clear_target()
+	player.stop()
+	player.set_physics_process(false)
+	death_screen.open(float(Data.gd.combat.get("player", {}).get("respawn_seconds", 5.0)))
+
+
+func _respawn() -> void:
+	world.respawn_player(GameClock.sim_time)
+	player.global_position = world.player_position
+	player.velocity = Vector3.ZERO
+	player.set_physics_process(true)
+	camera_rig.snap_to_target()
+
+
+func _on_player_looted(items: Dictionary, silver: int, lost: int) -> void:
+	var parts := PackedStringArray()
+	for id: StringName in items:
+		parts.append("+%d %s" % [items[id], Data.item_name(id)])
+	if silver > 0:
+		parts.append(tr("HUD_SILVER") % silver)
+	if not parts.is_empty():
+		FloatingText.spawn(self, player.global_position + Vector3(0, 2.6, 0), "  ".join(parts), Color("ffe08a"))
+	if lost > 0:
+		hud.show_toast(tr("LOOT_BAG_FULL"))
 
 
 func _on_station_opened(station: StringName) -> void:
@@ -235,7 +393,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	for i in 6:
 		if event.is_action_pressed("skill_%d" % (i + 1)):
-			hud.show_toast(tr("HUD_SKILL_SOON") % (i + 1))
+			_use_skill(i, true)
 
 	# Touch: tap = interact/walk, 1-finger drag = rotate, pinch = zoom.
 	var st := event as InputEventScreenTouch
@@ -285,12 +443,20 @@ func _notification(what: int) -> void:
 ## Tap/click in the world. Returns true if it hit something interactive.
 func _tap(screen_pos: Vector2) -> bool:
 	var hit := _pick(screen_pos)
+	if not world.player_unit.alive:
+		return true
+	if hit is MonsterView:
+		interaction.cancel()
+		player_combat.select((hit as MonsterView).unit.id, true)
+		return true
 	if hit is AgentView:
 		member_card.open_for(world, (hit as AgentView).agent.id)
 		return true
 	if hit and interaction.interact_with(hit):
+		player_combat.disengage()
 		return true
 	interaction.cancel()
+	player_combat.disengage()
 	_walk_to_screen_point(screen_pos)
 	return false
 
@@ -356,7 +522,8 @@ func _build_environment() -> void:
 const DEV_COMMANDS: PackedStringArray = ["tp", "speed", "pos", "give", "items", "clearbag", "resetnodes", "save", "wipesave",
 	"silver", "market", "book", "skiptime", "traders", "marketreset",
 	"agents", "agent", "tpagent", "econ", "agentsim", "agentviews", "agentpanel",
-	"chars", "newchar", "switchchar", "activity", "invite", "dismiss", "party"]
+	"chars", "newchar", "switchchar", "activity", "invite", "dismiss", "party",
+	"god", "heal", "gear", "tpcamp", "killnear", "monsters"]
 
 
 func _register_dev_commands() -> void:
@@ -389,6 +556,12 @@ func _register_dev_commands() -> void:
 	DevConsole.register("invite", _cmd_invite, "Invite to party (near = closest agent)", "<id|near> [pay|silver/h]")
 	DevConsole.register("dismiss", _cmd_dismiss, "Remove from party", "<id|all>")
 	DevConsole.register("party", _cmd_party, "Show the party")
+	DevConsole.register("god", _cmd_god, "Invulnerable on/off", "[on|off]")
+	DevConsole.register("heal", _cmd_heal, "Full health and energy, no cooldowns")
+	DevConsole.register("gear", _cmd_gear, "Wear a weapon + armor set", "<sword|bow|fire_staff|holy_staff> <plate|leather|cloth> [tier]")
+	DevConsole.register("tpcamp", _cmd_tpcamp, "Teleport next to a monster camp", "<wolf|boar|bandit> [tier]")
+	DevConsole.register("killnear", _cmd_killnear, "Kill monsters within 15 m (loot included)")
+	DevConsole.register("monsters", _cmd_monsters, "Monster camps and their state")
 
 
 func _unregister_dev_commands() -> void:
@@ -646,4 +819,76 @@ func _cmd_party(_args: PackedStringArray) -> String:
 	for id in pop.party:
 		var a: Agent = pop.by_id[id]
 		lines.append("%s %s · %s · %d/h · bag %.0f kg" % [id, a.display_name, pop.describe_task(a), pop.party_pay.get(id, 0), a.inventory.total_weight()])
+	return "\n".join(lines)
+
+
+var _god: bool = false
+
+
+func _cmd_god(args: PackedStringArray) -> String:
+	_god = args.is_empty() or args[0] != "off"
+	if _god and not world.combat.event.is_connected(_god_heal):
+		world.combat.event.connect(_god_heal)
+	elif not _god and world.combat.event.is_connected(_god_heal):
+		world.combat.event.disconnect(_god_heal)
+	return "god mode: %s" % ("on" if _god else "off")
+
+
+func _god_heal(e: Dictionary) -> void:
+	if e["type"] == "damage" and e["id"] == &"player":
+		world.player_unit.hp = world.player_unit.max_hp
+
+
+func _cmd_heal(_args: PackedStringArray) -> String:
+	var u := world.player_unit
+	if not u.alive:
+		_respawn()
+		death_screen.hide()
+	u.hp = u.max_hp
+	u.energy = u.max_energy
+	u.cooldowns.clear()
+	return "healed"
+
+
+func _cmd_gear(args: PackedStringArray) -> String:
+	if args.size() < 2:
+		return "Usage: gear <sword|bow|fire_staff|holy_staff> <plate|leather|cloth> [tier]"
+	var tier := clampi(args[2].to_int(), 1, 3) if args.size() > 2 else 1
+	var eq := world.active_character().equipment
+	var ids := ["%s_t%d" % [args[0], tier]]
+	for slot in ["head", "chest", "feet"]:
+		ids.append("%s_%s_t%d" % [args[1], slot, tier])
+	for id: String in ids:
+		if not Data.gd.items.has(StringName(id)):
+			return "Unknown item %s" % id
+		eq.wear(StringName(id))
+	return "Wearing %s" % ", ".join(ids)
+
+
+func _cmd_tpcamp(args: PackedStringArray) -> String:
+	var kind := StringName(args[0]) if not args.is_empty() else &"wolf"
+	var tier := args[1].to_int() if args.size() > 1 else 1
+	for m in world.monsters.monsters:
+		if m["def"].id == kind and m["tier"] == tier:
+			var h: Vector3 = m["home"]
+			return _cmd_tp(PackedStringArray([str(h.x + 12.0), str(h.z)]))
+	return "No camp %s T%d" % [kind, tier]
+
+
+func _cmd_killnear(_args: PackedStringArray) -> String:
+	var n := 0
+	for m in world.monsters.monsters:
+		var u: Combatant = m["unit"]
+		if u.alive and u.position.distance_to(player.global_position) < 15.0:
+			world.combat._damage(world.player_unit, u, 1.0e9, "true", true)
+			n += 1
+	return "Killed %d" % n
+
+
+func _cmd_monsters(_args: PackedStringArray) -> String:
+	var lines := PackedStringArray()
+	for m in world.monsters.monsters:
+		var u: Combatant = m["unit"]
+		lines.append("%s %s T%d hp %d/%d %s" % [u.id, m["def"].id, m["tier"], u.hp, u.max_hp,
+			("→ " + String(u.target)) if u.target != &"" else ("dead %ds" % (m["respawn_at"] - GameClock.sim_time) if not u.alive else "")])
 	return "\n".join(lines)

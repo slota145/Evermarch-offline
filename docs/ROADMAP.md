@@ -75,14 +75,19 @@ Wcześnie, bo ułatwia testowanie każdego następnego etapu na telefonie.
 - [x] System party: zapraszanie agentów (za darmo lub za srebro/h) i własnych postaci, podążanie, wspólne zbieranie obok lidera, przejmowanie/kupno z ich toreb
 - [ ] Później: wspólne cele bojowe w party (M7), więcej ustawień zachowania (handel, wytwarzanie)
 
-## M7: Walka i śmierć 🟩
-- [ ] Statystyki, obrażenia, leczenie, efekty (dane)
-- [ ] Umiejętności z broni (wybór skilli na slot), cooldowny, przyciski dotykowe
-- [ ] Telegrafy ataków obszarowych (kręgi/stożki na ziemi)
-- [ ] Potwory PvE: wilk, dzik, bandyta (greybox), respawn, loot
+## M7a: Walka 🟩 ✅
+- [x] Statystyki, obrażenia, leczenie, efekty (dane: `combat.json`)
+- [x] Ekwipunek: broń + głowa/tułów/stopy; 4 bronie (miecz, łuk, kostur ognia, kostur światła) i 3 typy zbroi (płyty, skóra, szata), T1–T3, wytwarzane w zbrojowni
+- [x] Umiejętności z broni (wybór skilli na slot Q/W), E i umiejętności zbroi, cooldowny, energia, przyciski dotykowe (tap = auto-cel, przeciągnięcie = celowanie), klawisze 1–6 celują myszką
+- [x] Telegrafy ataków obszarowych (kręgi/stożki/linie na ziemi)
+- [x] Potwory PvE: wilk, dzik, bandyta (greybox, T1–T3), respawn, loot (skóry, tkaniny, srebro)
+- [x] Śmierć i odrodzenie w mieście (bez kar do czasu stref)
+
+## M7b: Śmierć, strefy i walczący agenci 🟩
 - [ ] Specjalizacje bojowe rozwijane przez używanie broni/zbroi
-- [ ] Śmierć i strefy (niebieska/żółta/czerwona/czarna), utrata przedmiotów, wytrzymałość i naprawy
-- [ ] Agenci walczą z mobami; PK agentów + przełącznik „bez PK” w ustawieniach świata
+- [ ] Strefy (niebieska/żółta/czerwona/czarna), utrata przedmiotów, wytrzymałość i naprawy
+- [ ] Agenci walczą z mobami (i są widoczni dla potworów); członkowie drużyny walczą razem z graczem
+- [ ] PK agentów + przełącznik „bez PK” w ustawieniach świata
 
 ## M8: Otwarty świat z sektorami 🟪
 - [ ] Siatka sektorów + streaming (ładowanie/zwalnianie w tle, bez zacięć)

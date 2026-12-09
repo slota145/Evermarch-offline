@@ -1,8 +1,16 @@
 class_name InventoryPanel
 extends WindowPanel
-## The player's bag: slot grid, weight, and details of the selected item.
+## The player's bag: worn equipment, slot grid, weight, details of the selected item
+## (equip / take off) and the skill choice window.
+
+signal skills_pressed
 
 var inventory: Inventory
+var equipment: Equipment
+var _equip_slots: Array[ItemSlot] = []
+var _equip_selected: int = -1
+var _action_row: HBoxContainer
+var _action_btn: Button
 var _summary: Label
 var _grid: GridContainer
 var _details: Label
@@ -12,6 +20,21 @@ var _selected: int = -1
 
 func _ready() -> void:
 	set_title(tr("BAG_TITLE"))
+	var eq_row := HBoxContainer.new()
+	eq_row.add_theme_constant_override("separation", 6)
+	body.add_child(eq_row)
+	for i in Equipment.SLOTS.size():
+		var s := ItemSlot.new()
+		s.custom_minimum_size = Vector2(80, 80)
+		s.pressed.connect(_select_equip.bind(i))
+		eq_row.add_child(s)
+		_equip_slots.append(s)
+	var skills_btn := Button.new()
+	skills_btn.text = "BAG_SKILLS"
+	skills_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	skills_btn.custom_minimum_size.y = 80
+	skills_btn.pressed.connect(func() -> void: skills_pressed.emit())
+	eq_row.add_child(skills_btn)
 	_summary = Label.new()
 	body.add_child(_summary)
 	var scroll := ScrollContainer.new()
@@ -26,6 +49,12 @@ func _ready() -> void:
 	_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_details.custom_minimum_size.y = 60
 	body.add_child(_details)
+	_action_row = HBoxContainer.new()
+	body.add_child(_action_row)
+	_action_btn = Button.new()
+	_action_btn.custom_minimum_size = Vector2(200, 56)
+	_action_btn.pressed.connect(_on_action)
+	_action_row.add_child(_action_btn)
 	ScreenLayout.layout_changed.connect(_on_layout)
 	_on_layout(ScreenLayout.is_portrait)
 
@@ -44,6 +73,12 @@ func bind(inv: Inventory) -> void:
 	_refresh()
 
 
+func bind_equipment(eq: Equipment) -> void:
+	equipment = eq
+	eq.changed.connect(_refresh)
+	_refresh()
+
+
 func open() -> void:
 	super.open()
 	_refresh()
@@ -51,12 +86,31 @@ func open() -> void:
 
 func _on_layout(is_portrait: bool) -> void:
 	_grid.columns = 6 if is_portrait else 8
-	set_body_size(Vector2(600, 900) if is_portrait else Vector2(780, 560))
+	set_body_size(Vector2(600, 1000) if is_portrait else Vector2(820, 640))
 
 
 func _select(i: int) -> void:
 	_selected = i
+	_equip_selected = -1
 	_refresh_details()
+
+
+func _select_equip(i: int) -> void:
+	_equip_selected = i
+	_selected = -1
+	_refresh_details()
+
+
+func _on_action() -> void:
+	var err := ""
+	if _equip_selected >= 0:
+		err = equipment.unequip(Equipment.SLOTS[_equip_selected], inventory)
+	elif _selected >= 0 and not inventory.slots[_selected].is_empty():
+		err = equipment.equip(inventory.slots[_selected]["id"], inventory)
+		_selected = -1
+	if not err.is_empty():
+		_details.text = tr(err)
+	_refresh()
 
 
 func _refresh() -> void:
@@ -65,6 +119,12 @@ func _refresh() -> void:
 	set_title(tr("BAG_TITLE"))
 	for i in _slots.size():
 		_slots[i].show_slot(inventory.slots[i])
+	if equipment:
+		for i in Equipment.SLOTS.size():
+			var id := equipment.item_in(Equipment.SLOTS[i])
+			_equip_slots[i].show_slot({"id": id, "count": 1} if id != &"" else {})
+			if id == &"":
+				_equip_slots[i].show_placeholder(tr("EQUIP_SLOT_" + String(Equipment.SLOTS[i]).to_upper()))
 	_summary.text = tr("BAG_SUMMARY") % [inventory.used_slots(), inventory.slots.size(), inventory.total_weight(), inventory.capacity]
 	if inventory.load_ratio() > 1.0:
 		_summary.add_theme_color_override("font_color", Color("ff8a6a"))
@@ -74,6 +134,17 @@ func _refresh() -> void:
 
 
 func _refresh_details() -> void:
+	_action_row.visible = false
+	if equipment and _equip_selected >= 0:
+		var eid := equipment.item_in(Equipment.SLOTS[_equip_selected])
+		if eid == &"":
+			_details.text = tr("EQUIP_EMPTY")
+			return
+		var edef := Data.gd.item(eid)
+		_details.text = "%s  ·  T%d  ·  %s\n%s" % [Data.item_name(eid), edef.tier, tr("EQUIP_WORN"), SkillText.gear(Data.gd, edef)]
+		_action_btn.text = "EQUIP_TAKE_OFF"
+		_action_row.visible = true
+		return
 	if _selected < 0 or _selected >= inventory.slots.size() or inventory.slots[_selected].is_empty():
 		_details.text = tr("BAG_HINT")
 		return
@@ -82,3 +153,7 @@ func _refresh_details() -> void:
 	_details.text = "%s  ·  T%d  ·  %s ×%d  ·  %.1f kg" % [
 		Data.item_name(def.id), def.tier, tr("CATEGORY_" + String(def.category).to_upper()),
 		slot["count"], def.weight * int(slot["count"])]
+	if equipment and def.equip_slot() != &"":
+		_details.text += "\n" + SkillText.gear(Data.gd, def)
+		_action_btn.text = "EQUIP_PUT_ON"
+		_action_row.visible = true

@@ -21,6 +21,8 @@ var demand_price: float = 0.95
 ## City shop: item -> price ratio to base. Always for sale, unlimited (a price ceiling;
 ## silver paid leaves the economy).
 var shop: Dictionary[StringName, float] = {}
+## Monster camps around the city: {monster, tier, pos (absolute world x, z), count}.
+var camps: Array[Dictionary] = []
 
 
 static func from_dict(d: Dictionary) -> CityDef:
@@ -43,6 +45,9 @@ static func from_dict(d: Dictionary) -> CityDef:
 	var sh: Dictionary = d.get("shop", {})
 	for k: String in sh:
 		c.shop[StringName(k)] = float(sh[k])
+	for camp: Dictionary in d.get("camps", []):
+		c.camps.append({"monster": StringName(str(camp.get("monster", ""))), "tier": clampi(int(camp.get("tier", 1)), 1, 3),
+			"pos": _v(camp.get("pos", [0, 0])), "count": maxi(1, int(camp.get("count", 1)))})
 	return c
 
 

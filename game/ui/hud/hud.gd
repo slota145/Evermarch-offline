@@ -5,6 +5,10 @@ extends Control
 
 signal menu_pressed
 signal skill_pressed(slot: int)
+## Skill button dragged to aim (slot 1–6, offset in screen axes, length 0–1).
+signal skill_aim_changed(slot: int, offset: Vector2, active: bool)
+signal skill_aimed(slot: int, offset: Vector2)
+signal target_clear_pressed
 signal action_pressed
 signal bag_pressed
 signal party_member_pressed(id: StringName)
@@ -26,6 +30,10 @@ var _bag_button: Button
 var _weight_label: Label
 var _silver_label: Label
 var _party_box: VBoxContainer
+var _skill_buttons: Array[SkillButton] = []
+var _target_panel: PanelContainer
+var _target_name: Label
+var _target_bar: ProgressBar
 var _progress: ProgressBar
 var _toast: Label
 var _toast_tween: Tween
@@ -71,6 +79,33 @@ func _place_party_box() -> void:
 func set_health(value: float, max_value: float) -> void:
 	_hp_bar.max_value = max_value
 	_hp_bar.value = value
+
+
+func set_energy(value: float, max_value: float) -> void:
+	_energy_bar.max_value = max_value
+	_energy_bar.value = value
+
+
+## Names of the six skills ("" = empty slot).
+func set_skills(names: Array[String]) -> void:
+	for i in _skill_buttons.size():
+		var b := _skill_buttons[i]
+		b.skill_name = names[i] if i < names.size() else ""
+		b.empty = b.skill_name.is_empty()
+		b.queue_redraw()
+
+
+func set_skill_state(i: int, ratio: float, left: float, usable: bool) -> void:
+	if i < _skill_buttons.size():
+		_skill_buttons[i].set_state(ratio, left, usable)
+
+
+## Selected enemy: name and health (hidden when `ratio` < 0).
+func set_target(text_value: String, ratio: float) -> void:
+	_target_panel.visible = ratio >= 0.0
+	if ratio >= 0.0:
+		_target_name.text = text_value
+		_target_bar.value = ratio * 100.0
 
 
 func set_action_text(key: String) -> void:
@@ -191,13 +226,35 @@ func _build() -> void:
 	_skills.add_theme_constant_override("h_separation", 6)
 	_skills.add_theme_constant_override("v_separation", 6)
 	for i in SKILL_SLOTS:
-		var b := Button.new()
-		b.text = str(i + 1)
-		b.focus_mode = Control.FOCUS_NONE
-		b.custom_minimum_size = Vector2(64, 64)
-		b.pressed.connect(func() -> void: skill_pressed.emit(i + 1))
+		var b := SkillButton.new()
+		b.index = i
+		b.tapped.connect(func(idx: int) -> void: skill_pressed.emit(idx + 1))
+		b.aim_changed.connect(func(idx: int, off: Vector2, active: bool) -> void: skill_aim_changed.emit(idx + 1, off, active))
+		b.aimed.connect(func(idx: int, off: Vector2) -> void: skill_aimed.emit(idx + 1, off))
 		_skills.add_child(b)
+		_skill_buttons.append(b)
 	_frame.add_child(_skills)
+
+	_target_panel = PanelContainer.new()
+	_target_panel.visible = false
+	var tbox := HBoxContainer.new()
+	_target_panel.add_child(tbox)
+	var tv := VBoxContainer.new()
+	tv.custom_minimum_size.x = 200
+	tbox.add_child(tv)
+	_target_name = Label.new()
+	_target_name.add_theme_font_size_override("font_size", 16)
+	_target_name.add_theme_color_override("font_color", Color("ffb0a0"))
+	tv.add_child(_target_name)
+	_target_bar = _make_bar(Color("d04030"))
+	tv.add_child(_target_bar)
+	var tclose := Button.new()
+	tclose.text = "✕"
+	tclose.focus_mode = Control.FOCUS_NONE
+	tclose.custom_minimum_size = Vector2(44, 44)
+	tclose.pressed.connect(func() -> void: target_clear_pressed.emit())
+	tbox.add_child(tclose)
+	_frame.add_child(_target_panel)
 
 	_action_button = Button.new()
 	_action_button.text = "HUD_ACTION"
@@ -242,6 +299,7 @@ func _apply_layout(is_portrait: bool) -> void:
 		_place(_skills, Vector2(0.5, 1), Vector2(0.5, 1), Vector2(-skills_size.x / 2, -skills_size.y))
 		_place(_bag_button, Vector2(1, 1), Vector2(1, 1), Vector2(-96 - PAD - 96, -56))
 		_place(_progress, Vector2(0.5, 1), Vector2(0.5, 1), Vector2(-140, -skills_size.y - PAD - 30))
+	_place(_target_panel, Vector2(0.5, 0), Vector2(0.5, 0), Vector2(-130, 44 if is_portrait else 40))
 	_toast.anchor_left = 0.0
 	_toast.anchor_right = 1.0
 	_toast.anchor_top = 0.3

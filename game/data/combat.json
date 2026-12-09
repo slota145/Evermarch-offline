@@ -1,0 +1,870 @@
+{
+ "player": {
+  "max_hp": 1200,
+  "max_energy": 100,
+  "energy_regen": 4.0,
+  "hp_regen": 3.0,
+  "hp_regen_ooc": 40.0,
+  "ooc_seconds": 6.0,
+  "respawn_seconds": 5.0
+ },
+ "tier_mult": 0.3,
+ "resist_k": 100,
+ "weapons": {
+  "sword": {
+   "auto": "sword_auto",
+   "q": [
+    "sword_slash",
+    "sword_bleed"
+   ],
+   "w": [
+    "sword_charge",
+    "sword_whirl"
+   ],
+   "e": [
+    "sword_cleave"
+   ]
+  },
+  "bow": {
+   "auto": "bow_auto",
+   "q": [
+    "bow_quick",
+    "bow_poison"
+   ],
+   "w": [
+    "bow_leap",
+    "bow_slow"
+   ],
+   "e": [
+    "bow_rain"
+   ]
+  },
+  "fire_staff": {
+   "auto": "fire_auto",
+   "q": [
+    "fire_bolt",
+    "fire_ignite"
+   ],
+   "w": [
+    "fire_ring",
+    "fire_wall"
+   ],
+   "e": [
+    "fire_meteor"
+   ]
+  },
+  "holy_staff": {
+   "auto": "holy_auto",
+   "q": [
+    "holy_heal",
+    "holy_renew"
+   ],
+   "w": [
+    "holy_shield",
+    "holy_flash"
+   ],
+   "e": [
+    "holy_grand"
+   ]
+  }
+ },
+ "unarmed": "sword_auto",
+ "armor": {
+  "plate": {
+   "head": {
+    "max_hp": 75,
+    "armor": 15,
+    "resist": 5
+   },
+   "chest": {
+    "max_hp": 150,
+    "armor": 30,
+    "resist": 10,
+    "speed_pct": -3
+   },
+   "feet": {
+    "max_hp": 75,
+    "armor": 15,
+    "resist": 5
+   }
+  },
+  "leather": {
+   "head": {
+    "max_hp": 50,
+    "armor": 8,
+    "resist": 5,
+    "damage_pct": 3
+   },
+   "chest": {
+    "max_hp": 100,
+    "armor": 15,
+    "resist": 10,
+    "damage_pct": 5
+   },
+   "feet": {
+    "max_hp": 50,
+    "armor": 8,
+    "resist": 5,
+    "speed_pct": 3
+   }
+  },
+  "cloth": {
+   "head": {
+    "max_hp": 30,
+    "armor": 3,
+    "resist": 12,
+    "max_energy": 15
+   },
+   "chest": {
+    "max_hp": 60,
+    "armor": 5,
+    "resist": 25,
+    "max_energy": 30,
+    "energy_regen": 1.0
+   },
+   "feet": {
+    "max_hp": 30,
+    "armor": 3,
+    "resist": 12,
+    "energy_regen": 0.5
+   }
+  }
+ },
+ "skills": [
+  {
+   "id": "sword_auto",
+   "slot": "auto",
+   "cooldown": 1.2,
+   "cost": 0,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 60,
+     "kind": "phys"
+    }
+   ],
+   "range": 2.6
+  },
+  {
+   "id": "sword_slash",
+   "slot": "q",
+   "cooldown": 3,
+   "cost": 5,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 140,
+     "kind": "phys"
+    }
+   ],
+   "range": 3.0
+  },
+  {
+   "id": "sword_bleed",
+   "slot": "q",
+   "cooldown": 5,
+   "cost": 8,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 80,
+     "kind": "phys"
+    },
+    {
+     "type": "dot",
+     "amount": 25,
+     "ticks": 5,
+     "interval": 1.0,
+     "kind": "phys"
+    }
+   ],
+   "range": 3.0
+  },
+  {
+   "id": "sword_charge",
+   "slot": "w",
+   "cooldown": 10,
+   "cost": 12,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "dash",
+     "to": "target"
+    },
+    {
+     "type": "damage",
+     "amount": 100,
+     "kind": "phys"
+    },
+    {
+     "type": "stun",
+     "duration": 0.8
+    }
+   ],
+   "range": 10.0
+  },
+  {
+   "id": "sword_whirl",
+   "slot": "w",
+   "cooldown": 8,
+   "cost": 12,
+   "shape": "self_circle",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 160,
+     "kind": "phys"
+    }
+   ],
+   "radius": 3.5,
+   "cast": 0.3
+  },
+  {
+   "id": "sword_cleave",
+   "slot": "e",
+   "cooldown": 20,
+   "cost": 25,
+   "shape": "cone",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 400,
+     "kind": "phys"
+    }
+   ],
+   "range": 5.0,
+   "angle": 100,
+   "cast": 0.6
+  },
+  {
+   "id": "bow_auto",
+   "slot": "auto",
+   "cooldown": 1.0,
+   "cost": 0,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 50,
+     "kind": "phys"
+    }
+   ],
+   "range": 11.0
+  },
+  {
+   "id": "bow_quick",
+   "slot": "q",
+   "cooldown": 2.5,
+   "cost": 5,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 120,
+     "kind": "phys"
+    }
+   ],
+   "range": 12.0
+  },
+  {
+   "id": "bow_poison",
+   "slot": "q",
+   "cooldown": 6,
+   "cost": 8,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 60,
+     "kind": "phys"
+    },
+    {
+     "type": "dot",
+     "amount": 30,
+     "ticks": 5,
+     "interval": 1.0,
+     "kind": "magic"
+    }
+   ],
+   "range": 12.0
+  },
+  {
+   "id": "bow_leap",
+   "slot": "w",
+   "cooldown": 10,
+   "cost": 10,
+   "shape": "self",
+   "effects": [
+    {
+     "type": "dash",
+     "to": "back",
+     "distance": 6.0
+    },
+    {
+     "type": "buff",
+     "stat": "speed_pct",
+     "amount": 30,
+     "duration": 2.0
+    }
+   ]
+  },
+  {
+   "id": "bow_slow",
+   "slot": "w",
+   "cooldown": 8,
+   "cost": 10,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 100,
+     "kind": "phys"
+    },
+    {
+     "type": "slow",
+     "amount": 40,
+     "duration": 3.0
+    }
+   ],
+   "range": 12.0
+  },
+  {
+   "id": "bow_rain",
+   "slot": "e",
+   "cooldown": 20,
+   "cost": 25,
+   "shape": "circle",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 380,
+     "kind": "phys"
+    }
+   ],
+   "range": 14.0,
+   "radius": 4.0,
+   "cast": 0.8
+  },
+  {
+   "id": "fire_auto",
+   "slot": "auto",
+   "cooldown": 1.3,
+   "cost": 0,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 55,
+     "kind": "magic"
+    }
+   ],
+   "range": 10.0
+  },
+  {
+   "id": "fire_bolt",
+   "slot": "q",
+   "cooldown": 3,
+   "cost": 8,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 150,
+     "kind": "magic"
+    }
+   ],
+   "range": 11.0
+  },
+  {
+   "id": "fire_ignite",
+   "slot": "q",
+   "cooldown": 6,
+   "cost": 10,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "dot",
+     "amount": 45,
+     "ticks": 6,
+     "interval": 1.0,
+     "kind": "magic"
+    }
+   ],
+   "range": 11.0
+  },
+  {
+   "id": "fire_ring",
+   "slot": "w",
+   "cooldown": 9,
+   "cost": 14,
+   "shape": "self_circle",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 140,
+     "kind": "magic"
+    },
+    {
+     "type": "slow",
+     "amount": 30,
+     "duration": 2.0
+    }
+   ],
+   "radius": 4.0,
+   "cast": 0.3
+  },
+  {
+   "id": "fire_wall",
+   "slot": "w",
+   "cooldown": 9,
+   "cost": 14,
+   "shape": "line",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 200,
+     "kind": "magic"
+    }
+   ],
+   "range": 8.0,
+   "width": 2.5,
+   "cast": 0.5
+  },
+  {
+   "id": "fire_meteor",
+   "slot": "e",
+   "cooldown": 25,
+   "cost": 30,
+   "shape": "circle",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 550,
+     "kind": "magic"
+    },
+    {
+     "type": "stun",
+     "duration": 1.0
+    }
+   ],
+   "range": 13.0,
+   "radius": 3.5,
+   "cast": 1.2
+  },
+  {
+   "id": "holy_auto",
+   "slot": "auto",
+   "cooldown": 1.3,
+   "cost": 0,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 40,
+     "kind": "magic"
+    }
+   ],
+   "range": 10.0
+  },
+  {
+   "id": "holy_heal",
+   "slot": "q",
+   "cooldown": 3,
+   "cost": 10,
+   "shape": "self",
+   "effects": [
+    {
+     "type": "heal",
+     "amount": 220
+    }
+   ]
+  },
+  {
+   "id": "holy_renew",
+   "slot": "q",
+   "cooldown": 6,
+   "cost": 10,
+   "shape": "self",
+   "effects": [
+    {
+     "type": "hot",
+     "amount": 60,
+     "ticks": 6,
+     "interval": 1.0
+    }
+   ]
+  },
+  {
+   "id": "holy_shield",
+   "slot": "w",
+   "cooldown": 12,
+   "cost": 15,
+   "shape": "self",
+   "effects": [
+    {
+     "type": "shield",
+     "amount": 300,
+     "duration": 5.0
+    }
+   ]
+  },
+  {
+   "id": "holy_flash",
+   "slot": "w",
+   "cooldown": 8,
+   "cost": 12,
+   "shape": "self_circle",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 120,
+     "kind": "magic"
+    },
+    {
+     "type": "heal",
+     "amount": 100,
+     "self": true
+    }
+   ],
+   "radius": 4.0,
+   "cast": 0.2
+  },
+  {
+   "id": "holy_grand",
+   "slot": "e",
+   "cooldown": 25,
+   "cost": 30,
+   "shape": "self",
+   "effects": [
+    {
+     "type": "heal",
+     "amount": 700
+    }
+   ],
+   "cast": 0.8
+  },
+  {
+   "id": "plate_head",
+   "slot": "head",
+   "cooldown": 20,
+   "cost": 10,
+   "shape": "self",
+   "effects": [
+    {
+     "type": "buff",
+     "stat": "armor_pct",
+     "amount": 60,
+     "duration": 6.0
+    }
+   ]
+  },
+  {
+   "id": "plate_chest",
+   "slot": "chest",
+   "cooldown": 25,
+   "cost": 10,
+   "shape": "self",
+   "effects": [
+    {
+     "type": "shield",
+     "amount": 400,
+     "duration": 4.0
+    }
+   ]
+  },
+  {
+   "id": "plate_feet",
+   "slot": "feet",
+   "cooldown": 15,
+   "cost": 8,
+   "shape": "self",
+   "effects": [
+    {
+     "type": "buff",
+     "stat": "speed_pct",
+     "amount": 40,
+     "duration": 3.0
+    }
+   ]
+  },
+  {
+   "id": "leather_head",
+   "slot": "head",
+   "cooldown": 20,
+   "cost": 10,
+   "shape": "self",
+   "effects": [
+    {
+     "type": "buff",
+     "stat": "damage_pct",
+     "amount": 25,
+     "duration": 6.0
+    }
+   ]
+  },
+  {
+   "id": "leather_chest",
+   "slot": "chest",
+   "cooldown": 25,
+   "cost": 10,
+   "shape": "self",
+   "effects": [
+    {
+     "type": "hot",
+     "amount": 50,
+     "ticks": 6,
+     "interval": 1.0
+    }
+   ]
+  },
+  {
+   "id": "leather_feet",
+   "slot": "feet",
+   "cooldown": 15,
+   "cost": 8,
+   "shape": "self",
+   "effects": [
+    {
+     "type": "buff",
+     "stat": "speed_pct",
+     "amount": 60,
+     "duration": 3.0
+    }
+   ]
+  },
+  {
+   "id": "cloth_head",
+   "slot": "head",
+   "cooldown": 25,
+   "cost": 0,
+   "shape": "self",
+   "effects": [
+    {
+     "type": "energy",
+     "amount": 40
+    }
+   ]
+  },
+  {
+   "id": "cloth_chest",
+   "slot": "chest",
+   "cooldown": 22,
+   "cost": 10,
+   "shape": "self",
+   "effects": [
+    {
+     "type": "shield",
+     "amount": 300,
+     "duration": 5.0
+    }
+   ]
+  },
+  {
+   "id": "cloth_feet",
+   "slot": "feet",
+   "cooldown": 15,
+   "cost": 8,
+   "shape": "self",
+   "effects": [
+    {
+     "type": "dash",
+     "to": "forward",
+     "distance": 7.0
+    }
+   ]
+  },
+  {
+   "id": "wolf_bite",
+   "slot": "auto",
+   "cooldown": 1.3,
+   "cost": 0,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 35,
+     "kind": "phys"
+    }
+   ],
+   "range": 2.0
+  },
+  {
+   "id": "wolf_pounce",
+   "slot": "special",
+   "cooldown": 8,
+   "cost": 0,
+   "shape": "line",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 120,
+     "kind": "phys"
+    }
+   ],
+   "range": 6.0,
+   "width": 1.6,
+   "cast": 0.9
+  },
+  {
+   "id": "boar_gore",
+   "slot": "auto",
+   "cooldown": 1.6,
+   "cost": 0,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 45,
+     "kind": "phys"
+    }
+   ],
+   "range": 2.2
+  },
+  {
+   "id": "boar_charge",
+   "slot": "special",
+   "cooldown": 10,
+   "cost": 0,
+   "shape": "line",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 200,
+     "kind": "phys"
+    },
+    {
+     "type": "stun",
+     "duration": 1.0
+    }
+   ],
+   "range": 8.0,
+   "width": 2.0,
+   "cast": 1.1
+  },
+  {
+   "id": "bandit_hit",
+   "slot": "auto",
+   "cooldown": 1.2,
+   "cost": 0,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 40,
+     "kind": "phys"
+    }
+   ],
+   "range": 2.2
+  },
+  {
+   "id": "bandit_smash",
+   "slot": "special",
+   "cooldown": 9,
+   "cost": 0,
+   "shape": "self_circle",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 180,
+     "kind": "phys"
+    }
+   ],
+   "radius": 3.2,
+   "cast": 1.0
+  }
+ ],
+ "monsters": [
+  {
+   "id": "wolf",
+   "hp": 400,
+   "armor": 10,
+   "resist": 10,
+   "speed": 5.5,
+   "aggro": 8.0,
+   "leash": 22.0,
+   "auto": "wolf_bite",
+   "special": "wolf_pounce",
+   "respawn": 60,
+   "shape": "wolf",
+   "color": "4a4a58",
+   "loot": [
+    {
+     "item": "hide",
+     "min": 1,
+     "max": 2
+    }
+   ],
+   "silver": [
+    0,
+    0
+   ],
+   "wander": 4.0
+  },
+  {
+   "id": "boar",
+   "hp": 700,
+   "armor": 25,
+   "resist": 5,
+   "speed": 4.6,
+   "aggro": 6.0,
+   "leash": 20.0,
+   "auto": "boar_gore",
+   "special": "boar_charge",
+   "respawn": 90,
+   "shape": "boar",
+   "color": "7a5236",
+   "loot": [
+    {
+     "item": "hide",
+     "min": 2,
+     "max": 3
+    }
+   ],
+   "silver": [
+    0,
+    0
+   ],
+   "wander": 3.0
+  },
+  {
+   "id": "bandit",
+   "hp": 550,
+   "armor": 15,
+   "resist": 15,
+   "speed": 4.8,
+   "aggro": 9.0,
+   "leash": 22.0,
+   "auto": "bandit_hit",
+   "special": "bandit_smash",
+   "respawn": 120,
+   "shape": "bandit",
+   "color": "8c3b3b",
+   "loot": [
+    {
+     "item": "cloth",
+     "min": 1,
+     "max": 2
+    }
+   ],
+   "silver": [
+    15,
+    45
+   ],
+   "wander": 4.0
+  }
+ ],
+ "monster_tier": {
+  "hp": 0.9,
+  "damage": 0.6,
+  "armor": 0.5
+ },
+ "start_gear": [
+  "sword_t1",
+  "leather_head_t1",
+  "leather_chest_t1",
+  "leather_feet_t1"
+ ]
+}

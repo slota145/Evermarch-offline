@@ -301,5 +301,704 @@
    }
   ],
   "time": 3.0
+ },
+ {
+  "id": "sword_t1",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "bar_t1",
+    "count": 4
+   },
+   {
+    "item": "plank_t1",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "sword_t1",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "sword_t2",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "bar_t2",
+    "count": 4
+   },
+   {
+    "item": "plank_t2",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "sword_t2",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "sword_t3",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "bar_t3",
+    "count": 4
+   },
+   {
+    "item": "plank_t3",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "sword_t3",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "bow_t1",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "plank_t1",
+    "count": 5
+   }
+  ],
+  "outputs": [
+   {
+    "item": "bow_t1",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "bow_t2",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "plank_t2",
+    "count": 5
+   }
+  ],
+  "outputs": [
+   {
+    "item": "bow_t2",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "bow_t3",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "plank_t3",
+    "count": 5
+   }
+  ],
+  "outputs": [
+   {
+    "item": "bow_t3",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "fire_staff_t1",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "plank_t1",
+    "count": 3
+   },
+   {
+    "item": "bar_t1",
+    "count": 2
+   }
+  ],
+  "outputs": [
+   {
+    "item": "fire_staff_t1",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "fire_staff_t2",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "plank_t2",
+    "count": 3
+   },
+   {
+    "item": "bar_t2",
+    "count": 2
+   }
+  ],
+  "outputs": [
+   {
+    "item": "fire_staff_t2",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "fire_staff_t3",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "plank_t3",
+    "count": 3
+   },
+   {
+    "item": "bar_t3",
+    "count": 2
+   }
+  ],
+  "outputs": [
+   {
+    "item": "fire_staff_t3",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "holy_staff_t1",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "plank_t1",
+    "count": 3
+   },
+   {
+    "item": "block_t1",
+    "count": 2
+   }
+  ],
+  "outputs": [
+   {
+    "item": "holy_staff_t1",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "holy_staff_t2",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "plank_t2",
+    "count": 3
+   },
+   {
+    "item": "block_t2",
+    "count": 2
+   }
+  ],
+  "outputs": [
+   {
+    "item": "holy_staff_t2",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "holy_staff_t3",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "plank_t3",
+    "count": 3
+   },
+   {
+    "item": "block_t3",
+    "count": 2
+   }
+  ],
+  "outputs": [
+   {
+    "item": "holy_staff_t3",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "plate_head_t1",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "bar_t1",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "plate_head_t1",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "plate_head_t2",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "bar_t2",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "plate_head_t2",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "plate_head_t3",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "bar_t3",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "plate_head_t3",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "plate_chest_t1",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "bar_t1",
+    "count": 6
+   }
+  ],
+  "outputs": [
+   {
+    "item": "plate_chest_t1",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "plate_chest_t2",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "bar_t2",
+    "count": 6
+   }
+  ],
+  "outputs": [
+   {
+    "item": "plate_chest_t2",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "plate_chest_t3",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "bar_t3",
+    "count": 6
+   }
+  ],
+  "outputs": [
+   {
+    "item": "plate_chest_t3",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "plate_feet_t1",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "bar_t1",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "plate_feet_t1",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "plate_feet_t2",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "bar_t2",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "plate_feet_t2",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "plate_feet_t3",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "bar_t3",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "plate_feet_t3",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "leather_head_t1",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "hide_t1",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "leather_head_t1",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "leather_head_t2",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "hide_t2",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "leather_head_t2",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "leather_head_t3",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "hide_t3",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "leather_head_t3",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "leather_chest_t1",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "hide_t1",
+    "count": 6
+   }
+  ],
+  "outputs": [
+   {
+    "item": "leather_chest_t1",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "leather_chest_t2",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "hide_t2",
+    "count": 6
+   }
+  ],
+  "outputs": [
+   {
+    "item": "leather_chest_t2",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "leather_chest_t3",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "hide_t3",
+    "count": 6
+   }
+  ],
+  "outputs": [
+   {
+    "item": "leather_chest_t3",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "leather_feet_t1",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "hide_t1",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "leather_feet_t1",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "leather_feet_t2",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "hide_t2",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "leather_feet_t2",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "leather_feet_t3",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "hide_t3",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "leather_feet_t3",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "cloth_head_t1",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "cloth_t1",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "cloth_head_t1",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "cloth_head_t2",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "cloth_t2",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "cloth_head_t2",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "cloth_head_t3",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "cloth_t3",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "cloth_head_t3",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "cloth_chest_t1",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "cloth_t1",
+    "count": 6
+   }
+  ],
+  "outputs": [
+   {
+    "item": "cloth_chest_t1",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "cloth_chest_t2",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "cloth_t2",
+    "count": 6
+   }
+  ],
+  "outputs": [
+   {
+    "item": "cloth_chest_t2",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "cloth_chest_t3",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "cloth_t3",
+    "count": 6
+   }
+  ],
+  "outputs": [
+   {
+    "item": "cloth_chest_t3",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "cloth_feet_t1",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "cloth_t1",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "cloth_feet_t1",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "cloth_feet_t2",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "cloth_t2",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "cloth_feet_t2",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "cloth_feet_t3",
+  "station": "armory",
+  "inputs": [
+   {
+    "item": "cloth_t3",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "cloth_feet_t3",
+    "count": 1
+   }
+  ],
+  "time": 3.0
  }
 ]

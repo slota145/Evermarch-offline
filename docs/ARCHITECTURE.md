@@ -68,6 +68,25 @@
   ma zadanie `follow` (krótkie odcinki co 0,5 s do miejsca w szyku); gdy lider stoi, idzie do
   wolnego węzła w promieniu 10 m i zbiera w krótkich seriach. Płace co godzinę z `player_wallet`.
 
+## Walka (M7a)
+
+`game/sim/combat/` – bez węzłów, testowalne headless:
+- `SkillDef`, `MonsterDef` (dane `combat.json`), `Equipment` (broń/głowa/tułów/stopy postaci),
+  `Loadout` (statystyki z ekwipunku i 6 przycisków umiejętności).
+- `Combatant` (gracz lub potwór: zdrowie, energia, efekty, cooldowny, cel) i `CombatSystem`
+  (rzucanie: koszt, cooldown, kształt target/self/self_circle/circle/cone/line, opóźnione trafienia
+  = telegrafy, obrażenia z pancerzem/odpornością, tarcze, DoT/HoT, buffy, spowolnienia,
+  ogłuszenia, doskoki, regeneracja). Zdarzenia (`event`) dla warstwy wizualnej.
+- `MonsterManager`: obozy z `cities.json`, AI (wędrówka, aggro, pościg, auto-atak, atak
+  specjalny z telegrafem, smycz do domu), łupy, respawn.
+- `WorldState`: `combat`, `monsters`, `player_unit` (aktywna postać); walka liczy się tylko
+  w trybie szczegółowym, przy przewijaniu czasu potwory wracają do obozów.
+
+Warstwa świata (`game/world/combat/`): `MonsterView`, `TelegraphView` (też podgląd celowania),
+`CombatViews` (liczby obrażeń, telegrafy), `PlayerCombat` (cel, auto-atak z podchodzeniem,
+kolejkowanie umiejętności poza zasięgiem). UI: `SkillButton` (tap/przeciągnięcie), `SkillPanel`,
+ekwipunek w torbie, `DeathScreen`.
+
 ## Gospodarka
 
 - Rynek per miasto: księga zleceń (bid/ask), dopasowywanie przy składaniu zlecenia, prowizje, podatki.

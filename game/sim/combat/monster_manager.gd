@@ -1,0 +1,185 @@
+class_name MonsterManager
+extends RefCounted
+## Monster camps around cities (data: cities.json "camps", combat.json "monsters"):
+## spawning, simple AI (wander, aggro, chase, attack with telegraphed specials,
+## leash back home), deaths with loot and respawn timers. Monsters are not saved:
+## camps start full when a world is loaded.
+
+## A monster died; `loot`: item id -> count, `silver`.
+signal killed(unit: Combatant, killer: StringName, loot: Dictionary, silver: int)
+
+var data: GameData
+var combat: CombatSystem
+var rng := RandomNumberGenerator.new()
+## {unit, def, tier, home, respawn_at, wander_to, next_wander}
+var monsters: Array[Dictionary] = []
+var by_id: Dictionary[StringName, Dictionary] = {}
+
+
+func _init(game_data: GameData, combat_system: CombatSystem, seed_value: int) -> void:
+	data = game_data
+	combat = combat_system
+	rng.seed = hash([seed_value, "monsters"])
+	combat.event.connect(_on_event)
+
+
+func spawn_camps(city: CityDef, t: float) -> void:
+	var n := monsters.size()
+	for camp in city.camps:
+		var def: MonsterDef = data.monsters.get(camp["monster"])
+		if def == null:
+			continue
+		for i in int(camp["count"]):
+			n += 1
+			var ang := TAU * i / float(camp["count"]) + rng.randf() * 0.5
+			var home: Vector3 = camp["pos"] + Vector3(cos(ang), 0, sin(ang)) * rng.randf_range(0.5, 2.5)
+			var u := Combatant.new()
+			u.id = StringName("m%d" % n)
+			u.team = &"monster"
+			_apply_stats(u, def, int(camp["tier"]))
+			u.position = home
+			var m := {"unit": u, "def": def, "tier": int(camp["tier"]), "home": home, "respawn_at": 0.0,
+				"wander_to": home, "next_wander": t + rng.randf_range(2.0, 8.0)}
+			monsters.append(m)
+			by_id[u.id] = m
+			combat.add(u)
+
+
+func _apply_stats(u: Combatant, def: MonsterDef, tier: int) -> void:
+	var mt: Dictionary = data.combat.get("monster_tier", {})
+	u.display_name = def.id
+	u.max_hp = def.hp * (1.0 + float(mt.get("hp", 0.9)) * (tier - 1))
+	u.armor = def.armor * (1.0 + float(mt.get("armor", 0.5)) * (tier - 1))
+	u.resist = def.resist * (1.0 + float(mt.get("armor", 0.5)) * (tier - 1))
+	u.power = 1.0 + float(mt.get("damage", 0.6)) * (tier - 1)
+	u.move_speed = def.speed
+	u.auto_skill = def.auto_skill
+	u.hp_regen = 0.0
+	u.energy_regen = 0.0
+	u.max_energy = 0.0
+	u.restore()
+
+
+func update(t: float, dt: float) -> void:
+	for m in monsters:
+		var u: Combatant = m["unit"]
+		var def: MonsterDef = m["def"]
+		if not u.alive:
+			if t >= m["respawn_at"]:
+				u.restore()
+				u.position = m["home"]
+				combat.event.emit({"type": "respawn", "id": u.id})
+			continue
+		if u.is_stunned(t) or u.casting_until > t:
+			continue
+		var home: Vector3 = m["home"]
+		var tgt: Combatant = combat.get_unit(u.target)
+		if tgt and (not tgt.alive or tgt.team == u.team):
+			tgt = null
+			u.target = &""
+		if tgt == null:
+			tgt = _find_prey(u, def)
+			if tgt:
+				u.target = tgt.id
+		if tgt:
+			if _flat(u.position).distance_to(home) > def.leash or _flat(tgt.position).distance_to(home) > def.leash + 6.0:
+				u.target = &"" # leash: give up and go home
+				u.hp = u.max_hp
+				u.effects.clear()
+				m["wander_to"] = home
+				continue
+			_fight(u, def, tgt, t, dt)
+		else:
+			_idle(m, u, def, t, dt)
+
+
+func _find_prey(u: Combatant, def: MonsterDef) -> Combatant:
+	var best: Combatant = null
+	var best_d := def.aggro
+	for c: Combatant in combat.units.values():
+		if c.alive and c.team != u.team and c.team != &"monster":
+			var d := _flat(c.position).distance_to(_flat(u.position))
+			if d <= best_d:
+				best_d = d
+				best = c
+	return best
+
+
+func _fight(u: Combatant, def: MonsterDef, tgt: Combatant, t: float, dt: float) -> void:
+	var d := _flat(u.position).distance_to(_flat(tgt.position))
+	var to_target := (_flat(tgt.position) - _flat(u.position)).normalized()
+	if to_target.length() > 0.0:
+		u.facing = to_target
+	var special: SkillDef = data.skills.get(def.special_skill)
+	if special and u.cooldown_left(special.id, t) <= 0.0:
+		var reach := special.radius if special.shape == &"self_circle" else special.reach
+		if d <= reach * 0.85:
+			if combat.cast(u.id, special.id, t, tgt.id, tgt.position).is_empty():
+				return
+	var auto: SkillDef = data.skills.get(def.auto_skill)
+	var auto_reach := auto.reach if auto else 2.0
+	if d > auto_reach * 0.85:
+		_move(u, tgt.position, d - auto_reach * 0.7, t, dt)
+	elif auto and u.cooldown_left(auto.id, t) <= 0.0:
+		combat.cast(u.id, auto.id, t, tgt.id)
+
+
+func _idle(m: Dictionary, u: Combatant, def: MonsterDef, t: float, dt: float) -> void:
+	var home: Vector3 = m["home"]
+	if t >= m["next_wander"]:
+		m["next_wander"] = t + rng.randf_range(4.0, 10.0)
+		var ang := rng.randf() * TAU
+		m["wander_to"] = home + Vector3(cos(ang), 0, sin(ang)) * rng.randf_range(0.0, def.wander)
+	var to: Vector3 = m["wander_to"]
+	var d := _flat(u.position).distance_to(_flat(to))
+	if d > 0.3:
+		var far := _flat(u.position).distance_to(home) > def.wander + 2.0
+		_move(u, to, d, t, dt * (2.0 if far else 0.45))
+		if far:
+			u.hp = minf(u.max_hp, u.hp + u.max_hp * 0.2 * dt) # returning home heals
+
+
+func _move(u: Combatant, to: Vector3, max_dist: float, t: float, dt: float) -> void:
+	var dir := _flat(to) - _flat(u.position)
+	if dir.length() < 0.01 or max_dist <= 0.0:
+		return
+	dir = dir.normalized()
+	var step := minf(max_dist, u.move_speed * u.speed_mult(t) * dt)
+	u.position += dir * step
+	u.facing = dir
+
+
+## Fast-forward: no fights; everyone alive, healed and home.
+func reset_all() -> void:
+	for m in monsters:
+		var u: Combatant = m["unit"]
+		u.restore()
+		u.position = m["home"]
+		m["wander_to"] = m["home"]
+
+
+func _on_event(e: Dictionary) -> void:
+	if e["type"] != "death" or not by_id.has(e["id"]):
+		return
+	var m: Dictionary = by_id[e["id"]]
+	var def: MonsterDef = m["def"]
+	m["respawn_at"] = combat.now + def.respawn
+	var loot := {}
+	for l: Dictionary in def.loot:
+		var n := rng.randi_range(int(l.get("min", 1)), int(l.get("max", 1)))
+		if n > 0:
+			loot[StringName("%s_t%d" % [l["item"], m["tier"]])] = n
+	var silver := rng.randi_range(def.silver_min, def.silver_max) * int(m["tier"])
+	killed.emit(m["unit"], e.get("killer", &""), loot, silver)
+
+
+func tier_of(id: StringName) -> int:
+	return int(by_id[id]["tier"]) if by_id.has(id) else 1
+
+
+func def_of(id: StringName) -> MonsterDef:
+	return by_id[id]["def"] if by_id.has(id) else null
+
+
+static func _flat(v: Vector3) -> Vector3:
+	return Vector3(v.x, 0.0, v.z)

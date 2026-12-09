@@ -3,6 +3,21 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-09: M7a, walka
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-061 | M7 podzielone: **M7a** walka, potwory, śmierć z odrodzeniem; **M7b** strefy, kary, wytrzymałość, specjalizacje, walczący agenci, PK | Mniejsze kroki, szybciej do testu | Autor (ankieta) |
+| D-062 | Bronie na start: **miecz, łuk, kostur ognia, kostur światła**; zbroje: płyty / skóra / szata na głowę, tułów i stopy; T1–T3 | Cztery role (zwarcie, dystans, magia, leczenie) | Autor (ankieta) |
+| D-063 | Celowanie: **oba tryby** – tap przycisku = auto-cel (zaznaczony wróg / najbliższy / punkt przed tobą), przeciągnięcie przycisku = ręczne celowanie z podglądem na ziemi; na PC klawisze 1–6 celują kursorem | Wygoda jedną ręką + precyzja | Autor (ankieta) |
+| D-064 | Śmierć (do M7b): plansza, 5 s, odrodzenie przy rynku z pełnym zdrowiem, bez utraty przedmiotów | Kary dopiero ze strefami | Autor (ankieta) |
+| D-065 | Przyciski: 1 = Q (2 opcje), 2 = W (2 opcje), 3 = E (specjalna), 4–6 = umiejętność hełmu, zbroi i butów; wybór per typ broni zapisany w postaci | Jak w Albionie, mieści się w 6 przyciskach HUD | Claude |
+| D-066 | Model walki: zdrowie + energia, auto-atak na zaznaczonym celu (tap w potwora; tap w ziemię przerywa), obrażenia fizyczne/magiczne redukowane pancerzem/odpornością (k/(k+r), k = 100), tarcze, DoT/HoT, spowolnienia, ogłuszenia, doskoki; telegrafy dla ataków z czasem rzucania | Proste, czytelne na telefonie, w całości w danych | Claude |
+| D-067 | Potwory w **obozach** przy mieście (`cities.json` → `camps`; T1 blisko, T3 daleko), nie są zapisywane (po wczytaniu obozy są pełne); w trakcie przewijania czasu nie walczą | Prostota; sektory w M8 | Claude |
+| D-068 | Łupy: **skóry** (wilk, dzik) i **tkaniny** + srebro (bandyta) trafiają od razu do torby; z nich (oraz z sztabek i desek) zbroje i bronie w nowej **zbrojowni** w mieście. Sklep miejski sprzedaje gear T1 (2× ceny) | Walka zasila gospodarkę; agenci jeszcze nie wytwarzają gearu | Claude |
+| D-069 | Każda postać (także w starych zapisach, zapis v5) dostaje miecz T1 i skórzany komplet T1 | Od razu można walczyć | Claude |
+| D-070 | Agenci są na razie niewidzialni dla potworów | Walczący agenci w M7b | Claude |
+
 ## 2026-12-09: M6, postacie i sloty
 
 | # | Decyzja | Uzasadnienie | Źródło |

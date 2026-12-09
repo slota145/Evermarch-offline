@@ -12,6 +12,10 @@ var rules: Dictionary = {}
 var cities: Dictionary[StringName, CityDef] = {}
 ## Simulated players settings (data/agents.json).
 var agents: Dictionary = {}
+## Combat settings (data/combat.json): player base stats, weapon skill sets, armor stats.
+var combat: Dictionary = {}
+var skills: Dictionary[StringName, SkillDef] = {}
+var monsters: Dictionary[StringName, MonsterDef] = {}
 
 
 static func load_from_dir(dir: String = DATA_DIR) -> GameData:
@@ -22,10 +26,11 @@ static func load_from_dir(dir: String = DATA_DIR) -> GameData:
 		_read_json(dir.path_join("rules.json")),
 		_read_json(dir.path_join("cities.json")),
 		_read_json(dir.path_join("agents.json")),
+		_read_json(dir.path_join("combat.json")),
 	)
 
 
-static func from_dicts(item_list: Variant, recipe_list: Variant, node_list: Variant, rules_dict: Variant, city_list: Variant = [], agent_dict: Variant = {}) -> GameData:
+static func from_dicts(item_list: Variant, recipe_list: Variant, node_list: Variant, rules_dict: Variant, city_list: Variant = [], agent_dict: Variant = {}, combat_dict: Variant = {}) -> GameData:
 	var gd := GameData.new()
 	if item_list is Array:
 		for d: Dictionary in item_list:
@@ -47,6 +52,14 @@ static func from_dicts(item_list: Variant, recipe_list: Variant, node_list: Vari
 			gd.cities[c.id] = c
 	if agent_dict is Dictionary:
 		gd.agents = agent_dict
+	if combat_dict is Dictionary:
+		gd.combat = combat_dict
+		for d: Dictionary in combat_dict.get("skills", []):
+			var sk := SkillDef.from_dict(d)
+			gd.skills[sk.id] = sk
+		for d: Dictionary in combat_dict.get("monsters", []):
+			var m := MonsterDef.from_dict(d)
+			gd.monsters[m.id] = m
 	return gd
 
 
@@ -82,11 +95,49 @@ func validate() -> PackedStringArray:
 		for key: String in c.price_mod:
 			if not items.has(StringName(key)) and not _has_category(StringName(key)):
 				errors.append("city %s price_mod references unknown item/category %s" % [c.id, key])
+	errors.append_array(_validate_combat())
 	for p: Dictionary in agents.get("professions", []):
 		if p.get("kind") == "craft" and not StringName(str(p.get("station", ""))) in get_stations():
 			errors.append("profession %s uses unknown station %s" % [p.get("id"), p.get("station")])
 		if p.get("kind") == "gather" and nodes_by_shape(StringName(str(p.get("node_shape", "")))).is_empty():
 			errors.append("profession %s gathers unknown node shape %s" % [p.get("id"), p.get("node_shape")])
+	return errors
+
+
+func _validate_combat() -> PackedStringArray:
+	var errors := PackedStringArray()
+	if combat.is_empty():
+		return errors
+	for wtype: String in combat.get("weapons", {}):
+		var wset: Dictionary = combat["weapons"][wtype]
+		var ids: Array = [wset.get("auto", "")] + wset.get("q", []) + wset.get("w", []) + wset.get("e", [])
+		for sid: Variant in ids:
+			if not skills.has(StringName(str(sid))):
+				errors.append("weapon %s uses unknown skill %s" % [wtype, sid])
+	for it: ItemDef in items.values():
+		if it.category == &"weapon" and not combat.get("weapons", {}).has(String(it.weapon_type)):
+			errors.append("weapon %s has unknown type %s" % [it.id, it.weapon_type])
+		if it.category == &"armor":
+			if not combat.get("armor", {}).get(String(it.armor_type), {}).has(String(it.slot)):
+				errors.append("armor %s has no stats for %s/%s" % [it.id, it.armor_type, it.slot])
+			if not skills.has(StringName("%s_%s" % [it.armor_type, it.slot])):
+				errors.append("armor %s has no skill %s_%s" % [it.id, it.armor_type, it.slot])
+	for m: MonsterDef in monsters.values():
+		for sid in [m.auto_skill, m.special_skill]:
+			if sid != &"" and not skills.has(sid):
+				errors.append("monster %s uses unknown skill %s" % [m.id, sid])
+		for l: Dictionary in m.loot:
+			for t in range(1, 4):
+				if not items.has(StringName("%s_t%d" % [l["item"], t])):
+					errors.append("monster %s drops unknown item %s_t%d" % [m.id, l["item"], t])
+	for c: CityDef in cities.values():
+		for camp in c.camps:
+			if not monsters.has(camp["monster"]):
+				errors.append("city %s camp has unknown monster %s" % [c.id, camp["monster"]])
+	for id: Variant in combat.get("start_gear", []):
+		var it := item(StringName(str(id)))
+		if it == null or it.equip_slot() == &"":
+			errors.append("start gear %s is not equippable" % id)
 	return errors
 
 

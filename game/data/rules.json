@@ -18,7 +18,8 @@
   "smelter",
   "sawmill",
   "stonemason",
-  "workbench"
+  "workbench",
+  "armory"
  ],
  "start_silver": 2000,
  "market": {

@@ -38,6 +38,10 @@
    "market": [
     0,
     -1
+   ],
+   "armory": [
+    0,
+    -8
    ]
   },
   "gather_distance": [
@@ -63,7 +67,103 @@
    "axe_t2": 2.5,
    "pickaxe_t2": 2.5,
    "axe_t3": 3.0,
-   "pickaxe_t3": 3.0
-  }
+   "pickaxe_t3": 3.0,
+   "sword_t1": 2.0,
+   "bow_t1": 2.0,
+   "fire_staff_t1": 2.0,
+   "holy_staff_t1": 2.0,
+   "plate_head_t1": 2.0,
+   "plate_chest_t1": 2.0,
+   "plate_feet_t1": 2.0,
+   "leather_head_t1": 2.0,
+   "leather_chest_t1": 2.0,
+   "leather_feet_t1": 2.0,
+   "cloth_head_t1": 2.0,
+   "cloth_chest_t1": 2.0,
+   "cloth_feet_t1": 2.0
+  },
+  "camps": [
+   {
+    "monster": "wolf",
+    "tier": 1,
+    "pos": [
+     -27,
+     -30
+    ],
+    "count": 3
+   },
+   {
+    "monster": "wolf",
+    "tier": 1,
+    "pos": [
+     27,
+     -32
+    ],
+    "count": 3
+   },
+   {
+    "monster": "bandit",
+    "tier": 1,
+    "pos": [
+     -24,
+     -6
+    ],
+    "count": 2
+   },
+   {
+    "monster": "boar",
+    "tier": 2,
+    "pos": [
+     -38,
+     2
+    ],
+    "count": 2
+   },
+   {
+    "monster": "wolf",
+    "tier": 2,
+    "pos": [
+     38,
+     4
+    ],
+    "count": 3
+   },
+   {
+    "monster": "bandit",
+    "tier": 2,
+    "pos": [
+     22,
+     14
+    ],
+    "count": 3
+   },
+   {
+    "monster": "bandit",
+    "tier": 3,
+    "pos": [
+     -34,
+     44
+    ],
+    "count": 3
+   },
+   {
+    "monster": "boar",
+    "tier": 3,
+    "pos": [
+     36,
+     44
+    ],
+    "count": 2
+   },
+   {
+    "monster": "wolf",
+    "tier": 3,
+    "pos": [
+     0,
+     50
+    ],
+    "count": 3
+   }
+  ]
  }
 ]

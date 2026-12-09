@@ -10,6 +10,7 @@ static func _steps() -> Dictionary[int, Callable]:
 		1: _v1_to_v2,
 		2: _v2_to_v3,
 		3: _v3_to_v4,
+		4: _v4_to_v5,
 	}
 
 
@@ -58,4 +59,13 @@ static func _v3_to_v4(d: Dictionary) -> Dictionary:
 		ch["inventory"] = p["inventory"]
 	d["characters"] = [ch]
 	d["player"] = {"silver": p.get("silver", 0), "active": "c1"}
+	return d
+
+
+## v5 (M7a): equipment. Existing characters get the basic starting gear.
+static func _v4_to_v5(d: Dictionary) -> Dictionary:
+	var gear := {"weapon": "sword_t1", "head": "leather_head_t1", "chest": "leather_chest_t1", "feet": "leather_feet_t1"}
+	for ch: Dictionary in d.get("characters", []):
+		if not ch.has("equipment"):
+			ch["equipment"] = gear.duplicate()
 	return d

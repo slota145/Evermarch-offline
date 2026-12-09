@@ -9,6 +9,9 @@ var weight: float = 0.0 # kg per unit
 var max_stack: int = 1
 var tool_type: StringName = &"" # for tools: axe | pickaxe
 var value: int = 1 # base market value in silver (cities and traders move prices around it)
+var weapon_type: StringName = &"" # weapons: sword | bow | fire_staff | holy_staff
+var armor_type: StringName = &"" # armor: plate | leather | cloth
+var slot: StringName = &"" # armor: head | chest | feet
 
 
 static func from_dict(d: Dictionary) -> ItemDef:
@@ -20,7 +23,19 @@ static func from_dict(d: Dictionary) -> ItemDef:
 	def.max_stack = maxi(1, int(d.get("max_stack", 1)))
 	def.tool_type = StringName(d.get("tool_type", ""))
 	def.value = maxi(1, int(d.get("value", 1)))
+	def.weapon_type = StringName(d.get("weapon_type", ""))
+	def.armor_type = StringName(d.get("armor_type", ""))
+	def.slot = StringName(d.get("slot", ""))
 	return def
+
+
+## Equipment slot this item goes to (weapon | head | chest | feet), or &"" if none.
+func equip_slot() -> StringName:
+	if category == &"weapon":
+		return &"weapon"
+	if category == &"armor":
+		return slot
+	return &""
 
 
 ## Translation key of the display name, e.g. ITEM_LOG_T1.
