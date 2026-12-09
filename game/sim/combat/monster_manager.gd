@@ -21,11 +21,13 @@ var map: WorldMap
 var has_wild: bool = false
 ## Monsters with nobody (player, fighting agents) nearby sleep: no AI updates.
 const WAKE_RADIUS := 55.0
-const WAKE_CHECK := 1.0
+const WAKE_CHECK := 0.5
 var _wake_left: float = 0.0
 var _awake_ids: Dictionary[StringName, bool] = {}
 ## Living non-monster units (refreshed with the awake check).
 var _prey: Array[Combatant] = []
+## Monsters updated this half-second: awake, busy, hurt or dead (the rest sleep).
+var _active: Array[Dictionary] = []
 
 
 func _init(game_data: GameData, combat_system: CombatSystem, seed_value: int) -> void:
@@ -82,7 +84,7 @@ func update(t: float, dt: float) -> void:
 	if _wake_left <= 0.0:
 		_wake_left = WAKE_CHECK
 		_update_awake()
-	for m in monsters:
+	for m in _active:
 		var u: Combatant = m["unit"]
 		var def: MonsterDef = m["def"]
 		if not u.alive:
@@ -92,7 +94,9 @@ func update(t: float, dt: float) -> void:
 				combat.event.emit({"type": "respawn", "id": u.id})
 			continue
 		if not _awake_ids.has(u.id) and u.target == &"" and not m["returning"]:
+			u.dormant = u.hp >= u.max_hp and u.effects.is_empty()
 			continue # asleep: nobody around
+		u.dormant = false
 		if u.is_stunned(t) or u.casting_until > t:
 			continue
 		var home: Vector3 = m["home"]
@@ -121,11 +125,10 @@ func update(t: float, dt: float) -> void:
 func _update_awake() -> void:
 	_awake_ids.clear()
 	_prey.clear()
+	_active.clear()
 	for c: Combatant in combat.units.values():
 		if c.alive and c.team != &"monster":
 			_prey.append(c)
-	if _prey.is_empty():
-		return
 	for m in monsters:
 		var u: Combatant = m["unit"]
 		var home: Vector3 = m["home"]
@@ -133,6 +136,8 @@ func _update_awake() -> void:
 			if absf(c.position.x - home.x) < WAKE_RADIUS and absf(c.position.z - home.z) < WAKE_RADIUS:
 				_awake_ids[u.id] = true
 				break
+		if _awake_ids.has(u.id) or not u.alive or u.target != &"" or m["returning"] or not u.dormant:
+			_active.append(m)
 
 
 func _find_prey(u: Combatant, def: MonsterDef) -> Combatant:

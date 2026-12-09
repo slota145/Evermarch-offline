@@ -66,6 +66,8 @@ func nearest_enemy(c: Combatant, radius: float) -> Combatant:
 	var best: Combatant = null
 	var best_d := radius
 	for u: Combatant in units.values():
+		if absf(u.position.x - c.position.x) > radius or absf(u.position.z - c.position.z) > radius:
+			continue
 		if u.alive and is_enemy(c, u):
 			var d := _flat(c.position).distance_to(_flat(u.position))
 			if d <= best_d:
@@ -158,7 +160,7 @@ func update(t: float) -> void:
 		for p in due:
 			_resolve(p)
 	for c: Combatant in units.values():
-		if not c.alive:
+		if not c.alive or c.dormant:
 			continue
 		_tick_effects(c, t)
 		if not c.alive:

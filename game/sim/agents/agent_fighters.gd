@@ -227,6 +227,8 @@ func _nearest(u: Combatant, radius: float, ok: Callable) -> Combatant:
 	var best: Combatant = null
 	var best_d := radius
 	for c: Combatant in combat.units.values():
+		if absf(c.position.x - u.position.x) > radius or absf(c.position.z - u.position.z) > radius:
+			continue
 		if c == u or not _valid_enemy(u, c) or not ok.call(c):
 			continue
 		var d := _dist(u, c)

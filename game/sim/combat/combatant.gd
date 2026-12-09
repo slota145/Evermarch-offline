@@ -35,6 +35,8 @@ var shield_until: float = 0.0
 var effects: Array[Dictionary] = []
 var cooldowns: Dictionary[StringName, float] = {}
 var casting_until: float = 0.0
+## Asleep (monster with nobody around, unhurt): skipped by CombatSystem.update.
+var dormant: bool = false
 var last_combat: float = -1.0e9
 ## Current enemy (selected by the player / chased by a monster).
 var target: StringName = &""

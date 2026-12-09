@@ -60,6 +60,7 @@ var wild_camps: Array[Dictionary] = []
 ## Dropped bags: {id, pos, items (id -> count), owner, expires}.
 var sacks: Array[Dictionary] = []
 var _next_sack: int = 1
+var _next_node_check: float = 0.0
 
 ## The active character died (respawn with respawn_player()). `info`: {zone,
 ## durability_loss, sack (bool), killer (display name)}.
@@ -513,8 +514,11 @@ func add_node(uid: String, def: NodeDef, pos: Vector3) -> ResourceNodeState:
 ## Advance world-level timers (respawns). Called on sim ticks.
 func update(now: float) -> void:
 	sim_time = now
-	for n: ResourceNodeState in nodes.values():
-		n.update(now)
+	# Respawns: checking ~2000 nodes every tick is costly; once a second is plenty.
+	if now >= _next_node_check or now < _next_node_check - 2.0:
+		_next_node_check = now + 1.0
+		for n: ResourceNodeState in nodes.values():
+			n.update(now)
 	var detailed := now - econ_time <= DETAIL_MAX_GAP
 	population.set_leader(player_position, now)
 	_update_combat(now)
