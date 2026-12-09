@@ -18,6 +18,7 @@ Najnowsze na górze.
 | D-111 | Siatka ścieżek liczona raz w wątkach i **zapisywana w `user://cache`** (klucz: ziarno + dane świata); kolejne uruchomienia wczytują ją w ~10 ms | Budowa siatki 1280×1280 m trwa ~0,8 s na PC | Claude |
 | D-112 | Siatka terenu co 1,25 m (kolory co 2,5 m, skała wg nachylenia per wierzchołek), przekątne trójkątów dopasowane do terenu | Ostre krawędzie klifów bez „ząbków” | Claude |
 | D-113 | Wydajność dużego świata: potwory wybudzane przez kubełki przestrzenne, walka tyka tylko nieśpiące jednostki, węzły sprawdzane porcjami co 3 s; trasy: ważony A* + tylko zakręty ścieżki przed wygładzaniem | ~800 potworów i ~6400 węzłów przy ~0,4–0,6 ms/tik; trasa przez pół świata < 1 ms średnio | Claude |
+| D-114 | Efekty walki są „rozgrzewane” po wejściu do świata: każdy rodzaj odgrywany raz, ukryty pod ziemią przy graczu | Pierwszy meteoryt powodował chwilowy spadek FPS (przygotowanie shaderów przy pierwszym użyciu) | Claude |
 
 ## 2026-12-09: M8a, otwarty świat
 

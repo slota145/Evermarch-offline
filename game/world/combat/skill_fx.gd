@@ -25,6 +25,29 @@ func bind(w: WorldState, v: CombatViews) -> void:
 	world = w
 	views = v
 	world.combat.event.connect(_on_event)
+	get_tree().create_timer(0.3, false).timeout.connect(_prewarm)
+
+
+## Plays every kind of effect once, hidden under the ground next to the player:
+## the GPU prepares their shaders now instead of stuttering on the first cast.
+func _prewarm() -> void:
+	if views == null or views.focus == null:
+		return
+	var p := views.focus.global_position + Vector3(0, -6.0, 0)
+	var c := Color(1, 0.5, 0.2)
+	_burst(p, 2.0, c, 1.0)
+	_spark(p, c, 1.0)
+	_heal(p)
+	_death(p)
+	_slash(p, Vector3(0, 0, -1), 2.0, 120.0, c)
+	_beam(p, Vector3(0, 0, -1), 4.0, 1.0, c)
+	_trail(p, p + Vector3(2, 0, 0), c)
+	_projectile_to(p, p + Vector3(3, 0, 0), {}, c, 1.0)
+	var orb := _sphere(0.45, c, 1.0)
+	orb.add_child(_particles(c, 8, 0.5, Vector3(0, 1, 0), 2.0, 0.25, false))
+	add_child(orb)
+	orb.position = p
+	get_tree().create_timer(0.6, false).timeout.connect(orb.queue_free)
 
 
 func _high() -> bool:
