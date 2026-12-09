@@ -3,6 +3,14 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-09: Plan grafiki i broni
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-081 | Przed M8 etap **M7c: efekty umiejętności** (dane w `combat.json`, budżet mobilny) | Walka już działa, efekty najbardziej poprawią jej czytelność | Autor |
+| D-082 | Grafika w dwóch krokach: **G1** (po M8) – darmowe paczki CC0 w jednym spójnym stylu + teren, woda, niebo, trawa i efekty generowane kodem; **G2** – docelowe modele (np. Tripo) stopniowo, po kawałku, równolegle z innymi etapami | Generowanie docelowych modeli jest kosztowne; gra ma wyglądać dobrze wcześniej | Autor |
+| D-083 | Nowy etap **M9: więcej broni i zbroi** (nowe typy, ręka pomocnicza, peleryny); dalsze etapy przesunięte o jeden (M10–M14) | Więcej stylów walki; po G1 nowe bronie od razu dostają modele | Autor |
+
 ## 2026-12-09: M7b, strefy, kary i walczący agenci
 
 | # | Decyzja | Uzasadnienie | Źródło |

@@ -89,43 +89,62 @@ Wcześnie, bo ułatwia testowanie każdego następnego etapu na telefonie.
 - [x] Agenci walczą z mobami (i są widoczni dla potworów); członkowie drużyny walczą razem z graczem
 - [x] PK agentów + przełącznik „bez PK” w ustawieniach świata (3 tryby)
 
+## M7c: Efekty umiejętności 🟩🎨
+- [ ] Efekty wizualne każdej umiejętności (pociski, wybuchy, smugi cięć, aury, leczenie, tarcze), zapisane w danych (`combat.json`)
+- [ ] Efekty stanów i trafień: ogłuszenie, spowolnienie, podpalenie, krwawienie, błysk trafienia, śmierć
+- [ ] Budżet na telefon (cząsteczki GPU, proste shadery) + ustawienie jakości efektów
+
 ## M8: Otwarty świat z sektorami 🟪
 - [ ] Siatka sektorów + streaming (ładowanie/zwalnianie w tle, bez zacięć)
-- [ ] Narzędzie/generator do budowy sektorów greybox (heightmap, rozmieszczenie węzłów)
+- [ ] Generator sektorów: teren proceduralny (wysokości, kolory podłoża, ścieżki), rozmieszczenie węzłów i obozów
 - [ ] 3–4 miasta w różnych biomach, różne surowce, osobne rynki
 - [ ] Udźwig, zwierzęta juczne i wierzchowce lądowe, handel między miastami
 - [ ] Mapa świata i minimapa (strefy, sektory, właściciele)
 
-## M9: Miasta, które rosną 🟨🟪
+## G1: Grafika tymczasowa – paczki CC0 i grafika z kodu 🎨
+Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
+- [ ] Wybór jednej rodziny darmowych paczek CC0 (spójny styl low-poly), plik `ASSETS.md` ze źródłami i licencjami
+- [ ] Postacie gracza i agentów z animacjami (chód, bieg, atak, zbieranie, śmierć), potwory
+- [ ] Drzewa, skały, żyły rudy, budynki miasta i stanowiska, broń i zbroje widoczne na postaci
+- [ ] Z kodu: shader terenu, woda, niebo i oświetlenie, trawa, mgła/klimat stref (Mroczny las)
+- [ ] Ikony przedmiotów (render modeli do ikon) i odświeżony styl UI
+
+## M9: Więcej broni i zbroi 🟩
+- [ ] Nowe typy broni (np. topór, sztylet, włócznia, kusza, kostur mrozu, kostur natury, młot) z własnymi umiejętnościami i specjalizacjami
+- [ ] Ręka pomocnicza (tarcza, księga, pochodnia) i peleryny
+- [ ] Receptury i miejsce w gospodarce (agenci je wytwarzają i kupują)
+
+## M10: Miasta, które rosną 🟨🟪
 - [ ] Poziom miasta, budynki, zapotrzebowanie na surowce
 - [ ] Zlecenia miejskie (kontrakty dostaw) dla gracza i agentów
 - [ ] Wpływ rozwoju miasta na ceny, usługi i populację agentów
 
-## M10: Gildie 🟥🟨
+## M11: Gildie 🟥🟨
 - [ ] Gildie agentów i gildia gracza (członkowie, ranga, skarbiec)
 - [ ] Budynki gildyjne jako wieloetapowe projekty budowy (surowce + czas)
 - [ ] Zlecenia gildyjne i rekrutacja
 
-## M11: Terytoria i bitwy o sektory 🟪
+## M12: Terytoria i bitwy o sektory 🟪
 - [ ] Własność sektorów (miasto/gildia), korzyści z posiadania (podatki, dostęp do surowców)
 - [ ] Bitwy o sektory (zapowiadane), uczestnictwo agentów
 - [ ] Machiny oblężnicze (taran, balista) jako wymagające surowców przedmioty
 - [ ] Fortyfikacje
 
-## M12: Woda i żegluga 🟪🟨
+## M13: Woda i żegluga 🟪🟨
 - [ ] Woda (rzeki, jeziora, morze) i pływanie łodzi; kamera „wodna”
 - [ ] Wędkowanie (łódka wiosłowa)
 - [ ] Stocznie i budowa: łódź rzeczna → żaglowiec → okręt (komponenty, wiele surowców)
 - [ ] Transport towarów statkami, walka morska (działa, abordaż później)
 
-## M13: Lochy i bossowie 🟩
+## M14: Lochy i bossowie 🟩
 - [ ] Wejścia do lochów, instancje, boss z mechanikami (golem z grafiki)
 - [ ] Rzadkie surowce i esencje jako nagrody
 
-## M14: Pass graficzny i dźwięk 🎨
-Prowadzony stopniowo, obszar po obszarze, gdy dany system jest stabilny.
+## G2: Grafika docelowa i dźwięk 🎨
+Stopniowo, po kawałku (generowanie modeli np. w Tripo jest kosztowne), równolegle z innymi etapami:
+najpierw to, co widać najczęściej (postacie, potwory), potem budynki, unikalne obiekty, bossowie.
 - [ ] Wytyczne stylu (paleta, shadery, oświetlenie) na podstawie `concept-art/`
-- [ ] Postać i animacje, otoczenie, budynki, woda, efekty, UI w stylu docelowym
+- [ ] Wymiana modeli z G1 na docelowe, partiami, z kontrolą budżetu
 - [ ] Muzyka i efekty dźwiękowe
 - [ ] Optymalizacja pod telefony (LOD modeli, batching, budżety)
 
