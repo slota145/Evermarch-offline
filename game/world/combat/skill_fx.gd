@@ -44,7 +44,10 @@ func _prewarm() -> void:
 	_trail(p, p + Vector3(2, 0, 0), c)
 	_projectile_to(p, p + Vector3(3, 0, 0), {}, c, 1.0)
 	var orb := _sphere(0.45, c, 1.0)
-	orb.add_child(_particles(c, 8, 0.5, Vector3(0, 1, 0), 2.0, 0.25, false))
+	orb.material_override = keep_material()
+	var parts := _particles(c, 8, 0.5, Vector3(0, 1, 0), 2.0, 0.25, false)
+	(parts.mesh as BoxMesh).material = keep_material()
+	orb.add_child(parts)
 	orb.position = to_local(p)
 	add_child(orb)
 	get_tree().create_timer(0.6, false).timeout.connect(orb.queue_free)
@@ -61,6 +64,7 @@ func _prewarm() -> void:
 		views.add_child(tv)
 		tv.setup({"shape": &"circle", "point": p, "radius": 1.0, "duration": 0.3, "team": team})
 		tv.scale = Vector3.ONE * 0.001
+		(tv.get_child(0) as MeshInstance3D).material_override = TelegraphView.keep_material()
 	var digits := "-0123456789 ()+"
 	for key in ["FX_STUN", "FX_SLOW", "FX_SHIELD", "FX_BUFF"]:
 		digits += " " + tr(key)
@@ -75,7 +79,21 @@ func _prewarm() -> void:
 	bar.text = "■□"
 	views.add_child(bar)
 	bar.global_position = p
-	get_tree().create_timer(0.6, false).timeout.connect(bar.queue_free)
+	# Both label styles stay (almost invisible) for the whole game, so their
+	# shaders are never freed and recompiled (see _shader_keep).
+	bar.modulate = Color(1, 1, 1, 0.01)
+	bar.outline_modulate = Color(0, 0, 0, 0.01)
+	var keep := Label3D.new()
+	keep.text = "0"
+	keep.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	keep.no_depth_test = true
+	keep.font_size = 48
+	keep.pixel_size = 0.012
+	keep.outline_size = 10
+	keep.modulate = Color(1, 1, 1, 0.01)
+	keep.outline_modulate = Color(0, 0, 0, 0.01)
+	views.add_child(keep)
+	keep.global_position = p
 
 
 func _high() -> bool:
@@ -448,12 +466,29 @@ func _timed_process(_delta: float) -> void:
 ## Unshaded, see-through material (own instance: effects fade it). Plain alpha
 ## blending: additive light vanishes on the bright greybox ground.
 static func _mat(color: Color, alpha: float) -> StandardMaterial3D:
+	var m := _new_mat()
+	m.albedo_color = Color(color.r, color.g, color.b, alpha)
+	return m
+
+
+## One effect material stays referenced for the whole game and is drawn by the
+## prewarm: Godot drops a shader's compiled pipelines with its last material, so
+## otherwise every new effect would compile them again (a stutter on phones).
+static var _shader_keep: StandardMaterial3D
+
+
+static func keep_material() -> StandardMaterial3D:
+	if _shader_keep == null:
+		_shader_keep = _new_mat()
+	return _shader_keep
+
+
+static func _new_mat() -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	m.no_depth_test = false
-	m.albedo_color = Color(color.r, color.g, color.b, alpha)
 	return m
 
 

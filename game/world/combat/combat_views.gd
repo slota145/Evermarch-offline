@@ -5,6 +5,7 @@ extends Node3D
 
 const VIEW_RADIUS := 60.0
 const SCAN_SECONDS := 0.3
+const MAX_NEW_PER_FRAME := 2
 
 var world: WorldState
 var focus: Node3D
@@ -37,12 +38,19 @@ func _timed_process(delta: float) -> void:
 		v.refresh(delta)
 
 
+## Creates / frees monster views by distance. At most MAX_NEW_PER_FRAME new views
+## per frame (a whole camp coming into range at once stuttered on phones); the
+## rest follow on the next frames.
 func _scan() -> void:
 	var c := focus.global_position
+	var created := 0
 	for m in world.monsters.monsters:
 		var u: Combatant = m["unit"]
 		var near := Vector2(u.position.x - c.x, u.position.z - c.z).length() <= VIEW_RADIUS
-		if near and not views.has(u.id):
+		if near and not views.has(u.id) and created >= MAX_NEW_PER_FRAME:
+			_scan_left = 0.0
+		elif near and not views.has(u.id):
+			created += 1
 			var v := MonsterView.new()
 			v.setup(u, m["def"], m["tier"])
 			add_child(v)

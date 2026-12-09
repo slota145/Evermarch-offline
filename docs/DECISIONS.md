@@ -22,6 +22,8 @@ Najnowsze na górze.
 | D-115 | Przewijanie palcem we wszystkich listach własnym pomocnikiem `TouchScroll` (ScrollContainer i RichTextLabel): przeciąganie działa także zaczęte na przycisku; po przesunięciu o 14 px wciśnięcie przycisku jest anulowane | Przyciski w Godot zatrzymują dotyk, więc wbudowane przewijanie działało tylko między nimi | Claude |
 | D-116 | Wybór przedmiotu w menu deweloperskim: kategoria → podkategoria (typ zbroi/broni/narzędzia albo rodzina surowca) → filtr tieru → przedmiot (`ItemCatalog`) | Długa rozwijana lista nie przewijała się na telefonie i trudno było w niej coś znaleźć | Claude |
 | D-117 | Tryb deweloperski: **licznik ścinek** (`HitchMonitor`, komenda `hitches`) – każda długa klatka z czasem renderu CPU/GPU, liczbą kompilacji pipeline'ów ostatnim zdarzeniem walki i **najdroższymi sekcjami kodu** (`Perf` w `core/`: symulacja, reakcje na walkę, łup, HUD, widoki), pod licznikiem FPS i w konsoli | Ścinki przy meteorycie widać tylko na telefonie (Vulkan); w CI/xvfb nie da się ich zmierzyć | Claude |
+| D-118 | Materiały efektów (efekty, znaczniki obszaru, etykiety): po jednym egzemplarzu każdego rodzaju jest **trzymany przez całą grę i narysowany raz przy rozgrzewce** | Godot zwalnia skompilowane pipeline'y shadera razem z jego ostatnim materiałem, więc każdy nowy efekt kompilował je od nowa (ścinka 100–500 ms na telefonie, potwierdzone na programowym Vulkanie przez liczniki kompilacji) | Claude |
+| D-119 | Widoki potworów tworzone najwyżej po 2 na klatkę | Obóz wchodzący w zasięg tworzył kilka widoków naraz (~60 ms na telefonie) | Claude |
 
 ## 2026-12-09: M8a, otwarty świat
 

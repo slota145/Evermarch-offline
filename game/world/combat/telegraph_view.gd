@@ -82,7 +82,22 @@ func _process(delta: float) -> void:
 		queue_free()
 
 
+## Keeps the telegraph shader (and its pipelines) alive between telegraphs
+## (SkillFx's prewarm draws it once; see SkillFx.keep_material).
+static var _shader_keep: StandardMaterial3D
+
+
+static func keep_material() -> StandardMaterial3D:
+	if _shader_keep == null:
+		_shader_keep = _make_mat(Color.WHITE, 0.01)
+	return _shader_keep
+
+
 func _mat(color: Color, alpha: float) -> StandardMaterial3D:
+	return _make_mat(color, alpha)
+
+
+static func _make_mat(color: Color, alpha: float) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = Color(color, alpha)
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
