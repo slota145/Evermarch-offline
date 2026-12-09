@@ -133,6 +133,7 @@ func _build() -> void:
 		_cat_row.add_child(b)
 
 	_list_scroll = ScrollContainer.new()
+	TouchScroll.attach(_list_scroll)
 	_list_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_list_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	body.add_child(_list_scroll)
@@ -142,6 +143,7 @@ func _build() -> void:
 	_list_scroll.add_child(_list)
 
 	_detail_scroll = ScrollContainer.new()
+	TouchScroll.attach(_detail_scroll)
 	_detail_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_detail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	body.add_child(_detail_scroll)

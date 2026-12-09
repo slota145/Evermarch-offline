@@ -23,6 +23,7 @@ func _ready() -> void:
 	_progress.visible = false
 	body.add_child(_progress)
 	_notes = RichTextLabel.new()
+	TouchScroll.attach(_notes)
 	_notes.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_notes.add_theme_font_size_override("normal_font_size", 18)
 	body.add_child(_notes)

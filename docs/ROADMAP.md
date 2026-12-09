@@ -104,6 +104,7 @@ Wcześnie, bo ułatwia testowanie każdego następnego etapu na telefonie.
 - [x] Strefy w nowej skali (po M8a+ zależne od tieru sektora)
 - [x] Minimapa (obraca się z kamerą) i mapa świata (sektory, biomy, strefy, surowce; teleport w trybie dev)
 - [x] Poprawki po teście (M8a+): sektory 160 m (świat 1280 m), biomy skupione w regionach z rozrzutem, **tier T1–T6 każdego sektora wyznacza strefę** (T1–2 niebieska, T3–4 żółta, T5 czerwona, T6 czarna), teren z **płaskowyży, klifów i ramp** (więcej pięter w górach), siatka ścieżek w pamięci podręcznej
+- [x] Przewijanie list palcem na telefonie; wybór przedmiotu w menu deweloperskim po kategoriach i podkategoriach
 
 ## M8b: Tiery T1–T6 i nowe surowce 🟪
 - [ ] Nowe surowce: **włókno** (len/bawełna → tkanina), **skóry ze zwierząt łownych** (polowanie na zwierzęta, nie tylko potwory → garbowana skóra), **rośliny alchemiczne** (pod alchemię)

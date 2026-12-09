@@ -19,6 +19,8 @@ Najnowsze na górze.
 | D-112 | Siatka terenu co 1,25 m (kolory co 2,5 m, skała wg nachylenia per wierzchołek), przekątne trójkątów dopasowane do terenu | Ostre krawędzie klifów bez „ząbków” | Claude |
 | D-113 | Wydajność dużego świata: potwory wybudzane przez kubełki przestrzenne, walka tyka tylko nieśpiące jednostki, węzły sprawdzane porcjami co 3 s; trasy: ważony A* + tylko zakręty ścieżki przed wygładzaniem | ~800 potworów i ~6400 węzłów przy ~0,4–0,6 ms/tik; trasa przez pół świata < 1 ms średnio | Claude |
 | D-114 | Efekty walki są „rozgrzewane” po wejściu do świata: każdy rodzaj odgrywany raz, 30 m pod ziemią przy graczu (także znaczniki statusów, znaczniki obszaru, liczby obrażeń i pasek HP – te ignorują głębię, więc są zmniejszone/prawie przezroczyste); siatki pierścieni i znaczników są współdzielone (cache) | Pierwszy meteoryt powodował chwilowy spadek FPS (przygotowanie shaderów i znaków czcionki przy pierwszym użyciu) | Claude |
+| D-115 | Przewijanie palcem we wszystkich listach własnym pomocnikiem `TouchScroll` (ScrollContainer i RichTextLabel): przeciąganie działa także zaczęte na przycisku; po przesunięciu o 14 px wciśnięcie przycisku jest anulowane | Przyciski w Godot zatrzymują dotyk, więc wbudowane przewijanie działało tylko między nimi | Claude |
+| D-116 | Wybór przedmiotu w menu deweloperskim: kategoria → podkategoria (typ zbroi/broni/narzędzia albo rodzina surowca) → filtr tieru → przedmiot (`ItemCatalog`) | Długa rozwijana lista nie przewijała się na telefonie i trudno było w niej coś znaleźć | Claude |
 
 ## 2026-12-09: M8a, otwarty świat
 

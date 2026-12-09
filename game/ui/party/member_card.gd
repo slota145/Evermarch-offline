@@ -27,6 +27,7 @@ func _ready() -> void:
 	_result.add_theme_color_override("font_color", Color("ffd36a"))
 	body.add_child(_result)
 	var scroll := ScrollContainer.new()
+	TouchScroll.attach(scroll)
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	body.add_child(scroll)

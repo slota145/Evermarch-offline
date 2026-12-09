@@ -29,6 +29,26 @@ static func from_dict(d: Dictionary) -> ItemDef:
 	return def
 
 
+## Subcategory inside the category (for browsing): armor type, weapon type, tool
+## type, otherwise the item family (id without the `_t<N>` tier suffix).
+func group() -> StringName:
+	match category:
+		&"armor":
+			if armor_type != &"":
+				return armor_type
+		&"weapon":
+			if weapon_type != &"":
+				return weapon_type
+		&"tool":
+			if tool_type != &"":
+				return tool_type
+	var s := String(id)
+	var cut := s.rfind("_t")
+	if cut > 0 and s.substr(cut + 2).is_valid_int():
+		return StringName(s.substr(0, cut))
+	return id
+
+
 ## Equipment slot this item goes to (weapon | head | chest | feet), or &"" if none.
 func equip_slot() -> StringName:
 	if category == &"weapon":

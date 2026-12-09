@@ -105,8 +105,16 @@ const SECTIONS := [
 signal console_requested
 
 var _buttons: Dictionary[Button, String] = {}
-var _item_picker: OptionButton
-var _item_ids: Array[StringName] = []
+var _catalog: Dictionary = {}
+var _cat: StringName = &""
+var _group: StringName = &""
+var _tier: int = 0 # 0 = every tier
+var _selected: StringName = &""
+var _cat_row: HFlowContainer
+var _group_row: HFlowContainer
+var _tier_row: HFlowContainer
+var _item_flow: HFlowContainer
+var _selected_label: Label
 var _result: Label
 
 
@@ -114,6 +122,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_title("Menu deweloperskie")
 	var scroll := ScrollContainer.new()
+	TouchScroll.attach(scroll)
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	body.add_child(scroll)
@@ -131,7 +140,7 @@ func _ready() -> void:
 		for entry: Array in section[1]:
 			flow.add_child(_command_button(entry[0], entry[1]))
 		if section[0] == "Przedmioty":
-			list.add_child(_item_row())
+			list.add_child(_item_browser())
 
 	list.add_child(_header("Inne"))
 	var other := HFlowContainer.new()
@@ -181,28 +190,111 @@ func _command_button(label: String, command: String) -> Button:
 	return b
 
 
-func _item_row() -> Control:
+## Item picker: category -> subcategory -> tier filter -> item, then +1/+10/+50.
+func _item_browser() -> Control:
+	_catalog = ItemCatalog.build(Data.gd.items)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	_cat_row = _flow()
+	_group_row = _flow()
+	_tier_row = _flow()
+	_item_flow = _flow()
+	for r: Control in [_cat_row, _group_row, _tier_row, _item_flow]:
+		box.add_child(r)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
-	_item_picker = OptionButton.new()
-	_item_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_item_picker.custom_minimum_size.y = 52
-	_item_picker.add_theme_font_size_override("font_size", 18)
-	var ids: Array[StringName] = []
-	ids.assign(Data.gd.items.keys())
-	ids.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
-	for id in ids:
-		_item_picker.add_item(Data.item_name(id))
-		_item_ids.append(id)
-	row.add_child(_item_picker)
+	_selected_label = Label.new()
+	_selected_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_selected_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	row.add_child(_selected_label)
 	for n in [1, 10, 50]:
 		var b := Button.new()
 		b.text = "+%d" % n
-		b.custom_minimum_size = Vector2(64, 52)
-		b.pressed.connect(func() -> void: _run("give %s %d" % [_item_ids[_item_picker.selected], n]))
+		b.custom_minimum_size = Vector2(72, 52)
+		b.pressed.connect(func() -> void:
+			if _selected != &"":
+				_run("give %s %d" % [_selected, n]))
 		_buttons[b] = "give"
 		row.add_child(b)
-	return row
+	box.add_child(row)
+	_pick_category(_catalog.keys()[0] if not _catalog.is_empty() else &"")
+	return box
+
+
+func _flow() -> HFlowContainer:
+	var f := HFlowContainer.new()
+	f.add_theme_constant_override("h_separation", 6)
+	f.add_theme_constant_override("v_separation", 6)
+	return f
+
+
+func _pick_category(c: StringName) -> void:
+	_cat = c
+	var groups: Dictionary = _catalog.get(c, {})
+	_group = groups.keys()[0] if not groups.is_empty() else &""
+	_tier = 0
+	_refresh_items()
+
+
+func _refresh_items() -> void:
+	var groups: Dictionary = _catalog.get(_cat, {})
+	var ids: Array[StringName] = []
+	if groups.has(_group):
+		ids = groups[_group]
+	var tiers := ItemCatalog.tiers_of(Data.gd.items, ids)
+	if not tiers.has(_tier):
+		_tier = 0
+	var shown: Array[StringName] = []
+	for id in ids:
+		if _tier == 0 or Data.gd.items[id].tier == _tier:
+			shown.append(id)
+	if not shown.has(_selected):
+		_selected = shown[0] if not shown.is_empty() else &""
+	_fill(_cat_row, _catalog.keys(), _cat, _category_label, _pick_category)
+	_fill(_group_row, groups.keys(), _group, _group_label, func(g: StringName) -> void:
+		_group = g
+		_refresh_items())
+	var tier_keys: Array = [0]
+	tier_keys.append_array(tiers)
+	_fill(_tier_row, tier_keys, _tier, func(t: int) -> String: return "Wszystkie" if t == 0 else "T%d" % t,
+		func(t: int) -> void:
+			_tier = t
+			_refresh_items())
+	_fill(_item_flow, shown, _selected, Data.item_name, func(id: StringName) -> void:
+		_selected = id
+		_refresh_items())
+	_selected_label.text = "Wybrany: " + (Data.item_name(_selected) if _selected != &"" else "-")
+
+
+## Replaces the buttons of `row`: one toggle per key, `current` pressed.
+func _fill(row: HFlowContainer, keys: Array, current: Variant, label: Callable, on_pick: Callable) -> void:
+	for c in row.get_children():
+		row.remove_child(c)
+		c.queue_free()
+	for k: Variant in keys:
+		var b := Button.new()
+		b.text = label.call(k)
+		b.toggle_mode = true
+		b.button_pressed = k == current
+		b.custom_minimum_size.y = 48
+		b.add_theme_font_size_override("font_size", 17)
+		b.pressed.connect(func() -> void: on_pick.call.call_deferred(k))
+		row.add_child(b)
+
+
+func _category_label(c: StringName) -> String:
+	return tr("CATEGORY_" + String(c).to_upper()).capitalize()
+
+
+const ARMOR_LABELS := {&"cloth": "Szaty (tkanina)", &"leather": "Skórzane", &"plate": "Płytowe"}
+
+
+func _group_label(g: StringName) -> String:
+	if _cat == &"armor" and ARMOR_LABELS.has(g):
+		return ARMOR_LABELS[g]
+	var ids: Array[StringName] = _catalog[_cat][g]
+	var re := RegEx.create_from_string("\\s*T\\d+$")
+	return re.sub(Data.item_name(ids[0]), "")
 
 
 func _run(command: String) -> void:

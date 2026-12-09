@@ -42,6 +42,7 @@ func _ready() -> void:
 			_refresh())
 		_filter_row.add_child(b)
 	_scroll = ScrollContainer.new()
+	TouchScroll.attach(_scroll)
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	body.add_child(_scroll)
@@ -61,6 +62,7 @@ func _ready() -> void:
 		b.pressed.connect(entry[1])
 		bar.add_child(b)
 	var dscroll := ScrollContainer.new()
+	TouchScroll.attach(dscroll)
 	dscroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	dscroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_detail_box.add_child(dscroll)

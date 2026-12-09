@@ -46,6 +46,7 @@ func _build() -> void:
 	hint.add_theme_color_override("font_color", Color("a9b8ae"))
 	content.add_child(hint)
 	var scroll := ScrollContainer.new()
+	TouchScroll.attach(scroll)
 	scroll.custom_minimum_size.y = 300
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	content.add_child(scroll)

@@ -146,6 +146,7 @@ func _build_ui() -> void:
 	_panel.add_child(box)
 
 	_output = RichTextLabel.new()
+	TouchScroll.attach(_output)
 	_output.bbcode_enabled = true
 	_output.scroll_following = true
 	_output.selection_enabled = true
