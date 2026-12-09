@@ -97,6 +97,11 @@ Wcześnie, bo ułatwia testowanie każdego następnego etapu na telefonie.
 ## M8: Otwarty świat z sektorami 🟪
 - [ ] Siatka sektorów + streaming (ładowanie/zwalnianie w tle, bez zacięć)
 - [ ] Generator sektorów: teren proceduralny (wysokości, kolory podłoża, ścieżki), rozmieszczenie węzłów i obozów
+- [ ] Biomy: **śnieżne góry, wyżyny, lasy, bagna, polany, pustynie** – każdy z własnym wyglądem terenu i bogactwem surowców (jak w Albionie):
+      lasy → drewno, zwierzyna; wyżyny → kamień, ruda; śnieżne góry → ruda, kamień; bagna → włókno, rośliny alchemiczne;
+      polany → włókno, zwierzyna, rośliny; pustynie → kamień, rzadkie rośliny (proporcje w danych)
+- [ ] Nowe surowce: **włókno** (len/bawełna → tkanina), **skóry ze zwierząt łownych** (polowanie na zwierzęta, nie tylko potwory → garbowana skóra), **rośliny alchemiczne** (pod alchemię)
+- [ ] **Tiery T1–T6**: surowce, półprodukty, narzędzia, bronie i zbroje; wyższe tiery dalej od miast i w groźniejszych strefach; wymagania specjalizacji rozłożone na 6 tierów
 - [ ] 3–4 miasta w różnych biomach, różne surowce, osobne rynki
 - [ ] Udźwig, zwierzęta juczne i wierzchowce lądowe, handel między miastami
 - [ ] Mapa świata i minimapa (strefy, sektory, właściciele)
@@ -115,6 +120,10 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
 - [ ] Ręka pomocnicza (tarcza, księga, pochodnia)
 - [ ] Nowe sloty: **rękawice** oraz **plecy** (peleryna albo plecak – plecak zwiększa udźwig/torbę)
 - [ ] Receptury i miejsce w gospodarce (agenci je wytwarzają i kupują)
+
+## M9b: Alchemia 🟩🟨
+- [ ] Stanowisko alchemika: mikstury (leczenie, energia, odporności, wzmocnienia) z roślin alchemicznych
+- [ ] Szybki slot na miksturę w walce; agenci-alchemicy na rynku
 
 ## M10: Miasta, które rosną 🟨🟪
 - [ ] Poziom miasta, budynki, zapotrzebowanie na surowce

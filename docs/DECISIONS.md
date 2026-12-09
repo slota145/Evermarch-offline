@@ -9,6 +9,9 @@ Najnowsze na górze.
 |---|---|---|---|
 | D-081 | Przed M8 etap **M7c: efekty umiejętności** (dane w `combat.json`, budżet mobilny) | Walka już działa, efekty najbardziej poprawią jej czytelność | Autor |
 | D-082 | Grafika w dwóch krokach: **G1** (po M8) – darmowe paczki CC0 w jednym spójnym stylu + teren, woda, niebo, trawa i efekty generowane kodem; **G2** – docelowe modele (np. Tripo) stopniowo, po kawałku, równolegle z innymi etapami | Generowanie docelowych modeli jest kosztowne; gra ma wyglądać dobrze wcześniej | Autor |
+| D-085 | Świat z **biomami** (śnieżne góry, wyżyny, lasy, bagna, polany, pustynie); każdy biom ma inne bogactwo surowców (M8) | Specjalizacja regionów napędza handel między miastami, jak w Albionie | Autor |
+| D-086 | Docelowo **tiery T1–T6** (wprowadzane w M8 razem ze światem) | Dłuższa drabinka postępu, ale do udźwignięcia w balansie | Autor (ankieta) |
+| D-087 | Nowe zbierane surowce: **włókno**, **skóry ze zwierząt łownych**, **rośliny alchemiczne**; alchemia (mikstury) jako etap M9b | Każdy biom ma swoją specjalność; nowe łańcuchy produkcji | Autor (ankieta) |
 | D-084 | Ekwipunek w M9 dostaje sloty **rękawice** i **plecy** (peleryna albo plecak); od G1 założone przedmioty są widoczne na postaciach (gracz i agenci) | Więcej wyborów w buildzie; widać, kto jak jest uzbrojony | Autor |
 | D-083 | Nowy etap **M9: więcej broni i zbroi** (nowe typy, ręka pomocnicza, peleryny); dalsze etapy przesunięte o jeden (M10–M14) | Więcej stylów walki; po G1 nowe bronie od razu dostają modele | Autor |
 
