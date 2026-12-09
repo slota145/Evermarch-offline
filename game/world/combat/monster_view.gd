@@ -21,7 +21,17 @@ var _shown_ratio: float = 1.0
 var _label: Label3D
 var _ring: MeshInstance3D
 var _hit_flash: float = 0.0
+var _flashing: bool = false
 var _mat: StandardMaterial3D
+## First material of each kind stays referenced for the whole game: Godot drops
+## a shader's compiled pipelines with its last material, and recompiling them
+## when the next monster shows up stuttered on phones.
+static var _keep: Dictionary[String, Material] = {}
+
+
+static func _hold(kind: String, m: Material) -> void:
+	if not _keep.has(kind):
+		_keep[kind] = m
 
 
 func setup(u: Combatant, d: MonsterDef, t: int) -> void:
@@ -36,6 +46,11 @@ func setup(u: Combatant, d: MonsterDef, t: int) -> void:
 	add_child(_body)
 	_mat = StandardMaterial3D.new()
 	_mat.albedo_color = d.color.darkened(0.15 * (t - 1))
+	# Emission always on (black = no glow): toggling it would switch to another
+	# shader and compile it on the first hit.
+	_mat.emission_enabled = true
+	_mat.emission = Color.BLACK
+	_hold("body", _mat)
 	var mesh: Mesh
 	var height := 1.0
 	match d.shape:
@@ -66,6 +81,7 @@ func setup(u: Combatant, d: MonsterDef, t: int) -> void:
 	var hm := StandardMaterial3D.new()
 	hm.albedo_color = Color("e8d8b0") if d.shape != &"bandit" else Color("3a2a22")
 	hb.material = hm
+	_hold("head", hm)
 	head.mesh = hb
 	head.position = Vector3(0, height * 0.8, -0.55 if d.shape != &"bandit" else -0.3)
 	_body.add_child(head)
@@ -97,6 +113,7 @@ func setup(u: Combatant, d: MonsterDef, t: int) -> void:
 	rm.albedo_color = Color("ffd36a")
 	rm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	ring.material = rm
+	_hold("ring", rm)
 	_ring.mesh = ring
 	_ring.position.y = 0.05
 	_ring.visible = false
@@ -114,6 +131,7 @@ func _bar(color: Color, y: float, z_offset: float) -> MeshInstance3D:
 	m.render_priority = 1 if z_offset > 0.0 else 0
 	m.no_depth_test = true
 	q.material = m
+	_hold("bar%d" % m.render_priority, m)
 	var mi := MeshInstance3D.new()
 	mi.mesh = q
 	mi.position.y = y
@@ -145,7 +163,8 @@ func refresh(delta: float) -> void:
 		q.size.x = maxf(0.001, BAR_WIDTH * ratio)
 		q.center_offset.x = -BAR_WIDTH * 0.5 * (1.0 - ratio)
 	_hit_flash -= delta
-	_mat.emission_enabled = _hit_flash > 0.0
-	_mat.emission = Color(1, 0.4, 0.3)
+	if (_hit_flash > 0.0) != _flashing:
+		_flashing = _hit_flash > 0.0
+		_mat.emission = Color(1, 0.4, 0.3) if _flashing else Color.BLACK
 	# Casting a special: crouch a bit (windup).
 	_body.scale.y = (1.0 + 0.12 * (tier - 1)) * (0.85 if unit.casting_until > GameClock.sim_time else 1.0)

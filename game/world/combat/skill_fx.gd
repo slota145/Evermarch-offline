@@ -51,6 +51,20 @@ func _prewarm() -> void:
 	orb.position = to_local(p)
 	add_child(orb)
 	get_tree().create_timer(0.6, false).timeout.connect(orb.queue_free)
+	# A monster with health bar and target ring (their materials stay, see MonsterView._keep).
+	if not world.data.monsters.is_empty():
+		var u := Combatant.new()
+		u.position = p
+		u.hp = u.max_hp * 0.5
+		var mv := MonsterView.new()
+		mv.setup(u, world.data.monsters.values()[0], 1)
+		mv.selected = true
+		views.add_child(mv)
+		mv.global_position = p
+		for bar_mi: MeshInstance3D in [mv._hp_back, mv._hp_fill]:
+			bar_mi.visible = true # bars ignore depth: almost transparent here
+			((bar_mi.mesh as QuadMesh).material as StandardMaterial3D).albedo_color.a = 0.01
+		get_tree().create_timer(0.6, false).timeout.connect(mv.queue_free)
 	# Status markers (all kinds at once), under the ground as well.
 	var marker := StatusMarker.new()
 	marker.position = to_local(p)

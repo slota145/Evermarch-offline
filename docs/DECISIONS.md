@@ -24,6 +24,7 @@ Najnowsze na górze.
 | D-117 | Tryb deweloperski: **licznik ścinek** (`HitchMonitor`, komenda `hitches`) – każda długa klatka z czasem renderu CPU/GPU, liczbą kompilacji pipeline'ów ostatnim zdarzeniem walki i **najdroższymi sekcjami kodu** (`Perf` w `core/`: symulacja, reakcje na walkę, łup, HUD, widoki), pod licznikiem FPS i w konsoli | Ścinki przy meteorycie widać tylko na telefonie (Vulkan); w CI/xvfb nie da się ich zmierzyć | Claude |
 | D-118 | Materiały efektów (efekty, znaczniki obszaru, etykiety): po jednym egzemplarzu każdego rodzaju jest **trzymany przez całą grę i narysowany raz przy rozgrzewce** | Godot zwalnia skompilowane pipeline'y shadera razem z jego ostatnim materiałem, więc każdy nowy efekt kompilował je od nowa (ścinka 100–500 ms na telefonie, potwierdzone na programowym Vulkanie przez liczniki kompilacji) | Claude |
 | D-119 | Widoki potworów tworzone najwyżej po 2 na klatkę | Obóz wchodzący w zasięg tworzył kilka widoków naraz (~60 ms na telefonie) | Claude |
+| D-120 | Materiał potwora ma emisję włączoną na stałe (czarna = brak błysku); błysk trafienia zmienia tylko kolor. Materiały widoku potwora (ciało, głowa, paski HP, pierścień) trzymane na stałe i rysowane przy rozgrzewce | Przełączanie `emission_enabled` przy trafieniu to inny wariant shadera – kompilowany przy pierwszym trafieniu po przerwie (ścinka ~400 ms przy meteorycie w obozie) | Claude |
 
 ## 2026-12-09: M8a, otwarty świat
 
