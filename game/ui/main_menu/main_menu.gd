@@ -3,6 +3,8 @@ extends Control
 
 var _menu: VBoxContainer
 var _settings: SettingsPanel
+var _update_panel: UpdatePanel
+var _update_btn: Button
 
 
 func _ready() -> void:
@@ -42,6 +44,7 @@ func _ready() -> void:
 	var cont := _button("MENU_CONTINUE", Game.continue_game)
 	cont.disabled = not SaveService.has_save()
 	_button("MENU_SETTINGS", _open_settings)
+	_update_btn = _button("MENU_UPDATES", func() -> void: _update_panel.open())
 	if not OS.has_feature("web"):
 		_button("MENU_QUIT", Game.quit)
 
@@ -62,6 +65,22 @@ func _ready() -> void:
 	sc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sc.add_child(_settings)
 	add_child(sc)
+
+	_update_panel = UpdatePanel.new()
+	add_child(_update_panel)
+	Updater.state_changed.connect(_on_update_state)
+	_on_update_state(Updater.state)
+	if Updater.state == Updater.State.IDLE:
+		Updater.check() # quiet check on startup; the button shows a badge
+
+
+func _on_update_state(s: Updater.State) -> void:
+	var available := s == Updater.State.AVAILABLE or s == Updater.State.READY
+	_update_btn.text = tr("MENU_UPDATES") + ("  ●" if available else "")
+	if available:
+		_update_btn.add_theme_color_override("font_color", Color("ffd36a"))
+	else:
+		_update_btn.remove_theme_color_override("font_color")
 
 
 func _button(key: String, cb: Callable) -> Button:

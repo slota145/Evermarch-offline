@@ -31,3 +31,6 @@ Thumbs.db
 override.cfg
 # Generowane przez CI
 game/build_info.json
+
+# Testowy klucz podpisu APK jest celowo w repo (D-033)
+!tools/android/evermarch-test.keystore

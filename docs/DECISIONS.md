@@ -3,6 +3,15 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-09: M3, auto-aktualizacja
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-033 | Klucz podpisu APK: **testowy klucz w repo** (`tools/android/evermarch-test.keystore`, hasło `evermarch-test`); jeśli istnieją sekrety `ANDROID_KEYSTORE_BASE64` / `_PASSWORD` / `ANDROID_KEY_ALIAS`, CI używa ich | Zero konfiguracji dla autora. Ryzyko (ktoś podpisze własne APK tym kluczem) jest akceptowalne przy testach; **przed publicznym wydaniem przejść na klucz w sekretach** (wymaga jednorazowej reinstalacji) | Autor + Claude |
+| D-034 | Wydania: GitHub Release `b<numer buildu>` przy każdym pushu do `main`; gra czyta `releases/latest/download/latest.json`; o nowości decyduje numer buildu | Stały adres, bez własnego serwera; numer buildu rośnie monotonicznie | Claude |
+| D-035 | Buildy wydań to na razie **debug** (z menu dev) | Faza testów; wersja „release” bez narzędzi dev dojdzie przed publicznym wydaniem | Claude |
+| D-036 | Instalacja aktualizacji bez własnego pluginu Androida (`OS.shell_open` → FileProvider Godota → instalator systemu) | Brak budowania Gradle/AAR w CI | Claude |
+
 ## 2026-12-09: M2, pierwsza pętla
 
 | # | Decyzja | Uzasadnienie | Źródło |

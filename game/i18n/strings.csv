@@ -70,3 +70,20 @@ CRAFT_MAX,Maks.,Max
 MENU_OVERWRITE_SAVE,Rozpocząć nową grę? Obecny zapis zostanie nadpisany.,Start a new game? Your current save will be overwritten.
 COMMON_YES,Tak,Yes
 COMMON_NO,Nie,No
+MENU_UPDATES,Aktualizacje,Updates
+UPDATE_TITLE,Aktualizacje,Updates
+UPDATE_CURRENT,Twoja wersja: %s,Your version: %s
+UPDATE_CHECK,Sprawdź,Check
+UPDATE_CHECKING,Sprawdzam…,Checking…
+UPDATE_UP_TO_DATE,Masz najnowszą wersję.,You have the latest version.
+UPDATE_AVAILABLE,Dostępna nowa wersja: %s,New version available: %s
+UPDATE_DOWNLOAD,Pobierz,Download
+UPDATE_OPEN_PAGE,Otwórz stronę pobierania,Open download page
+UPDATE_DOWNLOADING,Pobieranie: %.1f / %.1f MB,Downloading: %.1f / %.1f MB
+UPDATE_READY,Pobrano. Dotknij „Zainstaluj” – Android poprosi o potwierdzenie (za pierwszym razem także o zgodę na instalację z tej aplikacji).,Downloaded. Tap Install – Android will ask to confirm (the first time also to allow installs from this app).
+UPDATE_INSTALL,Zainstaluj,Install
+UPDATE_ERR_NETWORK,Błąd połączenia,Network error
+UPDATE_ERR_NO_RELEASE,Nie ma jeszcze żadnego wydania.,No release published yet.
+UPDATE_ERR_BAD_MANIFEST,Nieprawidłowe dane wydania.,Invalid release data.
+UPDATE_ERR_CHECKSUM,Pobrany plik jest uszkodzony (zła suma kontrolna). Spróbuj ponownie.,Downloaded file is corrupt (checksum mismatch). Try again.
+UPDATE_ERR_INSTALL,Nie udało się otworzyć instalatora,Could not open the installer

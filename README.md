@@ -4,7 +4,7 @@ Offline'owy „symulator MMO” w świecie fantasy, inspirowany Albion Online: g
 przez graczy (tutaj: **symulowanych graczy**), crafting, zbieractwo, handel między miastami,
 gildie, terytoria, łodzie i okręty. Gra 3D z kamerą z góry, na **Androida** (pion i poziom) i **PC**.
 
-> Status: **M2 – pierwsza pętla** gotowa (zbieranie, przetwórstwo, crafting, torba, zapis). Następny etap: M3 – auto-aktualizacja.
+> Status: **M3 – auto-aktualizacja** gotowa. Następny etap: M4 – rynek.
 
 ## Dokumenty
 
@@ -21,11 +21,11 @@ gildie, terytoria, łodzie i okręty. Gra 3D z kamerą z góry, na **Androida** 
 - Silnik: **Godot 4.7.x** (renderer Mobile), GDScript ze statycznym typowaniem
 - Platformy: Android (APK, auto-aktualizacja z menu gry), Windows, Linux
 
-## Jak pobrać testowy build
+## Pobieranie
 
-Każdy push buduje grę w GitHub Actions: zakładka **Actions** → ostatni udany przebieg „CI” →
-sekcja **Artifacts** (`evermarch-android-N` = APK, `evermarch-windows-N`, `evermarch-linux-N`).
-Artefakty są spakowane w ZIP; APK instaluje się po rozpakowaniu (wymaga zgody na instalację z nieznanych źródeł).
+Najnowsza wersja: **[Releases → Latest](https://github.com/slota145/Evermarch-offline/releases/latest)**
+(`evermarch.apk` dla Androida, `evermarch-windows.zip`, `evermarch-linux.zip`).
+Kolejne wersje na Androidzie instalujesz z gry: menu główne → **Aktualizacje**.
 
 ## Jak uruchomić lokalnie
 

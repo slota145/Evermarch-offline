@@ -48,10 +48,10 @@ Cel: postać chodzi po szarym terenie na telefonie i PC.
 
 ## M3: Auto-aktualizacja i testy na telefonie 🟦
 Wcześnie, bo ułatwia testowanie każdego następnego etapu na telefonie.
-- [ ] Pipeline wydań: CI buduje podpisany APK i publikuje go z plikiem `latest.json`
-- [ ] Ekran „Aktualizacje” w menu: sprawdź wersję → pobierz → zainstaluj (Android installer intent)
-- [ ] Plugin Androida (lub gotowy addon) do uruchomienia instalacji APK + uprawnienie `REQUEST_INSTALL_PACKAGES`
-- [ ] Changelog wyświetlany w grze
+- [x] Pipeline wydań: każdy push do `main` buduje APK podpisany stałym kluczem i publikuje GitHub Release `b<N>` (APK, Windows, Linux, `latest.json`); trzymamy 10 ostatnich
+- [x] Ekran „Aktualizacje” w menu: sprawdź wersję → pobierz (postęp, SHA-256) → zainstaluj; kropka przy przycisku, gdy jest nowa wersja
+- [x] Instalacja bez pluginu: `OS.shell_open` + wbudowany FileProvider Godota; uprawnienie `REQUEST_INSTALL_PACKAGES` w presecie
+- [x] Changelog w grze (lista commitów od poprzedniego wydania)
 
 ## M4: Rynek (bez symulowanych graczy) 🟨
 - [ ] Księga zleceń per miasto: kupno/sprzedaż, dopasowywanie, prowizja, wygasanie

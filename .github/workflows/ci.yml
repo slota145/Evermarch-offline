@@ -47,8 +47,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     if: github.event_name != 'pull_request'
+    permissions:
+      contents: write # publishing GitHub Releases
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # release notes from commits since the previous release tag
 
       - name: Cache Godot + templates
         uses: actions/cache@v4
@@ -67,12 +71,26 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Debug keystore
+      - name: Signing key
+        # Same key every build, so installed APKs can be updated in place.
+        # Uses the ANDROID_KEYSTORE_* secrets if present, else the test key in the repo (D-033).
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
-          keytool -genkeypair -v -keystore "$RUNNER_TEMP/debug.keystore" \
-            -storepass android -keypass android -alias androiddebugkey \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=Android Debug,O=Android,C=US"
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/signing.keystore"
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$RUNNER_TEMP/signing.keystore" >> "$GITHUB_ENV"
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=${KS_ALIAS:-evermarch}" >> "$GITHUB_ENV"
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=$KS_PASS" >> "$GITHUB_ENV"
+            echo "Signing with key from secrets"
+          else
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$GITHUB_WORKSPACE/tools/android/evermarch-test.keystore" >> "$GITHUB_ENV"
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=evermarch" >> "$GITHUB_ENV"
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=evermarch-test" >> "$GITHUB_ENV"
+            echo "Signing with the repo test key"
+          fi
 
       - name: Stamp build info
         run: tools/ci/prepare_build.sh "${{ github.run_number }}" "${{ github.sha }}" dev
@@ -81,10 +99,6 @@ jobs:
         run: '"$GODOT_DIR/godot" --headless --path game --import'
 
       - name: Export Android (debug APK)
-        env:
-          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ runner.temp }}/debug.keystore
-          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
-          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
         run: |
           mkdir -p build/android
           "$GODOT_DIR/godot" --headless --path game --export-debug Android ../build/android/evermarch.apk
@@ -119,3 +133,11 @@ jobs:
         with:
           name: evermarch-linux-${{ github.run_number }}
           path: build/linux/
+
+      - name: Publish release (main only)
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD: ${{ github.run_number }}
+          REPO: ${{ github.repository }}
+        run: tools/ci/publish_release.sh
