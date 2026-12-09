@@ -21,6 +21,7 @@ Najnowsze na górze.
 | D-114 | Efekty walki są „rozgrzewane” po wejściu do świata: każdy rodzaj odgrywany raz, 30 m pod ziemią przy graczu (także znaczniki statusów, znaczniki obszaru, liczby obrażeń i pasek HP – te ignorują głębię, więc są zmniejszone/prawie przezroczyste); siatki pierścieni i znaczników są współdzielone (cache) | Pierwszy meteoryt powodował chwilowy spadek FPS (przygotowanie shaderów i znaków czcionki przy pierwszym użyciu) | Claude |
 | D-115 | Przewijanie palcem we wszystkich listach własnym pomocnikiem `TouchScroll` (ScrollContainer i RichTextLabel): przeciąganie działa także zaczęte na przycisku; po przesunięciu o 14 px wciśnięcie przycisku jest anulowane | Przyciski w Godot zatrzymują dotyk, więc wbudowane przewijanie działało tylko między nimi | Claude |
 | D-116 | Wybór przedmiotu w menu deweloperskim: kategoria → podkategoria (typ zbroi/broni/narzędzia albo rodzina surowca) → filtr tieru → przedmiot (`ItemCatalog`) | Długa rozwijana lista nie przewijała się na telefonie i trudno było w niej coś znaleźć | Claude |
+| D-117 | Tryb deweloperski: **licznik ścinek** (`HitchMonitor`, komenda `hitches`) – każda długa klatka z czasem renderu CPU/GPU, liczbą kompilacji pipeline'ów i ostatnim zdarzeniem walki, pod licznikiem FPS i w konsoli | Ścinki przy meteorycie widać tylko na telefonie (Vulkan); w CI/xvfb nie da się ich zmierzyć | Claude |
 
 ## 2026-12-09: M8a, otwarty świat
 

@@ -121,6 +121,15 @@ func _build_ui() -> void:
 	_stats_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(_stats_label)
 
+	var hitches := HitchMonitor.new()
+	hitches.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	hitches.offset_left = 8
+	hitches.offset_right = -8
+	hitches.offset_top = 66
+	hitches.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hitches.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	root.add_child(hitches)
+
 	_toggle_button = Button.new()
 	_toggle_button.text = "DEV"
 	_toggle_button.focus_mode = Control.FOCUS_NONE

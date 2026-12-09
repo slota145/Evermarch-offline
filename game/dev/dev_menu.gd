@@ -96,6 +96,11 @@ const SECTIONS := [
 		["Drużyna: stan", "party"],
 		["Rozwiąż drużynę", "dismiss all"],
 	]],
+	["Wydajność (ścinki pod FPS)", [
+		["Ścinki: wł.", "hitches on"],
+		["Ścinki: wył.", "hitches off"],
+		["Ścinki: wyczyść", "hitches clear"],
+	]],
 	["Zapis", [
 		["Zapisz teraz", "save"],
 		["Usuń zapis", "wipesave"],
