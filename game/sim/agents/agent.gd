@@ -8,7 +8,7 @@ const LOG_SIZE := 10
 var id: StringName
 var display_name: String = ""
 var profession: StringName
-var kind: StringName # gather | craft
+var kind: StringName # gather | craft | hunt | haul (merchant)
 var node_shape: StringName # gatherers: tree | rock | ore
 var tool_type: StringName # gatherers: axe | pickaxe
 var station: StringName # crafters

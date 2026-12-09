@@ -7,6 +7,18 @@ const DATA_DIR := "res://data"
 ## Highest item / sector / monster tier.
 const MAX_TIER := 6
 
+
+## Ids in alphabetical order (sorting StringNames directly isn't alphabetical).
+static func sorted_ids(keys: Array) -> Array[StringName]:
+	var names: Array[String] = []
+	for k: Variant in keys:
+		names.append(str(k))
+	names.sort()
+	var out: Array[StringName] = []
+	for n in names:
+		out.append(StringName(n))
+	return out
+
 var items: Dictionary[StringName, ItemDef] = {}
 var recipes: Dictionary[StringName, RecipeDef] = {}
 var nodes: Dictionary[StringName, NodeDef] = {}

@@ -13,6 +13,7 @@ signal action_pressed
 signal bag_pressed
 signal party_member_pressed(id: StringName)
 signal map_pressed
+signal mount_pressed
 
 const PAD := 8.0
 const SKILL_SLOTS := 6
@@ -31,6 +32,7 @@ var _skills: GridContainer
 var _action_button: Button
 var _joystick: VirtualJoystick
 var _bag_button: Button
+var _mount_button: Button
 var _weight_label: Label
 var _silver_label: Label
 var _party_box: VBoxContainer
@@ -125,6 +127,15 @@ func set_zone(text_value: String, color: Color) -> void:
 	sb.set_border_width_all(3)
 	sb.set_corner_radius_all(6)
 	_minimap.add_theme_stylebox_override("panel", sb)
+
+
+## Mount button: hidden without a mount; "get on" / "get off"; dimmed while mounting.
+func set_mount_state(has_mount: bool, mounted: bool, casting: bool) -> void:
+	_mount_button.visible = has_mount
+	var key := "HUD_DISMOUNT" if mounted or casting else "HUD_MOUNT"
+	if _mount_button.text != key:
+		_mount_button.text = key
+	_mount_button.modulate.a = 0.6 if casting else 1.0
 
 
 func set_load(weight: float, capacity: float) -> void:
@@ -233,6 +244,14 @@ func _build() -> void:
 	_bag_button.pressed.connect(func() -> void: bag_pressed.emit())
 	_frame.add_child(_bag_button)
 
+	_mount_button = Button.new()
+	_mount_button.text = "HUD_MOUNT"
+	_mount_button.focus_mode = Control.FOCUS_NONE
+	_mount_button.custom_minimum_size = Vector2(96, 56)
+	_mount_button.visible = false
+	_mount_button.pressed.connect(func() -> void: mount_pressed.emit())
+	_frame.add_child(_mount_button)
+
 	_progress = ProgressBar.new()
 	_progress.show_percentage = false
 	_progress.custom_minimum_size = Vector2(280, 22)
@@ -323,10 +342,12 @@ func _apply_layout(is_portrait: bool) -> void:
 	if is_portrait:
 		_place(_skills, Vector2(1, 1), Vector2(1, 1), Vector2(-skills_size.x, -96 - PAD - skills_size.y))
 		_place(_bag_button, Vector2(1, 1), Vector2(1, 1), Vector2(-96 - PAD - 96, -96 + 40))
+		_place(_mount_button, Vector2(1, 1), Vector2(1, 1), Vector2(-3 * 96 - 2 * PAD, -96 + 40))
 		_place(_progress, Vector2(0.5, 1), Vector2(0.5, 1), Vector2(-140, -96 - 2 * PAD - skills_size.y - 40))
 	else:
 		_place(_skills, Vector2(0.5, 1), Vector2(0.5, 1), Vector2(-skills_size.x / 2, -skills_size.y))
 		_place(_bag_button, Vector2(1, 1), Vector2(1, 1), Vector2(-96 - PAD - 96, -56))
+		_place(_mount_button, Vector2(1, 1), Vector2(1, 1), Vector2(-3 * 96 - 2 * PAD, -56))
 		_place(_progress, Vector2(0.5, 1), Vector2(0.5, 1), Vector2(-140, -skills_size.y - PAD - 30))
 	_place(_target_panel, Vector2(0.5, 0), Vector2(0.5, 0), Vector2(-130, 44 if is_portrait else 40))
 	_toast.anchor_left = 0.0

@@ -1,6 +1,6 @@
 class_name Equipment
 extends RefCounted
-## Worn items of a character: weapon, head, chest, feet (item ids; &"" = empty),
+## Worn items of a character: weapon, head, chest, feet, mount (item ids; &"" = empty),
 ## with durability (0..100 %) per worn item. A broken item (0 %) gives nothing
 ## until repaired. Items in the bag carry no state of their own, so the wear of a
 ## damaged item taken off is remembered per item id (`bag_wear`) and comes back
@@ -8,7 +8,7 @@ extends RefCounted
 
 signal changed
 
-const SLOTS: Array[StringName] = [&"weapon", &"head", &"chest", &"feet"]
+const SLOTS: Array[StringName] = [&"weapon", &"head", &"chest", &"feet", &"mount"]
 const FULL := 100.0
 
 var data: GameData
@@ -90,6 +90,16 @@ func prune(inv: Inventory) -> void:
 			bag_wear.erase(id)
 
 
+## The item in `slot` is gone for good (e.g. a mount lost on death). Returns its id.
+func lose(slot: StringName) -> StringName:
+	var old := item_in(slot)
+	if old != &"":
+		slots[slot] = &""
+		durability[slot] = FULL
+		changed.emit()
+	return old
+
+
 ## Puts an item on directly (start gear, dev).
 func wear(id: StringName) -> void:
 	var def := data.item(id)
@@ -139,6 +149,18 @@ func repair_all() -> void:
 
 func needs_repair() -> bool:
 	return repair_cost_all() > 0
+
+
+## The mount in the mount slot (usable), or null.
+func mount_def() -> ItemDef:
+	var id := usable(&"mount")
+	return data.item(id) if id != &"" else null
+
+
+## Extra carrying capacity from the mount (kg).
+func carry_bonus() -> float:
+	var m := mount_def()
+	return m.carry if m else 0.0
 
 
 func total_weight() -> float:

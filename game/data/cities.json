@@ -56,6 +56,10 @@
    "tannery": [
     6,
     9
+   ],
+   "stable": [
+    -9,
+    -1
    ]
   },
   "gather_distance": [
@@ -103,7 +107,13 @@
    "herb_t3": 50,
    "herb_t4": 16,
    "herb_t5": 6,
-   "herb_t6": 2
+   "herb_t6": 2,
+   "horse_t1": 4,
+   "horse_t2": 2,
+   "horse_t3": 1,
+   "ox_t1": 4,
+   "ox_t2": 2,
+   "ox_t3": 1
   },
   "shop": {
    "axe_t1": 2.0,
@@ -136,7 +146,11 @@
    "leather_feet_t1": 2.0,
    "cloth_head_t1": 2.0,
    "cloth_chest_t1": 2.0,
-   "cloth_feet_t1": 2.0
+   "cloth_feet_t1": 2.0,
+   "horse_t1": 1.8,
+   "ox_t1": 1.8,
+   "horse_t2": 1.8,
+   "ox_t2": 1.8
   },
   "camps": [
    {
@@ -203,5 +217,701 @@
     "count": 3
    }
   ]
+ },
+ {
+  "id": "thornwood",
+  "price_mod": {
+   "log_t1": 0.8,
+   "log_t2": 0.8,
+   "log_t3": 0.8,
+   "log_t4": 0.8,
+   "log_t5": 0.8,
+   "log_t6": 0.8,
+   "hide_t1": 0.85,
+   "hide_t2": 0.85,
+   "hide_t3": 0.85,
+   "hide_t4": 0.85,
+   "hide_t5": 0.85,
+   "hide_t6": 0.85,
+   "leather_t1": 0.9,
+   "leather_t2": 0.9,
+   "leather_t3": 0.9,
+   "leather_t4": 0.9,
+   "leather_t5": 0.9,
+   "leather_t6": 0.9,
+   "plank_t1": 0.9,
+   "plank_t2": 0.9,
+   "plank_t3": 0.9,
+   "plank_t4": 0.9,
+   "plank_t5": 0.9,
+   "plank_t6": 0.9,
+   "ore_t1": 1.2,
+   "ore_t2": 1.2,
+   "ore_t3": 1.2,
+   "ore_t4": 1.2,
+   "ore_t5": 1.2,
+   "ore_t6": 1.2,
+   "bar_t1": 1.1,
+   "bar_t2": 1.1,
+   "bar_t3": 1.1,
+   "bar_t4": 1.1,
+   "bar_t5": 1.1,
+   "bar_t6": 1.1,
+   "stone_t1": 1.1,
+   "stone_t2": 1.1,
+   "stone_t3": 1.1,
+   "stone_t4": 1.1,
+   "stone_t5": 1.1,
+   "stone_t6": 1.1,
+   "fiber_t1": 1.1,
+   "fiber_t2": 1.1,
+   "fiber_t3": 1.1,
+   "fiber_t4": 1.1,
+   "fiber_t5": 1.1,
+   "fiber_t6": 1.1
+  },
+  "center": [
+   -460,
+   76
+  ],
+  "half_size": 12,
+  "gate": [
+   0,
+   12
+  ],
+  "stations": {
+   "smelter": [
+    -6,
+    -6
+   ],
+   "sawmill": [
+    6,
+    -6
+   ],
+   "stonemason": [
+    -6,
+    4
+   ],
+   "workbench": [
+    6,
+    4
+   ],
+   "market": [
+    0,
+    -1
+   ],
+   "armory": [
+    0,
+    -8
+   ],
+   "loom": [
+    -6,
+    9
+   ],
+   "tannery": [
+    6,
+    9
+   ],
+   "stable": [
+    -9,
+    -1
+   ]
+  },
+  "gather_distance": [
+   80,
+   200,
+   330,
+   450,
+   560,
+   680
+  ],
+  "demand_price": 0.95,
+  "demand_per_day": {
+   "plank_t1": 800,
+   "block_t1": 800,
+   "bar_t1": 800,
+   "cloth_t1": 400,
+   "leather_t1": 400,
+   "plank_t2": 250,
+   "block_t2": 250,
+   "bar_t2": 250,
+   "cloth_t2": 125,
+   "leather_t2": 125,
+   "plank_t3": 60,
+   "block_t3": 60,
+   "bar_t3": 60,
+   "cloth_t3": 30,
+   "leather_t3": 30,
+   "plank_t4": 18,
+   "block_t4": 18,
+   "bar_t4": 18,
+   "cloth_t4": 9,
+   "leather_t4": 9,
+   "plank_t5": 6,
+   "block_t5": 6,
+   "bar_t5": 6,
+   "cloth_t5": 3,
+   "leather_t5": 3,
+   "plank_t6": 2,
+   "block_t6": 2,
+   "bar_t6": 2,
+   "cloth_t6": 1,
+   "leather_t6": 1,
+   "herb_t1": 500,
+   "herb_t2": 160,
+   "herb_t3": 50,
+   "herb_t4": 16,
+   "herb_t5": 6,
+   "herb_t6": 2,
+   "horse_t1": 4,
+   "horse_t2": 2,
+   "horse_t3": 1,
+   "ox_t1": 4,
+   "ox_t2": 2,
+   "ox_t3": 1
+  },
+  "shop": {
+   "axe_t1": 2.0,
+   "pickaxe_t1": 2.0,
+   "sickle_t1": 2.0,
+   "axe_t2": 2.0,
+   "pickaxe_t2": 2.0,
+   "sickle_t2": 2.0,
+   "axe_t3": 1.8,
+   "pickaxe_t3": 1.8,
+   "sickle_t3": 1.8,
+   "axe_t4": 1.6,
+   "pickaxe_t4": 1.6,
+   "sickle_t4": 1.6,
+   "axe_t5": 1.5,
+   "pickaxe_t5": 1.5,
+   "sickle_t5": 1.5,
+   "axe_t6": 1.5,
+   "pickaxe_t6": 1.5,
+   "sickle_t6": 1.5,
+   "sword_t1": 2.0,
+   "bow_t1": 2.0,
+   "fire_staff_t1": 2.0,
+   "holy_staff_t1": 2.0,
+   "plate_head_t1": 2.0,
+   "plate_chest_t1": 2.0,
+   "plate_feet_t1": 2.0,
+   "leather_head_t1": 2.0,
+   "leather_chest_t1": 2.0,
+   "leather_feet_t1": 2.0,
+   "cloth_head_t1": 2.0,
+   "cloth_chest_t1": 2.0,
+   "cloth_feet_t1": 2.0,
+   "horse_t1": 1.8,
+   "ox_t1": 1.8,
+   "horse_t2": 1.8,
+   "ox_t2": 1.8
+  },
+  "camps": [
+   {
+    "monster": "wolf",
+    "tier": 1,
+    "pos": [
+     -488,
+     76
+    ],
+    "count": 3
+   },
+   {
+    "monster": "deer",
+    "tier": 1,
+    "pos": [
+     -434,
+     50
+    ],
+    "count": 3
+   },
+   {
+    "monster": "boar",
+    "tier": 2,
+    "pos": [
+     -490,
+     110
+    ],
+    "count": 2
+   },
+   {
+    "monster": "wolf",
+    "tier": 2,
+    "pos": [
+     -426,
+     106
+    ],
+    "count": 3
+   }
+  ],
+  "tier_growth": 1.8,
+  "agents": 30
+ },
+ {
+  "id": "frostpeak",
+  "price_mod": {
+   "ore_t1": 0.8,
+   "ore_t2": 0.8,
+   "ore_t3": 0.8,
+   "ore_t4": 0.8,
+   "ore_t5": 0.8,
+   "ore_t6": 0.8,
+   "stone_t1": 0.8,
+   "stone_t2": 0.8,
+   "stone_t3": 0.8,
+   "stone_t4": 0.8,
+   "stone_t5": 0.8,
+   "stone_t6": 0.8,
+   "bar_t1": 0.9,
+   "bar_t2": 0.9,
+   "bar_t3": 0.9,
+   "bar_t4": 0.9,
+   "bar_t5": 0.9,
+   "bar_t6": 0.9,
+   "block_t1": 0.9,
+   "block_t2": 0.9,
+   "block_t3": 0.9,
+   "block_t4": 0.9,
+   "block_t5": 0.9,
+   "block_t6": 0.9,
+   "log_t1": 1.2,
+   "log_t2": 1.2,
+   "log_t3": 1.2,
+   "log_t4": 1.2,
+   "log_t5": 1.2,
+   "log_t6": 1.2,
+   "plank_t1": 1.1,
+   "plank_t2": 1.1,
+   "plank_t3": 1.1,
+   "plank_t4": 1.1,
+   "plank_t5": 1.1,
+   "plank_t6": 1.1,
+   "fiber_t1": 1.25,
+   "fiber_t2": 1.25,
+   "fiber_t3": 1.25,
+   "fiber_t4": 1.25,
+   "fiber_t5": 1.25,
+   "fiber_t6": 1.25,
+   "cloth_t1": 1.15,
+   "cloth_t2": 1.15,
+   "cloth_t3": 1.15,
+   "cloth_t4": 1.15,
+   "cloth_t5": 1.15,
+   "cloth_t6": 1.15,
+   "herb_t1": 1.2,
+   "herb_t2": 1.2,
+   "herb_t3": 1.2,
+   "herb_t4": 1.2,
+   "herb_t5": 1.2,
+   "herb_t6": 1.2
+  },
+  "center": [
+   330,
+   -454
+  ],
+  "half_size": 12,
+  "gate": [
+   0,
+   12
+  ],
+  "stations": {
+   "smelter": [
+    -6,
+    -6
+   ],
+   "sawmill": [
+    6,
+    -6
+   ],
+   "stonemason": [
+    -6,
+    4
+   ],
+   "workbench": [
+    6,
+    4
+   ],
+   "market": [
+    0,
+    -1
+   ],
+   "armory": [
+    0,
+    -8
+   ],
+   "loom": [
+    -6,
+    9
+   ],
+   "tannery": [
+    6,
+    9
+   ],
+   "stable": [
+    -9,
+    -1
+   ]
+  },
+  "gather_distance": [
+   80,
+   200,
+   330,
+   450,
+   560,
+   680
+  ],
+  "demand_price": 0.95,
+  "demand_per_day": {
+   "plank_t1": 800,
+   "block_t1": 800,
+   "bar_t1": 800,
+   "cloth_t1": 400,
+   "leather_t1": 400,
+   "plank_t2": 250,
+   "block_t2": 250,
+   "bar_t2": 250,
+   "cloth_t2": 125,
+   "leather_t2": 125,
+   "plank_t3": 60,
+   "block_t3": 60,
+   "bar_t3": 60,
+   "cloth_t3": 30,
+   "leather_t3": 30,
+   "plank_t4": 18,
+   "block_t4": 18,
+   "bar_t4": 18,
+   "cloth_t4": 9,
+   "leather_t4": 9,
+   "plank_t5": 6,
+   "block_t5": 6,
+   "bar_t5": 6,
+   "cloth_t5": 3,
+   "leather_t5": 3,
+   "plank_t6": 2,
+   "block_t6": 2,
+   "bar_t6": 2,
+   "cloth_t6": 1,
+   "leather_t6": 1,
+   "herb_t1": 500,
+   "herb_t2": 160,
+   "herb_t3": 50,
+   "herb_t4": 16,
+   "herb_t5": 6,
+   "herb_t6": 2,
+   "horse_t1": 4,
+   "horse_t2": 2,
+   "horse_t3": 1,
+   "ox_t1": 4,
+   "ox_t2": 2,
+   "ox_t3": 1
+  },
+  "shop": {
+   "axe_t1": 2.0,
+   "pickaxe_t1": 2.0,
+   "sickle_t1": 2.0,
+   "axe_t2": 2.0,
+   "pickaxe_t2": 2.0,
+   "sickle_t2": 2.0,
+   "axe_t3": 1.8,
+   "pickaxe_t3": 1.8,
+   "sickle_t3": 1.8,
+   "axe_t4": 1.6,
+   "pickaxe_t4": 1.6,
+   "sickle_t4": 1.6,
+   "axe_t5": 1.5,
+   "pickaxe_t5": 1.5,
+   "sickle_t5": 1.5,
+   "axe_t6": 1.5,
+   "pickaxe_t6": 1.5,
+   "sickle_t6": 1.5,
+   "sword_t1": 2.0,
+   "bow_t1": 2.0,
+   "fire_staff_t1": 2.0,
+   "holy_staff_t1": 2.0,
+   "plate_head_t1": 2.0,
+   "plate_chest_t1": 2.0,
+   "plate_feet_t1": 2.0,
+   "leather_head_t1": 2.0,
+   "leather_chest_t1": 2.0,
+   "leather_feet_t1": 2.0,
+   "cloth_head_t1": 2.0,
+   "cloth_chest_t1": 2.0,
+   "cloth_feet_t1": 2.0,
+   "horse_t1": 1.8,
+   "ox_t1": 1.8,
+   "horse_t2": 1.8,
+   "ox_t2": 1.8
+  },
+  "camps": [
+   {
+    "monster": "wolf",
+    "tier": 1,
+    "pos": [
+     302,
+     -454
+    ],
+    "count": 3
+   },
+   {
+    "monster": "wolf",
+    "tier": 2,
+    "pos": [
+     358,
+     -458
+    ],
+    "count": 3
+   },
+   {
+    "monster": "bandit",
+    "tier": 2,
+    "pos": [
+     300,
+     -422
+    ],
+    "count": 3
+   },
+   {
+    "monster": "bear",
+    "tier": 4,
+    "pos": [
+     370,
+     -414
+    ],
+    "count": 2
+   }
+  ],
+  "tier_growth": 1.8,
+  "agents": 30
+ },
+ {
+  "id": "mirefen",
+  "price_mod": {
+   "fiber_t1": 0.8,
+   "fiber_t2": 0.8,
+   "fiber_t3": 0.8,
+   "fiber_t4": 0.8,
+   "fiber_t5": 0.8,
+   "fiber_t6": 0.8,
+   "herb_t1": 0.8,
+   "herb_t2": 0.8,
+   "herb_t3": 0.8,
+   "herb_t4": 0.8,
+   "herb_t5": 0.8,
+   "herb_t6": 0.8,
+   "cloth_t1": 0.9,
+   "cloth_t2": 0.9,
+   "cloth_t3": 0.9,
+   "cloth_t4": 0.9,
+   "cloth_t5": 0.9,
+   "cloth_t6": 0.9,
+   "log_t1": 0.95,
+   "log_t2": 0.95,
+   "log_t3": 0.95,
+   "log_t4": 0.95,
+   "log_t5": 0.95,
+   "log_t6": 0.95,
+   "ore_t1": 1.2,
+   "ore_t2": 1.2,
+   "ore_t3": 1.2,
+   "ore_t4": 1.2,
+   "ore_t5": 1.2,
+   "ore_t6": 1.2,
+   "stone_t1": 1.2,
+   "stone_t2": 1.2,
+   "stone_t3": 1.2,
+   "stone_t4": 1.2,
+   "stone_t5": 1.2,
+   "stone_t6": 1.2,
+   "bar_t1": 1.1,
+   "bar_t2": 1.1,
+   "bar_t3": 1.1,
+   "bar_t4": 1.1,
+   "bar_t5": 1.1,
+   "bar_t6": 1.1,
+   "block_t1": 1.1,
+   "block_t2": 1.1,
+   "block_t3": 1.1,
+   "block_t4": 1.1,
+   "block_t5": 1.1,
+   "block_t6": 1.1
+  },
+  "center": [
+   560,
+   146
+  ],
+  "half_size": 12,
+  "gate": [
+   0,
+   12
+  ],
+  "stations": {
+   "smelter": [
+    -6,
+    -6
+   ],
+   "sawmill": [
+    6,
+    -6
+   ],
+   "stonemason": [
+    -6,
+    4
+   ],
+   "workbench": [
+    6,
+    4
+   ],
+   "market": [
+    0,
+    -1
+   ],
+   "armory": [
+    0,
+    -8
+   ],
+   "loom": [
+    -6,
+    9
+   ],
+   "tannery": [
+    6,
+    9
+   ],
+   "stable": [
+    -9,
+    -1
+   ]
+  },
+  "gather_distance": [
+   80,
+   200,
+   330,
+   450,
+   560,
+   680
+  ],
+  "demand_price": 0.95,
+  "demand_per_day": {
+   "plank_t1": 800,
+   "block_t1": 800,
+   "bar_t1": 800,
+   "cloth_t1": 400,
+   "leather_t1": 400,
+   "plank_t2": 250,
+   "block_t2": 250,
+   "bar_t2": 250,
+   "cloth_t2": 125,
+   "leather_t2": 125,
+   "plank_t3": 60,
+   "block_t3": 60,
+   "bar_t3": 60,
+   "cloth_t3": 30,
+   "leather_t3": 30,
+   "plank_t4": 18,
+   "block_t4": 18,
+   "bar_t4": 18,
+   "cloth_t4": 9,
+   "leather_t4": 9,
+   "plank_t5": 6,
+   "block_t5": 6,
+   "bar_t5": 6,
+   "cloth_t5": 3,
+   "leather_t5": 3,
+   "plank_t6": 2,
+   "block_t6": 2,
+   "bar_t6": 2,
+   "cloth_t6": 1,
+   "leather_t6": 1,
+   "herb_t1": 500,
+   "herb_t2": 160,
+   "herb_t3": 50,
+   "herb_t4": 16,
+   "herb_t5": 6,
+   "herb_t6": 2,
+   "horse_t1": 4,
+   "horse_t2": 2,
+   "horse_t3": 1,
+   "ox_t1": 4,
+   "ox_t2": 2,
+   "ox_t3": 1
+  },
+  "shop": {
+   "axe_t1": 2.0,
+   "pickaxe_t1": 2.0,
+   "sickle_t1": 2.0,
+   "axe_t2": 2.0,
+   "pickaxe_t2": 2.0,
+   "sickle_t2": 2.0,
+   "axe_t3": 1.8,
+   "pickaxe_t3": 1.8,
+   "sickle_t3": 1.8,
+   "axe_t4": 1.6,
+   "pickaxe_t4": 1.6,
+   "sickle_t4": 1.6,
+   "axe_t5": 1.5,
+   "pickaxe_t5": 1.5,
+   "sickle_t5": 1.5,
+   "axe_t6": 1.5,
+   "pickaxe_t6": 1.5,
+   "sickle_t6": 1.5,
+   "sword_t1": 2.0,
+   "bow_t1": 2.0,
+   "fire_staff_t1": 2.0,
+   "holy_staff_t1": 2.0,
+   "plate_head_t1": 2.0,
+   "plate_chest_t1": 2.0,
+   "plate_feet_t1": 2.0,
+   "leather_head_t1": 2.0,
+   "leather_chest_t1": 2.0,
+   "leather_feet_t1": 2.0,
+   "cloth_head_t1": 2.0,
+   "cloth_chest_t1": 2.0,
+   "cloth_feet_t1": 2.0,
+   "horse_t1": 1.8,
+   "ox_t1": 1.8,
+   "horse_t2": 1.8,
+   "ox_t2": 1.8
+  },
+  "camps": [
+   {
+    "monster": "boar",
+    "tier": 1,
+    "pos": [
+     532,
+     146
+    ],
+    "count": 2
+   },
+   {
+    "monster": "deer",
+    "tier": 1,
+    "pos": [
+     534,
+     118
+    ],
+    "count": 3
+   },
+   {
+    "monster": "bandit",
+    "tier": 1,
+    "pos": [
+     590,
+     126
+    ],
+    "count": 2
+   },
+   {
+    "monster": "boar",
+    "tier": 2,
+    "pos": [
+     594,
+     176
+    ],
+    "count": 2
+   }
+  ],
+  "tier_growth": 1.8,
+  "agents": 30
  }
 ]

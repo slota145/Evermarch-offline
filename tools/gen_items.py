@@ -69,6 +69,11 @@ ARMOR_COUNT = {"head": 3, "chest": 6, "feet": 3}
 ARMOR_WEIGHT = {"plate": 1.0, "leather": 0.6, "cloth": 0.35}
 SLOT_WEIGHT = {"head": 4.0, "chest": 8.0, "feet": 4.0}
 GEAR_MARGIN = 1.25
+# Mounts (stable): type: (pl, en, inputs at T1 (scaled like tools), ride speed T1, +per tier, carry kg T1, +per tier)
+MOUNTS = {
+    "horse": ("Koń", "Horse", {"leather": 3, "herb": 4}, 1.6, 0.06, 20, 10),
+    "ox": ("Wół", "Ox", {"leather": 2, "plank": 3, "herb": 4}, 1.1, 0.03, 120, 60),
+}
 
 
 def round_value(v):
@@ -134,6 +139,15 @@ def main():
                 w = round(SLOT_WEIGHT[slot] * ARMOR_WEIGHT[atype], 1)
                 gear(f"{atype}_{slot}_t{t}", {"category": "armor", "armor_type": atype, "slot": slot},
                      {mat: n}, w, pl[slot], en[slot], t)
+
+    for mtype, (pl, en, base, speed, dspeed, carry, dcarry) in MOUNTS.items():
+        for t in TIERS:
+            iid = f"{mtype}_t{t}"
+            inputs = {f"{m}_t{t}": n * min(t, 3) for m, n in base.items()}
+            cost = sum(value[m] * n for m, n in inputs.items())
+            item(iid, "mount", t, 0.0, 1, round_value(cost * GEAR_MARGIN), pl, en, mount_type=mtype,
+                 ride_speed=round(speed + dspeed * (t - 1), 2), carry=carry + dcarry * (t - 1))
+            recipe(iid, "stable", inputs, 5.0)
 
     def dump(name, data):
         with open(os.path.join(ROOT, "data", name), "w", encoding="utf-8") as f:

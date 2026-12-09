@@ -195,6 +195,34 @@ func deposit(owner: StringName, item: StringName, n: int) -> void:
 	changed.emit()
 
 
+## Bank: moves up to `n` of `item` from the owner's storage into `inv`. Returns how many.
+func take_item_of(owner: StringName, item: StringName, n: int, inv: Inventory) -> int:
+	var store := _claims_of(owner)
+	var have := int(store.get(item, 0))
+	n = mini(n, have)
+	if n <= 0:
+		return 0
+	var moved := n - inv.add(item, n)
+	if moved <= 0:
+		return 0
+	if have - moved > 0:
+		store[item] = have - moved
+	else:
+		store.erase(item)
+	changed.emit()
+	return moved
+
+
+## Bank: stores up to `n` of `item` from `inv` in the owner's storage. Returns how many.
+func store_item_of(owner: StringName, item: StringName, n: int, inv: Inventory) -> int:
+	n = mini(n, inv.count_of(item))
+	if n <= 0:
+		return 0
+	inv.remove(item, n)
+	deposit(owner, item, n)
+	return n
+
+
 # --- Player shortcuts ---------------------------------------------------------------
 
 func player_sell(inv: Inventory, item: StringName, amount: int, price: int, instant: bool) -> Dictionary:

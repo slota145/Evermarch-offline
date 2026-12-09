@@ -97,6 +97,17 @@
    "weight": 2,
    "kind": "hunt",
    "pk": true
+  },
+  {
+   "id": "breeder",
+   "weight": 1,
+   "kind": "craft",
+   "station": "stable"
+  },
+  {
+   "id": "merchant",
+   "weight": 3,
+   "kind": "haul"
   }
  ],
  "names": [
@@ -207,5 +218,6 @@
   "trip_kills_min": 2,
   "trip_kills_max": 7,
   "bag_return_ratio": 0.7
- }
+ },
+ "merchant_silver_bonus": 3000
 }

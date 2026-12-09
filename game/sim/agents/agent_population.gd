@@ -39,7 +39,7 @@ var by_id: Dictionary[StringName, Agent] = {}
 var enabled: bool = true
 var rng := RandomNumberGenerator.new()
 ## Counters since the world started (dev view).
-var totals: Dictionary = {"upkeep": 0, "wages": 0, "tools_broken": 0, "gathered": 0, "crafted": 0}
+var totals: Dictionary = {"upkeep": 0, "wages": 0, "tools_broken": 0, "gathered": 0, "crafted": 0, "hauled": 0}
 
 var _nodes: Dictionary[String, ResourceNodeState]
 var _markets: Dictionary[StringName, CityMarket]
@@ -91,12 +91,9 @@ func populate(t: float) -> void:
 			by_id.erase(a.id)
 	var names: Array = _cfg.get("names", [])
 	var n := 0
-	var city_ids: Array[StringName] = []
-	city_ids.assign(_markets.keys())
-	city_ids.sort()
-	for city_id in city_ids:
+	for city_id in GameData.sorted_ids(_markets.keys()):
 		var per_prof: Dictionary[StringName, int] = {}
-		for prof: StringName in _profession_plan(int(_cfg.get("per_city", 0))):
+		for prof: StringName in _profession_plan(_city_agents(city_id)):
 			n += 1
 			per_prof[prof] = per_prof.get(prof, 0) + 1
 			var name := str(names[(n - 1) % names.size()]) if not names.is_empty() else "Agent"
@@ -104,29 +101,46 @@ func populate(t: float) -> void:
 				name += " %d" % ((n - 1) / names.size() + 1)
 			var a := _new_agent(StringName("a%d" % n), prof, city_id)
 			a.display_name = name
-			var pattern: Array = _cfg.get("tier_pattern", [1])
-			a.tier = clampi(int(pattern[(per_prof[prof] - 1) % pattern.size()]), 1, GameData.MAX_TIER)
-			a.wallet.silver = rng.randi_range(int(_f("start_silver_min", 500)), int(_f("start_silver_max", 1500)))
-			var ang := rng.randf() * TAU
-			a.spot = Vector3(cos(ang), 0, sin(ang)) * rng.randf_range(3.2, 4.5)
-			if a.kind == &"craft":
-				# Needs capital for materials; higher tiers need more.
-				a.wallet.add(int(_f("crafter_silver_bonus", 0.0) * pow(2.0, a.tier - 1)))
-			if is_bandit(a):
-				a.tier = 3 # outlaws work the dangerous zones
-			if a.kind == &"gather":
-				var tool := _tool_for(a.tool_type, a.tier)
-				if tool != &"":
-					a.inventory.add(tool, 1)
-					a.tool_uses = rng.randi_range(int(_f("tool_uses", 250)) / 3, int(_f("tool_uses", 250)))
-			a.position = _market_pos(a)
-			if rng.randf() < 0.6: # most start offline, coming online at different times
-				_go_offline(a, t, rng.randf_range(0.0, _f("offline_hours_max", 6.0) * 3600.0))
-			else:
-				a.online = true
-				a.session_end = t + rng.randf_range(0.2, 1.0) * _f("online_hours_max", 3.0) * 3600.0
-				_set_task(a, &"trade", t, _f("trade_seconds", 40.0) * rng.randf_range(0.2, 1.0))
-			_add(a)
+			_start_agent(a, per_prof[prof] - 1, t)
+
+
+## Simulated players living in a city (outposts can have fewer than the capital).
+func _city_agents(city_id: StringName) -> int:
+	var c: CityDef = data.cities.get(city_id)
+	if c and c.agents >= 0:
+		return c.agents
+	return int(_f("per_city", 0))
+
+
+## Tier, starting silver, tool and first task of a new simulated player
+## (`k`: its index among the city's agents of that profession).
+func _start_agent(a: Agent, k: int, t: float) -> void:
+	var pattern: Array = _cfg.get("tier_pattern", [1])
+	a.tier = clampi(int(pattern[k % pattern.size()]), 1, GameData.MAX_TIER)
+	a.wallet.silver = rng.randi_range(int(_f("start_silver_min", 500)), int(_f("start_silver_max", 1500)))
+	var ang := rng.randf() * TAU
+	a.spot = Vector3(cos(ang), 0, sin(ang)) * rng.randf_range(3.2, 4.5)
+	if a.kind == &"craft":
+		# Needs capital for materials; higher tiers need more.
+		a.wallet.add(int(_f("crafter_silver_bonus", 0.0) * pow(2.0, a.tier - 1)))
+	if a.kind == &"haul":
+		# Merchants need capital for a whole caravan load.
+		a.wallet.add(int(_f("merchant_silver_bonus", 0.0) * pow(2.0, a.tier - 1)))
+	if is_bandit(a):
+		a.tier = 3 # outlaws work the dangerous zones
+	if a.kind == &"gather":
+		var tool := _tool_for(a.tool_type, a.tier)
+		if tool != &"":
+			a.inventory.add(tool, 1)
+			a.tool_uses = rng.randi_range(int(_f("tool_uses", 250)) / 3, int(_f("tool_uses", 250)))
+	a.position = _market_pos(a)
+	if rng.randf() < 0.6: # most start offline, coming online at different times
+		_go_offline(a, t, rng.randf_range(0.0, _f("offline_hours_max", 6.0) * 3600.0))
+	else:
+		a.online = true
+		a.session_end = t + rng.randf_range(0.2, 1.0) * _f("online_hours_max", 3.0) * 3600.0
+		_set_task(a, &"trade", t, _f("trade_seconds", 40.0) * rng.randf_range(0.2, 1.0))
+	_add(a)
 
 
 ## Professions for `count` agents, in proportion to their weights.
@@ -171,6 +185,12 @@ func _add(a: Agent) -> void:
 	m.register_account(a.id, a.wallet)
 	if not m.account_filled.is_connected(_on_account_filled):
 		m.account_filled.connect(_on_account_filled)
+	if a.kind == &"haul":
+		# Merchants trade in every city and travel with a pack ox of their tier.
+		for other: CityMarket in _markets.values():
+			other.register_account(a.id, a.wallet)
+		var ox := data.item(StringName("ox_t%d" % a.tier))
+		a.inventory.bonus_capacity = ox.carry if ox else 0.0
 
 
 ## Fills of resting orders (the agent was away from the market).
@@ -219,6 +239,8 @@ func _advance(a: Agent, t: float) -> void:
 		&"trip":
 			_finish_trip(a, t)
 			_set_task(a, &"trade", t, _f("trade_seconds", 40.0))
+		&"caravan":
+			_caravan_arrive(a, t)
 		&"trade":
 			_do_market(a, t)
 			_after_trade(a, t)
@@ -268,6 +290,8 @@ func _after_trade(a: Agent, t: float) -> void:
 		return
 	if a.kind == &"hunt":
 		_start_hunt(a, t)
+	elif a.kind == &"haul":
+		_start_caravan(a, t)
 	elif a.kind == &"gather":
 		# Prices near the bottom: not worth the trip, some take a town job instead
 		# (supply drops and the price recovers).
@@ -473,7 +497,7 @@ func _free_units(a: Agent, item: StringName) -> int:
 	var def := data.item(item)
 	if def == null:
 		return 0
-	var by_weight := floori((a.inventory.capacity - a.inventory.total_weight()) / maxf(0.01, def.weight))
+	var by_weight := floori((a.inventory.total_capacity() - a.inventory.total_weight()) / maxf(0.01, def.weight))
 	return maxi(0, mini(a.inventory.space_for(item), by_weight))
 
 
@@ -536,8 +560,131 @@ func _do_market(a: Agent, t: float) -> void:
 		_gatherer_market(a, m, t)
 	elif a.kind == &"hunt":
 		_sell_resources(a, m, t)
+	elif a.kind == &"haul":
+		for id in _items_in_bag(a): # what came back unsold from the last trip
+			_dispose(a, m, id, a.inventory.count_of(id), t)
 	else:
 		_crafter_market(a, m, t)
+
+
+# --- Merchants: trade between cities --------------------------------------------
+
+## Items merchants carry between cities.
+var _haul_items: Array[StringName] = []
+
+
+func _haul_candidates() -> Array[StringName]:
+	if _haul_items.is_empty():
+		for id: StringName in data.items:
+			if [&"resource", &"refined", &"mount"].has(data.item(id).category):
+				_haul_items.append(id)
+	return _haul_items
+
+
+## Seconds of an abstract caravan trip between two cities (road detours, pack-ox pace, loading).
+func _haul_seconds(from: StringName, to: StringName) -> float:
+	if not data.cities.has(from) or not data.cities.has(to):
+		return _f("haul_load_seconds", 120.0)
+	var a: Vector3 = data.cities[from].center
+	var b: Vector3 = data.cities[to].center
+	var dist := Vector2(a.x - b.x, a.z - b.z).length() * _f("haul_road_factor", 1.3)
+	return dist / (_f("move_speed", 4.5) * _f("haul_speed", 1.1)) + _f("haul_load_seconds", 120.0)
+
+
+## Best load to buy in `from` and sell to bids in one of `dests`:
+## {item, dest, amount, limit (highest price to pay), profit} or {} when nothing pays.
+func _best_haul(a: Agent, from: CityMarket, dests: Array[StringName]) -> Dictionary:
+	var free_kg := a.inventory.total_capacity() - a.inventory.total_weight()
+	var budget := a.wallet.silver * _f("haul_budget_share", 0.7)
+	var min_margin := _f("haul_min_margin", 0.15)
+	var best := {}
+	var best_profit := 0.0
+	for id in _haul_candidates():
+		var ask := from.book.best_sell(id)
+		if ask <= 0 or _open_orders(a, id, false) > 0:
+			continue
+		var def := data.item(id)
+		var units := mini(floori(free_kg / maxf(0.05, def.weight)), floori(budget / ask))
+		units = mini(units, a.inventory.space_for(id))
+		if units <= 0:
+			continue
+		for d in dests:
+			var dm: CityMarket = _markets[d]
+			var net := 1.0 - dm.sales_tax
+			var bid := dm.book.best_buy(id)
+			if bid * net < ask * (1.0 + min_margin):
+				continue
+			var limit := floori(bid * net / (1.0 + min_margin))
+			var qb := from.book.quote(id, true, units, limit)
+			var n := int(qb["amount"])
+			if n <= 0:
+				continue
+			var avg := float(qb["total"]) / n
+			var qs := dm.book.quote(id, false, n, ceili(avg * (1.0 + min_margin) / net))
+			n = mini(n, int(qs["amount"]))
+			if n <= 0:
+				continue
+			var profit := float(qs["total"]) * net - avg * n
+			if profit > best_profit:
+				best_profit = profit
+				best = {"item": id, "dest": d, "amount": n, "limit": limit, "profit": profit}
+	return best
+
+
+## Buys a load at the merchant's current market and sets off. Returns true if it left.
+func _load_caravan(a: Agent, from_id: StringName, dests: Array[StringName], t: float) -> bool:
+	var m: CityMarket = _markets[from_id]
+	var plan := _best_haul(a, m, dests)
+	if plan.is_empty() or plan["profit"] < _f("haul_min_profit", 200.0):
+		return false
+	var r := m.buy(a.id, a.inventory, plan["item"], plan["amount"], plan["limit"], true)
+	var got := int(r["filled"])
+	if got <= 0:
+		return false
+	a.stats["spent"] += int(r["silver"])
+	var paid := float(r["silver"]) / got
+	_learn(a, plan["item"], paid)
+	a.add_log(t, "bought %d× %s in %s for %s" % [got, plan["item"], from_id, plan["dest"]])
+	var to_home: bool = plan["dest"] == a.city
+	a.in_world = false
+	_set_task(a, &"caravan", t, _haul_seconds(from_id, plan["dest"]), "home" if to_home else String(plan["dest"]), ceili(paid))
+	return true
+
+
+## At home: looks for a profitable load for another city.
+func _start_caravan(a: Agent, t: float) -> void:
+	var dests: Array[StringName] = []
+	for id in GameData.sorted_ids(_markets.keys()):
+		if id != a.city:
+			dests.append(id)
+	if dests.is_empty() or not _load_caravan(a, a.city, dests, t):
+		_set_task(a, &"wait", t, _f("wait_seconds", 240.0) * 2.0)
+
+
+## Caravan arrived: in a foreign city it sells the load to bids (not below the
+## cost plus tax) and heads home with a return load if one pays; at home it
+## goes to the market as usual (unsold goods are put up for sale there).
+func _caravan_arrive(a: Agent, t: float) -> void:
+	if a.task_info == "home":
+		a.in_world = true
+		a.position = _market_pos(a)
+		a.stats["trips"] += 1
+		_set_task(a, &"trade", t, _f("trade_seconds", 40.0))
+		return
+	var here := StringName(a.task_info)
+	var dm: CityMarket = _markets.get(here)
+	if dm:
+		var floor_price := maxi(1, ceili(a.task_amount / (1.0 - dm.sales_tax)))
+		for id in _items_in_bag(a):
+			var r := dm.sell(a.id, a.inventory, id, a.inventory.count_of(id), floor_price, true)
+			if int(r["filled"]) > 0:
+				a.stats["earned"] += int(r["silver"])
+				totals["hauled"] += int(r["filled"])
+				a.add_log(t, "sold %d× %s in %s" % [int(r["filled"]), id, here])
+	var home: Array[StringName] = [a.city]
+	if dm == null or not _load_caravan(a, here, home, t):
+		a.in_world = false
+		_set_task(a, &"caravan", t, _haul_seconds(here, a.city), "home")
 
 
 ## Sells everything gathered / looted.
@@ -827,6 +974,8 @@ func describe_task(a: Agent) -> String:
 			return "wytwarza %d× %s" % [a.task_amount, a.task_info]
 		&"trade":
 			return "handluje"
+		&"caravan":
+			return "karawana → %s" % (a.task_info if a.task_info != "home" else String(a.city))
 		&"offline":
 			return "offline"
 		&"break":
@@ -868,10 +1017,7 @@ func describe(a: Agent, now: float) -> String:
 		ords.append("%s %s %d×%d" % ["K" if o.is_buy() else "S", o.item, o.amount, o.price])
 	lines.append("Zlecenia: %s" % (", ".join(ords) if not ords.is_empty() else "—"))
 	var bel := PackedStringArray()
-	var keys: Array[StringName] = []
-	keys.assign(a.beliefs.keys())
-	keys.sort()
-	for k in keys:
+	for k in GameData.sorted_ids(a.beliefs.keys()):
 		bel.append("%s %.0f" % [k, a.beliefs[k]])
 	lines.append("Ceny w głowie: %s" % ", ".join(bel))
 	lines.append("Dziennik:")
@@ -1447,36 +1593,25 @@ func _respawn(a: Agent, t: float) -> void:
 
 ## Adds missing professions to an older world (e.g. hunters after an update).
 func ensure_professions(t: float) -> void:
-	var have: Dictionary[StringName, int] = {}
+	var have: Dictionary[String, int] = {} # "city:profession" -> count
 	var top := 0
 	for a in agents:
-		have[a.profession] = have.get(a.profession, 0) + 1
+		var key := "%s:%s" % [a.city, a.profession]
+		have[key] = have.get(key, 0) + 1
 		if String(a.id).begins_with("a"):
 			top = maxi(top, String(a.id).substr(1).to_int())
 	if agents.filter(func(a: Agent) -> bool: return not a.owned).is_empty():
 		return
 	var names: Array = _cfg.get("names", [])
-	var city_ids: Array[StringName] = []
-	city_ids.assign(_markets.keys())
-	city_ids.sort()
-	for city_id in city_ids:
+	for city_id in GameData.sorted_ids(_markets.keys()):
 		var plan: Dictionary[StringName, int] = {}
-		for prof in _profession_plan(int(_f("per_city", 0))):
+		for prof in _profession_plan(_city_agents(city_id)):
 			plan[prof] = plan.get(prof, 0) + 1
 		for prof: StringName in plan:
-			if have.get(prof, 0) > 0:
+			if have.get("%s:%s" % [city_id, prof], 0) > 0:
 				continue
 			for k in plan[prof]:
 				top += 1
 				var a := _new_agent(StringName("a%d" % top), prof, city_id)
 				a.display_name = str(names[(top - 1) % names.size()]) if not names.is_empty() else "Agent"
-				var pattern: Array = _cfg.get("tier_pattern", [1])
-				a.tier = clampi(int(pattern[k % pattern.size()]), 1, GameData.MAX_TIER)
-				if is_bandit(a):
-					a.tier = 3
-				a.wallet.silver = rng.randi_range(int(_f("start_silver_min", 500)), int(_f("start_silver_max", 1500)))
-				var ang := rng.randf() * TAU
-				a.spot = Vector3(cos(ang), 0, sin(ang)) * rng.randf_range(3.2, 4.5)
-				a.position = _market_pos(a)
-				_go_offline(a, t, rng.randf_range(0.0, 3600.0))
-				_add(a)
+				_start_agent(a, k, t)

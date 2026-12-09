@@ -20,6 +20,7 @@ const ACTIONS := {
 	"skill_6": [KEY_6],
 	"interact": [KEY_F],
 	"bag": [KEY_I, KEY_B],
+	"mount": [KEY_R],
 }
 
 func _ready() -> void:

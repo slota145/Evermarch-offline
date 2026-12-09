@@ -220,8 +220,10 @@ func _compute_tiers() -> void:
 				_tiers[sy * sectors.x + sx] = clampi(int(str(fixed[sy])[sx]), 1, 6)
 		return
 	var homes: Array[Vector2i] = []
+	var growth: Array[float] = []
 	for c in _cities:
 		homes.append(sector_at(c.center))
+		growth.append(c.tier_growth)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([seed_value, "tiers"])
 	var per := float(tc.get("per_sector", 0.85))
@@ -233,8 +235,8 @@ func _compute_tiers() -> void:
 		for sx in sectors.x:
 			var s := Vector2i(sx, sy)
 			var d := INF if not homes.is_empty() else 0.0
-			for hs in homes:
-				d = minf(d, Vector2(s - hs).length())
+			for k in homes.size():
+				d = minf(d, Vector2(s - homes[k]).length() * growth[k])
 			var b := biome_of_sector(s)
 			var t := 1.0 + d * per + float(b.get("tier_bonus", 0.0)) + rng.randf_range(-jit, jit)
 			if sx == 0 or sy == 0 or sx == sectors.x - 1 or sy == sectors.y - 1:
@@ -723,13 +725,14 @@ func _connect_plateaus(state: PackedByteArray, level: PackedFloat32Array, blocke
 		return
 	var w := _grid_size.x
 	var h := _grid_size.y
-	var start := _cell_of(_gate(_cities[0], 3.0))
 	var reached := PackedByteArray()
 	reached.resize(w * h)
 	var first: Array = []
-	for dy in range(-2, 3):
-		for dx in range(-2, 3):
-			first.append(start + Vector2i(dx, dy))
+	for c in _cities: # every city's gate is a start (cities on separate plateaus too)
+		var start := _cell_of(_gate(c, 3.0))
+		for dy in range(-2, 3):
+			for dx in range(-2, 3):
+				first.append(start + Vector2i(dx, dy))
 	_flood(state, reached, first)
 	var min_size := int(cfg.get("terrain", {}).get("min_plateau_cells", 12))
 	var tried := {}

@@ -127,7 +127,7 @@ func _refresh() -> void:
 			_equip_slots[i].show_durability(equipment.durability_of(Equipment.SLOTS[i]))
 			if id == &"":
 				_equip_slots[i].show_placeholder(tr("EQUIP_SLOT_" + String(Equipment.SLOTS[i]).to_upper()))
-	_summary.text = tr("BAG_SUMMARY") % [inventory.used_slots(), inventory.slots.size(), inventory.total_weight(), inventory.capacity]
+	_summary.text = tr("BAG_SUMMARY") % [inventory.used_slots(), inventory.slots.size(), inventory.total_weight(), inventory.total_capacity()]
 	if inventory.load_ratio() > 1.0:
 		_summary.add_theme_color_override("font_color", Color("ff8a6a"))
 	else:

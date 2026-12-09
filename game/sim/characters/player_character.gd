@@ -30,6 +30,7 @@ func _init(game_data: GameData) -> void:
 	equipment = Equipment.new(game_data)
 	mastery = Mastery.new(game_data)
 	equipment.mastery = mastery
+	equipment.changed.connect(func() -> void: inventory.bonus_capacity = equipment.carry_bonus())
 
 
 ## Starting gear (combat.json "start_gear"), worn.

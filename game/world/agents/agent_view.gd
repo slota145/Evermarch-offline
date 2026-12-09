@@ -6,6 +6,7 @@ extends StaticBody3D
 const COLORS := {
 	&"gather": Color("6f8f5a"),
 	&"craft": Color("8f6f9a"),
+	&"haul": Color("c09a4a"),
 }
 
 var agent: Agent

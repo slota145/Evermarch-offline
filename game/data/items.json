@@ -1444,5 +1444,137 @@
   "value": 72200,
   "armor_type": "cloth",
   "slot": "feet"
+ },
+ {
+  "id": "horse_t1",
+  "category": "mount",
+  "tier": 1,
+  "weight": 0.0,
+  "max_stack": 1,
+  "value": 538,
+  "mount_type": "horse",
+  "ride_speed": 1.6,
+  "carry": 20
+ },
+ {
+  "id": "horse_t2",
+  "category": "mount",
+  "tier": 2,
+  "weight": 0.0,
+  "max_stack": 1,
+  "value": 3725,
+  "mount_type": "horse",
+  "ride_speed": 1.66,
+  "carry": 30
+ },
+ {
+  "id": "horse_t3",
+  "category": "mount",
+  "tier": 3,
+  "weight": 0.0,
+  "max_stack": 1,
+  "value": 16600,
+  "mount_type": "horse",
+  "ride_speed": 1.72,
+  "carry": 40
+ },
+ {
+  "id": "horse_t4",
+  "category": "mount",
+  "tier": 4,
+  "weight": 0.0,
+  "max_stack": 1,
+  "value": 46400,
+  "mount_type": "horse",
+  "ride_speed": 1.78,
+  "carry": 50
+ },
+ {
+  "id": "horse_t5",
+  "category": "mount",
+  "tier": 5,
+  "weight": 0.0,
+  "max_stack": 1,
+  "value": 127650,
+  "mount_type": "horse",
+  "ride_speed": 1.84,
+  "carry": 60
+ },
+ {
+  "id": "horse_t6",
+  "category": "mount",
+  "tier": 6,
+  "weight": 0.0,
+  "max_stack": 1,
+  "value": 347450,
+  "mount_type": "horse",
+  "ride_speed": 1.9,
+  "carry": 70
+ },
+ {
+  "id": "ox_t1",
+  "category": "mount",
+  "tier": 1,
+  "weight": 0.0,
+  "max_stack": 1,
+  "value": 725,
+  "mount_type": "ox",
+  "ride_speed": 1.1,
+  "carry": 120
+ },
+ {
+  "id": "ox_t2",
+  "category": "mount",
+  "tier": 2,
+  "weight": 0.0,
+  "max_stack": 1,
+  "value": 5100,
+  "mount_type": "ox",
+  "ride_speed": 1.13,
+  "carry": 180
+ },
+ {
+  "id": "ox_t3",
+  "category": "mount",
+  "tier": 3,
+  "weight": 0.0,
+  "max_stack": 1,
+  "value": 22700,
+  "mount_type": "ox",
+  "ride_speed": 1.16,
+  "carry": 240
+ },
+ {
+  "id": "ox_t4",
+  "category": "mount",
+  "tier": 4,
+  "weight": 0.0,
+  "max_stack": 1,
+  "value": 63750,
+  "mount_type": "ox",
+  "ride_speed": 1.19,
+  "carry": 300
+ },
+ {
+  "id": "ox_t5",
+  "category": "mount",
+  "tier": 5,
+  "weight": 0.0,
+  "max_stack": 1,
+  "value": 175650,
+  "mount_type": "ox",
+  "ride_speed": 1.22,
+  "carry": 360
+ },
+ {
+  "id": "ox_t6",
+  "category": "mount",
+  "tier": 6,
+  "weight": 0.0,
+  "max_stack": 1,
+  "value": 478500,
+  "mount_type": "ox",
+  "ride_speed": 1.25,
+  "carry": 420
  }
 ]

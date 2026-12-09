@@ -48,6 +48,7 @@ STATION_STONEMASON,Kamieniarz,Stonemason
 STATION_WORKBENCH,Warsztat,Workbench
 STATION_LOOM,Tkalnia,Loom
 STATION_TANNERY,Garbarnia,Tannery
+STATION_STABLE,Stajnia,Stable
 CATEGORY_RESOURCE,surowiec,resource
 CATEGORY_REFINED,materiał,material
 CATEGORY_TOOL,narzędzie,tool
@@ -91,12 +92,15 @@ UPDATE_ERR_CHECKSUM,Pobrany plik jest uszkodzony (zła suma kontrolna). Spróbuj
 UPDATE_ERR_INSTALL,Nie udało się otworzyć instalatora,Could not open the installer
 STATION_MARKET,Rynek,Market
 CITY_DAWNHOLD,Świtogród,Dawnhold
+CITY_THORNWOOD,Ciernigaj,Thornwood
+CITY_FROSTPEAK,Mroźny Szczyt,Frostpeak
+CITY_MIREFEN,Bagnowiec,Mirefen
 HUD_SILVER,%d srebra,%d silver
 MARKET_TITLE,Rynek – %s,Market – %s
 MARKET_TAB_BUY,Kup,Buy
 MARKET_TAB_SELL,Sprzedaj,Sell
 MARKET_TAB_ORDERS,Zlecenia (%d),Orders (%d)
-MARKET_TAB_CLAIMS,Odbiór (%d),Pickup (%d)
+MARKET_TAB_CLAIMS,Bank (%d),Bank (%d)
 MARKET_CAT_ALL,Wszystko,All
 MARKET_ROW_BUY,kupisz od %s · skup po %s,buy from %s · sell for %s
 MARKET_ROW_SELL,w torbie %d · skup po %s,in bag %d · sell for %s
@@ -138,7 +142,12 @@ MARKET_CANCEL,Anuluj,Cancel
 MARKET_CANCELLED,Zlecenie anulowane.,Order cancelled.
 MARKET_NO_ORDERS,Nie masz żadnych zleceń.,You have no orders.
 MARKET_CLAIM_ALL,Odbierz wszystko do torby,Take everything to the bag
-MARKET_NO_CLAIMS,Nic do odebrania. Tu trafiają rzeczy kupione przez zlecenia i niesprzedane towary.,Nothing to pick up. Items bought through orders and unsold goods land here.
+MARKET_NO_CLAIMS,Bank w tym mieście jest pusty.,The bank in this city is empty.
+BANK_HINT,"Każde miasto ma osobny bank: to, co tu zostawisz, zostaje w tym mieście. Trafiają tu też rzeczy kupione przez zlecenia.",Every city has its own bank: what you leave here stays in this city. Items bought through orders land here too.
+BANK_BAG,W torbie,In the bag
+BANK_STORE,Odłóż,Store
+BANK_TAKE,Weź,Take
+BANK_STORED,Odłożono %d × %s,Stored %d × %s
 MARKET_CLAIMED,Odebrano %d szt.,Took %d pcs.
 MARKET_REMOTE_SOLD,Rynek: sprzedano %d× %s (+%d srebra),Market: sold %d× %s (+%d silver)
 MARKET_REMOTE_BOUGHT,Rynek: kupiono %d× %s – czeka do odebrania,Market: bought %d× %s – waiting for pickup
@@ -534,3 +543,25 @@ ITEM_CLOTH_CHEST_T6,Szata maga T6,Mage robe T6
 ITEM_CLOTH_FEET_T4,Sandały maga T4,Mage sandals T4
 ITEM_CLOTH_FEET_T5,Sandały maga T5,Mage sandals T5
 ITEM_CLOTH_FEET_T6,Sandały maga T6,Mage sandals T6
+ITEM_HORSE_T1,Koń T1,Horse T1
+ITEM_HORSE_T2,Koń T2,Horse T2
+ITEM_HORSE_T3,Koń T3,Horse T3
+ITEM_HORSE_T4,Koń T4,Horse T4
+ITEM_HORSE_T5,Koń T5,Horse T5
+ITEM_HORSE_T6,Koń T6,Horse T6
+ITEM_OX_T1,Wół T1,Ox T1
+ITEM_OX_T2,Wół T2,Ox T2
+ITEM_OX_T3,Wół T3,Ox T3
+ITEM_OX_T4,Wół T4,Ox T4
+ITEM_OX_T5,Wół T5,Ox T5
+ITEM_OX_T6,Wół T6,Ox T6
+PROF_BREEDER,hodowca,breeder
+CATEGORY_MOUNT,wierzchowiec,mount
+EQUIP_SLOT_MOUNT,Wierzch.,Mount
+HUD_MOUNT,Dosiądź,Mount
+HUD_DISMOUNT,Zsiądź,Dismount
+MOUNT_NONE,Załóż wierzchowca w ekwipunku (slot Wierzch.).,Equip a mount first (Mount slot).
+MOUNT_IN_COMBAT,Nie możesz dosiąść wierzchowca w walce.,You can't mount up in combat.
+DEATH_MOUNT_LOST,Twój wierzchowiec (%s) uciekł – stracony.,Your mount (%s) ran off – it's lost.
+GEAR_MOUNT,"jazda ×%.2f szybciej, udźwig +%.0f kg","riding ×%.2f speed, carry +%.0f kg"
+PROF_MERCHANT,kupiec,merchant

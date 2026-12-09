@@ -83,7 +83,7 @@ func _refresh() -> void:
 	lines.append(tr("CARD_STATUS") % pop.describe_task(a))
 	if in_party and int(pop.party_pay.get(a.id, 0)) > 0:
 		lines.append(tr("CARD_WAGE") % pop.party_pay[a.id])
-	lines.append(tr("CARD_BAG") % [a.inventory.total_weight(), a.inventory.capacity])
+	lines.append(tr("CARD_BAG") % [a.inventory.total_weight(), a.inventory.total_capacity()])
 	_info.text = "\n".join(lines)
 	# Rebuild buttons only when the situation or the member's bag changes.
 	var key := "%s|%d|%d" % [in_party, pop.party.size(), a.inventory.used_slots()]

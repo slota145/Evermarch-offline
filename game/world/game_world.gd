@@ -151,6 +151,7 @@ func _build_ui() -> void:
 	hud.minimap.facing_of = func() -> Vector3: return player.facing()
 	hud.minimap.agents_of = func() -> Array: return world.population.agents.filter(func(a: Agent) -> bool: return a.in_world)
 	hud.map_pressed.connect(_open_world_map)
+	hud.mount_pressed.connect(_toggle_mount)
 	map_panel = WorldMapPanel.new()
 	ui.add_child(map_panel)
 	map_panel.teleport_requested.connect(teleport_player)
@@ -250,7 +251,7 @@ func _timed_on_sim_tick(_tick: int, _dt: float) -> void:
 
 func _on_inventory_changed() -> void:
 	var inv := world.player_inventory
-	hud.set_load(inv.total_weight(), inv.capacity)
+	hud.set_load(inv.total_weight(), inv.total_capacity())
 
 
 # --- Combat ------------------------------------------------------------------
@@ -275,7 +276,10 @@ func _update_combat_hud() -> void:
 	else:
 		hud.set_target("", -1.0)
 	var stunned := u.is_stunned(t) or not u.alive
-	player.load_speed_factor = 0.0 if stunned else world.player_inventory.speed_multiplier() * u.speed_mult(t)
+	player.load_speed_factor = 0.0 if stunned else world.player_inventory.speed_multiplier() * u.speed_mult(t) * world.ride_speed()
+	var mount := world.player_mount()
+	hud.set_mount_state(mount != null, world.riding.mounted, world.riding.casting())
+	player.set_mount(mount.mount_type if mount and world.riding.mounted else &"")
 
 
 func _on_equipment_changed() -> void:
@@ -286,10 +290,17 @@ func _on_equipment_changed() -> void:
 
 func _timed_on_equipment_changed() -> void:
 	world.refresh_player_unit()
+	_on_inventory_changed() # a mount changes the carrying capacity
 	var names: Array[String] = []
 	for sid in world.player_skills():
 		names.append(tr(Data.gd.skills[sid].name_key()) if sid != &"" else "")
 	hud.set_skills(names)
+
+
+func _toggle_mount() -> void:
+	var err := world.toggle_mount(GameClock.sim_time)
+	if not err.is_empty():
+		hud.show_toast(tr(err))
 
 
 func _use_skill(index: int, keyboard: bool) -> void:
@@ -383,6 +394,8 @@ func _on_player_died(info: Dictionary) -> void:
 	lines.append(tr("DEATH_ZONE") % tr(ZoneMap.name_key(info["zone"])))
 	lines.append(tr("DEATH_DURABILITY") % roundi(float(info["durability_loss"])))
 	lines.append(tr("DEATH_SACK") if info["sack"] else tr("DEATH_BAG_KEPT"))
+	if StringName(info.get("mount_lost", &"")) != &"":
+		lines.append(tr("DEATH_MOUNT_LOST") % tr(Data.gd.item(info["mount_lost"]).name_key()))
 	death_screen.open(float(Data.gd.combat.get("player", {}).get("respawn_seconds", 5.0)), "\n".join(lines))
 
 
@@ -502,7 +515,7 @@ func _on_station_opened(station: StringName) -> void:
 
 
 func open_market(dev: bool) -> void:
-	var m := world.market(world.home_city())
+	var m := world.local_market()
 	if m:
 		market_panel.open_market(m, world.player_inventory, world.player_wallet, dev)
 
@@ -571,6 +584,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("interact"):
 		interaction.action()
+		return
+	if event.is_action_pressed("mount"):
+		_toggle_mount()
 		return
 	for i in 6:
 		if event.is_action_pressed("skill_%d" % (i + 1)):
@@ -762,7 +778,7 @@ const DEV_COMMANDS: PackedStringArray = ["tp", "speed", "pos", "give", "items", 
 	"chars", "newchar", "switchchar", "activity", "invite", "dismiss", "party",
 	"god", "heal", "gear", "tpcamp", "killnear", "monsters",
 	"zone", "tpzone", "pk", "mastery", "durability", "sack", "fighters", "bandit",
-	"sector", "tpsector", "worldmap", "camps"]
+	"sector", "tpsector", "worldmap", "camps", "tpcity", "mount", "caravans"]
 
 
 func _register_dev_commands() -> void:
@@ -807,6 +823,9 @@ func _register_dev_commands() -> void:
 	DevConsole.register("sector", _cmd_sector, "Current sector, biome, terrain and streaming")
 	DevConsole.register("tpsector", _cmd_tpsector, "Teleport to a sector centre", "<A1..H8>")
 	DevConsole.register("worldmap", _cmd_worldmap, "Open the world map (with teleport)")
+	DevConsole.register("tpcity", _cmd_tpcity, "Teleport to a city market", "<dawnhold|thornwood|frostpeak|mirefen>")
+	DevConsole.register("mount", _cmd_mount, "Get a mount, put it on and ride", "<horse|ox> [tier]")
+	DevConsole.register("caravans", _cmd_caravans, "Merchants travelling between cities")
 	DevConsole.register("camps", _cmd_camps, "Wild monster camps (nearest first)", "[count]")
 	DevConsole.register("fx", _cmd_fx, "Get/set combat effects quality", "[high|low]")
 	DevConsole.register("mastery", _cmd_mastery, "Show / set specialization levels", "[type|all] [level]")
@@ -911,7 +930,7 @@ func _cmd_market(_args: PackedStringArray) -> String:
 func _cmd_book(args: PackedStringArray) -> String:
 	if args.is_empty() or not Data.gd.items.has(StringName(args[0])):
 		return "Usage: book <item_id> (see 'items')"
-	var m := world.market(world.home_city())
+	var m := world.local_market()
 	var id := StringName(args[0])
 	var lines := PackedStringArray()
 	var s := m.stats(id)
@@ -937,11 +956,12 @@ func _cmd_skiptime(args: PackedStringArray) -> String:
 
 
 func _cmd_traders(args: PackedStringArray) -> String:
+	if world.markets.is_empty():
+		return "no markets"
 	for m: CityMarket in world.markets.values():
 		if not args.is_empty():
 			m.traders.enabled = args[0] != "off"
-		return "traders: %s" % ("on" if m.traders.enabled else "off")
-	return "no markets"
+	return "traders: %s" % ("on" if world.local_market().traders.enabled else "off")
 
 
 func _cmd_marketreset(_args: PackedStringArray) -> String:
@@ -1225,6 +1245,42 @@ func _cmd_tpsector(args: PackedStringArray) -> String:
 func _cmd_worldmap(_args: PackedStringArray) -> String:
 	_open_world_map()
 	return "World map"
+
+
+func _cmd_tpcity(args: PackedStringArray) -> String:
+	var id := StringName(args[0]) if not args.is_empty() else world.home_city()
+	if not Data.gd.cities.has(id):
+		return "Cities: %s" % ", ".join(GameData.sorted_ids(Data.gd.cities.keys()))
+	interaction.cancel()
+	teleport_player(Data.gd.cities[id].station_pos(&"market") + Vector3(0, 0, 3))
+	return "Teleported to %s" % id
+
+
+func _cmd_mount(args: PackedStringArray) -> String:
+	var kind := args[0] if not args.is_empty() else "horse"
+	var tier := clampi(args[1].to_int(), 1, GameData.MAX_TIER) if args.size() > 1 and args[1].is_valid_int() else 1
+	var id := StringName("%s_t%d" % [kind, tier])
+	if Data.gd.item(id) == null:
+		return "Usage: mount <horse|ox> [tier]"
+	var ch := world.active_character()
+	world.player_inventory.add(id, 1)
+	var err := ch.equipment.equip(id, world.player_inventory)
+	if not err.is_empty():
+		return tr(err)
+	world.riding.reset()
+	world.riding.mounted = true
+	return "Riding %s (speed ×%.2f, carry +%.0f kg)" % [id, Data.gd.item(id).ride_speed, Data.gd.item(id).carry]
+
+
+func _cmd_caravans(_args: PackedStringArray) -> String:
+	var lines := PackedStringArray()
+	for a in world.population.agents:
+		if a.kind == &"haul":
+			lines.append("%s %s (%s T%d): %s, %d s.  bag %.0f/%.0f kg" % [a.id, a.display_name, a.city, a.tier,
+				world.population.describe_task(a), maxi(0, roundi(a.busy_until - world.sim_time)),
+				a.inventory.total_weight(), a.inventory.total_capacity()])
+	lines.append("Hauled (sold in other cities): %d" % int(world.population.totals.get("hauled", 0)))
+	return "\n".join(lines)
 
 
 func _cmd_camps(args: PackedStringArray) -> String:

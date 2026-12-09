@@ -84,6 +84,16 @@ const SECTIONS := [
 		["Wyżyny (B4)", "tpsector B4"],
 		["Dzikie obozy obok", "camps"],
 	]],
+	["Miasta, wierzchowce, karawany", [
+		["Do Świtogrodu", "tpcity dawnhold"],
+		["Do Ciernigaju", "tpcity thornwood"],
+		["Do Mroźnego Szczytu", "tpcity frostpeak"],
+		["Do Bagnowca", "tpcity mirefen"],
+		["Koń T1 (jazda)", "mount horse 1"],
+		["Koń T4 (jazda)", "mount horse 4"],
+		["Wół T3 (udźwig)", "mount ox 3"],
+		["Karawany kupców", "caravans"],
+	]],
 	["Strefy, PK i specjalizacje", [
 		["Gdzie jestem (strefa)", "zone"],
 		["Do strefy żółtej", "tpzone yellow"],

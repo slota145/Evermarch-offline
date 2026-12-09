@@ -23,11 +23,16 @@ func _step(w: WorldState, seconds: float, dt: float = 0.1) -> void:
 		w.update(t)
 
 
+## Nearest matching monster to the start city (other cities have their own camps).
 func _monster(w: WorldState, id: StringName, tier: int) -> Combatant:
+	var home: Vector3 = gd.cities[w.home_city()].center
+	var best: Combatant = null
 	for m in w.monsters.monsters:
 		if m["def"].id == id and m["tier"] == tier:
-			return m["unit"]
-	return null
+			var u: Combatant = m["unit"]
+			if best == null or u.position.distance_to(home) < best.position.distance_to(home):
+				best = u
+	return best
 
 
 func test_start_gear_and_loadout() -> void:
@@ -140,7 +145,7 @@ func test_player_dies_and_respawns_in_town() -> void:
 	w.respawn_player(t)
 	assert_true(w.player_unit.alive)
 	assert_almost_eq(w.player_unit.hp, w.player_unit.max_hp, 0.01)
-	assert_true(gd.cities[w.home_city()].is_inside(w.player_position))
+	assert_true(gd.cities[w.nearest_city(w.player_position)].is_inside(w.player_position))
 
 
 func test_area_skill_and_dot() -> void:

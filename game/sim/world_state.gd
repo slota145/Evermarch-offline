@@ -40,6 +40,8 @@ var econ_time: float = 0.0
 var combat: CombatSystem
 var monsters: MonsterManager
 var player_unit: Combatant
+## Riding state of the active character (mount in the equipment's mount slot).
+var riding := Riding.new()
 var _combat_time: float = 0.0
 ## Simulated players in combat (hunters, bandits, the party, attacked gatherers).
 var fighters: AgentFighters
@@ -87,10 +89,7 @@ func _init(game_data: GameData) -> void:
 
 func _create_markets() -> void:
 	markets.clear()
-	var ids: Array[StringName] = []
-	ids.assign(data.cities.keys())
-	ids.sort()
-	for id in ids:
+	for id in GameData.sorted_ids(data.cities.keys()):
 		markets[id] = CityMarket.new(data.cities[id], data, player_wallet, seed_value)
 	population = AgentPopulation.new(data, nodes, markets, seed_value)
 	population.player_wallet = player_wallet
@@ -177,13 +176,17 @@ func player_skills() -> Array[StringName]:
 func respawn_player(t: float) -> void:
 	player_unit.restore()
 	combat.now = t
-	var city: CityDef = data.cities.get(home_city())
+	# Respawn in the nearest city.
+	var city: CityDef = data.cities.get(nearest_city(player_position))
 	if city:
 		player_position = city.station_pos(&"market") + Vector3(0, SPAWN.y, 3)
 	player_unit.position = player_position
 
 
 func _on_combat_event(e: Dictionary) -> void:
+	if (e["type"] == "damage" and e["id"] == &"player" and int(e.get("amount", 0)) > 0) \
+			or (e["type"] == "cast" and e["id"] == &"player"):
+		riding.reset() # thrown off by a hit; skills are used on foot
 	if e["type"] == "death" and e["id"] == &"player":
 		_on_player_death(e.get("killer", &""))
 	elif e["type"] == "dash" and e["id"] == &"player":
@@ -245,9 +248,12 @@ func _on_player_death(killer: StringName) -> void:
 	var ch := active_character()
 	var zone := zones.zone_at(player_position)
 	var loss := zones.durability_loss(zone)
-	var info := {"zone": zone, "durability_loss": loss, "sack": false, "killer": _unit_name(killer)}
+	var info := {"zone": zone, "durability_loss": loss, "sack": false, "killer": _unit_name(killer), "mount_lost": &""}
+	riding.reset()
 	if ch:
 		ch.equipment.damage_all(loss)
+		if zones.bag_loss(zone, pk_mode) and ch.equipment.item_in(&"mount") != &"":
+			info["mount_lost"] = ch.equipment.lose(&"mount") # the mount runs off in lawless lands
 		if zones.bag_loss(zone, pk_mode) and player_inventory.used_slots() > 0:
 			var sack := drop_sack(player_position, player_inventory, ch.id)
 			info["sack"] = true
@@ -390,11 +396,39 @@ func character(id: StringName) -> PlayerCharacter:
 	return null
 
 
-## City the player's characters belong to (store gathered goods, gather around).
+## City whose walls contain `pos` (&"" = none).
+func city_at(pos: Vector3) -> StringName:
+	for id: StringName in markets:
+		if data.cities[id].is_inside(pos):
+			return id
+	return &""
+
+
+## Nearest city (by its centre) to `pos`.
+func nearest_city(pos: Vector3) -> StringName:
+	var best: StringName = home_city()
+	var best_d := INF
+	for id: StringName in markets:
+		var c: Vector3 = data.cities[id].center
+		var d := Vector2(pos.x - c.x, pos.z - c.z).length()
+		if d < best_d:
+			best_d = d
+			best = id
+	return best
+
+
+## Market of the city the player is in (or the nearest one).
+func local_market() -> CityMarket:
+	return market(nearest_city(player_position))
+
+
+## The starting city (new characters, the default spawn): rules "start_city", else
+## the first city by id.
 func home_city() -> StringName:
-	var ids: Array[StringName] = []
-	ids.assign(markets.keys())
-	ids.sort()
+	var start := StringName(str(data.rules.get("start_city", "")))
+	if markets.has(start):
+		return start
+	var ids := GameData.sorted_ids(markets.keys())
 	return ids[0] if not ids.is_empty() else &""
 
 
@@ -416,7 +450,7 @@ func create_character(look: Dictionary, t: float) -> PlayerCharacter:
 	ch.wear_start_gear(data)
 	characters.append(ch)
 	if active_id != &"":
-		population.add_owned(ch, home_city(), t)
+		population.add_owned(ch, nearest_city(ch.position), t)
 	return ch
 
 
@@ -430,7 +464,7 @@ func switch_to(id: StringName, t: float) -> bool:
 	var old := active_character()
 	if old:
 		old.position = player_position
-		population.add_owned(old, home_city(), t)
+		population.add_owned(old, nearest_city(old.position), t)
 	var a := population.remove_owned(id, t)
 	if a:
 		ch.position = Vector3(a.position.x, SPAWN.y, a.position.z)
@@ -439,6 +473,7 @@ func switch_to(id: StringName, t: float) -> bool:
 
 
 func _activate(ch: PlayerCharacter) -> void:
+	riding.reset()
 	active_id = ch.id
 	player_inventory = ch.inventory
 	player_position = ch.position
@@ -455,7 +490,7 @@ func delete_character(id: StringName, t: float) -> bool:
 	if ch == null or id == active_id:
 		return false
 	population.remove_owned(id, t)
-	var m := market(home_city())
+	var m := market(nearest_city(ch.position))
 	for slot in ch.inventory.slots:
 		if not slot.is_empty() and m:
 			m.deposit(MarketOrder.PLAYER, slot["id"], int(slot["count"]))
@@ -512,7 +547,7 @@ func _sync_owned(t: float) -> void:
 			a.inventory = ch.inventory
 			a.display_name = ch.display_name
 		else:
-			population.add_owned(ch, home_city(), t)
+			population.add_owned(ch, nearest_city(ch.position), t)
 
 
 func add_node(uid: String, def: NodeDef, pos: Vector3) -> ResourceNodeState:
@@ -541,6 +576,7 @@ func update(now: float) -> void:
 	Perf.add("sim: węzły", p0)
 	var detailed := now - econ_time <= DETAIL_MAX_GAP
 	population.set_leader(player_position, now)
+	_update_riding(now)
 	_update_combat(now)
 	_update_sacks(now)
 	var p1 := Perf.now()
@@ -552,6 +588,41 @@ func update(now: float) -> void:
 		population.update(t, detailed)
 	Perf.add("sim: gospodarka i agenci", p1)
 	econ_time = maxf(econ_time, now)
+
+
+# --- Riding ----------------------------------------------------------------------------
+
+## The active character's usable mount, or null.
+func player_mount() -> ItemDef:
+	var ch := active_character()
+	return ch.equipment.mount_def() if ch else null
+
+
+## Mount button: starts getting on (short cast) or gets off. Returns "" or an error key.
+func toggle_mount(t: float) -> String:
+	if riding.mounted or riding.casting():
+		riding.reset()
+		return ""
+	if player_mount() == null:
+		return "MOUNT_NONE"
+	if not player_unit.alive:
+		return "MOUNT_NONE"
+	if player_unit.in_combat(t, float(data.rules.get("mount_combat_lock", 4.0))):
+		return "MOUNT_IN_COMBAT"
+	riding.start(t, player_position)
+	return ""
+
+
+## Movement multiplier from riding (1 on foot).
+func ride_speed() -> float:
+	var m := player_mount()
+	return m.ride_speed if riding.mounted and m else 1.0
+
+
+func _update_riding(now: float) -> void:
+	if (riding.mounted or riding.casting()) and player_mount() == null:
+		riding.reset() # mount taken off or broken
+	riding.update(now, player_position)
 
 
 func _update_combat(now: float) -> void:

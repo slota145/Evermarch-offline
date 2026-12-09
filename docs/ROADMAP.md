@@ -112,9 +112,14 @@ Wcześnie, bo ułatwia testowanie każdego następnego etapu na telefonie.
 - [x] **Tiery T1–T6**: surowce, półprodukty, narzędzia (z nowym sierpem), bronie i zbroje z generatora `tools/gen_items.py`; potwory T4–T6 (obozy do T6), niedźwiedź od T4, herszt bandytów od T5, uciekający jeleń; wymagania specjalizacji rozłożone na 6 tierów (poziomy 0/10/30/50/70/90)
 - [x] Agenci: zbieracze włókna, zielarze, tkacze, garbarze; część agentów od razu na T4–T6; miasto kupuje półprodukty T1–T6 i zioła
 
-## M8c: Miasta i handel 🟪
-- [ ] 3–4 miasta w różnych biomach (na końcach dróg), różne surowce, osobne rynki
-- [ ] Udźwig, zwierzęta juczne i wierzchowce lądowe, handel między miastami
+## M8c: Miasta i handel ✅
+- [x] 4 miasta w różnych biomach (na końcach dróg): Świtogród, Ciernigaj, Mroźny Szczyt, Bagnowiec; osobne rynki, ceny, popyt, obozy i agenci
+- [x] Osobny bank w każdym mieście (zakładka „Bank” na rynku: odbierz / odłóż)
+- [x] Udźwig i wierzchowce: koń (szybki) i wół (udźwig) T1–T6 ze stajni i sklepu, slot „Wierzch.”, dosiadanie z przygotowaniem, zrzucenie przy trafieniu, utrata przy śmierci w strefie czerwonej/czarnej
+- [x] Handel między miastami: agenci-kupcy wożą towary tam, gdzie płacą więcej; hodowcy w stajniach
+- [x] Tryb dev: teleport do miasta, wierzchowiec od ręki, lista karawan
+
+## M8d: Terytoria na mapie 🟪
 - [ ] Mapa świata: właściciele sektorów (pod terytoria z M11)
 
 ## G1: Grafika tymczasowa – paczki CC0 i grafika z kodu 🎨

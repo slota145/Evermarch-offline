@@ -28,6 +28,10 @@ var walkable: Callable
 
 var _follower := PathFollower.new()
 var _body: Node3D
+## Rider meshes (lifted while mounted) and the greybox mount under them.
+var _rider: Node3D
+var _mount: Node3D
+var _mount_kind: StringName = &""
 
 
 func _ready() -> void:
@@ -122,6 +126,8 @@ func _build_greybox() -> void:
 	_body = Node3D.new()
 	_body.scale = Vector3(build_scale, height_scale, build_scale)
 	add_child(_body)
+	_rider = Node3D.new()
+	_body.add_child(_rider)
 	var capsule := CapsuleMesh.new()
 	capsule.radius = 0.4
 	capsule.height = 1.8
@@ -131,7 +137,7 @@ func _build_greybox() -> void:
 	var mesh := MeshInstance3D.new()
 	mesh.mesh = capsule
 	mesh.position.y = 0.9
-	_body.add_child(mesh)
+	_rider.add_child(mesh)
 	# "Nose" so facing direction is visible.
 	var nose_mesh := BoxMesh.new()
 	nose_mesh.size = Vector3(0.25, 0.2, 0.35)
@@ -141,4 +147,41 @@ func _build_greybox() -> void:
 	var nose := MeshInstance3D.new()
 	nose.mesh = nose_mesh
 	nose.position = Vector3(0, 1.4, -0.4)
-	_body.add_child(nose)
+	_rider.add_child(nose)
+
+
+## Shows the rider on a greybox mount (`kind`: horse | ox) or on foot (&"").
+func set_mount(kind: StringName) -> void:
+	if kind == _mount_kind:
+		return
+	_mount_kind = kind
+	if _mount:
+		_mount.queue_free()
+		_mount = null
+	_rider.position.y = 0.0
+	if kind == &"":
+		return
+	var ox := kind == &"ox"
+	var color := Color("5e4a3a") if ox else Color("7a5230")
+	_mount = Node3D.new()
+	_body.add_child(_mount)
+	var torso := Vector3(1.0, 0.9, 1.9) if ox else Vector3(0.6, 0.75, 1.7)
+	_mount_box(torso, Vector3(0, 0.55 + torso.y / 2.0, 0), color)
+	_mount_box(Vector3(0.5, 0.5, 0.5) if ox else Vector3(0.32, 0.6, 0.55),
+		Vector3(0, 1.1, -1.1) if ox else Vector3(0, 1.45, -1.0), color.darkened(0.15))
+	for x in [-1, 1]:
+		for z in [-1, 1]:
+			_mount_box(Vector3(0.16, 0.6, 0.16), Vector3(x * torso.x * 0.35, 0.3, z * torso.z * 0.35), color.darkened(0.3))
+	_rider.position.y = 0.55 + torso.y - 0.5
+
+
+func _mount_box(size: Vector3, pos: Vector3, color: Color) -> void:
+	var box := BoxMesh.new()
+	box.size = size
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	box.material = mat
+	var m := MeshInstance3D.new()
+	m.mesh = box
+	m.position = pos
+	_mount.add_child(m)

@@ -2384,5 +2384,281 @@
    }
   ],
   "time": 3.0
+ },
+ {
+  "id": "horse_t1",
+  "station": "stable",
+  "inputs": [
+   {
+    "item": "leather_t1",
+    "count": 3
+   },
+   {
+    "item": "herb_t1",
+    "count": 4
+   }
+  ],
+  "outputs": [
+   {
+    "item": "horse_t1",
+    "count": 1
+   }
+  ],
+  "time": 5.0
+ },
+ {
+  "id": "horse_t2",
+  "station": "stable",
+  "inputs": [
+   {
+    "item": "leather_t2",
+    "count": 6
+   },
+   {
+    "item": "herb_t2",
+    "count": 8
+   }
+  ],
+  "outputs": [
+   {
+    "item": "horse_t2",
+    "count": 1
+   }
+  ],
+  "time": 5.0
+ },
+ {
+  "id": "horse_t3",
+  "station": "stable",
+  "inputs": [
+   {
+    "item": "leather_t3",
+    "count": 9
+   },
+   {
+    "item": "herb_t3",
+    "count": 12
+   }
+  ],
+  "outputs": [
+   {
+    "item": "horse_t3",
+    "count": 1
+   }
+  ],
+  "time": 5.0
+ },
+ {
+  "id": "horse_t4",
+  "station": "stable",
+  "inputs": [
+   {
+    "item": "leather_t4",
+    "count": 9
+   },
+   {
+    "item": "herb_t4",
+    "count": 12
+   }
+  ],
+  "outputs": [
+   {
+    "item": "horse_t4",
+    "count": 1
+   }
+  ],
+  "time": 5.0
+ },
+ {
+  "id": "horse_t5",
+  "station": "stable",
+  "inputs": [
+   {
+    "item": "leather_t5",
+    "count": 9
+   },
+   {
+    "item": "herb_t5",
+    "count": 12
+   }
+  ],
+  "outputs": [
+   {
+    "item": "horse_t5",
+    "count": 1
+   }
+  ],
+  "time": 5.0
+ },
+ {
+  "id": "horse_t6",
+  "station": "stable",
+  "inputs": [
+   {
+    "item": "leather_t6",
+    "count": 9
+   },
+   {
+    "item": "herb_t6",
+    "count": 12
+   }
+  ],
+  "outputs": [
+   {
+    "item": "horse_t6",
+    "count": 1
+   }
+  ],
+  "time": 5.0
+ },
+ {
+  "id": "ox_t1",
+  "station": "stable",
+  "inputs": [
+   {
+    "item": "leather_t1",
+    "count": 2
+   },
+   {
+    "item": "plank_t1",
+    "count": 3
+   },
+   {
+    "item": "herb_t1",
+    "count": 4
+   }
+  ],
+  "outputs": [
+   {
+    "item": "ox_t1",
+    "count": 1
+   }
+  ],
+  "time": 5.0
+ },
+ {
+  "id": "ox_t2",
+  "station": "stable",
+  "inputs": [
+   {
+    "item": "leather_t2",
+    "count": 4
+   },
+   {
+    "item": "plank_t2",
+    "count": 6
+   },
+   {
+    "item": "herb_t2",
+    "count": 8
+   }
+  ],
+  "outputs": [
+   {
+    "item": "ox_t2",
+    "count": 1
+   }
+  ],
+  "time": 5.0
+ },
+ {
+  "id": "ox_t3",
+  "station": "stable",
+  "inputs": [
+   {
+    "item": "leather_t3",
+    "count": 6
+   },
+   {
+    "item": "plank_t3",
+    "count": 9
+   },
+   {
+    "item": "herb_t3",
+    "count": 12
+   }
+  ],
+  "outputs": [
+   {
+    "item": "ox_t3",
+    "count": 1
+   }
+  ],
+  "time": 5.0
+ },
+ {
+  "id": "ox_t4",
+  "station": "stable",
+  "inputs": [
+   {
+    "item": "leather_t4",
+    "count": 6
+   },
+   {
+    "item": "plank_t4",
+    "count": 9
+   },
+   {
+    "item": "herb_t4",
+    "count": 12
+   }
+  ],
+  "outputs": [
+   {
+    "item": "ox_t4",
+    "count": 1
+   }
+  ],
+  "time": 5.0
+ },
+ {
+  "id": "ox_t5",
+  "station": "stable",
+  "inputs": [
+   {
+    "item": "leather_t5",
+    "count": 6
+   },
+   {
+    "item": "plank_t5",
+    "count": 9
+   },
+   {
+    "item": "herb_t5",
+    "count": 12
+   }
+  ],
+  "outputs": [
+   {
+    "item": "ox_t5",
+    "count": 1
+   }
+  ],
+  "time": 5.0
+ },
+ {
+  "id": "ox_t6",
+  "station": "stable",
+  "inputs": [
+   {
+    "item": "leather_t6",
+    "count": 6
+   },
+   {
+    "item": "plank_t6",
+    "count": 9
+   },
+   {
+    "item": "herb_t6",
+    "count": 12
+   }
+  ],
+  "outputs": [
+   {
+    "item": "ox_t6",
+    "count": 1
+   }
+  ],
+  "time": 5.0
  }
 ]

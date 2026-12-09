@@ -13,6 +13,7 @@ const STATION_COLORS := {
 	&"armory": Color("7a4a4a"),
 	&"loom": Color("b0a070"),
 	&"tannery": Color("8a6040"),
+	&"stable": Color("6a5034"),
 }
 
 

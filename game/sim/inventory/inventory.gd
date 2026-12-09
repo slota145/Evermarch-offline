@@ -9,6 +9,8 @@ signal changed
 var data: GameData
 var slots: Array[Dictionary] = []
 var capacity: float = 100.0 # kg
+## Extra capacity from a mount (not saved: it follows the equipped mount).
+var bonus_capacity: float = 0.0
 
 
 func _init(game_data: GameData, slot_count: int = 30, capacity_kg: float = 100.0) -> void:
@@ -103,8 +105,13 @@ func total_weight() -> float:
 
 
 ## 0 = empty, 1 = at capacity, >1 = overloaded.
+func total_capacity() -> float:
+	return capacity + bonus_capacity
+
+
 func load_ratio() -> float:
-	return total_weight() / capacity if capacity > 0.0 else 0.0
+	var cap := total_capacity()
+	return total_weight() / cap if cap > 0.0 else 0.0
 
 
 ## Movement speed multiplier from carried weight: full speed up to capacity,

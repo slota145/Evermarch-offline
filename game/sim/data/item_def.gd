@@ -12,6 +12,9 @@ var value: int = 1 # base market value in silver (cities and traders move prices
 var weapon_type: StringName = &"" # weapons: sword | bow | fire_staff | holy_staff
 var armor_type: StringName = &"" # armor: plate | leather | cloth
 var slot: StringName = &"" # armor: head | chest | feet
+var mount_type: StringName = &"" # mounts: horse | ox
+var ride_speed: float = 1.0 # mounts: movement multiplier while riding
+var carry: float = 0.0 # mounts: extra carrying capacity (kg) while owned in the mount slot
 
 
 static func from_dict(d: Dictionary) -> ItemDef:
@@ -26,6 +29,9 @@ static func from_dict(d: Dictionary) -> ItemDef:
 	def.weapon_type = StringName(d.get("weapon_type", ""))
 	def.armor_type = StringName(d.get("armor_type", ""))
 	def.slot = StringName(d.get("slot", ""))
+	def.mount_type = StringName(d.get("mount_type", ""))
+	def.ride_speed = float(d.get("ride_speed", 1.0))
+	def.carry = float(d.get("carry", 0.0))
 	return def
 
 
@@ -42,6 +48,9 @@ func group() -> StringName:
 		&"tool":
 			if tool_type != &"":
 				return tool_type
+		&"mount":
+			if mount_type != &"":
+				return mount_type
 	var s := String(id)
 	var cut := s.rfind("_t")
 	if cut > 0 and s.substr(cut + 2).is_valid_int():
@@ -49,10 +58,12 @@ func group() -> StringName:
 	return id
 
 
-## Equipment slot this item goes to (weapon | head | chest | feet), or &"" if none.
+## Equipment slot this item goes to (weapon | head | chest | feet | mount), or &"" if none.
 func equip_slot() -> StringName:
 	if category == &"weapon":
 		return &"weapon"
+	if category == &"mount":
+		return &"mount"
 	if category == &"armor":
 		return slot
 	return &""

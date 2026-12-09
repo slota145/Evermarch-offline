@@ -12,8 +12,7 @@ func before_each() -> void:
 func test_population_is_complete_and_deterministic() -> void:
 	var a := WorldState.create_new(gd, 11)
 	var b := WorldState.create_new(gd, 11)
-	var per_city := int(gd.agents["per_city"])
-	assert_eq(a.population.agents.size(), per_city * gd.cities.size())
+	assert_eq(a.population.agents.size(), _expected_agents())
 	var profs := {}
 	for ag in a.population.agents:
 		profs[ag.profession] = true
@@ -75,7 +74,7 @@ func test_old_save_gets_a_population() -> void:
 	var v2 := {"version": 2, "seed": 3, "sim_time": 100.0, "player": {"name": "A", "position": [0, 0, 0], "inventory": {}, "silver": 50}, "nodes": {}, "markets": {}}
 	var w := WorldState.new(gd)
 	w.apply_dict(SaveMigrations.migrate(v2))
-	assert_eq(w.population.agents.size(), int(gd.agents["per_city"]) * gd.cities.size())
+	assert_eq(w.population.agents.size(), _expected_agents())
 	assert_eq(w.player_wallet.silver, 50)
 
 
@@ -90,7 +89,7 @@ func test_economy_30_days() -> void:
 	var gathered_before: int = w.population.totals["gathered"]
 	var crafted_before: int = w.population.totals["crafted"]
 	w.update(30 * 86400.0)
-	print("    30 days in %d ms; trades %d, agents' silver %d" % [Time.get_ticks_msec() - started, m.totals["trades"], w.population.total_silver()])
+	print("    30 days in %d ms; trades %d, agents' silver %d, hauled %d" % [Time.get_ticks_msec() - started, m.totals["trades"], w.population.total_silver(), w.population.totals["hauled"]])
 	assert_true(m.totals["trades"] - trades_before > 200, "trading on the last day")
 	assert_true(w.population.totals["gathered"] > gathered_before, "gathering on the last day")
 	assert_true(w.population.totals["crafted"] > crafted_before, "crafting on the last day")
@@ -114,3 +113,10 @@ func test_economy_30_days() -> void:
 	var per_agent := w.population.total_silver() / w.population.agents.size()
 	assert_true(per_agent < 500000, "money stays bounded (%d per agent)" % per_agent)
 	assert_true(m.book.size() < 1000, "book size %d" % m.book.size())
+
+
+func _expected_agents() -> int:
+	var n := 0
+	for c: CityDef in gd.cities.values():
+		n += c.agents if c.agents >= 0 else int(gd.agents["per_city"])
+	return n

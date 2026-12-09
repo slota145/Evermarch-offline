@@ -21,6 +21,11 @@ var demand_price: float = 0.95
 ## City shop: item -> price ratio to base. Always for sale, unlimited (a price ceiling;
 ## silver paid leaves the economy).
 var shop: Dictionary[StringName, float] = {}
+## How fast sector tiers grow with the distance from this city (1 = normal; outposts
+## have a small safe ring).
+var tier_growth: float = 1.0
+## Simulated players living here (-1: agents.json per_city).
+var agents: int = -1
 ## Monster camps around the city: {monster, tier, pos (absolute world x, z), count}.
 var camps: Array[Dictionary] = []
 
@@ -42,6 +47,8 @@ static func from_dict(d: Dictionary) -> CityDef:
 	for k: String in dem:
 		c.demand_per_day[StringName(k)] = float(dem[k])
 	c.demand_price = float(d.get("demand_price", 0.95))
+	c.tier_growth = float(d.get("tier_growth", 1.0))
+	c.agents = int(d.get("agents", -1))
 	var sh: Dictionary = d.get("shop", {})
 	for k: String in sh:
 		c.shop[StringName(k)] = float(sh[k])

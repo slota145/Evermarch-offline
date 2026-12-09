@@ -429,10 +429,46 @@ func _build_orders() -> void:
 		_list.add_child(panel)
 
 
+## Bank tab: the player's storage in this city (orders deliver here too) and the bag,
+## with buttons moving goods either way.
 func _build_claims() -> void:
+	_list.add_child(_note("BANK_HINT"))
 	if market.claims.is_empty():
 		_list.add_child(_note("MARKET_NO_CLAIMS"))
+	else:
+		_build_storage()
+	var bag := _sorted_items(func(def: ItemDef) -> bool: return inventory.count_of(def.id) > 0)
+	if bag.is_empty():
 		return
+	var head := Label.new()
+	head.text = "BANK_BAG"
+	head.add_theme_font_size_override("font_size", 22)
+	head.add_theme_color_override("font_color", Color("d9b25f"))
+	_list.add_child(head)
+	for id in bag:
+		_list.add_child(_bank_row(id, inventory.count_of(id), "BANK_STORE", func() -> void:
+			var n := market.store_item_of(MarketOrder.PLAYER, id, inventory.count_of(id), inventory)
+			_status.text = tr("BANK_STORED") % [n, Data.item_name(id)]
+			_refresh()))
+
+
+func _bank_row(id: StringName, count: int, action: String, on_press: Callable) -> Control:
+	var row := HBoxContainer.new()
+	var l := Label.new()
+	l.text = "%s  ×%d" % [Data.item_name(id), count]
+	l.add_theme_font_size_override("font_size", 20)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.clip_text = true
+	row.add_child(l)
+	var b := Button.new()
+	b.text = action
+	b.custom_minimum_size = Vector2(130, 52)
+	b.pressed.connect(on_press)
+	row.add_child(b)
+	return row
+
+
+func _build_storage() -> void:
 	var take := Button.new()
 	take.text = "MARKET_CLAIM_ALL"
 	take.custom_minimum_size.y = 56
@@ -442,10 +478,10 @@ func _build_claims() -> void:
 		_refresh())
 	_list.add_child(take)
 	for id in _sorted_items(func(def: ItemDef) -> bool: return market.claims.has(def.id)):
-		var l := Label.new()
-		l.text = "%s  ×%d" % [Data.item_name(id), market.claims[id]]
-		l.add_theme_font_size_override("font_size", 20)
-		_list.add_child(l)
+		_list.add_child(_bank_row(id, market.claims[id], "BANK_TAKE", func() -> void:
+			var n := market.take_item_of(MarketOrder.PLAYER, id, market.claims.get(id, 0), inventory)
+			_status.text = tr("MARKET_CLAIMED") % n if n > 0 else tr("GATHER_ERR_BAG_FULL")
+			_refresh()))
 
 
 func _cancel_order(id: int) -> void:
