@@ -44,6 +44,16 @@
 ## Gospodarka
 
 - Rynek per miasto: księga zleceń (bid/ask), dopasowywanie przy składaniu zlecenia, prowizje, podatki.
+  Zaimplementowane w M4 (`game/sim/market/`):
+  - `OrderBook`: czyste dopasowywanie (priorytet ceny, potem czasu; transakcja po cenie zlecenia
+    czekającego w księdze), anulowanie, wygasanie, wycena „od ręki” (`quote`).
+  - `CityMarket`: rynek jednego miasta; depozyt (towar/srebro zablokowane przy wystawieniu),
+    opłata za zlecenie, podatek od sprzedaży, „Odbiór” (towary czekające na gracza), historia cen
+    (`PriceHistory`, koszyki czasowe), sygnały dla UI.
+  - `FakeTraders`: tymczasowa płynność; ceny referencyjne wokół ceny bazowej miasta
+    (`items.json` `value` × `cities.json` `price_mod`), reagują na handel gracza. W M5 zastąpią ich agenci
+    (właściciel zlecenia to dowolny `StringName`).
+  - Srebro gracza: `Wallet` (`game/sim/economy/`). Parametry: `rules.json` → `market`.
 - Wszystkie przepływy pieniędzy i towarów przez jedną warstwę transakcji (audyt w trybie dev,
   wykrywanie „drukowania” pieniędzy/przedmiotów).
 - Źródła i ujścia (faucets/sinks) mierzone i widoczne w panelu dev, bo balans gospodarki to podstawa.

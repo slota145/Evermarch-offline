@@ -23,6 +23,7 @@ var _action_button: Button
 var _joystick: VirtualJoystick
 var _bag_button: Button
 var _weight_label: Label
+var _silver_label: Label
 var _progress: ProgressBar
 var _toast: Label
 var _toast_tween: Tween
@@ -55,6 +56,10 @@ func set_action_text(key: String) -> void:
 func set_load(weight: float, capacity: float) -> void:
 	_weight_label.text = "%.0f / %.0f kg" % [weight, capacity]
 	_weight_label.add_theme_color_override("font_color", Color("ff8a6a") if weight > capacity else Color("dddddd"))
+
+
+func set_silver(amount: int) -> void:
+	_silver_label.text = tr("HUD_SILVER") % amount
 
 
 func set_progress(ratio: float, active: bool) -> void:
@@ -107,6 +112,10 @@ func _build() -> void:
 	_weight_label = Label.new()
 	_weight_label.add_theme_font_size_override("font_size", 16)
 	pbox.add_child(_weight_label)
+	_silver_label = Label.new()
+	_silver_label.add_theme_font_size_override("font_size", 16)
+	_silver_label.add_theme_color_override("font_color", Color("e8e8f0"))
+	pbox.add_child(_silver_label)
 	_frame.add_child(_player_panel)
 
 	_minimap = PanelContainer.new()

@@ -4,126 +4,144 @@
   "category": "resource",
   "tier": 1,
   "weight": 2.0,
-  "max_stack": 100
+  "max_stack": 100,
+  "value": 30
  },
  {
   "id": "log_t2",
   "category": "resource",
   "tier": 2,
   "weight": 2.0,
-  "max_stack": 100
+  "max_stack": 100,
+  "value": 90
  },
  {
   "id": "log_t3",
   "category": "resource",
   "tier": 3,
   "weight": 2.0,
-  "max_stack": 100
+  "max_stack": 100,
+  "value": 250
  },
  {
   "id": "stone_t1",
   "category": "resource",
   "tier": 1,
   "weight": 3.0,
-  "max_stack": 100
+  "max_stack": 100,
+  "value": 30
  },
  {
   "id": "stone_t2",
   "category": "resource",
   "tier": 2,
   "weight": 3.0,
-  "max_stack": 100
+  "max_stack": 100,
+  "value": 90
  },
  {
   "id": "stone_t3",
   "category": "resource",
   "tier": 3,
   "weight": 3.0,
-  "max_stack": 100
+  "max_stack": 100,
+  "value": 250
  },
  {
   "id": "ore_t1",
   "category": "resource",
   "tier": 1,
   "weight": 2.5,
-  "max_stack": 100
+  "max_stack": 100,
+  "value": 40
  },
  {
   "id": "ore_t2",
   "category": "resource",
   "tier": 2,
   "weight": 2.5,
-  "max_stack": 100
+  "max_stack": 100,
+  "value": 120
  },
  {
   "id": "ore_t3",
   "category": "resource",
   "tier": 3,
   "weight": 2.5,
-  "max_stack": 100
+  "max_stack": 100,
+  "value": 320
  },
  {
   "id": "plank_t1",
   "category": "refined",
   "tier": 1,
   "weight": 1.0,
-  "max_stack": 100
+  "max_stack": 100,
+  "value": 80
  },
  {
   "id": "plank_t2",
   "category": "refined",
   "tier": 2,
   "weight": 1.0,
-  "max_stack": 100
+  "max_stack": 100,
+  "value": 300
  },
  {
   "id": "plank_t3",
   "category": "refined",
   "tier": 3,
   "weight": 1.0,
-  "max_stack": 100
+  "max_stack": 100,
+  "value": 900
  },
  {
   "id": "block_t1",
   "category": "refined",
   "tier": 1,
   "weight": 2.0,
-  "max_stack": 100
+  "max_stack": 100,
+  "value": 80
  },
  {
   "id": "block_t2",
   "category": "refined",
   "tier": 2,
   "weight": 2.0,
-  "max_stack": 100
+  "max_stack": 100,
+  "value": 300
  },
  {
   "id": "block_t3",
   "category": "refined",
   "tier": 3,
   "weight": 2.0,
-  "max_stack": 100
+  "max_stack": 100,
+  "value": 900
  },
  {
   "id": "bar_t1",
   "category": "refined",
   "tier": 1,
   "weight": 1.0,
-  "max_stack": 100
+  "max_stack": 100,
+  "value": 100
  },
  {
   "id": "bar_t2",
   "category": "refined",
   "tier": 2,
   "weight": 1.0,
-  "max_stack": 100
+  "max_stack": 100,
+  "value": 380
  },
  {
   "id": "bar_t3",
   "category": "refined",
   "tier": 3,
   "weight": 1.0,
-  "max_stack": 100
+  "max_stack": 100,
+  "value": 1150
  },
  {
   "id": "axe_t1",
@@ -131,7 +149,8 @@
   "tier": 1,
   "weight": 3.0,
   "max_stack": 1,
-  "tool_type": "axe"
+  "tool_type": "axe",
+  "value": 550
  },
  {
   "id": "axe_t2",
@@ -139,7 +158,8 @@
   "tier": 2,
   "weight": 3.0,
   "max_stack": 1,
-  "tool_type": "axe"
+  "tool_type": "axe",
+  "value": 4000
  },
  {
   "id": "axe_t3",
@@ -147,7 +167,8 @@
   "tier": 3,
   "weight": 3.0,
   "max_stack": 1,
-  "tool_type": "axe"
+  "tool_type": "axe",
+  "value": 18000
  },
  {
   "id": "pickaxe_t1",
@@ -155,7 +176,8 @@
   "tier": 1,
   "weight": 3.0,
   "max_stack": 1,
-  "tool_type": "pickaxe"
+  "tool_type": "pickaxe",
+  "value": 550
  },
  {
   "id": "pickaxe_t2",
@@ -163,7 +185,8 @@
   "tier": 2,
   "weight": 3.0,
   "max_stack": 1,
-  "tool_type": "pickaxe"
+  "tool_type": "pickaxe",
+  "value": 4000
  },
  {
   "id": "pickaxe_t3",
@@ -171,6 +194,7 @@
   "tier": 3,
   "weight": 3.0,
   "max_stack": 1,
-  "tool_type": "pickaxe"
+  "tool_type": "pickaxe",
+  "value": 18000
  }
 ]

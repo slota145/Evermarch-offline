@@ -30,6 +30,16 @@ const SECTIONS := [
 		["Szybkość ×1", "speed 5.5"],
 		["Szybkość ×3", "speed 16"],
 	]],
+	["Rynek", [
+		["Otwórz rynek (pełna księga)", "market"],
+		["+1000 srebra", "silver 1000"],
+		["+10 000 srebra", "silver 10000"],
+		["Przewiń czas o 1 h", "skiptime 60"],
+		["Przewiń czas o 1 dzień", "skiptime 1440"],
+		["Handlarze NPC: wł.", "traders on"],
+		["Handlarze NPC: wył.", "traders off"],
+		["Reset rynku", "marketreset"],
+	]],
 	["Zapis", [
 		["Zapisz teraz", "save"],
 		["Usuń zapis", "wipesave"],
@@ -140,6 +150,8 @@ func _item_row() -> Control:
 
 
 func _run(command: String) -> void:
+	if command == "market": # opens a window under this one
+		close()
 	var reply := DevConsole.run(command)
 	_result.text = reply if not reply.is_empty() else "OK: " + command
 

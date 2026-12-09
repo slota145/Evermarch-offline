@@ -9,6 +9,7 @@ var items: Dictionary[StringName, ItemDef] = {}
 var recipes: Dictionary[StringName, RecipeDef] = {}
 var nodes: Dictionary[StringName, NodeDef] = {}
 var rules: Dictionary = {}
+var cities: Dictionary[StringName, CityDef] = {}
 
 
 static func load_from_dir(dir: String = DATA_DIR) -> GameData:
@@ -17,10 +18,11 @@ static func load_from_dir(dir: String = DATA_DIR) -> GameData:
 		_read_json(dir.path_join("recipes.json")),
 		_read_json(dir.path_join("resource_nodes.json")),
 		_read_json(dir.path_join("rules.json")),
+		_read_json(dir.path_join("cities.json")),
 	)
 
 
-static func from_dicts(item_list: Variant, recipe_list: Variant, node_list: Variant, rules_dict: Variant) -> GameData:
+static func from_dicts(item_list: Variant, recipe_list: Variant, node_list: Variant, rules_dict: Variant, city_list: Variant = []) -> GameData:
 	var gd := GameData.new()
 	if item_list is Array:
 		for d: Dictionary in item_list:
@@ -36,6 +38,10 @@ static func from_dicts(item_list: Variant, recipe_list: Variant, node_list: Vari
 			gd.nodes[n.id] = n
 	if rules_dict is Dictionary:
 		gd.rules = rules_dict
+	if city_list is Array:
+		for d: Dictionary in city_list:
+			var c := CityDef.from_dict(d)
+			gd.cities[c.id] = c
 	return gd
 
 
@@ -58,7 +64,23 @@ func validate() -> PackedStringArray:
 	for e: Dictionary in rules.get("start_kit", []):
 		if not items.has(StringName(e.get("item", ""))):
 			errors.append("start kit has unknown item %s" % e.get("item"))
+	for c: CityDef in cities.values():
+		for key: String in c.price_mod:
+			if not items.has(StringName(key)) and not _has_category(StringName(key)):
+				errors.append("city %s price_mod references unknown item/category %s" % [c.id, key])
 	return errors
+
+
+func _has_category(cat: StringName) -> bool:
+	for it: ItemDef in items.values():
+		if it.category == cat:
+			return true
+	return false
+
+
+## Market settings (rules.json "market"), with `npc` sub-dictionary.
+func market_rules() -> Dictionary:
+	return rules.get("market", {})
 
 
 func item(id: StringName) -> ItemDef:

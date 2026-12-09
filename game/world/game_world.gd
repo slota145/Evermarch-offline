@@ -12,6 +12,7 @@ var interaction: PlayerInteraction
 var pause_menu: PauseMenu
 var bag_panel: InventoryPanel
 var craft_panel: CraftingPanel
+var market_panel: MarketPanel
 
 var _gestures := TouchGestures.new()
 var _mouse_move_held: bool = false
@@ -84,7 +85,15 @@ func _build_ui() -> void:
 	craft_panel.bind(world.player_inventory)
 	craft_panel.crafted.connect(func(id: StringName, n: int) -> void:
 		FloatingText.spawn(self, player.global_position + Vector3(0, 2.4, 0), "+%d %s" % [n, Data.item_name(id)]))
-	interaction.station_opened.connect(craft_panel.open_station)
+	interaction.station_opened.connect(_on_station_opened)
+
+	market_panel = MarketPanel.new()
+	ui.add_child(market_panel)
+	for m: CityMarket in world.markets.values():
+		m.player_traded.connect(_on_player_traded)
+		m.player_order_expired.connect(_on_player_order_expired)
+	world.player_wallet.changed.connect(_on_wallet_changed)
+	_on_wallet_changed()
 
 	pause_menu = PauseMenu.new()
 	ui.add_child(pause_menu)
@@ -111,6 +120,34 @@ func _on_inventory_changed() -> void:
 	var inv := world.player_inventory
 	hud.set_load(inv.total_weight(), inv.capacity)
 	player.load_speed_factor = inv.speed_multiplier()
+
+
+func _on_station_opened(station: StringName) -> void:
+	if station == &"market":
+		open_market(false)
+	else:
+		craft_panel.open_station(station)
+
+
+func open_market(dev: bool) -> void:
+	var m := world.market(TestZoneBuilder.CITY_ID)
+	if m:
+		market_panel.open_market(m, world.player_inventory, world.player_wallet, dev)
+
+
+func _on_wallet_changed() -> void:
+	hud.set_silver(world.player_wallet.silver)
+
+
+func _on_player_traded(item: StringName, amount: int, silver: int, sold: bool) -> void:
+	if sold:
+		hud.show_toast(tr("MARKET_REMOTE_SOLD") % [amount, Data.item_name(item), silver])
+	else:
+		hud.show_toast(tr("MARKET_REMOTE_BOUGHT") % [amount, Data.item_name(item)])
+
+
+func _on_player_order_expired(o: MarketOrder) -> void:
+	hud.show_toast(tr("MARKET_EXPIRED") % Data.item_name(o.item))
 
 
 func _open_pause() -> void:
@@ -253,7 +290,8 @@ func _build_environment() -> void:
 
 # --- Dev commands ------------------------------------------------------------
 
-const DEV_COMMANDS: PackedStringArray = ["tp", "speed", "pos", "give", "items", "clearbag", "resetnodes", "save", "wipesave"]
+const DEV_COMMANDS: PackedStringArray = ["tp", "speed", "pos", "give", "items", "clearbag", "resetnodes", "save", "wipesave",
+	"silver", "market", "book", "skiptime", "traders", "marketreset"]
 
 
 func _register_dev_commands() -> void:
@@ -266,6 +304,12 @@ func _register_dev_commands() -> void:
 	DevConsole.register("resetnodes", _cmd_resetnodes, "Refill all resource nodes")
 	DevConsole.register("save", _cmd_save, "Save the world now")
 	DevConsole.register("wipesave", _cmd_wipesave, "Delete the save file (takes effect on next start)")
+	DevConsole.register("silver", _cmd_silver, "Add silver (negative = remove)", "<amount>")
+	DevConsole.register("market", _cmd_market, "Open the town market from anywhere (full order book)")
+	DevConsole.register("book", _cmd_book, "Print the order book of an item", "<item_id>")
+	DevConsole.register("skiptime", _cmd_skiptime, "Jump world time forward (markets, respawns catch up)", "<minutes>")
+	DevConsole.register("traders", _cmd_traders, "Fake market traders on/off", "[on|off]")
+	DevConsole.register("marketreset", _cmd_marketreset, "Reset markets (player orders refunded)")
 
 
 func _unregister_dev_commands() -> void:
@@ -345,3 +389,64 @@ func _cmd_save(_args: PackedStringArray) -> String:
 func _cmd_wipesave(_args: PackedStringArray) -> String:
 	SaveService.delete_save()
 	return "Save deleted. Note: the game autosaves again (every 60 s, on menu/quit)."
+
+
+func _cmd_silver(args: PackedStringArray) -> String:
+	if args.is_empty() or not args[0].is_valid_int():
+		return "Usage: silver <amount>"
+	var w := world.player_wallet
+	w.add(maxi(args[0].to_int(), -w.silver))
+	return "silver = %d" % w.silver
+
+
+func _cmd_market(_args: PackedStringArray) -> String:
+	open_market(true)
+	return "Market opened (dev view)"
+
+
+func _cmd_book(args: PackedStringArray) -> String:
+	if args.is_empty() or not Data.gd.items.has(StringName(args[0])):
+		return "Usage: book <item_id> (see 'items')"
+	var m := world.market(TestZoneBuilder.CITY_ID)
+	var id := StringName(args[0])
+	var lines := PackedStringArray()
+	var s := m.stats(id)
+	lines.append("%s: ref %.1f (base %.1f), last %d, avg24h %.1f" % [id, m.traders.ref[id], m.traders.base[id], s["last"], s["avg"]])
+	var sells: Array = m.book.orders(id, false)
+	for i in range(sells.size() - 1, -1, -1):
+		var o: MarketOrder = sells[i]
+		lines.append("  SELL %d x %d  %s" % [o.price, o.amount, o.owner])
+	lines.append("  ----")
+	for o: MarketOrder in m.book.orders(id, true):
+		lines.append("  BUY  %d x %d  %s" % [o.price, o.amount, o.owner])
+	return "\n".join(lines)
+
+
+func _cmd_skiptime(args: PackedStringArray) -> String:
+	if args.is_empty() or not args[0].is_valid_float():
+		return "Usage: skiptime <minutes>"
+	var t := GameClock.sim_time + args[0].to_float() * 60.0
+	GameClock.set_time(t)
+	var started := Time.get_ticks_msec()
+	world.update(t)
+	return "Time +%s min (t=%.0f s), took %d ms" % [args[0], t, Time.get_ticks_msec() - started]
+
+
+func _cmd_traders(args: PackedStringArray) -> String:
+	for m: CityMarket in world.markets.values():
+		if not args.is_empty():
+			m.traders.enabled = args[0] != "off"
+		return "traders: %s" % ("on" if m.traders.enabled else "off")
+	return "no markets"
+
+
+func _cmd_marketreset(_args: PackedStringArray) -> String:
+	for m: CityMarket in world.markets.values():
+		for o in m.player_orders():
+			m.cancel_player_order(o.id, null)
+		m.book.clear()
+		m.history.clear()
+		m.traders.ref.merge(m.traders.base, true)
+		m.traders.next_step = GameClock.sim_time - 3600.0
+		m.update(GameClock.sim_time)
+	return "Markets reset (player orders returned to pickup)"

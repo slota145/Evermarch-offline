@@ -87,3 +87,58 @@ UPDATE_ERR_NO_RELEASE,Nie ma jeszcze żadnego wydania.,No release published yet.
 UPDATE_ERR_BAD_MANIFEST,Nieprawidłowe dane wydania.,Invalid release data.
 UPDATE_ERR_CHECKSUM,Pobrany plik jest uszkodzony (zła suma kontrolna). Spróbuj ponownie.,Downloaded file is corrupt (checksum mismatch). Try again.
 UPDATE_ERR_INSTALL,Nie udało się otworzyć instalatora,Could not open the installer
+STATION_MARKET,Rynek,Market
+CITY_DAWNHOLD,Świtogród,Dawnhold
+HUD_SILVER,%d srebra,%d silver
+MARKET_TITLE,Rynek – %s,Market – %s
+MARKET_TAB_BUY,Kup,Buy
+MARKET_TAB_SELL,Sprzedaj,Sell
+MARKET_TAB_ORDERS,Zlecenia (%d),Orders (%d)
+MARKET_TAB_CLAIMS,Odbiór (%d),Pickup (%d)
+MARKET_CAT_ALL,Wszystko,All
+MARKET_ROW_BUY,kupisz od %s · skup po %s,buy from %s · sell for %s
+MARKET_ROW_SELL,w torbie %d · skup po %s,in bag %d · sell for %s
+MARKET_EMPTY_BAG,Torba jest pusta – nie masz czego sprzedać.,Your bag is empty – nothing to sell.
+MARKET_BACK,← Wróć,← Back
+MARKET_LAST,Ostatnia cena: %s · średnia 24 h: %s,Last price: %s · 24 h average: %s
+MARKET_BOOK_SELLS,Oferty sprzedaży,Sell offers
+MARKET_BOOK_BUYS,Oferty kupna,Buy offers
+MARKET_YOU,Ty,You
+MARKET_NO_TRADES,Brak transakcji,No trades yet
+MARKET_MODE_BUY,Kupuję,Buying
+MARKET_MODE_SELL,Sprzedaję,Selling
+MARKET_HAVE,W torbie: %d · Srebro: %d,In bag: %d · Silver: %d
+MARKET_AMOUNT,Ilość,Amount
+MARKET_PRICE,Cena za sztukę,Price per unit
+MARKET_MAX,Maks.,Max
+MARKET_BEST,Najlepsza,Best
+MARKET_Q_BUY,Od ręki: %d szt. za %d srebra,Right now: %d pcs for %d silver
+MARKET_Q_SELL,Od ręki: %d szt. za %d srebra (po podatku),Right now: %d pcs for %d silver (after tax)
+MARKET_Q_NONE_BUY,Od ręki: nikt teraz nie sprzedaje,Right now: nobody is selling
+MARKET_Q_NONE_SELL,Od ręki: nikt teraz nie skupuje,Right now: nobody is buying
+MARKET_INSTANT_BUY,Kup od ręki (%d),Buy now (%d)
+MARKET_INSTANT_SELL,Sprzedaj od ręki (%d),Sell now (%d)
+MARKET_ORDER_BUY,Zlecenie kupna: %d × %d = %d srebra + opłata %d,Buy order: %d × %d = %d silver + fee %d
+MARKET_ORDER_SELL,Zlecenie sprzedaży: %d × %d = %d srebra · opłata %d · podatek %d,Sell order: %d × %d = %d silver · fee %d · tax %d
+MARKET_PLACE_ORDER,Wystaw zlecenie,Place order
+MARKET_FEES_INFO,Opłata za zlecenie %.1f%% · podatek od sprzedaży %.1f%% · zlecenie ważne %d h,Order fee %.1f%% · sales tax %.1f%% · orders last %d h
+MARKET_SOLD,Sprzedano %d× %s za %d srebra.,Sold %d× %s for %d silver.
+MARKET_BOUGHT,Kupiono %d× %s za %d srebra.,Bought %d× %s for %d silver.
+MARKET_LISTED,Wystawiono zlecenie na %d szt. (opłata %d).,Order placed for %d pcs (fee %d).
+MARKET_ERR_NOT_ENOUGH_ITEMS,Nie masz tylu przedmiotów.,You don't have that many items.
+MARKET_ERR_NO_SILVER,Za mało srebra.,Not enough silver.
+MARKET_ERR_NO_SILVER_FEE,Za mało srebra na opłatę za zlecenie.,Not enough silver for the order fee.
+MARKET_ERR_AMOUNT,Nieprawidłowa ilość.,Invalid amount.
+MARKET_ORDER_ROW_BUY,Kupno · %s · %d srebra · %d z %d szt. · zostało %s,Buy · %s · %d silver · %d of %d pcs · %s left
+MARKET_ORDER_ROW_SELL,Sprzedaż · %s · %d srebra · %d z %d szt. · zostało %s,Sell · %s · %d silver · %d of %d pcs · %s left
+MARKET_SHOW,Pokaż,Show
+MARKET_CANCEL,Anuluj,Cancel
+MARKET_CANCELLED,Zlecenie anulowane.,Order cancelled.
+MARKET_NO_ORDERS,Nie masz żadnych zleceń.,You have no orders.
+MARKET_CLAIM_ALL,Odbierz wszystko do torby,Take everything to the bag
+MARKET_NO_CLAIMS,Nic do odebrania. Tu trafiają rzeczy kupione przez zlecenia i niesprzedane towary.,Nothing to pick up. Items bought through orders and unsold goods land here.
+MARKET_CLAIMED,Odebrano %d szt.,Took %d pcs.
+MARKET_REMOTE_SOLD,Rynek: sprzedano %d× %s (+%d srebra),Market: sold %d× %s (+%d silver)
+MARKET_REMOTE_BOUGHT,Rynek: kupiono %d× %s – czeka do odebrania,Market: bought %d× %s – waiting for pickup
+MARKET_EXPIRED,Rynek: zlecenie wygasło (%s),Market: order expired (%s)
+MARKET_BOOK_LINE,%d srebra × %d szt.,%d silver × %d pcs

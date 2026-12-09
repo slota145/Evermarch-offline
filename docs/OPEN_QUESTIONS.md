@@ -6,7 +6,7 @@ Po rozstrzygnięciu: przenieść do `DECISIONS.md`.
 ## Potrzebne wkrótce (M0–M3)
 
 
-_Rozstrzygnięte: Q-003 → D-016, Q-001 → D-012, Q-002 → D-013, Q-013 (czas offline) → D-014._
+_Rozstrzygnięte: Q-003 → D-016, Q-001 → D-012, Q-002 → D-013, Q-013 (czas offline) → D-014. Q-014 (waluta) częściowo → D-037 (na razie tylko srebro)._
 
 ## Później
 

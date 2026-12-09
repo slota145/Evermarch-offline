@@ -7,6 +7,8 @@ extends RefCounted
 const SIZE := 120.0
 const TOWN_CENTER := Vector3(0, 0, -30)
 const TOWN_HALF := 12.0
+## City this town belongs to (data/cities.json); its market is the station "market".
+const CITY_ID := &"dawnhold"
 const NODE_COUNT := 140
 const COLOR_GROUND := Color("5d7a4a")
 const COLOR_ROCK := Color("85857f")
@@ -16,6 +18,7 @@ const STATIONS := {
 	&"sawmill": [Vector3(6, 0, -6), Color("a08a6a")],
 	&"stonemason": [Vector3(-6, 0, 4), Color("9a9a90")],
 	&"workbench": [Vector3(6, 0, 4), Color("8a7a5a")],
+	&"market": [Vector3(0, 0, -1), Color("c9a24a")],
 }
 
 
@@ -49,7 +52,6 @@ static func _build_town(region: Node3D) -> void:
 	_add_block(region, Vector3(t, h, half * 2), c + Vector3(half, h / 2, 0), COLOR_WALL)
 	_add_block(region, Vector3(half - 2.5, h, t), c + Vector3(-(half + 2.5) / 2, h / 2, half), COLOR_WALL)
 	_add_block(region, Vector3(half - 2.5, h, t), c + Vector3((half + 2.5) / 2, h / 2, half), COLOR_WALL)
-	_add_block(region, Vector3(1.5, 1.2, 1.5), c + Vector3(0, 0.6, 0), COLOR_ROCK)
 	for id: StringName in STATIONS:
 		var view := StationView.new()
 		view.setup(id, c + (STATIONS[id][0] as Vector3), STATIONS[id][1] as Color)

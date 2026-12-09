@@ -7,7 +7,7 @@ extends RefCounted
 
 static func _steps() -> Dictionary[int, Callable]:
 	return {
-		# 1: _v1_to_v2,
+		1: _v1_to_v2,
 	}
 
 
@@ -25,3 +25,14 @@ static func migrate(d: Dictionary) -> Dictionary:
 		v += 1
 		out["version"] = v
 	return out
+
+
+## v2 (M4): wallet and markets. Old worlds get the starting silver.
+static func _v1_to_v2(d: Dictionary) -> Dictionary:
+	var p: Dictionary = d.get("player", {})
+	if not p.has("silver"):
+		p["silver"] = 2000
+	d["player"] = p
+	if not d.has("markets"):
+		d["markets"] = {}
+	return d

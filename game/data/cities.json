@@ -1,0 +1,13 @@
+[
+ {
+  "id": "dawnhold",
+  "price_mod": {
+   "log_t1": 0.9,
+   "log_t2": 0.9,
+   "log_t3": 0.9,
+   "ore_t1": 1.1,
+   "ore_t2": 1.1,
+   "ore_t3": 1.1
+  }
+ }
+]

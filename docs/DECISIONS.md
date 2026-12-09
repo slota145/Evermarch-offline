@@ -3,6 +3,18 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-09: M4, rynek
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-037 | Waluta: **srebro** (liczby całkowite); gracz zaczyna z 2000; wartości bazowe przedmiotów w `items.json` (`value`, T1 surowiec ≈ 30) | Jak w Albionie; ceny ×10 dają sensowną rozdzielczość przy groszowych surowcach. Druga waluta (Q-014) – jeśli kiedyś, to później | Claude (łatwe do zmiany) |
+| D-038 | Księga zleceń: **priorytet ceny, potem czasu; transakcja po cenie zlecenia, które czekało** | Standard giełdowy, przewidywalny dla gracza | Claude |
+| D-039 | Opłaty: **1,5% za wystawienie zlecenia** (bezzwrotna, tylko gdy zlecenie trafia do księgi) i **4% podatku od sprzedaży**; zlecenia gracza ważne 24 h czasu gry | Ujścia srebra (sink) zgodnie z wizją; kupno/sprzedaż „od ręki” bez opłaty za wystawienie | Claude (dane w `rules.json`) |
+| D-040 | Depozyt: wystawiony towar i srebro na kupno są **zablokowane od razu**; srebro ze sprzedaży trafia od razu do sakiewki; towar kupiony zleceniem oraz zwroty (anulowane/wygasłe) trafiają do **„Odbioru” na rynku danego miasta** | Fizyczny handel między miastami (D-008): towar jest tam, gdzie go kupiono | Claude |
+| D-041 | „Fałszywi” handlarze (M4) mają nieograniczone srebro i towar; ceny referencyjne wracają do ceny bazowej miasta, a handel gracza je przesuwa (sprzedaż obniża, kupno podnosi). Nowy świat ma 2 h „rozgrzewki” rynku | Żywe ceny od pierwszej minuty; w M5 zastąpią ich agenci z realnymi portfelami | Claude |
+| D-042 | Miasta jako dane (`cities.json`, mnożniki cen per przedmiot/kategoria); pierwsze miasto: **Świtogród** (taniej drewno, drożej ruda) | Podstawa pod różnice cen między miastami (M8) | Claude |
+| D-043 | Zapis w wersji 2 (srebro + rynki, migracja z v1); komenda dev `skiptime` przewija czas świata, a rynek i surowce nadrabiają zaległe kroki | Test przyspieszonego czasu i przyszłego „nadrabiania” czasu offline (D-014) | Claude |
+
 ## 2026-12-09: M3, auto-aktualizacja
 
 | # | Decyzja | Uzasadnienie | Źródło |

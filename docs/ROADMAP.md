@@ -53,11 +53,11 @@ Wcześnie, bo ułatwia testowanie każdego następnego etapu na telefonie.
 - [x] Instalacja bez pluginu: `OS.shell_open` + wbudowany FileProvider Godota; uprawnienie `REQUEST_INSTALL_PACKAGES` w presecie
 - [x] Changelog w grze (lista commitów od poprzedniego wydania)
 
-## M4: Rynek (bez symulowanych graczy) 🟨
-- [ ] Księga zleceń per miasto: kupno/sprzedaż, dopasowywanie, prowizja, wygasanie
-- [ ] UI rynku (mobile-friendly): szybka sprzedaż, zlecenia, historia cen
-- [ ] „Fałszywi” uczestnicy rynku (generator zleceń) jako tymczasowa płynność
-- [ ] Tryb dev: podgląd księgi zleceń i wykres cen
+## M4: Rynek (bez symulowanych graczy) 🟨 ✅
+- [x] Księga zleceń per miasto: kupno/sprzedaż, dopasowywanie, prowizja, wygasanie
+- [x] UI rynku (mobile-friendly): szybka sprzedaż, zlecenia, historia cen
+- [x] „Fałszywi” uczestnicy rynku (generator zleceń) jako tymczasowa płynność
+- [x] Tryb dev: podgląd księgi zleceń i wykres cen
 
 ## M5: Symulowani gracze v1 🟥
 - [ ] Model agenta (profil, archetyp, cechy, majątek, ekwipunek, specjalizacje)
