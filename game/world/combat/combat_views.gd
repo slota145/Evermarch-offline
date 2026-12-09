@@ -77,9 +77,31 @@ func _on_event(e: Dictionary) -> void:
 			var t := TelegraphView.new()
 			add_child(t)
 			t.setup(e)
+			if e["shape"] in [&"cone", &"line", &"self_circle"]:
+				t.follow = _follower(e)
 		"death":
 			if e["id"] == selected_id:
 				selected_id = &""
+
+
+## Telegraph tracking for skills cast from the body (mirrors CombatSystem._follow_caster).
+func _follower(e: Dictionary) -> Callable:
+	var caster: StringName = e["id"]
+	var target: StringName = e.get("target", &"")
+	var aimed: bool = e.get("aimed", false)
+	var dir0: Vector3 = e["dir"]
+	return func() -> Array:
+		var c: Combatant = world.combat.units.get(caster)
+		if c == null or not c.alive:
+			return []
+		var o := Vector3(c.position.x, 0, c.position.z)
+		var d := dir0
+		var tg: Combatant = world.combat.units.get(target)
+		if not aimed and tg and tg.alive:
+			var v := Vector3(tg.position.x, 0, tg.position.z) - o
+			if v.length() > 0.3:
+				d = v.normalized()
+		return [o, d]
 
 
 func _float(id: StringName, text: String, color: Color, height: float) -> void:

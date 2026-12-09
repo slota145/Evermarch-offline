@@ -6,8 +6,8 @@ extends Control
 signal menu_pressed
 signal skill_pressed(slot: int)
 ## Skill button dragged to aim (slot 1–6, offset in screen axes, length 0–1).
-signal skill_aim_changed(slot: int, offset: Vector2, active: bool)
-signal skill_aimed(slot: int, offset: Vector2)
+signal skill_aim_changed(slot: int, screen: Vector2, cancel: bool, active: bool)
+signal skill_aimed(slot: int, screen: Vector2)
 signal target_clear_pressed
 signal action_pressed
 signal bag_pressed
@@ -244,8 +244,8 @@ func _build() -> void:
 		var b := SkillButton.new()
 		b.index = i
 		b.tapped.connect(func(idx: int) -> void: skill_pressed.emit(idx + 1))
-		b.aim_changed.connect(func(idx: int, off: Vector2, active: bool) -> void: skill_aim_changed.emit(idx + 1, off, active))
-		b.aimed.connect(func(idx: int, off: Vector2) -> void: skill_aimed.emit(idx + 1, off))
+		b.aim_changed.connect(func(idx: int, at: Vector2, cancel: bool, active: bool) -> void: skill_aim_changed.emit(idx + 1, at, cancel, active))
+		b.aimed.connect(func(idx: int, at: Vector2) -> void: skill_aimed.emit(idx + 1, at))
 		_skills.add_child(b)
 		_skill_buttons.append(b)
 	_frame.add_child(_skills)

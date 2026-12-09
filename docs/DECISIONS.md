@@ -11,6 +11,7 @@ Najnowsze na górze.
 | D-089 | Efekty to proste siatki bez oświetlenia animowane tweenami + `CPUParticles3D`, mieszanie przez przezroczystość (bez addytywnego) | Działa jednakowo na każdym telefonie; addytywne efekty znikały na jasnej trawie | Claude |
 | D-090 | Ustawienie **Efekty walki: Pełne / Oszczędne**; tryb oszczędny wyłącza większość cząsteczek i dodatkowe warstwy; znaczniki stanów tylko dla jednostek w promieniu 45 m | Budżet słabszych telefonów | Claude |
 | D-091 | Symulacja wysyła zdarzenie `hit` (umiejętność, cele, punkt, kierunek) przed zadaniem obrażeń; efekty tylko słuchają zdarzeń | Efekty nie wpływają na logikę walki i nie są potrzebne w testach headless | Claude |
+| D-092 | Celowanie przeciąganiem: umiejętność celuje w punkt pod palcem (krąg ograniczony zasięgiem, stożek/linia w stronę palca); puszczenie nad przyciskiem anuluje. Ciosy z ciała (stożek, linia, krąg wokół siebie) wychodzą z miejsca, w którym postać jest w chwili trafienia, i bez ręcznego celowania obracają się za celem; znacznik na ziemi podąża za rzucającym | Prośba autora: skille pudłowały, gdy postać lub cel się ruszały | Autor |
 
 ## 2026-12-09: Plan grafiki i broni
 

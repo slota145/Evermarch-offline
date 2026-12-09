@@ -1,17 +1,17 @@
 class_name SkillButton
 extends Control
 ## Touch-friendly skill button. Tap = use with auto-aim. Press and drag = aim
-## manually (the HUD reports the drag offset; release to cast, drag back to the
-## centre to cancel). Shows the skill name, a cooldown shade and the key number.
+## manually: the skill aims where the finger is (the HUD reports the finger's
+## viewport position); release to cast, release over the button to cancel. Shows the skill name, a cooldown shade and the key number.
 
 signal tapped(index: int)
-## `offset`: drag vector divided by DRAG_RANGE (length 0–1), screen axes.
-signal aim_changed(index: int, offset: Vector2, active: bool)
-signal aimed(index: int, offset: Vector2)
+## `screen`: finger position in viewport coordinates; `active` false = aiming ended.
+## `cancel`: the finger is back over the button (releasing there cancels).
+signal aim_changed(index: int, screen: Vector2, cancel: bool, active: bool)
+signal aimed(index: int, screen: Vector2)
 
 const DRAG_START := 18.0
 const DRAG_RANGE := 150.0
-const CANCEL_RADIUS := 0.15
 
 var index: int = 0
 var skill_name: String = ""
@@ -82,18 +82,26 @@ func _gui_input(event: InputEvent) -> void:
 			_offset = d / DRAG_RANGE
 			if _offset.length() > 1.0:
 				_offset = _offset.normalized()
-			aim_changed.emit(index, _offset, true)
+			aim_changed.emit(index, _to_screen(pos), _over(pos), true)
 			queue_redraw()
 	elif released and _pressed:
 		_pressed = false
 		if _aiming:
 			_aiming = false
-			aim_changed.emit(index, _offset, false)
-			if _offset.length() > CANCEL_RADIUS:
-				aimed.emit(index, _offset)
+			aim_changed.emit(index, _to_screen(pos), true, false)
+			if not _over(pos):
+				aimed.emit(index, _to_screen(pos))
 		elif Rect2(Vector2.ZERO, size).has_point(pos):
 			tapped.emit(index)
 		queue_redraw()
+
+
+func _to_screen(local: Vector2) -> Vector2:
+	return get_global_transform_with_canvas() * local
+
+
+func _over(local: Vector2) -> bool:
+	return Rect2(Vector2.ZERO, size).grow(6.0).has_point(local)
 
 
 func _draw() -> void:

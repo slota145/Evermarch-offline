@@ -249,3 +249,24 @@ func test_hit_event_carries_skill_and_targets_for_effects() -> void:
 	w.player_unit.cooldowns.clear()
 	assert_eq(w.combat.cast(&"player", &"sword_cleave", w.sim_time, wolf.id), "")
 	assert_eq(tele[0]["skill"], &"sword_cleave")
+
+
+func test_body_skill_follows_caster_who_moves_while_casting() -> void:
+	var w := _world()
+	var wolf := _monster(w, &"wolf", 1)
+	var far := wolf.position + Vector3(9, 0, 0)
+	w.player_position = far
+	w.update(w.sim_time + 0.1)
+	var hits: Array[Dictionary] = []
+	w.combat.event.connect(func(e: Dictionary) -> void:
+		if e["type"] == "hit":
+			hits.append(e))
+	# Cleave is aimed at the wolf but cast from 9 m, out of its 5 m reach.
+	assert_eq(w.combat.cast(&"player", &"sword_cleave", w.sim_time, &"", wolf.position), "")
+	# The player walks up to the wolf before the swing lands.
+	w.player_position = wolf.position + Vector3(1.5, 0, 0)
+	_step(w, 0.8)
+	assert_eq(hits.size(), 1)
+	var origin: Vector3 = hits[0]["origin"]
+	assert_true(origin.distance_to(Vector3(far.x, 0, far.z)) > 5.0, "swing leaves from the new position")
+	assert_true((hits[0]["targets"] as Array).has(wolf.id), "and hits the wolf")

@@ -23,6 +23,8 @@ var death_screen: DeathScreen
 var skill_panel: SkillPanel
 var _aim_indicator: TelegraphView
 var _aim_skill: StringName = &""
+var _aim_slot: int = 0
+var _aim_screen := Vector2.ZERO
 var _sack_views: Dictionary[int, SackView] = {}
 var _zone: StringName = &""
 var _zone_area: String = ""
@@ -185,6 +187,8 @@ func _process(delta: float) -> void:
 	player.camera_yaw = camera_rig.yaw
 	world.player_position = player.global_position
 	_update_combat_hud()
+	if _aim_slot > 0:
+		_update_aim_indicator()
 	_zone_check_left -= delta
 	if _zone_check_left <= 0.0:
 		_zone_check_left = 0.3
@@ -257,25 +261,41 @@ func _mouse_ground_point() -> Variant:
 	return Plane(Vector3.UP, 0.0).intersects_ray(cam.project_ray_origin(mp), cam.project_ray_normal(mp))
 
 
-## Drag on a skill button: world point from the drag offset (camera-relative).
-func _aim_point(sk: SkillDef, offset: Vector2) -> Vector3:
-	var dir := MoveMath.input_to_world(offset.normalized(), camera_rig.yaw)
-	var dist := sk.reach * offset.length() if sk.shape == &"circle" else sk.reach
-	var p := player.global_position
-	return Vector3(p.x, 0, p.z) + dir * maxf(0.5, dist)
+## Drag on a skill button: the skill aims at the ground under the finger
+## (circle: clamped to the skill's reach; cone/line: direction towards it).
+func _aim_point(sk: SkillDef, screen: Vector2) -> Vector3:
+	var p := Vector3(player.global_position.x, 0, player.global_position.z)
+	var cam := camera_rig.camera
+	var hit: Variant = Plane(Vector3.UP, 0.0).intersects_ray(cam.project_ray_origin(screen), cam.project_ray_normal(screen))
+	var to := (Vector3(hit.x, 0, hit.z) - p) if hit is Vector3 else Vector3.ZERO
+	if to.length() < 0.3:
+		to = world.player_unit.facing * 0.3
+	if sk.shape == &"circle":
+		return p + to.limit_length(sk.reach)
+	return p + to.normalized() * sk.reach
 
 
-func _on_skill_aim_changed(slot: int, offset: Vector2, active: bool) -> void:
+func _on_skill_aim_changed(slot: int, screen: Vector2, cancel: bool, active: bool) -> void:
 	var skills := world.player_skills()
 	var sid: StringName = skills[slot - 1] if slot - 1 < skills.size() else &""
-	if not active or sid == &"" or not Data.gd.skills[sid].is_aimed():
+	_aim_slot = slot if active and not cancel and sid != &"" and Data.gd.skills[sid].is_aimed() else 0
+	_aim_screen = screen
+	_update_aim_indicator()
+
+
+## Keeps the aim indicator on the player and under the finger (also while walking).
+func _update_aim_indicator() -> void:
+	var skills := world.player_skills()
+	var sid: StringName = skills[_aim_slot - 1] if _aim_slot > 0 and _aim_slot - 1 < skills.size() else &""
+	if sid == &"":
+		_aim_slot = 0
 		if _aim_indicator:
 			_aim_indicator.queue_free()
 			_aim_indicator = null
 		return
 	var sk: SkillDef = Data.gd.skills[sid]
 	var origin := Vector3(player.global_position.x, 0, player.global_position.z)
-	var point := _aim_point(sk, offset)
+	var point := _aim_point(sk, _aim_screen)
 	var dir := (point - origin).normalized()
 	if _aim_indicator == null or _aim_skill != sid:
 		if _aim_indicator:
@@ -288,14 +308,14 @@ func _on_skill_aim_changed(slot: int, offset: Vector2, active: bool) -> void:
 	_aim_indicator.place(origin, point, dir)
 
 
-func _on_skill_aimed(slot: int, offset: Vector2) -> void:
+func _on_skill_aimed(slot: int, screen: Vector2) -> void:
 	var skills := world.player_skills()
 	var sid: StringName = skills[slot - 1] if slot - 1 < skills.size() else &""
 	if sid == &"":
 		return
 	var sk: SkillDef = Data.gd.skills[sid]
 	interaction.cancel()
-	player_combat.use_skill(slot - 1, _aim_point(sk, offset) if sk.is_aimed() else null)
+	player_combat.use_skill(slot - 1, _aim_point(sk, screen) if sk.is_aimed() else null)
 
 
 func _on_combat_event(e: Dictionary) -> void:

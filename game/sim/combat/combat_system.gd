@@ -132,14 +132,14 @@ func cast(caster_id: StringName, skill_id: StringName, t: float, target_id: Stri
 	if sk.needs_target() and tgt:
 		c.target = tgt.id
 	var p := {"caster": c.id, "skill": sk, "target": tgt.id if tgt else &"", "origin": origin,
-		"point": point, "dir": dir, "hit_at": t + sk.cast_time, "power": c.power_of(sk.id)}
+		"point": point, "dir": dir, "hit_at": t + sk.cast_time, "power": c.power_of(sk.id), "aimed": aim is Vector3}
 	event.emit({"type": "cast", "id": c.id, "skill": sk.id, "dir": dir})
 	if sk.cast_time > 0.0:
 		c.casting_until = t + sk.cast_time
 		pending.append(p)
 		event.emit({"type": "telegraph", "id": c.id, "skill": sk.id, "team": c.team, "shape": sk.shape, "origin": origin,
 			"point": point, "dir": dir, "radius": sk.radius, "reach": sk.reach, "angle": sk.angle,
-			"width": sk.width, "duration": sk.cast_time, "target": p["target"]})
+			"width": sk.width, "duration": sk.cast_time, "target": p["target"], "aimed": p["aimed"]})
 	else:
 		_resolve(p)
 	return ""
@@ -197,6 +197,7 @@ func _resolve(p: Dictionary) -> void:
 		return
 	var sk: SkillDef = p["skill"]
 	var power: float = p["power"]
+	_follow_caster(c, sk, p)
 	var targets := _targets(c, sk, p)
 	var ids: Array[StringName] = []
 	for tg in targets:
@@ -237,6 +238,24 @@ func _resolve(p: Dictionary) -> void:
 				c.energy = minf(c.max_energy, c.energy + float(e.get("amount", 0.0)))
 			"dash":
 				_dash(c, e, p)
+
+
+## Skills cast from the body (cone, line, self circle) leave from where the
+## caster is when the hit lands, not where the cast started; without a manual
+## aim they also turn towards their target if it moved.
+func _follow_caster(c: Combatant, sk: SkillDef, p: Dictionary) -> void:
+	if sk.shape != &"cone" and sk.shape != &"line" and sk.shape != &"self_circle":
+		return
+	var origin := _flat(c.position)
+	var shift: Vector3 = origin - p["origin"]
+	p["origin"] = origin
+	var dir: Vector3 = p["dir"]
+	var tg: Combatant = units.get(p["target"])
+	if not p.get("aimed", false) and tg and tg.alive and _flat(tg.position).distance_to(origin) > 0.3:
+		dir = (_flat(tg.position) - origin).normalized()
+		p["dir"] = dir
+		c.facing = dir
+	p["point"] = origin if sk.shape == &"self_circle" else p["point"] + shift
 
 
 ## Units hit by a resolved skill (enemies; empty for pure self skills).

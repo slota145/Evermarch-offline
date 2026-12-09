@@ -12,6 +12,8 @@ var _fill: MeshInstance3D
 var _elapsed: float = 0.0
 var _is_rect: bool = false
 var _shape: StringName = &"circle"
+## Optional: returns [origin, dir] each frame so a body-cast telegraph follows its caster.
+var follow: Callable
 
 
 ## `e`: combat telegraph event (shape, origin, point, dir, radius, reach, angle, width, duration, team).
@@ -68,6 +70,10 @@ func place(origin: Vector3, point: Vector3, dir: Vector3) -> void:
 func _process(delta: float) -> void:
 	if duration <= 0.0:
 		return
+	if follow.is_valid():
+		var f: Array = follow.call()
+		if f.size() == 2:
+			place(f[0], f[0], f[1])
 	_elapsed += delta * GameClock.time_scale
 	var k := clampf(_elapsed / duration, 0.01, 1.0)
 	if _fill:
