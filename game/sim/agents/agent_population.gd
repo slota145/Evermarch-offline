@@ -110,7 +110,8 @@ func populate(t: float) -> void:
 			var ang := rng.randf() * TAU
 			a.spot = Vector3(cos(ang), 0, sin(ang)) * rng.randf_range(3.2, 4.5)
 			if a.kind == &"craft":
-				a.wallet.add(int(_f("crafter_silver_bonus", 0.0))) # needs capital for materials
+				# Needs capital for materials; higher tiers need more.
+				a.wallet.add(int(_f("crafter_silver_bonus", 0.0) * pow(2.0, a.tier - 1)))
 			if is_bandit(a):
 				a.tier = 3 # outlaws work the dangerous zones
 			if a.kind == &"gather":
@@ -268,6 +269,13 @@ func _after_trade(a: Agent, t: float) -> void:
 	if a.kind == &"hunt":
 		_start_hunt(a, t)
 	elif a.kind == &"gather":
+		# Prices near the bottom: not worth the trip, some take a town job instead
+		# (supply drops and the price recovers).
+		var low := _f("low_price_ratio", 0.6)
+		var ratio := _price_ratio(a, _markets[a.city])
+		if ratio < low and rng.randf() < clampf((low - ratio) / low * 1.2, 0.0, 0.9):
+			_set_task(a, &"work", t, 3600.0, "", 3600)
+			return
 		if _best_tool(a) == &"" or _free_units(a, _gather_item(a)) < 5:
 			_set_task(a, &"wait", t, _f("wait_seconds", 240.0))
 		elif _detailed and _has_world_nodes(a):
@@ -326,7 +334,10 @@ func _travel(a: Agent, t: float, to: Vector3, info: String) -> void:
 
 func _gather_tier(a: Agent) -> int:
 	var tool := _best_tool(a)
-	return mini(a.tier, data.item(tool).tier) if tool != &"" else 0
+	if tool == &"":
+		return 0
+	var cap := mini(a.tier, data.item(tool).tier)
+	return mini(cap, a.gather_pick) if a.gather_pick > 0 else cap
 
 
 func _gather_item(a: Agent) -> StringName:
@@ -547,7 +558,7 @@ func _gatherer_market(a: Agent, m: CityMarket, t: float) -> void:
 	for tier in range(a.tier, have_tier, -1):
 		var tool := _tool_for(a.tool_type, tier)
 		var ask := m.book.best_sell(tool)
-		var budget := a.wallet.silver if have == &"" else a.wallet.silver / 3
+		var budget := a.wallet.silver if have == &"" else roundi(a.wallet.silver * 0.6)
 		if tool == &"" or ask <= 0 or ask > budget:
 			continue
 		_cancel_buys(a, m, tool)
@@ -561,8 +572,45 @@ func _gatherer_market(a: Agent, m: CityMarket, t: float) -> void:
 			break
 	if have == &"" and not bought:
 		_acquire(a, m, _tool_for(a.tool_type, 1), 1, t, true)
+	elif not bought and have_tier < a.tier:
+		# Order the tool of its own tier so toolsmiths see the demand.
+		var want := _tool_for(a.tool_type, a.tier)
+		if want != &"" and a.wallet.silver >= _belief(a, m, want) * 1.3:
+			_acquire(a, m, want, 1, t, true)
 	if a.tool_uses <= 0 and _best_tool(a) != &"":
 		a.tool_uses = int(_f("tool_uses", 250))
+	a.gather_pick = _best_gather_tier(a, m)
+
+
+## The tier (up to what the agent and its tool allow) that earns the most silver per
+## hour at the agent's believed prices: crashed prices push gatherers to other tiers.
+func _best_gather_tier(a: Agent, m: CityMarket) -> int:
+	var tool := _best_tool(a)
+	if tool == &"":
+		return 0
+	var cap := mini(a.tier, data.item(tool).tier)
+	var dists: Array[float] = data.cities[a.city].gather_distance
+	var speed := _f("move_speed", 4.5)
+	var best := cap
+	var best_rate := 0.0
+	for n in data.nodes_by_shape(a.node_shape):
+		if n.tier > cap:
+			continue
+		var per_unit := Gathering.gather_time(n, data.item(tool), data.rule_float("tool_tier_speed_bonus", 0.15)) / n.yield_count
+		per_unit += 2.0 * dists[mini(n.tier, dists.size()) - 1] / speed / 40.0 # walking, ~40 units a trip
+		var rate := _belief(a, m, n.item) / per_unit
+		if rate > best_rate:
+			best_rate = rate
+			best = n.tier
+	return best
+
+
+## Price of the agent's goods compared to the base price (1 = normal).
+func _price_ratio(a: Agent, m: CityMarket) -> float:
+	var item := _gather_item(a)
+	if item == &"":
+		return 1.0
+	return _belief(a, m, item) / data.cities[a.city].base_price(data.item(item))
 
 
 func _crafter_market(a: Agent, m: CityMarket, t: float) -> void:

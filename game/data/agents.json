@@ -17,7 +17,7 @@
  "wait_seconds": 600,
  "reprice_seconds": 10800,
  "order_hours": 12,
- "max_batch": 12,
+ "max_batch": 40,
  "tool_uses": 1000,
  "detail_radius": 70,
  "professions": [
@@ -47,7 +47,7 @@
   },
   {
    "id": "herbalist",
-   "weight": 2,
+   "weight": 1,
    "kind": "gather",
    "node_shape": "herb"
   },

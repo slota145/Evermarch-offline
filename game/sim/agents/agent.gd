@@ -13,6 +13,8 @@ var node_shape: StringName # gatherers: tree | rock | ore
 var tool_type: StringName # gatherers: axe | pickaxe
 var station: StringName # crafters
 var tier: int = 1 # highest tier the agent can gather / craft
+## Gatherers: tier chosen at the last market visit (best silver per hour; 0 = highest possible).
+var gather_pick: int = 0
 var city: StringName
 ## One of the player's own (inactive) characters: no market account, gathers and
 ## stores into the player's town storage. Its inventory is the character's bag.

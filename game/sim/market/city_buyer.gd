@@ -10,6 +10,9 @@ extends RefCounted
 const SHOP_STOCK := 5
 
 const STEP_SECONDS := 300.0
+## Each step is spread over this many slices (a part of the items each), so the city
+## never reprices everything in one frame.
+const SLICES := 6
 const MIN_RATIO := 0.6
 const MAX_RATIO := 1.4
 
@@ -23,6 +26,7 @@ var ratio: Dictionary[StringName, float] = {}
 var _city: CityDef
 var _data: GameData
 var _orders: Dictionary[StringName, MarketOrder] = {}
+var _slice: int = 0
 
 
 func _init(city: CityDef, data: GameData) -> void:
@@ -39,18 +43,25 @@ func update(m: CityMarket, now: float) -> int:
 		next_step = maxf(next_step, now)
 		return 0
 	var steps := 0
-	while next_step <= now and steps < 1000:
-		step(m, next_step)
-		next_step += STEP_SECONDS
+	while next_step <= now and steps < 1000 * SLICES:
+		step(m, next_step, _slice)
+		_slice = (_slice + 1) % SLICES
+		next_step += STEP_SECONDS / SLICES
 		steps += 1
 	if next_step <= now:
-		next_step = now + STEP_SECONDS
+		next_step = now + STEP_SECONDS / SLICES
 	return steps
 
 
-func step(m: CityMarket, t: float) -> void:
-	_restock_shop(m, t)
+## One step for the items of `slice` (-1 = all); each item is stepped once per STEP_SECONDS.
+func step(m: CityMarket, t: float, slice: int = -1) -> void:
+	if slice <= 0:
+		_restock_shop(m, t)
+	var i := -1
 	for id: StringName in _city.demand_per_day:
+		i += 1
+		if slice >= 0 and i % SLICES != slice:
+			continue
 		var daily := _city.demand_per_day[id]
 		var prev: MarketOrder = _orders.get(id)
 		var bought := 0
@@ -100,7 +111,7 @@ func to_dict() -> Dictionary:
 		r[String(id)] = snappedf(ratio[id], 0.0001)
 	for id: StringName in _orders:
 		o[String(id)] = _orders[id].id
-	return {"wanted": w, "ratio": r, "orders": o, "next_step": next_step}
+	return {"wanted": w, "ratio": r, "orders": o, "next_step": next_step, "slice": _slice}
 
 
 ## Call after the market's book was loaded (orders are looked up by id).
@@ -118,3 +129,4 @@ func load_dict(d: Dictionary, book: OrderBook = null) -> void:
 			if order and order.owner == CityMarket.CITY:
 				_orders[StringName(id)] = order
 	next_step = float(d.get("next_step", next_step))
+	_slice = clampi(int(d.get("slice", 0)), 0, SLICES - 1)

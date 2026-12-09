@@ -105,6 +105,10 @@ func test_economy_30_days() -> void:
 		var ratio := avg / city.base_price(gd.item(id))
 		assert_true(ratio > 0.1 and ratio < 6.5, "%s price ratio %.2f" % [id, ratio])
 	assert_true(traded_items >= 12, "items traded in the last 3 days: %d" % traded_items)
+	var city0: CityDef = gd.cities.values()[0]
+	for id in [&"log_t1", &"stone_t1", &"ore_t1"]:
+		var avg1 := m.history_of(id).average(w.sim_time, 3 * 86400.0)
+		assert_true(avg1 / city0.base_price(gd.item(id)) > 0.3, "%s doesn't crash to the floor (%.2f)" % [id, avg1 / city0.base_price(gd.item(id))])
 	for a in w.population.agents:
 		assert_true(a.wallet.silver >= 0)
 	var per_agent := w.population.total_silver() / w.population.agents.size()
