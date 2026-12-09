@@ -20,7 +20,7 @@ func _initialize() -> void:
 	var failed := 0
 	for path in files:
 		var script: GDScript = load(path)
-		if script == null or not script.can_instantiate():
+		if script == null or not script.can_instantiate() or script.get_script_method_list().is_empty():
 			print("ERROR  cannot load %s" % path)
 			failed += 1
 			continue

@@ -77,6 +77,9 @@ tools/                # skrypty pomocnicze (build, eksport, generatory danych)
 - Runner testów działa przez `-s`, gdzie **autoloady nie istnieją**: testy jednostkowe tylko dla
   czystych klas (`core/`, `sim/`). Logikę wymagającą autoloadów/scen sprawdzaj tymczasową sceną-sondą
   (np. `game/zz_probe.tscn` uruchamianą `godot --headless --path game res://zz_probe.tscn`), którą potem usuwasz.
+- Dane gry: `game/data/*.json` (przedmioty, receptury, węzły, zasady). Test `test_game_data` waliduje
+  odwołania – po edycji danych uruchom testy. Nowe nazwy przedmiotów dodaj do `game/i18n/strings.csv`
+  (klucz `ITEM_<ID>`). Eksport obejmuje `data/*.json` (`include_filter` w `export_presets.cfg`).
 - Kontrolki tworzone w kodzie: używaj `set_anchors_and_offsets_preset(...)`, nie samego `set_anchors_preset`
   (to drugie zostawia rozmiar 0).
 - Po dodaniu skryptów z `class_name` uruchom `godot --headless --path game --import` (cache klas).

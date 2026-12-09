@@ -1,0 +1,110 @@
+[
+ {
+  "id": "tree_t1",
+  "shape": "tree",
+  "item": "log_t1",
+  "tool_type": "axe",
+  "tier": 1,
+  "charges": 4,
+  "yield": 1,
+  "gather_time": 2.0,
+  "respawn_time": 150,
+  "color": "4b6b3c"
+ },
+ {
+  "id": "tree_t2",
+  "shape": "tree",
+  "item": "log_t2",
+  "tool_type": "axe",
+  "tier": 2,
+  "charges": 5,
+  "yield": 1,
+  "gather_time": 2.5,
+  "respawn_time": 210,
+  "color": "4b6b3c"
+ },
+ {
+  "id": "tree_t3",
+  "shape": "tree",
+  "item": "log_t3",
+  "tool_type": "axe",
+  "tier": 3,
+  "charges": 6,
+  "yield": 1,
+  "gather_time": 3.0,
+  "respawn_time": 270,
+  "color": "4b6b3c"
+ },
+ {
+  "id": "rock_t1",
+  "shape": "rock",
+  "item": "stone_t1",
+  "tool_type": "pickaxe",
+  "tier": 1,
+  "charges": 4,
+  "yield": 1,
+  "gather_time": 2.0,
+  "respawn_time": 150,
+  "color": "8a8a84"
+ },
+ {
+  "id": "rock_t2",
+  "shape": "rock",
+  "item": "stone_t2",
+  "tool_type": "pickaxe",
+  "tier": 2,
+  "charges": 5,
+  "yield": 1,
+  "gather_time": 2.5,
+  "respawn_time": 210,
+  "color": "8a8a84"
+ },
+ {
+  "id": "rock_t3",
+  "shape": "rock",
+  "item": "stone_t3",
+  "tool_type": "pickaxe",
+  "tier": 3,
+  "charges": 6,
+  "yield": 1,
+  "gather_time": 3.0,
+  "respawn_time": 270,
+  "color": "8a8a84"
+ },
+ {
+  "id": "ore_t1",
+  "shape": "ore",
+  "item": "ore_t1",
+  "tool_type": "pickaxe",
+  "tier": 1,
+  "charges": 4,
+  "yield": 1,
+  "gather_time": 2.0,
+  "respawn_time": 150,
+  "color": "9a6b4f"
+ },
+ {
+  "id": "ore_t2",
+  "shape": "ore",
+  "item": "ore_t2",
+  "tool_type": "pickaxe",
+  "tier": 2,
+  "charges": 5,
+  "yield": 1,
+  "gather_time": 2.5,
+  "respawn_time": 210,
+  "color": "9a6b4f"
+ },
+ {
+  "id": "ore_t3",
+  "shape": "ore",
+  "item": "ore_t3",
+  "tool_type": "pickaxe",
+  "tier": 3,
+  "charges": 6,
+  "yield": 1,
+  "gather_time": 3.0,
+  "respawn_time": 270,
+  "color": "9a6b4f"
+ }
+]

@@ -28,6 +28,11 @@ func _process(delta: float) -> void:
 		sim_tick.emit(tick, _stepper.step)
 
 
+func set_time(seconds: float) -> void:
+	sim_time = seconds
+	_stepper.reset()
+
+
 func reset() -> void:
 	tick = 0
 	sim_time = 0.0

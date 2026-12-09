@@ -1,0 +1,23 @@
+{
+ "start_kit": [
+  {
+   "item": "axe_t1",
+   "count": 1
+  },
+  {
+   "item": "pickaxe_t1",
+   "count": 1
+  }
+ ],
+ "bag_slots": 30,
+ "bag_capacity": 120.0,
+ "gather_range": 2.4,
+ "station_range": 4.0,
+ "tool_tier_speed_bonus": 0.15,
+ "stations": [
+  "smelter",
+  "sawmill",
+  "stonemason",
+  "workbench"
+ ]
+}

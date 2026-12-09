@@ -36,14 +36,14 @@ Cel: postać chodzi po szarym terenie na telefonie i PC.
 - [x] Komendy dev: `tp`, `speed`, `pos`
 
 ## M2: Pierwsza pętla, zbieraj → przetwarzaj → wytwarzaj 🟨
-- [ ] System przedmiotów oparty na danych (`ItemDef`: id, tier, waga, stack, kategoria)
-- [ ] Ekwipunek i torba (sloty, waga, udźwig)
-- [ ] Węzły surowców (drzewo, skała, ruda): zbieranie z paskiem postępu, wyczerpanie, odnawianie
-- [ ] Pływające napisy „+Iron Ore”
-- [ ] Rafinacja w budynku (ruda → sztabka) i crafting z receptur (dane)
-- [ ] Narzędzia zbierackie T1–T3 jako wymóg tieru surowca
-- [ ] Zapis/odczyt świata (wersjonowany format, migracje)
-- [ ] Tryb dev: spawn przedmiotów, dodanie surowców, reset węzłów
+- [x] System przedmiotów oparty na danych (`ItemDef`: id, tier, waga, stack, kategoria) – `game/data/*.json`
+- [x] Torba (30 slotów, waga, udźwig 120 kg; przeciążenie spowalnia do 30%)
+- [x] Węzły surowców (drzewo, skała, ruda; T1–T3, wyższe tiery dalej od miasta): zbieranie z paskiem postępu, wyczerpanie, odnawianie
+- [x] Pływające napisy „+1 Ruda żelaza T1”
+- [x] Rafinacja w budynkach (huta, tartak, kamieniarz; T2+ wymaga materiału niższego tieru) i warsztat z narzędziami
+- [x] Narzędzia zbierackie T1–T3 jako wymóg tieru surowca (lepsze narzędzie = szybciej)
+- [x] Zapis/odczyt świata (wersjonowany JSON, migracje, autozapis co 60 s, przy menu, wyjściu i zejściu aplikacji w tło)
+- [x] Tryb dev: `give`, `items`, `clearbag`, `resetnodes`, `save`, `wipesave`
 
 ## M3: Auto-aktualizacja i testy na telefonie 🟦
 Wcześnie, bo ułatwia testowanie każdego następnego etapu na telefonie.

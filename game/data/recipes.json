@@ -1,0 +1,305 @@
+[
+ {
+  "id": "plank_t1",
+  "station": "sawmill",
+  "inputs": [
+   {
+    "item": "log_t1",
+    "count": 2
+   }
+  ],
+  "outputs": [
+   {
+    "item": "plank_t1",
+    "count": 1
+   }
+  ],
+  "time": 1.0
+ },
+ {
+  "id": "plank_t2",
+  "station": "sawmill",
+  "inputs": [
+   {
+    "item": "log_t2",
+    "count": 2
+   },
+   {
+    "item": "plank_t1",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "plank_t2",
+    "count": 1
+   }
+  ],
+  "time": 1.0
+ },
+ {
+  "id": "plank_t3",
+  "station": "sawmill",
+  "inputs": [
+   {
+    "item": "log_t3",
+    "count": 2
+   },
+   {
+    "item": "plank_t2",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "plank_t3",
+    "count": 1
+   }
+  ],
+  "time": 1.0
+ },
+ {
+  "id": "block_t1",
+  "station": "stonemason",
+  "inputs": [
+   {
+    "item": "stone_t1",
+    "count": 2
+   }
+  ],
+  "outputs": [
+   {
+    "item": "block_t1",
+    "count": 1
+   }
+  ],
+  "time": 1.0
+ },
+ {
+  "id": "block_t2",
+  "station": "stonemason",
+  "inputs": [
+   {
+    "item": "stone_t2",
+    "count": 2
+   },
+   {
+    "item": "block_t1",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "block_t2",
+    "count": 1
+   }
+  ],
+  "time": 1.0
+ },
+ {
+  "id": "block_t3",
+  "station": "stonemason",
+  "inputs": [
+   {
+    "item": "stone_t3",
+    "count": 2
+   },
+   {
+    "item": "block_t2",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "block_t3",
+    "count": 1
+   }
+  ],
+  "time": 1.0
+ },
+ {
+  "id": "bar_t1",
+  "station": "smelter",
+  "inputs": [
+   {
+    "item": "ore_t1",
+    "count": 2
+   }
+  ],
+  "outputs": [
+   {
+    "item": "bar_t1",
+    "count": 1
+   }
+  ],
+  "time": 1.0
+ },
+ {
+  "id": "bar_t2",
+  "station": "smelter",
+  "inputs": [
+   {
+    "item": "ore_t2",
+    "count": 2
+   },
+   {
+    "item": "bar_t1",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "bar_t2",
+    "count": 1
+   }
+  ],
+  "time": 1.0
+ },
+ {
+  "id": "bar_t3",
+  "station": "smelter",
+  "inputs": [
+   {
+    "item": "ore_t3",
+    "count": 2
+   },
+   {
+    "item": "bar_t2",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "bar_t3",
+    "count": 1
+   }
+  ],
+  "time": 1.0
+ },
+ {
+  "id": "axe_t1",
+  "station": "workbench",
+  "inputs": [
+   {
+    "item": "plank_t1",
+    "count": 2
+   },
+   {
+    "item": "bar_t1",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "axe_t1",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "pickaxe_t1",
+  "station": "workbench",
+  "inputs": [
+   {
+    "item": "plank_t1",
+    "count": 3
+   },
+   {
+    "item": "bar_t1",
+    "count": 2
+   }
+  ],
+  "outputs": [
+   {
+    "item": "pickaxe_t1",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "axe_t2",
+  "station": "workbench",
+  "inputs": [
+   {
+    "item": "plank_t2",
+    "count": 4
+   },
+   {
+    "item": "bar_t2",
+    "count": 6
+   }
+  ],
+  "outputs": [
+   {
+    "item": "axe_t2",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "pickaxe_t2",
+  "station": "workbench",
+  "inputs": [
+   {
+    "item": "plank_t2",
+    "count": 6
+   },
+   {
+    "item": "bar_t2",
+    "count": 4
+   }
+  ],
+  "outputs": [
+   {
+    "item": "pickaxe_t2",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "axe_t3",
+  "station": "workbench",
+  "inputs": [
+   {
+    "item": "plank_t3",
+    "count": 6
+   },
+   {
+    "item": "bar_t3",
+    "count": 9
+   }
+  ],
+  "outputs": [
+   {
+    "item": "axe_t3",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "pickaxe_t3",
+  "station": "workbench",
+  "inputs": [
+   {
+    "item": "plank_t3",
+    "count": 9
+   },
+   {
+    "item": "bar_t3",
+    "count": 6
+   }
+  ],
+  "outputs": [
+   {
+    "item": "pickaxe_t3",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ }
+]

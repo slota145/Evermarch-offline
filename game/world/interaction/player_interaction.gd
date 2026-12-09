@@ -1,0 +1,191 @@
+class_name PlayerInteraction
+extends Node
+## Player-side interaction flow: walk to a resource node or station, then
+## gather (repeating until depleted/full) or open the station's crafting.
+## Gathering progresses on simulation ticks, so time scale applies.
+
+signal toast(text: String)
+signal gather_progress(ratio: float, active: bool)
+signal station_opened(station: StringName)
+signal action_hint_changed(key: String)
+
+enum Mode { IDLE, APPROACH, GATHER }
+
+var player: Player
+var world: WorldState
+var fx_parent: Node3D
+
+var mode: Mode = Mode.IDLE
+var _target: Node3D # ResourceNodeView or StationView
+var _elapsed: float = 0.0
+var _duration: float = 1.0
+var _hint: String = ""
+var _hint_timer: float = 0.0
+
+
+func _ready() -> void:
+	GameClock.sim_tick.connect(_on_tick)
+
+
+## Tap/click on a pickable collider. Returns true if it was interactive.
+func interact_with(collider: Object) -> bool:
+	if collider is ResourceNodeView or collider is StationView:
+		_approach(collider as Node3D)
+		return true
+	return false
+
+
+## The HUD action button: cancel current action, or use the nearest thing in range.
+func action() -> void:
+	if mode != Mode.IDLE:
+		cancel()
+		return
+	var target := _nearest_in_range()
+	if target:
+		_approach(target)
+	else:
+		toast.emit(tr("ACTION_NOTHING_NEARBY"))
+
+
+func cancel() -> void:
+	if mode == Mode.GATHER:
+		gather_progress.emit(0.0, false)
+	if mode == Mode.APPROACH:
+		player.stop()
+	mode = Mode.IDLE
+	_target = null
+
+
+func _approach(target: Node3D) -> void:
+	cancel()
+	_target = target
+	if _in_range(target):
+		_arrive()
+	else:
+		mode = Mode.APPROACH
+		player.move_to(target.global_position)
+
+
+func _arrive() -> void:
+	player.stop()
+	player.face_towards(_target.global_position)
+	if _target is StationView:
+		var station := (_target as StationView).station_id
+		mode = Mode.IDLE
+		_target = null
+		station_opened.emit(station)
+	else:
+		_start_gather()
+
+
+func _start_gather() -> void:
+	var view := _target as ResourceNodeView
+	var err := Gathering.check(world.player_inventory, view.state)
+	if not err.is_empty():
+		toast.emit(tr(err))
+		mode = Mode.IDLE
+		_target = null
+		return
+	var tool := Gathering.best_tool(world.player_inventory, view.state.def)
+	_duration = Gathering.gather_time(view.state.def, tool, world.data.rule_float("tool_tier_speed_bonus", 0.15))
+	_elapsed = 0.0
+	mode = Mode.GATHER
+	gather_progress.emit(0.0, true)
+
+
+func _complete_gather() -> void:
+	var view := _target as ResourceNodeView
+	var node := view.state
+	var inv := world.player_inventory
+	var err := Gathering.check(inv, node)
+	if not err.is_empty():
+		toast.emit(tr(err))
+		cancel()
+		return
+	node.harvest(GameClock.sim_time)
+	var got := node.def.yield_count - inv.add(node.def.item, node.def.yield_count)
+	FloatingText.spawn(fx_parent, view.global_position + Vector3(0, 2.5, 0), "+%d %s" % [got, Data.item_name(node.def.item)])
+	var next_err := Gathering.check(inv, node)
+	if next_err.is_empty():
+		_elapsed = 0.0 # keep gathering this node
+		gather_progress.emit(0.0, true)
+	else:
+		if next_err == "GATHER_ERR_BAG_FULL":
+			toast.emit(tr(next_err))
+		cancel()
+
+
+func _on_tick(_tick: int, dt: float) -> void:
+	if mode != Mode.GATHER:
+		return
+	_elapsed += dt
+	gather_progress.emit(clampf(_elapsed / _duration, 0.0, 1.0), true)
+	if _elapsed >= _duration:
+		_complete_gather()
+
+
+func _physics_process(delta: float) -> void:
+	var manual := GameInput.get_move_input().length() > 0.05
+	match mode:
+		Mode.APPROACH:
+			if not is_instance_valid(_target):
+				cancel()
+			elif _in_range(_target):
+				_arrive()
+			elif manual or not player.is_moving_to_destination():
+				# Player took control, or the path ended out of range.
+				if not manual:
+					toast.emit(tr("ACTION_CANT_REACH"))
+				mode = Mode.IDLE
+				_target = null
+		Mode.GATHER:
+			if manual:
+				cancel()
+	_hint_timer -= delta
+	if _hint_timer <= 0.0:
+		_hint_timer = 0.2
+		_update_hint()
+
+
+func _update_hint() -> void:
+	var key := "HUD_ACTION"
+	if mode == Mode.GATHER or mode == Mode.APPROACH:
+		key = "HUD_STOP"
+	else:
+		var t := _nearest_in_range()
+		if t is ResourceNodeView:
+			key = "HUD_GATHER"
+		elif t is StationView:
+			key = "HUD_USE"
+	if key != _hint:
+		_hint = key
+		action_hint_changed.emit(key)
+
+
+func _range_for(target: Node3D) -> float:
+	if target is StationView:
+		return world.data.rule_float("station_range", 4.0)
+	return world.data.rule_float("gather_range", 2.4)
+
+
+func _in_range(target: Node3D) -> bool:
+	var a := player.global_position
+	var b := target.global_position
+	return Vector2(a.x - b.x, a.z - b.z).length() <= _range_for(target)
+
+
+func _nearest_in_range() -> Node3D:
+	var best: Node3D = null
+	var best_d := INF
+	for group: StringName in [&"stations", &"resource_nodes"]:
+		for n: Node in get_tree().get_nodes_in_group(group):
+			var t := n as Node3D
+			if t is ResourceNodeView and (t as ResourceNodeView).state.is_depleted():
+				continue
+			if not _in_range(t):
+				continue
+			var d := player.global_position.distance_to(t.global_position)
+			if d < best_d:
+				best_d = d
+				best = t
+	return best

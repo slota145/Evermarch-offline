@@ -2,7 +2,6 @@ keys,pl,en
 MENU_SUBTITLE,Offline'owe MMO w świecie fantasy,Offline fantasy MMO
 MENU_NEW_GAME,Nowa gra,New game
 MENU_CONTINUE,Kontynuuj,Continue
-MENU_CONTINUE_NO_SAVE,Brak zapisu (zapis pojawi się w M2),No save yet (saving arrives in M2)
 MENU_SETTINGS,Ustawienia,Settings
 MENU_QUIT,Wyjście,Quit
 SETTINGS_TITLE,Ustawienia,Settings
@@ -19,3 +18,55 @@ PAUSE_RESUME,Wznów,Resume
 PAUSE_MAIN_MENU,Menu główne,Main menu
 HUD_MAP,Mapa,Map
 HUD_ACTION,Akcja,Action
+ITEM_LOG_T1,Kłoda T1,Log T1
+ITEM_LOG_T2,Kłoda T2,Log T2
+ITEM_LOG_T3,Kłoda T3,Log T3
+ITEM_STONE_T1,Kamień T1,Stone T1
+ITEM_STONE_T2,Kamień T2,Stone T2
+ITEM_STONE_T3,Kamień T3,Stone T3
+ITEM_ORE_T1,Ruda żelaza T1,Iron ore T1
+ITEM_ORE_T2,Ruda żelaza T2,Iron ore T2
+ITEM_ORE_T3,Ruda żelaza T3,Iron ore T3
+ITEM_PLANK_T1,Deska T1,Plank T1
+ITEM_PLANK_T2,Deska T2,Plank T2
+ITEM_PLANK_T3,Deska T3,Plank T3
+ITEM_BLOCK_T1,Blok kamienny T1,Stone block T1
+ITEM_BLOCK_T2,Blok kamienny T2,Stone block T2
+ITEM_BLOCK_T3,Blok kamienny T3,Stone block T3
+ITEM_BAR_T1,Sztabka żelaza T1,Iron bar T1
+ITEM_BAR_T2,Sztabka żelaza T2,Iron bar T2
+ITEM_BAR_T3,Sztabka żelaza T3,Iron bar T3
+ITEM_AXE_T1,Topór T1,Axe T1
+ITEM_AXE_T2,Topór T2,Axe T2
+ITEM_AXE_T3,Topór T3,Axe T3
+ITEM_PICKAXE_T1,Kilof T1,Pickaxe T1
+ITEM_PICKAXE_T2,Kilof T2,Pickaxe T2
+ITEM_PICKAXE_T3,Kilof T3,Pickaxe T3
+STATION_SMELTER,Huta,Smelter
+STATION_SAWMILL,Tartak,Sawmill
+STATION_STONEMASON,Kamieniarz,Stonemason
+STATION_WORKBENCH,Warsztat,Workbench
+CATEGORY_RESOURCE,surowiec,resource
+CATEGORY_REFINED,materiał,material
+CATEGORY_TOOL,narzędzie,tool
+BAG_TITLE,Torba,Bag
+BAG_SUMMARY,Miejsca: %d/%d · Waga: %.1f/%.0f kg,Slots: %d/%d · Weight: %.1f/%.0f kg
+BAG_HINT,"Dotknij przedmiotu, aby zobaczyć szczegóły.",Tap an item to see details.
+HUD_BAG,Torba,Bag
+HUD_GATHER,Zbieraj,Gather
+HUD_USE,Użyj,Use
+HUD_STOP,Przerwij,Stop
+HUD_SKILL_SOON,Umiejętność %d – dostępna od M7 (walka),Skill %d – available in M7 (combat)
+ACTION_NOTHING_NEARBY,"Nic w zasięgu. Dotknij drzewa, skały lub budynku.","Nothing in range. Tap a tree, rock or building."
+ACTION_CANT_REACH,Nie da się tam dojść.,Can't get there.
+GATHER_ERR_DEPLETED,Ten surowiec jest wyczerpany. Odrośnie za jakiś czas.,This resource is depleted. It will regrow.
+GATHER_ERR_NO_TOOL,Potrzebujesz odpowiedniego narzędzia (min. ten sam tier).,You need the right tool (at least the same tier).
+GATHER_ERR_BAG_FULL,Torba jest pełna.,Your bag is full.
+CRAFT_ERR_NOTHING,Nic do wytworzenia.,Nothing to craft.
+CRAFT_ERR_MISSING,Brakuje materiałów.,Missing materials.
+CRAFT_ERR_NO_SPACE,Brak miejsca w torbie.,Not enough bag space.
+CRAFT_DONE,Wytworzono: %s,Crafted: %s
+CRAFT_MAX,Maks.,Max
+MENU_OVERWRITE_SAVE,Rozpocząć nową grę? Obecny zapis zostanie nadpisany.,Start a new game? Your current save will be overwritten.
+COMMON_YES,Tak,Yes
+COMMON_NO,Nie,No

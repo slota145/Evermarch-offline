@@ -1,0 +1,176 @@
+[
+ {
+  "id": "log_t1",
+  "category": "resource",
+  "tier": 1,
+  "weight": 2.0,
+  "max_stack": 100
+ },
+ {
+  "id": "log_t2",
+  "category": "resource",
+  "tier": 2,
+  "weight": 2.0,
+  "max_stack": 100
+ },
+ {
+  "id": "log_t3",
+  "category": "resource",
+  "tier": 3,
+  "weight": 2.0,
+  "max_stack": 100
+ },
+ {
+  "id": "stone_t1",
+  "category": "resource",
+  "tier": 1,
+  "weight": 3.0,
+  "max_stack": 100
+ },
+ {
+  "id": "stone_t2",
+  "category": "resource",
+  "tier": 2,
+  "weight": 3.0,
+  "max_stack": 100
+ },
+ {
+  "id": "stone_t3",
+  "category": "resource",
+  "tier": 3,
+  "weight": 3.0,
+  "max_stack": 100
+ },
+ {
+  "id": "ore_t1",
+  "category": "resource",
+  "tier": 1,
+  "weight": 2.5,
+  "max_stack": 100
+ },
+ {
+  "id": "ore_t2",
+  "category": "resource",
+  "tier": 2,
+  "weight": 2.5,
+  "max_stack": 100
+ },
+ {
+  "id": "ore_t3",
+  "category": "resource",
+  "tier": 3,
+  "weight": 2.5,
+  "max_stack": 100
+ },
+ {
+  "id": "plank_t1",
+  "category": "refined",
+  "tier": 1,
+  "weight": 1.0,
+  "max_stack": 100
+ },
+ {
+  "id": "plank_t2",
+  "category": "refined",
+  "tier": 2,
+  "weight": 1.0,
+  "max_stack": 100
+ },
+ {
+  "id": "plank_t3",
+  "category": "refined",
+  "tier": 3,
+  "weight": 1.0,
+  "max_stack": 100
+ },
+ {
+  "id": "block_t1",
+  "category": "refined",
+  "tier": 1,
+  "weight": 2.0,
+  "max_stack": 100
+ },
+ {
+  "id": "block_t2",
+  "category": "refined",
+  "tier": 2,
+  "weight": 2.0,
+  "max_stack": 100
+ },
+ {
+  "id": "block_t3",
+  "category": "refined",
+  "tier": 3,
+  "weight": 2.0,
+  "max_stack": 100
+ },
+ {
+  "id": "bar_t1",
+  "category": "refined",
+  "tier": 1,
+  "weight": 1.0,
+  "max_stack": 100
+ },
+ {
+  "id": "bar_t2",
+  "category": "refined",
+  "tier": 2,
+  "weight": 1.0,
+  "max_stack": 100
+ },
+ {
+  "id": "bar_t3",
+  "category": "refined",
+  "tier": 3,
+  "weight": 1.0,
+  "max_stack": 100
+ },
+ {
+  "id": "axe_t1",
+  "category": "tool",
+  "tier": 1,
+  "weight": 3.0,
+  "max_stack": 1,
+  "tool_type": "axe"
+ },
+ {
+  "id": "axe_t2",
+  "category": "tool",
+  "tier": 2,
+  "weight": 3.0,
+  "max_stack": 1,
+  "tool_type": "axe"
+ },
+ {
+  "id": "axe_t3",
+  "category": "tool",
+  "tier": 3,
+  "weight": 3.0,
+  "max_stack": 1,
+  "tool_type": "axe"
+ },
+ {
+  "id": "pickaxe_t1",
+  "category": "tool",
+  "tier": 1,
+  "weight": 3.0,
+  "max_stack": 1,
+  "tool_type": "pickaxe"
+ },
+ {
+  "id": "pickaxe_t2",
+  "category": "tool",
+  "tier": 2,
+  "weight": 3.0,
+  "max_stack": 1,
+  "tool_type": "pickaxe"
+ },
+ {
+  "id": "pickaxe_t3",
+  "category": "tool",
+  "tier": 3,
+  "weight": 3.0,
+  "max_stack": 1,
+  "tool_type": "pickaxe"
+ }
+]

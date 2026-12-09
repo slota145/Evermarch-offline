@@ -1,24 +1,41 @@
 extends Node3D
-## M1 game world: greybox test zone, player, camera, HUD, pause menu.
-## Also routes world input (input not consumed by UI) to the player and camera.
+## Game world scene: builds the zone from the active WorldState, spawns the
+## player, camera, HUD and windows, and routes world input (not consumed by UI).
 
+const AUTOSAVE_SECONDS := 60.0
+
+var world: WorldState
 var player: Player
 var camera_rig: CameraRig
 var hud: Hud
+var interaction: PlayerInteraction
 var pause_menu: PauseMenu
+var bag_panel: InventoryPanel
+var craft_panel: CraftingPanel
 
 var _gestures := TouchGestures.new()
 var _mouse_move_held: bool = false
 var _mouse_rotate_held: bool = false
 var _marker: MeshInstance3D
+var _autosave_left: float = AUTOSAVE_SECONDS
 
 
 func _ready() -> void:
+	if Game.world == null: # scene started directly (editor / tests)
+		Game.world = WorldState.create_new(Data.gd, 1)
+	world = Game.world
 	_build_environment()
-	TestZoneBuilder.build(self, 1)
+	TestZoneBuilder.build(self, world)
+	if not Game.pending_save.is_empty():
+		world.apply_dict(Game.pending_save)
+		Game.pending_save = {}
+		Log.info("World loaded (t=%.0f)" % world.sim_time)
+	GameClock.set_time(world.sim_time)
+	GameClock.sim_tick.connect(_on_sim_tick)
 
 	player = Player.new()
-	player.position = Vector3(0, 0.1, 6)
+	player.display_name = world.player_name
+	player.position = world.player_position
 	add_child(player)
 	player.destination_changed.connect(_on_destination_changed)
 
@@ -30,46 +47,105 @@ func _ready() -> void:
 	_marker = _make_marker()
 	add_child(_marker)
 
+	interaction = PlayerInteraction.new()
+	interaction.player = player
+	interaction.world = world
+	interaction.fx_parent = self
+	add_child(interaction)
+
+	_build_ui()
+	world.player_inventory.changed.connect(_on_inventory_changed)
+	_on_inventory_changed()
+	_register_dev_commands()
+	tree_exiting.connect(_unregister_dev_commands)
+	Log.info("World ready: %d resource nodes" % world.nodes.size())
+
+
+func _build_ui() -> void:
 	var ui := CanvasLayer.new()
 	add_child(ui)
 	hud = Hud.new()
 	ui.add_child(hud)
 	hud.set_player_name(player.display_name)
-	hud.menu_pressed.connect(func() -> void: pause_menu.open())
-	hud.skill_pressed.connect(func(slot: int) -> void: Log.debug("Skill %d (M7)" % slot))
-	hud.action_pressed.connect(func() -> void: Log.debug("Action (M2)"))
+	hud.menu_pressed.connect(_open_pause)
+	hud.bag_pressed.connect(_toggle_bag)
+	hud.skill_pressed.connect(func(slot: int) -> void: hud.show_toast(tr("HUD_SKILL_SOON") % slot))
+	hud.action_pressed.connect(interaction.action)
+	interaction.toast.connect(hud.show_toast)
+	interaction.gather_progress.connect(hud.set_progress)
+	interaction.action_hint_changed.connect(hud.set_action_text)
+
+	bag_panel = InventoryPanel.new()
+	ui.add_child(bag_panel)
+	bag_panel.bind(world.player_inventory)
+
+	craft_panel = CraftingPanel.new()
+	ui.add_child(craft_panel)
+	craft_panel.bind(world.player_inventory)
+	craft_panel.crafted.connect(func(id: StringName, n: int) -> void:
+		FloatingText.spawn(self, player.global_position + Vector3(0, 2.4, 0), "+%d %s" % [n, Data.item_name(id)]))
+	interaction.station_opened.connect(craft_panel.open_station)
 
 	pause_menu = PauseMenu.new()
 	ui.add_child(pause_menu)
 
-	_register_dev_commands()
-	tree_exiting.connect(_unregister_dev_commands)
-	Log.info("World ready")
 
-
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	player.camera_yaw = camera_rig.yaw
+	world.player_position = player.global_position
 	if _mouse_move_held and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		_mouse_move_held = false
 	if _mouse_move_held:
-		_move_to_screen_point(get_viewport().get_mouse_position())
+		_walk_to_screen_point(get_viewport().get_mouse_position())
+	_autosave_left -= delta
+	if _autosave_left <= 0.0:
+		_autosave_left = AUTOSAVE_SECONDS
+		Game.save_now()
+
+
+func _on_sim_tick(_tick: int, _dt: float) -> void:
+	world.update(GameClock.sim_time)
+
+
+func _on_inventory_changed() -> void:
+	var inv := world.player_inventory
+	hud.set_load(inv.total_weight(), inv.capacity)
+	player.load_speed_factor = inv.speed_multiplier()
+
+
+func _open_pause() -> void:
+	Game.save_now()
+	pause_menu.open()
+
+
+func _toggle_bag() -> void:
+	if bag_panel.visible:
+		bag_panel.close()
+	else:
+		bag_panel.open()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause_menu"):
-		pause_menu.open()
+		_open_pause()
 		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("bag"):
+		_toggle_bag()
+		return
+	if event.is_action_pressed("interact"):
+		interaction.action()
 		return
 	for i in 6:
 		if event.is_action_pressed("skill_%d" % (i + 1)):
-			Log.debug("Skill %d (M7)" % (i + 1))
+			hud.show_toast(tr("HUD_SKILL_SOON") % (i + 1))
 
-	# Touch: tap = walk there, 1-finger drag = rotate, pinch = zoom.
+	# Touch: tap = interact/walk, 1-finger drag = rotate, pinch = zoom.
 	var st := event as InputEventScreenTouch
 	if st:
 		var r := _gestures.touch(st.index, st.position, st.pressed, Time.get_ticks_msec())
 		if r.has("tap"):
-			_move_to_screen_point(r["tap"])
+			_tap(r["tap"])
 		return
 	var sd := event as InputEventScreenDrag
 	if sd:
@@ -87,9 +163,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if mb:
 		match mb.button_index:
 			MOUSE_BUTTON_LEFT:
-				_mouse_move_held = mb.pressed
+				_mouse_move_held = false
 				if mb.pressed:
-					_move_to_screen_point(mb.position)
+					_mouse_move_held = not _tap(mb.position)
 			MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE:
 				_mouse_rotate_held = mb.pressed
 			MOUSE_BUTTON_WHEEL_UP:
@@ -109,14 +185,31 @@ func _notification(what: int) -> void:
 		_gestures.reset()
 
 
-func _move_to_screen_point(screen_pos: Vector2) -> void:
+## Tap/click in the world. Returns true if it hit something interactive.
+func _tap(screen_pos: Vector2) -> bool:
+	var hit := _pick(screen_pos)
+	if hit and interaction.interact_with(hit):
+		return true
+	interaction.cancel()
+	_walk_to_screen_point(screen_pos)
+	return false
+
+
+func _pick(screen_pos: Vector2) -> Object:
 	var cam := camera_rig.camera
-	var origin := cam.project_ray_origin(screen_pos)
-	var normal := cam.project_ray_normal(screen_pos)
-	var hit: Variant = Plane(Vector3.UP, 0.0).intersects_ray(origin, normal)
-	if hit == null:
-		return
-	player.move_to(hit as Vector3)
+	var q := PhysicsRayQueryParameters3D.create(
+		cam.project_ray_origin(screen_pos),
+		cam.project_ray_origin(screen_pos) + cam.project_ray_normal(screen_pos) * 300.0,
+		PhysicsLayers.PICKABLE)
+	var res := get_world_3d().direct_space_state.intersect_ray(q)
+	return res.get("collider")
+
+
+func _walk_to_screen_point(screen_pos: Vector2) -> void:
+	var cam := camera_rig.camera
+	var hit: Variant = Plane(Vector3.UP, 0.0).intersects_ray(cam.project_ray_origin(screen_pos), cam.project_ray_normal(screen_pos))
+	if hit != null:
+		player.move_to(hit as Vector3)
 
 
 func _on_destination_changed(target: Vector3, active: bool) -> void:
@@ -160,13 +253,19 @@ func _build_environment() -> void:
 
 # --- Dev commands ------------------------------------------------------------
 
-const DEV_COMMANDS: PackedStringArray = ["tp", "speed", "pos"]
+const DEV_COMMANDS: PackedStringArray = ["tp", "speed", "pos", "give", "items", "clearbag", "resetnodes", "save", "wipesave"]
 
 
 func _register_dev_commands() -> void:
 	DevConsole.register("tp", _cmd_tp, "Teleport player", "<x> <z>")
 	DevConsole.register("speed", _cmd_speed, "Get/set player move speed", "[value]")
 	DevConsole.register("pos", _cmd_pos, "Show player position and camera")
+	DevConsole.register("give", _cmd_give, "Add items to the bag", "<item_id|all_t1|all_t2|all_t3> [count]")
+	DevConsole.register("items", _cmd_items, "List item ids (optional filter)", "[filter]")
+	DevConsole.register("clearbag", _cmd_clearbag, "Empty the bag")
+	DevConsole.register("resetnodes", _cmd_resetnodes, "Refill all resource nodes")
+	DevConsole.register("save", _cmd_save, "Save the world now")
+	DevConsole.register("wipesave", _cmd_wipesave, "Delete the save file (takes effect on next start)")
 
 
 func _unregister_dev_commands() -> void:
@@ -177,6 +276,7 @@ func _unregister_dev_commands() -> void:
 func _cmd_tp(args: PackedStringArray) -> String:
 	if args.size() < 2 or not args[0].is_valid_float() or not args[1].is_valid_float():
 		return "Usage: tp <x> <z>"
+	interaction.cancel()
 	player.stop()
 	player.global_position = Vector3(args[0].to_float(), 0.5, args[1].to_float())
 	camera_rig.snap_to_target()
@@ -193,3 +293,54 @@ func _cmd_pos(_args: PackedStringArray) -> String:
 	var p := player.global_position
 	return "player (%.1f, %.1f, %.1f) | cam yaw %.0f° dist %.1f pitch %.0f°" % [
 		p.x, p.y, p.z, rad_to_deg(camera_rig.yaw), camera_rig.distance, camera_rig.pitch_degrees]
+
+
+func _cmd_give(args: PackedStringArray) -> String:
+	if args.is_empty():
+		return "Usage: give <item_id|all_t1|all_t2|all_t3> [count]"
+	var count := args[1].to_int() if args.size() > 1 and args[1].is_valid_int() else 1
+	var ids: Array[StringName] = []
+	if args[0].begins_with("all_t"):
+		var tier := args[0].trim_prefix("all_t").to_int()
+		for def: ItemDef in Data.gd.items.values():
+			if def.tier == tier and def.category != &"tool":
+				ids.append(def.id)
+	elif Data.gd.items.has(StringName(args[0])):
+		ids.append(StringName(args[0]))
+	else:
+		return "Unknown item: %s (see 'items')" % args[0]
+	var lines := PackedStringArray()
+	for id in ids:
+		var left := world.player_inventory.add(id, count)
+		lines.append("+%d %s%s" % [count - left, id, " (bag full)" if left > 0 else ""])
+	return "\n".join(lines)
+
+
+func _cmd_items(args: PackedStringArray) -> String:
+	var ids := PackedStringArray()
+	for id: StringName in Data.gd.items:
+		if args.is_empty() or args[0] in String(id):
+			ids.append(String(id))
+	ids.sort()
+	return ", ".join(ids)
+
+
+func _cmd_clearbag(_args: PackedStringArray) -> String:
+	world.player_inventory.clear()
+	return "Bag emptied"
+
+
+func _cmd_resetnodes(_args: PackedStringArray) -> String:
+	for n: ResourceNodeState in world.nodes.values():
+		n.refill()
+	return "%d nodes refilled" % world.nodes.size()
+
+
+func _cmd_save(_args: PackedStringArray) -> String:
+	Game.save_now()
+	return "Saved to %s" % ProjectSettings.globalize_path(SaveService.save_path())
+
+
+func _cmd_wipesave(_args: PackedStringArray) -> String:
+	SaveService.delete_save()
+	return "Save deleted. Note: the game autosaves again (every 60 s, on menu/quit)."

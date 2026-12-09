@@ -6,6 +6,7 @@ extends Control
 signal menu_pressed
 signal skill_pressed(slot: int)
 signal action_pressed
+signal bag_pressed
 
 const PAD := 8.0
 const SKILL_SLOTS := 6
@@ -20,6 +21,11 @@ var _menu_button: Button
 var _skills: GridContainer
 var _action_button: Button
 var _joystick: VirtualJoystick
+var _bag_button: Button
+var _weight_label: Label
+var _progress: ProgressBar
+var _toast: Label
+var _toast_tween: Tween
 
 
 func _ready() -> void:
@@ -40,6 +46,30 @@ func set_player_name(n: String) -> void:
 func set_health(value: float, max_value: float) -> void:
 	_hp_bar.max_value = max_value
 	_hp_bar.value = value
+
+
+func set_action_text(key: String) -> void:
+	_action_button.text = key
+
+
+func set_load(weight: float, capacity: float) -> void:
+	_weight_label.text = "%.0f / %.0f kg" % [weight, capacity]
+	_weight_label.add_theme_color_override("font_color", Color("ff8a6a") if weight > capacity else Color("dddddd"))
+
+
+func set_progress(ratio: float, active: bool) -> void:
+	_progress.visible = active
+	_progress.value = ratio * 100.0
+
+
+func show_toast(text_value: String) -> void:
+	_toast.text = text_value
+	_toast.modulate.a = 1.0
+	if _toast_tween:
+		_toast_tween.kill()
+	_toast_tween = create_tween()
+	_toast_tween.tween_interval(1.8)
+	_toast_tween.tween_property(_toast, "modulate:a", 0.0, 0.6)
 
 
 func _build() -> void:
@@ -74,6 +104,9 @@ func _build() -> void:
 	pbox.add_child(_hp_bar)
 	_energy_bar = _make_bar(Color("2e86c1"))
 	pbox.add_child(_energy_bar)
+	_weight_label = Label.new()
+	_weight_label.add_theme_font_size_override("font_size", 16)
+	pbox.add_child(_weight_label)
 	_frame.add_child(_player_panel)
 
 	_minimap = PanelContainer.new()
@@ -91,6 +124,31 @@ func _build() -> void:
 	_menu_button.custom_minimum_size = Vector2(56, 56)
 	_menu_button.pressed.connect(func() -> void: menu_pressed.emit())
 	_frame.add_child(_menu_button)
+
+	_bag_button = Button.new()
+	_bag_button.text = "HUD_BAG"
+	_bag_button.focus_mode = Control.FOCUS_NONE
+	_bag_button.custom_minimum_size = Vector2(96, 56)
+	_bag_button.pressed.connect(func() -> void: bag_pressed.emit())
+	_frame.add_child(_bag_button)
+
+	_progress = ProgressBar.new()
+	_progress.show_percentage = false
+	_progress.custom_minimum_size = Vector2(280, 22)
+	var pfill := StyleBoxFlat.new()
+	pfill.bg_color = Color("e0b84a")
+	_progress.add_theme_stylebox_override("fill", pfill)
+	_progress.visible = false
+	_progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_frame.add_child(_progress)
+
+	_toast = Label.new()
+	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_toast.add_theme_color_override("font_outline_color", Color.BLACK)
+	_toast.add_theme_constant_override("outline_size", 6)
+	_toast.modulate.a = 0.0
+	_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_frame.add_child(_toast)
 
 	_skills = GridContainer.new()
 	_skills.add_theme_constant_override("h_separation", 6)
@@ -140,8 +198,18 @@ func _apply_layout(is_portrait: bool) -> void:
 	var skills_size := _skills.get_combined_minimum_size()
 	if is_portrait:
 		_place(_skills, Vector2(1, 1), Vector2(1, 1), Vector2(-skills_size.x, -96 - PAD - skills_size.y))
+		_place(_bag_button, Vector2(1, 1), Vector2(1, 1), Vector2(-96 - PAD - 96, -96 + 40))
+		_place(_progress, Vector2(0.5, 1), Vector2(0.5, 1), Vector2(-140, -96 - 2 * PAD - skills_size.y - 40))
 	else:
 		_place(_skills, Vector2(0.5, 1), Vector2(0.5, 1), Vector2(-skills_size.x / 2, -skills_size.y))
+		_place(_bag_button, Vector2(1, 1), Vector2(1, 1), Vector2(-96 - PAD - 96, -56))
+		_place(_progress, Vector2(0.5, 1), Vector2(0.5, 1), Vector2(-140, -skills_size.y - PAD - 30))
+	_toast.anchor_left = 0.0
+	_toast.anchor_right = 1.0
+	_toast.anchor_top = 0.3
+	_toast.anchor_bottom = 0.3
+	_toast.offset_left = 0
+	_toast.offset_right = 0
 	_apply_safe_area()
 
 

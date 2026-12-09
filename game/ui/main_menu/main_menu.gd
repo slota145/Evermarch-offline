@@ -38,10 +38,9 @@ func _ready() -> void:
 	spacer.custom_minimum_size.y = 24
 	_menu.add_child(spacer)
 
-	_button("MENU_NEW_GAME", Game.start_new_game)
-	var cont := _button("MENU_CONTINUE", func() -> void: pass)
-	cont.disabled = true
-	cont.tooltip_text = "MENU_CONTINUE_NO_SAVE"
+	_button("MENU_NEW_GAME", _on_new_game)
+	var cont := _button("MENU_CONTINUE", Game.continue_game)
+	cont.disabled = not SaveService.has_save()
 	_button("MENU_SETTINGS", _open_settings)
 	if not OS.has_feature("web"):
 		_button("MENU_QUIT", Game.quit)
@@ -72,6 +71,21 @@ func _button(key: String, cb: Callable) -> Button:
 	b.pressed.connect(cb)
 	_menu.add_child(b)
 	return b
+
+
+func _on_new_game() -> void:
+	if not SaveService.has_save():
+		Game.start_new_game()
+		return
+	var confirm := OverlayMenu.new()
+	add_child(confirm)
+	var l := Label.new()
+	l.text = "MENU_OVERWRITE_SAVE"
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	confirm.content.add_child(l)
+	confirm.add_button("COMMON_YES", Game.start_new_game)
+	confirm.add_button("COMMON_NO", confirm.queue_free)
 
 
 func _open_settings() -> void:

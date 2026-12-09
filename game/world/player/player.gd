@@ -12,6 +12,8 @@ const TURN_SHARPNESS := 14.0
 @export var move_speed: float = 5.5
 
 var camera_yaw: float = 0.0
+## Multiplier from carried weight (set by the world from the inventory).
+var load_speed_factor: float = 1.0
 var display_name: String = "Wędrowiec"
 
 var _follower := PathFollower.new()
@@ -38,6 +40,12 @@ func stop() -> void:
 		destination_changed.emit(Vector3.ZERO, false)
 
 
+func face_towards(point: Vector3) -> void:
+	var d := point - global_position
+	if Vector2(d.x, d.z).length() > 0.01:
+		_body.rotation.y = atan2(-d.x, -d.z)
+
+
 func is_moving_to_destination() -> bool:
 	return _follower.is_active()
 
@@ -55,8 +63,9 @@ func _physics_process(delta: float) -> void:
 		if not _follower.is_active():
 			destination_changed.emit(Vector3.ZERO, false)
 
-	velocity.x = dir.x * move_speed * speed_factor
-	velocity.z = dir.z * move_speed * speed_factor
+	var speed := move_speed * speed_factor * load_speed_factor
+	velocity.x = dir.x * speed
+	velocity.z = dir.z * speed
 	if is_on_floor():
 		velocity.y = -0.5
 	else:

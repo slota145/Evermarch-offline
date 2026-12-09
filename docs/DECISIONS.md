@@ -3,6 +3,18 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-09: M2, pierwsza pętla
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-026 | Dane gry w **JSON** (`game/data/`), ładowane do typowanych klas (`ItemDef`, `RecipeDef`, `NodeDef`) z walidacją w teście | Łatwe do edycji i generowania; test pilnuje spójności odwołań | Claude |
+| D-027 | Linie surowców: drewno→deska, kamień→blok, ruda→sztabka, w tierach T1–T3; **rafinacja T2+ wymaga 1 materiału niższego tieru** (jak w Albionie) | Popyt na niższe tiery nie znika wraz z postępem | Claude |
+| D-028 | Narzędzie wybierane automatycznie z torby (najwyższy pasujący tier); bez slotów ekwipunku w M2 | Prościej na start; ekwipunek postaci dojdzie z walką (M7) | Claude |
+| D-029 | Zbieranie postępuje w **tickach symulacji** i powtarza się do wyczerpania węzła / pełnej torby | Spójne z przyspieszaniem czasu i przyszłymi agentami | Claude |
+| D-030 | Crafting na razie **natychmiastowy** (pole `time` w recepturach zarezerwowane) | Mniej UI na start; kolejki craftingu później | Claude |
+| D-031 | Zapis: jeden slot `user://saves/world_1.json`, zapis atomowy (plik tymczasowy + zmiana nazwy); zapisywane tylko zmienione węzły | Rozmieszczenie węzłów jest deterministyczne z seeda | Claude |
+| D-032 | Okna (torba, crafting) **nie pauzują** gry; pauzuje tylko menu pauzy | Klimat MMO: świat żyje dalej | Claude |
+
 ## 2026-12-09: M1, greybox
 
 | # | Decyzja | Uzasadnienie | Źródło |

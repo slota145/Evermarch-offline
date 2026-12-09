@@ -58,4 +58,5 @@ func _open_settings() -> void:
 
 func _to_main_menu() -> void:
 	get_tree().paused = false
+	Game.save_now()
 	Game.goto_main_menu()

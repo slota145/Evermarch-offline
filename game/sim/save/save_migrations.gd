@@ -1,0 +1,27 @@
+class_name SaveMigrations
+extends RefCounted
+## Upgrades old save dictionaries to WorldState.SAVE_VERSION, one version at a time.
+## To change the format: bump WorldState.SAVE_VERSION, write `_v<N>_to_v<N+1>(d) -> Dictionary`
+## and register it in _steps().
+
+
+static func _steps() -> Dictionary[int, Callable]:
+	return {
+		# 1: _v1_to_v2,
+	}
+
+
+## Returns the migrated dict, or {} if the save is unusable (too new / corrupt / no path).
+static func migrate(d: Dictionary) -> Dictionary:
+	var v := int(d.get("version", 0))
+	if v <= 0 or v > WorldState.SAVE_VERSION:
+		return {}
+	var steps := _steps()
+	var out := d.duplicate(true)
+	while v < WorldState.SAVE_VERSION:
+		if not steps.has(v):
+			return {}
+		out = steps[v].call(out)
+		v += 1
+		out["version"] = v
+	return out
