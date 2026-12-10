@@ -1,0 +1,103 @@
+{
+ "skills_sword": [
+  "sword_auto",
+  "sword_slash",
+  "sword_bleed",
+  "sword_charge",
+  "sword_whirl",
+  "sword_cleave"
+ ],
+ "skills_bow": [
+  "bow_auto",
+  "bow_quick",
+  "bow_poison",
+  "bow_leap",
+  "bow_slow",
+  "bow_rain"
+ ],
+ "skills_fire": [
+  "fire_auto",
+  "fire_bolt",
+  "fire_ignite",
+  "fire_ring",
+  "fire_wall",
+  "fire_meteor"
+ ],
+ "skills_holy": [
+  "holy_auto",
+  "holy_heal",
+  "holy_renew",
+  "holy_shield",
+  "holy_flash",
+  "holy_grand"
+ ],
+ "skills_battleaxe": [
+  "battleaxe_auto",
+  "battleaxe_chop",
+  "battleaxe_rend",
+  "battleaxe_leap",
+  "battleaxe_rally",
+  "battleaxe_carnage"
+ ],
+ "skills_dagger": [
+  "dagger_auto",
+  "dagger_stab",
+  "dagger_poison",
+  "dagger_dash",
+  "dagger_vanish",
+  "dagger_flurry"
+ ],
+ "skills_spear": [
+  "spear_auto",
+  "spear_thrust",
+  "spear_pin",
+  "spear_vault",
+  "spear_sweep",
+  "spear_skewer"
+ ],
+ "skills_crossbow": [
+  "crossbow_auto",
+  "crossbow_bolt",
+  "crossbow_explosive",
+  "crossbow_roll",
+  "crossbow_net",
+  "crossbow_sniper"
+ ],
+ "skills_frost": [
+  "frost_auto",
+  "frost_shard",
+  "frost_spike",
+  "frost_nova",
+  "frost_barrier",
+  "frost_blizzard"
+ ],
+ "skills_nature": [
+  "nature_auto",
+  "nature_bloom",
+  "nature_thorns",
+  "nature_roots",
+  "nature_bark",
+  "nature_rejuvenate"
+ ],
+ "skills_hammer": [
+  "hammer_auto",
+  "hammer_smash",
+  "hammer_quake",
+  "hammer_charge",
+  "hammer_guard",
+  "hammer_slam"
+ ],
+ "skills_armor": [
+  "plate_head",
+  "plate_chest",
+  "plate_feet",
+  "leather_head",
+  "leather_chest",
+  "leather_feet"
+ ],
+ "skills_cloth": [
+  "cloth_head",
+  "cloth_chest",
+  "cloth_feet"
+ ]
+}

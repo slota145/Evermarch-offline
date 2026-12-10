@@ -145,7 +145,8 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
     - [ ] Menu główne w nowym stylu
     - [x] Ekran wyboru i tworzenia postaci z menu (lista, postać 3D na podeście w karczmie, ekwipunek; D-209)
     - [ ] Lista postaci w grze (menu pauzy) w tym samym stylu
-    - [ ] HUD: paski w ramkach, okrągłe przyciski, pasek umiejętności
+    - [ ] HUD wg `concept-art/ui/hud_reference.jpg`: ramka postaci z paskami, banner strefy, minimapa w ramie kompasu, pasek umiejętności, przyciski z ikonami (prompty 6–8)
+    - [ ] Ikony umiejętności: 64 ikony na 13 arkuszach (prompty 9–21, kolejność w `tools/ui/skill_sheets.json`)
 
 ## G2: Biomy jak na grafikach koncepcyjnych 🏞️
 Cel: każdy biom wygląda „z tej samej rodziny” co grafiki w `concept-art/biomy/` (10–15), w budżecie telefonu.
