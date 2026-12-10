@@ -150,11 +150,11 @@ Analiza różnic: `concept-art/README.md` („Biomy: co dzieli grę od tych graf
   (`tools/textures/gen_ground.py`): trawa, ścieżka, skała, piasek z falami, spękana glina, śnieg, błoto, mech.
   Shader miesza je wg biomu (`world.json` → `layers`), drogi, błota i nachylenia (D-196…D-198).
   Dev: `gfx ground` (wł./wył.). Do poprawy później: podmiana na malowane referencje `ref_tex_*`, lód (z wodą w p. 2)
-- [ ] **2. Woda per biom** (ten sam shader, inne parametry w `visuals.json`):
-  - [ ] góry: lód ze spękaniami i krą, oszronione brzegi
-  - [ ] bagna: ciemnozielona woda z rzęsą (lilie już są)
-  - [ ] las/polany: wartki strumień z pianą i kamieniami w nurcie
-  - [ ] pustynia: oaza (turkusowa płycizna, palmy wokół)
+- [x] **2. Woda per biom** (ten sam shader, wygląd wg `water_look` biomu w `world.json`):
+  - [x] góry: lód ze spękaniami, szron przy brzegu i w plamach (kra: do rozważenia później)
+  - [x] bagna: ciemnozielona mętna woda z rzęsą, gęstszą przy brzegu (lilie już są)
+  - [x] las/polany/wyżyny: kamienie w wodzie (`water_rock`); piana przy brzegu była już w G1
+  - [x] pustynia: oaza (turkusowa płycizna); palmy wokół przyjdą z drzewami biomów (p. 6)
 - [ ] **3. Klify i duże skały z modeli** zamiast pomalowanego stoku: płyty skalne (wyżyny), warstwowe ściany
   kanionu (pustynia), ośnieżone bloki z soplami (góry); stawiane automatycznie wzdłuż krawędzi płaskowyżów
   i u stóp klifów

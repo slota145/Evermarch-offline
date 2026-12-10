@@ -167,6 +167,8 @@ torbie, specjalizacje w oknie umiejętności, naprawa w zbrojowni, PK w menu pau
 - Tekstury gruntu (G2): `assets/terrain/*.png` (generator `tools/textures/gen_ground.py`) → `EnvTextures.ground()`
   (`Texture2DArray`). `SectorBuilder._layers` liczy wagi 8 warstw (`GROUND_LAYERS`) z biomu (`layers`, `layer_mix`),
   drogi, błota i nachylenia; trafiają do siatki jako `CUSTOM0`/`CUSTOM1`. Tekstura mnoży kolor wierzchołka (0,5 = neutralnie).
+- Woda per biom (G2): `SectorBuilder._water` buduje siatkę 8×8 z kolorem wierzchołka = waga wyglądu
+  (r lód, g bagno, b oaza; z `water_look` biomu). `water.gdshader` miesza wyglądy; maski w `assets/terrain/water_detail.png`.
 - Shadery: `terrain.gdshader` (kolory wierzchołków × tekstury gruntu + szczegół proceduralny), `water.gdshader` (głębia z
   `hint_depth_texture`, osobny wzór dla renderera Compatibility), `grass.gdshader`, `decor.gdshader` (wiatr).
   `SectorBuilder` używa ich dla terenu, wody i dekoracji.

@@ -3,6 +3,14 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-10: Woda per biom (G2, punkt 2)
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-199 | Jeden shader wody, **cztery wyglądy**: zwykła (polany, las, wyżyny), **lód** (góry), **bagno z rzęsą**, **oaza** (pustynia). Biom wybiera wygląd polem `water_look` w `world.json`; waga trafia do koloru wierzchołków siatki wody (8×8 pól na sektor), więc na granicy biomów wygląd przechodzi płynnie | Jeden materiał = brak dodatkowych przebiegów; gałęzie shadera liczą się tylko tam, gdzie dany wygląd występuje | Claude (domyślne) |
+| D-200 | Maski szczegółu wody (spękania lodu, szron, rzęsa) w jednej teksturze `water_detail.png`, generowanej kodem (`tools/textures/gen_water.py`) | Jak przy gruncie (D-196): spójny styl, bez licencji | Claude (domyślne) |
+| D-201 | W górach i na pustyni jest **więcej wody** (`water` 0,1 → 0,21 i 0 → 0,19), żeby zamarznięte jeziora i oazy w ogóle występowały. Lód nadal blokuje przejście jak woda. Zmienia to ukształtowanie tych biomów także w starych zapisach | Bez wody nie ma czego pokazać; chodzenie po lodzie to osobna decyzja projektowa | Claude (domyślne, łatwe do cofnięcia w danych) |
+
 ## 2026-12-10: Tekstury terenu (G2, punkt 1)
 
 | # | Decyzja | Uzasadnienie | Źródło |

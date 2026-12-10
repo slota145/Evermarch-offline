@@ -111,6 +111,7 @@
     "deer": 2
    },
    "decor": {
+    "water_rock": 10,
     "grass": 280,
     "bush": 32,
     "flower": 88,
@@ -147,6 +148,7 @@
     "bear": 1
    },
    "decor": {
+    "water_rock": 12,
     "grass": 160,
     "bush": 104,
     "fern": 120,
@@ -183,6 +185,7 @@
     "bandit_warrior": 1
    },
    "decor": {
+    "water_rock": 10,
     "grass": 180,
     "pebble": 96,
     "bush": 24,
@@ -193,13 +196,14 @@
   },
   "S": {
    "id": "snow",
+   "water_look": "ice",
    "ground": "b4bec8",
    "ground2": "a2adb8",
    "layers": ["snow", "snow"],
    "terraces": 3.6,
    "hills": 0.6,
    "mountains": 0.4,
-   "water": 0.1,
+   "water": 0.21,
    "density": 90,
    "tier_bonus": 0.8,
    "nodes": {
@@ -222,6 +226,7 @@
   },
   "W": {
    "id": "swamp",
+   "water_look": "swamp",
    "ground": "4c5c34",
    "ground2": "58673a",
    "layers": ["mud", "moss"],
@@ -256,6 +261,7 @@
   },
   "D": {
    "id": "desert",
+   "water_look": "oasis",
    "ground": "b49b63",
    "ground2": "a68c56",
    "layers": ["sand", "clay"],
@@ -263,7 +269,7 @@
    "terraces": 2.2,
    "hills": 0.6,
    "mountains": 0.24,
-   "water": 0.0,
+   "water": 0.19,
    "density": 75,
    "tier_bonus": 0.4,
    "nodes": {

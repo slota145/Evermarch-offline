@@ -22,6 +22,7 @@ Własne modele (nie z paczek):
 `game/assets/terrain/*.png` (trawa, ścieżka, skała, piasek, glina, śnieg, błoto, mech) generuje
 `tools/textures/gen_ground.py` (praca własna projektu, bez zewnętrznych źródeł). Po zmianie skryptu:
 `python3 tools/textures/gen_ground.py game/assets/terrain [--sheet podglad.png]`.
+Maski wody (`water_detail.png`: spękania lodu, szron, rzęsa): `python3 tools/textures/gen_water.py game/assets/terrain/water_detail.png`.
 
 ## Zasady
 - Tylko licencje **CC0** (lub własne prace). Inna licencja wymaga wpisu w `docs/DECISIONS.md`.

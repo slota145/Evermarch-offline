@@ -17,6 +17,11 @@ const ROAD := Color("7d6644")
 ## stored per vertex (CUSTOM0 = first four, CUSTOM1 = the rest).
 const GROUND_LAYERS: Array[String] = ["grass", "path", "rock", "sand", "clay", "snow", "mud", "moss"]
 const LAYER_ROCK := 2
+## Water looks by biome (world.json biome "water_look"): the weight goes into one colour
+## channel of the water mesh, plain water is what remains.
+const WATER_TYPES := {"ice": Color(1, 0, 0), "swamp": Color(0, 1, 0), "oasis": Color(0, 0, 1)}
+## Cells per side of a sector's water mesh (types blend across biome borders).
+const WATER_GRID := 8
 const WATER := Color(0.22, 0.42, 0.62, 0.82)
 const ZONE_MIX := {&"blue": 0.03, &"yellow": 0.06, &"red": 0.08, &"black": 0.32}
 const DECOR_MAX := 600
@@ -162,7 +167,15 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 		else:
 			for v in variants:
 				decor["%s#%d" % [kind, v]] = lists[v]
-	var out := {"sector": s, "n": n, "origin": rect.position, "heights": heights, "colors": colors,
+	var water_types := PackedColorArray()
+	if water:
+		water_types.resize((WATER_GRID + 1) * (WATER_GRID + 1))
+		var cell := map.sector_size / WATER_GRID
+		for j in WATER_GRID + 1:
+			for i in WATER_GRID + 1:
+				var wb := map.biome_at(Vector3(rect.position.x + i * cell, 0, rect.position.y + j * cell))
+				water_types[j * (WATER_GRID + 1) + i] = WATER_TYPES.get(str(wb.get("water_look", "")), Color(0, 0, 0))
+	var out := {"sector": s, "n": n, "water_types": water_types, "origin": rect.position, "heights": heights, "colors": colors,
 		"layers0": layers0, "layers1": layers1, "water": water, "decor": decor}
 	_mesh_arrays(out)
 	# Decor as ready MultiMesh buffers: {part: PackedFloat32Array}.
@@ -308,7 +321,7 @@ static func build(data: Dictionary, world: WorldState, decor_colors: Dictionary)
 		_mesh_arrays(data)
 	root.add_child(_terrain(data))
 	if data["water"]:
-		root.add_child(_water(world.map.sector_rect(s)))
+		root.add_child(_water(world.map.sector_rect(s), data.get("water_types", PackedColorArray())))
 	var buffers: Dictionary = data.get("decor_buffers", {})
 	for part: String in buffers:
 		root.add_child(_multimesh(part, buffers[part], decor_colors))
@@ -393,21 +406,46 @@ static func toggle_ground_detail() -> bool:
 	return _ground_detail
 
 
-static func _water(rect: Rect2) -> MeshInstance3D:
+static func _water(rect: Rect2, types: PackedColorArray) -> MeshInstance3D:
 	if _water_mat == null:
 		_water_mat = ShaderMaterial.new()
 		_water_mat.shader = preload("res://world/environment/water.gdshader")
 		_water_mat.set_shader_parameter("noise_tex", EnvTextures.noise())
 		_water_mat.set_shader_parameter("normal_tex", EnvTextures.normal())
+		_water_mat.set_shader_parameter("detail_tex", preload("res://assets/terrain/water_detail.png"))
 		_water_mat.set_shader_parameter("uv_origin", _uv_origin)
-	var plane := PlaneMesh.new()
-	plane.size = rect.size
-	plane.material = _water_mat
+	# A coarse grid in world coordinates; vertex colours carry the water type.
+	var g := WATER_GRID + 1
+	var verts := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var colors := PackedColorArray()
+	var tangents := PackedFloat32Array()
+	var idx := PackedInt32Array()
+	for j in g:
+		for i in g:
+			verts.append(Vector3(rect.position.x + rect.size.x * i / WATER_GRID, WorldMap.WATER_LEVEL,
+				rect.position.y + rect.size.y * j / WATER_GRID))
+			normals.append(Vector3.UP)
+			tangents.append_array([1.0, 0.0, 0.0, 1.0])
+			colors.append(types[j * g + i] if types.size() == g * g else Color(0, 0, 0))
+	for j in WATER_GRID:
+		for i in WATER_GRID:
+			var a := j * g + i
+			idx.append_array([a, a + 1, a + g + 1, a, a + g + 1, a + g])
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_TANGENT] = tangents
+	arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_INDEX] = idx
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.surface_set_material(0, _water_mat)
 	var inst := MeshInstance3D.new()
 	inst.name = "Water"
-	inst.mesh = plane
+	inst.mesh = mesh
 	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	inst.position = Vector3(rect.get_center().x, WorldMap.WATER_LEVEL, rect.get_center().y)
 	return inst
 
 

@@ -54,6 +54,7 @@
 		"mushroom": {"models": ["megakit/Mushroom_Common.gltf"], "scale": 0.9},
 		"cactus": {"models": ["lowpoly/Cactus_1.obj", "lowpoly/Cactus_2.obj", "lowpoly/Cactus_3.obj", "lowpoly/CactusFlowers_2.obj", "lowpoly/CactusFlowers_3.obj"], "scale": 1.5, "lift": -0.05, "shadow": true},
 		"reed": {"mesh": "cattail", "shore": true, "sway": 0.05},
+		"water_rock": {"models": ["megakit/Rock_Medium_1.gltf", "megakit/Rock_Medium_2.gltf", "megakit/Rock_Medium_3.gltf"], "scale": 0.42, "lift": -0.14, "water": true},
 		"lilypad": {"models": ["lowpoly/Lilypad.obj"], "scale": 1.1, "water": true}
 	},
 	"_monster_models": "Animated CC0 animals (assets/animals, see ASSETS.md) per monster shape: models (one picked per monster), scale, anims (idle / walk / run / attack / hit / death clip names). Shapes without a model stay greybox.",
