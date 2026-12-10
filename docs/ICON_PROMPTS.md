@@ -133,7 +133,7 @@ Item: A one-handed sword, shown diagonally, blade pointing up-right. The 6 tiers
 
 ```
 Game item icon sheet for a stylized fantasy MMO with a crafting economy. Exactly 6 separate icons arranged in a 3 x 2 grid of equal square cells, aspect ratio 3:2. Order: top row left to right = tier 1, 2, 3; bottom row left to right = tier 4, 5, 6. Each icon: one single object, centered, filling about 80% of its cell, three-quarter view, hand-painted stylized look with a slightly low-poly feel, bold readable silhouette, thin dark outline, soft light from the top-left, rich but not oversaturated colors. Background: flat solid pure magenta (#FF00FF) everywhere, no gradient, no shadow on the background, no frames, no borders, no grid lines, no text, no numbers, no letters. All 6 icons share the same style, camera angle, scale and lighting. Higher tiers look clearly more valuable: tier 1 plain and simple, tier 6 ornate, precious and magical.
-Item: A two-handed battleaxe with a large crescent blade, shown diagonally. The 6 tiers, in order: head metal: copper (warm orange-brown), iron (dull grey), cobalt (deep blue), silverite (bright silver), stariron (dark violet-blue metal with tiny star sparkles), mythril (pale silvery-blue that glows softly); long wooden haft gets more ornate with each tier.
+Item: A two-handed double-headed battleaxe with two large crescent blades, much bigger and more warlike than a woodcutting axe, shown diagonally. The 6 tiers, in order: head metal: copper (warm orange-brown), iron (dull grey), cobalt (deep blue), silverite (bright silver), stariron (dark violet-blue metal with tiny star sparkles), mythril (pale silvery-blue that glows softly); long wooden haft gets more ornate with each tier.
 ```
 
 ### 17. hammer_t1–t6 · Młoty bojowe
