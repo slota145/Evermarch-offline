@@ -85,6 +85,13 @@ func _draw() -> void:
 				if c.lot_built(lot):
 					var r: Rect2 = lot["rect"]
 					draw_rect(Rect2(v + r.position * ppm, r.size * ppm), Color(0.62, 0.52, 0.4, 0.95))
+			var mark := world.contracts.marker(c.id, world.player_inventory) if world.contracts else ""
+			if not mark.is_empty() and c.stations.has(&"notice_board"):
+				var bp := c.station_pos(&"notice_board")
+				var q := Vector2(bp.x - p.x, bp.z - p.z) * ppm
+				draw_set_transform(center + q.rotated(rot), 0.0, Vector2.ONE)
+				draw_string(get_theme_default_font(), Vector2(-5, 7), mark, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("ffd23a"))
+				draw_set_transform(center, rot, Vector2.ONE)
 	for sack in world.sacks:
 		var sp: Vector3 = sack["pos"]
 		_dot(Vector2(sp.x - p.x, sp.z - p.z) * ppm, Color("c08a4a"), 4.0)

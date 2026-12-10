@@ -151,9 +151,13 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
 - [x] Poziom miasta 1–5, projekty rozbudowy z zapotrzebowaniem na towary (dostawy gracza i agentów za srebro)
 - [x] Nowe budynki na działkach wraz z poziomem: Domy, Karczma, Magazyn, Cech rzemieślników (plac budowy z postępem)
 - [x] Tryb dev: `growth`, `build [miasto] [all]`, `goto site`
-### M10c: Skutki rozwoju
-- [ ] Zlecenia miejskie (kontrakty dostaw) dla gracza i agentów
-- [ ] Wpływ rozwoju miasta na ceny, usługi i populację agentów
+### M10c: Zlecenia miejskie ✅
+- [x] Tablica zleceń na placu ze złotym „!” / „?” (świat i minimapa); dostawy i polowania, 3 przyjęte naraz, 24 h
+- [x] Mieszkańcy wykonują nieprzyjęte zlecenia (dostawy to realny popyt na rynku); tryb dev: `contracts`, `contractsrefresh`, `contractdone`
+- [x] (z M10b) Wpływ rozwoju na usługi i populację: nowi mieszkańcy, opłaty, leczenie, zwrot surowców
+### M10d: Ulepszenia warsztatów
+- [ ] Czas wytwarzania z paskiem postępu (gracz i agenci)
+- [ ] Cech rzemieślników: +10% zwrotu i odblokowanie ulepszeń; warsztaty poziomy 1→3 (budowa jak budynki): krótszy czas i większy zwrot
 
 ## M11: Gildie 🟥🟨
 - [ ] Gildie agentów i gildia gracza (członkowie, ranga, skarbiec)

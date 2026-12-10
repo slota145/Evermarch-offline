@@ -3,6 +3,16 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-10: M10c, zlecenia miejskie
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-165 | Zlecenia na **tablicy ogłoszeń** na placu (przy rynku) ze **złotym „!”** nad nią i na minimapie, gdy są oferty i masz wolne miejsce; **„?”**, gdy coś możesz oddać w tym mieście | Ankieta autora; nie wymaga systemu dialogów, pasuje do tablicy budowy | Autor (ankieta) |
+| D-166 | Rodzaje: **dostawa** (surowce, półprodukty i mikstury leczenia T1–T4, wartość 1,5–9 tys. srebra po cenie rynkowej, nagroda 140% tej wartości) i **polowanie** (potwory z obozów miasta, 4–10 sztuk, tier taki jak obóz lub wyższy; nagroda za sztukę wg tieru). Dane w `data/contracts.json` | Dostawy kierują gracza tam, gdzie brakuje towarów; polowania dają cel walce | Claude |
+| D-167 | 4 oferty na miasto, odświeżanie co 4 h gry, **najwyżej 3 przyjęte** naraz (wszystkie miasta), **24 h** na wykonanie (potem przepadają bez kary), można porzucić. Oddaje się w mieście, które wystawiło zlecenie; dostawy można oddawać po trochu | Prosto, czytelnie i bez stresu | Claude |
+| D-168 | **Mieszkańcy też wykonują zlecenia**: przy odświeżeniu każda oferta ma 20% szans, że weźmie ją mieszkaniec (lista „ostatnio wykonali” na tablicy). Przy dostawie miasto naprawdę kupuje te towary na rynku (zlecenie kupna 120% ceny), więc to realny popyt | „Zlecenia dla gracza i agentów” z planu, bez osobnej logiki agentów | Claude |
+| D-169 | Kolejny krok **M10d: ulepszenia warsztatów**. Pojawi się **czas wytwarzania** z paskiem postępu, a poziom warsztatu skróci go i podniesie zwrot surowców. **Cech rzemieślników** da +10% zwrotu dla wszystkich warsztatów i **odblokuje ulepszenia** (każdy warsztat osobno, poziomy 1→3, budowane jak budynki). Bonusy działają **także dla agentów** | Ankieta autora | Autor (ankieta) |
+
 ## 2026-12-10: M10b, poziomy miast i rozbudowa
 
 | # | Decyzja | Uzasadnienie | Źródło |

@@ -8,6 +8,7 @@
   "gates": [[0, -32], [0, 32], [-32, 0], [32, 0]],
   "lots": [
    {"station": "market", "rect": [-3, -2, 3, 2], "door": [0, 3], "face": "s"},
+   {"station": "notice_board", "rect": [-1.5, -9.4, 1.5, -9], "door": [0, -8], "face": "s"},
    {"station": "smelter", "rect": [-12, -20, -4, -13], "door": [-8, -12], "face": "s"},
    {"station": "stonemason", "rect": [-20, -12, -13, -4], "door": [-12, -8], "face": "e"},
    {"station": "sawmill", "rect": [-12, -28, -4, -22], "door": [-3, -25], "face": "e"},

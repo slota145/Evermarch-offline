@@ -144,6 +144,10 @@ torbie, specjalizacje w oknie umiejętności, naprawa w zbrojowni, PK w menu pau
   `CityMarket.apply_growth` (opłaty), `WorldState.town_effect` (leczenie w mieście, zwrot przy wytwarzaniu),
   `AgentPopulation.grow_city` (nowi mieszkańcy). `WorldState.city_grew` / `city_progressed` → `game_world`
   przebudowuje miasto (`TownBuilder.build(..., growth)`), okno `ConstructionPanel`.
+- M10c: `sim/city/ContractBoard` (`WorldState.contracts`, zapis „contracts”): oferty per miasto, przyjęte zlecenia gracza,
+  `update(t)` co `refresh_hours` (mieszkańcy biorą oferty → `npc_order` kupna na rynku, nowe oferty, terminy),
+  `on_kill` z `_monster_killed`, `turn_in` przy tablicy (`notice_board` w układzie miasta), `marker()` → „!”/„?”
+  (Label3D nad tablicą w `game_world`, minimapa). UI: `ContractPanel`.
 
 ## Efekty walki (M7c)
 

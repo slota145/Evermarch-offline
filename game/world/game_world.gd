@@ -13,6 +13,10 @@ var pause_menu: PauseMenu
 var bag_panel: InventoryPanel
 var craft_panel: CraftingPanel
 var construction_panel: ConstructionPanel
+var contract_panel: ContractPanel
+## City id -> the golden "!" / "?" above its notice board.
+var _board_marks: Dictionary[StringName, Label3D] = {}
+var _marks_left: float = 0.0
 var market_panel: MarketPanel
 var agent_views: AgentViewManager
 var agent_panel: AgentPanel
@@ -187,6 +191,16 @@ func _build_ui() -> void:
 	craft_panel.return_rate = func() -> float: return world.town_effect("craft_return", 0.0)
 	construction_panel = ConstructionPanel.new()
 	ui.add_child(construction_panel)
+	contract_panel = ContractPanel.new()
+	ui.add_child(contract_panel)
+	world.contracts.changed.connect(func() -> void:
+		if contract_panel.visible:
+			contract_panel.refresh())
+	world.contracts.completed.connect(func(c: Dictionary) -> void:
+		hud.show_toast(tr("CONTRACT_TOAST_DONE") % [ContractPanel.describe(c), int(c["reward"])]))
+	world.contracts.failed.connect(func(c: Dictionary) -> void:
+		hud.show_toast(tr("CONTRACT_TOAST_FAILED") % ContractPanel.describe(c)))
+	_build_board_marks()
 	craft_panel.repair_requested.connect(_on_repair)
 	craft_panel.crafted.connect(func(id: StringName, n: int) -> void:
 		FloatingText.spawn(self, player.global_position + Vector3(0, 2.4, 0), "+%d %s" % [n, Data.item_name(id)]))
@@ -239,6 +253,10 @@ func _timed_process(delta: float) -> void:
 	if _zone_check_left <= 0.0:
 		_zone_check_left = 0.3
 		_update_zone()
+	_marks_left -= delta
+	if _marks_left <= 0.0:
+		_marks_left = 0.5
+		_update_board_marks()
 	if _mouse_move_held and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		_mouse_move_held = false
 	if _mouse_move_held:
@@ -547,6 +565,29 @@ func _rebuild_town(id: StringName) -> void:
 	_town_step[id] = floori(m.growth.progress() * 20.0) if m else 0
 
 
+func _build_board_marks() -> void:
+	for id: StringName in world.data.cities:
+		var c: CityDef = world.data.cities[id]
+		if not c.stations.has(&"notice_board"):
+			continue
+		var l := Label3D.new()
+		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		l.font_size = 200
+		l.pixel_size = 0.022
+		l.outline_size = 32
+		l.modulate = Color("ffd23a")
+		l.no_depth_test = true
+		l.position = c.station_pos(&"notice_board") - c.station_front.get(&"notice_board", Vector3.ZERO) * 1.2 + Vector3(0, 5.2, 0)
+		add_child(l)
+		_board_marks[id] = l
+	_update_board_marks()
+
+
+func _update_board_marks() -> void:
+	for id: StringName in _board_marks:
+		_board_marks[id].text = world.contracts.marker(id, world.player_inventory)
+
+
 func _on_city_grew(id: StringName, project: StringName, level: int) -> void:
 	_rebuild_town(id)
 	hud.show_toast(tr("CITY_GREW") % [tr(world.data.cities[id].name_key()), level, tr("BUILDING_" + String(project).to_upper())])
@@ -569,6 +610,8 @@ func _on_station_opened(station: StringName) -> void:
 		open_market(false, MarketPanel.Tab.CLAIMS)
 	elif station == &"construction":
 		construction_panel.open_for(world)
+	elif station == &"notice_board":
+		contract_panel.open_for(world)
 	else:
 		craft_panel.open_station(station)
 
@@ -841,7 +884,7 @@ const DEV_COMMANDS: PackedStringArray = ["tp", "speed", "pos", "give", "items", 
 	"chars", "newchar", "switchchar", "activity", "invite", "dismiss", "party",
 	"god", "heal", "gear", "tpcamp", "killnear", "monsters",
 	"zone", "tpzone", "pk", "mastery", "durability", "sack", "fighters", "bandit",
-	"sector", "tpsector", "worldmap", "camps", "tpcity", "mount", "caravans", "wear", "potion", "goto", "town", "growth", "build"]
+	"sector", "tpsector", "worldmap", "camps", "tpcity", "mount", "caravans", "wear", "potion", "goto", "town", "growth", "build", "contracts", "contractsrefresh", "contractdone"]
 
 
 func _register_dev_commands() -> void:
@@ -892,6 +935,9 @@ func _register_dev_commands() -> void:
 	DevConsole.register("potion", _cmd_potion, "Get potions and put them in a quick slot", "<heal|energy|resist|might|swift|cleanse> [tier] [slot 1|2]")
 	DevConsole.register("goto", _cmd_goto, "Teleport to a building's door in the nearest city", "<station|market|bank|plot id|site>")
 	DevConsole.register("town", _cmd_town, "Nearest city's layout: lots, plots, gates")
+	DevConsole.register("contracts", _cmd_contracts, "Contracts: the player's and the offers per city")
+	DevConsole.register("contractsrefresh", _cmd_contracts_refresh, "New offers on every board now")
+	DevConsole.register("contractdone", _cmd_contract_done, "Fill the player's contracts (hunts done, goods put in the bag)")
 	DevConsole.register("growth", _cmd_growth, "City levels and construction progress", "[city]")
 	DevConsole.register("build", _cmd_build, "Finish the current construction (nearest or given city; all = every project)", "[city] [all]")
 	DevConsole.register("wear", _cmd_wear, "Get an item and put it on", "<item_id>")
@@ -1341,6 +1387,33 @@ func _cmd_town(_args: PackedStringArray) -> String:
 	var plots := city.lots.filter(func(l: Dictionary) -> bool: return l["plot"] != &"")
 	return "%s: %dx%d m, %d gates, %d lots (%d free plots)\n%s" % [city.id, int(city.half_size * 2), int(city.half_size * 2),
 		city.gates.size(), city.lots.size(), plots.size(), ", ".join(_lot_names(city))]
+
+
+func _cmd_contracts(_args: PackedStringArray) -> String:
+	var b := world.contracts
+	var lines := PackedStringArray(["Mine (%d/%d):" % [b.active.size(), b.max_accepted()]])
+	for c in b.active:
+		lines.append("  #%d %s %s %d/%d reward %d" % [c["id"], c["city"], ContractPanel.describe(c), c["progress"], c["count"], c["reward"]])
+	for city: StringName in b.offers:
+		for c: Dictionary in b.offers[city]:
+			lines.append("  offer #%d %s: %s, reward %d" % [c["id"], city, ContractPanel.describe(c), c["reward"]])
+	lines.append("Next refresh in %.0f min" % ((b.next_refresh - world.sim_time) / 60.0))
+	return "\n".join(lines)
+
+
+func _cmd_contracts_refresh(_args: PackedStringArray) -> String:
+	world.contracts.refresh(world.sim_time)
+	return "Boards refreshed"
+
+
+func _cmd_contract_done(_args: PackedStringArray) -> String:
+	for c in world.contracts.active:
+		if c["type"] == "hunt":
+			c["progress"] = c["count"]
+		else:
+			world.player_inventory.add(c["item"], int(c["count"]) - int(c["progress"]))
+	world.contracts.changed.emit()
+	return "%d contracts ready to turn in" % world.contracts.active.size()
 
 
 func _cmd_growth(args: PackedStringArray) -> String:

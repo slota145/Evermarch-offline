@@ -24,7 +24,7 @@ const STATION_COLORS := {
 	&"stable": Color("6a5034"),
 	&"alchemy": Color("6a8a5a"),
 }
-const STATION_HEIGHT := {&"market": 2.6, &"stable": 3.6, &"bank": 5.5}
+const STATION_HEIGHT := {&"market": 2.6, &"stable": 3.6, &"bank": 5.5, &"notice_board": 2.4}
 
 
 ## `growth` (optional): finished buildings and the construction site on the plots.

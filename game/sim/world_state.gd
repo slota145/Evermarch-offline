@@ -34,6 +34,8 @@ var nodes: Dictionary[String, ResourceNodeState] = {}
 var player_wallet: Wallet
 var markets: Dictionary[StringName, CityMarket] = {}
 var population: AgentPopulation
+## City contracts on the notice boards (M10c).
+var contracts: ContractBoard
 ## Time up to which markets and agents were simulated.
 var econ_time: float = 0.0
 ## Combat: the active character (unit "player") and the monsters.
@@ -99,6 +101,8 @@ func _create_markets() -> void:
 		markets[id].growth.progressed.connect(func() -> void: city_progressed.emit(id))
 	population = AgentPopulation.new(data, nodes, markets, seed_value)
 	population.player_wallet = player_wallet
+	contracts = ContractBoard.new(data, markets, seed_value)
+	contracts.resident_name = _resident_name
 	zones = ZoneMap.new(data)
 	population.zones = zones
 	_create_combat()
@@ -211,6 +215,8 @@ func _monster_killed(unit: Combatant, killer: StringName, loot: Dictionary, silv
 		for id: StringName in loot:
 			loot[id] = ceili(int(loot[id]) * mult)
 	_award_fame(killer, Mastery.kill_fame(data, monsters.def_of(unit.id).fame, monsters.tier_of(unit.id)))
+	if killer == &"player":
+		contracts.on_kill(monsters.def_of(unit.id).id, monsters.tier_of(unit.id))
 	if killer != &"player":
 		var a: Agent = population.by_id.get(killer)
 		if a:
@@ -428,7 +434,23 @@ func local_market() -> CityMarket:
 	return market(nearest_city(player_position))
 
 
-# --- City growth (M10b) ---------------------------------------------------------------
+# --- City growth (M10b) and contracts (M10c) ------------------------------------------
+
+func _resident_name(city: StringName) -> String:
+	var list := population.agents.filter(func(a: Agent) -> bool: return a.city == city and not a.owned)
+	if list.is_empty():
+		return ""
+	return (list[contracts.rng.randi() % list.size()] as Agent).display_name
+
+
+## Accepts / turns in a contract at the local city's board.
+func accept_contract(id: int) -> String:
+	return contracts.accept(id, sim_time)
+
+
+func turn_in_contract(id: int) -> Dictionary:
+	return contracts.turn_in(id, nearest_city(player_position), player_inventory, player_wallet)
+
 
 func _on_city_grew(project: StringName, city_id: StringName) -> void:
 	var g := markets[city_id].growth
@@ -624,6 +646,7 @@ func update(now: float) -> void:
 		for m: CityMarket in markets.values():
 			m.update(t)
 		population.update(t, detailed)
+	contracts.update(now)
 	Perf.add("sim: gospodarka i agenci", p1)
 	econ_time = maxf(econ_time, now)
 
@@ -759,6 +782,7 @@ func to_dict() -> Dictionary:
 		"nodes": node_states,
 		"markets": market_states,
 		"agents": population.to_dict(),
+		"contracts": contracts.to_dict(),
 		"econ_time": econ_time,
 		"world": {"pk_mode": String(pk_mode)},
 		"sacks": _sacks_to_list(),
@@ -841,3 +865,5 @@ func apply_dict(d: Dictionary) -> void:
 		else:
 			nodes[uid].refill()
 	_sync_owned(econ_time)
+	contracts.next_refresh = sim_time # older save: the boards fill up now
+	contracts.load_dict(d.get("contracts", {}))

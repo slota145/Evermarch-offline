@@ -1,0 +1,19 @@
+{
+ "_doc": "City contracts (M10c), posted on the notice board. offers: open contracts per city; max_accepted: the player's active contracts (all cities); refresh_hours: how often the board changes; duration_hours: time to finish an accepted contract; resident_take_chance: per refresh, chance an offer is done by a resident (delivery offers then really buy the goods on the market). deliver: kinds x tiers, value_range = silver value of the goods (at market price), reward_ratio x that value. hunt: monsters from the city's camps, count range, reward per kill by tier.",
+ "offers": 4,
+ "max_accepted": 3,
+ "refresh_hours": 4,
+ "duration_hours": 24,
+ "resident_take_chance": 0.2,
+ "hunt_share": 0.35,
+ "deliver": {
+  "kinds": ["plank", "block", "bar", "cloth", "leather", "log", "stone", "ore", "hide", "fiber", "herb", "potion_heal"],
+  "tiers": [1, 4],
+  "value_range": [1500, 9000],
+  "reward_ratio": 1.4
+ },
+ "hunt": {
+  "count": [4, 10],
+  "reward_per_kill": [60, 150, 360, 800, 1600, 3000]
+ }
+}

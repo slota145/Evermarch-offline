@@ -797,3 +797,30 @@ BUILDING_CRAFT_GUILD,Cech rzemieślników,Craft guild
 CITY_GREW,"%s osiąga poziom %d: %s!","%s reaches level %d: %s!"
 CRAFT_RETURNED,(zwrot: %d),(returned: %d)
 CRAFT_GUILD_NOTE,"Cech rzemieślników: %d%% surowców wraca przy wytwarzaniu.","Craft guild: %d%% of materials come back when crafting."
+STATION_NOTICE_BOARD,Tablica zleceń,Notice board
+CONTRACT_TITLE,Zlecenia: %s,Contracts: %s
+CONTRACT_MINE,Moje zlecenia (%d/%d),My contracts (%d/%d)
+CONTRACT_NONE_MINE,Nie masz przyjętych zleceń.,You have no accepted contracts.
+CONTRACT_OFFERS,Zlecenia tego miasta,This city's contracts
+CONTRACT_NONE_OFFERS,"Na razie brak nowych zleceń, zajrzyj później.","No new contracts for now, check back later."
+CONTRACT_RESIDENTS,Ostatnio wykonali mieszkańcy,Recently done by residents
+CONTRACT_DELIVER,Dostarcz %d × %s,Deliver %d × %s
+CONTRACT_HUNT,"Pokonaj %d × %s (T%d lub wyżej)","Defeat %d × %s (T%d or higher)"
+CONTRACT_REWARD,Nagroda: %d srebra,Reward: %d silver
+CONTRACT_PROGRESS,postęp %d/%d,progress %d/%d
+CONTRACT_IN_CITY,Oddaj w mieście: %s,Turn in at: %s
+CONTRACT_TIME_LEFT,Zostało %d h %d min,%d h %d min left
+CONTRACT_HAND_IN,Oddaj %d,Hand in %d
+CONTRACT_CLAIM,Odbierz,Claim
+CONTRACT_ABANDON,Porzuć,Abandon
+CONTRACT_ACCEPT,Przyjmij,Accept
+CONTRACT_ACCEPTED,Zlecenie przyjęte,Contract accepted
+CONTRACT_DONE,"Zlecenie wykonane! +%d srebra","Contract done! +%d silver"
+CONTRACT_HANDED,Oddano %d,Handed in %d
+CONTRACT_TOAST_DONE,"Wykonano: %s (+%d srebra)","Done: %s (+%d silver)"
+CONTRACT_TOAST_FAILED,"Minął czas zlecenia: %s","Contract expired: %s"
+CONTRACT_ERR_FULL,Masz już komplet zleceń,You already have the most contracts you can take
+CONTRACT_ERR_GONE,To zlecenie jest już nieaktualne,This contract is no longer available
+CONTRACT_ERR_CITY,To zlecenie oddajesz w innym mieście,This contract is turned in at another city
+CONTRACT_ERR_NO_GOODS,Nie masz tego towaru w torbie,You don't have these goods in your bag
+CONTRACT_ERR_NOT_DONE,Jeszcze nie wykonane,Not done yet

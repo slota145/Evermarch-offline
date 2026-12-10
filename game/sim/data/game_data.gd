@@ -25,7 +25,7 @@ var nodes: Dictionary[StringName, NodeDef] = {}
 var rules: Dictionary = {}
 var cities: Dictionary[StringName, CityDef] = {}
 ## City buildings that are not crafting stations.
-const CITY_SERVICES: Array[StringName] = [&"market", &"bank"]
+const CITY_SERVICES: Array[StringName] = [&"market", &"bank", &"notice_board"]
 ## Simulated players settings (data/agents.json).
 var agents: Dictionary = {}
 ## Combat settings (data/combat.json): player base stats, weapon skill sets, armor stats.
@@ -36,6 +36,8 @@ var monsters: Dictionary[StringName, MonsterDef] = {}
 var world: Dictionary = {}
 ## City growth projects (data/town_buildings.json).
 var town_buildings: Dictionary = {}
+## City contracts on the notice boards (data/contracts.json).
+var contracts: Dictionary = {}
 
 
 static func load_from_dir(dir: String = DATA_DIR) -> GameData:
@@ -55,6 +57,9 @@ static func load_from_dir(dir: String = DATA_DIR) -> GameData:
 	var tb: Variant = _read_json(dir.path_join("town_buildings.json"))
 	if tb is Dictionary:
 		gd.town_buildings = tb
+	var ct: Variant = _read_json(dir.path_join("contracts.json"))
+	if ct is Dictionary:
+		gd.contracts = ct
 	return gd
 
 

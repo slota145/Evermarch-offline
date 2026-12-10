@@ -76,7 +76,7 @@ static func from_dict(d: Dictionary, layouts: Dictionary = {}) -> CityDef:
 
 func _apply_layout(l: Dictionary, turn: int) -> void:
 	var basis := Basis(Vector3.UP, -PI / 2.0 * posmod(turn, 4))
-	var tv := func(v: Vector3) -> Vector3: return (basis * v).round()
+	var tv := func(v: Vector3) -> Vector3: return (basis * v).snapped(Vector3(0.01, 0.01, 0.01))
 	half_size = float(l.get("half_size", half_size))
 	gate_width = float(l.get("gate_width", gate_width))
 	plaza = float(l.get("plaza", 0.0))
