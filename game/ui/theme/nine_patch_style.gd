@@ -1,0 +1,51 @@
+@tool
+class_name NinePatchStyle
+extends StyleBox
+## Nine-patch StyleBox drawn at a scale. A high-resolution painted frame keeps crisp
+## corners at a small on-screen size (StyleBoxTexture draws its margins 1:1), so the
+## same texture stays sharp on high-DPI phones. Optionally fills the inside with a flat
+## colour under the frame (e.g. a category tint inside a stone item slot).
+
+@export var texture: Texture2D
+## Nine-patch margins in texture pixels: left, top, right, bottom.
+@export var margins := Vector4(32, 32, 32, 32)
+## On-screen size of one texture pixel.
+@export var draw_scale := 0.4
+@export var modulate := Color.WHITE
+@export var draw_center := true
+## Flat colour drawn under the frame (alpha 0 = none), inset by `fill_inset` px.
+@export var fill_color := Color(0, 0, 0, 0)
+@export var fill_inset := 0.0
+
+
+func _draw(to_canvas_item: RID, rect: Rect2) -> void:
+	if fill_color.a > 0.0:
+		RenderingServer.canvas_item_add_rect(to_canvas_item, rect.grow(-fill_inset), fill_color)
+	if texture == null:
+		return
+	var ts := texture.get_size()
+	var l := margins.x * draw_scale
+	var t := margins.y * draw_scale
+	var r := margins.z * draw_scale
+	var b := margins.w * draw_scale
+	# A rect smaller than both corners squeezes them instead of overlapping.
+	var fx := minf(1.0, rect.size.x / maxf(l + r, 0.001))
+	var fy := minf(1.0, rect.size.y / maxf(t + b, 0.001))
+	l *= fx
+	r *= fx
+	t *= fy
+	b *= fy
+	var sx: Array[float] = [0.0, margins.x, ts.x - margins.z, ts.x]
+	var sy: Array[float] = [0.0, margins.y, ts.y - margins.w, ts.y]
+	var dx: Array[float] = [rect.position.x, rect.position.x + l, rect.end.x - r, rect.end.x]
+	var dy: Array[float] = [rect.position.y, rect.position.y + t, rect.end.y - b, rect.end.y]
+	var rid := texture.get_rid()
+	for iy in 3:
+		for ix in 3:
+			if ix == 1 and iy == 1 and not draw_center:
+				continue
+			var dst := Rect2(dx[ix], dy[iy], dx[ix + 1] - dx[ix], dy[iy + 1] - dy[iy])
+			if dst.size.x <= 0.0 or dst.size.y <= 0.0:
+				continue
+			var src := Rect2(sx[ix], sy[iy], sx[ix + 1] - sx[ix], sy[iy + 1] - sy[iy])
+			RenderingServer.canvas_item_add_texture_rect_region(to_canvas_item, dst, rid, src, modulate)

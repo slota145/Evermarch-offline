@@ -7,7 +7,8 @@ Jak używać:
 - Każdy prompt daje arkusz 3 × 2 elementów na magentowym tle (jak ikony przedmiotów).
 - Elementy są puste (bez napisów i ikon), proste i symetryczne, bo gra rozciąga je jako 9-slice
   (rogi zostają, boki i środek się rozciągają).
-- Arkusz zapisz w `concept-art/ui-sheets/<nazwa>.jpg`; Claude tnie go i podpina do motywu.
+- Arkusz zapisz w `concept-art/ui-sheets/<nazwa>.jpg`, potnij `python3 tools/ui/slice_ui.py <arkusz> <nazwa>`
+  (nazwy elementów w `SHEETS` skryptu), potem `godot --headless --path game -s ../tools/ui/build_theme.gd`.
 
 ## 1. ui_frames · Ramki okien i paneli
 

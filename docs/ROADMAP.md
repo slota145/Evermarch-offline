@@ -141,7 +141,7 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
   - [x] Potok ikon: prompty (`docs/ICON_PROMPTS.md`), cięcie arkuszy (`tools/icons/slice_sheet.py`), ikony w slotach, na rynku i w craftingu (D-195)
   - [x] Wszystkie 50 zestawów gotowe: 300 ikon, każdy przedmiot z `items.json` ma własną
   - [ ] Odświeżony styl UI wg `concept-art/ui/` (drewno, pergamin, złoto; prompty: `docs/UI_PROMPTS.md`)
-    - [ ] Elementy UI z Gemini (ramki, przyciski, sloty, zakładki, paski) jako 9-slice w globalnym motywie
+    - [x] Elementy UI z Gemini (ramki, przyciski, sloty, zakładki) jako 9-slice w globalnym motywie (D-205–D-208)
     - [ ] Menu główne w nowym stylu
     - [ ] Ekran wyboru i tworzenia postaci (lista, postać 3D na podeście w karczmie, ekwipunek)
     - [ ] HUD: paski w ramkach, okrągłe przyciski, pasek umiejętności

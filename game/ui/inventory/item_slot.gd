@@ -15,6 +15,9 @@ const CATEGORY_COLORS := {
 	&"potion": Color("6d3a52"),
 }
 
+## On-screen size of a slot-texture pixel (frame ~17 px wide on an 88 px slot).
+const SLOT_SCALE := 0.3
+
 var item_id: StringName = &""
 var _icon: TextureRect
 var _tier: Label
@@ -32,10 +35,10 @@ func _init() -> void:
 	_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	add_child(_icon)
 	_icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_icon.offset_left = 4
-	_icon.offset_top = 4
-	_icon.offset_right = -4
-	_icon.offset_bottom = -4
+	_icon.offset_left = 9
+	_icon.offset_top = 9
+	_icon.offset_right = -9
+	_icon.offset_bottom = -9
 	_name = _label(Rect2(4, 18, -4, -18), 14, HORIZONTAL_ALIGNMENT_CENTER)
 	_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -104,14 +107,15 @@ func show_placeholder(text_value: String) -> void:
 	_name.modulate = Color(1, 1, 1, 0.45)
 
 
+## Stone frame (gold when pressed) around a flat tile in the category colour.
 func _set_bg(color: Color) -> void:
 	for state in ["normal", "hover", "pressed"]:
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = color.lightened(0.1) if state == "hover" else color
-		sb.set_corner_radius_all(4)
-		if state == "pressed":
-			sb.border_color = Color("ffe9a8")
-			sb.set_border_width_all(2)
+		var sb := UiSkin.style(&"slot_gold" if state == "pressed" else &"slot_stone", 0.0, SLOT_SCALE)
+		sb.draw_center = false
+		sb.fill_color = color.lightened(0.1) if state == "hover" else color
+		sb.fill_inset = 8.0
+		if state == "hover":
+			sb.modulate = Color(1.15, 1.15, 1.15)
 		add_theme_stylebox_override(state, sb)
 
 

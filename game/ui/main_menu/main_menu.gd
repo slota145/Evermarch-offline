@@ -10,7 +10,7 @@ var _update_btn: Button
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var bg := ColorRect.new()
-	bg.color = Color("1c2b24")
+	bg.color = Color("221a14")
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 
@@ -27,22 +27,26 @@ func _ready() -> void:
 	title.text = "EVERMARCH"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 64)
-	title.add_theme_color_override("font_color", Color("d9b25f"))
+	title.add_theme_color_override("font_color", Color("e8c36a"))
+	title.add_theme_color_override("font_outline_color", Color("1a120a"))
+	title.add_theme_constant_override("outline_size", 12)
 	_menu.add_child(title)
 
 	var subtitle := Label.new()
 	subtitle.text = "MENU_SUBTITLE"
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subtitle.add_theme_color_override("font_color", Color("a9b8ae"))
+	subtitle.add_theme_color_override("font_color", Color("c9b896"))
 	_menu.add_child(subtitle)
 
 	var spacer := Control.new()
 	spacer.custom_minimum_size.y = 24
 	_menu.add_child(spacer)
 
-	_button("MENU_NEW_GAME", _on_new_game)
+	var new_game := _button("MENU_NEW_GAME", _on_new_game)
 	var cont := _button("MENU_CONTINUE", func() -> void: Game.continue_game())
 	cont.disabled = not SaveService.has_save()
+	# The main action is the gold button: continue when there is a save.
+	(new_game if cont.disabled else cont).theme_type_variation = &"ButtonGold"
 	var chars := _button("MENU_CHARACTERS", _open_characters)
 	chars.disabled = not SaveService.has_save()
 	_button("MENU_SETTINGS", _open_settings)
@@ -53,7 +57,7 @@ func _ready() -> void:
 	var version := Label.new()
 	version.text = BuildInfo.full_version()
 	version.add_theme_font_size_override("font_size", 14)
-	version.add_theme_color_override("font_color", Color("6f7f75"))
+	version.add_theme_color_override("font_color", Color("7a6e5c"))
 	version.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	version.offset_left = 12
 	version.offset_top = -32

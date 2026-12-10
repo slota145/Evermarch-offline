@@ -3,6 +3,15 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-10: Styl UI: malowane elementy (krok 1)
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-205 | Styl UI wg konceptów autora (`concept-art/ui/`): drewno, pergamin, kute okucia, złoto. Elementy (ramki, przyciski, sloty, zakładki) maluje Gemini na arkuszach z magentą (`docs/UI_PROMPTS.md`); `tools/ui/slice_ui.py` wycina je jako osobne bloby do `game/assets/ui/` | Ten sam potok co ikony; wygląd zgodny z konceptem | Autor (koncept) + Claude |
+| D-206 | Własny StyleBox `NinePatchStyle` rysuje 9-slice **w skali** (tekstura w wysokiej rozdzielczości, rogi małe na ekranie) i umie wypełnić środek kolorem; marginesy elementów w `UiSkin`. Motyw `main_theme.tres` generuje `tools/ui/build_theme.gd` | `StyleBoxTexture` rysuje rogi 1:1 – byłyby za duże albo rozmyte na telefonach | Claude |
+| D-207 | Domyślny panel to **ciemny kamień**, przycisk to **drewno**; warianty `ButtonGold/Green/Red/Steel/Stone` i `HeaderLabel` w motywie. Pergaminowe okna z ciemnym tekstem dochodzą ekran po ekranie | Istniejące teksty w oknach są jasne; zmiana całego motywu naraz bez łamania czytelności | Claude (domyślne) |
+| D-208 | Tekstury 2D filtrowane z mipmapami (`default_texture_filter` = liniowy z mipmapami; ikony i UI importowane z mipmapami) | Duże malowane tekstury rysowane w małym rozmiarze nie migoczą | Claude |
+
 ## 2026-12-10: Skały klifowe (G2, punkt 3)
 
 | # | Decyzja | Uzasadnienie | Źródło |

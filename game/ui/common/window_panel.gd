@@ -36,11 +36,13 @@ func _init() -> void:
 	var bar := HBoxContainer.new()
 	v.add_child(bar)
 	_title = Label.new()
-	_title.add_theme_font_size_override("font_size", 28)
+	_title.theme_type_variation = &"HeaderLabel"
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.add_child(_title)
-	var close_btn := Button.new()
-	close_btn.text = "✕"
+	var close_btn := TextureButton.new()
+	close_btn.texture_normal = load(UiSkin.DIR + "close_round.png")
+	close_btn.ignore_texture_size = true
+	close_btn.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 	close_btn.custom_minimum_size = Vector2(52, 52)
 	close_btn.pressed.connect(close)
 	bar.add_child(close_btn)
