@@ -25,6 +25,8 @@ HAND_GAP = 0.045  # half the distance between the hands along the handle
 FINGER_CURL = 75  # degrees per finger joint, so the hands close around the handle
 THUMB_WRAP = ((0.1, 1.0), (0.9, 0.4), (0.8, -0.6))  # per thumb joint: (finger direction, palm normal)
 MAX_ROLL = math.radians(120)
+TOOL_BONE = "Tool"
+FIST_CENTRE = (-0.006, 0.055, 0.010)  # middle of the closed right fist in R_Hand bone space
 THUMB_UP = {"R": 1, "L": -1}  # palm normal = sign * (handle axis x finger direction) puts the thumb at the head end
 ELBOW_POLE = {"R": (0.0, -0.8, -0.3), "L": (0.0, 0.8, -0.3)}  # elbows point out to the sides and a little down
 TWIST_SHARE = 0.4  # part of the hand roll each of the two chained forearm twist bones adds
@@ -116,7 +118,22 @@ for side in ("L", "R"):
     for child in fore.children:
         child.use_connect = False
     fore.tail = arm.data.edit_bones[f"{side}_Hand"].head
+# Tool socket bone: a child of the right hand that the clips drive to follow the handle exactly, so a tool
+# mesh bound to it stays in both fists. Bone +Y runs up the handle to the tool head, -Z is the strike side.
+# At rest it lies in the right fist, thumb side up (where a tool hangs in clips that do not animate it).
+hand_m = arm.data.edit_bones["R_Hand"].matrix.copy()
+tool_y, tool_z = hand_m.col[0].to_3d(), hand_m.col[2].to_3d()
+tool_eb = arm.data.edit_bones.new(TOOL_BONE)
+tool_eb.head = hand_m @ Vector(FIST_CENTRE) - tool_y * HAND_GAP
+tool_eb.tail = tool_eb.head + tool_y * 0.1
+tool_eb.align_roll(tool_z)
+tool_eb.parent = arm.data.edit_bones["R_Hand"]
 bpy.ops.object.mode_set(mode="OBJECT")
+socket = empty("ToolSocket", parent=grip)
+socket.matrix_local = Matrix(((0, 1, 0, 0), (-1, 0, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1)))
+arm.pose.bones[TOOL_BONE].rotation_mode = "QUATERNION"
+c = arm.pose.bones[TOOL_BONE].constraints.new("COPY_TRANSFORMS")
+c.target = socket
 ik("R_Forearm", wrist_t["R"], 2, ELBOW_POLE["R"], -90, lock_tip=False, pole_bone="Spine02")
 ik("L_Forearm", wrist_t["L"], 2, ELBOW_POLE["L"], -90, lock_tip=False, pole_bone="Spine02")
 for side in ("L", "R"):  # the forearm must not spin about its own axis, that would wring the elbow

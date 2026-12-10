@@ -10,6 +10,7 @@ uniform bool use_tex = false;
 uniform bool use_vertex_color = false;
 uniform float alpha_cut = 0.0;
 uniform float sway = 0.0;
+uniform float snow = 0.0; // white cover on faces looking up (snowy pines)
 uniform vec2 wind_dir = vec2(0.8, 0.6);
 
 void vertex() {
@@ -33,6 +34,10 @@ void fragment() {
 	}
 	if (c.a < alpha_cut) {
 		discard;
+	}
+	if (snow > 0.0) {
+		vec3 up = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz;
+		c.rgb = mix(c.rgb, vec3(0.9, 0.94, 0.98), snow * smoothstep(0.55, 0.9, up.y));
 	}
 	ALBEDO = c.rgb;
 	ROUGHNESS = 1.0;

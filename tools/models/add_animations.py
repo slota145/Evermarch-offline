@@ -8,12 +8,15 @@ Hip translation is scaled by the ratio of hip heights.
 
 Usage:
   blender -b fitted.blend -P add_animations.py -- out.glb clip.glb [clip.glb ...] [--blend out.blend]
-      [--in-place walk,run]
+      [--in-place walk,run] [--tools Tool_Axe=axe.glb,Tool_Pickaxe=pickaxe.glb]
 
 Each clip file (e.g. a Tripo retarget clip) may hold one or more animations; a file holding exactly one
 names it after the file (walk.glb -> "walk").
 --in-place: for these looping clips remove the linear drift of the root bone (Tripo locomotion moves the
 Hip forward) and its starting horizontal offset; the game moves the character itself, and the clip then loops seamlessly.
+--tools: tool meshes from prepare_tool.py (modelled in tool-socket space) bound to the "Tool" bone that the
+tool clips of make_tool_anims.py animate; the bone is added to the character when a clip brings it. Each tool
+becomes its own mesh object, so the game shows the one in use.
 """
 import os
 import sys
@@ -36,10 +39,12 @@ def take_opt(name):
 
 BLEND = take_opt("--blend")
 IN_PLACE = set((take_opt("--in-place") or "").split(",")) - {""}
+TOOLS = [t.split("=") for t in (take_opt("--tools") or "").split(",") if t]
 OUT, CLIPS = argv[0], argv[1:]
+TOOL_BONE, TOOL_PARENT = "Tool", "R_Hand"
 
 REST_TOLERANCE = 0.035  # radians (2 degrees) of rest-pose difference treated as "same skeleton"
-LOCATION_BONES = {"BoneRoot", ROOT_BONE}
+LOCATION_BONES = {"BoneRoot", ROOT_BONE, TOOL_BONE}
 
 target = next(o for o in bpy.context.scene.objects if o.type == "ARMATURE")
 
@@ -61,6 +66,24 @@ def rest_difference(src) -> float:
     return worst
 
 
+def ensure_tool_bone(src):
+    """Give the target the clip's tool socket bone: same place relative to the right hand, same orientation in
+    armature space (all these characters stand in the same rest pose, only bone rolls differ)."""
+    if TOOL_BONE in target.data.bones or TOOL_BONE not in src.data.bones:
+        return
+    sb = src.data.bones[TOOL_BONE]
+    shift = target.data.bones[TOOL_PARENT].head_local - src.data.bones[TOOL_PARENT].head_local
+    head, y_axis, z_axis = sb.head_local + shift, sb.matrix_local.col[1].to_3d(), sb.matrix_local.col[2].to_3d()
+    bpy.context.view_layer.objects.active = target
+    bpy.ops.object.mode_set(mode="EDIT")
+    eb = target.data.edit_bones.new(TOOL_BONE)
+    eb.head, eb.tail = head, head + y_axis * sb.length
+    eb.align_roll(z_axis)
+    eb.parent = target.data.edit_bones[TOOL_PARENT]
+    bpy.ops.object.mode_set(mode="OBJECT")
+    target.pose.bones[TOOL_BONE].rotation_mode = "QUATERNION"
+
+
 def bake(src, act):
     """Re-express act (posing src) on the target skeleton; returns a new action."""
     src.animation_data.action = act
@@ -80,11 +103,15 @@ def bake(src, act):
             rot = (sp.to_quaternion() @ swap[b.name]).to_matrix().to_4x4()
             parent = b.parent.name if b.parent and b.parent.name in posed else None
             local_rest = rest_t[parent].inverted() @ rest_t[b.name] if parent else rest_t[b.name]
-            if b.name in LOCATION_BONES or parent is None:
-                head = sp.translation * hip_scale
+            if b.name == TOOL_BONE:  # keeps its place in the (re-expressed) hand
+                hand = src.pose.bones[TOOL_PARENT].matrix
+                posed[b.name] = posed[parent] @ swap[parent].inverted().to_matrix().to_4x4() @ hand.inverted() @ sp
             else:
-                head = (posed[parent] @ local_rest).translation
-            posed[b.name] = Matrix.Translation(head) @ rot
+                if b.name in LOCATION_BONES or parent is None:
+                    head = sp.translation * hip_scale
+                else:
+                    head = (posed[parent] @ local_rest).translation
+                posed[b.name] = Matrix.Translation(head) @ rot
             basis = local_rest.inverted() @ (posed[parent].inverted() if parent else Matrix()) @ posed[b.name]
             q = basis.to_quaternion()
             prev = keys[b.name]["rot"]
@@ -116,6 +143,8 @@ for path in CLIPS:
     acts = [a for a in bpy.data.actions if a not in before_actions]
     new_objs = [o for o in bpy.data.objects if o not in before_objs]
     src = next((o for o in new_objs if o.type == "ARMATURE"), None)
+    if src:
+        ensure_tool_bone(src)
     if src and rest_difference(src) > REST_TOLERANCE:
         baked = [bake(src, a) for a in acts]
         for a in acts:
@@ -178,6 +207,33 @@ for act in new_actions:
     track.name = act.name
     strip = track.strips.new(act.name, int(act.frame_range[0]), act)
     track.mute = True
+
+# Tool meshes ride on the tool socket bone (skinned to it, like the armor parts are to the body bones).
+for name, path in TOOLS:
+    if TOOL_BONE not in target.data.bones:
+        print("no tool bone in the clips, tools skipped")
+        break
+    before_objs = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=path)
+    meshes = [o for o in bpy.data.objects if o not in before_objs and o.type == "MESH"]
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in meshes:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = meshes[0]
+    if len(meshes) > 1:
+        bpy.ops.object.join()
+    tool = meshes[0]
+    bpy.ops.object.parent_clear(type="CLEAR_KEEP_TRANSFORM")
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    for o in [o for o in bpy.data.objects if o not in before_objs and o is not tool]:
+        bpy.data.objects.remove(o, do_unlink=True)
+    tool.name = tool.data.name = name
+    tool.data.transform(target.matrix_world @ target.data.bones[TOOL_BONE].matrix_local)
+    group = tool.vertex_groups.new(name=TOOL_BONE)
+    group.add(range(len(tool.data.vertices)), 1.0, "REPLACE")
+    tool.parent = target
+    tool.modifiers.new("Armature", "ARMATURE").object = target
+    print("tool", name, len(tool.data.polygons), "faces")
 
 if BLEND:
     bpy.ops.wm.save_as_mainfile(filepath=BLEND)

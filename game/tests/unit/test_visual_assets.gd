@@ -35,7 +35,7 @@ func test_monster_model_files_and_clips() -> void:
 func test_biome_decor_kinds_known() -> void:
 	var gd := GameData.load_from_dir()
 	var models: Dictionary = gd.visuals.get("decor_models", {})
-	var greybox := ["grass", "oak", "dead_tree", "snow_pine", "dry_bush"]
+	var greybox := ["grass", "dry_bush"]
 	for b: Dictionary in (gd.world.get("biomes", {}) as Dictionary).values():
 		for kind: String in (b.get("decor", {}) as Dictionary):
 			assert_true(models.has(kind) or kind in greybox, "decor kind %s has a look" % kind)
