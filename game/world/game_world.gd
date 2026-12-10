@@ -259,6 +259,7 @@ func _process(delta: float) -> void:
 
 func _timed_process(delta: float) -> void:
 	player.camera_yaw = camera_rig.yaw
+	SectorBuilder.set_uv_origin(EnvTextures.origin_for(player.global_position))
 	world.player_position = _flat(player.global_position)
 	_update_combat_hud()
 	_poll_map_image()

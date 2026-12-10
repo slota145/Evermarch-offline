@@ -10,8 +10,8 @@ const STEP := 1.25
 const COLOR_STEP := 2.5
 ## Slopes steeper than this turn to rock (cliff faces).
 const ROCK_SLOPE := Vector2(0.55, 1.0)
-const CLIFF := Color("6b6258")
-const MUD := Color("4a4130")
+const CLIFF := Color("8f8470")
+const MUD := Color("7a6a48")
 const ROAD := Color("7d6644")
 const WATER := Color(0.22, 0.42, 0.62, 0.82)
 const ZONE_MIX := {&"blue": 0.03, &"yellow": 0.06, &"red": 0.08, &"black": 0.32}
@@ -264,10 +264,24 @@ static var wind: Dictionary = {}
 const DECOR_PIVOT := {"oak_crown": -1.2, "bush": -0.4, "fern": -0.2, "reed": -0.55, "flower": -0.5, "snow_pine": -1.4}
 
 
+static var _uv_origin := Vector2.ZERO
+
+
+## Moves the shaders' texture origin near the player (see EnvTextures.origin_for).
+static func set_uv_origin(o: Vector2) -> void:
+	if o == _uv_origin and _terrain_mat != null:
+		return
+	_uv_origin = o
+	_terrain_material().set_shader_parameter("uv_origin", o)
+	if _water_mat:
+		_water_mat.set_shader_parameter("uv_origin", o)
+
+
 static func _terrain_material() -> ShaderMaterial:
 	if _terrain_mat == null:
 		_terrain_mat = ShaderMaterial.new()
 		_terrain_mat.shader = preload("res://world/environment/terrain.gdshader")
+		_terrain_mat.set_shader_parameter("noise_tex", EnvTextures.noise())
 	return _terrain_mat
 
 
@@ -275,6 +289,9 @@ static func _water(rect: Rect2) -> MeshInstance3D:
 	if _water_mat == null:
 		_water_mat = ShaderMaterial.new()
 		_water_mat.shader = preload("res://world/environment/water.gdshader")
+		_water_mat.set_shader_parameter("noise_tex", EnvTextures.noise())
+		_water_mat.set_shader_parameter("normal_tex", EnvTextures.normal())
+		_water_mat.set_shader_parameter("uv_origin", _uv_origin)
 	var plane := PlaneMesh.new()
 	plane.size = rect.size
 	plane.material = _water_mat

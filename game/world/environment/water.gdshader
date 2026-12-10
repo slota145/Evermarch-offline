@@ -1,63 +1,57 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_back, specular_schlick_ggx;
-// Water (G1): moving ripples, fresnel, colour by depth and foam on the shores
-// (from the depth buffer).
+// Water (G1), stylised like the concept art: clear turquoise shallows showing the
+// bottom, teal to deep blue further out, a broken foam line on the shore with
+// ripples running in, sparse white crests and sharp sun glints. Noise is sampled
+// relative to `uv_origin` (exact on phones).
 
-uniform vec3 shallow_color : source_color = vec3(0.32, 0.58, 0.66);
-uniform vec3 deep_color : source_color = vec3(0.1, 0.25, 0.42);
-uniform vec3 foam_color : source_color = vec3(0.92, 0.96, 0.98);
-uniform float depth_range = 2.5;
-uniform float foam_width = 0.18;
-uniform float ripple = 0.35;
+uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
+uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
+uniform vec2 uv_origin = vec2(0.0);
+uniform vec3 shallow_color : source_color = vec3(0.34, 0.72, 0.68);
+uniform vec3 mid_color : source_color = vec3(0.14, 0.5, 0.58);
+uniform vec3 deep_color : source_color = vec3(0.07, 0.28, 0.46);
+uniform vec3 foam_color : source_color = vec3(0.94, 0.97, 0.97);
 
-varying vec3 world_pos;
-
-float hash(vec2 p) {
-	p = fract(p * vec2(123.34, 456.21));
-	p += dot(p, p + 45.32);
-	return fract(p.x * p.y);
-}
-
-float vnoise(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	vec2 u = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
-}
-
-float waves(vec2 p, float t) {
-	return vnoise(p * 0.45 + vec2(t * 0.12, t * 0.05)) * 0.6 + vnoise(p * 1.1 - vec2(t * 0.07, t * 0.15)) * 0.4;
-}
+varying highp vec2 rel;
 
 void vertex() {
-	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	rel = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz - uv_origin;
 }
 
 void fragment() {
-	vec2 p = world_pos.xz;
-	float e = 0.25;
-	float h = waves(p, TIME);
-	float hx = waves(p + vec2(e, 0.0), TIME);
-	float hz = waves(p + vec2(0.0, e), TIME);
-	vec3 n = normalize(vec3((h - hx) * ripple / e * 0.5, 1.0, (h - hz) * ripple / e * 0.5));
-	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
-	// Water depth below the surface along the view ray.
-	float d = texture(depth_tex, SCREEN_UV).r;
+	highp float t = TIME;
+	vec2 uv1 = rel / 24.0 + t * vec2(0.010, 0.004);
+	vec2 uv2 = rel / 12.0 - t * vec2(0.006, 0.011);
+	vec3 n = normalize((texture(normal_tex, uv1).rgb * 2.0 - 1.0) + (texture(normal_tex, uv2).rgb * 2.0 - 1.0));
+	NORMAL_MAP = n * 0.5 + 0.5;
+	NORMAL_MAP_DEPTH = 0.35;
+	// Water depth along the view ray, from the depth buffer.
+	highp float d = texture(depth_tex, SCREEN_UV).r;
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
-	vec4 back = INV_PROJECTION_MATRIX * vec4(vec3(SCREEN_UV, d) * 2.0 - 1.0, 1.0);
+	highp vec4 back = INV_PROJECTION_MATRIX * vec4(vec3(SCREEN_UV, d) * 2.0 - 1.0, 1.0);
 #else
-	vec4 back = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, d, 1.0);
+	highp vec4 back = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, d, 1.0);
 #endif
 	back.xyz /= back.w;
 	float depth = max(0.0, VERTEX.z - back.z);
-	float deep = smoothstep(0.0, depth_range, depth);
-	vec3 col = mix(shallow_color, deep_color, deep);
-	float foam_edge = foam_width * (0.6 + 0.8 * vnoise(p * 1.7 + TIME * 0.3));
-	float foam = 1.0 - smoothstep(0.0, foam_edge, depth);
-	float fresnel = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0);
-	ALBEDO = mix(col, foam_color, foam * 0.7);
-	ALPHA = clamp(mix(0.55, 0.92, deep) + foam * 0.4 + fresnel * 0.2, 0.0, 1.0);
-	ROUGHNESS = mix(0.06, 0.6, foam);
-	SPECULAR = 0.6;
+	vec3 col = mix(shallow_color, mid_color, smoothstep(0.0, 0.9, depth));
+	col = mix(col, deep_color, smoothstep(0.9, 2.6, depth));
+	float alpha = mix(0.3, 0.94, smoothstep(0.0, 1.6, depth));
+	// Shore: a broken foam line, ripples running towards the land.
+	float nz = texture(noise_tex, rel / 8.0 + t * 0.015).r;
+	float edge = 1.0 - smoothstep(0.02, 0.05 + nz * 0.07, depth);
+	float wave = fract(t * 0.16 + nz * 0.5);
+	float ring = (1.0 - smoothstep(0.0, 0.035, abs(depth - (1.0 - wave) * 0.55))) * wave * step(0.5, nz);
+	// Open water: thin white crests where two moving noises meet.
+	float c1 = texture(noise_tex, rel / 12.0 + t * vec2(0.020, -0.008)).r;
+	float c2 = texture(noise_tex, rel / 6.0 - t * vec2(0.012, 0.018)).r;
+	float patches = smoothstep(0.52, 0.68, texture(noise_tex, rel / 48.0 + t * vec2(0.004, 0.002)).r);
+	float crest = (1.0 - smoothstep(0.0, 0.035, abs(c1 - c2))) * smoothstep(0.4, 1.2, depth) * patches * 0.6;
+	float foam = clamp(edge + ring * 0.7 + crest, 0.0, 1.0);
+	ALBEDO = mix(col, foam_color, foam);
+	ALPHA = clamp(max(alpha, foam * 0.95), 0.0, 1.0);
+	ROUGHNESS = mix(0.05, 0.6, foam);
+	SPECULAR = 0.55;
 }

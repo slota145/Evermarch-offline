@@ -161,6 +161,8 @@ torbie, specjalizacje w oknie umiejętności, naprawa w zbrojowni, PK w menu pau
 - `world/environment/WorldLighting`: `WorldEnvironment` (ProceduralSky, mgła wykładnicza), słońce/księżyc;
   co 0,5 s czyta biom i strefę pod graczem, płynnie zmienia mgłę i światło.
 - `world/environment/GrassField`: kawałki 10×10 m z `MultiMesh` (kolor per instancja) w promieniu wokół gracza, 2 na klatkę.
+- `EnvTextures`: wspólne tekstury szumu (zwykła i normal map); shadery próbkują je względem `uv_origin`
+  (`SectorBuilder.set_uv_origin`, co klatkę z `game_world`), bo duże współrzędne tracą precyzję na telefonach.
 - Shadery: `terrain.gdshader` (kolory wierzchołków + szczegół proceduralny), `water.gdshader` (głębia z
   `hint_depth_texture`, osobny wzór dla renderera Compatibility), `grass.gdshader`, `decor.gdshader` (wiatr).
   `SectorBuilder` używa ich dla terenu, wody i dekoracji.
