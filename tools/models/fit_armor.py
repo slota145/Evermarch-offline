@@ -15,6 +15,7 @@ Steps:
    shoulder plates barely bend when the arm moves.
 4. Cut armor and body with the same planes across each limb (just above the elbow and the knee), so slot
    borders are straight and match: Armor_Torso, Armor_Gloves (forearms + hands), Armor_Boots (knees down).
+   Loose cloth below the knee cut (a robe hem hanging away from the shin) stays with the torso.
 5. Optionally fit a static helmet mesh over the head and skin it 100% to the Head bone (Armor_Helmet).
 6. Split the body: Body_Visible (never hidden) and Body_Under_<Slot>, hidden while that slot is worn.
    Limb segments (forearm, shin, upper arm, thigh) are hidden whole when the slot covers most of them;
@@ -49,6 +50,8 @@ KNEE_OFFSET = -0.035  # boot cut: a bit above the knee so the knee cop belongs t
 PAULDRON_R = (0.08, 0.14)  # full / zero stiffening distance from the shoulder joint
 PAULDRON_KEEP = 0.1  # share of the original (arm) weights a stiffened pauldron vertex keeps
 LIMB_FILL = 0.5  # hide a whole limb segment when at least this share of it is covered
+LOOSE_DIST = 0.07  # boot piece whose mean distance from the shin exceeds this is loose cloth (tunic hem)
+LOOSE_ANKLE = 0.03  # ...unless it reaches this close above the ankle (shoe soles stick out too)
 
 
 def load(path):
@@ -245,7 +248,49 @@ def slot_of_region(label: str) -> str:
     return {"gloves": "Gloves", "boots": "Boots", "head": "Head"}.get(label.split("_")[0], "Torso")
 
 
+def release_loose_cloth(obj, labels: dict) -> None:
+    """Give hanging cloth cut off by the knee plane (robe hem, tunic flaps) back to the torso.
+
+    A connected piece of boot faces that stays above the ankle and hangs well away from the shin is
+    part of a garment, not of the boot.
+    """
+    from mathutils.geometry import intersect_point_line
+    to_arm = b_arm.matrix_world.inverted() @ obj.matrix_world
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bm.faces.ensure_lookup_table()
+    seen, moved = set(), 0
+    for f0 in bm.faces:
+        if f0.index in seen or not labels[f0.index].startswith("boots_"):
+            continue
+        side = labels[f0.index].split("_")[1]
+        a, b = bones[f"{side}_Calf"].head_local, bones[f"{side}_Foot"].head_local
+        island, stack = [], [f0]
+        seen.add(f0.index)
+        while stack:
+            f = stack.pop()
+            island.append(f)
+            for e in f.edges:
+                for g in e.link_faces:
+                    if g.index not in seen and labels[g.index] == labels[f0.index]:
+                        seen.add(g.index)
+                        stack.append(g)
+        pts = [to_arm @ v.co for f in island for v in f.verts]
+        dist = 0.0
+        for p in pts:
+            t = min(max(intersect_point_line(p, a, b)[1], 0.0), 1.0)
+            dist += (p - a.lerp(b, t)).length
+        if min(p.z for p in pts) > b.z + LOOSE_ANKLE and dist / len(pts) > LOOSE_DIST:
+            for f in island:
+                labels[f.index] = f"upper_{side}_leg"
+            moved += len(island)
+    bm.free()
+    if moved:
+        print(f"{moved} loose cloth faces moved from boots to torso")
+
+
 a_labels = cut_and_label(a_mesh)
+release_loose_cloth(a_mesh, a_labels)
 pieces = split_faces(a_mesh, {i: slot_of_region(c) for i, c in a_labels.items()},
                      {s: f"Armor_{s}" for s in ("Torso", "Gloves", "Boots")})
 bpy.data.objects.remove(a_mesh)
