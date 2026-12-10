@@ -23,7 +23,10 @@ BG_TOL = 90.0      # colour distance to magenta still counted as plain backgroun
 HOLE_TOL = 60.0    # enclosed regions this close to magenta are background too
 SOFT_BAND = 24     # px around the background where soft edges are un-mixed
 UNMIX_FROM = 0.12  # magenta share below this is the item's own colour (purples)
-INNER_FROM = 0.22  # inside the item only stronger magenta casts are un-mixed
+INNER_FROM = 0.22
+PINK_HUE = (285.0, 350.0)  # hue range of glow + magenta mixes (stariron/nightsilk purples are ~260)
+GLOW_MAX_A = 0.5   # split only pixels that are at most this opaque as a glow
+GLOW_BAND = 70     # px from the background where pink glow halos are split  # inside the item only stronger magenta casts are un-mixed
 OUT_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "game", "assets", "icons", "items")
 
 
@@ -67,6 +70,17 @@ def cut_cell(rgb: np.ndarray) -> np.ndarray:
     # Away from the background only clear magenta casts are un-mixed (glow inside the object).
     mix = np.where(near_bg, mix, np.where(m > INNER_FROM, mix, 0.0))
     alpha = 1.0 - mix
+    # Coloured glows (fire, light) blend with magenta into pink halos that the m-based
+    # un-mix cannot see. Near the background, pink-hued pixels are split into the
+    # most transparent glow that still has a valid colour: a = max((255-R), G, (255-B)) / 255.
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    hue = np.degrees(np.arctan2(np.sqrt(3.0) * (g - b), 2.0 * r - g - b)) % 360.0
+    pink = (hue > PINK_HUE[0]) & (hue < PINK_HUE[1]) & (m > 0.08) & dilate(bg, GLOW_BAND)
+    glow_a = np.maximum.reduce([(255.0 - r) / 255.0, g / 255.0, (255.0 - b) / 255.0])
+    # Only clearly see-through mixes (glow_a low) are split; real pink details of an
+    # item (glass, ribbons) are more opaque and keep their colour. Smooth hand-over.
+    w = np.clip((GLOW_MAX_A - glow_a) / 0.15, 0.0, 1.0) * pink
+    alpha = alpha + w * (np.minimum(alpha, glow_a) - alpha)
     alpha[bg] = 0.0
     a = np.maximum(alpha, 1e-3)[..., None]
     fg = np.clip((rgb - (1.0 - a) * MAGENTA) / a, 0, 255)
