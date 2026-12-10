@@ -89,10 +89,14 @@ Klipy Tripo nałożone (retarget) na szkielet ciała `body_rigged.glb`, każdy j
   `attack` (cięcie mieczem), `gather` (zbieranie roślin z ziemi);
 - ułożone ręcznie skryptem `tools/models/make_tool_anims.py` (`blender -b -P make_tool_anims.py -- body.glb mine|woodcut out.glb [--preview out.png]`),
   bo text-to-motion nie daje powtarzalnych ruchów z narzędziem: `mine` (kilof znad głowy w dół, ruda i kamień)
-  i `woodcut` (ścinanie stojącego drzewa: szeroki rozkrok bokiem do pnia, siekiera zza prawego barku poziomo w pień na wysokości pasa; klip ma własne ustawienie stóp `stance`, obrót ostrza `roll`, obrót i przesunięcie bioder w kluczach; `upper_hand` wybiera dłoń bliżej ostrza). Obie dłonie trzymają wirtualny trzonek (IK), dłonie
-  przedłużają przedramię i tylko obracają się wnętrzem do trzonka (obrót rozłożony na kości skrętne przedramienia,
-  więc nadgarstek się nie rwie), palce zaciśnięte, stopy przypięte, tułów się pochyla, biodra opadają przy uderzeniu.
-  Pętle 1,25–1,33 s. Kości dłoni Tripo nie są lustrzane: wnętrze dłoni to +Z prawej i −Z lewej.
+  i `woodcut` (ścinanie stojącego drzewa: szeroki rozkrok bokiem do pnia, siekiera zza prawego barku poziomo w pień na wysokości pasa; klip ma własne ustawienie stóp `stance`, obrót ostrza `roll`, obrót i przesunięcie bioder w kluczach; `upper_hand` wybiera dłoń bliżej ostrza). Obie dłonie trzymają wirtualny trzonek: IK
+  (ramię + przedramię) prowadzi nadgarstek, a dłoń ustawia się w poprzek trzonka tak, żeby przechodził on przez
+  środek zaciśniętej pięści (palce z jednej strony, kciuk obejmuje z drugiej). Każda dłoń ma jeden stały chwyt
+  na cały klip, dobrany tak, by nadgarstek zginał się i skręcał jak najmniej; zgięcie jest ograniczone
+  (`WRIST_BEND`), a skręt dłoni rozkłada się na kości skrętne przedramienia, więc skóra się nie rwie. Stopy
+  przypięte, tułów się pochyla, biodra opadają przy uderzeniu. Pętle 1,25–1,33 s. Kości dłoni Tripo nie są
+  lustrzane: wnętrze dłoni to +Z prawej i −Z lewej. IK nie może obejmować kości dłoni (nadpisuje jej obrót).
+  Zbliżenie chwytu: `tool_grip_closeup.jpg`.
 - `tools/models/add_animations.py` (`blender -b fitted.blend -P add_animations.py -- out.glb clips/*.glb [--in-place walk,run] [--blend out.blend]`)
   dokłada klipy do postaci z `fit_armor.py` (jedna ścieżka NLA na klip = osobne animacje w glb). `--in-place`
   usuwa przesunięcie biodra w chodzie i biegu (w grze ruchem steruje nawigacja). Gdy szkielet postaci ma inną

@@ -23,7 +23,10 @@ BLEND = argv[argv.index("--blend") + 1] if "--blend" in argv else None
 FPS = 24
 HAND_GAP = 0.045  # half the distance between the hands along the handle
 FINGER_CURL = 75  # degrees per finger joint, so the hands close around the handle
-GRIP_BACK = 0.004  # hand bone tail (knuckles) sits this far behind the handle axis
+THUMB_WRAP = ((0.1, 1.0), (0.9, 0.4), (0.8, -0.6))  # per thumb joint: (finger direction, palm normal)
+MAX_ROLL = math.radians(120)
+TWIST_SHARE = 0.4  # part of the hand roll each of the two chained forearm twist bones adds
+WRIST_BEND = 50  # degrees the hand may turn away from the forearm to lie across the handle
 
 # Key poses: frame, grip position, handle direction (pitch up from horizontal, yaw from +X; degrees),
 # spine bend forward, spine twist (left = +), hip drop (or a (forward, left, down) shift), optional hip yaw (left = +).
@@ -45,8 +48,8 @@ CLIPS = {
         (0, (-0.07, -0.22, 0.80), (30, -165), 0, -30, (-0.03, 0, 0.03), -35),
         (6, (-0.09, -0.23, 0.82), (36, -172), -2, -34, (-0.04, 0, 0.03), -38),
         (10, (0.10, -0.24, 0.64), (8, -95), 5, -12, (0.0, 0, 0.04), -24),
-        (13, (0.29, -0.02, 0.53), (-3, 10), 12, 14, (0.04, 0, 0.05), -6),
-        (18, (0.28, -0.01, 0.53), (-4, 14), 13, 16, (0.045, 0, 0.05), -4),
+        (13, (0.255, -0.03, 0.53), (-3, 10), 12, 14, (0.04, 0, 0.05), -6),
+        (18, (0.25, -0.02, 0.53), (-4, 14), 13, 16, (0.045, 0, 0.05), -4),
         (24, (0.10, -0.19, 0.68), (14, -90), 4, -12, (0.0, 0, 0.04), -24),
     ]),
 }
@@ -80,49 +83,64 @@ def handle_euler(pitch, yaw):
 
 
 grip = empty("Grip")
-# Per hand: the IK target for the knuckles (hand bone tail) on the handle, so the curled fingers close
-# around it, and an aim point past the handle that the palm turns towards.
-targets, aims = {}, {}
-# The upper hand holds the handle nearer the tool head (grip +X), the other one near the end.
-upper = spec.get("upper_hand", "R")
-for side in ("R", "L"):
-    sign = 1 if side == upper else -1
-    targets[side] = empty(f"{side}_KnuckleTarget", (sign * HAND_GAP, 0, -GRIP_BACK), grip)
-    aims[side] = empty(f"{side}_PalmAim", (sign * HAND_GAP, 0, 0.03), grip)
+# Per hand: a wrist IK target and a hand orientation, both solved per frame from the handle (see solve_hands).
+upper = spec.get("upper_hand", "R")  # this hand holds nearer the tool head (grip +X), the other near the end
+wrist_t = {side: empty(f"{side}_WristTarget") for side in ("R", "L")}
+hand_o = {side: empty(f"{side}_HandOri") for side in ("R", "L")}
+for e in hand_o.values():
+    e.rotation_mode = "QUATERNION"
 
 
-def ik(bone, target, chain, pole_loc, pole_angle):
+def ik(bone, target, chain, pole_loc, pole_angle, lock_tip=True):
     pole = empty(f"{bone}_Pole", pole_loc)
     c = pbones[bone].constraints.new("IK")
     c.target, c.pole_target, c.chain_count, c.pole_angle = target, pole, chain, math.radians(pole_angle)
     # The chain tip (hand / calf twist bone) stays in line with its parent and does not roll by itself.
-    pbones[bone].lock_ik_x = pbones[bone].lock_ik_y = pbones[bone].lock_ik_z = True
+    if lock_tip:
+        pbones[bone].lock_ik_x = pbones[bone].lock_ik_y = pbones[bone].lock_ik_z = True
 
 
-# Arms: chain Hand -> Forearm -> Upperarm, the straight hand carried to the handle; elbows down/out/back.
-ik("R_Hand", targets["R"], 3, (-0.25, -0.45, 0.45), -90)
-ik("L_Hand", targets["L"], 3, (-0.25, 0.45, 0.45), -90)
+# Arms: IK on Upperarm -> Forearm carries the wrist to a point beside the handle (the hand itself stays out of
+# the chain, because IK would override its orientation); elbows down/out/back. The imported forearm bone ends
+# mid-forearm, so its tail is moved to the wrist first (same direction: rest pose and skinning do not change).
+bpy.context.view_layer.objects.active = arm
+bpy.ops.object.mode_set(mode="EDIT")
+for side in ("L", "R"):
+    fore = arm.data.edit_bones[f"{side}_Forearm"]
+    for child in fore.children:
+        child.use_connect = False
+    fore.tail = arm.data.edit_bones[f"{side}_Hand"].head
+bpy.ops.object.mode_set(mode="OBJECT")
+ik("R_Forearm", wrist_t["R"], 2, (-0.25, -0.45, 0.45), -90, lock_tip=False)
+ik("L_Forearm", wrist_t["L"], 2, (-0.25, 0.45, 0.45), -90, lock_tip=False)
+for side in ("L", "R"):  # the forearm must not spin about its own axis, that would wring the elbow
+    pbones[f"{side}_Forearm"].lock_ik_y = True
 # Tripo hand bones are not mirrored: the palm is bone +Z on the right hand and -Z on the left.
 PALM_SIGN = {"R": 1, "L": -1}
-# Hands keep the forearm direction (no wrist bend) and only roll so the palm faces the handle. The forearm twist bones take half and all of that roll, so the wrist skin
-# turns gradually instead of tearing.
+# The hand takes its solved orientation; solve_hands keys its roll onto the forearm twist bones.
 for side in ("L", "R"):
-    c = pbones[f"{side}_Hand"].constraints.new("LOCKED_TRACK")
-    c.target, c.lock_axis = aims[side], "LOCK_Y"
-    c.track_axis = "TRACK_Z" if PALM_SIGN[side] > 0 else "TRACK_NEGATIVE_Z"
-    for bone, share in ((f"{side}_ForearmTwist01", 0.5), (f"{side}_ForearmTwist02", 0.5)):
-        c = pbones[bone].constraints.new("COPY_ROTATION")
-        c.target, c.subtarget = arm, f"{side}_Hand"
-        c.use_x = c.use_z = False
-        c.target_space = c.owner_space = "LOCAL"
-        c.influence = share
+    c = pbones[f"{side}_Hand"].constraints.new("COPY_ROTATION")
+    c.target = hand_o[side]
 # Fingers closed around the handle (constant through the clip).
 for pb in pbones:
-    if pb.name[:2] in ("L_", "R_") and any(f in pb.name for f in ("Index", "Mid", "Ring", "Pinky", "Thumb")):
-        angle = FINGER_CURL * (0.5 if "Thumb" in pb.name else 1.0) * PALM_SIGN[pb.name[0]]
-        pb.rotation_quaternion = Quaternion((1, 0, 0), math.radians(angle))
+    if pb.name[:2] in ("L_", "R_") and any(f in pb.name for f in ("Index", "Mid", "Ring", "Pinky")):
+        pb.rotation_quaternion = Quaternion((1, 0, 0), math.radians(FINGER_CURL * PALM_SIGN[pb.name[0]]))
         for f in (0, spec["length"]):
             pb.keyframe_insert("rotation_quaternion", frame=f)
+# Thumbs wrap round the handle from the other side: out of the palm, then over towards the fingertips.
+# Each joint is aimed along a mix of the finger direction and the palm normal (weights in THUMB_WRAP).
+for side in ("L", "R"):
+    hand = bones[f"{side}_Hand"].matrix_local.to_3x3()
+    fingers, palm = hand.col[1].normalized(), hand.col[2].normalized() * PALM_SIGN[side]
+    parent_delta = Quaternion()
+    for i, (wf, wp) in enumerate(THUMB_WRAP, 1):
+        name = f"{side}_Thumb{i}"
+        rest = bones[name].matrix_local.to_quaternion()
+        delta = bones[name].matrix_local.to_3x3().col[1].rotation_difference((fingers * wf + palm * wp).normalized())
+        pbones[name].rotation_quaternion = rest.inverted() @ parent_delta.inverted() @ delta @ rest
+        parent_delta = delta
+        for f in (0, spec["length"]):
+            pbones[name].keyframe_insert("rotation_quaternion", frame=f)
 # Legs: feet pinned at rest, knees forward; feet keep their rest orientation.
 for side in ("L", "R"):
     foot = bones[f"{side}_Foot"]
@@ -160,6 +178,101 @@ for frame, pos, (pitch, yaw), bend, twist, drop, *rest in keys:
     hip_yaw = Quaternion((0, 0, 1), math.radians(rest[0] if rest else 0))
     pbones["Hip"].rotation_quaternion = world_rot_basis("Hip", hip_yaw)
     pbones["Hip"].keyframe_insert("rotation_quaternion", frame=frame)
+
+
+
+def hand_state(side):
+    """Forearm direction, natural (unrolled) palm normal and wrist position of one arm, in world space."""
+    fore = pbones[f"{side}_Forearm"]
+    world = arm.matrix_world.to_3x3()
+    f_dir = (world @ (fore.tail - fore.head)).normalized()
+    palm = world @ fore.matrix.to_3x3() @ (bones[f"{side}_Forearm"].matrix_local.to_3x3().inverted() @
+                                           bones[f"{side}_Hand"].matrix_local.to_3x3().col[2]) * PALM_SIGN[side]
+    return f_dir, palm.normalized()
+
+
+def grip_centre(side):
+    return grip.matrix_world @ Vector(((1 if side == upper else -1) * HAND_GAP, 0, 0))
+
+
+def choose_grips():
+    """A hand does not slide round the handle during a swing, so each hand gets one fixed direction across the
+    handle (an angle about the grip X axis) and one palm side for the whole clip: the pair that needs the least
+    wrist bend and forearm roll over all frames. Arms are first posed roughly, wrists on the handle."""
+    samples = {"R": [], "L": []}
+    for frame in range(spec["length"] + 1):
+        scene.frame_set(frame)
+        for side in samples:
+            wrist_t[side].location = grip_centre(side)
+        bpy.context.view_layer.update()
+        to_grip = grip.matrix_world.to_3x3().inverted()
+        for side in samples:
+            f_dir, palm = hand_state(side)
+            samples[side].append((to_grip @ f_dir, to_grip @ palm))
+    best = {}
+    for side, frames in samples.items():
+        options = []
+        for step in range(36):
+            u = Vector((0, math.cos(step * math.pi / 18), math.sin(step * math.pi / 18)))
+            for sign in (1, -1):
+                n = Vector((1, 0, 0)).cross(u) * sign
+                options.append((sum(u.dot(f) + n.dot(p) for f, p in frames), u, sign))
+        _, u, sign = max(options, key=lambda o: o[0])
+        best[side] = (u, sign)
+    return best
+
+
+def solve_hands():
+    """Per frame: the hand lies across the handle in its chosen grip (eased towards the forearm when the wrist
+    would bend more than WRIST_BEND), the wrist goes where that puts the middle of the closed fist on the
+    handle, and the hand roll is spread over the forearm twist bones."""
+    grips = choose_grips()
+    worst = {"R": 0.0, "L": 0.0}
+    for frame in range(spec["length"] + 1):
+        scene.frame_set(frame)
+        gm = grip.matrix_world.to_3x3()
+        for side in ("R", "L"):
+            u, sign = grips[side]
+            # Middle of the closed fist in hand bone space: the handle has to pass through it.
+            hand_pb = pbones[f"{side}_Hand"]
+            pts = [p for pb in pbones if pb.name.startswith(f"{side}_") and
+                   any(k in pb.name for k in ("Index", "Mid", "Ring", "Pinky")) for p in (pb.head, pb.tail)]
+            fist = hand_pb.matrix.inverted() @ (sum(pts, Vector()) / len(pts))
+            for _ in range(4):
+                bpy.context.view_layer.update()
+                f_dir, _palm = hand_state(side)
+                across = (gm @ u).normalized()
+                angle = f_dir.angle(across)
+                h = f_dir.slerp(across, min(1.0, math.radians(WRIST_BEND) / max(angle, 1e-5))).normalized()
+                n = (gm @ Vector((1, 0, 0)).cross(u)) * sign
+                n = (n - h * n.dot(h)).normalized()
+                z = n * PALM_SIGN[side]
+                rot = Matrix((h.cross(z), h, z)).transposed()
+                wrist_goal = grip_centre(side) - rot @ fist
+                wrist_t[side].location = wrist_goal
+            bpy.context.view_layer.update()
+            miss = (arm.matrix_world @ pbones[f"{side}_Hand"].head - wrist_goal).length
+            if miss > 0.01:
+                print(f"reach {side} frame {frame}: wrist misses the handle by {miss:.3f}")
+            rot = rot.to_quaternion()
+            if frame > 0 and rot.dot(hand_o[side].rotation_quaternion) < 0:
+                rot.negate()
+            hand_o[side].rotation_quaternion = rot
+            # Roll of the hand about the forearm (angle from the natural palm side to the solved one), spread
+            # over the twist bones (Twist02 is a child of Twist01) so the wrist skin turns gradually.
+            flat = n - f_dir * n.dot(f_dir)
+            roll = math.atan2(f_dir.dot(_palm.cross(flat)), _palm.dot(flat))
+            roll = max(-MAX_ROLL, min(MAX_ROLL, roll))
+            worst[side] = max(worst[side], abs(roll))
+            for bone in (f"{side}_ForearmTwist01", f"{side}_ForearmTwist02"):
+                pbones[bone].rotation_quaternion = Quaternion((0, 1, 0), roll * TWIST_SHARE)
+                pbones[bone].keyframe_insert("rotation_quaternion", frame=frame)
+            wrist_t[side].keyframe_insert("location", frame=frame)
+            hand_o[side].keyframe_insert("rotation_quaternion", frame=frame)
+    print("worst hand roll (deg):", {k: round(math.degrees(v)) for k, v in worst.items()})
+
+
+solve_hands()
 
 # Tool for the preview only: a handle through the grip with a head at its +X end.
 tool_len, head_len = spec["tool"]
