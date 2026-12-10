@@ -85,8 +85,8 @@ static func required_level(gd: GameData, tier: int) -> int:
 
 
 func can_use(def: ItemDef) -> bool:
-	if def.category == &"mount":
-		return true # anyone can ride; the price is the barrier
+	if def.category == &"mount" or def.category == &"offhand" or def.category == &"back":
+		return true # no specialization: the price is the barrier
 	return level(type_of(def)) >= required_level(data, def.tier)
 
 

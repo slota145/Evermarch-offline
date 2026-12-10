@@ -135,12 +135,14 @@ func _validate_combat() -> PackedStringArray:
 			if not skills.has(StringName(str(sid))):
 				errors.append("weapon %s uses unknown skill %s" % [wtype, sid])
 	for it: ItemDef in items.values():
+		if (it.category == &"offhand" or it.category == &"back") and not combat.get("gear", {}).has(String(it.gear_type)):
+			errors.append("%s has no gear stats for %s" % [it.id, it.gear_type])
 		if it.category == &"weapon" and not combat.get("weapons", {}).has(String(it.weapon_type)):
 			errors.append("weapon %s has unknown type %s" % [it.id, it.weapon_type])
 		if it.category == &"armor":
 			if not combat.get("armor", {}).get(String(it.armor_type), {}).has(String(it.slot)):
 				errors.append("armor %s has no stats for %s/%s" % [it.id, it.armor_type, it.slot])
-			if not skills.has(StringName("%s_%s" % [it.armor_type, it.slot])):
+			if Loadout.BUTTON_SLOTS.has(it.slot) and not skills.has(StringName("%s_%s" % [it.armor_type, it.slot])):
 				errors.append("armor %s has no skill %s_%s" % [it.id, it.armor_type, it.slot])
 	var fx_types := ["slash", "projectile", "burst", "beam", "aura", "dash"]
 	for sk: SkillDef in skills.values():

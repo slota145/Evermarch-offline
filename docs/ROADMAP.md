@@ -133,10 +133,10 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
 - [x] Oznaczenie broni dwuręcznych (łuk, topór bojowy, włócznia, kusza, młot)
 - [x] Receptury w zbrojowni, sklep T1, agenci-myśliwi i rozbójnicy z nowymi broniami; tryb dev: zestawy z nowymi broniami
 
-## M9b: Ręka pomocnicza i nowe sloty 🟩
-- [ ] Ręka pomocnicza (tarcza, księga, pochodnia); dwuręczne bronie ją blokują
-- [ ] Nowe sloty: **rękawice** oraz **plecy** (peleryna albo plecak – plecak zwiększa udźwig/torbę)
-- [ ] Receptury i miejsce w gospodarce (agenci je wytwarzają i kupują)
+## M9b: Ręka pomocnicza i nowe sloty ✅
+- [x] Ręka pomocnicza (tarcza, księga, pochodnia) ze statystykami pasywnymi; dwuręczne bronie ją blokują
+- [x] Nowe sloty: **rękawice** oraz **plecy** (peleryna albo plecak – plecak zwiększa udźwig i torbę)
+- [x] Receptury (zbrojownia, tkalnia, garbarnia), sklep miejski T1; agenci-wojownicy noszą rękawice; tryb dev: `wear <przedmiot>`
 
 ## M9c: Alchemia 🟩🟨
 - [ ] Stanowisko alchemika: mikstury (leczenie, energia, odporności, wzmocnienia) z roślin alchemicznych

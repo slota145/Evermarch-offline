@@ -4,7 +4,9 @@ extends TestCase
 func test_groups_follow_item_types() -> void:
 	var gd := GameData.load_from_dir()
 	var cat := ItemCatalog.build(gd.items)
-	assert_eq(cat.keys().slice(0, 5), [&"resource", &"refined", &"tool", &"weapon", &"armor"])
+	assert_eq(cat.keys() as Array[StringName], ItemCatalog.CATEGORY_ORDER)
+	assert_true(cat[&"offhand"].has(&"shield"))
+	assert_true(cat[&"back"].has(&"backpack"))
 	assert_true(cat[&"resource"].has(&"log"))
 	assert_true(cat[&"refined"].has(&"plank"))
 	assert_true(cat[&"tool"].has(&"axe"))

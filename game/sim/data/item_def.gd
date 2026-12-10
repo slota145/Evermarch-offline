@@ -14,7 +14,9 @@ var armor_type: StringName = &"" # armor: plate | leather | cloth
 var slot: StringName = &"" # armor: head | chest | feet
 var mount_type: StringName = &"" # mounts: horse | ox
 var ride_speed: float = 1.0 # mounts: movement multiplier while riding
-var carry: float = 0.0 # mounts: extra carrying capacity (kg) while owned in the mount slot
+var carry: float = 0.0 # mounts, backpacks: extra carrying capacity (kg) while in their slot
+var gear_type: StringName = &"" # off-hand: shield | book | torch; back: cape | backpack
+var bag_slots: int = 0 # backpacks: extra bag slots
 
 
 static func from_dict(d: Dictionary) -> ItemDef:
@@ -32,6 +34,8 @@ static func from_dict(d: Dictionary) -> ItemDef:
 	def.mount_type = StringName(d.get("mount_type", ""))
 	def.ride_speed = float(d.get("ride_speed", 1.0))
 	def.carry = float(d.get("carry", 0.0))
+	def.gear_type = StringName(d.get("gear_type", ""))
+	def.bag_slots = int(d.get("bag_slots", 0))
 	return def
 
 
@@ -51,6 +55,9 @@ func group() -> StringName:
 		&"mount":
 			if mount_type != &"":
 				return mount_type
+		&"offhand", &"back":
+			if gear_type != &"":
+				return gear_type
 	var s := String(id)
 	var cut := s.rfind("_t")
 	if cut > 0 and s.substr(cut + 2).is_valid_int():
@@ -58,12 +65,12 @@ func group() -> StringName:
 	return id
 
 
-## Equipment slot this item goes to (weapon | head | chest | feet | mount), or &"" if none.
+## Equipment slot this item goes to (weapon | offhand | head | chest | hands | feet | back | mount), or &"" if none.
 func equip_slot() -> StringName:
 	if category == &"weapon":
 		return &"weapon"
-	if category == &"mount":
-		return &"mount"
+	if category == &"mount" or category == &"offhand" or category == &"back":
+		return category
 	if category == &"armor":
 		return slot
 	return &""

@@ -779,7 +779,7 @@ const DEV_COMMANDS: PackedStringArray = ["tp", "speed", "pos", "give", "items", 
 	"chars", "newchar", "switchchar", "activity", "invite", "dismiss", "party",
 	"god", "heal", "gear", "tpcamp", "killnear", "monsters",
 	"zone", "tpzone", "pk", "mastery", "durability", "sack", "fighters", "bandit",
-	"sector", "tpsector", "worldmap", "camps", "tpcity", "mount", "caravans"]
+	"sector", "tpsector", "worldmap", "camps", "tpcity", "mount", "caravans", "wear"]
 
 
 func _register_dev_commands() -> void:
@@ -827,6 +827,7 @@ func _register_dev_commands() -> void:
 	DevConsole.register("tpcity", _cmd_tpcity, "Teleport to a city market", "<dawnhold|thornwood|frostpeak|mirefen>")
 	DevConsole.register("mount", _cmd_mount, "Get a mount, put it on and ride", "<horse|ox> [tier]")
 	DevConsole.register("caravans", _cmd_caravans, "Merchants travelling between cities")
+	DevConsole.register("wear", _cmd_wear, "Get an item and put it on", "<item_id>")
 	DevConsole.register("camps", _cmd_camps, "Wild monster camps (nearest first)", "[count]")
 	DevConsole.register("fx", _cmd_fx, "Get/set combat effects quality", "[high|low]")
 	DevConsole.register("mastery", _cmd_mastery, "Show / set specialization levels", "[type|all] [level]")
@@ -1129,7 +1130,7 @@ func _cmd_gear(args: PackedStringArray) -> String:
 	var tier := clampi(args[2].to_int(), 1, GameData.MAX_TIER) if args.size() > 2 else 1
 	var eq := world.active_character().equipment
 	var ids := ["%s_t%d" % [args[0], tier]]
-	for slot in ["head", "chest", "feet"]:
+	for slot in ["head", "chest", "hands", "feet"]:
 		ids.append("%s_%s_t%d" % [args[1], slot, tier])
 	for id: String in ids:
 		if not Data.gd.items.has(StringName(id)):
@@ -1271,6 +1272,15 @@ func _cmd_mount(args: PackedStringArray) -> String:
 	world.riding.reset()
 	world.riding.mounted = true
 	return "Riding %s (speed ×%.2f, carry +%.0f kg)" % [id, Data.gd.item(id).ride_speed, Data.gd.item(id).carry]
+
+
+func _cmd_wear(args: PackedStringArray) -> String:
+	var id := StringName(args[0]) if not args.is_empty() else &""
+	if Data.gd.item(id) == null:
+		return "Usage: wear <item_id>"
+	world.player_inventory.add(id, 1)
+	var err := world.active_character().equipment.equip(id, world.player_inventory)
+	return tr(err) if not err.is_empty() else "Wearing %s" % id
 
 
 func _cmd_caravans(_args: PackedStringArray) -> String:

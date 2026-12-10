@@ -3,6 +3,16 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-10: M9b, ręka pomocnicza, rękawice, plecy
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-144 | **Ręka pomocnicza** (zbrojownia, T1–T6): tarcza (pancerz, zdrowie, odporność), księga (energia, odnowa energii, +obrażenia), pochodnia (odporność, szybkość, odnowa energii) – tylko statystyki pasywne, bez nowego przycisku. Bez wymagań specjalizacji | Ankieta autora; telefon nie zmieści więcej przycisków | Autor (ankieta) |
+| D-145 | **Broń dwuręczna** blokuje rękę pomocniczą: założenie jej zdejmuje przedmiot z drugiej ręki do torby; przedmiot w drugiej ręce obok broni dwuręcznej nic nie daje | Jak w Albionie | Autor (ankieta) |
+| D-146 | **Rękawice** płytowe/skórzane/materiałowe jako czwarty element zbroi (pasywne statystyki, rosną z tierem i specjalizacją typu zbroi; bez umiejętności) | Ankieta autora | Autor (ankieta) |
+| D-147 | **Plecy – jeden slot**: peleryna (tkalnia: odporność, regeneracja zdrowia) **albo** plecak (garbarnia: udźwig +30…+105 kg i +4…+9 miejsc w torbie). Plecaka nie da się zdjąć, gdy jego miejsca są zajęte; przy zdejmowaniu rzeczy przesuwają się na wolne miejsca | Wybór między walką a transportem | Autor (ankieta) |
+| D-148 | Ekwipunek: 8 slotów (broń, druga ręka, głowa, tułów, dłonie, stopy, plecy, wierzchowiec) w zawijanym rzędzie nad torbą | Mieści się w pionie | Claude |
+
 ## 2026-12-10: M9a, nowe bronie
 
 | # | Decyzja | Uzasadnienie | Źródło |

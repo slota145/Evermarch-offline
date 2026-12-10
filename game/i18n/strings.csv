@@ -658,3 +658,60 @@ ITEM_HAMMER_T3,Młot T3,Hammer T3
 ITEM_HAMMER_T4,Młot T4,Hammer T4
 ITEM_HAMMER_T5,Młot T5,Hammer T5
 ITEM_HAMMER_T6,Młot T6,Hammer T6
+ITEM_PLATE_HANDS_T1,Rękawice płytowe T1,Plate gauntlets T1
+ITEM_PLATE_HANDS_T2,Rękawice płytowe T2,Plate gauntlets T2
+ITEM_PLATE_HANDS_T3,Rękawice płytowe T3,Plate gauntlets T3
+ITEM_PLATE_HANDS_T4,Rękawice płytowe T4,Plate gauntlets T4
+ITEM_PLATE_HANDS_T5,Rękawice płytowe T5,Plate gauntlets T5
+ITEM_PLATE_HANDS_T6,Rękawice płytowe T6,Plate gauntlets T6
+ITEM_LEATHER_HANDS_T1,Rękawice skórzane T1,Leather gloves T1
+ITEM_LEATHER_HANDS_T2,Rękawice skórzane T2,Leather gloves T2
+ITEM_LEATHER_HANDS_T3,Rękawice skórzane T3,Leather gloves T3
+ITEM_LEATHER_HANDS_T4,Rękawice skórzane T4,Leather gloves T4
+ITEM_LEATHER_HANDS_T5,Rękawice skórzane T5,Leather gloves T5
+ITEM_LEATHER_HANDS_T6,Rękawice skórzane T6,Leather gloves T6
+ITEM_CLOTH_HANDS_T1,Rękawiczki maga T1,Mage gloves T1
+ITEM_CLOTH_HANDS_T2,Rękawiczki maga T2,Mage gloves T2
+ITEM_CLOTH_HANDS_T3,Rękawiczki maga T3,Mage gloves T3
+ITEM_CLOTH_HANDS_T4,Rękawiczki maga T4,Mage gloves T4
+ITEM_CLOTH_HANDS_T5,Rękawiczki maga T5,Mage gloves T5
+ITEM_CLOTH_HANDS_T6,Rękawiczki maga T6,Mage gloves T6
+ITEM_SHIELD_T1,Tarcza T1,Shield T1
+ITEM_SHIELD_T2,Tarcza T2,Shield T2
+ITEM_SHIELD_T3,Tarcza T3,Shield T3
+ITEM_SHIELD_T4,Tarcza T4,Shield T4
+ITEM_SHIELD_T5,Tarcza T5,Shield T5
+ITEM_SHIELD_T6,Tarcza T6,Shield T6
+ITEM_BOOK_T1,Księga T1,Tome T1
+ITEM_BOOK_T2,Księga T2,Tome T2
+ITEM_BOOK_T3,Księga T3,Tome T3
+ITEM_BOOK_T4,Księga T4,Tome T4
+ITEM_BOOK_T5,Księga T5,Tome T5
+ITEM_BOOK_T6,Księga T6,Tome T6
+ITEM_TORCH_T1,Pochodnia T1,Torch T1
+ITEM_TORCH_T2,Pochodnia T2,Torch T2
+ITEM_TORCH_T3,Pochodnia T3,Torch T3
+ITEM_TORCH_T4,Pochodnia T4,Torch T4
+ITEM_TORCH_T5,Pochodnia T5,Torch T5
+ITEM_TORCH_T6,Pochodnia T6,Torch T6
+ITEM_CAPE_T1,Peleryna T1,Cape T1
+ITEM_CAPE_T2,Peleryna T2,Cape T2
+ITEM_CAPE_T3,Peleryna T3,Cape T3
+ITEM_CAPE_T4,Peleryna T4,Cape T4
+ITEM_CAPE_T5,Peleryna T5,Cape T5
+ITEM_CAPE_T6,Peleryna T6,Cape T6
+ITEM_BACKPACK_T1,Plecak T1,Backpack T1
+ITEM_BACKPACK_T2,Plecak T2,Backpack T2
+ITEM_BACKPACK_T3,Plecak T3,Backpack T3
+ITEM_BACKPACK_T4,Plecak T4,Backpack T4
+ITEM_BACKPACK_T5,Plecak T5,Backpack T5
+ITEM_BACKPACK_T6,Plecak T6,Backpack T6
+EQUIP_SLOT_OFFHAND,Druga ręka,Off-hand
+EQUIP_SLOT_HANDS,Dłonie,Hands
+EQUIP_SLOT_BACK,Plecy,Back
+EQUIP_TWO_HANDED,Broń dwuręczna – nie masz wolnej ręki.,Two-handed weapon – no free hand.
+CATEGORY_OFFHAND,druga ręka,off-hand
+CATEGORY_BACK,plecy,back
+GEAR_BACKPACK,"udźwig +%.0f kg, torba +%d miejsc","carry +%.0f kg, bag +%d slots"
+GEAR_OFFHAND_IDLE,(nie działa z bronią dwuręczną),(does nothing with a two-handed weapon)
+STAT_HP_REGEN,regeneracja zdrowia +%.1f/s,health regen +%.1f/s

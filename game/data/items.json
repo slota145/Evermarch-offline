@@ -1404,6 +1404,66 @@
   "slot": "chest"
  },
  {
+  "id": "plate_hands_t1",
+  "category": "armor",
+  "tier": 1,
+  "weight": 2.5,
+  "max_stack": 1,
+  "value": 250,
+  "armor_type": "plate",
+  "slot": "hands"
+ },
+ {
+  "id": "plate_hands_t2",
+  "category": "armor",
+  "tier": 2,
+  "weight": 2.5,
+  "max_stack": 1,
+  "value": 950,
+  "armor_type": "plate",
+  "slot": "hands"
+ },
+ {
+  "id": "plate_hands_t3",
+  "category": "armor",
+  "tier": 3,
+  "weight": 2.5,
+  "max_stack": 1,
+  "value": 2875,
+  "armor_type": "plate",
+  "slot": "hands"
+ },
+ {
+  "id": "plate_hands_t4",
+  "category": "armor",
+  "tier": 4,
+  "weight": 2.5,
+  "max_stack": 1,
+  "value": 8110,
+  "armor_type": "plate",
+  "slot": "hands"
+ },
+ {
+  "id": "plate_hands_t5",
+  "category": "armor",
+  "tier": 5,
+  "weight": 2.5,
+  "max_stack": 1,
+  "value": 22150,
+  "armor_type": "plate",
+  "slot": "hands"
+ },
+ {
+  "id": "plate_hands_t6",
+  "category": "armor",
+  "tier": 6,
+  "weight": 2.5,
+  "max_stack": 1,
+  "value": 60100,
+  "armor_type": "plate",
+  "slot": "hands"
+ },
+ {
   "id": "plate_feet_t1",
   "category": "armor",
   "tier": 1,
@@ -1584,6 +1644,66 @@
   "slot": "chest"
  },
  {
+  "id": "leather_hands_t1",
+  "category": "armor",
+  "tier": 1,
+  "weight": 1.5,
+  "max_stack": 1,
+  "value": 225,
+  "armor_type": "leather",
+  "slot": "hands"
+ },
+ {
+  "id": "leather_hands_t2",
+  "category": "armor",
+  "tier": 2,
+  "weight": 1.5,
+  "max_stack": 1,
+  "value": 875,
+  "armor_type": "leather",
+  "slot": "hands"
+ },
+ {
+  "id": "leather_hands_t3",
+  "category": "armor",
+  "tier": 3,
+  "weight": 1.5,
+  "max_stack": 1,
+  "value": 2690,
+  "armor_type": "leather",
+  "slot": "hands"
+ },
+ {
+  "id": "leather_hands_t4",
+  "category": "armor",
+  "tier": 4,
+  "weight": 1.5,
+  "max_stack": 1,
+  "value": 7610,
+  "armor_type": "leather",
+  "slot": "hands"
+ },
+ {
+  "id": "leather_hands_t5",
+  "category": "armor",
+  "tier": 5,
+  "weight": 1.5,
+  "max_stack": 1,
+  "value": 21050,
+  "armor_type": "leather",
+  "slot": "hands"
+ },
+ {
+  "id": "leather_hands_t6",
+  "category": "armor",
+  "tier": 6,
+  "weight": 1.5,
+  "max_stack": 1,
+  "value": 57400,
+  "armor_type": "leather",
+  "slot": "hands"
+ },
+ {
   "id": "leather_feet_t1",
   "category": "armor",
   "tier": 1,
@@ -1762,6 +1882,66 @@
   "value": 144400,
   "armor_type": "cloth",
   "slot": "chest"
+ },
+ {
+  "id": "cloth_hands_t1",
+  "category": "armor",
+  "tier": 1,
+  "weight": 0.9,
+  "max_stack": 1,
+  "value": 170,
+  "armor_type": "cloth",
+  "slot": "hands"
+ },
+ {
+  "id": "cloth_hands_t2",
+  "category": "armor",
+  "tier": 2,
+  "weight": 0.9,
+  "max_stack": 1,
+  "value": 700,
+  "armor_type": "cloth",
+  "slot": "hands"
+ },
+ {
+  "id": "cloth_hands_t3",
+  "category": "armor",
+  "tier": 3,
+  "weight": 0.9,
+  "max_stack": 1,
+  "value": 2200,
+  "armor_type": "cloth",
+  "slot": "hands"
+ },
+ {
+  "id": "cloth_hands_t4",
+  "category": "armor",
+  "tier": 4,
+  "weight": 0.9,
+  "max_stack": 1,
+  "value": 6325,
+  "armor_type": "cloth",
+  "slot": "hands"
+ },
+ {
+  "id": "cloth_hands_t5",
+  "category": "armor",
+  "tier": 5,
+  "weight": 0.9,
+  "max_stack": 1,
+  "value": 17600,
+  "armor_type": "cloth",
+  "slot": "hands"
+ },
+ {
+  "id": "cloth_hands_t6",
+  "category": "armor",
+  "tier": 6,
+  "weight": 0.9,
+  "max_stack": 1,
+  "value": 48100,
+  "armor_type": "cloth",
+  "slot": "hands"
  },
  {
   "id": "cloth_feet_t1",
@@ -1954,5 +2134,287 @@
   "mount_type": "ox",
   "ride_speed": 1.25,
   "carry": 420
+ },
+ {
+  "id": "shield_t1",
+  "category": "offhand",
+  "tier": 1,
+  "weight": 4.0,
+  "max_stack": 1,
+  "value": 450,
+  "gear_type": "shield"
+ },
+ {
+  "id": "shield_t2",
+  "category": "offhand",
+  "tier": 2,
+  "weight": 4.0,
+  "max_stack": 1,
+  "value": 1700,
+  "gear_type": "shield"
+ },
+ {
+  "id": "shield_t3",
+  "category": "offhand",
+  "tier": 3,
+  "weight": 4.0,
+  "max_stack": 1,
+  "value": 5125,
+  "gear_type": "shield"
+ },
+ {
+  "id": "shield_t4",
+  "category": "offhand",
+  "tier": 4,
+  "weight": 4.0,
+  "max_stack": 1,
+  "value": 14500,
+  "gear_type": "shield"
+ },
+ {
+  "id": "shield_t5",
+  "category": "offhand",
+  "tier": 5,
+  "weight": 4.0,
+  "max_stack": 1,
+  "value": 39850,
+  "gear_type": "shield"
+ },
+ {
+  "id": "shield_t6",
+  "category": "offhand",
+  "tier": 6,
+  "weight": 4.0,
+  "max_stack": 1,
+  "value": 108400,
+  "gear_type": "shield"
+ },
+ {
+  "id": "book_t1",
+  "category": "offhand",
+  "tier": 1,
+  "weight": 1.5,
+  "max_stack": 1,
+  "value": 282,
+  "gear_type": "book"
+ },
+ {
+  "id": "book_t2",
+  "category": "offhand",
+  "tier": 2,
+  "weight": 1.5,
+  "max_stack": 1,
+  "value": 1140,
+  "gear_type": "book"
+ },
+ {
+  "id": "book_t3",
+  "category": "offhand",
+  "tier": 3,
+  "weight": 1.5,
+  "max_stack": 1,
+  "value": 3545,
+  "gear_type": "book"
+ },
+ {
+  "id": "book_t4",
+  "category": "offhand",
+  "tier": 4,
+  "weight": 1.5,
+  "max_stack": 1,
+  "value": 10150,
+  "gear_type": "book"
+ },
+ {
+  "id": "book_t5",
+  "category": "offhand",
+  "tier": 5,
+  "weight": 1.5,
+  "max_stack": 1,
+  "value": 28100,
+  "gear_type": "book"
+ },
+ {
+  "id": "book_t6",
+  "category": "offhand",
+  "tier": 6,
+  "weight": 1.5,
+  "max_stack": 1,
+  "value": 76800,
+  "gear_type": "book"
+ },
+ {
+  "id": "torch_t1",
+  "category": "offhand",
+  "tier": 1,
+  "weight": 1.5,
+  "max_stack": 1,
+  "value": 285,
+  "gear_type": "torch"
+ },
+ {
+  "id": "torch_t2",
+  "category": "offhand",
+  "tier": 2,
+  "weight": 1.5,
+  "max_stack": 1,
+  "value": 1100,
+  "gear_type": "torch"
+ },
+ {
+  "id": "torch_t3",
+  "category": "offhand",
+  "tier": 3,
+  "weight": 1.5,
+  "max_stack": 1,
+  "value": 3350,
+  "gear_type": "torch"
+ },
+ {
+  "id": "torch_t4",
+  "category": "offhand",
+  "tier": 4,
+  "weight": 1.5,
+  "max_stack": 1,
+  "value": 9550,
+  "gear_type": "torch"
+ },
+ {
+  "id": "torch_t5",
+  "category": "offhand",
+  "tier": 5,
+  "weight": 1.5,
+  "max_stack": 1,
+  "value": 26500,
+  "gear_type": "torch"
+ },
+ {
+  "id": "torch_t6",
+  "category": "offhand",
+  "tier": 6,
+  "weight": 1.5,
+  "max_stack": 1,
+  "value": 72300,
+  "gear_type": "torch"
+ },
+ {
+  "id": "cape_t1",
+  "category": "back",
+  "tier": 1,
+  "weight": 1.5,
+  "max_stack": 1,
+  "value": 255,
+  "gear_type": "cape"
+ },
+ {
+  "id": "cape_t2",
+  "category": "back",
+  "tier": 2,
+  "weight": 1.5,
+  "max_stack": 1,
+  "value": 1050,
+  "gear_type": "cape"
+ },
+ {
+  "id": "cape_t3",
+  "category": "back",
+  "tier": 3,
+  "weight": 1.5,
+  "max_stack": 1,
+  "value": 3305,
+  "gear_type": "cape"
+ },
+ {
+  "id": "cape_t4",
+  "category": "back",
+  "tier": 4,
+  "weight": 1.5,
+  "max_stack": 1,
+  "value": 9490,
+  "gear_type": "cape"
+ },
+ {
+  "id": "cape_t5",
+  "category": "back",
+  "tier": 5,
+  "weight": 1.5,
+  "max_stack": 1,
+  "value": 26400,
+  "gear_type": "cape"
+ },
+ {
+  "id": "cape_t6",
+  "category": "back",
+  "tier": 6,
+  "weight": 1.5,
+  "max_stack": 1,
+  "value": 72200,
+  "gear_type": "cape"
+ },
+ {
+  "id": "backpack_t1",
+  "category": "back",
+  "tier": 1,
+  "weight": 2.0,
+  "max_stack": 1,
+  "value": 422,
+  "gear_type": "backpack",
+  "carry": 30,
+  "bag_slots": 4
+ },
+ {
+  "id": "backpack_t2",
+  "category": "back",
+  "tier": 2,
+  "weight": 2.0,
+  "max_stack": 1,
+  "value": 1660,
+  "gear_type": "backpack",
+  "carry": 45,
+  "bag_slots": 5
+ },
+ {
+  "id": "backpack_t3",
+  "category": "back",
+  "tier": 3,
+  "weight": 2.0,
+  "max_stack": 1,
+  "value": 5130,
+  "gear_type": "backpack",
+  "carry": 60,
+  "bag_slots": 6
+ },
+ {
+  "id": "backpack_t4",
+  "category": "back",
+  "tier": 4,
+  "weight": 2.0,
+  "max_stack": 1,
+  "value": 14600,
+  "gear_type": "backpack",
+  "carry": 75,
+  "bag_slots": 7
+ },
+ {
+  "id": "backpack_t5",
+  "category": "back",
+  "tier": 5,
+  "weight": 2.0,
+  "max_stack": 1,
+  "value": 40350,
+  "gear_type": "backpack",
+  "carry": 90,
+  "bag_slots": 8
+ },
+ {
+  "id": "backpack_t6",
+  "category": "back",
+  "tier": 6,
+  "weight": 2.0,
+  "max_stack": 1,
+  "value": 110100,
+  "gear_type": "backpack",
+  "carry": 105,
+  "bag_slots": 9
  }
 ]

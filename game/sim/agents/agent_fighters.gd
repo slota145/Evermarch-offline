@@ -174,7 +174,7 @@ func gear_for(a: Agent) -> Equipment:
 	var tier := clampi(a.tier, 1, GameData.MAX_TIER)
 	eq.wear(StringName("%s_t%d" % [wt, tier]))
 	var armor := str(_cfg.get("armor", {}).get(role, "leather"))
-	for slot in ["head", "chest", "feet"]:
+	for slot in ["head", "chest", "hands", "feet"]:
 		eq.wear(StringName("%s_%s_t%d" % [armor, slot, tier]))
 	return eq
 

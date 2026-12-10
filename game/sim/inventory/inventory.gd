@@ -8,6 +8,8 @@ signal changed
 
 var data: GameData
 var slots: Array[Dictionary] = []
+## Slots without a backpack; slots.size() = base_slots + backpack slots.
+var base_slots: int = 30
 var capacity: float = 100.0 # kg
 ## Extra capacity from a mount (not saved: it follows the equipped mount).
 var bonus_capacity: float = 0.0
@@ -16,6 +18,7 @@ var bonus_capacity: float = 0.0
 func _init(game_data: GameData, slot_count: int = 30, capacity_kg: float = 100.0) -> void:
 	data = game_data
 	capacity = capacity_kg
+	base_slots = slot_count
 	slots.resize(slot_count)
 	for i in slot_count:
 		slots[i] = {}
@@ -123,6 +126,29 @@ func speed_multiplier() -> float:
 	return clampf(1.0 - (r - 1.0) * 1.4, 0.3, 1.0)
 
 
+## Sets the backpack's extra slots. Items in removed slots move to free ones
+## (callers make sure everything fits, see Equipment).
+func set_bonus_slots(n: int) -> void:
+	var size := base_slots + maxi(0, n)
+	if size == slots.size():
+		return
+	if size < slots.size():
+		# Keep positions of items that stay inside; move the rest into gaps.
+		var keep: Array[Dictionary] = slots.slice(0, size)
+		var moved: Array[Dictionary] = []
+		for i in range(size, slots.size()):
+			if not slots[i].is_empty():
+				moved.append(slots[i])
+		for i in keep.size():
+			if keep[i].is_empty() and not moved.is_empty():
+				keep[i] = moved.pop_front()
+		slots = keep
+	else:
+		for i in size - slots.size():
+			slots.append({})
+	changed.emit()
+
+
 func used_slots() -> int:
 	var n := 0
 	for slot in slots:
@@ -148,6 +174,8 @@ func to_dict() -> Dictionary:
 func load_dict(d: Dictionary) -> void:
 	capacity = float(d.get("capacity", capacity))
 	var saved: Array = d.get("slots", [])
+	if saved.size() > slots.size():
+		set_bonus_slots(saved.size() - base_slots) # saved with a backpack
 	for i in slots.size():
 		slots[i] = {}
 		if i < saved.size() and saved[i] is Dictionary and not saved[i].is_empty():

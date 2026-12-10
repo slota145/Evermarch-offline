@@ -20,19 +20,20 @@ var _selected: int = -1
 
 func _ready() -> void:
 	set_title(tr("BAG_TITLE"))
-	var eq_row := HBoxContainer.new()
-	eq_row.add_theme_constant_override("separation", 6)
+	var eq_row := HFlowContainer.new()
+	eq_row.add_theme_constant_override("h_separation", 6)
+	eq_row.add_theme_constant_override("v_separation", 6)
 	body.add_child(eq_row)
 	for i in Equipment.SLOTS.size():
 		var s := ItemSlot.new()
-		s.custom_minimum_size = Vector2(80, 80)
+		s.custom_minimum_size = Vector2(72, 72)
 		s.pressed.connect(_select_equip.bind(i))
 		eq_row.add_child(s)
 		_equip_slots.append(s)
 	var skills_btn := Button.new()
 	skills_btn.text = "BAG_SKILLS"
 	skills_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	skills_btn.custom_minimum_size.y = 80
+	skills_btn.custom_minimum_size = Vector2(120, 72)
 	skills_btn.pressed.connect(func() -> void: skills_pressed.emit())
 	eq_row.add_child(skills_btn)
 	_summary = Label.new()
@@ -62,16 +63,23 @@ func _ready() -> void:
 
 func bind(inv: Inventory) -> void:
 	inventory = inv
+	_build_slots()
+	inv.changed.connect(_refresh)
+	_refresh()
+
+
+## One widget per bag slot (the count changes with a backpack).
+func _build_slots() -> void:
 	for s in _slots:
 		s.queue_free()
 	_slots.clear()
-	for i in inv.slots.size():
+	for i in inventory.slots.size():
 		var s := ItemSlot.new()
 		s.pressed.connect(_select.bind(i))
 		_grid.add_child(s)
 		_slots.append(s)
-	inv.changed.connect(_refresh)
-	_refresh()
+	if _selected >= _slots.size():
+		_selected = -1
 
 
 func bind_equipment(eq: Equipment) -> void:
@@ -118,6 +126,8 @@ func _refresh() -> void:
 	if inventory == null or not visible:
 		return
 	set_title(tr("BAG_TITLE"))
+	if _slots.size() != inventory.slots.size():
+		_build_slots()
 	for i in _slots.size():
 		_slots[i].show_slot(inventory.slots[i])
 	if equipment:

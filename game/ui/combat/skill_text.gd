@@ -61,6 +61,18 @@ static func gear(gd: GameData, def: ItemDef) -> String:
 			var v := float(add[k]) * (mult if k != "speed_pct" else 1.0)
 			parts.append(TranslationServer.translate("STAT_" + k.to_upper()) % v)
 		return ", ".join(parts)
+	if def.category == &"offhand" or def.category == &"back":
+		var add: Dictionary = gd.combat.get("gear", {}).get(String(def.gear_type), {})
+		var mult := Loadout.tier_mult(gd, def.tier)
+		var parts := PackedStringArray()
+		for k: String in add:
+			var v := float(add[k]) * (mult if k != "speed_pct" else 1.0)
+			parts.append(TranslationServer.translate("STAT_" + k.to_upper()) % v)
+		if def.carry > 0.0 or def.bag_slots > 0:
+			parts.append(TranslationServer.translate("GEAR_BACKPACK") % [def.carry, def.bag_slots])
+		if def.category == &"offhand":
+			parts.append(TranslationServer.translate("GEAR_OFFHAND_IDLE"))
+		return ", ".join(parts)
 	if def.category == &"mount":
 		return TranslationServer.translate("GEAR_MOUNT") % [def.ride_speed, def.carry]
 	return ""

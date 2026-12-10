@@ -189,6 +189,11 @@
     "max_hp": 75,
     "armor": 15,
     "resist": 5
+   },
+   "hands": {
+    "max_hp": 50,
+    "armor": 10,
+    "resist": 3
    }
   },
   "leather": {
@@ -209,6 +214,12 @@
     "armor": 8,
     "resist": 5,
     "speed_pct": 3
+   },
+   "hands": {
+    "max_hp": 35,
+    "armor": 5,
+    "resist": 3,
+    "damage_pct": 4
    }
   },
   "cloth": {
@@ -229,6 +240,12 @@
     "max_hp": 30,
     "armor": 3,
     "resist": 12,
+    "energy_regen": 0.5
+   },
+   "hands": {
+    "max_hp": 20,
+    "armor": 2,
+    "resist": 8,
     "energy_regen": 0.5
    }
   }
@@ -2407,5 +2424,27 @@
    "hunt": "leather",
    "bandit": "plate"
   }
+ },
+ "gear": {
+  "shield": {
+   "max_hp": 80,
+   "armor": 20,
+   "resist": 8
+  },
+  "book": {
+   "max_energy": 25,
+   "energy_regen": 0.8,
+   "damage_pct": 4
+  },
+  "torch": {
+   "resist": 10,
+   "speed_pct": 4,
+   "energy_regen": 0.4
+  },
+  "cape": {
+   "resist": 8,
+   "hp_regen": 3.0
+  },
+  "backpack": {}
  }
 }

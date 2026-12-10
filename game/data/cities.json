@@ -157,7 +157,15 @@
    "crossbow_t1": 2.0,
    "frost_staff_t1": 2.0,
    "nature_staff_t1": 2.0,
-   "hammer_t1": 2.0
+   "hammer_t1": 2.0,
+   "shield_t1": 2.0,
+   "book_t1": 2.0,
+   "torch_t1": 2.0,
+   "cape_t1": 2.0,
+   "backpack_t1": 2.0,
+   "plate_hands_t1": 2.0,
+   "leather_hands_t1": 2.0,
+   "cloth_hands_t1": 2.0
   },
   "camps": [
    {
@@ -419,7 +427,15 @@
    "crossbow_t1": 2.0,
    "frost_staff_t1": 2.0,
    "nature_staff_t1": 2.0,
-   "hammer_t1": 2.0
+   "hammer_t1": 2.0,
+   "shield_t1": 2.0,
+   "book_t1": 2.0,
+   "torch_t1": 2.0,
+   "cape_t1": 2.0,
+   "backpack_t1": 2.0,
+   "plate_hands_t1": 2.0,
+   "leather_hands_t1": 2.0,
+   "cloth_hands_t1": 2.0
   },
   "camps": [
    {
@@ -662,7 +678,15 @@
    "crossbow_t1": 2.0,
    "frost_staff_t1": 2.0,
    "nature_staff_t1": 2.0,
-   "hammer_t1": 2.0
+   "hammer_t1": 2.0,
+   "shield_t1": 2.0,
+   "book_t1": 2.0,
+   "torch_t1": 2.0,
+   "cape_t1": 2.0,
+   "backpack_t1": 2.0,
+   "plate_hands_t1": 2.0,
+   "leather_hands_t1": 2.0,
+   "cloth_hands_t1": 2.0
   },
   "camps": [
    {
@@ -899,7 +923,15 @@
    "crossbow_t1": 2.0,
    "frost_staff_t1": 2.0,
    "nature_staff_t1": 2.0,
-   "hammer_t1": 2.0
+   "hammer_t1": 2.0,
+   "shield_t1": 2.0,
+   "book_t1": 2.0,
+   "torch_t1": 2.0,
+   "cape_t1": 2.0,
+   "backpack_t1": 2.0,
+   "plate_hands_t1": 2.0,
+   "leather_hands_t1": 2.0,
+   "cloth_hands_t1": 2.0
   },
   "camps": [
    {

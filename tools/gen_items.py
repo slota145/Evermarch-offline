@@ -65,16 +65,25 @@ WEAPONS = {  # type: (pl, en, inputs {material: count}, weight)
     "hammer": ("Młot", "Hammer", {"bar": 5, "block": 1}, 6.0),
 }
 ARMOR_TYPES = {  # type: (pl by slot, en by slot, material)
-    "plate": ({"head": "Hełm płytowy", "chest": "Zbroja płytowa", "feet": "Buty płytowe"},
-              {"head": "Plate helmet", "chest": "Plate armor", "feet": "Plate boots"}, "bar"),
-    "leather": ({"head": "Kaptur skórzany", "chest": "Kurtka skórzana", "feet": "Buty skórzane"},
-                {"head": "Leather hood", "chest": "Leather jacket", "feet": "Leather shoes"}, "leather"),
-    "cloth": ({"head": "Kaptur maga", "chest": "Szata maga", "feet": "Sandały maga"},
-              {"head": "Mage cowl", "chest": "Mage robe", "feet": "Mage sandals"}, "cloth"),
+    "plate": ({"head": "Hełm płytowy", "chest": "Zbroja płytowa", "hands": "Rękawice płytowe", "feet": "Buty płytowe"},
+              {"head": "Plate helmet", "chest": "Plate armor", "hands": "Plate gauntlets", "feet": "Plate boots"}, "bar"),
+    "leather": ({"head": "Kaptur skórzany", "chest": "Kurtka skórzana", "hands": "Rękawice skórzane", "feet": "Buty skórzane"},
+                {"head": "Leather hood", "chest": "Leather jacket", "hands": "Leather gloves", "feet": "Leather shoes"}, "leather"),
+    "cloth": ({"head": "Kaptur maga", "chest": "Szata maga", "hands": "Rękawiczki maga", "feet": "Sandały maga"},
+              {"head": "Mage cowl", "chest": "Mage robe", "hands": "Mage gloves", "feet": "Mage sandals"}, "cloth"),
 }
-ARMOR_COUNT = {"head": 3, "chest": 6, "feet": 3}
+ARMOR_COUNT = {"head": 3, "chest": 6, "hands": 2, "feet": 3}
 ARMOR_WEIGHT = {"plate": 1.0, "leather": 0.6, "cloth": 0.35}
-SLOT_WEIGHT = {"head": 4.0, "chest": 8.0, "feet": 4.0}
+SLOT_WEIGHT = {"head": 4.0, "chest": 8.0, "hands": 2.5, "feet": 4.0}
+# Off-hand (armory) and back items: type: (pl, en, category, station, inputs, weight, extra fields per tier)
+GEAR_EXTRA = {
+    "shield": ("Tarcza", "Shield", "offhand", "armory", {"bar": 2, "plank": 2}, 4.0, None),
+    "book": ("Księga", "Tome", "offhand", "armory", {"cloth": 2, "leather": 1}, 1.5, None),
+    "torch": ("Pochodnia", "Torch", "offhand", "armory", {"plank": 2, "cloth": 1}, 1.5, None),
+    "cape": ("Peleryna", "Cape", "back", "loom", {"cloth": 3}, 1.5, None),
+    "backpack": ("Plecak", "Backpack", "back", "tannery", {"leather": 3, "cloth": 1}, 2.0,
+                 lambda t: {"carry": 30 + 15 * (t - 1), "bag_slots": 3 + t}),
+}
 GEAR_MARGIN = 1.25
 # Mounts (stable): type: (pl, en, inputs at T1 (scaled like tools), ride speed T1, +per tier, carry kg T1, +per tier)
 MOUNTS = {
@@ -155,6 +164,17 @@ def main():
             item(iid, "mount", t, 0.0, 1, round_value(cost * GEAR_MARGIN), pl, en, mount_type=mtype,
                  ride_speed=round(speed + dspeed * (t - 1), 2), carry=carry + dcarry * (t - 1))
             recipe(iid, "stable", inputs, 5.0)
+
+    for gtype, (pl, en, cat, station, mats, weight, extra) in GEAR_EXTRA.items():
+        for t in TIERS:
+            iid = f"{gtype}_t{t}"
+            inputs = {f"{m}_t{t}": n for m, n in mats.items()}
+            cost = sum(value[m] * n for m, n in inputs.items())
+            fields = {"gear_type": gtype}
+            if extra:
+                fields.update(extra(t))
+            item(iid, cat, t, weight, 1, round_value(cost * GEAR_MARGIN), pl, en, **fields)
+            recipe(iid, station, inputs, 3.0)
 
     def dump(name, data):
         with open(os.path.join(ROOT, "data", name), "w", encoding="utf-8") as f:

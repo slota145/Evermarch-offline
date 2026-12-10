@@ -1,6 +1,6 @@
 class_name Equipment
 extends RefCounted
-## Worn items of a character: weapon, head, chest, feet, mount (item ids; &"" = empty),
+## Worn items of a character: weapon, off-hand, head, chest, hands, feet, back, mount (item ids; &"" = empty),
 ## with durability (0..100 %) per worn item. A broken item (0 %) gives nothing
 ## until repaired. Items in the bag carry no state of their own, so the wear of a
 ## damaged item taken off is remembered per item id (`bag_wear`) and comes back
@@ -8,7 +8,7 @@ extends RefCounted
 
 signal changed
 
-const SLOTS: Array[StringName] = [&"weapon", &"head", &"chest", &"feet", &"mount"]
+const SLOTS: Array[StringName] = [&"weapon", &"offhand", &"head", &"chest", &"hands", &"feet", &"back", &"mount"]
 const FULL := 100.0
 
 var data: GameData
@@ -31,9 +31,17 @@ func item_in(slot: StringName) -> StringName:
 	return slots.get(slot, &"")
 
 
-## Worn item that still works (not broken), else &"".
+## Worn item that still works (not broken), else &"". An off-hand item does
+## nothing next to a two-handed weapon.
 func usable(slot: StringName) -> StringName:
+	if slot == &"offhand" and _two_handed_weapon():
+		return &""
 	return item_in(slot) if durability.get(slot, FULL) > 0.0 else &""
+
+
+func _two_handed_weapon() -> bool:
+	var w := item_in(&"weapon")
+	return w != &"" and Loadout.is_two_handed(data, data.item(w).weapon_type)
 
 
 func durability_of(slot: StringName) -> float:
@@ -50,6 +58,16 @@ func equip(id: StringName, inv: Inventory) -> String:
 	if mastery and not mastery.can_use(def):
 		return "EQUIP_MASTERY"
 	var slot := def.equip_slot()
+	if slot == &"offhand" and _two_handed_weapon():
+		return "EQUIP_TWO_HANDED"
+	if slot == &"back":
+		# The bag must still fit everything with the new back item's slots.
+		var needed := inv.used_slots() - 1 + (1 if slots[slot] != &"" else 0)
+		if needed > inv.base_slots + def.bag_slots:
+			return "EQUIP_BAG_FULL"
+	var off_out := slot == &"weapon" and Loadout.is_two_handed(data, def.weapon_type) and slots[&"offhand"] != &""
+	if off_out and inv.space_for(slots[&"offhand"]) <= 0 and inv.used_slots() >= inv.slots.size():
+		return "EQUIP_BAG_FULL"
 	inv.remove(id, 1)
 	var old := slots[slot]
 	if old != &"" and inv.add(old, 1) > 0:
@@ -61,6 +79,12 @@ func equip(id: StringName, inv: Inventory) -> String:
 	if old != &"":
 		_remember(old, old_dur)
 	slots[slot] = id
+	if off_out:
+		var off := slots[&"offhand"]
+		if inv.add(off, 1) == 0: # a two-handed weapon needs both hands
+			_remember(off, durability[&"offhand"])
+			slots[&"offhand"] = &""
+			durability[&"offhand"] = FULL
 	changed.emit()
 	return ""
 
@@ -69,6 +93,8 @@ func unequip(slot: StringName, inv: Inventory) -> String:
 	var old: StringName = slots.get(slot, &"")
 	if old == &"":
 		return ""
+	if slot == &"back" and inv.used_slots() + 1 > inv.base_slots:
+		return "EQUIP_BAG_FULL" # the backpack's extra slots are in use
 	if inv.add(old, 1) > 0:
 		return "EQUIP_BAG_FULL"
 	_remember(old, durability[slot])
@@ -104,6 +130,8 @@ func lose(slot: StringName) -> StringName:
 func wear(id: StringName) -> void:
 	var def := data.item(id)
 	if def and def.equip_slot() != &"":
+		if def.category == &"weapon" and Loadout.is_two_handed(data, def.weapon_type):
+			slots[&"offhand"] = &""
 		slots[def.equip_slot()] = id
 		durability[def.equip_slot()] = FULL
 		changed.emit()
@@ -157,10 +185,20 @@ func mount_def() -> ItemDef:
 	return data.item(id) if id != &"" else null
 
 
-## Extra carrying capacity from the mount (kg).
+## Extra carrying capacity from the mount and a backpack (kg).
 func carry_bonus() -> float:
-	var m := mount_def()
-	return m.carry if m else 0.0
+	var kg := 0.0
+	for slot in [&"mount", &"back"]:
+		var id := usable(slot)
+		if id != &"":
+			kg += data.item(id).carry
+	return kg
+
+
+## Extra bag slots from a backpack (even a broken one keeps its pockets).
+func bag_slot_bonus() -> int:
+	var id := item_in(&"back")
+	return data.item(id).bag_slots if id != &"" else 0
 
 
 func total_weight() -> float:

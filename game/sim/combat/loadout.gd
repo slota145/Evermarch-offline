@@ -17,13 +17,19 @@ static func stats(gd: GameData, eq: Equipment, mastery: Mastery = null) -> Dicti
 		"armor": 0.0, "resist": 0.0, "damage_pct": 0.0, "speed_pct": 0.0,
 	}
 	var armor_cfg: Dictionary = gd.combat.get("armor", {})
-	for slot in [&"head", &"chest", &"feet"]:
+	var gear_cfg: Dictionary = gd.combat.get("gear", {})
+	for slot in [&"head", &"chest", &"hands", &"feet", &"offhand", &"back"]:
 		var id := eq.usable(slot)
 		if id == &"":
 			continue
 		var def := gd.item(id)
-		var mult := tier_mult(gd, def.tier) * (1.0 + armor_bonus(gd, mastery, def.armor_type))
-		var add: Dictionary = armor_cfg.get(String(def.armor_type), {}).get(String(def.slot), {})
+		var mult := tier_mult(gd, def.tier)
+		var add: Dictionary
+		if def.category == &"armor":
+			mult *= 1.0 + armor_bonus(gd, mastery, def.armor_type)
+			add = armor_cfg.get(String(def.armor_type), {}).get(String(def.slot), {})
+		else:
+			add = gear_cfg.get(String(def.gear_type), {})
 		for k: String in add:
 			var v := float(add[k])
 			st[k] = float(st.get(k, 0.0)) + (v * mult if k != "speed_pct" else v)

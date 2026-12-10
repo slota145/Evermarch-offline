@@ -9,6 +9,8 @@ const CATEGORY_COLORS := {
 	&"weapon": Color("7a3a3a"),
 	&"armor": Color("3a4f6d"),
 	&"mount": Color("6d4a30"),
+	&"offhand": Color("5a3a6d"),
+	&"back": Color("3a6d5f"),
 }
 
 var item_id: StringName = &""
