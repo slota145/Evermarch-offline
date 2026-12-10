@@ -25,7 +25,7 @@ blender -b -P tools/models/gen_character.py -- concept-art/models/character_modu
   --render concept-art/models/character_modular_sheet.png
 ```
 
-Wynik leży w `concept-art/models/` (celowo poza `game/`, nie trafia do APK). Jeden szkielet (20 kości),
+Wynik leży w `concept-art/models/` (celowo poza `game/`, nie trafia do APK). Jeden szkielet (17 kości),
 ciało w 6 strefach (`Body_Head`, `_Torso`, `_Arms`, `_Hands`, `_Legs`, `_Feet`), które gra może chować pod
 ekwipunkiem, oraz moduły: strój startowy `T1_*` i zbroja płytowa `Plate_*`. Wszystkie części powstają
 z tych samych przekrojów ciała („pierścieni”) odsuniętych na zewnątrz, więc każdy moduł pasuje do ciała.
