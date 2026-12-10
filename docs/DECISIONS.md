@@ -3,6 +3,14 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-10: Klify bez prześwitów (G2, punkt 3, piąta poprawka)
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-225 | Za kamieniami segmentu jest **lita skała** (`core` w `gen_rocks.py`): fasetowana płaszczyzna w kolorach skały, pochylona jak ściana i zawinięta na obu końcach; zastępuje ciemną płytę tła. Kamienie tylnego rzędu są szersze | Autor: między kamieniami i na rogach było widać teren za klifem | Autor (uwaga) + Claude |
+| D-226 | Odcinek ściany ma **jedną wysokość** (uskoki grupowane co 0,75 m, segment brany do najniższego), a segment można ścisnąć w pionie do 0,45; warstwy kanionu kończą się 0,1 m pod wierzchem. Głazy i kamyki bliżej ściany (do 1 m) | Autor: części klifu wystawały ponad teren, a głazy leżały z dala od ściany | Autor (uwaga) + Claude |
+| D-227 | Ściany dostaje **każdy klif sektora**, także tam, gdzie wchodzi sąsiedni biom (ściana w stylu biomu sektora) | Na granicach biomów zostawały gołe stoki | Claude (domyślne) |
+
 ## 2026-12-10: Kształt skarpy i trawa na krawędzi (G2, punkt 3, czwarta poprawka)
 
 | # | Decyzja | Uzasadnienie | Źródło |

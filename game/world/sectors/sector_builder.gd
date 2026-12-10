@@ -207,12 +207,12 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 					break
 				var f := Vector4(feet[k][0], feet[k][1], feet[k][2], feet[k][3])
 				var p := Vector3(f.x, 0, f.y)
-				if map.road_distance(Vector2(f.x, f.y)) < 4.0 or map.city_distance(p) < 30.0 \
-						or map.biome_id_at(p) != str(biome.get("id", "")):
+				# Every cliff of the sector gets a wall, also where another biome reaches in.
+				if map.road_distance(Vector2(f.x, f.y)) < 4.0 or map.city_distance(p) < 30.0:
 					continue
 				# One wall segment per spot: stretched to the wall's height, no random turn
 				# (segments tile side by side).
-				var basis := Basis(Vector3.UP, f.z).scaled(Vector3(model_scale * feet[k][4], clampf(f.w / CLIFF_MODEL_HEIGHT, 0.6, 2.4), model_scale))
+				var basis := Basis(Vector3.UP, f.z).scaled(Vector3(model_scale * feet[k][4], clampf(f.w / CLIFF_MODEL_HEIGHT, 0.45, 2.4), model_scale))
 				lists[rng.randi() % variants].append(Transform3D(basis, Vector3(f.x, map.height_at(f.x, f.y) - 0.05, f.y)))
 				placed += 1
 			count = 0
@@ -365,7 +365,7 @@ static func _cliff_feet(heights: PackedFloat32Array, wet: PackedByteArray, n: in
 		for line in range(1, n - 1): # a grid line the wall may run along
 			var start := -1
 			var level := 0
-			var rise := 0.0
+			var rise := INF
 			for t in range(1, n): # one past the end closes the last run
 				var here := 0
 				var r := 0.0
@@ -373,7 +373,7 @@ static func _cliff_feet(heights: PackedFloat32Array, wet: PackedByteArray, n: in
 					var k := (t * n + line) if d.x != 0 else (line * n + t)
 					r = heights[k + up] - heights[k]
 					if r >= CLIFF_MIN_RISE and (wet.is_empty() or wet[k] == 0):
-						here = maxi(1, roundi(r / CLIFF_MODEL_HEIGHT))
+						here = maxi(1, roundi(r / 0.75)) # a run keeps one height: its wall never stands taller than the drop
 				if here != level:
 					if level != 0:
 						var length := (t - start) * STEP + 2.0 * CLIFF_END
@@ -386,8 +386,9 @@ static func _cliff_feet(heights: PackedFloat32Array, wet: PackedByteArray, n: in
 							out.append(PackedFloat32Array([px, pz, yaw, rise, pitch / CLIFF_PITCH]))
 					start = t
 					level = here
-					rise = 0.0
-				rise = maxf(rise, r)
+					rise = INF
+				if here != 0:
+					rise = minf(rise, r)
 	return out
 
 

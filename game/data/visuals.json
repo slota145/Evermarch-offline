@@ -55,11 +55,11 @@
 		"cactus": {"models": ["lowpoly/Cactus_1.obj", "lowpoly/Cactus_2.obj", "lowpoly/Cactus_3.obj", "lowpoly/CactusFlowers_2.obj", "lowpoly/CactusFlowers_3.obj"], "scale": 1.5, "lift": -0.05, "shadow": true},
 		"reed": {"mesh": "cattail", "shore": true, "sway": 0.05},
 		"water_rock": {"models": ["megakit/Rock_Medium_1.gltf", "megakit/Rock_Medium_2.gltf", "megakit/Rock_Medium_3.gltf"], "scale": 0.42, "lift": -0.14, "water": true},
-		"cliff_wall": {"models": ["rocks/Cliff_Wall_1.glb", "rocks/Cliff_Wall_2.glb", "rocks/Cliff_Wall_3.glb"], "scale": 1.0, "shadow": true, "cliff": true, "vertex_colors": true, "cap_tint": "736e4b", "cap_layer": "grass"},
+		"cliff_wall": {"models": ["rocks/Cliff_Wall_1.glb", "rocks/Cliff_Wall_2.glb", "rocks/Cliff_Wall_3.glb"], "scale": 1.0, "shadow": true, "cliff": true, "vertex_colors": true, "cap_tint": "8a763a", "cap_layer": "grass"},
 		"cliff_wall_glade": {"models": ["rocks/Cliff_Wall_1.glb", "rocks/Cliff_Wall_2.glb", "rocks/Cliff_Wall_3.glb"], "scale": 1.0, "shadow": true, "cliff": true, "vertex_colors": true, "cap_tint": "6b993e", "cap_layer": "grass"},
 		"cliff_wall_forest": {"models": ["rocks/Cliff_Wall_1.glb", "rocks/Cliff_Wall_2.glb", "rocks/Cliff_Wall_3.glb"], "scale": 1.0, "shadow": true, "cliff": true, "vertex_colors": true, "cap_tint": "437230", "cap_layer": "moss"},
 		"cliff_wall_swamp": {"models": ["rocks/Cliff_Wall_1.glb", "rocks/Cliff_Wall_2.glb", "rocks/Cliff_Wall_3.glb"], "scale": 1.0, "shadow": true, "cliff": true, "vertex_colors": true, "cap_tint": "526237", "cap_layer": "mud"},
-		"canyon_wall": {"models": ["rocks/Canyon_Wall_1.glb", "rocks/Canyon_Wall_2.glb", "rocks/Canyon_Wall_3.glb"], "scale": 1.0, "shadow": true, "cliff": true, "vertex_colors": true, "cap_tint": "ad945d", "cap_layer": "sand"},
+		"canyon_wall": {"models": ["rocks/Canyon_Wall_1.glb", "rocks/Canyon_Wall_2.glb", "rocks/Canyon_Wall_3.glb"], "scale": 1.0, "shadow": true, "cliff": true, "vertex_colors": true, "cap_tint": "c98a2a", "cap_layer": "sand"},
 		"snow_wall": {"models": ["rocks/Snow_Wall_1.glb", "rocks/Snow_Wall_2.glb", "rocks/Snow_Wall_3.glb"], "scale": 1.0, "shadow": true, "cliff": true, "vertex_colors": true, "cap_tint": "abb6c0", "cap_layer": "snow", "snow": 0.6},
 		"lilypad": {"models": ["lowpoly/Lilypad.obj"], "scale": 1.1, "water": true}
 	},

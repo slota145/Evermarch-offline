@@ -186,6 +186,30 @@ def stone(bm, rng, cx, cy, rx, ry, z0, z1, color_fn, sides=6, lean=0.0, top=0.6)
     return faces
 
 
+def core(bm, rng, color_fn, dim=0.82):
+    """The solid rock behind the stones: a faceted sheet that follows the wall's lean
+    and wraps round both ends, so no gap between stones shows what is behind the wall."""
+    cols = 8
+    levels = [-0.3, 0.75, 1.8, H - 0.03]
+    grid = []
+    for z in levels:
+        t = (z + 0.3) / (H + 0.3)
+        row = [bm.verts.new((-HALF_W, EDGE + 0.4, z))]
+        for k in range(cols + 1):
+            x = -HALF_W + 2 * HALF_W * k / cols
+            row.append(bm.verts.new((x, -0.04 + (EDGE - 0.1) * t + rng.uniform(-0.05, 0.05), z)))
+        row.append(bm.verts.new((HALF_W, EDGE + 0.4, z)))
+        grid.append(row)
+    faces = []
+    for a, b in zip(grid, grid[1:]):
+        for k in range(len(a) - 1):
+            faces.append(bm.faces.new((a[k], a[k + 1], b[k + 1])))
+            faces.append(bm.faces.new((a[k], b[k + 1], b[k])))
+    bm.normal_update()
+    for f in faces:
+        paint(bm, f, color_fn(f) * dim)
+
+
 def quad(bm, pts, color):
     f = bm.faces.new([bm.verts.new(p) for p in pts])
     paint(bm, f, color)
@@ -196,19 +220,19 @@ def boulders(bm, rng, pal, count, pebbles):
     for k in range(count):  # the foot of the wall: big rounded blocks leaning on it
         s = rng.uniform(0.8, 1.2)
         x = -1.6 + 3.2 * (k + rng.uniform(0.2, 0.8)) / count
-        faces = chunk(bm, rng, (s, s * 0.85, s * rng.uniform(1.1, 1.6)), (x, rng.uniform(-0.7, -0.45), -0.12),
+        faces = chunk(bm, rng, (s, s * 0.85, s * rng.uniform(1.1, 1.6)), (x, rng.uniform(-0.55, -0.38), -0.12),
                       (math.radians(rng.uniform(-14, -4)), 0, rng.uniform(0, 3.14)), points=12, color_fn=lambda f: pal["mid"])
         for f in faces:
             paint(bm, f, lit(rng, pal, f.normal))
     for _ in range(pebbles):
         s = rng.uniform(0.14, 0.3)
-        faces = chunk(bm, rng, (s * 1.3, s, s * 0.7), (rng.uniform(-2.0, 2.0), rng.uniform(-1.5, -0.9), -0.03),
+        faces = chunk(bm, rng, (s * 1.3, s, s * 0.7), (rng.uniform(-1.8, 1.8), rng.uniform(-1.0, -0.65), -0.03),
                       (0, 0, rng.uniform(0, 3.14)), points=7, color_fn=lambda f: pal["mid"])
         for f in faces:
             paint(bm, f, lit(rng, pal, f.normal))
 
 
-def cap(bm, rng, top_col, side_col, thickness=0.2, overhang=0.12, lumpy=0.0):
+def cap(bm, rng, top_col, side_col, thickness=0.2, overhang=0.12, lumpy=0.0, side_alpha=1.0):
     """The ragged edge of the plateau's turf: the game brings the terrain itself to
     EDGE behind the face, so this is only a narrow strip in front of it (over the
     columns' tops), dipping under the ground behind, with a fringe hanging down."""
@@ -222,7 +246,7 @@ def cap(bm, rng, top_col, side_col, thickness=0.2, overhang=0.12, lumpy=0.0):
         front_low.append(bm.verts.new((x, y + 0.04, z - thickness)))
         back.append(bm.verts.new((x, EDGE + 0.3, H - 0.14)))
     for k in range(n - 1):
-        paint(bm, bm.faces.new((front_low[k], front_low[k + 1], front_top[k + 1], front_top[k])), side_col * rng.uniform(0.9, 1.1))
+        paint(bm, bm.faces.new((front_low[k], front_low[k + 1], front_top[k + 1], front_top[k])), side_col * rng.uniform(0.9, 1.1), side_alpha)
         shade_k = rng.uniform(0.93, 1.0)
         paint(bm, bm.faces.new((front_top[k], front_top[k + 1], back[k + 1])), top_col() * shade_k, 0.0)
         paint(bm, bm.faces.new((front_top[k], back[k + 1], back[k])), top_col() * shade_k, 0.0)
@@ -243,8 +267,8 @@ def wall(rng, pal, color_fn=None, columns=(4, 6), ledges=0.7, sides=6):
     into the plateau, shorter ones stacked in front of them, boulders at the foot
     (added by the caller). A dark backing shows in the cracks."""
     bm = bmesh.new()
-    quad(bm, [(-HALF_W, 0.12, -0.3), (HALF_W, 0.12, -0.3), (HALF_W, EDGE - 0.08, H), (-HALF_W, EDGE - 0.08, H)], pal["crack"])
     fn = color_fn or (lambda f: lit(rng, pal, f.normal))
+    core(bm, rng, fn)
     count = rng.randint(*columns)
     widths = [rng.uniform(0.6, 1.5) for _ in range(count)]
     total = sum(widths)
@@ -255,10 +279,10 @@ def wall(rng, pal, color_fn=None, columns=(4, 6), ledges=0.7, sides=6):
         cy = rng.uniform(0.3, 0.42)
         if rng.random() < ledges:  # two stacked blocks, the upper one set back
             split = H * rng.uniform(0.3, 0.62)
-            stone(bm, rng, cx, cy - rng.uniform(0.08, 0.2), w * 0.6, 0.55, -0.3, split, fn, sides, 0.16, 0.7)
-            stone(bm, rng, cx + rng.uniform(-0.08, 0.08), cy + 0.16, w * 0.55, 0.5, split - 0.25, H - rng.uniform(0.02, 0.12), fn, sides, 0.14, 0.72)
+            stone(bm, rng, cx, cy - rng.uniform(0.08, 0.2), w * 0.68, 0.55, -0.3, split, fn, sides, 0.16, 0.7)
+            stone(bm, rng, cx + rng.uniform(-0.08, 0.08), cy + 0.16, w * 0.64, 0.5, split - 0.25, H - rng.uniform(0.02, 0.12), fn, sides, 0.14, 0.72)
         else:
-            stone(bm, rng, cx, cy, w * 0.58, 0.55, -0.3, H - rng.uniform(0.02, 0.1), fn, sides, 0.28, 0.72)
+            stone(bm, rng, cx, cy, w * 0.66, 0.55, -0.3, H - rng.uniform(0.02, 0.1), fn, sides, 0.28, 0.72)
         x += w
     count = rng.randint(3, 4)
     for k in range(count):  # middle row: shorter blocks leaning on the wall
@@ -290,7 +314,7 @@ def canyon_wall(seed):
         return shade(rng, STRATA[(first + k) % len(STRATA)], f.normal, 0.05)
 
     bm = bmesh.new()
-    quad(bm, [(-HALF_W, 0.12, -0.3), (HALF_W, 0.12, -0.3), (HALF_W, EDGE - 0.08, H), (-HALF_W, EDGE - 0.08, H)], Vector((0.36, 0.15, 0.10)))
+    core(bm, rng, strata, 0.78)
     z = -0.3
     k = 0
     while z < H - 0.05:  # stacked eroded layers, every other one set back
@@ -298,14 +322,14 @@ def canyon_wall(seed):
         x = -HALF_W
         while x < HALF_W - 0.05:
             w = min(rng.uniform(1.2, 2.0), HALF_W - x)
-            prism(bm, rng, x + w * 0.5, 0.22 + 0.42 * max(0.0, z) / H + (0.12 if k % 2 else 0.0) + rng.uniform(-0.06, 0.06), w * 0.58, 0.72,
-                  z, z + h + 0.03, strata, 6, 0.95)
+            prism(bm, rng, x + w * 0.5, 0.22 + 0.42 * max(0.0, z) / H + (0.12 if k % 2 else 0.0) + rng.uniform(-0.06, 0.06), w * 0.64, 0.72,
+                  z, min(z + h + 0.03, H - 0.1), strata, 6, 0.95)
             x += w
         z += h
         k += 1
     pal = {"light": STRATA[2], "mid": STRATA[1], "dark": STRATA[0], "crack": STRATA[0]}
     boulders(bm, rng, pal, rng.randint(1, 2), 4)
-    cap(bm, rng, lambda: Vector((1.0, 1.0, 1.0)), STRATA[4], thickness=0.3, overhang=0.2)
+    cap(bm, rng, lambda: Vector((1.0, 1.0, 1.0)), Vector((0.8, 0.8, 0.8)), thickness=0.22, overhang=0.2, side_alpha=0.0)  # sand all round
     return bm
 
 
