@@ -30,7 +30,10 @@ GLOW_BAND = 70     # px from the background where pink glow halos are split
 # Strong-glow mode for magic items whose light/mist fills a wide halo (bright gold,
 # icy mist): split also dense and violet-tinted mixes. Not for sheets with real pink or
 # purple details (potions, ribbons, stariron), which it would discolour.
-GLOW_SHEETS = {"fire_staff", "frost_staff", "holy_staff"}
+# Sheet -> tiers cut in strong-glow mode (None = all six). Mythril (T6) armour glows,
+# but its T5 neighbour is purple stariron, so only T6 there.
+GLOW_SHEETS = {"fire_staff": None, "frost_staff": None, "holy_staff": None,
+               "plate_hands": {6}, "plate_feet": {6}, "plate_head": {6}, "plate_chest": {6}}
 GLOW_HUE = (255.0, 352.0)
 GLOW_MAX_A_STRONG = 1.0
 GLOW_BAND_STRONG = 260
@@ -116,7 +119,10 @@ def main() -> int:
         for col in range(3):
             y0, y1 = round(row * h / 2), round((row + 1) * h / 2)
             x0, x1 = round(col * w / 3), round((col + 1) * w / 3)
-            cells.append(cut_cell(img[y0:y1, x0:x1], args.glow or args.base in GLOW_SHEETS))
+            tier = row * 3 + col + 1
+            tiers = GLOW_SHEETS.get(args.base, set())
+            glow = args.glow or (args.base in GLOW_SHEETS and (tiers is None or tier in tiers))
+            cells.append(cut_cell(img[y0:y1, x0:x1], glow))
     # One shared square crop (relative to the cell) for all six: keeps tier sizes.
     ch = min(c.shape[0] for c in cells)
     cw = min(c.shape[1] for c in cells)
