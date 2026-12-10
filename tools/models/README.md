@@ -55,3 +55,15 @@ Nowa referencja bez plecaka; z widoku z przodu usunięto filtrem medianowym nary
 - `adventurer_lowpoly_parts.glb`: 6 części (głowa, tors, ręce, spodnie, buty, pas z sakwą).
 - Porównanie: `compare_lowpoly_sheet.png`, `compare_lowpoly_closeup.png`, `compare_uv_atlas.png` (po lewej stary atlas, po prawej nowy).
   Render: `blender -b -P tools/models/render_tripo_compare.py -- <katalog> out.png` (pliki `dec_base.glb`, `lp_*.glb`).
+
+### Zakładanie i zdejmowanie zbroi (`armor_swap/`)
+
+Dwie referencje Gemini (ciało w bieliźnie, ta sama postać w płytowej zbroi), z każdej Tripo wygenerowało
+widoki z czterech stron (`tripo_multiview.png`), potem: siatka low-poly → `uv_unwrap` → tekstura z 4 widoków → rig (biped).
+- `body_rigged.glb`: ciało, 3197 trójkątów; `plate_character_rigged.glb`: postać w zbroi, 4958 trójkątów (obie 78 kości Tripo).
+- `tools/models/fit_armor.py` (`blender -b -P fit_armor.py -- body.glb armor.glb out.glb [out.blend]`):
+  ustawia każdą kość zbroi w pozycji kości ciała, wypieka to w siatkę zbroi i podpina ją pod szkielet ciała
+  (te same nazwy kości = te same wagi), usuwa głowę zbroi, a ciało dzieli raycastem na `Body_Visible` i `Body_UnderArmor`.
+- `body_with_plate.glb`: jeden szkielet i trzy siatki. Bez zbroi: `Body_Visible` + `Body_UnderArmor`.
+  W zbroi: `Body_Visible` (głowa, szyja, 733 trójkąty) + `Armor_Plate` (4488 trójkątów), a `Body_UnderArmor` ukryte.
+- Podgląd: `blender -b body_with_plate.blend -P tools/models/render_armor_swap.py -- x out.png`.
