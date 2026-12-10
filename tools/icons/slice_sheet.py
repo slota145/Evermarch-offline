@@ -33,7 +33,8 @@ GLOW_BAND = 70     # px from the background where pink glow halos are split
 # Sheet -> tiers cut in strong-glow mode (None = all six). Mythril (T6) armour glows,
 # but its T5 neighbour is purple stariron, so only T6 there.
 GLOW_SHEETS = {"fire_staff": None, "frost_staff": None, "holy_staff": None,
-               "plate_hands": {6}, "plate_feet": {6}, "plate_head": {6}, "plate_chest": {6}}
+               "plate_hands": {6}, "plate_feet": {6}, "plate_head": {6}, "plate_chest": {6},
+               "horse": {6}, "ox": {6}}
 GLOW_HUE = (255.0, 352.0)
 # Sheets with clear glass: the magenta shows through it and tints it pink. There,
 # pink-hued pixels inside the item get their magenta cast removed (pink -> neutral grey).
