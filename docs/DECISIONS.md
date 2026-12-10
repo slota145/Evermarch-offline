@@ -15,7 +15,7 @@ Najnowsze na górze.
 
 | # | Decyzja | Uzasadnienie | Źródło |
 |---|---|---|---|
-| D-190 | Metal T6 to **mythril** (ruda i sztabka mythrilu) zamiast smoczej stali (zmienia D-173). Żyła ma jasny, srebrzysto-niebieski kolor i **lekko świeci** – pole `glow` w `resource_nodes.json` (siła emisji materiału, bez źródła światła, więc tanie na telefonie) | Autor chciał bajkowy, rozpoznawalny metal najwyższego tieru; świecenie wyróżnia żyłę z daleka | Autor |
+| D-190 | Metal T6 to **mythril** (ruda i sztabka mythrilu) zamiast smoczej stali (zmienia D-173). Żyła ma jasny, srebrzysto-niebieski kolor i **lekko świeci** – pole `glow` w `resource_nodes.json` (siła emisji materiału, bez źródła światła, więc tanie na telefonie); `glow_pulse` (0–1) to siła pulsowania, cykl ok. 2,6 s. Mythril: `glow` 0.7, `glow_pulse` 0.6. Świecenie ma kolor żyły, a nie białe, żeby w szczycie pulsu kryształy nie przepalały się do bieli | Autor chciał bajkowy, rozpoznawalny metal najwyższego tieru; świecenie wyróżnia żyłę z daleka | Autor |
 
 ## 2026-12-10: G1, ozdoby i zwierzęta z paczek CC0
 
@@ -25,6 +25,7 @@ Najnowsze na górze.
 | D-186 | Które modele rysują dany rodzaj ozdoby (`decor_models`) i potwora (`monster_models`), decyduje `data/visuals.json`: lista plików (losowany jeden na miejsce), skala, wiatr, cień, „na wodzie” (lilie), „przy brzegu” (pałki). Ozdoby to nadal MultiMesh (jeden na wariant modelu), bez kolizji | Dane zamiast kodu; koszt na telefonie jak dotąd | Claude |
 | D-187 | **Pałki wodne** budujemy w kodzie (kępa łodyg z brązowymi kolbami i liśćmi), bo żadna paczka CC0 w tym stylu ich nie ma. Rosną tylko przy wodzie na bagnach | Brak gotowego modelu | Claude |
 | D-189 | **Drzewa** z tej samej paczki (MegaKit): liściaste zamiast dębów z brył, sosny (także w lesie i na wyżynach), martwe drzewa na bagnach. Pobieranie płaskiej paczki Ultimate Nature z Google Drive było zablokowane limitem, a MegaKit pasuje stylem do krzewów i skał. Kora jest **odchudzana w Blenderze** skryptem `tools/models/slim_trees.py` (z ~3–6,5 tys. do ~1,1–2,8 tys. trójkątów na drzewo), liście zostają. W lesie 80 drzew liściastych i 30 sosen na sektor. Sosny na śniegu dostają w shaderze **śnieżną czapę** na górnych ścianach (`snow` w danych) | Spójny styl; budżet telefonu (kamera z góry nie widzi kory) | Autor / Claude |
+| D-190 | **Poprawki po teście na telefonie.** (1) Czarne plamy w koronach i krzewach: przezroczyste piksele tekstur liści miały czarny kolor, a mipmapy i kompresja na telefonie wciągały go w krawędzie liści. Dlatego wypełniamy je kolorem sąsiednich liści (alpha bleeding) i wycinamy liście od progu przezroczystości co najmniej 0,45. (2) Poszarpane pnie: kora upraszczana łagodniej (drzewa ~1,6–3,5 tys. trójkątów), za to w lesie 65 drzew liściastych i 24 sosny na sektor. (3) Kamera: przybliżenie do 4 m, maksymalne oddalenie 22 m zamiast 32, domyślnie 14 m. Postacie wydają się większe bez zmiany ich skali | Zrzuty ekranu autora z telefonu | Autor / Claude |
 | D-188 | **Dzik i niedźwiedź** zostają na razie szarymi bryłami: Quaternius nie ma ich w tym stylu, a inne paczki CC0 nie pasują wyglądem. Można je później wygenerować w Tripo (jak postacie) | Spójność stylu ważniejsza niż szybka podmiana | Claude |
 
 ## 2026-12-10: G1, świat z kodu (teren, woda, niebo, trawa, mgła)

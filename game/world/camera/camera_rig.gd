@@ -4,8 +4,8 @@ extends Node3D
 ## pitch comes from settings, distance is the zoom level.
 ## Later modes (boat, ship, flying, interior) will change these parameters.
 
-const ZOOM_MIN := 7.0
-const ZOOM_MAX := 32.0
+const ZOOM_MIN := 4.0
+const ZOOM_MAX := 22.0
 const ROTATE_SPEED_KEYS := 2.0 # rad/s
 const ROTATE_PER_PIXEL := 0.006
 const FOLLOW_SHARPNESS := 10.0
@@ -16,11 +16,11 @@ const ZOOM_SHARPNESS := 12.0
 var target: Node3D
 var yaw: float = 0.0
 var pitch_degrees: float = 50.0
-var distance: float = 22.0
+var distance: float = 14.0
 var camera: Camera3D
 var _pitch_bonus: float = 0.0
 
-var _target_distance: float = 22.0
+var _target_distance: float = 14.0
 
 
 func _ready() -> void:
