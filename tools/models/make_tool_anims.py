@@ -26,7 +26,8 @@ FINGER_CURL = 75  # degrees per finger joint, so the hands close around the hand
 GRIP_BACK = 0.004  # hand bone tail (knuckles) sits this far behind the handle axis
 
 # Key poses: frame, grip position, handle direction (pitch up from horizontal, yaw from +X; degrees),
-# spine bend forward, spine twist (left = +), hip drop.
+# spine bend forward, spine twist (left = +), hip drop (or a (forward, left, down) shift), optional hip yaw (left = +).
+# Per clip: "roll" turns the tool about its handle, "stance" moves each foot (dx, dy, yaw) from rest.
 CLIPS = {
     # Overhead pickaxe strike straight down in front, for ore and stone.
     "mine": dict(length=32, tool=(0.34, 0.11), keys=[
@@ -37,13 +38,16 @@ CLIPS = {
         (21, (0.20, -0.03, 0.49), (-60, 0), 32, 0, 0.045),
         (27, (0.10, -0.03, 0.76), (60, 0), 12, 0, 0.02),
     ]),
-    # Diagonal axe chop down into a trunk in front, swung from over the right shoulder.
-    "woodcut": dict(length=30, tool=(0.36, 0.08), upper_hand="L", keys=[
-        (0, (-0.04, -0.12, 0.98), (135, -160), -5, -25, 0.0),
-        (6, (-0.05, -0.13, 1.00), (140, -158), -7, -28, 0.0),
-        (13, (0.20, 0.03, 0.62), (-35, 25), 15, 15, 0.025),
-        (18, (0.19, 0.03, 0.61), (-38, 27), 16, 16, 0.03),
-        (24, (0.08, -0.06, 0.84), (60, -60), 4, -8, 0.01),
+    # Horizontal felling swing into a standing trunk in front: side-on stance (left foot towards the tree),
+    # the axe comes round from behind the right shoulder at waist height. Roll 90 turns the blade into the swing.
+    "woodcut": dict(length=30, tool=(0.36, 0.08), roll=90,
+                    stance={"L": (0.10, 0.03, 10), "R": (-0.12, -0.05, -50)}, keys=[
+        (0, (-0.07, -0.22, 0.80), (30, -165), 0, -30, (-0.03, 0, 0.03), -35),
+        (6, (-0.09, -0.23, 0.82), (36, -172), -2, -34, (-0.04, 0, 0.03), -38),
+        (10, (0.10, -0.24, 0.64), (8, -95), 5, -12, (0.0, 0, 0.04), -24),
+        (13, (0.29, -0.02, 0.53), (-3, 10), 12, 14, (0.04, 0, 0.05), -6),
+        (18, (0.28, -0.01, 0.53), (-4, 14), 13, 16, (0.045, 0, 0.05), -4),
+        (24, (0.10, -0.19, 0.68), (14, -90), 4, -12, (0.0, 0, 0.04), -24),
     ]),
 }
 spec = CLIPS[CLIP]
@@ -71,8 +75,8 @@ def empty(name, loc=(0, 0, 0), parent=None):
 
 
 def handle_euler(pitch, yaw):
-    # Local +X of the grip points along the handle towards the tool head.
-    return Euler((0.0, -math.radians(pitch), math.radians(yaw)), "XYZ")
+    # Local +X of the grip points along the handle towards the tool head; the head leads along local -Z.
+    return Euler((math.radians(spec.get("roll", 0)), -math.radians(pitch), math.radians(yaw)), "XYZ")
 
 
 grip = empty("Grip")
@@ -122,10 +126,12 @@ for pb in pbones:
 # Legs: feet pinned at rest, knees forward; feet keep their rest orientation.
 for side in ("L", "R"):
     foot = bones[f"{side}_Foot"]
-    pin = empty(f"{side}_FootPin", arm.matrix_world @ foot.head_local)
-    ik(f"{side}_CalfTwist01", pin, 3, (0.5, foot.head_local.y, 0.3), -90)
+    dx, dy, foot_yaw = spec.get("stance", {}).get(side, (0, 0, 0))
+    turn = Matrix.Rotation(math.radians(foot_yaw), 4, "Z")
+    pin = empty(f"{side}_FootPin", arm.matrix_world @ foot.head_local + Vector((dx, dy, 0)))
+    ik(f"{side}_CalfTwist01", pin, 3, turn @ Vector((0.5, 0, 0.3)) + Vector((pin.location.x, pin.location.y, 0)), -90)
     keep = empty(f"{side}_FootRot")
-    keep.matrix_world = arm.matrix_world @ foot.matrix_local
+    keep.matrix_world = turn @ arm.matrix_world @ foot.matrix_local
     c = pbones[f"{side}_Foot"].constraints.new("COPY_ROTATION")
     c.target = keep
 
@@ -139,7 +145,7 @@ def world_rot_basis(bone_name, rot: Quaternion) -> Quaternion:
 
 hip_rest = bones["Hip"].matrix_local.to_3x3()
 keys = spec["keys"] + [(spec["length"],) + spec["keys"][0][1:]]  # loop back to the first pose
-for frame, pos, (pitch, yaw), bend, twist, drop in keys:
+for frame, pos, (pitch, yaw), bend, twist, drop, *rest in keys:
     grip.location = pos
     grip.rotation_euler = handle_euler(pitch, yaw)
     grip.keyframe_insert("location", frame=frame)
@@ -149,8 +155,11 @@ for frame, pos, (pitch, yaw), bend, twist, drop in keys:
     for name in SPINE:
         pbones[name].rotation_quaternion = world_rot_basis(name, share)
         pbones[name].keyframe_insert("rotation_quaternion", frame=frame)
-    pbones["Hip"].location = hip_rest.inverted() @ Vector((0, 0, -drop))
+    pbones["Hip"].location = hip_rest.inverted() @ (Vector((drop[0], drop[1], -drop[2])) if isinstance(drop, tuple) else Vector((0, 0, -drop)))
     pbones["Hip"].keyframe_insert("location", frame=frame)
+    hip_yaw = Quaternion((0, 0, 1), math.radians(rest[0] if rest else 0))
+    pbones["Hip"].rotation_quaternion = world_rot_basis("Hip", hip_yaw)
+    pbones["Hip"].keyframe_insert("rotation_quaternion", frame=frame)
 
 # Tool for the preview only: a handle through the grip with a head at its +X end.
 tool_len, head_len = spec["tool"]
@@ -211,7 +220,7 @@ if PREVIEW:
     tmp = os.path.splitext(PREVIEW)[0] + "_cells"
     os.makedirs(tmp, exist_ok=True)
     import numpy as np
-    views = [Vector((0.25, -1, 0.2)), Vector((1, -0.7, 0.3))]  # side, front-right
+    views = [Vector((0.25, -1, 0.2)), Vector((1, -0.7, 0.3)), Vector((0.01, -0.01, 1))]  # side, front-right, top
     sheet = np.zeros((400 * len(views), 320 * len(frames), 4), dtype=np.float32)
     for r, d in enumerate(views):
         d.normalize()
