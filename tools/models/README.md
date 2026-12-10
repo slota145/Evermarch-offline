@@ -63,12 +63,17 @@ widoki z czterech stron (`tripo_multiview.png`), potem: siatka low-poly → `uv_
 - `body_rigged.glb`: ciało, 3197 trójkątów; `plate_character_rigged.glb`: postać w zbroi, 4958 trójkątów (obie 78 kości Tripo).
 - `tools/models/fit_armor.py` (`blender -b -P fit_armor.py -- body.glb armor.glb out.glb [--helmet helmet.glb] [--blend out.blend]`):
   ustawia każdą kość zbroi w pozycji kości ciała, wypieka to w siatkę zbroi i podpina ją pod szkielet ciała
-  (te same nazwy kości = te same wagi), usuwa głowę zbroi i dzieli zbroję na sloty według dominującej kości:
-  `Armor_Torso`, `Armor_Gloves` (przedramiona + dłonie), `Armor_Boots` (kolana, łydki, stopy). Hełm
+  (te same nazwy kości = te same wagi), usuwa głowę zbroi i tnie zbroję oraz ciało płaszczyznami prostopadłymi
+  do kończyn (łokieć: początek przedramienia, kolano: 3,5 cm nad łydką), więc granice slotów są proste i identyczne
+  na zbroi i na ciele: `Armor_Torso`, `Armor_Gloves` (przedramiona + dłonie), `Armor_Boots` (kolana, łydki, stopy).
+  Naramienniki są usztywnione: wierzchołki ramienia blisko stawu barkowego dostają do 90% wagi obojczyka
+  (`PAULDRON_R`, `PAULDRON_KEEP`), więc przy ruchach ręki prawie się nie wyginają. Hełm
   (`plate_helmet.glb`, Tripo text-to-model) jest skalowany do głowy i przypięty w 100% do kości `Head`.
   Ciało dzielone raycastem na `Body_Visible` i `Body_Under_<Slot>` (twarz pod otwartym hełmem zostaje widoczna).
 - W grze: widać `Body_Visible`; dla każdego slotu albo `Armor_<Slot>` (założony), albo `Body_Under_<Slot>` (pusty).
 - `body_armor_slots.glb`: ciało z referencji; `adventurer_armor_slots.glb`: ta sama zbroja na bohaterze w koszuli;
   `dwarf_armor_slots.glb`: na krępej sylwetce z `make_body_variant.py` (`-- body.glb out.glb dwarf|tall`,
   przeskalowane kości wypieczone jako nowa poza spoczynkowa). Żadna z tych wersji nie wymagała nowej generacji.
-- Podgląd kombinacji slotów: `blender -b out.blend -P tools/models/render_armor_slots.py -- out.png`.
+- Podgląd kombinacji slotów: `blender -b out.blend -P tools/models/render_armor_slots.py -- out.png`
+  (`slots_sheet.png`, `slots_on_adventurer.png`, `slots_on_dwarf.png`); z `--poses` zbroja w pozach chodu i
+  unoszenia rąk (`slots_poses.png`). `pauldron_before_after.png`: naramienniki przed (góra) i po usztywnieniu (dół).
