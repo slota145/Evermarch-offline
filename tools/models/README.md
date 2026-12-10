@@ -25,12 +25,13 @@ prawie jej nie widzi. Skrypt upraszcza tylko korę (Decimate do podanej liczby t
 
 ```
 blender -b -P tools/models/slim_trees.py -- <MegaKit>/glTF game/assets/nature/trees \
-  CommonTree_2:400 CommonTree_3:400 CommonTree_4:400 CommonTree_5:400 \
-  Pine_1:300 Pine_2:300 Pine_4:300 Pine_5:300 DeadTree_1:900 DeadTree_2:900 DeadTree_3:900
+  CommonTree_2:1800 CommonTree_3:2000 CommonTree_4:1600 CommonTree_5:2000 \
+  Pine_1:1300 Pine_2:1300 Pine_4:1300 Pine_5:600 DeadTree_1:2400 DeadTree_2:2400 DeadTree_3:2400
 ```
 
-Potem zmniejsz tekstury do 512 px. Trójkąty: drzewa liściaste ~1400–2200, sosny ~1400–1600, martwe ~1100–1300
-(wcześniej 3200–6600).
+Potem zmniejsz tekstury do 512 px i wypełnij przezroczyste piksele liści ich kolorem (alpha bleeding), inaczej
+na telefonie w koronach pojawiają się czarne plamy. Trójkąty: drzewa liściaste ~2400–3500, sosny ~1600–2500,
+martwe ~2400 (wcześniej 3200–6600). Mocniejsze upraszczanie szarpało pnie.
 
 ## Eksperyment: postać modułowa (poza grą)
 

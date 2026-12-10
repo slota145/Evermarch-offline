@@ -531,7 +531,10 @@ static func _model_material(src: Material, tint: Color, sway: float, linear_colo
 			sm.set_shader_parameter("use_tex", true)
 		sm.set_shader_parameter("use_vertex_color", b.vertex_color_use_as_albedo)
 		if b.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
-			sm.set_shader_parameter("alpha_cut", b.alpha_scissor_threshold if b.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR else 0.5)
+			# At least 0.45: half-transparent leaf edges blurred by mipmaps looked like
+			# dark blotches on phones.
+			var cut := b.alpha_scissor_threshold if b.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR else 0.5
+			sm.set_shader_parameter("alpha_cut", maxf(cut, 0.45))
 	sm.set_shader_parameter("tint", c)
 	sm.set_shader_parameter("sway", sway)
 	return sm
