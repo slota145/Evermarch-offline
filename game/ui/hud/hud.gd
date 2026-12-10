@@ -24,6 +24,10 @@ const SKILL_SLOTS := 6
 const RING_HOLE_CENTER := Vector2(167, 172)
 const RING_HOLE_RADIUS := 99.0
 const TEXT_OUTLINE := Color(0.06, 0.04, 0.03)
+## Padding of the skill buttons inside the action bar frame (px).
+const SKILL_BAR_SIDE := 50.0
+const SKILL_BAR_TOP := 20.0
+const SKILL_BAR_BOTTOM := 14.0
 
 
 ## Circle the minimap is clipped to (clip_children).
@@ -75,6 +79,7 @@ func _ready() -> void:
 	_build()
 	ScreenLayout.layout_changed.connect(_apply_layout)
 	Settings.changed.connect(_update_joystick_visibility)
+	Settings.changed.connect(func() -> void: _apply_layout(ScreenLayout.is_portrait))
 	get_viewport().size_changed.connect(_apply_safe_area)
 	_apply_layout(ScreenLayout.is_portrait)
 	_update_joystick_visibility()
@@ -465,12 +470,12 @@ func _apply_layout(is_portrait: bool) -> void:
 	_place_party_box()
 	_skill_bar.add_theme_stylebox_override("panel", _skill_bar_style(is_portrait))
 	if is_portrait:
-		_size_minimap(190.0)
+		_size_minimap(190.0 * Settings.data.minimap_scale)
 		_skills.columns = 3
 		# Joystick: bottom-left 55% x 35%.
 		_set_anchor_rect(_joystick, Rect2(0, 0.65, 0.55, 0.35))
 	else:
-		_size_minimap(250.0)
+		_size_minimap(250.0 * Settings.data.minimap_scale)
 		_skills.columns = 6
 		_set_anchor_rect(_joystick, Rect2(0, 0.45, 0.4, 0.55))
 	_place(_minimap, Vector2(1, 0), Vector2(1, 0), Vector2(-_minimap.custom_minimum_size.x, 0))
@@ -531,13 +536,19 @@ func _place_target_panel() -> void:
 	_place(_target_panel, Vector2(0.5, 0), Vector2(0.5, 0), Vector2(-_target_panel.get_combined_minimum_size().x / 2.0, y))
 
 
-## Forged iron bar behind the skills (landscape: one long row; portrait: 3 x 2 block).
+## Forged iron bar behind the skills: one bar per row of buttons (landscape one long
+## row, portrait two rows of three), each scaled to its row so the curled ends keep
+## their shape.
 func _skill_bar_style(is_portrait: bool) -> StyleBox:
-	var sb := UiSkin.style(&"actionbar_frame", 0.0, 0.9 if not is_portrait else 0.75)
-	sb.content_margin_left = 46 if not is_portrait else 36
-	sb.content_margin_right = 46 if not is_portrait else 36
-	sb.content_margin_top = 22
-	sb.content_margin_bottom = 14
+	var sb := UiSkin.style(&"actionbar_frame", 0.0)
+	sb.fit_height = true
+	sb.rows = 2 if is_portrait else 1
+	sb.content_margin_left = SKILL_BAR_SIDE
+	sb.content_margin_right = SKILL_BAR_SIDE
+	sb.content_margin_top = SKILL_BAR_TOP
+	sb.content_margin_bottom = SKILL_BAR_BOTTOM
+	# Between the two rows: the bottom of the first bar and the top of the second.
+	_skills.add_theme_constant_override("v_separation", int(SKILL_BAR_TOP + SKILL_BAR_BOTTOM))
 	return sb
 
 

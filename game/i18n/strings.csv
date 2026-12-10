@@ -7,6 +7,7 @@ MENU_QUIT,Wyjście,Quit
 SETTINGS_TITLE,Ustawienia,Settings
 SETTINGS_LANGUAGE,Język,Language
 SETTINGS_UI_SCALE,Skala interfejsu,UI scale
+SETTINGS_MINIMAP_SIZE,Wielkość minimapy,Minimap size
 SETTINGS_CAMERA_ANGLE,Kąt kamery,Camera angle
 SETTINGS_JOYSTICK,Joystick ekranowy,On-screen joystick
 SETTINGS_JOYSTICK_AUTO,Automatycznie,Automatic

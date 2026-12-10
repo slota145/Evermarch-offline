@@ -146,6 +146,7 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
     - [x] Ekran wyboru i tworzenia postaci z menu (lista, postać 3D na podeście w karczmie, ekwipunek; D-209)
     - [ ] Lista postaci w grze (menu pauzy) w tym samym stylu
     - [x] HUD wg `concept-art/ui/hud_reference.jpg`: ramka postaci z paskami, banner strefy, minimapa w ramie kompasu, pasek umiejętności, przyciski z ikonami (D-213)
+    - [x] Ustawienie wielkości minimapy (70–160%) i równa rama paska umiejętności w pionie (D-216)
     - [x] Portrety postaci: 12 do wyboru w kreatorze, na kartach i w HUD (D-214)
     - [ ] Ikony umiejętności: 64 ikony na 13 arkuszach (prompty 9–21, kolejność w `tools/ui/skill_sheets.json`)
       - [x] Miecz i łuk (12 ikon)

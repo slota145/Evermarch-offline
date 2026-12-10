@@ -11,6 +11,8 @@ var _pitch: HSlider
 var _joystick: OptionButton
 var _fx: OptionButton
 var _ui_scale_value: Label
+var _minimap: HSlider
+var _minimap_value: Label
 var _pitch_value: Label
 
 
@@ -37,6 +39,11 @@ func _ready() -> void:
 	_ui_scale.drag_ended.connect(func(_c: bool) -> void: _on_ui_scale())
 	_ui_scale.value_changed.connect(func(v: float) -> void: _ui_scale_value.text = "%d%%" % roundi(v * 100))
 	box.add_child(_row("SETTINGS_UI_SCALE", _ui_scale, _ui_scale_value))
+
+	_minimap_value = Label.new()
+	_minimap = _slider(GameSettings.MINIMAP_SCALE_MIN, GameSettings.MINIMAP_SCALE_MAX, 0.05)
+	_minimap.value_changed.connect(_on_minimap)
+	box.add_child(_row("SETTINGS_MINIMAP_SIZE", _minimap, _minimap_value))
 
 	_pitch_value = Label.new()
 	_pitch = _slider(GameSettings.PITCH_MIN, GameSettings.PITCH_MAX, 1.0)
@@ -98,6 +105,8 @@ func _sync_from_settings() -> void:
 	_language.select(GameSettings.LANGUAGES.find(d.language))
 	_ui_scale.set_value_no_signal(d.ui_scale)
 	_ui_scale_value.text = "%d%%" % roundi(d.ui_scale * 100)
+	_minimap.set_value_no_signal(d.minimap_scale)
+	_minimap_value.text = "%d%%" % roundi(d.minimap_scale * 100)
 	_pitch.set_value_no_signal(d.camera_pitch)
 	_pitch_value.text = "%d°" % roundi(d.camera_pitch)
 	_joystick.select(["auto", "on", "off"].find(d.joystick_mode))
@@ -111,6 +120,12 @@ func _on_language(index: int) -> void:
 
 func _on_ui_scale() -> void:
 	Settings.data.ui_scale = _ui_scale.value
+	Settings.commit()
+
+
+func _on_minimap(v: float) -> void:
+	_minimap_value.text = "%d%%" % roundi(v * 100)
+	Settings.data.minimap_scale = v
 	Settings.commit()
 
 

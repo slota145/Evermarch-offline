@@ -26,3 +26,14 @@ func test_roundtrip() -> void:
 	var b := GameSettings.new()
 	b.from_dict(a.to_dict())
 	assert_eq(b.to_dict(), a.to_dict())
+
+
+func test_minimap_scale_clamped_and_saved() -> void:
+	var s := GameSettings.new()
+	assert_eq(s.minimap_scale, 1.0)
+	s.minimap_scale = 5.0
+	assert_eq(s.minimap_scale, GameSettings.MINIMAP_SCALE_MAX)
+	s.minimap_scale = 1.3
+	var copy := GameSettings.new()
+	copy.from_dict(s.to_dict())
+	assert_true(is_equal_approx(copy.minimap_scale, 1.3), "minimap scale round trip")
