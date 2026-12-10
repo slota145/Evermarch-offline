@@ -25,6 +25,8 @@ HAND_GAP = 0.045  # half the distance between the hands along the handle
 FINGER_CURL = 75  # degrees per finger joint, so the hands close around the handle
 THUMB_WRAP = ((0.1, 1.0), (0.9, 0.4), (0.8, -0.6))  # per thumb joint: (finger direction, palm normal)
 MAX_ROLL = math.radians(120)
+THUMB_UP = {"R": 1, "L": -1}  # palm normal = sign * (handle axis x finger direction) puts the thumb at the head end
+ELBOW_POLE = {"R": (0.0, -0.8, -0.3), "L": (0.0, 0.8, -0.3)}  # elbows point out to the sides and a little down
 TWIST_SHARE = 0.4  # part of the hand roll each of the two chained forearm twist bones adds
 WRIST_BEND = 50  # degrees the hand may turn away from the forearm to lie across the handle
 
@@ -33,13 +35,13 @@ WRIST_BEND = 50  # degrees the hand may turn away from the forearm to lie across
 # Per clip: "roll" turns the tool about its handle, "stance" moves each foot (dx, dy, yaw) from rest.
 CLIPS = {
     # Overhead pickaxe strike straight down in front, for ore and stone.
-    "mine": dict(length=32, tool=(0.34, 0.11), keys=[
-        (0, (-0.03, -0.03, 1.02), (150, 0), -8, 0, 0.0),
-        (7, (-0.05, -0.03, 1.04), (160, 0), -10, 0, 0.0),
-        (13, (0.17, -0.03, 0.93), (80, 0), 8, 0, 0.01),
-        (16, (0.21, -0.03, 0.50), (-55, 0), 30, 0, 0.04),
-        (21, (0.20, -0.03, 0.49), (-60, 0), 32, 0, 0.045),
-        (27, (0.10, -0.03, 0.76), (60, 0), 12, 0, 0.02),
+    "mine": dict(length=32, tool=(0.34, 0.11), gap=0.06, keys=[
+        (0, (-0.02, -0.03, 1.00), (140, 0), -8, 0, 0.0),
+        (7, (-0.04, -0.03, 1.02), (150, 0), -10, 0, 0.0),
+        (13, (0.24, -0.03, 0.80), (60, 0), 12, 0, 0.02),
+        (16, (0.18, -0.03, 0.46), (-20, 0), 36, 0, 0.07),
+        (21, (0.17, -0.03, 0.45), (-23, 0), 38, 0, 0.075),
+        (27, (0.14, -0.03, 0.72), (60, 0), 14, 0, 0.03),
     ]),
     # Horizontal felling swing into a standing trunk in front: side-on stance (left foot towards the tree),
     # the axe comes round from behind the right shoulder at waist height. Roll 90 turns the blade into the swing.
@@ -91,8 +93,12 @@ for e in hand_o.values():
     e.rotation_mode = "QUATERNION"
 
 
-def ik(bone, target, chain, pole_loc, pole_angle, lock_tip=True):
+def ik(bone, target, chain, pole_loc, pole_angle, lock_tip=True, pole_bone=None):
     pole = empty(f"{bone}_Pole", pole_loc)
+    if pole_bone:  # the pole rides on a bone (elbows keep pointing away from the chest as the torso turns)
+        pole.parent, pole.parent_type, pole.parent_bone = arm, "BONE", pole_bone
+        bpy.context.view_layer.update()
+        pole.matrix_world = Matrix.Translation(pole_loc)
     c = pbones[bone].constraints.new("IK")
     c.target, c.pole_target, c.chain_count, c.pole_angle = target, pole, chain, math.radians(pole_angle)
     # The chain tip (hand / calf twist bone) stays in line with its parent and does not roll by itself.
@@ -111,8 +117,8 @@ for side in ("L", "R"):
         child.use_connect = False
     fore.tail = arm.data.edit_bones[f"{side}_Hand"].head
 bpy.ops.object.mode_set(mode="OBJECT")
-ik("R_Forearm", wrist_t["R"], 2, (-0.25, -0.45, 0.45), -90, lock_tip=False)
-ik("L_Forearm", wrist_t["L"], 2, (-0.25, 0.45, 0.45), -90, lock_tip=False)
+ik("R_Forearm", wrist_t["R"], 2, ELBOW_POLE["R"], -90, lock_tip=False, pole_bone="Spine02")
+ik("L_Forearm", wrist_t["L"], 2, ELBOW_POLE["L"], -90, lock_tip=False, pole_bone="Spine02")
 for side in ("L", "R"):  # the forearm must not spin about its own axis, that would wring the elbow
     pbones[f"{side}_Forearm"].lock_ik_y = True
 # Tripo hand bones are not mirrored: the palm is bone +Z on the right hand and -Z on the left.
@@ -192,7 +198,26 @@ def hand_state(side):
 
 
 def grip_centre(side):
-    return grip.matrix_world @ Vector(((1 if side == upper else -1) * HAND_GAP, 0, 0))
+    return grip.matrix_world @ Vector(((1 if side == upper else -1) * spec.get("gap", HAND_GAP), 0, 0))
+
+
+def aim_elbows():
+    """Tripo arm bones are not mirrored, so the IK pole angle that sends the elbow towards its pole differs per
+    side: try the four quarter turns on a few frames and keep the one that leaves the elbow nearest the pole."""
+    for side in ("R", "L"):
+        con = pbones[f"{side}_Forearm"].constraints["IK"]
+        totals = {}
+        for angle in (-90, 0, 90, 180):
+            con.pole_angle = math.radians(angle)
+            totals[angle] = 0.0
+            for frame in range(0, spec["length"], 4):
+                scene.frame_set(frame)
+                wrist_t[side].location = grip_centre(side)
+                bpy.context.view_layer.update()
+                elbow = arm.matrix_world @ pbones[f"{side}_Forearm"].head
+                totals[angle] += (elbow - con.pole_target.matrix_world.translation).length
+        con.pole_angle = math.radians(min(totals, key=totals.get))
+        print("elbow pole angle", side, min(totals, key=totals.get))
 
 
 def choose_grips():
@@ -214,7 +239,8 @@ def choose_grips():
         options = []
         for step in range(36):
             u = Vector((0, math.cos(step * math.pi / 18), math.sin(step * math.pi / 18)))
-            for sign in (1, -1):
+            # Thumbs point up the handle towards the tool head, which fixes the palm side for a direction.
+            for sign in (THUMB_UP[side],):
                 n = Vector((1, 0, 0)).cross(u) * sign
                 options.append((sum(u.dot(f) + n.dot(p) for f, p in frames), u, sign))
         _, u, sign = max(options, key=lambda o: o[0])
@@ -226,6 +252,7 @@ def solve_hands():
     """Per frame: the hand lies across the handle in its chosen grip (eased towards the forearm when the wrist
     would bend more than WRIST_BEND), the wrist goes where that puts the middle of the closed fist on the
     handle, and the hand roll is spread over the forearm twist bones."""
+    aim_elbows()
     grips = choose_grips()
     worst = {"R": 0.0, "L": 0.0}
     for frame in range(spec["length"] + 1):

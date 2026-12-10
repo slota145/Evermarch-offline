@@ -92,7 +92,11 @@ Klipy Tripo nałożone (retarget) na szkielet ciała `body_rigged.glb`, każdy j
   i `woodcut` (ścinanie stojącego drzewa: szeroki rozkrok bokiem do pnia, siekiera zza prawego barku poziomo w pień na wysokości pasa; klip ma własne ustawienie stóp `stance`, obrót ostrza `roll`, obrót i przesunięcie bioder w kluczach; `upper_hand` wybiera dłoń bliżej ostrza). Obie dłonie trzymają wirtualny trzonek: IK
   (ramię + przedramię) prowadzi nadgarstek, a dłoń ustawia się w poprzek trzonka tak, żeby przechodził on przez
   środek zaciśniętej pięści (palce z jednej strony, kciuk obejmuje z drugiej). Każda dłoń ma jeden stały chwyt
-  na cały klip, dobrany tak, by nadgarstek zginał się i skręcał jak najmniej; zgięcie jest ograniczone
+  na cały klip, dobrany tak, by nadgarstek zginał się i skręcał jak najmniej, zawsze kciukiem w stronę głowicy
+  narzędzia (`THUMB_UP`). Łokcie celują w dół i na zewnątrz (`ELBOW_POLE`, bieguny IK jadą z klatką piersiową;
+  kąt bieguna dobierany osobno dla każdej ręki, bo kości Tripo nie są lustrzane). Skrypt wypisuje największy
+  skręt dłoni względem przedramienia: powyżej ok. 90° poza jest nienaturalna i trzeba poprawić klucze (np. trzonek
+  nie może być równoległy do przedramion); zgięcie jest ograniczone
   (`WRIST_BEND`), a skręt dłoni rozkłada się na kości skrętne przedramienia, więc skóra się nie rwie. Stopy
   przypięte, tułów się pochyla, biodra opadają przy uderzeniu. Pętle 1,25–1,33 s. Kości dłoni Tripo nie są
   lustrzane: wnętrze dłoni to +Z prawej i −Z lewej. IK nie może obejmować kości dłoni (nadpisuje jej obrót).
