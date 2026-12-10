@@ -139,8 +139,8 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
   - [ ] Później: latarnie i światła w mieście nocą, deszcz/śnieg, ustawienie jakości (trawa, cienie) w opcjach
 - [ ] Ikony przedmiotów (malowane w Gemini, D-194) i odświeżony styl UI; **każdy materiał T1–T6 ma własną ikonę** (D-175)
   - [x] Potok ikon: prompty (`docs/ICON_PROMPTS.md`), cięcie arkuszy (`tools/icons/slice_sheet.py`), ikony w slotach, na rynku i w craftingu (D-195)
-  - [x] Zestawy gotowe (8/50): wszystkie surowce (kłody, kamień, ruda, włókno, zioła, skóry), miecz, mikstura leczenia
-  - [ ] Pozostałe 42 zestawy
+  - [x] Zestawy gotowe (13/50): wszystkie surowce i materiały przetworzone, miecz, mikstura leczenia
+  - [ ] Pozostałe 37 zestawów
 
 ## G2: Biomy jak na grafikach koncepcyjnych 🏞️
 Cel: każdy biom wygląda „z tej samej rodziny” co grafiki w `concept-art/biomy/` (10–15), w budżecie telefonu.
