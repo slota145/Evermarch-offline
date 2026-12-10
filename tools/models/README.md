@@ -89,7 +89,7 @@ Klipy Tripo nałożone (retarget) na szkielet ciała `body_rigged.glb`, każdy j
   `attack` (cięcie mieczem), `gather` (zbieranie roślin z ziemi);
 - ułożone ręcznie skryptem `tools/models/make_tool_anims.py` (`blender -b -P make_tool_anims.py -- body.glb mine|woodcut out.glb [--preview out.png]`),
   bo text-to-motion nie daje powtarzalnych ruchów z narzędziem: `mine` (kilof znad głowy w dół, ruda i kamień)
-  i `woodcut` (siekiera z nad prawego barku skośnie w pień). Obie dłonie trzymają wirtualny trzonek (IK), dłonie
+  i `woodcut` (siekiera znad prawego barku skośnie w pień; lewa dłoń wyżej, przy ostrzu, prawa na końcu trzonka, `upper_hand`). Obie dłonie trzymają wirtualny trzonek (IK), dłonie
   przedłużają przedramię i tylko obracają się wnętrzem do trzonka (obrót rozłożony na kości skrętne przedramienia,
   więc nadgarstek się nie rwie), palce zaciśnięte, stopy przypięte, tułów się pochyla, biodra opadają przy uderzeniu.
   Pętle 1,25–1,33 s. Kości dłoni Tripo nie są lustrzane: wnętrze dłoni to +Z prawej i −Z lewej.

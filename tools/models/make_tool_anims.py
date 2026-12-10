@@ -38,7 +38,7 @@ CLIPS = {
         (27, (0.10, -0.03, 0.76), (60, 0), 12, 0, 0.02),
     ]),
     # Diagonal axe chop down into a trunk in front, swung from over the right shoulder.
-    "woodcut": dict(length=30, tool=(0.36, 0.08), keys=[
+    "woodcut": dict(length=30, tool=(0.36, 0.08), upper_hand="L", keys=[
         (0, (-0.04, -0.12, 0.98), (135, -160), -5, -25, 0.0),
         (6, (-0.05, -0.13, 1.00), (140, -158), -7, -28, 0.0),
         (13, (0.20, 0.03, 0.62), (-35, 25), 15, 15, 0.025),
@@ -79,7 +79,10 @@ grip = empty("Grip")
 # Per hand: the IK target for the knuckles (hand bone tail) on the handle, so the curled fingers close
 # around it, and an aim point past the handle that the palm turns towards.
 targets, aims = {}, {}
-for side, sign in (("R", 1), ("L", -1)):
+# The upper hand holds the handle nearer the tool head (grip +X), the other one near the end.
+upper = spec.get("upper_hand", "R")
+for side in ("R", "L"):
+    sign = 1 if side == upper else -1
     targets[side] = empty(f"{side}_KnuckleTarget", (sign * HAND_GAP, 0, -GRIP_BACK), grip)
     aims[side] = empty(f"{side}_PalmAim", (sign * HAND_GAP, 0, 0.03), grip)
 
