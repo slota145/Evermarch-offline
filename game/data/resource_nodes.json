@@ -213,7 +213,8 @@
   "yield": 1,
   "gather_time": 4.5,
   "respawn_time": 450,
-  "color": "b8433a"
+  "color": "b9d6f2",
+  "glow": 0.45
  },
  {
   "id": "fiber_t1",

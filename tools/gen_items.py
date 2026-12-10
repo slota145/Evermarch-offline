@@ -28,11 +28,13 @@ def grow(base):
 
 # Materials per tier (D-173, D-174): pl/en names may be a list of 6 (one per tier) or a single
 # name for all tiers; node colour likewise.
-ORE_PL = ["Ruda miedzi", "Ruda żelaza", "Ruda kobaltu", "Ruda srebrzytu", "Ruda gwiezdnego żelaza", "Ruda smoczej stali"]
-ORE_EN = ["Copper ore", "Iron ore", "Cobalt ore", "Silverite ore", "Stariron ore", "Dragonsteel ore"]
-ORE_COLORS = ["c27a45", "9a9ea4", "5b7fc4", "d4dbe4", "8a7ad8", "b8433a"]
-BAR_PL = ["Sztabka miedzi", "Sztabka żelaza", "Sztabka kobaltu", "Sztabka srebrzytu", "Sztabka gwiezdnego żelaza", "Sztabka smoczej stali"]
-BAR_EN = ["Copper bar", "Iron bar", "Cobalt bar", "Silverite bar", "Stariron bar", "Dragonsteel bar"]
+ORE_PL = ["Ruda miedzi", "Ruda żelaza", "Ruda kobaltu", "Ruda srebrzytu", "Ruda gwiezdnego żelaza", "Ruda mythrilu"]
+ORE_EN = ["Copper ore", "Iron ore", "Cobalt ore", "Silverite ore", "Stariron ore", "Mythril ore"]
+ORE_COLORS = ["c27a45", "9a9ea4", "5b7fc4", "d4dbe4", "8a7ad8", "b9d6f2"]
+# Self-illumination of a node per tier (visual only; 0 = none): mythril glows softly.
+NODE_GLOW = {"ore_t6": 0.45}
+BAR_PL = ["Sztabka miedzi", "Sztabka żelaza", "Sztabka kobaltu", "Sztabka srebrzytu", "Sztabka gwiezdnego żelaza", "Sztabka mythrilu"]
+BAR_EN = ["Copper bar", "Iron bar", "Cobalt bar", "Silverite bar", "Stariron bar", "Mythril bar"]
 LOG_PL = ["Kłoda brzozowa", "Kłoda sosnowa", "Kłoda dębowa", "Kłoda cisowa", "Kłoda żelazodrzewu", "Kłoda srebrnego jesionu"]
 LOG_EN = ["Birch log", "Pine log", "Oak log", "Yew log", "Ironwood log", "Silver ash log"]
 PLANK_PL = ["Deska brzozowa", "Deska sosnowa", "Deska dębowa", "Deska cisowa", "Deska z żelazodrzewu", "Deska ze srebrnego jesionu"]
@@ -163,6 +165,8 @@ def main():
                 nodes.append({"id": f"{shape}_t{t}", "shape": shape, "item": iid, "tool_type": tool, "tier": t,
                               "charges": 3 + t, "yield": 1, "gather_time": 2.0 + 0.5 * (t - 1),
                               "respawn_time": 150 + 60 * (t - 1), "color": per_tier(color, t)})
+                if f"{shape}_t{t}" in NODE_GLOW:
+                    nodes[-1]["glow"] = NODE_GLOW[f"{shape}_t{t}"]
 
     for key, (pl, en, raw, station, weight, fixed) in REFINED.items():
         for t in TIERS:
