@@ -124,6 +124,7 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
 - [ ] Wybór jednej rodziny darmowych paczek CC0 (spójny styl low-poly), plik `ASSETS.md` ze źródłami i licencjami
 - [ ] Postacie gracza i agentów z animacjami (chód, bieg, atak, zbieranie, śmierć), potwory
 - [ ] Drzewa, skały, żyły rudy, budynki miasta i stanowiska
+  - [x] Żyła rudy żelaza: model low-poly z Blendera (3 rozmiary wg tieru, 3 stany wydobycia), generator `tools/models/gen_ore_node.py`
 - [ ] Założony ekwipunek widoczny na postaci (broń i tarcza w dłoniach, części zbroi, rękawice, peleryna/plecak; kolor/zdobienia wg tieru) – też u agentów
 - [ ] Z kodu: shader terenu, woda, niebo i oświetlenie, trawa, mgła/klimat stref (Mroczny las)
 - [ ] Ikony przedmiotów (render modeli do ikon) i odświeżony styl UI

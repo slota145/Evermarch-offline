@@ -1,10 +1,16 @@
 class_name ResourceNodeView
 extends StaticBody3D
-## Greybox visual + collider for a ResourceNodeState. Shrinks to a stump when depleted.
+## Visual + collider for a ResourceNodeState. Ore uses the low-poly model
+## (assets/models/ore_node.glb, made by tools/models/gen_ore_node.py) with three
+## mining stages; other shapes are still greybox and shrink to a stump when depleted.
+
+const ORE_MODEL := "res://assets/models/ore_node.glb"
 
 var state: ResourceNodeState
 var _full: Node3D
 var _stump: MeshInstance3D
+## Ore only: crystals left after the first half of the charges is mined.
+var _half: Node3D
 var _label: Label3D
 
 
@@ -28,10 +34,7 @@ func setup(node_state: ResourceNodeState) -> void:
 			_add_box(_full, Vector3(2.2, 1.6, 2.2) * s, Vector3(0, h, 0), color)
 			col_size = Vector3(0.9, h, 0.9) * Vector3(s, 1, s)
 		&"ore":
-			_add_box(_full, Vector3(1.6, 1.1, 1.6) * s, Vector3(0, 0.55 * s, 0), Color("6d6a64"))
-			for o: Vector3 in [Vector3(0.45, 0.8, 0.3), Vector3(-0.35, 0.6, -0.4), Vector3(0.1, 1.05, -0.1)]:
-				_add_box(_full, Vector3(0.45, 0.35, 0.45) * s, o * s, color)
-			col_size = Vector3(1.6, 1.2, 1.6) * s
+			col_size = _build_ore(def)
 		&"fiber": # a tuft of tall stalks
 			for o: Vector3 in [Vector3(0, 0, 0), Vector3(0.35, 0, 0.2), Vector3(-0.3, 0, 0.25), Vector3(0.1, 0, -0.35), Vector3(-0.25, 0, -0.2)]:
 				var h := (1.3 + 0.3 * absf(o.x + o.z)) * s
@@ -53,7 +56,8 @@ func setup(node_state: ResourceNodeState) -> void:
 	col.position.y = col_size.y / 2
 	add_child(col)
 
-	_stump = _add_box(self, Vector3(0.9, 0.3, 0.9) * s, Vector3(0, 0.15, 0), color.darkened(0.5))
+	if _half == null:
+		_stump = _add_box(self, Vector3(0.9, 0.3, 0.9) * s, Vector3(0, 0.15, 0), color.darkened(0.5))
 	_label = Label3D.new()
 	_label.text = "T%d" % def.tier
 	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -73,8 +77,12 @@ func interaction_point() -> Vector3:
 
 func _refresh() -> void:
 	var depleted := state.is_depleted()
-	_full.visible = not depleted
-	_stump.visible = depleted
+	if _half != null: # ore: full > half mined > empty crater
+		_full.visible = state.charges * 2 > state.def.charges
+		_half.visible = not depleted
+	else:
+		_full.visible = not depleted
+		_stump.visible = depleted
 	_label.modulate = Color(1, 1, 1, 0.35) if depleted else Color.WHITE
 
 
@@ -98,3 +106,64 @@ func _add_box(parent: Node3D, size: Vector3, pos: Vector3, color: Color) -> Mesh
 	inst.position = pos
 	parent.add_child(inst)
 	return inst
+
+
+## Ore model parts by name ("Medium_OreA"...), loaded once and shared by all views.
+static var _ore_meshes: Dictionary = {}
+static var _rock_mat: StandardMaterial3D
+static var _ore_mats: Dictionary = {} # tier -> StandardMaterial3D
+
+
+## Adds the ore model (size by tier: T1-2 small, T3-4 medium, T5+ large); returns
+## the collider size.
+func _build_ore(def: NodeDef) -> Vector3:
+	if _ore_meshes.is_empty():
+		var scene := (load(ORE_MODEL) as PackedScene).instantiate()
+		for mi: Node in scene.find_children("*", "MeshInstance3D", true, false):
+			_ore_meshes[String(mi.name)] = (mi as MeshInstance3D).mesh
+		scene.free()
+	var size := "Small" if def.tier <= 2 else ("Medium" if def.tier <= 4 else "Large")
+	var model := Node3D.new()
+	# Stable per-node yaw so neighbouring veins don't look stamped.
+	model.rotation.y = float(hash(state.uid) % 360) * PI / 180.0
+	# Read well from the top-down camera; the second tier of each size pair is a bit bigger.
+	var k := 1.2 + 0.08 * ((def.tier - 1) % 2)
+	model.scale = Vector3(k, k, k)
+	add_child(model)
+	_full = _add_part(model, size + "_OreA", _ore_material(def))
+	_half = _add_part(model, size + "_OreB", _ore_material(def))
+	_add_part(model, size + "_Chips", _ore_material(def))
+	var base := _add_part(model, size + "_Base", _rock_material())
+	var aabb := base.get_aabb().merge((_full as MeshInstance3D).get_aabb())
+	return Vector3(aabb.size.x * 0.8, aabb.size.y, aabb.size.z * 0.8) * k
+
+
+func _add_part(parent: Node3D, part: String, mat: Material) -> MeshInstance3D:
+	var inst := MeshInstance3D.new()
+	inst.mesh = _ore_meshes.get(part)
+	inst.material_override = mat
+	parent.add_child(inst)
+	return inst
+
+
+static func _rock_material() -> StandardMaterial3D:
+	if _rock_mat == null:
+		_rock_mat = StandardMaterial3D.new()
+		_rock_mat.vertex_color_use_as_albedo = true
+		_rock_mat.vertex_color_is_srgb = true
+		_rock_mat.roughness = 0.95
+	return _rock_mat
+
+
+## Iron ore tinted per tier: higher tiers darker and cooler.
+static func _ore_material(def: NodeDef) -> StandardMaterial3D:
+	var mat: StandardMaterial3D = _ore_mats.get(def.tier)
+	if mat == null:
+		mat = StandardMaterial3D.new()
+		mat.vertex_color_use_as_albedo = true
+		mat.vertex_color_is_srgb = true
+		mat.albedo_color = Color.WHITE.lerp(Color("aab4d0"), 0.08 * (def.tier - 1)).darkened(0.05 * (def.tier - 1))
+		mat.metallic = 0.35
+		mat.roughness = 0.45
+		_ore_mats[def.tier] = mat
+	return mat
