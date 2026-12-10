@@ -163,7 +163,9 @@ Analiza różnic: `concept-art/README.md` („Biomy: co dzieli grę od tych graf
 - [x] **3. Klify i duże skały z modeli**: segmenty ściany klifu wg referencji (`ref_klif_wyzyny_*.jpg`):
   kolumny, półki, głazy, czapa z nawisem w kolorze gruntu biomu; kanion warstwowy (pustynia), ośnieżona ściana
   z soplami (góry). Modele z `tools/models/gen_rocks.py`, stawiane ciasno wzdłuż krawędzi (flaga `cliff`).
-  Do poprawy później: referencje kanionu i śniegu, narożniki, tekstura terenu na czapie, większe formacje
+  Wierzch klifu to sam teren: stok podniesiony do poziomu płaskowyżu, segmenty wzdłuż uskoku, na górze tylko
+  rąbek darni (D-213…D-215).
+  Do poprawy później: referencje kanionu i śniegu, narożniki, większe formacje
 - [ ] **4. Gęstość i układ ozdób**: kępy zamiast losowego rozrzutu; „magnesy” – brzeg drogi, stopa klifu,
   brzeg wody; więcej drobnicy (kamyczki, liście na ziemi, krzewy z jagodami, kępy kwiatów)
 - [ ] **5. Rzeczy zrobione przez ludzi**: płoty, mostki i kładki tam, gdzie droga przecina wodę, drogowskazy

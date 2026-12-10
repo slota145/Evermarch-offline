@@ -18,6 +18,14 @@ Najnowsze na górze.
 | D-207 | Domyślny panel to **ciemny kamień**, przycisk to **drewno**; warianty `ButtonGold/Green/Red/Steel/Stone` i `HeaderLabel` w motywie. Pergaminowe okna z ciemnym tekstem dochodzą ekran po ekranie | Istniejące teksty w oknach są jasne; zmiana całego motywu naraz bez łamania czytelności | Claude (domyślne) |
 | D-208 | Tekstury 2D filtrowane z mipmapami (`default_texture_filter` = liniowy z mipmapami; ikony i UI importowane z mipmapami) | Duże malowane tekstury rysowane w małym rozmiarze nie migoczą | Claude |
 
+## 2026-12-10: Wierzch klifu to sam teren (G2, punkt 3, druga poprawka po uwagach autora)
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-213 | **Stromy stok dostaje wysokość płaskowyżu nad nim** (`SectorBuilder.compute`: nachylenie ≥ 0,6 → maksimum z otoczenia 7×7 punktów siatki). Klif w siatce terenu to uskok na jednej kratce, a trawa płaskowyżu dochodzi do samej krawędzi. Tylko wygląd: symulacja (`WorldMap`) bez zmian, stok i tak blokuje przejście | Autor: płaska „płyta” na wierzchu segmentów wyglądała źle; w referencji wierzch klifu to ta sama łąka co dalej | Autor (uwaga) + Claude |
+| D-214 | Górna krawędź uskoku jest w siatce **przesunięta o 0,5 m w stronę spadku** (poza brzegiem sektora), więc trawa zaczyna się 0,75 m za licem ściany, a stroma ścianka terenu chowa się za modelami | Bez tego między kolumnami a trawą zostawał pas gołego stoku | Claude (domyślne) |
+| D-215 | Segmenty stoją **wzdłuż uskoku w siatce** (co 3 kratki, 4 kierunki), a nie w losowych punktach stoku; czapa modelu to już tylko **wąski, postrzępiony rąbek darni z frędzlami** nad szczytami kolumn (zastępuje dużą czapę z D-211) | Ciągła ściana bez dziur; rąbek łamie prostą linię siatki | Claude (domyślne) |
+
 ## 2026-12-10: Klify jako ściany z segmentów (G2, punkt 3, poprawka po uwagach autora)
 
 | # | Decyzja | Uzasadnienie | Źródło |
