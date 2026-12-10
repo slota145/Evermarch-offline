@@ -125,9 +125,11 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
 - [ ] Postacie gracza i agentów z animacjami (chód, bieg, atak, zbieranie, śmierć), potwory
 - [ ] Drzewa, skały, żyły rudy, budynki miasta i stanowiska
   - [x] Żyła rudy żelaza: model low-poly z Blendera (3 rozmiary wg tieru, 3 stany wydobycia), generator `tools/models/gen_ore_node.py`
+  - [x] Nazwane materiały T1–T6 (miedź…smocza stal, brzoza…srebrny jesion itd.), żyła barwiona kolorem metalu (D-173)
+  - [ ] **Własny model dla każdego materiału** (D-175): 6 metali, 6 drzew, 6 skał, 6 roślin włóknistych, 6 ziół
 - [ ] Założony ekwipunek widoczny na postaci (broń i tarcza w dłoniach, części zbroi, rękawice, peleryna/plecak; kolor/zdobienia wg tieru) – też u agentów
 - [ ] Z kodu: shader terenu, woda, niebo i oświetlenie, trawa, mgła/klimat stref (Mroczny las)
-- [ ] Ikony przedmiotów (render modeli do ikon) i odświeżony styl UI
+- [ ] Ikony przedmiotów (render modeli do ikon) i odświeżony styl UI; **każdy materiał T1–T6 ma własną ikonę** (D-175)
 
 ## M9a: Nowe bronie ✅
 - [x] 7 nowych typów broni (topór bojowy, sztylet, włócznia, kusza, kostur mrozu, kostur natury, młot) z własnymi umiejętnościami i specjalizacjami, T1–T6

@@ -26,22 +26,56 @@ def grow(base):
     return out
 
 
+# Materials per tier (D-173, D-174): pl/en names may be a list of 6 (one per tier) or a single
+# name for all tiers; node colour likewise.
+ORE_PL = ["Ruda miedzi", "Ruda żelaza", "Ruda kobaltu", "Ruda srebrzytu", "Ruda gwiezdnego żelaza", "Ruda smoczej stali"]
+ORE_EN = ["Copper ore", "Iron ore", "Cobalt ore", "Silverite ore", "Stariron ore", "Dragonsteel ore"]
+ORE_COLORS = ["c27a45", "9a9ea4", "5b7fc4", "d4dbe4", "8a7ad8", "b8433a"]
+BAR_PL = ["Sztabka miedzi", "Sztabka żelaza", "Sztabka kobaltu", "Sztabka srebrzytu", "Sztabka gwiezdnego żelaza", "Sztabka smoczej stali"]
+BAR_EN = ["Copper bar", "Iron bar", "Cobalt bar", "Silverite bar", "Stariron bar", "Dragonsteel bar"]
+LOG_PL = ["Kłoda brzozowa", "Kłoda sosnowa", "Kłoda dębowa", "Kłoda cisowa", "Kłoda żelazodrzewu", "Kłoda srebrnego jesionu"]
+LOG_EN = ["Birch log", "Pine log", "Oak log", "Yew log", "Ironwood log", "Silver ash log"]
+PLANK_PL = ["Deska brzozowa", "Deska sosnowa", "Deska dębowa", "Deska cisowa", "Deska z żelazodrzewu", "Deska ze srebrnego jesionu"]
+PLANK_EN = ["Birch plank", "Pine plank", "Oak plank", "Yew plank", "Ironwood plank", "Silver ash plank"]
+STONE_PL = ["Wapień", "Piaskowiec", "Granit", "Bazalt", "Marmur", "Obsydian"]
+STONE_EN = ["Limestone", "Sandstone", "Granite", "Basalt", "Marble", "Obsidian"]
+BLOCK_PL = ["Blok wapienny", "Blok z piaskowca", "Blok granitowy", "Blok bazaltowy", "Blok marmurowy", "Blok obsydianowy"]
+BLOCK_EN = ["Limestone block", "Sandstone block", "Granite block", "Basalt block", "Marble block", "Obsidian block"]
+FIBER_PL = ["Len", "Konopie", "Bawełna", "Srebrna pokrzywa", "Nocny jedwab", "Gwiezdny len"]
+FIBER_EN = ["Flax", "Hemp", "Cotton", "Silver nettle", "Nightsilk", "Starflax"]
+CLOTH_PL = ["Tkanina lniana", "Tkanina konopna", "Tkanina bawełniana", "Tkanina pokrzywowa", "Tkanina z nocnego jedwabiu", "Tkanina z gwiezdnego lnu"]
+CLOTH_EN = ["Linen", "Hemp cloth", "Cotton cloth", "Nettle cloth", "Nightsilk cloth", "Starlinen"]
+HERB_PL = ["Rumianek", "Szałwia", "Dziurawiec", "Arnika", "Krwawnik księżycowy", "Smoczy kwiat"]
+HERB_EN = ["Chamomile", "Sage", "St John's wort", "Arnica", "Moon yarrow", "Dragonbloom"]
+_HIDE_PL = ["Cienka", "Lekka", "Średnia", "Gruba", "Twarda", "Pancerna"]
+_HIDE_EN = ["Thin", "Light", "Medium", "Thick", "Tough", "Armored"]
+HIDE_PL = [f"{a} skóra surowa" for a in _HIDE_PL]
+HIDE_EN = [f"{a} raw hide" for a in _HIDE_EN]
+LEATHER_PL = [f"{a} skóra garbowana" for a in _HIDE_PL]
+LEATHER_EN = [f"{a} leather" for a in _HIDE_EN]
+
+
+def per_tier(v, t):
+    """The tier's entry of a per-tier list, or v itself when it is shared by all tiers."""
+    return v[t - 1] if isinstance(v, list) else v
+
+
 # Raw resources: id: (pl, en, values, weight, node shape or None for loot, tool, node color)
 RAW = {
-    "log": ("Kłoda", "Log", grow([30, 90, 250]), 2.0, "tree", "axe", "4b6b3c"),
-    "stone": ("Kamień", "Stone", grow([30, 90, 250]), 3.0, "rock", "pickaxe", "8a8a84"),
-    "ore": ("Ruda żelaza", "Iron ore", grow([40, 120, 320]), 2.5, "ore", "pickaxe", "9a6b4f"),
-    "fiber": ("Włókno", "Fiber", grow([30, 90, 250]), 0.5, "fiber", "sickle", "c9b56a"),
-    "herb": ("Zioła", "Herbs", grow([40, 110, 300]), 0.3, "herb", "sickle", "6fae5a"),
-    "hide": ("Skóra surowa", "Raw hide", grow([40, 110, 300]), 1.5, None, None, ""),
+    "log": (LOG_PL, LOG_EN, grow([30, 90, 250]), 2.0, "tree", "axe", "4b6b3c"),
+    "stone": (STONE_PL, STONE_EN, grow([30, 90, 250]), 3.0, "rock", "pickaxe", "8a8a84"),
+    "ore": (ORE_PL, ORE_EN, grow([40, 120, 320]), 2.5, "ore", "pickaxe", ORE_COLORS),
+    "fiber": (FIBER_PL, FIBER_EN, grow([30, 90, 250]), 0.5, "fiber", "sickle", "c9b56a"),
+    "herb": (HERB_PL, HERB_EN, grow([40, 110, 300]), 0.3, "herb", "sickle", "6fae5a"),
+    "hide": (HIDE_PL, HIDE_EN, grow([40, 110, 300]), 1.5, None, None, ""),
 }
 # Refined: id: (pl, en, raw, station, weight, fixed values for the first tiers)
 REFINED = {
-    "plank": ("Deska", "Plank", "log", "sawmill", 1.0, [80, 300, 900]),
-    "block": ("Blok kamienny", "Stone block", "stone", "stonemason", 2.0, [80, 300, 900]),
-    "bar": ("Sztabka żelaza", "Iron bar", "ore", "smelter", 1.0, [100, 380, 1150]),
-    "cloth": ("Tkanina", "Cloth", "fiber", "loom", 0.5, []),
-    "leather": ("Skóra garbowana", "Leather", "hide", "tannery", 1.0, []),
+    "plank": (PLANK_PL, PLANK_EN, "log", "sawmill", 1.0, [80, 300, 900]),
+    "block": (BLOCK_PL, BLOCK_EN, "stone", "stonemason", 2.0, [80, 300, 900]),
+    "bar": (BAR_PL, BAR_EN, "ore", "smelter", 1.0, [100, 380, 1150]),
+    "cloth": (CLOTH_PL, CLOTH_EN, "fiber", "loom", 0.5, []),
+    "leather": (LEATHER_PL, LEATHER_EN, "hide", "tannery", 1.0, []),
 }
 REFINED_MARGIN = 1.13
 # Tools: type: (pl, en, inputs at T1 (scaled by tier), fixed values for the first tiers)
@@ -114,7 +148,7 @@ def main():
     def item(iid, category, t, weight, stack, v, pl, en, **extra):
         items.append(dict({"id": iid, "category": category, "tier": t, "weight": weight, "max_stack": stack, "value": v}, **extra))
         value[iid] = v
-        names.append((iid, f"{pl} T{t}", f"{en} T{t}"))
+        names.append((iid, f"{per_tier(pl, t)} T{t}", f"{per_tier(en, t)} T{t}"))
 
     def recipe(iid, station, inputs, time):
         recipes.append({"id": iid, "station": station,
@@ -128,7 +162,7 @@ def main():
             if shape:
                 nodes.append({"id": f"{shape}_t{t}", "shape": shape, "item": iid, "tool_type": tool, "tier": t,
                               "charges": 3 + t, "yield": 1, "gather_time": 2.0 + 0.5 * (t - 1),
-                              "respawn_time": 150 + 60 * (t - 1), "color": color})
+                              "respawn_time": 150 + 60 * (t - 1), "color": per_tier(color, t)})
 
     for key, (pl, en, raw, station, weight, fixed) in REFINED.items():
         for t in TIERS:

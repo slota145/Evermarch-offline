@@ -7,9 +7,17 @@ Najnowsze na górze.
 
 | # | Decyzja | Uzasadnienie | Źródło |
 |---|---|---|---|
-| D-173 | **Wytwarzanie trwa**: partia receptury zajmuje `time` z danych (1 s dla półproduktów, 3 s dla broni i zbroi, 5 s dla wierzchowców) razy mnożnik warsztatu. Gracz widzi pasek postępu w oknie i na HUD-zie, może przerwać. Okno można zamknąć, a praca trwa dalej. Odejście od warsztatu ją przerywa | Ankieta autora („czas + zwrot”); czasy z danych, bez nowych pól | Autor (ankieta) / Claude |
-| D-174 | Po ukończeniu **Cechu rzemieślników** (zwrot teraz **10%**, wcześniej 15%) miasto buduje dalej **ulepszenia warsztatów**: poziom 2 (deski, bloki T3 i sztabki T3; 25% szybciej, +5% zwrotu) i poziom 3 (towary T5; 50% szybciej, +10% zwrotu). Każdy warsztat ulepsza się osobno, a dostawy przyjmuje tablica przed Cechem. Kolejny warsztat wybiera się przyciskiem „Wybierz” (zmiana tylko przed pierwszą dostawą), domyślnie idzie kolejność z danych (huta pierwsza). Mieszkańcy dostarczają towary przez rynek, jak przy budynkach | Ankieta autora; ta sama mechanika co budowa budynków | Autor (ankieta) / Claude |
-| D-175 | Ulepszony warsztat ma rusztowanie w trakcie budowy i poziom na szyldzie („Huta III”). **Agenci-rzemieślnicy** korzystają z tych samych mnożników czasu i zwrotu w swoim mieście | Bonusy także dla agentów (ankieta) | Autor (ankieta) |
+| D-176 | **Wytwarzanie trwa**: partia receptury zajmuje `time` z danych (1 s dla półproduktów, 3 s dla broni i zbroi, 5 s dla wierzchowców) razy mnożnik warsztatu. Gracz widzi pasek postępu w oknie i na HUD-zie, może przerwać. Okno można zamknąć, a praca trwa dalej. Odejście od warsztatu ją przerywa | Ankieta autora („czas + zwrot”); czasy z danych, bez nowych pól | Autor (ankieta) / Claude |
+| D-177 | Po ukończeniu **Cechu rzemieślników** (zwrot teraz **10%**, wcześniej 15%) miasto buduje dalej **ulepszenia warsztatów**: poziom 2 (deski, bloki T3 i sztabki T3; 25% szybciej, +5% zwrotu) i poziom 3 (towary T5; 50% szybciej, +10% zwrotu). Każdy warsztat ulepsza się osobno, a dostawy przyjmuje tablica przed Cechem. Kolejny warsztat wybiera się przyciskiem „Wybierz” (zmiana tylko przed pierwszą dostawą), domyślnie idzie kolejność z danych (huta pierwsza). Mieszkańcy dostarczają towary przez rynek, jak przy budynkach | Ankieta autora; ta sama mechanika co budowa budynków | Autor (ankieta) / Claude |
+| D-178 | Ulepszony warsztat ma rusztowanie w trakcie budowy i poziom na szyldzie („Huta III”). **Agenci-rzemieślnicy** korzystają z tych samych mnożników czasu i zwrotu w swoim mieście | Bonusy także dla agentów (ankieta) | Autor (ankieta) |
+
+## 2026-12-10: Nazwy materiałów T1–T6
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-173 | Każdy tier surowca to **osobny, nazwany materiał** (tier nadal w nazwie). Metale: miedź, żelazo, kobalt, srebrzyt, gwiezdne żelazo, smocza stal. Drewno: brzoza, sosna, dąb, cis, żelazodrzew, srebrny jesion. Kamień: wapień, piaskowiec, granit, bazalt, marmur, obsydian. Włókno: len, konopie, bawełna, srebrna pokrzywa, nocny jedwab, gwiezdny len. Zioła: rumianek, szałwia, dziurawiec, arnika, krwawnik księżycowy, smoczy kwiat. Skóry wg grubości: cienka, lekka, średnia, gruba, twarda, pancerna | Klimat świata i czytelność tieru; przetworzone dostają nazwy od materiału (sztabka miedzi, deska dębowa, tkanina lniana, gruba skóra garbowana) | Autor (ankieta) |
+| D-174 | Nazwy i kolory węzłów per tier w `tools/gen_items.py` (listy po 6); żyła rudy barwiona kolorem metalu z `resource_nodes.json` | Dane zamiast kodu, jedno miejsce zmian | Claude |
+| D-175 | **Każdy materiał dostanie własny model węzła i własną ikonę** (G1/G2); do tego czasu modele współdzielą kształt i różnią się kolorem | Decyzja autora | Autor |
 
 ## 2026-12-10: M10c, zlecenia miejskie
 

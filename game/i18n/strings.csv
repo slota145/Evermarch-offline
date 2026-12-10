@@ -18,24 +18,24 @@ PAUSE_RESUME,Wznów,Resume
 PAUSE_MAIN_MENU,Menu główne,Main menu
 HUD_MAP,Mapa,Map
 HUD_ACTION,Akcja,Action
-ITEM_LOG_T1,Kłoda T1,Log T1
-ITEM_LOG_T2,Kłoda T2,Log T2
-ITEM_LOG_T3,Kłoda T3,Log T3
-ITEM_STONE_T1,Kamień T1,Stone T1
-ITEM_STONE_T2,Kamień T2,Stone T2
-ITEM_STONE_T3,Kamień T3,Stone T3
-ITEM_ORE_T1,Ruda żelaza T1,Iron ore T1
+ITEM_LOG_T1,Kłoda brzozowa T1,Birch log T1
+ITEM_LOG_T2,Kłoda sosnowa T2,Pine log T2
+ITEM_LOG_T3,Kłoda dębowa T3,Oak log T3
+ITEM_STONE_T1,Wapień T1,Limestone T1
+ITEM_STONE_T2,Piaskowiec T2,Sandstone T2
+ITEM_STONE_T3,Granit T3,Granite T3
+ITEM_ORE_T1,Ruda miedzi T1,Copper ore T1
 ITEM_ORE_T2,Ruda żelaza T2,Iron ore T2
-ITEM_ORE_T3,Ruda żelaza T3,Iron ore T3
-ITEM_PLANK_T1,Deska T1,Plank T1
-ITEM_PLANK_T2,Deska T2,Plank T2
-ITEM_PLANK_T3,Deska T3,Plank T3
-ITEM_BLOCK_T1,Blok kamienny T1,Stone block T1
-ITEM_BLOCK_T2,Blok kamienny T2,Stone block T2
-ITEM_BLOCK_T3,Blok kamienny T3,Stone block T3
-ITEM_BAR_T1,Sztabka żelaza T1,Iron bar T1
+ITEM_ORE_T3,Ruda kobaltu T3,Cobalt ore T3
+ITEM_PLANK_T1,Deska brzozowa T1,Birch plank T1
+ITEM_PLANK_T2,Deska sosnowa T2,Pine plank T2
+ITEM_PLANK_T3,Deska dębowa T3,Oak plank T3
+ITEM_BLOCK_T1,Blok wapienny T1,Limestone block T1
+ITEM_BLOCK_T2,Blok z piaskowca T2,Sandstone block T2
+ITEM_BLOCK_T3,Blok granitowy T3,Granite block T3
+ITEM_BAR_T1,Sztabka miedzi T1,Copper bar T1
 ITEM_BAR_T2,Sztabka żelaza T2,Iron bar T2
-ITEM_BAR_T3,Sztabka żelaza T3,Iron bar T3
+ITEM_BAR_T3,Sztabka kobaltu T3,Cobalt bar T3
 ITEM_AXE_T1,Topór T1,Axe T1
 ITEM_AXE_T2,Topór T2,Axe T2
 ITEM_AXE_T3,Topór T3,Axe T3
@@ -222,12 +222,12 @@ PARTY_NOTHING,Nie ma czego wziąć.,Nothing to take.
 PARTY_BAG_FULL,Twoja torba jest pełna.,Your bag is full.
 PARTY_LEFT_UNPAID,%s odchodzi z drużyny – nie masz srebra na zapłatę.,%s leaves the party – you can't pay.
 PARTY_LEFT_TIME,%s odchodzi z drużyny – kończy na dziś.,%s leaves the party – done for today.
-ITEM_HIDE_T1,Skóra surowa T1,Raw hide T1
-ITEM_HIDE_T2,Skóra surowa T2,Raw hide T2
-ITEM_HIDE_T3,Skóra surowa T3,Raw hide T3
-ITEM_CLOTH_T1,Tkanina T1,Cloth T1
-ITEM_CLOTH_T2,Tkanina T2,Cloth T2
-ITEM_CLOTH_T3,Tkanina T3,Cloth T3
+ITEM_HIDE_T1,Cienka skóra surowa T1,Thin raw hide T1
+ITEM_HIDE_T2,Lekka skóra surowa T2,Light raw hide T2
+ITEM_HIDE_T3,Średnia skóra surowa T3,Medium raw hide T3
+ITEM_CLOTH_T1,Tkanina lniana T1,Linen T1
+ITEM_CLOTH_T2,Tkanina konopna T2,Hemp cloth T2
+ITEM_CLOTH_T3,Tkanina bawełniana T3,Cotton cloth T3
 ITEM_SWORD_T1,Miecz T1,Sword T1
 ITEM_SWORD_T2,Miecz T2,Sword T2
 ITEM_SWORD_T3,Miecz T3,Sword T3
@@ -451,48 +451,48 @@ MAP_TIER,"Tier: T%d (surowce, potwory, strefa)","Tier: T%d (resources, monsters,
 MAP_HINT,"Dotknij sektora, by zobaczyć szczegóły.",Tap a sector to see details.
 MAP_TELEPORT,Teleportuj tutaj (dev),Teleport here (dev)
 BIOME_ENTER,Teren: %s,Terrain: %s
-ITEM_LOG_T4,Kłoda T4,Log T4
-ITEM_LOG_T5,Kłoda T5,Log T5
-ITEM_LOG_T6,Kłoda T6,Log T6
-ITEM_STONE_T4,Kamień T4,Stone T4
-ITEM_STONE_T5,Kamień T5,Stone T5
-ITEM_STONE_T6,Kamień T6,Stone T6
-ITEM_ORE_T4,Ruda żelaza T4,Iron ore T4
-ITEM_ORE_T5,Ruda żelaza T5,Iron ore T5
-ITEM_ORE_T6,Ruda żelaza T6,Iron ore T6
-ITEM_FIBER_T1,Włókno T1,Fiber T1
-ITEM_FIBER_T2,Włókno T2,Fiber T2
-ITEM_FIBER_T3,Włókno T3,Fiber T3
-ITEM_FIBER_T4,Włókno T4,Fiber T4
-ITEM_FIBER_T5,Włókno T5,Fiber T5
-ITEM_FIBER_T6,Włókno T6,Fiber T6
-ITEM_HERB_T1,Zioła T1,Herbs T1
-ITEM_HERB_T2,Zioła T2,Herbs T2
-ITEM_HERB_T3,Zioła T3,Herbs T3
-ITEM_HERB_T4,Zioła T4,Herbs T4
-ITEM_HERB_T5,Zioła T5,Herbs T5
-ITEM_HERB_T6,Zioła T6,Herbs T6
-ITEM_HIDE_T4,Skóra surowa T4,Raw hide T4
-ITEM_HIDE_T5,Skóra surowa T5,Raw hide T5
-ITEM_HIDE_T6,Skóra surowa T6,Raw hide T6
-ITEM_PLANK_T4,Deska T4,Plank T4
-ITEM_PLANK_T5,Deska T5,Plank T5
-ITEM_PLANK_T6,Deska T6,Plank T6
-ITEM_BLOCK_T4,Blok kamienny T4,Stone block T4
-ITEM_BLOCK_T5,Blok kamienny T5,Stone block T5
-ITEM_BLOCK_T6,Blok kamienny T6,Stone block T6
-ITEM_BAR_T4,Sztabka żelaza T4,Iron bar T4
-ITEM_BAR_T5,Sztabka żelaza T5,Iron bar T5
-ITEM_BAR_T6,Sztabka żelaza T6,Iron bar T6
-ITEM_CLOTH_T4,Tkanina T4,Cloth T4
-ITEM_CLOTH_T5,Tkanina T5,Cloth T5
-ITEM_CLOTH_T6,Tkanina T6,Cloth T6
-ITEM_LEATHER_T1,Skóra garbowana T1,Leather T1
-ITEM_LEATHER_T2,Skóra garbowana T2,Leather T2
-ITEM_LEATHER_T3,Skóra garbowana T3,Leather T3
-ITEM_LEATHER_T4,Skóra garbowana T4,Leather T4
-ITEM_LEATHER_T5,Skóra garbowana T5,Leather T5
-ITEM_LEATHER_T6,Skóra garbowana T6,Leather T6
+ITEM_LOG_T4,Kłoda cisowa T4,Yew log T4
+ITEM_LOG_T5,Kłoda żelazodrzewu T5,Ironwood log T5
+ITEM_LOG_T6,Kłoda srebrnego jesionu T6,Silver ash log T6
+ITEM_STONE_T4,Bazalt T4,Basalt T4
+ITEM_STONE_T5,Marmur T5,Marble T5
+ITEM_STONE_T6,Obsydian T6,Obsidian T6
+ITEM_ORE_T4,Ruda srebrzytu T4,Silverite ore T4
+ITEM_ORE_T5,Ruda gwiezdnego żelaza T5,Stariron ore T5
+ITEM_ORE_T6,Ruda smoczej stali T6,Dragonsteel ore T6
+ITEM_FIBER_T1,Len T1,Flax T1
+ITEM_FIBER_T2,Konopie T2,Hemp T2
+ITEM_FIBER_T3,Bawełna T3,Cotton T3
+ITEM_FIBER_T4,Srebrna pokrzywa T4,Silver nettle T4
+ITEM_FIBER_T5,Nocny jedwab T5,Nightsilk T5
+ITEM_FIBER_T6,Gwiezdny len T6,Starflax T6
+ITEM_HERB_T1,Rumianek T1,Chamomile T1
+ITEM_HERB_T2,Szałwia T2,Sage T2
+ITEM_HERB_T3,Dziurawiec T3,St John's wort T3
+ITEM_HERB_T4,Arnika T4,Arnica T4
+ITEM_HERB_T5,Krwawnik księżycowy T5,Moon yarrow T5
+ITEM_HERB_T6,Smoczy kwiat T6,Dragonbloom T6
+ITEM_HIDE_T4,Gruba skóra surowa T4,Thick raw hide T4
+ITEM_HIDE_T5,Twarda skóra surowa T5,Tough raw hide T5
+ITEM_HIDE_T6,Pancerna skóra surowa T6,Armored raw hide T6
+ITEM_PLANK_T4,Deska cisowa T4,Yew plank T4
+ITEM_PLANK_T5,Deska z żelazodrzewu T5,Ironwood plank T5
+ITEM_PLANK_T6,Deska ze srebrnego jesionu T6,Silver ash plank T6
+ITEM_BLOCK_T4,Blok bazaltowy T4,Basalt block T4
+ITEM_BLOCK_T5,Blok marmurowy T5,Marble block T5
+ITEM_BLOCK_T6,Blok obsydianowy T6,Obsidian block T6
+ITEM_BAR_T4,Sztabka srebrzytu T4,Silverite bar T4
+ITEM_BAR_T5,Sztabka gwiezdnego żelaza T5,Stariron bar T5
+ITEM_BAR_T6,Sztabka smoczej stali T6,Dragonsteel bar T6
+ITEM_CLOTH_T4,Tkanina pokrzywowa T4,Nettle cloth T4
+ITEM_CLOTH_T5,Tkanina z nocnego jedwabiu T5,Nightsilk cloth T5
+ITEM_CLOTH_T6,Tkanina z gwiezdnego lnu T6,Starlinen T6
+ITEM_LEATHER_T1,Cienka skóra garbowana T1,Thin leather T1
+ITEM_LEATHER_T2,Lekka skóra garbowana T2,Light leather T2
+ITEM_LEATHER_T3,Średnia skóra garbowana T3,Medium leather T3
+ITEM_LEATHER_T4,Gruba skóra garbowana T4,Thick leather T4
+ITEM_LEATHER_T5,Twarda skóra garbowana T5,Tough leather T5
+ITEM_LEATHER_T6,Pancerna skóra garbowana T6,Armored leather T6
 ITEM_AXE_T4,Topór T4,Axe T4
 ITEM_AXE_T5,Topór T5,Axe T5
 ITEM_AXE_T6,Topór T6,Axe T6
@@ -769,23 +769,23 @@ STATION_ALCHEMY,Stół alchemika,Alchemy table
 PROF_ALCHEMIST,alchemik,alchemist
 STAT_ARMOR_PCT,pancerz +%.0f%%,armor +%.0f%%
 STAT_RESIST_PCT,odporność magiczna +%.0f%%,magic resist +%.0f%%
-POTION_DESC,"%s (odnowienie %.0f s)","%s (cooldown %.0f s)"
+POTION_DESC,%s (odnowienie %.0f s),%s (cooldown %.0f s)
 SKT_BUFF_RESIST_PCT,odporność magiczna +%d%% na %.0f s,magic resist +%d%% for %.0f s
 SKT_BUFF_ENERGY_REGEN,odnowa energii +%d/s na %.0f s,energy regen +%d/s for %.0f s
 SKT_CLEANSE,"usuwa spowolnienia, ogłuszenia i trucizny","removes slows, stuns and poisons"
 STATION_CONSTRUCTION,Plac budowy,Construction site
 BUILD_SITE_SIGN,Plac budowy,Construction site
-BUILD_TITLE,"Rozbudowa: %s (poziom %d/%d)","Growth: %s (level %d/%d)"
+BUILD_TITLE,Rozbudowa: %s (poziom %d/%d),Growth: %s (level %d/%d)
 BUILD_NOW,Teraz budujemy: %s,Now building: %s
 BUILD_HINT,"Miasto płaci za dostawy srebrem (więcej niż cena bazowa). Towary możesz też sprzedać na rynku do zleceń kupna miasta, tak jak robią to mieszkańcy.","The city pays for deliveries in silver (above the base price). You can also sell the goods on the market to the city's buy orders, like the residents do."
-BUILD_ROW,"%s: %d/%d · %d srebra/szt. · w torbie: %d","%s: %d/%d · %d silver each · in bag: %d"
+BUILD_ROW,%s: %d/%d · %d srebra/szt. · w torbie: %d,%s: %d/%d · %d silver each · in bag: %d
 BUILD_DELIVER,Oddaj %d,Deliver %d
 BUILD_DELIVER_NONE,Brak,None
 BUILD_DELIVERED,"Oddano %d × %s, otrzymano %d srebra","Delivered %d × %s, received %d silver"
-BUILD_ALL_DONE,"Miasto osiągnęło najwyższy poziom. Na razie nic więcej nie budujemy.",The city has reached its highest level. Nothing more to build for now.
+BUILD_ALL_DONE,Miasto osiągnęło najwyższy poziom. Na razie nic więcej nie budujemy.,The city has reached its highest level. Nothing more to build for now.
 BUILD_DONE_LIST,Gotowe budynki,Finished buildings
 BUILD_FX_AGENTS,+%d mieszkańców,+%d residents
-BUILD_FX_REGEN,"leczenie poza walką w mieście ×%.0f","out-of-combat healing in town ×%.0f"
+BUILD_FX_REGEN,leczenie poza walką w mieście ×%.0f,out-of-combat healing in town ×%.0f
 BUILD_FX_FEES,opłaty rynkowe −%d%%,market fees −%d%%
 BUILD_FX_RETURN,zwrot %d%% surowców przy wytwarzaniu w tym mieście,%d%% of materials returned when crafting in this city
 BUILD_ERR_NOTHING,Tu nic się nie buduje,Nothing is being built here
@@ -794,7 +794,7 @@ BUILDING_HOUSES,Domy,Houses
 BUILDING_TAVERN,Karczma,Tavern
 BUILDING_WAREHOUSE,Magazyn,Warehouse
 BUILDING_CRAFT_GUILD,Cech rzemieślników,Craft guild
-CITY_GREW,"%s osiąga poziom %d: %s!","%s reaches level %d: %s!"
+CITY_GREW,%s osiąga poziom %d: %s!,%s reaches level %d: %s!
 CRAFT_RETURNED,(zwrot: %d),(returned: %d)
 CRAFT_GUILD_NOTE,"Ten warsztat zwraca %d%% surowców przy wytwarzaniu.","This workshop returns %d%% of materials when crafting."
 STATION_NOTICE_BOARD,Tablica zleceń,Notice board
@@ -805,7 +805,7 @@ CONTRACT_OFFERS,Zlecenia tego miasta,This city's contracts
 CONTRACT_NONE_OFFERS,"Na razie brak nowych zleceń, zajrzyj później.","No new contracts for now, check back later."
 CONTRACT_RESIDENTS,Ostatnio wykonali mieszkańcy,Recently done by residents
 CONTRACT_DELIVER,Dostarcz %d × %s,Deliver %d × %s
-CONTRACT_HUNT,"Pokonaj %d × %s (T%d lub wyżej)","Defeat %d × %s (T%d or higher)"
+CONTRACT_HUNT,Pokonaj %d × %s (T%d lub wyżej),Defeat %d × %s (T%d or higher)
 CONTRACT_REWARD,Nagroda: %d srebra,Reward: %d silver
 CONTRACT_PROGRESS,postęp %d/%d,progress %d/%d
 CONTRACT_IN_CITY,Oddaj w mieście: %s,Turn in at: %s
@@ -815,10 +815,10 @@ CONTRACT_CLAIM,Odbierz,Claim
 CONTRACT_ABANDON,Porzuć,Abandon
 CONTRACT_ACCEPT,Przyjmij,Accept
 CONTRACT_ACCEPTED,Zlecenie przyjęte,Contract accepted
-CONTRACT_DONE,"Zlecenie wykonane! +%d srebra","Contract done! +%d silver"
+CONTRACT_DONE,Zlecenie wykonane! +%d srebra,Contract done! +%d silver
 CONTRACT_HANDED,Oddano %d,Handed in %d
-CONTRACT_TOAST_DONE,"Wykonano: %s (+%d srebra)","Done: %s (+%d silver)"
-CONTRACT_TOAST_FAILED,"Minął czas zlecenia: %s","Contract expired: %s"
+CONTRACT_TOAST_DONE,Wykonano: %s (+%d srebra),Done: %s (+%d silver)
+CONTRACT_TOAST_FAILED,Minął czas zlecenia: %s,Contract expired: %s
 CONTRACT_ERR_FULL,Masz już komplet zleceń,You already have the most contracts you can take
 CONTRACT_ERR_GONE,To zlecenie jest już nieaktualne,This contract is no longer available
 CONTRACT_ERR_CITY,To zlecenie oddajesz w innym mieście,This contract is turned in at another city
