@@ -3,6 +3,14 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-10: G1, postać z modelu i widoczna zbroja
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-191 | Gracz i agenci to **jeden model człowieka** `assets/characters/human.glb` zamiast kapsuły: ciało, wszystkie części trzech kompletów zbroi (płyta, skóra, materiał), siekiera, kilof i 10 animacji. Model powstaje z kompletów z `concept-art/models/tripo/` skryptem `tools/models/build_character_asset.py`. Gra rozpoznaje węzły po nazwach: `Armor__<slot>-<typ>` to część zbroi, a `Body__<slot>-<typ>__...` to kawałek skóry chowany pod którąkolwiek z wymienionych części. Tekstury mają 512 px, a powtórzone obrazy są scalane | Prośba autora („dodajmy to do gry”); jeden szkielet pozwala mieszać części kompletów; budżet telefonu | Autor / Claude |
+| D-192 | Animacja wynika ze stanu: chód i bieg zależą od prędkości, rąbanie siekierą, kopanie kilofem, zbieranie sierpem lub rękami, cios lub czar (kostury) podczas umiejętności, drgnięcie po trafieniu i śmierć. Agenci **nie mają ekwipunku w symulacji**, więc ich strój wynika z rodzaju pracy, tieru i id (`Outfit.for_agent`, tylko wygląd). Postacie gracza grające jako agenci noszą swój prawdziwy ekwipunek | Wygląd nie może zmieniać symulacji (zasada 4) | Claude |
+| D-193 | Na razie bez modeli: **hełmy skórzany i materiałowy** (głowa zostaje odkryta), **broń, tarcza, peleryna i plecak**, kolor/zdobienia według tieru. Kolor z kreatora postaci nie jest widoczny na modelu. Agenci są rysowani do 40 m i bez cieni, gracz z cieniem | Kolejne kroki G1; wydajność na telefonie | Claude |
+
 ## 2026-12-10: Mythril jako metal T6
 
 | # | Decyzja | Uzasadnienie | Źródło |

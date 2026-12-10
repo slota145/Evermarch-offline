@@ -1,20 +1,20 @@
 class_name AgentView
 extends StaticBody3D
-## Greybox body of a simulated player near the camera: capsule + name tag.
+## A simulated player near the camera: animated character (CharacterModel) + name tag.
 ## Pure presentation: position comes from the Agent (sim) every frame.
 
-const COLORS := {
-	&"gather": Color("6f8f5a"),
-	&"craft": Color("8f6f9a"),
-	&"haul": Color("c09a4a"),
-}
+## Models farther than this from the camera are not drawn (phones).
+const DRAW_DISTANCE := 40.0
 
 var agent: Agent
 var bandit: bool = false
-var _mesh: MeshInstance3D
+var model: CharacterModel
 var _label: Label3D
 var _hp: Label3D
-var _bob: float = 0.0
+var _last: Vector3 = Vector3.INF
+var _speed: float = 0.0
+## Set by the manager while the agent fights: swinging a weapon right now.
+var attacking: bool = false
 ## Where the agent is working (resource node), set by the manager.
 var target_position: Vector3 = Vector3.ZERO
 
@@ -25,25 +25,16 @@ func setup(a: Agent, look: PlayerCharacter = null, is_bandit: bool = false) -> v
 	bandit = is_bandit
 	collision_layer = PhysicsLayers.AGENT
 	collision_mask = 0
-	var color: Color = COLORS.get(a.kind, Color.GRAY).lightened(0.12 * (a.tier - 1))
+	model = CharacterModel.new()
 	if look:
-		color = look.color
-	if bandit:
-		color = Color("5a2a2a")
-	_mesh = MeshInstance3D.new()
-	_mesh.mesh = _capsule(color)
-	_mesh.position.y = 0.85
-	if look:
-		_mesh.scale = Vector3(look.build, look.height, look.build)
-		_mesh.position.y = 0.85 * look.height
-	add_child(_mesh)
-	var nose := MeshInstance3D.new() # shows facing direction
-	if _nose == null:
-		_nose = BoxMesh.new()
-		_nose.size = Vector3(0.2, 0.2, 0.3)
-	nose.mesh = _nose
-	_mesh.add_child(nose)
-	nose.position = Vector3(0, 0.45, -0.35)
+		model.scale = Vector3(look.build, look.height, look.build)
+	add_child(model)
+	model.set_draw_distance(DRAW_DISTANCE)
+	model.set_shadows(false)
+	if look and look.equipment:
+		model.set_outfit(Outfit.from_equipment(look.equipment, look.equipment.data))
+	else:
+		model.set_outfit(Outfit.for_agent(a.kind, a.tier, String(a.id), bandit))
 	var shape := CapsuleShape3D.new()
 	shape.radius = 0.4
 	shape.height = 1.8
@@ -73,24 +64,6 @@ func setup(a: Agent, look: PlayerCharacter = null, is_bandit: bool = false) -> v
 	set_in_party(false)
 
 
-static var _capsules: Dictionary = {}
-static var _nose: BoxMesh
-
-
-## Shared capsule mesh (and material) per colour.
-static func _capsule(color: Color) -> CapsuleMesh:
-	var key := color.to_html()
-	if not _capsules.has(key):
-		var capsule := CapsuleMesh.new()
-		capsule.radius = 0.35
-		capsule.height = 1.7
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = color
-		capsule.material = mat
-		_capsules[key] = capsule
-	return _capsules[key]
-
-
 ## Health bar over the head while hurt / fighting (ratio < 0 hides it).
 func set_health(ratio: float) -> void:
 	_hp.visible = ratio >= 0.0 and ratio < 0.999
@@ -115,12 +88,28 @@ func refresh(t: float, delta: float) -> void:
 		var n := agent.position.direction_to(_target_hint())
 		if n.length_squared() > 0.0:
 			rotation.y = atan2(-n.x, -n.z)
-	# Working animation: a little bob while gathering / crafting.
-	if agent.task == &"gather" or agent.task == &"craft" or agent.task == &"fight":
-		_bob += delta * 8.0
-		_mesh.rotation.x = sin(_bob) * 0.25
-	else:
-		_mesh.rotation.x = 0.0
+	if delta > 0.0:
+		var moved := 0.0 if _last == Vector3.INF else Vector2(position.x - _last.x, position.z - _last.z).length()
+		_speed = lerpf(_speed, moved / delta, minf(1.0, delta * 6.0)) if moved < 5.0 else 0.0
+	_last = position
+	_animate()
+
+
+## Walk / run while moving; at work: the gathering clip with its tool, crafting by hand, fighting.
+func _animate() -> void:
+	var clip := Outfit.move_clip(_speed)
+	var tool := &""
+	if clip == &"idle":
+		match agent.task:
+			&"gather":
+				clip = Outfit.gather_clip(agent.tool_type)
+				tool = Outfit.tool_node(agent.tool_type)
+			&"craft":
+				clip = &"gather"
+			&"fight":
+				clip = &"attack" if attacking else &"idle"
+	model.set_tool(tool)
+	model.play(clip, 0.2, _speed)
 
 
 func _target_hint() -> Vector3:

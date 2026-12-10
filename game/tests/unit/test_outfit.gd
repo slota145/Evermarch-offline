@@ -1,0 +1,67 @@
+extends TestCase
+## Character look: which armor pieces and skin pieces show, agent outfits, animation choice.
+
+var gd: GameData
+
+
+func before_each() -> void:
+	gd = GameData.load_from_dir()
+
+
+func test_from_equipment_reads_armor_types() -> void:
+	var eq := Equipment.new(gd)
+	eq.wear(&"plate_head_t1")
+	eq.wear(&"leather_chest_t2")
+	var o := Outfit.from_equipment(eq, gd)
+	assert_eq(o.get(&"head"), &"plate")
+	assert_eq(o.get(&"chest"), &"leather")
+	assert_false(o.has(&"hands"))
+	assert_false(o.has(&"feet"))
+
+
+func test_every_armor_item_has_a_type_the_model_knows() -> void:
+	for def: ItemDef in gd.items.values():
+		if def.category == &"armor":
+			assert_true(def.armor_type in Outfit.TYPES, String(def.id))
+			assert_true(def.slot in Outfit.SLOTS, String(def.id))
+
+
+func test_armor_piece_shows_only_when_that_type_is_worn() -> void:
+	var o := {&"chest": &"leather"}
+	assert_true(Outfit.shows("Armor__chest-leather", o))
+	assert_false(Outfit.shows("Armor__chest-plate", o))
+	assert_false(Outfit.shows("Armor__feet-leather", o))
+	assert_eq(Outfit.shows("Tool_Axe", o), null)
+
+
+func test_skin_hides_under_any_listed_piece() -> void:
+	var name := "Body__chest-cloth__chest-leather__chest-plate"
+	assert_true(Outfit.shows(name, {}))
+	assert_false(Outfit.shows(name, {&"chest": &"cloth"}))
+	assert_true(Outfit.shows(name, {&"feet": &"plate"}))
+	assert_true(Outfit.shows("Body", {&"chest": &"plate", &"head": &"plate"}))
+
+
+func test_agent_outfit_is_stable_and_valid() -> void:
+	for i in 50:
+		var o := Outfit.for_agent(&"gather", 1 + i % 6, "agent_%d" % i)
+		assert_eq(o, Outfit.for_agent(&"gather", 1 + i % 6, "agent_%d" % i))
+		assert_true(o.has(&"chest"))
+		for slot: StringName in o:
+			assert_true(slot in Outfit.SLOTS)
+			assert_true(o[slot] in Outfit.TYPES)
+	assert_eq(Outfit.for_agent(&"craft", 1, "x").get(&"chest"), &"cloth")
+	assert_eq(Outfit.for_agent(&"gather", 1, "x", true).get(&"head"), &"plate")
+
+
+func test_clips() -> void:
+	assert_eq(Outfit.gather_clip(&"axe"), &"woodcut")
+	assert_eq(Outfit.gather_clip(&"pickaxe"), &"mine")
+	assert_eq(Outfit.gather_clip(&"sickle"), &"gather")
+	assert_eq(Outfit.tool_node(&"axe"), &"Tool_Axe")
+	assert_eq(Outfit.tool_node(&"sickle"), &"")
+	assert_eq(Outfit.attack_clip(&"frost_staff"), &"spell")
+	assert_eq(Outfit.attack_clip(&"sword"), &"attack")
+	assert_eq(Outfit.move_clip(0.0), &"idle")
+	assert_eq(Outfit.move_clip(1.5), &"walk")
+	assert_eq(Outfit.move_clip(5.5), &"run")

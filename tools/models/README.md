@@ -169,3 +169,18 @@ skórzany tors i buty, bandaże z szaty).
 
 `fit_armor.py` przenosi teraz luźny materiał odcięty na kolanie (dół tuniki szaty) ze slotu butów do torsu,
 żeby buty z szaty założone pod inny tors nie ciągnęły za sobą strzępów materiału.
+
+### Model postaci w grze (`game/assets/characters/human.glb`)
+
+```
+A=concept-art/models/tripo
+blender -b -P tools/models/build_character_asset.py -- game/assets/characters/human.glb \
+    $A/animations/body_armor_animated.glb plate=$A/animations/body_armor_animated.glb \
+    leather=$A/armor_sets/leather_animated.glb cloth=$A/armor_sets/robe_animated.glb
+```
+
+Skrypt bierze z pierwszego zestawu szkielet, animacje, narzędzia i ciało, a ze wszystkich zestawów ich części
+zbroi (`Armor__<slot>-<typ>`, sloty jak w grze: head, chest, hands, feet). Ciało tnie na kawałki według tego,
+pod którymi częściami się chowają (`Body__chest-cloth__chest-leather__...`). Zmniejsza tekstury do 512 px
+i scala powtórzone. Po przebudowie usuń stare `human_*.jpg` i uruchom import Godota. Grę obsługują
+`game/world/characters/outfit.gd` (co widać, jaka animacja) i `character_model.gd` (model).

@@ -124,6 +124,7 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
 - [x] Wybór jednej rodziny darmowych paczek CC0 (Quaternius, D-185), plik `ASSETS.md` ze źródłami i licencjami
 - [ ] Postacie gracza i agentów z animacjami (chód, bieg, atak, zbieranie, śmierć), potwory
   - [x] Wilk i jeleń/łania: animowane modele CC0 (spoczynek, chód, bieg, atak, reakcja na trafienie)
+  - [x] Gracz i agenci: model człowieka z Tripo z animacjami (spoczynek, chód, bieg, cios, czar, zbieranie, kopanie, rąbanie, trafienie, śmierć), D-191
   - [ ] Dzik i niedźwiedź (brak w stylu CC0; np. Tripo, D-188)
 - [ ] Drzewa, skały, żyły rudy, budynki miasta i stanowiska
   - [x] Ozdoby CC0: skały (zwykłe, z mchem, śnieżne, pustynne), kamyki, powalone kłody, pniaki, krzewy, kwiaty, paprocie, grzyby, kaktusy, lilie wodne; pałki wodne z kodu przy brzegu bagien
@@ -132,6 +133,8 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
   - [x] Nazwane materiały T1–T6 (miedź…mythril, brzoza…srebrny jesion itd.), żyła barwiona kolorem metalu (D-173); żyła mythrilu lekko świeci (D-190)
   - [ ] **Własny model dla każdego materiału** (D-175): 6 metali, 6 drzew, 6 skał, 6 roślin włóknistych, 6 ziół
 - [ ] Założony ekwipunek widoczny na postaci (broń i tarcza w dłoniach, części zbroi, rękawice, peleryna/plecak; kolor/zdobienia wg tieru) – też u agentów
+  - [x] Zbroja płytowa, skórzana i materiałowa (tors, rękawice, buty; hełm płytowy), części z różnych kompletów da się mieszać; siekiera i kilof w dłoniach przy pracy; agenci też (D-191, D-192)
+  - [ ] Hełmy skórzany i materiałowy, broń i tarcza w dłoniach, peleryna/plecak, kolor/zdobienia wg tieru (D-193)
 - [x] Z kodu: shader terenu, woda, niebo i oświetlenie (pora dnia), trawa, mgła/klimat stref; tryb dev `gfx`
   - [ ] Później: latarnie i światła w mieście nocą, deszcz/śnieg, ustawienie jakości (trawa, cienie) w opcjach
 - [ ] Ikony przedmiotów (render modeli do ikon) i odświeżony styl UI; **każdy materiał T1–T6 ma własną ikonę** (D-175)

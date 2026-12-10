@@ -1,6 +1,6 @@
 class_name Player
 extends CharacterBody3D
-## Player character (greybox capsule). Moves by direct input (keyboard/joystick,
+## Player character (animated model wearing its armor, see CharacterModel). Moves by direct input (keyboard/joystick,
 ## camera-relative) or by click/tap-to-move along a route around water and
 ## mountains (`router`). Walks on the terrain height (Ground); `walkable` keeps it
 ## out of lakes and off cliffs.
@@ -32,6 +32,14 @@ var _body: Node3D
 var _rider: Node3D
 var _mount: Node3D
 var _mount_kind: StringName = &""
+var model: CharacterModel
+## Set by the world each frame: work / skill clip and tool (&"" = none), dead.
+var action_clip: StringName = &""
+var action_tool: StringName = &""
+var dead: bool = false
+var _flinch: float = 0.0
+## Dev mode: clip played instead of everything else (&"" = off).
+var forced_clip: StringName = &""
 
 
 func _ready() -> void:
@@ -128,26 +136,39 @@ func _build_greybox() -> void:
 	add_child(_body)
 	_rider = Node3D.new()
 	_body.add_child(_rider)
-	var capsule := CapsuleMesh.new()
-	capsule.radius = 0.4
-	capsule.height = 1.8
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = body_color
-	capsule.material = mat
-	var mesh := MeshInstance3D.new()
-	mesh.mesh = capsule
-	mesh.position.y = 0.9
-	_rider.add_child(mesh)
-	# "Nose" so facing direction is visible.
-	var nose_mesh := BoxMesh.new()
-	nose_mesh.size = Vector3(0.25, 0.2, 0.35)
-	var nose_mat := StandardMaterial3D.new()
-	nose_mat.albedo_color = Color("f0d080")
-	nose_mesh.material = nose_mat
-	var nose := MeshInstance3D.new()
-	nose.mesh = nose_mesh
-	nose.position = Vector3(0, 1.4, -0.4)
-	_rider.add_child(nose)
+	model = CharacterModel.new()
+	_rider.add_child(model)
+
+
+## Armor shown on the character (Outfit.from_equipment).
+func set_outfit(outfit: Dictionary) -> void:
+	model.set_outfit(outfit)
+
+
+## A short flinch when hit (only while standing still and not working).
+func flinch() -> void:
+	_flinch = 0.35
+
+
+func _process(delta: float) -> void:
+	_flinch -= delta
+	var speed := Vector2(velocity.x, velocity.z).length() if is_physics_processing() else 0.0
+	var clip := Outfit.move_clip(speed)
+	var tool := &""
+	if dead:
+		clip = &"death"
+	elif _mount_kind != &"":
+		clip = &"idle"
+	elif action_clip != &"" and (clip == &"idle" or action_tool == &""):
+		clip = action_clip
+		tool = action_tool
+	elif clip == &"idle" and _flinch > 0.0:
+		clip = &"hit"
+	if forced_clip != &"":
+		clip = forced_clip
+		tool = Outfit.tool_node(&"axe" if clip == &"woodcut" else (&"pickaxe" if clip == &"mine" else &""))
+	model.set_tool(tool)
+	model.play(clip, 0.15, speed)
 
 
 ## Shows the rider on a greybox mount (`kind`: horse | ox) or on foot (&"").

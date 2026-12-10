@@ -1,0 +1,95 @@
+class_name Outfit
+extends RefCounted
+## What a character looks like: armor type worn per visible slot (head / chest / hands / feet ->
+## plate | leather | cloth) and which animation fits an action. Pure data, no nodes.
+##
+## Model nodes (assets/characters/human.glb, built by tools/models/build_character_asset.py) are
+## matched by name: "Armor__<slot>-<type>" is one armor piece, "Body__<slot>-<type>__..." is a piece of
+## skin hidden while any of the listed pieces is worn ("Body" alone is always shown).
+
+const SLOTS: Array[StringName] = [&"head", &"chest", &"hands", &"feet"]
+const TYPES: Array[StringName] = [&"plate", &"leather", &"cloth"]
+## Clips that repeat (the rest play once).
+const LOOPED: Array[StringName] = [&"idle", &"walk", &"run", &"gather", &"mine", &"woodcut"]
+const STAFFS: Array[StringName] = [&"fire_staff", &"frost_staff", &"holy_staff", &"nature_staff"]
+
+
+## Armor worn in `eq` (broken pieces still show).
+static func from_equipment(eq: Equipment, data: GameData) -> Dictionary[StringName, StringName]:
+	var out: Dictionary[StringName, StringName] = {}
+	for slot in SLOTS:
+		var id := eq.item_in(slot)
+		var def := data.item(id) if id != &"" else null
+		if def and def.armor_type in TYPES:
+			out[slot] = def.armor_type
+	return out
+
+
+## Simulated players carry no equipment: a stable look from what they do and how far they got.
+static func for_agent(kind: StringName, tier: int, seed_text: String, bandit: bool = false) -> Dictionary[StringName, StringName]:
+	var h := hash(seed_text)
+	var main: StringName
+	if bandit:
+		main = &"leather"
+	else:
+		match kind:
+			&"craft": main = &"cloth"
+			&"haul": main = [&"cloth", &"leather"][h % 2]
+			&"hunt": main = &"leather"
+			_: main = [&"leather", &"leather", &"cloth"][h % 3]
+	var out: Dictionary[StringName, StringName] = {&"chest": main, &"feet": main}
+	if (h >> 3) % 3 != 0:
+		out[&"hands"] = main
+	if bandit or tier >= 4:
+		out[&"feet"] = &"plate"
+	if bandit or (tier >= 3 and (h >> 5) % 2 == 0):
+		out[&"head"] = &"plate"
+	if tier >= 5:
+		out[&"chest"] = &"plate"
+		out[&"hands"] = &"plate"
+	return out
+
+
+## Whether model node `node_name` is shown in `outfit`; null for nodes that are not body or armor.
+static func shows(node_name: String, outfit: Dictionary) -> Variant:
+	var parts := node_name.split("__")
+	if parts[0] == "Armor" and parts.size() == 2:
+		var st := parts[1].split("-")
+		return st.size() == 2 and outfit.get(StringName(st[0]), &"") == StringName(st[1])
+	if parts[0] == "Body":
+		for i in range(1, parts.size()):
+			var st := parts[i].split("-")
+			if st.size() == 2 and outfit.get(StringName(st[0]), &"") == StringName(st[1]):
+				return false
+		return true
+	return null
+
+
+## Work animation and tool for gathering with `tool_type` (axe | pickaxe | sickle).
+static func gather_clip(tool_type: StringName) -> StringName:
+	match tool_type:
+		&"axe": return &"woodcut"
+		&"pickaxe": return &"mine"
+	return &"gather"
+
+
+## Model node of the tool held while gathering with `tool_type` (&"" = bare hands).
+static func tool_node(tool_type: StringName) -> StringName:
+	match tool_type:
+		&"axe": return &"Tool_Axe"
+		&"pickaxe": return &"Tool_Pickaxe"
+	return &""
+
+
+## Clip for using a skill with `weapon_type` (staffs cast, everything else swings).
+static func attack_clip(weapon_type: StringName) -> StringName:
+	return &"spell" if weapon_type in STAFFS else &"attack"
+
+
+## Locomotion clip for a horizontal speed in m/s.
+static func move_clip(speed: float) -> StringName:
+	if speed > 3.6:
+		return &"run"
+	if speed > 0.25:
+		return &"walk"
+	return &"idle"

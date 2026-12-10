@@ -334,6 +334,21 @@ func _update_combat_hud() -> void:
 		hud.set_potion_state(i, _potion_label(pid), world.player_inventory.count_of(pid) if pid != &"" else 0,
 			world.potion_cooldown_left(i, t))
 	player.set_mount(mount.mount_type if mount and world.riding.mounted else &"")
+	_update_player_action(u, t)
+
+
+## What the character model plays: death, a skill swing / cast, or gathering with its tool.
+func _update_player_action(u: Combatant, t: float) -> void:
+	player.dead = not u.alive
+	player.action_clip = &""
+	player.action_tool = &""
+	if u.casting_until > t:
+		var w := world.active_character().equipment.item_in(&"weapon")
+		player.action_clip = Outfit.attack_clip(Data.gd.item(w).weapon_type if w != &"" else &"")
+	elif interaction.mode == PlayerInteraction.Mode.GATHER:
+		var tool_type := interaction.gather_tool_type()
+		player.action_clip = Outfit.gather_clip(tool_type)
+		player.action_tool = Outfit.tool_node(tool_type)
 
 
 func _on_equipment_changed() -> void:
@@ -344,6 +359,7 @@ func _on_equipment_changed() -> void:
 
 func _timed_on_equipment_changed() -> void:
 	world.refresh_player_unit()
+	player.set_outfit(Outfit.from_equipment(world.active_character().equipment, Data.gd))
 	_on_inventory_changed() # a mount changes the carrying capacity
 	var names: Array[String] = []
 	for sid in world.player_skills():
@@ -445,6 +461,8 @@ func _on_skill_aimed(slot: int, screen: Vector2) -> void:
 
 
 func _on_combat_event(e: Dictionary) -> void:
+	if e["type"] == "damage" and e["id"] == &"player" and int(e["amount"]) > 0:
+		player.flinch()
 	if e["type"] == "dash" and e["id"] == &"player":
 		player.stop()
 		player.global_position = Ground.at(e["to"])
@@ -937,6 +955,7 @@ const DEV_COMMANDS: PackedStringArray = ["tp", "speed", "pos", "give", "items", 
 
 func _register_dev_commands() -> void:
 	DevConsole.register("tp", _cmd_tp, "Teleport player", "<x> <z>")
+	DevConsole.register("pose", _cmd_pose, "Play a character animation in a loop (no argument = normal)", "[idle|walk|run|attack|spell|gather|mine|woodcut|hit|death]")
 	DevConsole.register("speed", _cmd_speed, "Get/set player move speed", "[value]")
 	DevConsole.register("pos", _cmd_pos, "Show player position and camera")
 	DevConsole.register("give", _cmd_give, "Add items to the bag", "<item_id|all_tN|tools_tN> [count]")
@@ -1013,6 +1032,11 @@ func _cmd_tp(args: PackedStringArray) -> String:
 	teleport_player(Vector3(args[0].to_float(), 0.0, args[1].to_float()))
 	camera_rig.snap_to_target()
 	return "Teleported to %s" % player.global_position
+
+
+func _cmd_pose(args: PackedStringArray) -> String:
+	player.forced_clip = StringName(args[0]) if args.size() > 0 else &""
+	return "pose = %s" % (player.forced_clip if player.forced_clip != &"" else "normal")
 
 
 func _cmd_speed(args: PackedStringArray) -> String:

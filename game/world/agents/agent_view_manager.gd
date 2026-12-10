@@ -35,6 +35,7 @@ func _timed_process(delta: float) -> void:
 		v.refresh(t, delta)
 		var u: Combatant = world.fighters.units.get(v.agent.id)
 		v.set_health(u.hp_ratio() if u and u.alive else -1.0)
+		v.attacking = u != null and u.alive and u.casting_until > t
 		if u and v.agent.task == &"fight":
 			v.rotation.y = atan2(-u.facing.x, -u.facing.z)
 

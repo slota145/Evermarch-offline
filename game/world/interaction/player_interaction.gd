@@ -56,6 +56,13 @@ func cancel() -> void:
 	_target = null
 
 
+## Tool type of the node being gathered (axe | pickaxe | sickle), &"" when not gathering.
+func gather_tool_type() -> StringName:
+	if mode != Mode.GATHER or not (_target is ResourceNodeView):
+		return &""
+	return (_target as ResourceNodeView).state.def.tool_type
+
+
 func _approach(target: Node3D) -> void:
 	cancel()
 	_target = target
