@@ -114,5 +114,5 @@ func _apply() -> void:
 	env.ambient_light_energy = float(cycle.value("ambient_energy", h)) * _light_mult
 	# Fog: biome colour lit by the time of day (darker and bluer at night).
 	var daylight := clampf(float(cycle.value("sun_energy", h)) / 1.15, 0.0, 1.0)
-	env.fog_light_color = _fog_color * horizon.lerp(Color.WHITE, 0.55) * lerpf(0.45, 1.0, daylight) * _light_mult
+	env.fog_light_color = _fog_color * horizon.lerp(Color.WHITE, 0.35) * lerpf(0.45, 1.0, daylight) * _light_mult
 	env.fog_density = _fog_density

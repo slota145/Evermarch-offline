@@ -1,49 +1,59 @@
 shader_type spatial;
-// Terrain (G1): vertex colours from the sector builder (biome, roads, zones, cliffs)
-// plus cheap procedural detail in world space: soft patches, speckles and rock strata.
+// Terrain (G1), painted look of the concept art: vertex colours from the sector
+// builder (biome, roads, zones) with large warm/cool patches, fine grain, and light
+// layered stone on steep faces. Noise comes from a texture sampled relative to
+// `uv_origin` (small numbers: exact on phones too).
 
-uniform float detail_strength = 0.1;
-uniform float speckle_strength = 0.06;
+uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
+uniform vec2 uv_origin = vec2(0.0);
+uniform vec3 stone_light : source_color = vec3(0.66, 0.61, 0.52);
+uniform vec3 stone_dark : source_color = vec3(0.42, 0.38, 0.33);
 
-varying vec3 world_pos;
+varying highp vec2 rel;
+varying highp float world_y;
 varying vec3 world_normal;
-
-float hash(vec2 p) {
-	p = fract(p * vec2(123.34, 456.21));
-	p += dot(p, p + 45.32);
-	return fract(p.x * p.y);
-}
-
-float vnoise(vec2 p) {
-	vec2 i = floor(p);
-	vec2 f = fract(p);
-	vec2 u = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
-}
 
 vec3 to_linear(vec3 c) {
 	return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
 }
 
 void vertex() {
-	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	rel = w.xz - uv_origin;
+	world_y = w.y;
+	world_normal = normalize(mat3(MODEL_MATRIX) * NORMAL);
 }
 
 void fragment() {
 	vec3 base = to_linear(COLOR.rgb);
-	vec2 p = world_pos.xz;
-	float patches = vnoise(p * 0.18) * 0.6 + vnoise(p * 0.55) * 0.4;
-	float speck = vnoise(p * 3.1);
-	float shade = 1.0 + (patches - 0.5) * 2.0 * detail_strength + (speck - 0.5) * 2.0 * speckle_strength;
-	// Steep faces: horizontal strata like layered rock.
-	float steep = 1.0 - smoothstep(0.55, 0.85, world_normal.y);
-	float strata = sin(world_pos.y * 4.0 + vnoise(p * 0.7) * 3.0) * 0.5 + 0.5;
-	shade *= 1.0 - steep * strata * 0.14;
-	// Greenish ground gets a hint of warm/cool variation (dry and lush tufts).
-	float green = clamp((base.g - max(base.r, base.b)) * 6.0, 0.0, 1.0);
-	vec3 tint = mix(vec3(1.06, 1.02, 0.9), vec3(0.92, 1.04, 0.96), vnoise(p * 0.09));
-	ALBEDO = base * shade * mix(vec3(1.0), tint, green);
+	float big = texture(noise_tex, rel / 96.0).r;
+	float mid = texture(noise_tex, rel / 24.0).r;
+	float fine = texture(noise_tex, rel / 6.0).r;
+	// Grassy ground: sunlit yellow-green and cool blue-green patches, like brush strokes.
+	float green = clamp((base.g - max(base.r, base.b)) * 8.0, 0.0, 1.0);
+	vec3 warm = base * vec3(1.1, 1.06, 0.8);
+	vec3 cool = base * vec3(0.74, 0.88, 0.86);
+	vec3 painted = mix(cool, warm, smoothstep(0.38, 0.62, big));
+	vec3 col = mix(base * (0.92 + 0.16 * big), painted, green);
+	col *= 0.9 + 0.2 * mid;
+	col *= 0.94 + 0.12 * fine;
+	// Steep faces: stone blocks with dark joints (rows of offset blocks along the face).
+	float steep = 1.0 - smoothstep(0.4, 0.62, world_normal.y);
+	if (steep > 0.0) {
+		vec2 side = normalize(vec2(-world_normal.z, world_normal.x) + vec2(0.0001));
+		vec2 block = vec2(dot(rel, side) / 1.7, world_y / 0.95);
+		float row = floor(block.y);
+		block.x += row * 0.5 + texture(noise_tex, vec2(row * 0.13, 0.5)).r * 0.6;
+		vec2 cell = floor(block);
+		vec2 f = fract(block);
+		float joint = min(min(f.x, 1.0 - f.x) * 1.7, min(f.y, 1.0 - f.y));
+		float tone = texture(noise_tex, cell * vec2(0.071, 0.113)).r;
+		vec3 stone = mix(stone_dark, stone_light, smoothstep(0.3, 0.7, tone)) * (0.9 + 0.2 * fine);
+		stone *= mix(0.55, 1.0, smoothstep(0.02, 0.09, joint));
+		stone *= mix(0.92, 1.08, smoothstep(0.6, 1.0, f.y)); // lit upper edge of each block
+		col = mix(col, stone, steep * 0.92);
+	}
+	ALBEDO = col;
 	ROUGHNESS = 0.95;
-	SPECULAR = 0.15;
+	SPECULAR = 0.12;
 }

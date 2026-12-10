@@ -19,12 +19,12 @@
 	},
 	"_biomes": "Per biome: fog colour and density (exponential fog), dense grass around the player (grass = clumps per 100 m2, 0 = none) and its colour.",
 	"biomes": {
-		"glade": {"fog": "c8dce4", "fog_density": 0.003, "grass": 55, "grass_color": "6f9a46"},
-		"forest": {"fog": "8fa88c", "fog_density": 0.0055, "grass": 40, "grass_color": "4c7a36"},
-		"highlands": {"fog": "c8c8bc", "fog_density": 0.0035, "grass": 35, "grass_color": "8a8a52"},
-		"snow": {"fog": "e4ecf4", "fog_density": 0.006, "grass": 0, "grass_color": "c0c8d0"},
-		"swamp": {"fog": "7f8c6c", "fog_density": 0.01, "grass": 45, "grass_color": "5a6a38"},
-		"desert": {"fog": "e8d4a8", "fog_density": 0.003, "grass": 0, "grass_color": "b09a5a"}
+		"glade": {"fog": "c8dce4", "fog_density": 0.0018, "grass": 55, "grass_color": "7cab48"},
+		"forest": {"fog": "8fa88c", "fog_density": 0.0033, "grass": 40, "grass_color": "568a3a"},
+		"highlands": {"fog": "c8c8bc", "fog_density": 0.0021, "grass": 35, "grass_color": "8a8a52"},
+		"snow": {"fog": "e4ecf4", "fog_density": 0.0036, "grass": 0, "grass_color": "c0c8d0"},
+		"swamp": {"fog": "7f8c6c", "fog_density": 0.006, "grass": 45, "grass_color": "62723c"},
+		"desert": {"fog": "e8d4a8", "fog_density": 0.0018, "grass": 0, "grass_color": "b09a5a"}
 	},
 	"_zones": "Climate of the danger zones on top of the biome: fog tint and density factor, light factor.",
 	"zones": {

@@ -89,8 +89,8 @@
  "biomes": {
   "G": {
    "id": "glade",
-   "ground": "5f7f44",
-   "ground2": "6f8c4c",
+   "ground": "5f9039",
+   "ground2": "77a243",
    "terraces": 1.1,
    "hills": 0.5,
    "mountains": 0.0,
@@ -118,8 +118,8 @@
   },
   "F": {
    "id": "forest",
-   "ground": "3d6330",
-   "ground2": "34582a",
+   "ground": "4a7a34",
+   "ground2": "3c6a2e",
    "terraces": 1.8,
    "hills": 0.6,
    "mountains": 0.0,
@@ -202,8 +202,8 @@
   },
   "W": {
    "id": "swamp",
-   "ground": "3e4930",
-   "ground2": "4a5536",
+   "ground": "4c5c34",
+   "ground2": "58673a",
    "terraces": 0.6,
    "hills": 0.3,
    "mountains": 0.0,
@@ -259,8 +259,8 @@
   }
  },
  "decor_colors": {
-  "grass": "6f9a45",
-  "bush": "3f6b30",
+  "grass": "7aa848",
+  "bush": "4a7d36",
   "flower": "e0c050",
   "fern": "2f5a28",
   "pebble": "8e8a82",
@@ -268,7 +268,7 @@
   "reed": "8a8a4a",
   "cactus": "5c8a45",
   "oak_trunk": "5a4632",
-  "oak_crown": "3b6a2e",
+  "oak_crown": "4f8a34",
   "dead_tree": "5b5146",
   "dry_bush": "8a7448"
  }

@@ -12,12 +12,16 @@ uniform vec3 fallback_color : source_color = vec3(0.4, 0.6, 0.3);
 uniform bool use_instance_color = true;
 
 varying vec3 tint;
+
+vec3 to_linear(vec3 c) {
+	return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
+}
 varying float tip;
 
 void vertex() {
 	vec3 origin = MODEL_MATRIX[3].xyz;
 	tip = UV.y;
-	tint = use_instance_color ? COLOR.rgb : fallback_color;
+	tint = use_instance_color ? to_linear(COLOR.rgb) : fallback_color;
 	float phase = TIME * 1.6 + origin.x * 0.31 + origin.z * 0.23;
 	float gust = sin(phase) * 0.7 + sin(phase * 2.3 + 1.7) * 0.3;
 	float bend = wind * gust * tip * tip;
