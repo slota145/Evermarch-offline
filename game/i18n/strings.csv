@@ -183,7 +183,7 @@ CHAR_STOCKY,Krępy,Stocky
 CHAR_CREATE,Stwórz i graj,Create and play
 CHAR_LIST_TITLE,Postacie (%d/%d),Characters (%d/%d)
 CHAR_LIST_HINT,"Nieaktywne postacie żyją dalej w świecie. Wybierz, czym mają się zajmować: zebrane surowce odkładają do magazynu na rynku (zakładka Odbiór). Srebro jest wspólne.",Inactive characters keep living in the world. Choose what they do: gathered resources go to the market storage (Pickup tab). Silver is shared.
-CHAR_LIST_HINT_MENU,Wybierz postać. Zajęcia pozostałych postaci ustawisz w grze (menu → Postacie).,Choose a character. Set what the others do in game (menu → Characters).
+CHAR_ACTIVITY,Czym zajmuje się %s:,What %s does:
 CHAR_NEW,+ Nowa postać,+ New character
 CHAR_PLAY,Graj,Play
 CHAR_PLAYING,Grasz,Playing
@@ -196,6 +196,12 @@ ACT_ROCK,Łupie kamień,Quarries stone
 ACT_ORE,Wydobywa rudę,Mines ore
 ACT_FIBER,Zbiera włókno,Gathers fiber
 ACT_HERB,Zbiera zioła,Gathers herbs
+ACT_SHORT_REST,Odpoczynek,Rest
+ACT_SHORT_TREE,Drewno,Wood
+ACT_SHORT_ROCK,Kamień,Stone
+ACT_SHORT_ORE,Ruda,Ore
+ACT_SHORT_FIBER,Włókno,Fiber
+ACT_SHORT_HERB,Zioła,Herbs
 CARD_OWN,Twoja postać · %s,Your character · %s
 CARD_AGENT,Symulowany gracz · %s T%d,Simulated player · %s T%d
 CARD_STATUS,Teraz: %s,Now: %s

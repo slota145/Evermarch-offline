@@ -146,7 +146,7 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
     - [x] Własne tło menu z Gemini (prompty 24–25)
     - [x] Malowane logo i ikona aplikacji z herbem (D-240)
     - [x] Ekran wyboru i tworzenia postaci z menu (lista, postać 3D na podeście w karczmie, ekwipunek; D-209)
-    - [ ] Lista postaci w grze (menu pauzy) w tym samym stylu
+    - [x] Lista postaci w grze (menu pauzy) w tym samym stylu: ten sam ekran z karczmą, zajęcia i usuwanie postaci (D-242)
     - [x] HUD wg `concept-art/ui/hud_reference.jpg`: ramka postaci z paskami, banner strefy, minimapa w ramie kompasu, pasek umiejętności, przyciski z ikonami (D-213)
     - [x] Ustawienie wielkości minimapy (70–160%) i równa rama paska umiejętności w pionie (D-216)
     - [x] Portrety postaci: 12 do wyboru w kreatorze, na kartach i w HUD (D-214)

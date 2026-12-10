@@ -727,21 +727,21 @@ func _on_party_changed() -> void:
 	hud.set_party(rows)
 
 
-## Character list over the pause menu (switch, create, activities, delete).
+## Character screen over the pause menu (switch, create, activities, delete).
 func _open_characters() -> void:
-	var list := CharacterList.new()
-	list.setup(world.character_summaries(), true, world.max_characters())
-	pause_menu.add_child(list)
+	var screen := CharacterScreen.new()
+	screen.setup(world.character_summaries(), world.max_characters(), false, true)
+	pause_menu.add_child(screen)
 	pause_menu.content.hide()
-	list.closed.connect(func() -> void: pause_menu.content.show())
-	list.play_requested.connect(Game.switch_character)
-	list.create_requested.connect(Game.create_character)
-	list.activity_changed.connect(func(id: StringName, act: StringName) -> void:
+	screen.closed.connect(func() -> void: pause_menu.content.show())
+	screen.play_requested.connect(Game.switch_character)
+	screen.create_requested.connect(Game.create_character)
+	screen.activity_changed.connect(func(id: StringName, act: StringName) -> void:
 		world.set_activity(id, act, GameClock.sim_time)
-		list.setup(world.character_summaries(), true, world.max_characters()))
-	list.delete_requested.connect(func(id: StringName) -> void:
+		screen.refresh(world.character_summaries()))
+	screen.delete_requested.connect(func(id: StringName) -> void:
 		world.delete_character(id, GameClock.sim_time)
-		list.setup(world.character_summaries(), true, world.max_characters()))
+		screen.refresh(world.character_summaries()))
 
 
 func _open_pause() -> void:

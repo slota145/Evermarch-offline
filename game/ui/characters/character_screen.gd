@@ -4,10 +4,14 @@ extends Control
 ## character on a podium in a tavern, the list of characters (or the creator) on the
 ## left, the selected character's equipment on a parchment card on the right, and a
 ## big "Enter world" button. In portrait the list sits on top and the card is hidden.
-## Rows come from WorldState.summaries_from_save().
+## Rows come from WorldState.summaries_from_save(), or in game (pause menu → Characters)
+## from WorldState.character_summaries(): then the main button switches to the selected
+## character, and an inactive one gets its activity buttons and a delete button.
 
 signal play_requested(id: StringName)
 signal create_requested(look: Dictionary)
+signal activity_changed(id: StringName, activity: StringName)
+signal delete_requested(id: StringName)
 signal closed
 
 const TEXT_DARK := Color("3a2510")
@@ -23,6 +27,8 @@ var _creating := false
 ## The creator was opened straight from the menu (cancel closes the screen).
 var _create_only := false
 var _selected := 0
+## Opened from the pause menu while the world runs.
+var _in_game := false
 
 var _stage: CharacterStage
 var _ui: Control
@@ -33,19 +39,33 @@ var _look := {"name": "", "color": "", "height": 1.0, "build": 1.0, "portrait": 
 
 
 ## `create`: open the creator first (a new world has no characters yet).
-func setup(rows: Array[Dictionary], max_slots: int, create: bool) -> void:
+## `in_game`: opened from the pause menu (switch, activities, delete).
+func setup(rows: Array[Dictionary], max_slots: int, create: bool, in_game: bool = false) -> void:
 	_rows = rows
 	_max_slots = max_slots
 	_creating = create
 	_create_only = create
+	_in_game = in_game
 	for i in _rows.size():
 		if _rows[i].get("active", false):
 			_selected = i
 
 
+## New rows (after an activity change or a delete), keeping the selected character.
+func refresh(rows: Array[Dictionary]) -> void:
+	var id: Variant = _rows[_selected]["id"] if _selected < _rows.size() else null
+	_rows = rows
+	_selected = 0
+	for i in _rows.size():
+		if _rows[i]["id"] == id or (id == null and _rows[i].get("active", false)):
+			_selected = i
+	_build()
+
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	process_mode = Node.PROCESS_MODE_ALWAYS # the game is paused under the pause menu
 	var cfg: Dictionary = Data.gd.rules.get("characters", {})
 	_colors = cfg.get("colors", ["3d6fb6"])
 	_names = cfg.get("default_names", ["Wędrowiec"])
@@ -89,6 +109,10 @@ func _build() -> void:
 	main.text = "CHAR_CREATE" if _creating else "CHAR_ENTER_WORLD"
 	main.add_theme_font_size_override("font_size", 28)
 	main.disabled = not _creating and _rows.is_empty()
+	if _in_game and not _creating and not _rows.is_empty():
+		var playing: bool = _rows[_selected].get("active", false)
+		main.text = "CHAR_PLAYING" if playing else "CHAR_PLAY"
+		main.disabled = playing
 	main.pressed.connect(_on_main)
 	_ui.add_child(main)
 	var back := Button.new()
@@ -166,7 +190,72 @@ func _list(portrait: bool) -> Control:
 		_creating = true
 		_build())
 	list.add_child(add)
+	if _in_game and not _rows.is_empty():
+		v.add_child(_selected_actions(portrait))
 	return v
+
+
+## In game: what the selected inactive character does, and deleting it.
+func _selected_actions(portrait: bool) -> Control:
+	var r := _rows[_selected]
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	if r.get("active", false):
+		var l := Label.new()
+		l.text = "CHAR_ACTIVE"
+		l.add_theme_color_override("font_color", TEXT_DIM)
+		v.add_child(l)
+	else:
+		var head := Label.new()
+		head.text = tr("CHAR_ACTIVITY") % str(r["name"])
+		head.clip_text = true
+		head.add_theme_color_override("font_color", TEXT_DIM)
+		v.add_child(head)
+		var grid := GridContainer.new()
+		grid.columns = 3
+		grid.add_theme_constant_override("h_separation", 4)
+		grid.add_theme_constant_override("v_separation", 4)
+		v.add_child(grid)
+		for act in PlayerCharacter.ACTIVITIES:
+			var b := Button.new()
+			b.text = "ACT_SHORT_" + String(act).to_upper()
+			b.custom_minimum_size.y = 48
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			b.clip_text = true
+			b.add_theme_font_size_override("font_size", 16)
+			b.theme_type_variation = &"ButtonGold" if r["activity"] == act else &"ButtonStone"
+			b.pressed.connect(func() -> void: activity_changed.emit(r["id"], act))
+			grid.add_child(b)
+		var del := Button.new()
+		del.text = "CHAR_DELETE"
+		del.theme_type_variation = &"ButtonRed"
+		del.custom_minimum_size.y = 48
+		del.pressed.connect(func() -> void: _confirm_delete(r))
+		v.add_child(del)
+	if not portrait and r.get("active", false):
+		# Room for the hint only when the activity buttons are not shown.
+		var hint := Label.new()
+		hint.text = "CHAR_LIST_HINT"
+		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		hint.add_theme_font_size_override("font_size", 14)
+		hint.add_theme_color_override("font_color", TEXT_DIM)
+		v.add_child(hint)
+	return v
+
+
+func _confirm_delete(r: Dictionary) -> void:
+	var confirm := OverlayMenu.new()
+	confirm.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(confirm)
+	var l := Label.new()
+	l.text = tr("CHAR_DELETE_CONFIRM") % r["name"]
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	confirm.content.add_child(l)
+	confirm.add_button("COMMON_YES", func() -> void:
+		confirm.queue_free()
+		delete_requested.emit(r["id"]))
+	confirm.add_button("COMMON_NO", confirm.queue_free)
 
 
 func _card(i: int) -> Control:
@@ -206,6 +295,11 @@ func _card(i: int) -> Control:
 	var sub := Label.new()
 	var tier := _top_tier(r.get("equipment", {}))
 	var what: String = tr("CHAR_LAST_PLAYED") if r.get("active", false) else tr("ACT_" + String(r["activity"]).to_upper())
+	if _in_game:
+		if r.get("active", false):
+			what = tr("CHAR_PLAYING")
+		elif r["activity"] != &"rest" and not str(r.get("status", "")).is_empty():
+			what += " · " + str(r["status"])
 	sub.text = ("T%d · " % tier if tier > 0 else "") + what
 	sub.add_theme_font_size_override("font_size", 15)
 	sub.add_theme_color_override("font_color", Color("f3e6c8") if i == _selected else TEXT_DIM)
