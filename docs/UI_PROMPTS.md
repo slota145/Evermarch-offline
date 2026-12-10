@@ -181,3 +181,19 @@ Portraits, top row left to right: 1) a young man with short brown hair and light
 Character portrait sheet for a stylized fantasy MMO, hand-painted style with a slightly low-poly feel, rich but not oversaturated colors, warm soft light from the top-left. Exactly 6 separate round portraits arranged in a 3 x 2 grid of equal square cells, aspect ratio 3:2; each portrait is a filled circle painting about 85% of its cell, separated by wide gaps of flat solid pure magenta (#FF00FF). Each circle shows one adventurer's head and shoulders, three-quarter view facing slightly left, looking at the viewer, centered, on a dark warm brown painted background inside the circle (never magenta or pink inside). All 6 share exactly the same style, framing, size and lighting, and wear simple medieval traveller clothes (linen shirt, leather collar, plain cloak). No frames, no rings, no borders, no text, no letters, no numbers.
 Portraits, top row left to right: 1) a man with dark skin, a shaved head and a short black beard; 2) an older woman with silver hair in a bun and kind eyes; 3) a lean young man with long black hair tied back. Bottom row left to right: 4) a woman with olive skin and wavy dark brown hair; 5) a broad-shouldered young man with messy blond hair; 6) a woman with pale skin, short red hair and a nose ring.
 ```
+
+### 24. bg_menu_landscape · Tło menu głównego (poziom)
+
+Zapisz jako `bg_menu_landscape.jpg`. Lewa część obrazu jest spokojna, bo tam stoi menu.
+
+```
+Wide painted key art for the main menu of a stylized fantasy MMO, hand-painted style with a slightly low-poly feel, warm golden-hour light, soft atmospheric depth, aspect ratio 16:9. A sweeping vista seen from a grassy hilltop: in the middle distance a walled medieval market town with timber-framed houses, red and blue roofs, towers with banners and a stone keep; a river with a stone bridge winds past it; a dirt road with a small merchant caravan of an ox cart and a rider leads toward the town gate; forests, rolling fields and far blue mountains with snowy peaks under a big sky with warm clouds. The left third of the image is calm and darker (the shaded slope of the hill and open sky) with no important details, so a menu can sit on top of it; the town and the most interesting details are in the right two thirds. No characters close to the camera, no text, no letters, no logo, no UI.
+```
+
+### 25. bg_menu_portrait · Tło menu głównego (pion)
+
+Zapisz jako `bg_menu_portrait.jpg`. Górna i dolna część są spokojne, bo tam stoją tytuł i menu.
+
+```
+Tall painted key art for the main menu of a stylized fantasy MMO on a phone, hand-painted style with a slightly low-poly feel, warm golden-hour light, soft atmospheric depth, aspect ratio 9:16. A vista seen from a grassy hilltop: in the middle of the image a walled medieval market town with timber-framed houses, red and blue roofs, towers with banners and a stone keep, a river with a stone bridge and a dirt road with a small merchant caravan leading to the gate; forests and far blue mountains behind it. The top fifth is calm open sky with warm clouds, and the bottom third is a calm, darker shaded grassy slope with no important details, so a title and a menu can sit on top of them. No characters close to the camera, no text, no letters, no logo, no UI.
+```

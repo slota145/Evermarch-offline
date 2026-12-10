@@ -1,76 +1,118 @@
 extends Control
-## Main menu: New game / Continue / Settings / Exit.
+## Main menu: painted background, gold title and a stone panel with the actions
+## (Continue shows the last played character's portrait and name). Landscape: panel on
+## the left over a darkened side; portrait: title on top, panel at the bottom.
 
+const BG := {
+	false: "res://assets/ui/bg_menu_landscape.jpg",
+	true: "res://assets/ui/bg_menu_portrait.jpg",
+}
+
+var _bg: TextureRect
+var _shade: TextureRect
+var _title_box: VBoxContainer
+var _panel: PanelContainer
 var _menu: VBoxContainer
+var _version: Label
 var _settings: SettingsPanel
+var _settings_box: CenterContainer
 var _update_panel: UpdatePanel
 var _update_btn: Button
+var _last: Dictionary = {}
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var bg := ColorRect.new()
-	bg.color = Color("221a14")
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
+	for r in Game.saved_characters():
+		if r.get("active", false) or _last.is_empty():
+			_last = r
 
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
+	_bg = TextureRect.new()
+	_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_bg)
+	_shade = TextureRect.new()
+	_shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_shade.stretch_mode = TextureRect.STRETCH_SCALE
+	_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_shade)
 
-	_menu = VBoxContainer.new()
-	_menu.custom_minimum_size.x = 380
-	_menu.add_theme_constant_override("separation", 14)
-	center.add_child(_menu)
-
+	_title_box = VBoxContainer.new()
+	_title_box.add_theme_constant_override("separation", 0)
+	_title_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_title_box)
 	var title := Label.new()
 	title.text = "EVERMARCH"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 64)
-	title.add_theme_color_override("font_color", Color("e8c36a"))
+	title.add_theme_font_size_override("font_size", 72)
+	title.add_theme_color_override("font_color", Color("f0cc72"))
 	title.add_theme_color_override("font_outline_color", Color("1a120a"))
-	title.add_theme_constant_override("outline_size", 12)
-	_menu.add_child(title)
-
+	title.add_theme_constant_override("outline_size", 16)
+	title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
+	title.add_theme_constant_override("shadow_offset_y", 5)
+	_title_box.add_child(title)
 	var subtitle := Label.new()
 	subtitle.text = "MENU_SUBTITLE"
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	subtitle.add_theme_color_override("font_color", Color("c9b896"))
-	_menu.add_child(subtitle)
+	subtitle.add_theme_font_size_override("font_size", 22)
+	subtitle.add_theme_color_override("font_color", Color("efe3c6"))
+	subtitle.add_theme_color_override("font_outline_color", Color("1a120a"))
+	subtitle.add_theme_constant_override("outline_size", 7)
+	_title_box.add_child(subtitle)
 
-	var spacer := Control.new()
-	spacer.custom_minimum_size.y = 24
-	_menu.add_child(spacer)
+	_panel = PanelContainer.new()
+	_panel.add_theme_stylebox_override("panel", UiSkin.style(&"panel_stone", 26.0))
+	add_child(_panel)
+	_menu = VBoxContainer.new()
+	_menu.custom_minimum_size.x = 380
+	_menu.add_theme_constant_override("separation", 10)
+	_panel.add_child(_menu)
 
+	var has_save := SaveService.has_save()
+	if has_save:
+		_menu.add_child(_continue_button())
 	var new_game := _button("MENU_NEW_GAME", _on_new_game)
-	var cont := _button("MENU_CONTINUE", func() -> void: Game.continue_game())
-	cont.disabled = not SaveService.has_save()
-	# The main action is the gold button: continue when there is a save.
-	(new_game if cont.disabled else cont).theme_type_variation = &"ButtonGold"
-	var chars := _button("MENU_CHARACTERS", _open_characters)
-	chars.disabled = not SaveService.has_save()
-	_button("MENU_SETTINGS", _open_settings)
-	_update_btn = _button("MENU_UPDATES", func() -> void: _update_panel.open())
+	if not has_save:
+		new_game.theme_type_variation = &"ButtonGold"
+		new_game.custom_minimum_size.y = 76
+	if has_save:
+		_button("MENU_CHARACTERS", _open_characters)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	_menu.add_child(row)
+	var settings := _button("MENU_SETTINGS", _open_settings, row)
+	settings.theme_type_variation = &"ButtonStone"
+	_update_btn = _button("MENU_UPDATES", func() -> void: _update_panel.open(), row)
+	_update_btn.theme_type_variation = &"ButtonStone"
 	if not OS.has_feature("web"):
-		_button("MENU_QUIT", Game.quit)
+		var quit := _button("MENU_QUIT", Game.quit)
+		quit.theme_type_variation = &"ButtonRed"
 
-	var version := Label.new()
-	version.text = BuildInfo.full_version()
-	version.add_theme_font_size_override("font_size", 14)
-	version.add_theme_color_override("font_color", Color("7a6e5c"))
-	version.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	version.offset_left = 12
-	version.offset_top = -32
-	add_child(version)
+	_version = Label.new()
+	_version.text = BuildInfo.full_version()
+	_version.add_theme_font_size_override("font_size", 14)
+	_version.add_theme_color_override("font_color", Color("c9b896"))
+	_version.add_theme_color_override("font_outline_color", Color("1a120a"))
+	_version.add_theme_constant_override("outline_size", 4)
+	_version.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_version.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_version.offset_left = -400
+	_version.offset_right = -12
+	_version.offset_top = -30
+	_version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	add_child(_version)
 
 	_settings = SettingsPanel.new()
 	_settings.hide()
-	_settings.closed.connect(func() -> void: _menu.show())
-	var sc := CenterContainer.new()
-	sc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	sc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sc.add_child(_settings)
-	add_child(sc)
+	_settings.closed.connect(_show_menu)
+	_settings_box = CenterContainer.new()
+	_settings_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_settings_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_settings_box.add_child(_settings)
+	add_child(_settings_box)
 
 	_update_panel = UpdatePanel.new()
 	add_child(_update_panel)
@@ -78,6 +120,103 @@ func _ready() -> void:
 	_on_update_state(Updater.state)
 	if Updater.state == Updater.State.IDLE:
 		Updater.check() # quiet check on startup; the button shows a badge
+
+	ScreenLayout.layout_changed.connect(_apply_layout)
+	_apply_layout(ScreenLayout.is_portrait)
+
+
+func _apply_layout(is_portrait: bool) -> void:
+	_bg.texture = load(BG[is_portrait])
+	_shade.texture = _shade_texture(is_portrait)
+	var ps := _panel.get_combined_minimum_size()
+	var ts := _title_box.get_combined_minimum_size()
+	if is_portrait:
+		_anchor(_title_box, Vector2(0.5, 0.0), Vector2(-ts.x / 2.0, 90))
+		_anchor(_panel, Vector2(0.5, 1.0), Vector2(-ps.x / 2.0, -ps.y - 70))
+	else:
+		# Left column, 7% from the edge: title above the panel, both centred on it.
+		var x := 0.07
+		var total := ts.y + 24 + ps.y
+		var w := maxf(ps.x, ts.x)
+		_anchor(_title_box, Vector2(x, 0.5), Vector2((w - ts.x) / 2.0, -total / 2.0))
+		_anchor(_panel, Vector2(x, 0.5), Vector2((w - ps.x) / 2.0, -total / 2.0 + ts.y + 24))
+
+
+## Places `c` at its minimum size, top-left at `offset` from anchor point `a`.
+func _anchor(c: Control, a: Vector2, offset: Vector2) -> void:
+	var s := c.get_combined_minimum_size()
+	c.anchor_left = a.x
+	c.anchor_right = a.x
+	c.anchor_top = a.y
+	c.anchor_bottom = a.y
+	c.offset_left = offset.x
+	c.offset_top = offset.y
+	c.offset_right = offset.x + s.x
+	c.offset_bottom = offset.y + s.y
+
+
+## Darkening behind the menu: from the left edge (landscape) or the bottom (portrait),
+## plus a light band behind the title in portrait.
+func _shade_texture(is_portrait: bool) -> Texture2D:
+	var g := Gradient.new()
+	g.offsets = PackedFloat32Array([0.0, 0.45, 0.75, 1.0])
+	var dark := Color(0.05, 0.035, 0.02)
+	g.colors = PackedColorArray([Color(dark, 0.82), Color(dark, 0.55), Color(dark, 0.12), Color(dark, 0.0)])
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.width = 256
+	t.height = 256
+	if is_portrait:
+		g.offsets = PackedFloat32Array([0.0, 0.18, 0.4, 0.55, 1.0])
+		g.colors = PackedColorArray([Color(dark, 0.55), Color(dark, 0.0), Color(dark, 0.0), Color(dark, 0.45), Color(dark, 0.85)])
+		t.fill_from = Vector2(0, 0)
+		t.fill_to = Vector2(0, 1)
+	else:
+		t.fill_from = Vector2(0, 0)
+		t.fill_to = Vector2(1, 0)
+	return t
+
+
+## Gold "Continue" button with the last played character's portrait and name.
+func _continue_button() -> Button:
+	var b := Button.new()
+	b.theme_type_variation = &"ButtonGold"
+	b.custom_minimum_size.y = 84
+	b.pressed.connect(func() -> void: Game.continue_game())
+	var h := HBoxContainer.new()
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_theme_constant_override("separation", 12)
+	b.add_child(h)
+	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	h.offset_left = 16
+	h.offset_right = -16
+	var face := PortraitFrame.new()
+	face.portrait = Data.portrait(int(_last.get("portrait", 1)))
+	face.custom_minimum_size = Vector2(64, 64)
+	face.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(face)
+	var v := VBoxContainer.new()
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.add_theme_constant_override("separation", -4)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(v)
+	var l := Label.new()
+	l.text = "MENU_CONTINUE"
+	l.add_theme_font_size_override("font_size", 26)
+	l.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.03))
+	l.add_theme_constant_override("outline_size", 6)
+	v.add_child(l)
+	if not _last.is_empty():
+		var n := Label.new()
+		n.text = str(_last.get("name", ""))
+		n.add_theme_font_size_override("font_size", 17)
+		n.add_theme_color_override("font_color", Color("f3e6c8"))
+		n.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.03))
+		n.add_theme_constant_override("outline_size", 4)
+		n.clip_text = true
+		v.add_child(n)
+	return b
 
 
 func _on_update_state(s: Updater.State) -> void:
@@ -89,13 +228,24 @@ func _on_update_state(s: Updater.State) -> void:
 		_update_btn.remove_theme_color_override("font_color")
 
 
-func _button(key: String, cb: Callable) -> Button:
+func _button(key: String, cb: Callable, parent: Control = null) -> Button:
 	var b := Button.new()
 	b.text = key
-	b.custom_minimum_size.y = 64
+	b.custom_minimum_size.y = 62
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.pressed.connect(cb)
-	_menu.add_child(b)
+	(parent if parent else _menu).add_child(b)
 	return b
+
+
+func _hide_menu() -> void:
+	_panel.hide()
+	_title_box.hide()
+
+
+func _show_menu() -> void:
+	_panel.show()
+	_title_box.show()
 
 
 func _on_new_game() -> void:
@@ -120,8 +270,8 @@ func _open_creator() -> void:
 	var screen := CharacterScreen.new()
 	screen.setup([] as Array[Dictionary], _max_slots(), true)
 	screen.create_requested.connect(func(look: Dictionary) -> void: Game.start_new_game(look))
-	screen.closed.connect(func() -> void: _menu.show())
-	_menu.hide()
+	screen.closed.connect(_show_menu)
+	_hide_menu()
 	add_child(screen)
 
 
@@ -130,8 +280,8 @@ func _open_characters() -> void:
 	screen.setup(Game.saved_characters(), _max_slots(), false)
 	screen.play_requested.connect(func(id: StringName) -> void: Game.continue_game(id))
 	screen.create_requested.connect(func(look: Dictionary) -> void: Game.continue_game(&"", look))
-	screen.closed.connect(func() -> void: _menu.show())
-	_menu.hide()
+	screen.closed.connect(_show_menu)
+	_hide_menu()
 	add_child(screen)
 
 
@@ -140,5 +290,5 @@ func _max_slots() -> int:
 
 
 func _open_settings() -> void:
-	_menu.hide()
+	_hide_menu()
 	_settings.show()
