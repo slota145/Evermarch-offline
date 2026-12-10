@@ -31,3 +31,15 @@ ekwipunkiem (hełm chowa włosy), oraz moduły: strój startowy `T1_*` i zbroja 
 z tych samych przekrojów ciała („pierścieni”) odsuniętych na zewnątrz, więc każdy moduł pasuje do ciała.
 Dłonie „rękawiczkowe”: palce w jednym bloku, kciuk osobno. Przekroje to superelipsy z lokalnymi wypukłościami (mięśnie, szczęka, kości policzkowe, łuki brwiowe,
 oczodoły). Trójkąty: ciało ~2000, ze strojem T1 ~3400, w zbroi płytowej ~3900.
+
+## Eksperyment: postać z Tripo (`concept-art/models/tripo/`)
+
+Postać startowa wygenerowana w Tripo Studio z trzech widoków referencji Gemini (przód, bok, tył):
+- `starter_adventurer_base.glb`: siatka ~7600 trójkątów, UV i tekstura 2048² (JPEG), A-poza.
+- `starter_adventurer_rigged.glb`: ta sama siatka ze szkieletem bipeda Tripo (78 kości, z palcami i kośćmi skrętu).
+- `starter_adventurer_parts.glb`: automatyczny podział na 43 części (głowa, włosy, tors, rękawy, dłonie, spodnie, buty, pas, sakwy, plecak…), każda z własną małą teksturą.
+
+Pliki z Tripo są kompresowane meshoptem, którego Blender 4.0 nie czyta; zapisane tu wersje są zdekodowane
+(`npx @gltf-transform/cli copy in.glb out.glb`). Postać w Tripo patrzy w stronę +X.
+Podgląd: `blender -b -P tools/models/render_tripo.py -- <katalog z dec_base/dec_rigged/dec_parts.glb> out.png`.
+Nie jest używana w grze.
