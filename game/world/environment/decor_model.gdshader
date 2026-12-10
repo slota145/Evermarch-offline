@@ -34,6 +34,7 @@ void fragment() {
 	if (use_vertex_color) {
 		c.rgb *= vertex_srgb ? pow(COLOR.rgb, vec3(2.2)) : COLOR.rgb;
 		if (COLOR.a < 0.5) {
+			// Cap faces (the turf edge of a cliff): the biome's ground colour.
 			c.rgb = tint2.rgb * (vertex_srgb ? pow(COLOR.rgb, vec3(2.2)) : COLOR.rgb);
 			c.a = 1.0;
 		}

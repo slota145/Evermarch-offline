@@ -10,7 +10,8 @@ One .glb per model (the decor loader reads the first mesh of a file):
   Snow_Wall_1..3     snowy mountains: blue-grey columns, a thick snow cap, icicles
 Every model is one wall segment: 3.75 m of cliff (4.2 m wide, so neighbours overlap),
 3 m tall (one plateau level), standing on z = 0 with its face at y = 0 looking along
--Y; the cap reaches 3.4 m back (+Y) to meet the plateau. Cap faces are white with
+-Y; the game lifts the terrain to the wall's top and brings its edge to 0.75 m
+behind the face, so the top is the ground itself; the model adds only a ragged turf edge. Cap faces are white with
 vertex alpha 0: the game tints them with the biome's ground colour (`cap_tint`). Colours are per face in vertex colours ("Col", sRGB values,
 flat shaded). Seeded: same output every run.
 """
@@ -119,7 +120,7 @@ def material(name):
 
 H = 3.0       # wall height: one plateau level (instances are stretched to the real rise)
 HALF_W = 2.1  # a segment is 3.75 m of cliff plus overlap with its neighbours
-CAP_BACK = 3.4
+EDGE = 0.75  # where the terrain's own top begins behind the face (the game shifts it there)
 
 STONE = {"light": Vector((0.68, 0.64, 0.57)), "mid": Vector((0.51, 0.49, 0.47)), "dark": Vector((0.33, 0.32, 0.37)),
          "crack": Vector((0.24, 0.21, 0.25))}
@@ -177,23 +178,32 @@ def boulders(bm, rng, pal, count, pebbles):
 
 
 def cap(bm, rng, top_col, side_col, thickness=0.2, overhang=0.12, lumpy=0.0):
-    """The plateau's edge on top of the wall: a slab reaching back to the hill."""
-    n = 7
-    front_top, front_low = [], []
+    """The ragged edge of the plateau's turf: the game brings the terrain itself to
+    EDGE behind the face, so this is only a narrow strip in front of it (over the
+    columns' tops), dipping under the ground behind, with a fringe hanging down."""
+    n = 13
+    front_top, front_low, back = [], [], []
     for k in range(n):
         x = -HALF_W - 0.05 + (2 * HALF_W + 0.1) * k / (n - 1)
-        y = -overhang + rng.uniform(-0.12, 0.16)
-        z = H + thickness * 0.5 + rng.uniform(0, lumpy)
-        front_top.append(bm.verts.new((x, y + 0.1, z)))
-        front_low.append(bm.verts.new((x, y, H - thickness * 0.5)))
-    back = [bm.verts.new((-HALF_W - 0.05, CAP_BACK, H + thickness * 0.5)), bm.verts.new((HALF_W + 0.05, CAP_BACK, H + thickness * 0.5))]
+        y = EDGE - 0.22 - overhang + rng.uniform(-0.16, 0.16)
+        z = H + 0.04 + rng.uniform(0, lumpy)
+        front_top.append(bm.verts.new((x, y, z)))
+        front_low.append(bm.verts.new((x, y + 0.04, z - thickness)))
+        back.append(bm.verts.new((x, EDGE + 0.3, H - 0.14)))
     for k in range(n - 1):
         paint(bm, bm.faces.new((front_low[k], front_low[k + 1], front_top[k + 1], front_top[k])), side_col * rng.uniform(0.9, 1.1))
-    mid = n // 2
-    for k in range(n - 1):  # top: a fan to the two back corners
-        b = back[0] if k < mid else back[1]
-        paint(bm, bm.faces.new((front_top[k], front_top[k + 1], b)), top_col(), 0.0)
-    paint(bm, bm.faces.new((front_top[mid], back[1], back[0])), top_col(), 0.0)
+        shade_k = rng.uniform(0.93, 1.0)
+        paint(bm, bm.faces.new((front_top[k], front_top[k + 1], back[k + 1])), top_col() * shade_k, 0.0)
+        paint(bm, bm.faces.new((front_top[k], back[k + 1], back[k])), top_col() * shade_k, 0.0)
+    for k in range(n - 1):  # fringe: grass (or snow) hanging over the edge
+        a, b = front_top[k].co, front_top[k + 1].co
+        for t in (0.25, 0.75):
+            if rng.random() < 0.7:
+                m = a.lerp(b, t) + Vector((0, 0.02, 0))
+                w = (b - a) * rng.uniform(0.12, 0.2)
+                tip = m + Vector((rng.uniform(-0.05, 0.05), -rng.uniform(0.04, 0.14), -thickness - rng.uniform(0.1, 0.35)))
+                f = bm.faces.new((bm.verts.new(m - w), bm.verts.new(tip), bm.verts.new(m + w)))
+                paint(bm, f, Vector((1, 1, 1)) * rng.uniform(0.8, 0.95), 0.0)
     return [v.co.copy() for v in front_top]
 
 
@@ -212,7 +222,7 @@ def tufts(bm, rng, edge, count):
 def wall(rng, pal, color_fn=None, columns=(4, 6), ledges=0.7, sides=6):
     """Columns packed side by side over a dark backing (the cracks between them)."""
     bm = bmesh.new()
-    quad(bm, [(-HALF_W, 0.75, -0.3), (HALF_W, 0.75, -0.3), (HALF_W, 0.75, H), (-HALF_W, 0.75, H)], pal["crack"])
+    quad(bm, [(-HALF_W, 0.12, -0.3), (HALF_W, 0.12, -0.3), (HALF_W, EDGE - 0.08, H), (-HALF_W, EDGE - 0.08, H)], pal["crack"])
     fn = color_fn or (lambda f: lit(rng, pal, f.normal))
     count = rng.randint(*columns)
     widths = [rng.uniform(0.55, 1.5) for _ in range(count)]
@@ -221,8 +231,8 @@ def wall(rng, pal, color_fn=None, columns=(4, 6), ledges=0.7, sides=6):
     for w in widths:
         w = w / total * 2 * HALF_W
         cx = x + w * 0.5
-        cy = rng.uniform(0.3, 0.8)
-        ry = rng.uniform(0.5, 0.8)
+        cy = rng.uniform(0.3, 0.6)
+        ry = rng.uniform(0.45, 0.6)
         if rng.random() < ledges:  # a broken column: a wider block below, a ledge, a block set back
             split = H * rng.uniform(0.25, 0.7)
             prism(bm, rng, cx, cy - rng.uniform(0.1, 0.3), w * 0.58, ry, -0.3, split, fn, sides, 0.9)
@@ -238,8 +248,8 @@ def cliff_wall(seed):
     rng = random.Random(seed)
     bm = wall(rng, STONE)
     boulders(bm, rng, STONE, rng.randint(2, 3), 5)
-    edge = cap(bm, rng, lambda: Vector((0.9, 0.9, 0.9)), SOIL)
-    tufts(bm, rng, edge, 4)
+    edge = cap(bm, rng, lambda: Vector((1.0, 1.0, 1.0)), SOIL)
+    tufts(bm, rng, edge, 10)
     return bm
 
 
@@ -257,7 +267,7 @@ def canyon_wall(seed):
         return shade(rng, STRATA[(first + k) % len(STRATA)], f.normal, 0.05)
 
     bm = bmesh.new()
-    quad(bm, [(-HALF_W, 0.8, -0.3), (HALF_W, 0.8, -0.3), (HALF_W, 0.8, H), (-HALF_W, 0.8, H)], Vector((0.36, 0.15, 0.10)))
+    quad(bm, [(-HALF_W, 0.12, -0.3), (HALF_W, 0.12, -0.3), (HALF_W, EDGE - 0.08, H), (-HALF_W, EDGE - 0.08, H)], Vector((0.36, 0.15, 0.10)))
     z = -0.3
     k = 0
     while z < H - 0.05:  # stacked eroded layers, every other one set back
@@ -272,7 +282,7 @@ def canyon_wall(seed):
         k += 1
     pal = {"light": STRATA[2], "mid": STRATA[1], "dark": STRATA[0], "crack": STRATA[0]}
     boulders(bm, rng, pal, rng.randint(1, 2), 4)
-    cap(bm, rng, lambda: Vector((0.9, 0.9, 0.9)), STRATA[4], thickness=0.3, overhang=0.2)
+    cap(bm, rng, lambda: Vector((1.0, 1.0, 1.0)), STRATA[4], thickness=0.3, overhang=0.2)
     return bm
 
 
@@ -280,7 +290,7 @@ def snow_wall(seed):
     rng = random.Random(seed)
     bm = wall(rng, ICE_STONE, ledges=0.75)
     boulders(bm, rng, ICE_STONE, rng.randint(1, 2), 3)
-    edge = cap(bm, rng, lambda: Vector((0.9, 0.9, 0.9)), SNOW * 0.9, thickness=0.42, overhang=0.3, lumpy=0.15)
+    edge = cap(bm, rng, lambda: Vector((1.0, 1.0, 1.0)), SNOW * 0.9, thickness=0.42, overhang=0.3, lumpy=0.15)
     for _ in range(rng.randint(6, 9)):  # icicles under the snow's overhang
         p = rng.choice(edge)
         icicle(bm, rng, Vector((p.x + rng.uniform(-0.3, 0.3), p.y + rng.uniform(0.0, 0.12), H - 0.2)),

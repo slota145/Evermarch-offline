@@ -24,6 +24,17 @@ const WATER_TYPES := {"ice": Color(1, 0, 0), "swamp": Color(0, 1, 0), "oasis": C
 const WATER_GRID := 8
 ## Height of a cliff wall model (tools/models/gen_rocks.py): one plateau level.
 const CLIFF_MODEL_HEIGHT := 3.0
+## Grid cells a blocked cliff slope looks around for the plateau it is lifted to
+## (cliffs are 3.5 m wide).
+const CLIFF_LIFT := 3
+## Slopes steeper than this are cliff faces (walkable ramps are gentler).
+const CLIFF_SLOPE := 0.6
+## Cliff wall models: grid cells one segment covers, and the smallest drop that gets one.
+const CLIFF_SPAN := 3
+const CLIFF_MIN_RISE := 1.5
+## How far (m) the top edge of a cliff is pulled towards the drop (models expect
+## the turf to start STEP - this = 0.75 m behind their face).
+const CLIFF_EDGE_SHIFT := 0.5
 const WATER := Color(0.22, 0.42, 0.62, 0.82)
 const ZONE_MIX := {&"blue": 0.03, &"yellow": 0.06, &"red": 0.08, &"black": 0.32}
 const DECOR_MAX := 600
@@ -61,14 +72,42 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 	wet.resize(n * n)
 	var rocky := PackedFloat32Array()
 	rocky.resize(n * n)
-	for j in n:
-		for i in n:
-			var smp := map.sample(rect.position.x + i * STEP, rect.position.y + j * STEP)
-			heights[j * n + i] = smp.x
+	# Sampled with a margin: cliff slopes are lifted from their neighbourhood below,
+	# and neighbouring sectors must agree on the shared edge.
+	var m := n + 2 * CLIFF_LIFT
+	var ext := PackedFloat32Array()
+	var ext_blocked := PackedByteArray()
+	ext.resize(m * m)
+	ext_blocked.resize(m * m)
+	for j in m:
+		for i in m:
+			var smp := map.sample(rect.position.x + (i - CLIFF_LIFT) * STEP, rect.position.y + (j - CLIFF_LIFT) * STEP)
+			ext[j * m + i] = smp.x
+			ext_blocked[j * m + i] = 1 if smp.z > 0.15 else 0 # water: never lifted
+			if i < CLIFF_LIFT or j < CLIFF_LIFT or i >= n + CLIFF_LIFT or j >= n + CLIFF_LIFT:
+				continue
+			var k := (j - CLIFF_LIFT) * n + i - CLIFF_LIFT
+			heights[k] = smp.x
 			if smp.z > 0.5:
 				water = true
-			wet[j * n + i] = 1 if smp.z > 0.15 else 0
-			rocky[j * n + i] = smp.y
+			wet[k] = 1 if smp.z > 0.15 else 0
+			rocky[k] = smp.y
+	# Cliffs as walls: a steep slope takes the height of the plateau above it, so the
+	# grassy top reaches the edge and the drop is one steep face (hidden by the cliff
+	# wall models). Only looks: slopes this steep cannot be walked on.
+	for j in n:
+		for i in n:
+			var e := (j + CLIFF_LIFT) * m + i + CLIFF_LIFT
+			if ext_blocked[e] != 0:
+				continue
+			var slope := Vector2(ext[e + 1] - ext[e - 1], ext[e + m] - ext[e - m]).length() / (2.0 * STEP)
+			if slope < CLIFF_SLOPE:
+				continue
+			var top := heights[j * n + i]
+			for dj in range(0, 2 * CLIFF_LIFT + 1):
+				for di in range(0, 2 * CLIFF_LIFT + 1):
+					top = maxf(top, ext[(j + dj) * m + i + di])
+			heights[j * n + i] = top
 	var cn := int(map.sector_size / COLOR_STEP) + 1
 	var coarse := PackedColorArray()
 	coarse.resize(cn * cn)
@@ -232,6 +271,13 @@ static func _mesh_arrays(data: Dictionary) -> void:
 		for i in n:
 			var k := j * n + i
 			verts[k] = Vector3(origin.x + i * STEP, heights[k], origin.y + j * STEP)
+			# The top edge of a cliff moves towards the drop: the face gets steep enough
+			# to hide behind the wall models, and the turf reaches the rock's edge.
+			# Not on the sector's border (neighbours must agree on shared vertices).
+			if i > 0 and j > 0 and i < n - 1 and j < n - 1:
+				var low := heights[k] - CLIFF_MIN_RISE
+				verts[k].x += CLIFF_EDGE_SHIFT * (float(heights[k + 1] < low) - float(heights[k - 1] < low))
+				verts[k].z += CLIFF_EDGE_SHIFT * (float(heights[k + n] < low) - float(heights[k - n] < low))
 			var hl := heights[j * n + maxi(i - 1, 0)]
 			var hr := heights[j * n + mini(i + 1, n - 1)]
 			var hd := heights[maxi(j - 1, 0) * n + i]
@@ -293,42 +339,33 @@ static func _decor_buffer(kind: String, list: Array) -> PackedFloat32Array:
 	return buf
 
 
-## Feet of cliffs in a sector, read from its height grid: Vector4(x, z, yaw, rise):
-## the spot where the wall starts, `yaw` turning a model's back (-Z) to the wall
-## and the wall's height (m). One spot per 3.75 m of cliff.
+## Cliff walls of a sector, read from its height grid (after slopes were lifted, a
+## cliff is a drop between two neighbouring grid points): Vector4(x, z, yaw, rise).
+## One spot per CLIFF_SPAN cells of wall, at the foot of the drop; `yaw` turns a
+## model's back (-Z) to the wall, `rise` is the wall's height (m).
 static func _cliff_feet(heights: PackedFloat32Array, wet: PackedByteArray, n: int, origin: Vector2) -> Array[Vector4]:
 	var out: Array[Vector4] = []
-	const SPAN := 3 # grid cells between spots
-	const REACH := 4 # grid cells to the wall's top (cliffs are 3.5 m wide)
-	for j in range(REACH, n - REACH, SPAN):
-		for i in range(REACH, n - REACH, SPAN):
+	const DIRS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+	for j in range(1, n - 1):
+		for i in range(1, n - 1):
 			var k := j * n + i
-			if wet[k] != 0:
+			if wet.size() > 0 and wet[k] != 0:
 				continue
 			var h := heights[k]
-			# Straight directions first: walls along the grid get no diagonal pieces.
-			var best := 0.0
-			var dir := Vector2i.ZERO
-			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
-					Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
-				var rise := heights[(j + d.y * REACH) * n + i + d.x * REACH] - h
-				if rise > best + (0.6 if d.x != 0 and d.y != 0 else 0.0):
-					best = rise
-					dir = d
-			if best < 1.8:
-				continue
-			# Standing ground: flat here and on the side away from the wall.
-			if absf(heights[(j - dir.y * 2) * n + i - dir.x * 2] - h) > 0.6:
-				continue
-			# Where the slope starts, within the first cells towards the wall.
-			var start := 0
-			while start < REACH - 1 and heights[(j + dir.y * (start + 1)) * n + i + dir.x * (start + 1)] - h < 0.4:
-				start += 1
-			if start >= SPAN:
-				continue # the next spot towards the wall takes it
-			var at := (float(start) + 0.3) * STEP
-			out.append(Vector4(origin.x + i * STEP + dir.x * at, origin.y + j * STEP + dir.y * at,
-				atan2(-float(dir.x), -float(dir.y)), best))
+			for d in DIRS:
+				# A segment covers CLIFF_SPAN cells along the wall: one per span.
+				var along := j if d.x != 0 else i
+				if along % CLIFF_SPAN != 1:
+					continue
+				var rise := heights[k + d.y * n + d.x] - h
+				if rise < CLIFF_MIN_RISE:
+					continue
+				# The tallest drop of the cells this segment covers.
+				var side := n if d.x != 0 else 1
+				for o: int in [-side, side]:
+					rise = maxf(rise, heights[k + o + d.y * n + d.x] - heights[k + o])
+				out.append(Vector4(origin.x + i * STEP, origin.y + j * STEP,
+					atan2(-float(d.x), -float(d.y)), rise))
 	return out
 
 
