@@ -26,7 +26,8 @@ blender -b -P tools/models/gen_character.py -- concept-art/models/character_modu
 ```
 
 Wynik leży w `concept-art/models/` (celowo poza `game/`, nie trafia do APK). Jeden szkielet (17 kości),
-ciało w 6 strefach (`Body_Head`, `_Torso`, `_Arms`, `_Hands`, `_Legs`, `_Feet`), które gra może chować pod
-ekwipunkiem, oraz moduły: strój startowy `T1_*` i zbroja płytowa `Plate_*`. Wszystkie części powstają
+ciało w strefach (`Body_Head`, `_Hair`, `_Torso`, `_Arms`, `_Hands`, `_Legs`, `_Feet`), które gra może chować pod
+ekwipunkiem (hełm chowa włosy), oraz moduły: strój startowy `T1_*` i zbroja płytowa `Plate_*`. Wszystkie części powstają
 z tych samych przekrojów ciała („pierścieni”) odsuniętych na zewnątrz, więc każdy moduł pasuje do ciała.
-Dłonie „rękawiczkowe”: palce w jednym bloku, kciuk osobno. Trójkąty: ciało ~1400, z T1 ~2700, z płytą ~2900.
+Dłonie „rękawiczkowe”: palce w jednym bloku, kciuk osobno. Przekroje to superelipsy z lokalnymi wypukłościami (mięśnie, szczęka, kości policzkowe, łuki brwiowe,
+oczodoły). Trójkąty: ciało ~2000, ze strojem T1 ~3400, w zbroi płytowej ~3900.

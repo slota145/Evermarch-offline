@@ -4,8 +4,8 @@ import math
 import bpy
 from mathutils import Matrix, Vector
 
-BODY = ["Body_Head", "Body_Torso", "Body_Arms", "Body_Hands", "Body_Legs", "Body_Feet"]
-T1 = ["Body_Head", "Body_Arms", "Body_Hands", "T1_Shirt", "T1_Pants", "T1_Boots", "T1_Belt", "T1_Backpack"]
+BODY = ["Body_Head", "Body_Hair", "Body_Torso", "Body_Arms", "Body_Hands", "Body_Legs", "Body_Feet"]
+T1 = ["Body_Head", "Body_Hair", "Body_Arms", "Body_Hands", "T1_Shirt", "T1_Pants", "T1_Boots", "T1_Belt", "T1_Backpack"]
 PLATE = ["Body_Head", "Body_Arms", "T1_Shirt", "T1_Pants", "Plate_Cuirass", "Plate_Tabard",
          "Plate_Pauldrons", "Plate_Gauntlets", "Plate_Greaves", "Plate_Helmet"]
 
@@ -47,8 +47,9 @@ def render(arm, path):
                (PLATE, 0, None), (PLATE, 180, None), (PLATE, -35, WALK)]
     step = 1.6
     x0 = -step * (len(figures) - 1) / 2
+    copies = []
     for i, (names, yaw, pose) in enumerate(figures):
-        _copy(arm, names, Vector((x0 + i * step, 0, 0)), yaw, pose)
+        copies.append(_copy(arm, names, Vector((x0 + i * step, 0, 0)), yaw, pose))
     arm.hide_render = True
     for c in arm.children:
         c.hide_render = True
@@ -81,10 +82,18 @@ def render(arm, path):
     scene.render.filepath = path
     bpy.ops.render.render(write_still=True)
     print("rendered", path)
-    # close-up of the starter outfit: face and mitten hand
-    cam.data.ortho_scale = 1.0
-    cam.location = (x0 + step + 0.28, -10, 1.30 + 10 * math.tan(math.radians(5)))
-    scene.render.resolution_x = 1200
-    scene.render.resolution_y = 900
-    scene.render.filepath = path.replace(".png", "_close.png")
+    # close-ups (3/4 view): face of the starter outfit, then the plate helmet
+    tilt = 10 * math.tan(math.radians(5))
+    scene.render.resolution_x = 1000
+    scene.render.resolution_y = 1000
+    cam.data.ortho_scale = 0.62
+    copies[1].rotation_euler.z = math.radians(-28)
+    bpy.context.view_layer.update()
+    cam.location = (x0 + step, -10, 1.62 + tilt)
+    scene.render.filepath = path.replace(".png", "_face.png")
+    bpy.ops.render.render(write_still=True)
+    cam.data.ortho_scale = 1.1
+    cam.location = (x0 + step * 4, -10, 1.40 + tilt)
+    copies[4].rotation_euler.z = math.radians(-28)
+    scene.render.filepath = path.replace(".png", "_plate.png")
     bpy.ops.render.render(write_still=True)
