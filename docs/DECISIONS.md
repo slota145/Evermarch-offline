@@ -11,6 +11,7 @@ Najnowsze na górze.
 | D-139 | 7 nowych typów broni T1–T6 (zbrojownia, sklep T1): **topór bojowy** (krwawienie, wzmocnienie obrażeń), **sztylet** (szybkie ciosy, trucizna, uniki), **włócznia** (zasięg, przebicia w linii, skok), **kusza** (ciężkie bełty, sieć, strzał snajperski), **kostur mrozu** (spowolnienia, zamrożenie, zamieć), **kostur natury** (leczenie w czasie, korzenie, kora), **młot** (ogłuszenia, tarcza, trzęsienie ziemi). Każdy: atak podstawowy, 2 wybory na Q i W, jedna E; każdy to też specjalizacja z wymaganiami tierów | Umiejętności z istniejących efektów – tylko dane, bez nowego kodu walki | Autor (ankieta) + Claude |
 | D-140 | **Dwuręczne**: łuk, topór bojowy, włócznia, kusza, młot (`two_handed` w `combat.json`); jednoręczne: miecz, sztylet, kostury. Na razie tylko oznaczenie (i opis przedmiotu); w M9b dwuręczna broń blokuje rękę pomocniczą, a jej umiejętności są nieco mocniejsze | Jak w Albionie | Autor (ankieta) |
 | D-141 | Atak podstawowy każdej broni mieści się w 30–70 obrażeń/s na T1 (miecz 50); wolniejsze bronie biją mocniej | Prosta reguła balansu pilnowana testem | Claude |
+| D-143 | W przyszłości więcej broni, ale **najpierw bardziej unikatowe umiejętności** obecnych broni (etap M9d w planie) | Uwaga autora po teście M9a | Autor |
 | D-142 | Myśliwi i rozbójnicy (agenci) losują też nowe bronie (`agent_combat.weapons`) | Nowe bronie widać w świecie i na rynku | Claude |
 
 ## 2026-12-09: M8c, miasta, banki, wierzchowce i handel
