@@ -3,6 +3,14 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-10: G1, pierwszy model – żyła rudy żelaza
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-160 | Modele nieożywionych obiektów **generowane skryptem Blendera** (`tools/models/*.py`, `blender -b -P ...`) do `.glb` w `game/assets/models/`; skrypt jest źródłem prawdy, `.glb` commitujemy jako wynik | Powtarzalne, deterministyczne (seed), poprawki przez kod, bez kosztów generatorów AI; Blender to narzędzie, nie zależność gry | Claude (próba autora z referencją z Gemini) |
+| D-161 | Styl: low-poly z płaskim cieniowaniem, kolory **malowane w kolorach wierzchołków** (bez tekstur), budżet 400–900 trójkątów na węzeł; materiały ustawia gra (wspólne, odcień rudy wg tieru) | Tanie na telefonie (jeden materiał na część, brak tekstur), spójne z referencją „hand-painted” | Claude |
+| D-162 | Żyła rudy: rozmiar wg tieru (T1–2 mała, T3–4 średnia, T5–6 duża), **3 stany wydobycia** wg ładunków (pełna > połowa wydobyta > pusty krater), losowy stały obrót z `uid` | Wg arkusza referencyjnego; stan węzła widać z daleka | Claude |
+
 ## 2026-12-10: M10a, nowy układ miast
 
 | # | Decyzja | Uzasadnienie | Źródło |
