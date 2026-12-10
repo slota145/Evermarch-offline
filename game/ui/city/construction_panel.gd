@@ -51,8 +51,12 @@ func refresh() -> void:
 	if p.is_empty():
 		_list.add_child(_label(tr("BUILD_ALL_DONE"), 22, Color("d9b25f")))
 	else:
-		_list.add_child(_label(tr("BUILD_NOW") % tr("BUILDING_" + String(p["id"]).to_upper()), 24, Color("d9b25f")))
-		_list.add_child(_label(_effects_text(p), 19, Color("b9d98a")))
+		if p.get("kind") == &"upgrade":
+			_list.add_child(_label(tr("BUILD_UPGRADE_NOW") % [_station_name(p["station"]), int(p["level"])], 24, Color("d9b25f")))
+			_list.add_child(_label(_upgrade_text(g, int(p["level"])), 19, Color("b9d98a")))
+		else:
+			_list.add_child(_label(tr("BUILD_NOW") % tr("BUILDING_" + String(p["id"]).to_upper()), 24, Color("d9b25f")))
+			_list.add_child(_label(_effects_text(p), 19, Color("b9d98a")))
 		var bar := ProgressBar.new()
 		bar.custom_minimum_size = Vector2(0, 26)
 		bar.value = g.progress() * 100.0
@@ -60,11 +64,58 @@ func refresh() -> void:
 		_list.add_child(_label(tr("BUILD_HINT"), 17, Color("a8a8a0")))
 		for id in GameData.sorted_ids((p["cost"] as Dictionary).keys()):
 			_list.add_child(_cost_row(g, id, p["cost"][id]))
+	if g.upgrades_unlocked():
+		_add_workshops(g, p)
 	if not g.built.is_empty():
 		_list.add_child(_label(tr("BUILD_DONE_LIST"), 22, Color("d9b25f")))
 		for id in g.built:
 			var done := g.project(id)
 			_list.add_child(_label("• %s: %s" % [tr("BUILDING_" + String(id).to_upper()), _effects_text(done)], 19, Color.WHITE))
+
+
+## The city's workshops with their levels; "Choose" picks the next one to upgrade.
+func _add_workshops(g: CityGrowth, cur: Dictionary) -> void:
+	_list.add_child(_label(tr("BUILD_WORKSHOPS"), 22, Color("d9b25f")))
+	var can := g.upgradable()
+	for st in g.upgrade_stations():
+		var panel := PanelContainer.new()
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		panel.add_child(row)
+		var l := Label.new()
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.add_theme_font_size_override("font_size", 19)
+		l.text = tr("BUILD_WORKSHOP_ROW") % [_station_name(st), g.station_level(st), g.max_station_level(),
+			roundi((1.0 - g.time_mult(st)) * 100.0), roundi(g.craft_return(st) * 100.0)]
+		row.add_child(l)
+		if can.has(st):
+			var b := Button.new()
+			var chosen: bool = cur.get("station") == st
+			b.text = tr("BUILD_CHOSEN") if chosen else tr("BUILD_CHOOSE")
+			b.disabled = chosen
+			b.custom_minimum_size = Vector2(150, 56)
+			b.pressed.connect(_choose.bind(st))
+			row.add_child(b)
+		_list.add_child(panel)
+
+
+func _choose(st: StringName) -> void:
+	var m := world.local_market()
+	if m == null:
+		return
+	var err := m.growth.choose_upgrade(st)
+	_status.text = tr(err) if not err.is_empty() else ""
+	refresh()
+
+
+func _station_name(st: StringName) -> String:
+	return tr("STATION_" + String(st).to_upper())
+
+
+func _upgrade_text(g: CityGrowth, lvl: int) -> String:
+	var ld := g.upgrade_level_data(lvl)
+	return tr("BUILD_FX_UPGRADE") % [roundi((1.0 - float(ld.get("time_mult", 1.0))) * 100.0), roundi(float(ld.get("craft_return", 0.0)) * 100.0)]
 
 
 func _cost_row(g: CityGrowth, id: StringName, need: int) -> Control:

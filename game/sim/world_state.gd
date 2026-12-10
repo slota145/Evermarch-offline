@@ -36,6 +36,8 @@ var markets: Dictionary[StringName, CityMarket] = {}
 var population: AgentPopulation
 ## City contracts on the notice boards (M10c).
 var contracts: ContractBoard
+## The player's crafting in progress (M10d): {recipe, station, city, left, done, batch, next_at} or {}.
+var craft_job: Dictionary = {}
 ## Time up to which markets and agents were simulated.
 var econ_time: float = 0.0
 ## Combat: the active character (unit "player") and the monsters.
@@ -78,6 +80,11 @@ signal sacks_changed
 signal city_grew(city: StringName, project: StringName, level: int)
 ## Goods were delivered to a city's construction.
 signal city_progressed(city: StringName)
+## A workshop of a city reached `level` (M10d).
+signal station_upgraded(city: StringName, station: StringName, level: int)
+## The player's crafting (M10d): one batch done / the job ended ("" = finished).
+signal crafted(item: StringName, count: int, returned: int)
+signal craft_stopped(reason: String)
 ## The player picked up a sack (items: id -> count taken).
 signal sack_picked(items: Dictionary)
 ## A simulated player (or own character) fell: name, killer's name.
@@ -99,6 +106,7 @@ func _create_markets() -> void:
 		markets[id] = CityMarket.new(data.cities[id], data, player_wallet, seed_value)
 		markets[id].growth.completed.connect(_on_city_grew.bind(id))
 		markets[id].growth.progressed.connect(func() -> void: city_progressed.emit(id))
+		markets[id].growth.station_upgraded.connect(func(st: StringName, lvl: int) -> void: station_upgraded.emit(id, st, lvl))
 	population = AgentPopulation.new(data, nodes, markets, seed_value)
 	population.player_wallet = player_wallet
 	contracts = ContractBoard.new(data, markets, seed_value)
@@ -443,6 +451,83 @@ func _resident_name(city: StringName) -> String:
 	return (list[contracts.rng.randi() % list.size()] as Agent).display_name
 
 
+# --- Crafting with time (M10d) ---------------------------------------------------------
+
+## Crafting time multiplier and return share of a workshop in the city the player is in.
+func workshop_time_mult(station: StringName) -> float:
+	var m := local_market()
+	return m.growth.time_mult(station) if m and data.cities[m.city.id].is_inside(player_position) else 1.0
+
+
+func workshop_level(station: StringName) -> int:
+	var m := local_market()
+	return m.growth.station_level(station) if m and data.cities[m.city.id].is_inside(player_position) else 1
+
+
+func workshop_return(station: StringName) -> float:
+	var m := local_market()
+	return m.growth.craft_return(station) if m and data.cities[m.city.id].is_inside(player_position) else 0.0
+
+
+## Starts crafting `times` batches of a recipe at its station (one batch per recipe
+## time x the workshop's multiplier). Returns "" or an error key.
+func start_craft(recipe_id: StringName, times: int, t: float) -> String:
+	var r: RecipeDef = data.recipes.get(recipe_id)
+	if r == null or times <= 0:
+		return "CRAFT_ERR_NOTHING"
+	if Crafting.max_craftable(player_inventory, r) < 1:
+		return "CRAFT_ERR_MISSING"
+	var batch := maxf(0.2, r.time * workshop_time_mult(r.station))
+	craft_job = {"recipe": recipe_id, "station": r.station, "city": nearest_city(player_position), "left": times,
+		"done": 0, "batch": batch, "next_at": t + batch}
+	return ""
+
+
+func cancel_craft(reason: String = "CRAFT_STOPPED") -> void:
+	if craft_job.is_empty():
+		return
+	craft_job = {}
+	craft_stopped.emit(reason)
+
+
+## 0..1 progress of the current batch.
+func craft_fraction(t: float) -> float:
+	if craft_job.is_empty():
+		return 0.0
+	return clampf(1.0 - (float(craft_job["next_at"]) - t) / float(craft_job["batch"]), 0.0, 1.0)
+
+
+func _update_craft(now: float) -> void:
+	if craft_job.is_empty():
+		return
+	var city: CityDef = data.cities.get(craft_job["city"])
+	if city and city.station_pos(craft_job["station"]).distance_to(Vector3(player_position.x, 0, player_position.z)) > data.rule_float("station_range", 4.0) + 2.5:
+		cancel_craft("CRAFT_STOPPED_AWAY")
+		return
+	var r: RecipeDef = data.recipes[craft_job["recipe"]]
+	var rate := workshop_return(r.station)
+	while not craft_job.is_empty() and now >= float(craft_job["next_at"]):
+		var before := {}
+		for id: StringName in r.inputs:
+			before[id] = player_inventory.count_of(id)
+		var err := Crafting.craft(player_inventory, r, 1, rate, randf())
+		if not err.is_empty():
+			cancel_craft(err)
+			return
+		var back := 0
+		for id: StringName in r.inputs:
+			back += player_inventory.count_of(id) - (int(before[id]) - r.inputs[id])
+		var out_id: StringName = r.outputs.keys()[0]
+		crafted.emit(out_id, r.outputs[out_id], back)
+		craft_job["done"] = int(craft_job["done"]) + 1
+		craft_job["left"] = int(craft_job["left"]) - 1
+		if int(craft_job["left"]) <= 0:
+			craft_job = {}
+			craft_stopped.emit("")
+			return
+		craft_job["next_at"] = float(craft_job["next_at"]) + float(craft_job["batch"])
+
+
 ## Accepts / turns in a contract at the local city's board.
 func accept_contract(id: int) -> String:
 	return contracts.accept(id, sim_time)
@@ -637,6 +722,7 @@ func update(now: float) -> void:
 	var detailed := now - econ_time <= DETAIL_MAX_GAP
 	population.set_leader(player_position, now)
 	_update_riding(now)
+	_update_craft(now)
 	_update_combat(now)
 	_update_sacks(now)
 	var p1 := Perf.now()

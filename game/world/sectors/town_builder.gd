@@ -44,7 +44,9 @@ static func build(parent: Node3D, city: CityDef, growth: CityGrowth = null) -> N
 		var world_rect := Rect2(r.position + Vector2(city.center.x, city.center.z), r.size)
 		var door := city.center + (lot["door"] as Vector3)
 		if lot["station"] != &"":
-			_add_station(root, lot["station"], door, world_rect)
+			_add_station(root, lot["station"], door, world_rect, int(lot.get("level", 1)))
+			if bool(lot.get("upgrading", false)):
+				_add_scaffold(root, world_rect, float(STATION_HEIGHT.get(lot["station"], 4.5)))
 		elif growth and lot.has("project"):
 			var p := growth.project(lot["project"])
 			if bool(lot.get("site", false)):
@@ -53,6 +55,8 @@ static func build(parent: Node3D, city: CityDef, growth: CityGrowth = null) -> N
 				var view := StationView.new()
 				view.setup(p["id"], door, p["color"], world_rect, p["height"], false, "BUILDING_" + String(p["id"]).to_upper())
 				root.add_child(view)
+				if bool(lot.get("board", false)): # deliveries for a workshop upgrade (M10d)
+					_add_board(root, door, lot["front"], "BUILD_UPGRADE_SIGN")
 		else:
 			_add_plot(root, world_rect)
 	return root
@@ -108,9 +112,15 @@ static func _build_paving(root: Node3D, city: CityDef) -> void:
 		_add_slab(root, Vector3(city.plaza * 2, 0.06, city.plaza * 2), city.center, mat)
 
 
-static func _add_station(root: Node3D, id: StringName, door: Vector3, rect: Rect2) -> void:
+const ROMAN := ["", "I", "II", "III", "IV", "V"]
+
+
+static func _add_station(root: Node3D, id: StringName, door: Vector3, rect: Rect2, level: int = 1) -> void:
 	var view := StationView.new()
-	view.setup(id, door, STATION_COLORS.get(id, Color.GRAY), rect, float(STATION_HEIGHT.get(id, 4.5)))
+	var sign_text := ""
+	if level > 1:
+		sign_text = "%s %s" % [TranslationServer.translate("STATION_" + String(id).to_upper()), ROMAN[clampi(level, 0, 5)]]
+	view.setup(id, door, STATION_COLORS.get(id, Color.GRAY), rect, float(STATION_HEIGHT.get(id, 4.5)), true, sign_text)
 	root.add_child(view)
 
 
@@ -122,6 +132,13 @@ static func _add_site(root: Node3D, door: Vector3, front: Vector3, rect: Rect2, 
 	var h := maxf(0.4, full * progress)
 	var body_color: Color = (p["color"] as Color).lerp(Color("9a8a70"), 0.35)
 	_add_block(root, Vector3(rect.size.x - 1.0, h, rect.size.y - 1.0), Vector3(mid.x, h / 2.0, mid.y), body_color)
+	_add_scaffold(root, rect, full)
+	_add_board(root, door, front, "BUILD_SITE_SIGN")
+
+
+## Wooden scaffolding around a lot (a site or a workshop being upgraded).
+static func _add_scaffold(root: Node3D, rect: Rect2, full: float) -> void:
+	var mid := rect.get_center()
 	var pole := StandardMaterial3D.new()
 	pole.albedo_color = Color("a07a48")
 	var corners := [rect.position, Vector2(rect.end.x, rect.position.y), Vector2(rect.position.x, rect.end.y), rect.end]
@@ -135,13 +152,17 @@ static func _add_site(root: Node3D, door: Vector3, front: Vector3, rect: Rect2, 
 			var m := (a + b) / 2.0
 			var size := Vector3(maxf(0.2, absf(b.x - a.x)), 0.18, maxf(0.2, absf(b.y - a.y)))
 			_add_slab(root, size, Vector3(m.x, level, m.y), pole)
+
+
+## The delivery board (the "construction" station) in front of a door.
+static func _add_board(root: Node3D, door: Vector3, front: Vector3, sign_key: String) -> void:
 	var side := Vector3(-front.z, 0, front.x)
 	var board_mid := door - front * 1.3
 	var board_size := (side.abs() * 2.2 + front.abs() * 0.3)
 	var board := StationView.new()
 	board.setup(&"construction", door, Color("c8a46a"),
 		Rect2(Vector2(board_mid.x - board_size.x / 2, board_mid.z - board_size.z / 2), Vector2(board_size.x, board_size.z)), 1.8,
-		true, "BUILD_SITE_SIGN")
+		true, sign_key)
 	root.add_child(board)
 
 

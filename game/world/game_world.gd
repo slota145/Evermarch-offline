@@ -188,7 +188,17 @@ func _build_ui() -> void:
 	ui.add_child(craft_panel)
 	craft_panel.bind(world.player_inventory)
 	craft_panel.repair_cost = func() -> int: return world.active_character().equipment.repair_cost_all()
-	craft_panel.return_rate = func() -> float: return world.town_effect("craft_return", 0.0)
+	craft_panel.return_rate = world.workshop_return
+	craft_panel.time_mult = world.workshop_time_mult
+	craft_panel.station_level = world.workshop_level
+	craft_panel.craft_requested.connect(func(rid: StringName, n: int) -> void:
+		var err := world.start_craft(rid, n, GameClock.sim_time)
+		if not err.is_empty():
+			craft_panel.set_status(tr(err)))
+	craft_panel.cancel_requested.connect(func() -> void: world.cancel_craft())
+	world.crafted.connect(_on_crafted)
+	world.craft_stopped.connect(_on_craft_stopped)
+	world.station_upgraded.connect(_on_station_upgraded)
 	construction_panel = ConstructionPanel.new()
 	ui.add_child(construction_panel)
 	contract_panel = ContractPanel.new()
@@ -202,8 +212,6 @@ func _build_ui() -> void:
 		hud.show_toast(tr("CONTRACT_TOAST_FAILED") % ContractPanel.describe(c)))
 	_build_board_marks()
 	craft_panel.repair_requested.connect(_on_repair)
-	craft_panel.crafted.connect(func(id: StringName, n: int) -> void:
-		FloatingText.spawn(self, player.global_position + Vector3(0, 2.4, 0), "+%d %s" % [n, Data.item_name(id)]))
 	interaction.station_opened.connect(_on_station_opened)
 
 	market_panel = MarketPanel.new()
@@ -253,6 +261,7 @@ func _timed_process(delta: float) -> void:
 	if _zone_check_left <= 0.0:
 		_zone_check_left = 0.3
 		_update_zone()
+	_update_craft_progress()
 	_marks_left -= delta
 	if _marks_left <= 0.0:
 		_marks_left = 0.5
@@ -595,6 +604,45 @@ func _on_city_grew(id: StringName, project: StringName, level: int) -> void:
 		construction_panel.refresh()
 
 
+# --- Crafting with time (M10d) ------------------------------------------------------
+
+func _update_craft_progress() -> void:
+	var job := world.craft_job
+	if job.is_empty():
+		return
+	var f := world.craft_fraction(GameClock.sim_time)
+	hud.set_progress(f, true)
+	if craft_panel.visible:
+		var r: RecipeDef = world.data.recipes[job["recipe"]]
+		craft_panel.show_progress(true, f, int(job["done"]), int(job["done"]) + int(job["left"]), r.outputs.keys()[0])
+
+
+func _on_crafted(id: StringName, n: int, back: int) -> void:
+	var text := "+%d %s" % [n, Data.item_name(id)]
+	if back > 0:
+		text += "  " + tr("CRAFT_RETURNED") % back
+	FloatingText.spawn(self, player.global_position + Vector3(0, 2.4, 0), text)
+
+
+func _on_craft_stopped(reason: String) -> void:
+	hud.set_progress(0.0, false)
+	craft_panel.show_progress(false)
+	if reason.is_empty():
+		craft_panel.set_status(tr("CRAFT_FINISHED"))
+	else:
+		craft_panel.set_status(tr(reason))
+		hud.show_toast(tr(reason))
+
+
+func _on_station_upgraded(id: StringName, station: StringName, level: int) -> void:
+	_rebuild_town(id)
+	hud.show_toast(tr("STATION_UPGRADED") % [tr(world.data.cities[id].name_key()), tr("STATION_" + String(station).to_upper()), level])
+	if construction_panel.visible:
+		construction_panel.refresh()
+	if craft_panel.visible:
+		craft_panel.refresh()
+
+
 func _on_city_progressed(id: StringName) -> void:
 	var m := world.market(id)
 	if m and floori(m.growth.progress() * 20.0) != _town_step.get(id, -1):
@@ -884,7 +932,7 @@ const DEV_COMMANDS: PackedStringArray = ["tp", "speed", "pos", "give", "items", 
 	"chars", "newchar", "switchchar", "activity", "invite", "dismiss", "party",
 	"god", "heal", "gear", "tpcamp", "killnear", "monsters",
 	"zone", "tpzone", "pk", "mastery", "durability", "sack", "fighters", "bandit",
-	"sector", "tpsector", "worldmap", "camps", "tpcity", "mount", "caravans", "wear", "potion", "goto", "town", "growth", "build", "contracts", "contractsrefresh", "contractdone"]
+	"sector", "tpsector", "worldmap", "camps", "tpcity", "mount", "caravans", "wear", "potion", "goto", "town", "growth", "build", "upgrade", "contracts", "contractsrefresh", "contractdone"]
 
 
 func _register_dev_commands() -> void:
@@ -939,6 +987,7 @@ func _register_dev_commands() -> void:
 	DevConsole.register("contractsrefresh", _cmd_contracts_refresh, "New offers on every board now")
 	DevConsole.register("contractdone", _cmd_contract_done, "Fill the player's contracts (hunts done, goods put in the bag)")
 	DevConsole.register("growth", _cmd_growth, "City levels and construction progress", "[city]")
+	DevConsole.register("upgrade", _cmd_upgrade, "Set a workshop's level in the nearest city (needs the craft guild for deliveries)", "<station> [level]")
 	DevConsole.register("build", _cmd_build, "Finish the current construction (nearest or given city; all = every project)", "[city] [all]")
 	DevConsole.register("wear", _cmd_wear, "Get an item and put it on", "<item_id>")
 	DevConsole.register("camps", _cmd_camps, "Wild monster camps (nearest first)", "[count]")
@@ -1433,8 +1482,26 @@ func _cmd_growth(args: PackedStringArray) -> String:
 			for item: StringName in p["cost"]:
 				need.append("%s %d/%d" % [item, p["cost"][item] - g.remaining(item), p["cost"][item]])
 			line += ", now %s %.0f%% (%s)" % [p["id"], g.progress() * 100.0, ", ".join(need)]
+		if g.upgrades_unlocked():
+			var lv := PackedStringArray()
+			for st in g.upgrade_stations():
+				lv.append("%s %d" % [st, g.station_level(st)])
+			line += "\n  workshops: " + ", ".join(lv)
 		lines.append(line)
 	return "\n".join(lines)
+
+
+func _cmd_upgrade(args: PackedStringArray) -> String:
+	var m := world.market(world.nearest_city(world.player_position))
+	if m == null or args.is_empty():
+		return "Usage: upgrade <station> [level]"
+	var st := StringName(args[0])
+	if not m.growth.upgrade_stations().has(st):
+		return "Workshops: %s" % ", ".join(m.growth.upgrade_stations())
+	var lvl := args[1].to_int() if args.size() > 1 and args[1].is_valid_int() else m.growth.station_level(st) + 1
+	m.growth.set_station_level(st, lvl)
+	return "%s: %s level %d (time x%.2f, return %d%%)" % [m.city.id, st, m.growth.station_level(st),
+		m.growth.time_mult(st), roundi(m.growth.craft_return(st) * 100.0)]
 
 
 func _cmd_build(args: PackedStringArray) -> String:

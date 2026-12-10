@@ -557,7 +557,8 @@ func _start_craft(a: Agent, t: float) -> void:
 	if n <= 0:
 		_travel(a, t, _market_pos(a), "market")
 		return
-	_set_task(a, &"craft", t, n * maxf(2.0, r.time * 2.0), String(r.id), n)
+	var mult := _markets[a.city].growth.time_mult(r.station) if _markets.has(a.city) else 1.0
+	_set_task(a, &"craft", t, n * maxf(2.0, r.time * 2.0) * mult, String(r.id), n)
 
 
 func _finish_craft(a: Agent, t: float) -> void:
@@ -565,7 +566,8 @@ func _finish_craft(a: Agent, t: float) -> void:
 	if r == null:
 		return
 	var n := mini(a.task_amount, Crafting.max_craftable(a.inventory, r))
-	if n > 0 and Crafting.craft(a.inventory, r, n).is_empty():
+	var rate := _markets[a.city].growth.craft_return(r.station) if _markets.has(a.city) else 0.0
+	if n > 0 and Crafting.craft(a.inventory, r, n, rate, rng.randf()).is_empty():
 		var made: int = r.outputs.values()[0] * n
 		a.stats["crafted"] += made
 		totals["crafted"] += made

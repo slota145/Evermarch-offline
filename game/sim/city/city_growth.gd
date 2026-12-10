@@ -5,10 +5,14 @@ extends RefCounted
 ## construction board) or from anyone selling to the city's standing buy orders on
 ## its market; the city pays `pay_ratio` x its base price (silver is created, goods
 ## are used up). City level = 1 + finished projects. Effects of finished buildings
-## are summed (agents, craft_return) or multiplied (*_mult).
+## are summed (agents, craft_return) or multiplied (*_mult). After the craft guild
+## (M10d) the projects go on as workshop upgrades: levels 2..3 per station, shorter
+## crafting time and more materials back (for the player and the residents).
 
 signal progressed
 signal completed(project: StringName)
+## A workshop reached a new level (M10d).
+signal station_upgraded(station: StringName, level: int)
 
 const STEP_SECONDS := 300.0
 
@@ -27,6 +31,11 @@ var order_share: float = 0.125
 var _price: Dictionary[StringName, int] = {}
 var next_step: float = 0.0
 var _orders: Dictionary[StringName, MarketOrder] = {}
+## Workshop levels (M10d): station -> 1..max; missing = 1.
+var station_levels: Dictionary[StringName, int] = {}
+## Workshop the player chose to upgrade next ("" = first in data order).
+var upgrade_target: StringName = &""
+var _upgrades: Dictionary = {}
 
 
 func _init(city_def: CityDef, game_data: GameData) -> void:
@@ -46,6 +55,7 @@ func _init(city_def: CityDef, game_data: GameData) -> void:
 		projects.append({"id": StringName(str(p.get("id", ""))), "plot": StringName(str(p.get("plot", ""))),
 			"cost": cost, "effects": p.get("effects", {}), "height": float(p.get("height", 4.5)),
 			"color": Color(str(p.get("color", "9a8a70")))})
+	_upgrades = cfg.get("upgrades", {})
 	apply_to_city()
 
 
@@ -57,12 +67,14 @@ func max_level() -> int:
 	return 1 + projects.size()
 
 
-## The project being built ({} when the city is fully grown).
+## The project being built ({} when the city is fully grown): the next building,
+## then (once unlocked) workshop upgrades.
 func current() -> Dictionary:
 	for p in projects:
 		if not built.has(p["id"]):
 			return p
-	return {}
+	var st := next_upgrade()
+	return upgrade_project(st, station_level(st) + 1) if st != &"" else {}
 
 
 func project(id: StringName) -> Dictionary:
@@ -70,6 +82,99 @@ func project(id: StringName) -> Dictionary:
 		if p["id"] == id:
 			return p
 	return {}
+
+
+# --- Workshop upgrades (M10d) --------------------------------------------------------
+
+func upgrades_unlocked() -> bool:
+	return not _upgrades.is_empty() and built.has(StringName(str(_upgrades.get("unlocked_by", ""))))
+
+
+func max_station_level() -> int:
+	return 1 + (_upgrades.get("levels", {}) as Dictionary).size()
+
+
+func station_level(station: StringName) -> int:
+	return station_levels.get(station, 1)
+
+
+## Stations that can still be upgraded, in data order.
+func upgradable() -> Array[StringName]:
+	var out: Array[StringName] = []
+	if not upgrades_unlocked():
+		return out
+	for st: Variant in _upgrades.get("stations", []):
+		var id := StringName(str(st))
+		if city.stations.has(id) and station_level(id) < max_station_level():
+			out.append(id)
+	return out
+
+
+## The workshop being upgraded now ("" = none).
+func next_upgrade() -> StringName:
+	var list := upgradable()
+	if list.is_empty():
+		return &""
+	return upgrade_target if list.has(upgrade_target) else list[0]
+
+
+## Picks the workshop to upgrade next; only while nothing was delivered to the current one.
+func choose_upgrade(station: StringName) -> String:
+	if not upgradable().has(station):
+		return "BUILD_ERR_NOTHING"
+	var cur := current()
+	if cur.get("kind") == &"upgrade" and cur["station"] != station:
+		for id: StringName in delivered:
+			if delivered[id] > 0:
+				return "BUILD_ERR_STARTED"
+	if cur.get("station") != station:
+		delivered.clear()
+	upgrade_target = station
+	apply_to_city()
+	progressed.emit()
+	return ""
+
+
+## Workshops of this city that upgrades apply to (data order).
+func upgrade_stations() -> Array[StringName]:
+	var out: Array[StringName] = []
+	for st: Variant in _upgrades.get("stations", []):
+		if city.stations.has(StringName(str(st))):
+			out.append(StringName(str(st)))
+	return out
+
+
+## Data of an upgrade level ({cost, time_mult, craft_return}).
+func upgrade_level_data(lvl: int) -> Dictionary:
+	return (_upgrades.get("levels", {}) as Dictionary).get(str(lvl), {})
+
+
+func upgrade_project(station: StringName, lvl: int) -> Dictionary:
+	var ld: Dictionary = (_upgrades.get("levels", {}) as Dictionary).get(str(lvl), {})
+	if ld.is_empty():
+		return {}
+	var cost: Dictionary[StringName, int] = {}
+	for id: String in ld.get("cost", {}):
+		cost[StringName(id)] = int(ld["cost"][id])
+	return {"id": StringName("upgrade_%s_%d" % [station, lvl]), "kind": &"upgrade", "station": station, "level": lvl,
+		"cost": cost, "effects": {}}
+
+
+## Crafting time multiplier of a workshop (its level).
+func time_mult(station: StringName) -> float:
+	var v := 1.0
+	for lvl in range(2, station_level(station) + 1):
+		v = minf(v, float((_upgrades.get("levels", {}) as Dictionary).get(str(lvl), {}).get("time_mult", 1.0)))
+	return v
+
+
+## Share of inputs returned when crafting at a workshop: the guild's plus its level's.
+func craft_return(station: StringName) -> float:
+	var v := effect("craft_return")
+	var lvl := station_level(station)
+	if lvl >= 2:
+		v += float((_upgrades.get("levels", {}) as Dictionary).get(str(lvl), {}).get("craft_return", 0.0))
+	return v
 
 
 func remaining(item: StringName) -> int:
@@ -125,6 +230,16 @@ func deliver(item: StringName, amount: int) -> int:
 
 
 ## Finishes the current project at once (dev).
+## Dev: sets a workshop's level directly (1..max).
+func set_station_level(station: StringName, lvl: int) -> void:
+	station_levels[station] = clampi(lvl, 1, max_station_level())
+	if upgrade_target == station:
+		upgrade_target = &""
+	delivered.clear()
+	apply_to_city()
+	station_upgraded.emit(station, station_levels[station])
+
+
 func finish_current() -> StringName:
 	var p := current()
 	if p.is_empty():
@@ -142,8 +257,14 @@ func _check_done() -> void:
 	for id: StringName in p["cost"]:
 		if delivered.get(id, 0) < p["cost"][id]:
 			return
-	built.append(p["id"])
 	delivered.clear()
+	if p.get("kind") == &"upgrade":
+		station_levels[p["station"]] = p["level"]
+		upgrade_target = &""
+		apply_to_city()
+		station_upgraded.emit(p["station"], p["level"])
+		return
+	built.append(p["id"])
 	apply_to_city()
 	completed.emit(p["id"])
 
@@ -162,17 +283,25 @@ func effect(key: String) -> float:
 ## Marks the city's plots: finished buildings and the construction site (blocks walking).
 func apply_to_city() -> void:
 	var site := current()
+	var upgrading: StringName = site["station"] if site.get("kind") == &"upgrade" else &""
+	var board_at := StringName(str(_upgrades.get("unlocked_by", ""))) if upgrading != &"" else &""
 	for lot in city.lots:
+		if lot["station"] != &"":
+			lot["upgrading"] = lot["station"] == upgrading
+			lot["level"] = station_level(lot["station"])
+			continue
 		if lot["plot"] == &"":
 			continue
 		lot["built"] = false
 		lot.erase("project")
 		lot.erase("site")
+		lot.erase("board")
 		for p in projects:
 			if p["plot"] == lot["plot"] and (built.has(p["id"]) or p == site):
 				lot["built"] = true
 				lot["project"] = p["id"]
 				lot["site"] = p == site
+				lot["board"] = p["id"] == board_at
 	city.nav().rebuild()
 
 
@@ -229,7 +358,11 @@ func to_dict() -> Dictionary:
 	var pr := {}
 	for id: StringName in _price:
 		pr[String(id)] = _price[id]
-	return {"built": built.map(func(s: StringName) -> String: return String(s)), "delivered": d, "orders": o, "next_step": next_step, "prices": pr}
+	var lv := {}
+	for st: StringName in station_levels:
+		lv[String(st)] = station_levels[st]
+	return {"built": built.map(func(s: StringName) -> String: return String(s)), "delivered": d, "orders": o, "next_step": next_step, "prices": pr,
+		"station_levels": lv, "upgrade_target": String(upgrade_target)}
 
 
 ## Call after the market's book was loaded (orders are looked up by id).
@@ -250,6 +383,11 @@ func load_dict(d: Dictionary, book: OrderBook = null) -> void:
 			if order and order.owner == CityMarket.CITY:
 				_orders[StringName(id)] = order
 	next_step = float(d.get("next_step", next_step))
+	station_levels.clear()
+	var lv: Dictionary = d.get("station_levels", {})
+	for st: String in lv:
+		station_levels[StringName(st)] = clampi(int(lv[st]), 1, max_station_level())
+	upgrade_target = StringName(str(d.get("upgrade_target", "")))
 	_price.clear()
 	var pr: Dictionary = d.get("prices", {})
 	for id: String in pr:
