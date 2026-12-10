@@ -22,6 +22,8 @@ const LAYER_ROCK := 2
 const WATER_TYPES := {"ice": Color(1, 0, 0), "swamp": Color(0, 1, 0), "oasis": Color(0, 0, 1)}
 ## Cells per side of a sector's water mesh (types blend across biome borders).
 const WATER_GRID := 8
+## Height of a cliff wall model (tools/models/gen_rocks.py): one plateau level.
+const CLIFF_MODEL_HEIGHT := 3.0
 const WATER := Color(0.22, 0.42, 0.62, 0.82)
 const ZONE_MIX := {&"blue": 0.03, &"yellow": 0.06, &"red": 0.08, &"black": 0.32}
 const DECOR_MAX := 600
@@ -157,10 +159,10 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 				if map.road_distance(Vector2(f.x, f.y)) < 4.0 or map.city_distance(p) < 30.0 \
 						or map.biome_id_at(p) != str(biome.get("id", "")):
 					continue
-				var sc := rng.randf_range(0.8, 1.2) * model_scale * clampf(f.w / 2.6, 0.75, 1.3)
-				var basis := Basis(Vector3.UP, f.z + rng.randf_range(-0.2, 0.2)).scaled(Vector3(sc, sc, sc))
-				var into := Vector3(-sin(f.z), 0, -cos(f.z)) * 1.1 # towards the wall
-				lists[rng.randi() % variants].append(Transform3D(basis, Vector3(f.x, map.height_at(f.x, f.y), f.y) + into))
+				# One wall segment per spot: stretched to the wall's height, no random turn
+				# (segments tile side by side).
+				var basis := Basis(Vector3.UP, f.z).scaled(Vector3(model_scale, clampf(f.w / CLIFF_MODEL_HEIGHT, 0.6, 2.4), model_scale))
+				lists[rng.randi() % variants].append(Transform3D(basis, Vector3(f.x, map.height_at(f.x, f.y) - 0.05, f.y)))
 				placed += 1
 			count = 0
 		for k in count * (12 if on_water else 6 if on_shore else 1):
@@ -291,32 +293,42 @@ static func _decor_buffer(kind: String, list: Array) -> PackedFloat32Array:
 	return buf
 
 
-## Feet of cliffs in a sector, read from its height grid: Vector4(x, z, yaw, rise).
-## `yaw` turns a model's back (-Z) to the wall; `rise` is the wall's height (m).
+## Feet of cliffs in a sector, read from its height grid: Vector4(x, z, yaw, rise):
+## the spot where the wall starts, `yaw` turning a model's back (-Z) to the wall
+## and the wall's height (m). One spot per 3.75 m of cliff.
 static func _cliff_feet(heights: PackedFloat32Array, wet: PackedByteArray, n: int, origin: Vector2) -> Array[Vector4]:
 	var out: Array[Vector4] = []
-	const SPAN := 3 # grid cells: 3.75 m between spots and to the wall top
-	for j in range(SPAN, n - SPAN, SPAN):
-		for i in range(SPAN, n - SPAN, SPAN):
+	const SPAN := 3 # grid cells between spots
+	const REACH := 4 # grid cells to the wall's top (cliffs are 3.5 m wide)
+	for j in range(REACH, n - REACH, SPAN):
+		for i in range(REACH, n - REACH, SPAN):
 			var k := j * n + i
 			if wet[k] != 0:
 				continue
 			var h := heights[k]
+			# Straight directions first: walls along the grid get no diagonal pieces.
 			var best := 0.0
 			var dir := Vector2i.ZERO
-			for dz in range(-1, 2):
-				for dx in range(-1, 2):
-					var rise := heights[(j + dz * SPAN) * n + i + dx * SPAN] - h
-					if rise > best:
-						best = rise
-						dir = Vector2i(dx, dz)
+			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
+					Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
+				var rise := heights[(j + d.y * REACH) * n + i + d.x * REACH] - h
+				if rise > best + (0.6 if d.x != 0 and d.y != 0 else 0.0):
+					best = rise
+					dir = d
 			if best < 1.8:
 				continue
-			# Standing ground: flat on the side away from the wall.
-			if absf(heights[(j - dir.y * 2) * n + i - dir.x * 2] - h) > 0.7:
+			# Standing ground: flat here and on the side away from the wall.
+			if absf(heights[(j - dir.y * 2) * n + i - dir.x * 2] - h) > 0.6:
 				continue
-			var d := Vector2(dir).normalized()
-			out.append(Vector4(origin.x + i * STEP, origin.y + j * STEP, atan2(-d.x, -d.y), best))
+			# Where the slope starts, within the first cells towards the wall.
+			var start := 0
+			while start < REACH - 1 and heights[(j + dir.y * (start + 1)) * n + i + dir.x * (start + 1)] - h < 0.4:
+				start += 1
+			if start >= SPAN:
+				continue # the next spot towards the wall takes it
+			var at := (float(start) + 0.3) * STEP
+			out.append(Vector4(origin.x + i * STEP + dir.x * at, origin.y + j * STEP + dir.y * at,
+				atan2(-float(dir.x), -float(dir.y)), best))
 	return out
 
 
@@ -670,6 +682,8 @@ static func _model_mesh(model: Dictionary, idx: int) -> Mesh:
 		if bool(model.get("vertex_colors", false)): # painted models from tools/models
 			(mesh.surface_get_material(i) as ShaderMaterial).set_shader_parameter("use_vertex_color", true)
 			(mesh.surface_get_material(i) as ShaderMaterial).set_shader_parameter("vertex_srgb", true)
+			(mesh.surface_get_material(i) as ShaderMaterial).set_shader_parameter("tint2",
+				Color.from_string(str(model.get("cap_tint", "ffffff")), Color.WHITE))
 	return mesh
 
 

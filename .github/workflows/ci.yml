@@ -33,6 +33,9 @@ jobs:
 
       - name: Import project
         run: |
+          # Twice: on a clean checkout the first pass loads the UI theme before its
+          # textures are imported (harmless errors); the second pass must be clean.
+          "$GODOT_DIR/godot" --headless --path game --import > /dev/null 2>&1 || true
           "$GODOT_DIR/godot" --headless --path game --import 2>&1 | tee import.log
           if grep -E "SCRIPT ERROR|Parse Error|Failed to (load|create)" import.log; then
             echo "::error::Project has script errors"; exit 1
@@ -96,7 +99,9 @@ jobs:
         run: tools/ci/prepare_build.sh "${{ github.run_number }}" "${{ github.sha }}" dev
 
       - name: Import project
-        run: '"$GODOT_DIR/godot" --headless --path game --import'
+        run: |
+          "$GODOT_DIR/godot" --headless --path game --import || true
+          "$GODOT_DIR/godot" --headless --path game --import
 
       - name: Export Android (debug APK)
         run: |
