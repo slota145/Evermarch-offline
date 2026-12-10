@@ -266,7 +266,7 @@ Item: A pair of leather shoes. The 6 tiers, in order: thin pale leather, light t
 
 ```
 Game item icon sheet for a stylized fantasy MMO with a crafting economy. Exactly 6 separate icons arranged in a 3 x 2 grid of equal square cells, aspect ratio 3:2. Order: top row left to right = tier 1, 2, 3; bottom row left to right = tier 4, 5, 6. Each icon: one single object, centered, filling about 80% of its cell, three-quarter view, hand-painted stylized look with a slightly low-poly feel, bold readable silhouette, thin dark outline, soft light from the top-left, rich but not oversaturated colors. Background: flat solid pure magenta (#FF00FF) everywhere, no gradient, no shadow on the background, no frames, no borders, no grid lines, no text, no numbers, no letters. All 6 icons share the same style, camera angle, scale and lighting. Higher tiers look clearly more valuable: tier 1 plain and simple, tier 6 ornate, precious and magical.
-Item: A mage cowl (soft cloth hood). The 6 tiers, in order: linen (off-white), hemp cloth (coarse beige), cotton (clean white), nettle cloth (grey-green), nightsilk (deep midnight blue with a sheen), starlinen (white with tiny glowing star specks); embroidery grows richer with each tier.
+Item: A soft cloth mage cowl with a long pointed tip and embroidered edges, clearly woven fabric, not leather. The 6 tiers, in order: linen (off-white), hemp cloth (coarse beige), cotton (clean white), nettle cloth (grey-green), nightsilk (deep midnight blue with a sheen), starlinen (white with tiny glowing star specks); embroidery grows richer with each tier.
 ```
 
 ### 35. cloth_chest_t1–t6 · Szaty maga
