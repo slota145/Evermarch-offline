@@ -121,9 +121,13 @@ Wcześnie, bo ułatwia testowanie każdego następnego etapu na telefonie.
 
 ## G1: Grafika tymczasowa – paczki CC0 i grafika z kodu 🎨
 Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
-- [ ] Wybór jednej rodziny darmowych paczek CC0 (spójny styl low-poly), plik `ASSETS.md` ze źródłami i licencjami
+- [x] Wybór jednej rodziny darmowych paczek CC0 (Quaternius, D-185), plik `ASSETS.md` ze źródłami i licencjami
 - [ ] Postacie gracza i agentów z animacjami (chód, bieg, atak, zbieranie, śmierć), potwory
+  - [x] Wilk i jeleń/łania: animowane modele CC0 (spoczynek, chód, bieg, atak, reakcja na trafienie)
+  - [ ] Dzik i niedźwiedź (brak w stylu CC0; np. Tripo, D-188)
 - [ ] Drzewa, skały, żyły rudy, budynki miasta i stanowiska
+  - [x] Ozdoby CC0: skały (zwykłe, z mchem, śnieżne, pustynne), kamyki, powalone kłody, pniaki, krzewy, kwiaty, paprocie, grzyby, kaktusy, lilie wodne; pałki wodne z kodu przy brzegu bagien
+  - [ ] Drzewa z modeli (dąb, sosna, martwe drzewa) zamiast brył
   - [x] Żyła rudy żelaza: model low-poly z Blendera (3 rozmiary wg tieru, 3 stany wydobycia), generator `tools/models/gen_ore_node.py`
   - [x] Nazwane materiały T1–T6 (miedź…smocza stal, brzoza…srebrny jesion itd.), żyła barwiona kolorem metalu (D-173)
   - [ ] **Własny model dla każdego materiału** (D-175): 6 metali, 6 drzew, 6 skał, 6 roślin włóknistych, 6 ziół

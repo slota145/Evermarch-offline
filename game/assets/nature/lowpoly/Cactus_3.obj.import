@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://xbi0ce217aav"
+path="res://.godot/imported/Cactus_3.obj-7f61e092843af95048442c0c63b584ae.mesh"
+
+[deps]
+
+files=["res://.godot/imported/Cactus_3.obj-7f61e092843af95048442c0c63b584ae.mesh"]
+
+source_file="res://assets/nature/lowpoly/Cactus_3.obj"
+dest_files=["res://.godot/imported/Cactus_3.obj-7f61e092843af95048442c0c63b584ae.mesh", "res://.godot/imported/Cactus_3.obj-7f61e092843af95048442c0c63b584ae.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

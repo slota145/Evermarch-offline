@@ -1,6 +1,7 @@
 class_name MonsterView
 extends StaticBody3D
-## Greybox monster (box / capsule by shape) with name, health bar and a target ring.
+## Monster with name, health bar and a target ring: an animated model when the
+## shape has one (data/visuals.json "monster_models"), else a greybox box / capsule.
 ## Pure presentation: follows its Combatant from the simulation.
 
 const BAR_WIDTH := 1.2
@@ -27,6 +28,19 @@ var _mat: StandardMaterial3D
 ## a shader's compiled pipelines with its last material, and recompiling them
 ## when the next monster shows up stuttered on phones.
 static var _keep: Dictionary[String, Material] = {}
+## {shape: {models: [file under res://assets/animals/], scale, anims: {idle, walk,
+## run, attack, hit}}}; set by GameWorld from data/visuals.json.
+static var models: Dictionary = {}
+const MODEL_ROOT := "res://assets/animals/"
+
+static var _scenes: Dictionary[String, PackedScene] = {}
+
+var _anim: AnimationPlayer
+var _anims: Dictionary = {}
+var _model_meshes: Array[MeshInstance3D] = []
+var _last_pos: Vector3
+var _speed: float = 0.0
+var _hit_anim: float = 0.0
 
 
 static func _hold(kind: String, m: Material) -> void:
@@ -51,50 +65,11 @@ func setup(u: Combatant, d: MonsterDef, t: int) -> void:
 	_mat.emission_enabled = true
 	_mat.emission = Color.BLACK
 	_hold("body", _mat)
-	var mesh: Mesh
 	var height := 1.0
-	match d.shape:
-		&"wolf":
-			var b := BoxMesh.new()
-			b.size = Vector3(0.55, 0.6, 1.2)
-			mesh = b
-			height = 0.6
-		&"boar":
-			var b := BoxMesh.new()
-			b.size = Vector3(0.85, 0.8, 1.35)
-			mesh = b
-			height = 0.8
-		&"bear":
-			var b := BoxMesh.new()
-			b.size = Vector3(1.1, 1.1, 1.8)
-			mesh = b
-			height = 1.1
-		&"deer":
-			var b := BoxMesh.new()
-			b.size = Vector3(0.45, 0.7, 1.15)
-			mesh = b
-			height = 1.15
-		_:
-			var c := CapsuleMesh.new()
-			c.radius = 0.38
-			c.height = 1.75
-			mesh = c
-			height = 1.75
-	mesh.surface_set_material(0, _mat)
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.position.y = height / 2.0
-	_body.add_child(mi)
-	var head := MeshInstance3D.new() # facing marker
-	var hb := BoxMesh.new()
-	hb.size = Vector3(0.3, 0.25, 0.3)
-	var hm := StandardMaterial3D.new()
-	hm.albedo_color = Color("e8d8b0") if d.shape != &"bandit" else Color("3a2a22")
-	hb.material = hm
-	_hold("head", hm)
-	head.mesh = hb
-	head.position = Vector3(0, height * 0.8, -0.55 if d.shape != &"bandit" else -0.3)
-	_body.add_child(head)
+	if models.has(String(d.shape)):
+		height = _add_model(models[String(d.shape)], u)
+	else:
+		height = _add_greybox(d)
 	var col := CollisionShape3D.new()
 	var shape := CylinderShape3D.new()
 	shape.radius = 0.7 * s
@@ -151,6 +126,37 @@ func _bar(color: Color, y: float, z_offset: float) -> MeshInstance3D:
 
 func flash() -> void:
 	_hit_flash = 0.15
+	_hit_anim = 0.35
+
+
+static func _flash_overlay() -> Material:
+	if not _keep.has("flash"):
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_color = Color(1, 0.35, 0.25, 0.45)
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_keep["flash"] = m
+	return _keep["flash"]
+
+
+## Idle / walk / run by how fast the view moves; attack while casting; a short
+## flinch when hit.
+func _animate(delta: float) -> void:
+	var moved := Vector2(unit.position.x - _last_pos.x, unit.position.z - _last_pos.z).length()
+	_last_pos = unit.position
+	if delta > 0.0:
+		_speed = lerpf(_speed, moved / delta, minf(1.0, delta * 6.0))
+	_hit_anim -= delta
+	if unit.casting_until > GameClock.sim_time:
+		_play("attack", 0.1)
+	elif _hit_anim > 0.0 and _speed < 0.5:
+		_play("hit", 0.1)
+	elif _speed > 3.2:
+		_play("run")
+	elif _speed > 0.3:
+		_play("walk")
+	else:
+		_play("idle")
 
 
 func refresh(delta: float) -> void:
@@ -176,5 +182,114 @@ func refresh(delta: float) -> void:
 	if (_hit_flash > 0.0) != _flashing:
 		_flashing = _hit_flash > 0.0
 		_mat.emission = Color(1, 0.4, 0.3) if _flashing else Color.BLACK
+		for mi in _model_meshes:
+			mi.material_overlay = _flash_overlay() if _flashing else null
+	if _anim:
+		_animate(delta)
 	# Casting a special: crouch a bit (windup).
+	if _anim:
+		return
 	_body.scale.y = (1.0 + 0.12 * (tier - 1)) * (0.85 if unit.casting_until > GameClock.sim_time else 1.0)
+
+
+func _add_greybox(d: MonsterDef) -> float:
+	var mesh: Mesh
+	var height := 1.0
+	match d.shape:
+		&"wolf":
+			var b := BoxMesh.new()
+			b.size = Vector3(0.55, 0.6, 1.2)
+			mesh = b
+			height = 0.6
+		&"boar":
+			var b := BoxMesh.new()
+			b.size = Vector3(0.85, 0.8, 1.35)
+			mesh = b
+			height = 0.8
+		&"bear":
+			var b := BoxMesh.new()
+			b.size = Vector3(1.1, 1.1, 1.8)
+			mesh = b
+			height = 1.1
+		&"deer":
+			var b := BoxMesh.new()
+			b.size = Vector3(0.45, 0.7, 1.15)
+			mesh = b
+			height = 1.15
+		_:
+			var c := CapsuleMesh.new()
+			c.radius = 0.38
+			c.height = 1.75
+			mesh = c
+			height = 1.75
+	mesh.surface_set_material(0, _mat)
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.position.y = height / 2.0
+	_body.add_child(mi)
+	var head := MeshInstance3D.new() # facing marker
+	var hb := BoxMesh.new()
+	hb.size = Vector3(0.3, 0.25, 0.3)
+	var hm := StandardMaterial3D.new()
+	hm.albedo_color = Color("e8d8b0") if d.shape != &"bandit" else Color("3a2a22")
+	hb.material = hm
+	_hold("head", hm)
+	head.mesh = hb
+	head.position = Vector3(0, height * 0.8, -0.55 if d.shape != &"bandit" else -0.3)
+	_body.add_child(head)
+	return height
+
+
+## Animated model (first MeshInstance3D surfaces get the hit flash overlay).
+## Returns its height for the bars and the collision shape.
+func _add_model(m: Dictionary, u: Combatant) -> float:
+	var files: Array = m.get("models", [])
+	var scene := _scene(str(files[absi(hash(u.id)) % files.size()]))
+	var model := scene.instantiate() as Node3D
+	model.scale = Vector3.ONE * float(m.get("scale", 1.0))
+	model.rotation.y = PI # models look along +Z, views along -Z
+	_body.add_child(model)
+	_find(model)
+	_anims = m.get("anims", {})
+	_last_pos = u.position
+	_play("idle")
+	var aabb := AABB()
+	for mi in _model_meshes:
+		aabb = aabb.merge(mi.get_aabb())
+	return clampf(aabb.size.y * float(m.get("scale", 1.0)), 0.6, 2.5)
+
+
+## Loads every animal model once at the start (loading one when the first
+## monster of a kind comes into view stuttered).
+static func preload_models() -> void:
+	for shape: String in models:
+		for f: Variant in (models[shape] as Dictionary).get("models", []):
+			_scene(str(f))
+
+
+static func _scene(file: String) -> PackedScene:
+	if not _scenes.has(file):
+		_scenes[file] = load(MODEL_ROOT + file)
+	return _scenes[file]
+
+
+func _find(n: Node) -> void:
+	if n is AnimationPlayer and _anim == null:
+		_anim = n
+	if n is MeshInstance3D:
+		_model_meshes.append(n)
+	for c in n.get_children():
+		_find(c)
+
+
+func _play(kind: String, blend: float = 0.2) -> void:
+	if _anim == null:
+		return
+	var clip := str(_anims.get(kind, ""))
+	if clip == "" or not _anim.has_animation(clip):
+		return
+	if _anim.current_animation != clip:
+		var a := _anim.get_animation(clip)
+		if kind in ["idle", "walk", "run"] and a.loop_mode == Animation.LOOP_NONE:
+			a.loop_mode = Animation.LOOP_LINEAR # imported clips don't loop
+		_anim.play(clip, blend)

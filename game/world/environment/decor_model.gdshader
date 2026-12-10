@@ -1,0 +1,40 @@
+shader_type spatial;
+render_mode cull_disabled, diffuse_lambert_wrap;
+// Decor drawn with imported models (rocks, logs, cacti, flowers...) or built in
+// code (cattails): texture and/or vertex colour times a tint, cut-out leaves and a
+// gentle sway in the wind. Models stand on the ground (local y = 0 stays still).
+
+uniform vec4 tint : source_color = vec4(1.0);
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform bool use_tex = false;
+uniform bool use_vertex_color = false;
+uniform float alpha_cut = 0.0;
+uniform float sway = 0.0;
+uniform vec2 wind_dir = vec2(0.8, 0.6);
+
+void vertex() {
+	if (sway > 0.0) {
+		vec3 origin = MODEL_MATRIX[3].xyz;
+		float h = max(0.0, VERTEX.y);
+		float phase = TIME * 1.3 + origin.x * 0.21 + origin.z * 0.17;
+		float gust = sin(phase) * 0.7 + sin(phase * 2.1 + 0.9) * 0.3;
+		vec3 local_dir = (inverse(MODEL_MATRIX) * vec4(wind_dir.x, 0.0, wind_dir.y, 0.0)).xyz;
+		VERTEX += local_dir * gust * sway * h * h;
+	}
+}
+
+void fragment() {
+	vec4 c = tint;
+	if (use_tex) {
+		c *= texture(albedo_tex, UV);
+	}
+	if (use_vertex_color) {
+		c.rgb *= COLOR.rgb;
+	}
+	if (c.a < alpha_cut) {
+		discard;
+	}
+	ALBEDO = c.rgb;
+	ROUGHNESS = 1.0;
+	SPECULAR = 0.1;
+}

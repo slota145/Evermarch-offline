@@ -1,0 +1,22 @@
+# Assety z zewnątrz: źródła i licencje
+
+Wszystkie gotowe modele w grze mają licencję **CC0 1.0** (domena publiczna): wolno je używać,
+zmieniać i rozpowszechniać, także komercyjnie, bez podawania autora. Mimo to zapisujemy źródła,
+żeby było wiadomo, skąd co pochodzi i co zmieniliśmy.
+
+| Folder w `game/` | Paczka | Autor | Licencja | Źródło | Zmiany |
+|---|---|---|---|---|---|
+| `assets/nature/megakit/` | Stylized Nature MegaKit (Standard) | Quaternius | CC0 1.0 | https://quaternius.itch.io/stylized-nature-megakit | Wybrane modele (skały, kamyki, krzewy, kwiaty, paprocie, grzyby); tekstury zmniejszone do 512 px (grzyby i kamyki do 256 px) |
+| `assets/nature/lowpoly/` | Ultimate Nature Pack | Quaternius | CC0 1.0 | https://quaternius.com/packs/ultimatenature.html | Wybrane modele OBJ (kaktusy, kłody, pniaki, skały z mchem / śniegiem, lilie wodne); usunięte linie `Ka` z plików `.mtl` |
+| `assets/animals/` | Ultimate Animated Animal Pack | Quaternius | CC0 1.0 | https://quaternius.com/packs/ultimateanimatedanimals.html | Wilk, łania, jeleń; glTF z osadzonymi danymi przepakowany do `.glb` (bez zmian w siatkach i animacjach) |
+
+Własne modele (nie z paczek):
+- `assets/models/ore_node.glb`: żyła rudy, generator `tools/models/gen_ore_node.py`.
+- Pałki wodne (trzcina na bagnach) budowane w kodzie: `SectorBuilder._cattail_mesh`.
+
+## Zasady
+- Tylko licencje **CC0** (lub własne prace). Inna licencja wymaga wpisu w `docs/DECISIONS.md`.
+- Każda nowa paczka dostaje wiersz w tej tabeli.
+- Do repo trafiają tylko modele, których gra używa. Tekstury maks. 512 px (budżet telefonu).
+- Które modele rysują który rodzaj dekoracji lub potwora, decydują dane:
+  `game/data/visuals.json` (`decor_models`, `monster_models`).

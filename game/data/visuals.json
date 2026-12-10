@@ -32,5 +32,29 @@
 		"black": {"fog": "4a3448", "fog_mix": 0.6, "fog_mult": 1.9, "light_mult": 0.78}
 	},
 	"grass": {"radius": 30.0, "chunk": 10.0, "chunks_per_frame": 2, "wind": 0.12},
-	"wind": {"bush": 0.04, "oak_crown": 0.07, "fern": 0.08, "reed": 0.16, "flower": 0.05, "snow_pine": 0.03, "grass": 0.12}
+	"wind": {"bush": 0.04, "oak_crown": 0.07, "fern": 0.08, "reed": 0.16, "flower": 0.05, "snow_pine": 0.03, "grass": 0.12},
+	"_decor_models": "Decor kinds drawn with CC0 models (assets/nature, see ASSETS.md): model files under res://assets/nature/ (one is picked per spot), scale, lift (m), sway (wind, by local height squared), shadow, water (floats on open water), tint (multiplies the colours), shore (only near water), mesh 'cattail' (built in code instead of a file). Other kinds stay greybox shapes from code.",
+	"decor_models": {
+		"bush": {"models": ["megakit/Bush_Common.gltf", "megakit/Bush_Common_Flowers.gltf"], "scale": 0.75, "lift": -0.1, "sway": 0.02, "shadow": true},
+		"flower": {"models": ["megakit/Flower_3_Group.gltf", "megakit/Flower_4_Group.gltf", "megakit/Clover_1.gltf"], "scale": 0.55, "sway": 0.03},
+		"fern": {"models": ["megakit/Fern_1.gltf", "megakit/Plant_1_Big.gltf", "megakit/Plant_7_Big.gltf"], "scale": 0.3, "sway": 0.01},
+		"pebble": {"models": ["megakit/Pebble_Round_1.gltf", "megakit/Pebble_Round_3.gltf", "megakit/Pebble_Round_5.gltf", "megakit/Pebble_Square_2.gltf", "megakit/Pebble_Square_5.gltf"], "scale": 2.0},
+		"rock": {"models": ["megakit/Rock_Medium_1.gltf", "megakit/Rock_Medium_2.gltf", "megakit/Rock_Medium_3.gltf"], "scale": 0.55, "lift": -0.1, "shadow": true},
+		"mossy_rock": {"models": ["lowpoly/Rock_Moss_1.obj", "lowpoly/Rock_Moss_3.obj", "lowpoly/Rock_Moss_6.obj"], "scale": 2.2, "lift": -0.1, "shadow": true, "tint": "c8c8c0"},
+		"snow_rock": {"models": ["lowpoly/Rock_Snow_1.obj", "lowpoly/Rock_Snow_3.obj", "lowpoly/Rock_Snow_6.obj"], "scale": 2.4, "lift": -0.1, "shadow": true},
+		"desert_rock": {"models": ["lowpoly/Rock_1.obj", "lowpoly/Rock_2.obj", "lowpoly/Rock_4.obj", "lowpoly/Rock_6.obj"], "scale": 2.4, "lift": -0.1, "shadow": true, "tint": "e8c8a0"},
+		"log": {"models": ["lowpoly/WoodLog.obj", "lowpoly/WoodLog_Moss.obj"], "scale": 1.3, "lift": -0.05, "shadow": true, "tint": "c8b4a8"},
+		"snow_log": {"models": ["lowpoly/WoodLog_Snow.obj"], "scale": 1.3, "lift": -0.05, "shadow": true},
+		"stump": {"models": ["lowpoly/TreeStump.obj", "lowpoly/TreeStump_Moss.obj"], "scale": 1.2, "lift": -0.05, "shadow": true, "tint": "c8b4a8"},
+		"snow_stump": {"models": ["lowpoly/TreeStump_Snow.obj"], "scale": 1.2, "lift": -0.05, "shadow": true},
+		"mushroom": {"models": ["megakit/Mushroom_Common.gltf"], "scale": 0.9},
+		"cactus": {"models": ["lowpoly/Cactus_1.obj", "lowpoly/Cactus_2.obj", "lowpoly/Cactus_3.obj", "lowpoly/CactusFlowers_2.obj", "lowpoly/CactusFlowers_3.obj"], "scale": 1.5, "lift": -0.05, "shadow": true},
+		"reed": {"mesh": "cattail", "shore": true, "sway": 0.05},
+		"lilypad": {"models": ["lowpoly/Lilypad.obj"], "scale": 1.1, "water": true}
+	},
+	"_monster_models": "Animated CC0 animals (assets/animals, see ASSETS.md) per monster shape: models (one picked per monster), scale, anims (idle / walk / run / attack / hit / death clip names). Shapes without a model stay greybox.",
+	"monster_models": {
+		"wolf": {"models": ["wolf.glb"], "scale": 0.32, "anims": {"idle": "Idle", "walk": "Walk", "run": "Gallop", "attack": "Attack", "hit": "Idle_HitReact1"}},
+		"deer": {"models": ["deer.glb", "stag.glb"], "scale": 0.36, "anims": {"idle": "Idle", "walk": "Walk", "run": "Gallop", "attack": "Attack_Headbutt", "hit": "Idle_HitReact1"}}
+	}
 }
