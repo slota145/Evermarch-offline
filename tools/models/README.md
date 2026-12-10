@@ -135,3 +135,20 @@ Klipy Tripo nałożone (retarget) na szkielet ciała `body_rigged.glb`, każdy j
 - Podgląd: `blender -b out.blend -P tools/models/render_animations.py -- out.png [--frames 6]` (wiersz = klip):
   `animations_sheet.jpg`, `animations_on_dwarf.jpg`, `animations_on_adventurer.jpg`; film `animations_preview.mp4`
   (starsza wersja rąbania i kopania); `tools_preview.mp4`: nowe `mine` i `woodcut` z narzędziem w dłoniach.
+
+### Kolejne komplety: skórzana zbroja i szata (`armor_sets/`)
+
+Dwa kolejne stroje na to samo ciało, zrobione tą samą drogą co zbroja płytowa: rysunek z przodu →
+cztery widoki w Tripo (`*_tripo_multiview.jpg`) → siatka low-poly (ok. 5000 trójkątów) → tekstura z
+widoków → szkielet → `fit_armor.py` na `armor_swap/body_rigged.glb` (bez hełmu) → `add_animations.py`
+z klipami i narzędziami.
+
+- `leather_*`: skórzana zbroja z ćwiekami, `robe_*`: niebiesko-beżowa szata z kapturem na ramionach.
+- `*_character_rigged.glb`: surowy model z Tripo (cała postać w stroju, ze szkieletem).
+- `*_slots.glb`: strój na naszym ciele, podzielony na `Armor_Torso`, `Armor_Gloves`, `Armor_Boots`
+  oraz `Body_Visible` i `Body_Under_<Slot>` (bez `Armor_Helmet`: głowa zostaje odkryta).
+- `*_animated.glb`: to samo z 10 animacjami oraz `Tool_Axe` i `Tool_Pickaxe`.
+- `*_sheet.jpg` (pięć widoków) i `*_poses.jpg` (pozy z animacji) to podglądy.
+
+Sloty mają te same nazwy i te same cięcia (łokieć, kolano) co w zbroi płytowej, więc części z różnych
+kompletów da się mieszać na jednym szkielecie. Nic z tego nie jest jeszcze w grze.
