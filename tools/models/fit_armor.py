@@ -7,7 +7,8 @@ Usage:
   blender -b -P fit_armor.py -- body.glb armor.glb out.glb [--helmet helmet.glb] [--helmet-yaw DEG] [--blend out.blend]
 
 Steps:
-1. Pose the armor skeleton so every bone matches the body's rest bone, bake that pose into the armor
+1. Pose the armor skeleton so every bone matches the body's rest bone (position and direction, keeping
+   the armor's own bone roll), bake that pose into the armor
    mesh and re-bind it to the body skeleton (same bone names = same vertex groups).
 2. Drop armor vertices belonging to the head (the body's own head stays).
 3. Stiffen the pauldrons: armor near each shoulder joint takes most of its weight from the clavicle, so
@@ -120,7 +121,13 @@ for pb in sorted(a_arm.pose.bones, key=lambda p: depth(p.bone)):
     if src is None:
         print("missing bone in body:", pb.name)
         continue
-    pb.matrix = to_a @ src.matrix_local
+    # Match the body bone's head and direction, but not its roll: Tripo picks bone rolls per model
+    # (R_Clavicle differs by ~100 degrees between two rigs), and copying the roll twists the mesh.
+    target = to_a @ src.matrix_local
+    rest = pb.bone.matrix_local
+    swing = rest.col[1].to_3d().rotation_difference(target.col[1].to_3d())
+    rot = (swing @ rest.to_quaternion()).to_matrix().to_4x4()
+    pb.matrix = Matrix.Translation(target.translation) @ rot
     bpy.context.view_layer.update()
 dg = bpy.context.evaluated_depsgraph_get()
 baked = bpy.data.meshes.new_from_object(a_mesh.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)

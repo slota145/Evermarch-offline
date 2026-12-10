@@ -62,7 +62,8 @@ Dwie referencje Gemini (ciało w bieliźnie, ta sama postać w płytowej zbroi),
 widoki z czterech stron (`tripo_multiview.png`), potem: siatka low-poly → `uv_unwrap` → tekstura z 4 widoków → rig (biped).
 - `body_rigged.glb`: ciało, 3197 trójkątów; `plate_character_rigged.glb`: postać w zbroi, 4958 trójkątów (obie 78 kości Tripo).
 - `tools/models/fit_armor.py` (`blender -b -P fit_armor.py -- body.glb armor.glb out.glb [--helmet helmet.glb] [--blend out.blend]`):
-  ustawia każdą kość zbroi w pozycji kości ciała, wypieka to w siatkę zbroi i podpina ją pod szkielet ciała
+  ustawia każdą kość zbroi w pozycji i kierunku kości ciała (bez skrętu wokół osi kości: Tripo nadaje go
+  w każdym modelu inaczej, np. prawy obojczyk różnił się o ~100°, co gniotło prawy naramiennik), wypieka to w siatkę zbroi i podpina ją pod szkielet ciała
   (te same nazwy kości = te same wagi), usuwa głowę zbroi i tnie zbroję oraz ciało płaszczyznami prostopadłymi
   do kończyn (łokieć: początek przedramienia, kolano: 3,5 cm nad łydką), więc granice slotów są proste i identyczne
   na zbroi i na ciele: `Armor_Torso`, `Armor_Gloves` (przedramiona + dłonie), `Armor_Boots` (kolana, łydki, stopy).
@@ -76,4 +77,5 @@ widoki z czterech stron (`tripo_multiview.png`), potem: siatka low-poly → `uv_
   przeskalowane kości wypieczone jako nowa poza spoczynkowa). Żadna z tych wersji nie wymagała nowej generacji.
 - Podgląd kombinacji slotów: `blender -b out.blend -P tools/models/render_armor_slots.py -- out.png`
   (`slots_sheet.png`, `slots_on_adventurer.png`, `slots_on_dwarf.png`); z `--poses` zbroja w pozach chodu i
-  unoszenia rąk (`slots_poses.png`). `pauldron_before_after.png`: naramienniki przed (góra) i po usztywnieniu (dół).
+  unoszenia rąk (`slots_poses.png`). `pauldron_before_after.png`: naramienniki przed (góra) i po usztywnieniu (dół);
+  `pauldron_roll_fix.png`: prawy naramiennik przed (góra) i po (dół) poprawce skrętu kości.
