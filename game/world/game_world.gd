@@ -1007,7 +1007,7 @@ func _register_dev_commands() -> void:
 	DevConsole.register("contractdone", _cmd_contract_done, "Fill the player's contracts (hunts done, goods put in the bag)")
 	DevConsole.register("growth", _cmd_growth, "City levels and construction progress", "[city]")
 	DevConsole.register("upgrade", _cmd_upgrade, "Set a workshop's level in the nearest city (needs the craft guild for deliveries)", "<station> [level]")
-	DevConsole.register("gfx", _cmd_gfx, "World looks: time of day, fog, grass, shadows", "[time <hour>|clock|cycle <min>|fog|grass|shadows]")
+	DevConsole.register("gfx", _cmd_gfx, "World looks: time of day, fog, grass, shadows", "[time <hour>|clock|cycle <min>|fog|grass|ground|shadows]")
 	DevConsole.register("build", _cmd_build, "Finish the current construction (nearest or given city; all = every project)", "[city] [all]")
 	DevConsole.register("wear", _cmd_wear, "Get an item and put it on", "<item_id>")
 	DevConsole.register("camps", _cmd_camps, "Wild monster camps (nearest first)", "[count]")
@@ -1532,12 +1532,14 @@ func _cmd_gfx(args: PackedStringArray) -> String:
 			lighting.fog_on = not lighting.fog_on
 		"grass":
 			grass.enabled = not grass.enabled
+		"ground":
+			return "ground textures %s" % ("on" if SectorBuilder.toggle_ground_detail() else "off")
 		"shadows":
 			lighting.sun.shadow_enabled = not lighting.sun.shadow_enabled
 		"":
 			pass
 		_:
-			return "Usage: gfx [time <hour>|clock|cycle <min>|fog|grass|shadows]"
+			return "Usage: gfx [time <hour>|clock|cycle <min>|fog|grass|ground|shadows]"
 	return "hour %.1f%s, day %.0f min, fog %s, grass %s (%d chunks), shadows %s" % [lighting.hour(),
 		" (frozen)" if lighting.frozen_hour >= 0.0 else "", lighting.cycle.cycle_minutes, lighting.fog_on, grass.enabled,
 		grass.get_child_count(), lighting.sun.shadow_enabled]

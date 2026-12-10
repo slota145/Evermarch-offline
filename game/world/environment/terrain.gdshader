@@ -5,6 +5,12 @@ shader_type spatial;
 // `uv_origin` (small numbers: exact on phones too).
 
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
+// Ground detail layers (grass, path, rock, sand, clay, snow, mud, moss): each is
+// detail around 0.5 grey that multiplies the vertex colour, weighted per vertex
+// (CUSTOM0 / CUSTOM1). One tile covers GROUND_TILE metres (divides the 96 m period).
+uniform sampler2DArray ground_tex : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform float detail_strength = 1.0;
+const float GROUND_TILE = 6.0;
 uniform vec2 uv_origin = vec2(0.0);
 uniform vec3 stone_light : source_color = vec3(0.66, 0.61, 0.52);
 uniform vec3 stone_dark : source_color = vec3(0.42, 0.38, 0.33);
@@ -12,6 +18,8 @@ uniform vec3 stone_dark : source_color = vec3(0.42, 0.38, 0.33);
 varying highp vec2 rel;
 varying highp float world_y;
 varying vec3 world_normal;
+varying vec4 layers_a;
+varying vec4 layers_b;
 
 vec3 to_linear(vec3 c) {
 	return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
@@ -22,6 +30,8 @@ void vertex() {
 	rel = w.xz - uv_origin;
 	world_y = w.y;
 	world_normal = normalize(mat3(MODEL_MATRIX) * NORMAL);
+	layers_a = CUSTOM0;
+	layers_b = CUSTOM1;
 }
 
 void fragment() {
@@ -36,7 +46,22 @@ void fragment() {
 	vec3 painted = mix(cool, warm, smoothstep(0.38, 0.62, big));
 	vec3 col = mix(base * (0.92 + 0.16 * big), painted, green);
 	col *= 0.9 + 0.2 * mid;
-	col *= 0.94 + 0.12 * fine;
+	// Ground detail: only layers present here are sampled (gradients taken outside
+	// the branches, so mip levels stay right at layer borders).
+	vec2 guv = rel / GROUND_TILE;
+	vec2 gdx = dFdx(guv);
+	vec2 gdy = dFdy(guv);
+	vec3 detail = vec3(0.0);
+	float covered = 0.0;
+	for (int i = 0; i < 8; i++) {
+		float w = i < 4 ? layers_a[i] : layers_b[i - 4];
+		if (w > 0.02) {
+			detail += w * textureGrad(ground_tex, vec3(guv, float(i)), gdx, gdy).rgb;
+			covered += w;
+		}
+	}
+	detail = covered > 0.0 ? detail / covered * 2.0 : vec3(1.0);
+	col *= mix(vec3(1.0), detail, detail_strength);
 	// Steep faces: stone blocks with dark joints (rows of offset blocks along the face).
 	float steep = 1.0 - smoothstep(0.4, 0.62, world_normal.y);
 	if (steep > 0.0) {

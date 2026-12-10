@@ -126,6 +126,7 @@ const SECTIONS := [
 		["Pora dnia: wg zegara", "gfx clock"],
 		["Mgła wł./wył.", "gfx fog"],
 		["Trawa wł./wył.", "gfx grass"],
+		["Tekstury gruntu wł./wył.", "gfx ground"],
 		["Cienie wł./wył.", "gfx shadows"],
 		["Koń T1 (jazda)", "mount horse 1"],
 		["Koń T4 (jazda)", "mount horse 4"],

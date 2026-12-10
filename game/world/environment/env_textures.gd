@@ -9,6 +9,8 @@ const PERIOD := 96.0
 
 static var _noise: NoiseTexture2D
 static var _normal: NoiseTexture2D
+static var _ground: Texture2DArray
+const GROUND_ROOT := "res://assets/terrain/"
 
 
 ## Soft fbm noise (red channel), tiles seamlessly.
@@ -23,6 +25,28 @@ static func normal() -> NoiseTexture2D:
 	if _normal == null:
 		_normal = _make(true)
 	return _normal
+
+
+## Ground detail layers (assets/terrain/<name>.png, made by tools/textures/gen_ground.py)
+## as one texture array with mipmaps. Each layer is detail around 0.5 grey.
+static func ground(layers: Array[String]) -> Texture2DArray:
+	if _ground == null:
+		var images: Array[Image] = []
+		for layer in layers:
+			var tex := load(GROUND_ROOT + layer + ".png") as Texture2D
+			var img: Image = tex.get_image() if tex else Image.create_empty(64, 64, false, Image.FORMAT_RGB8)
+			if tex == null:
+				img.fill(Color(0.5, 0.5, 0.5))
+			if img.is_compressed():
+				img.decompress()
+			img.convert(Image.FORMAT_RGB8)
+			if not images.is_empty() and img.get_size() != images[0].get_size():
+				img.resize(images[0].get_width(), images[0].get_height())
+			img.generate_mipmaps()
+			images.append(img)
+		_ground = Texture2DArray.new()
+		_ground.create_from_images(images)
+	return _ground
 
 
 static func _make(as_normal: bool) -> NoiseTexture2D:

@@ -3,6 +3,14 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-10: Tekstury terenu (G2, punkt 1)
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-196 | Teren dostaje **8 kafelkowych tekstur szczegółu** (trawa, ścieżka, skała, piasek, glina, śnieg, błoto, mech), **generowanych kodem** (`tools/textures/gen_ground.py`, numpy + Pillow) zamiast paczek CC0 | Spójny malowany styl, zero licencji, każdą teksturę można poprawić jedną zmianą w skrypcie; referencje z Gemini (`ref_tex_*`) mogą je później zastąpić plik w plik | Claude (domyślne) |
+| D-197 | Tekstury są zapisane **względem własnej średniej** (0,5 = bez zmiany) i **mnożą kolor wierzchołka**; nie niosą własnego koloru | Palety biomów, drogi, błoto i barwy stref z danych zostają bez zmian; z daleka (mipmapy) tekstura znika do neutralnej szarości, więc nic nie migocze | Claude (domyślne) |
+| D-198 | Wagi 8 warstw na wierzchołek (`CUSTOM0`/`CUSTOM1`, format float), liczone w `SectorBuilder` z danych biomu (`world.json`: `layers`, `layer_mix`), drogi, błota i nachylenia; shader próbkuje tylko warstwy obecne w danym miejscu (zwykle 1–2). Kafel 6 m, tekstury 512 px w jednej `Texture2DArray` | Koszt na telefonie to 1–2 próbki tekstury na piksel; format 8-bitowy odpadł, bo renderer Compatibility gubi w nim kanał alfa | Claude (domyślne) |
+
 ## 2026-12-10: Ikony przedmiotów z Gemini
 
 | # | Decyzja | Uzasadnienie | Źródło |

@@ -146,10 +146,10 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
 Cel: każdy biom wygląda „z tej samej rodziny” co grafiki w `concept-art/biomy/` (10–15), w budżecie telefonu.
 Analiza różnic: `concept-art/README.md` („Biomy: co dzieli grę od tych grafik”). Kolejność wg wpływu na wygląd:
 
-- [ ] **1. Tekstury terenu per biom** (największa zmiana): kafelkowe tekstury 512 px – trawa, ziemia/ścieżka,
-  skała, piasek z falami, spękana glina, śnieg, błoto, mech. Shader miesza je wg biomu, nachylenia i drogi
-  (splat/wagi zamiast samych kolorów wierzchołków). Źródło: CC0 (np. ambientCG) dopasowane do stylu albo
-  wygenerowane przez autora. Budżet: 4–6 tekstur na raz
+- [x] **1. Tekstury terenu per biom**: 8 kafelkowych tekstur 512 px generowanych kodem
+  (`tools/textures/gen_ground.py`): trawa, ścieżka, skała, piasek z falami, spękana glina, śnieg, błoto, mech.
+  Shader miesza je wg biomu (`world.json` → `layers`), drogi, błota i nachylenia (D-196…D-198).
+  Dev: `gfx ground` (wł./wył.). Do poprawy później: podmiana na malowane referencje `ref_tex_*`, lód (z wodą w p. 2)
 - [ ] **2. Woda per biom** (ten sam shader, inne parametry w `visuals.json`):
   - [ ] góry: lód ze spękaniami i krą, oszronione brzegi
   - [ ] bagna: ciemnozielona woda z rzęsą (lilie już są)
@@ -163,6 +163,7 @@ Analiza różnic: `concept-art/README.md` („Biomy: co dzieli grę od tych graf
 - [ ] **5. Rzeczy zrobione przez ludzi**: płoty, mostki i kładki tam, gdzie droga przecina wodę, drogowskazy
   na rozstajach, ruiny i łuki, obozy z ogniskiem i namiotem, palisady i wieże przy obozach bandytów, wozy,
   czaszki na pustyni, menhiry z runami na wyżynach
+  - [x] model: zestaw płotów (`game/assets/models/fences.glb`, `tools/models/gen_fences.py`) – gotowy, czeka na rozstawienie w świecie
 - [ ] **6. Drzewa charakterystyczne dla biomu**: wierzby płaczące z korzeniami (bagna), brzozy (polany),
   grube dęby z korzeniami (las), palmy (oazy), sosny w śnieżnych czapach (góry); z paczek CC0, Tripo albo
   modele autora

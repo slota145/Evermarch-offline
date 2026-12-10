@@ -39,3 +39,14 @@ func test_biome_decor_kinds_known() -> void:
 	for b: Dictionary in (gd.world.get("biomes", {}) as Dictionary).values():
 		for kind: String in (b.get("decor", {}) as Dictionary):
 			assert_true(models.has(kind) or kind in greybox, "decor kind %s has a look" % kind)
+
+
+func test_biome_ground_layers_known() -> void:
+	var gd := GameData.load_from_dir()
+	for layer: String in SectorBuilder.GROUND_LAYERS:
+		assert_true(FileAccess.file_exists("res://assets/terrain/%s.png" % layer), "ground texture %s" % layer)
+	for b: Dictionary in (gd.world.get("biomes", {}) as Dictionary).values():
+		var layers: Array = b.get("layers", [])
+		assert_eq(layers.size(), 2, "biome has two ground layers")
+		for layer: Variant in layers:
+			assert_true(str(layer) in SectorBuilder.GROUND_LAYERS, "ground layer %s known" % layer)

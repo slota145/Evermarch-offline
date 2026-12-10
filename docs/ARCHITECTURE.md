@@ -164,7 +164,10 @@ torbie, specjalizacje w oknie umiejętności, naprawa w zbrojowni, PK w menu pau
 - `EnvTextures`: wspólne tekstury szumu (zwykła i normal map); shadery próbkują je względem `uv_origin`
   (`SectorBuilder.set_uv_origin`, co klatkę z `game_world`), bo duże współrzędne tracą precyzję na telefonach.
 - Modele CC0 (`game/assets/`, źródła w `ASSETS.md`): `SectorBuilder` rysuje ozdoby z `visuals.json` → `decor_models` (MultiMesh na wariant, shader `decor_model.gdshader`: tekstura/kolor wierzchołków, wycinane liście, wiatr). `MonsterView` ładuje animowany model z `monster_models` (AnimationPlayer: spoczynek/chód/bieg wg prędkości, atak przy zamachu, nakładka przy trafieniu); kształty bez modelu zostają bryłami
-- Shadery: `terrain.gdshader` (kolory wierzchołków + szczegół proceduralny), `water.gdshader` (głębia z
+- Tekstury gruntu (G2): `assets/terrain/*.png` (generator `tools/textures/gen_ground.py`) → `EnvTextures.ground()`
+  (`Texture2DArray`). `SectorBuilder._layers` liczy wagi 8 warstw (`GROUND_LAYERS`) z biomu (`layers`, `layer_mix`),
+  drogi, błota i nachylenia; trafiają do siatki jako `CUSTOM0`/`CUSTOM1`. Tekstura mnoży kolor wierzchołka (0,5 = neutralnie).
+- Shadery: `terrain.gdshader` (kolory wierzchołków × tekstury gruntu + szczegół proceduralny), `water.gdshader` (głębia z
   `hint_depth_texture`, osobny wzór dla renderera Compatibility), `grass.gdshader`, `decor.gdshader` (wiatr).
   `SectorBuilder` używa ich dla terenu, wody i dekoracji.
 

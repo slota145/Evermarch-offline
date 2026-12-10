@@ -13,6 +13,10 @@ const ROCK_SLOPE := Vector2(0.55, 1.0)
 const CLIFF := Color("8f8470")
 const MUD := Color("7a6a48")
 const ROAD := Color("7d6644")
+## Ground detail textures (terrain shader layers), in the order of the weights
+## stored per vertex (CUSTOM0 = first four, CUSTOM1 = the rest).
+const GROUND_LAYERS: Array[String] = ["grass", "path", "rock", "sand", "clay", "snow", "mud", "moss"]
+const LAYER_ROCK := 2
 const WATER := Color(0.22, 0.42, 0.62, 0.82)
 const ZONE_MIX := {&"blue": 0.03, &"yellow": 0.06, &"red": 0.08, &"black": 0.32}
 const DECOR_MAX := 600
@@ -61,12 +65,21 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 	var cn := int(map.sector_size / COLOR_STEP) + 1
 	var coarse := PackedColorArray()
 	coarse.resize(cn * cn)
+	var lc := GROUND_LAYERS.size()
+	var coarse_layers := PackedFloat32Array()
+	coarse_layers.resize(cn * cn * lc)
 	for j in cn:
 		for i in cn:
 			var x := rect.position.x + i * COLOR_STEP
 			var z := rect.position.y + j * COLOR_STEP
-			coarse[j * cn + i] = _color(map, zones, x, z, map.sample(x, z))
+			var smp := map.sample(x, z)
+			coarse[j * cn + i] = _color(map, zones, x, z, smp)
+			_layers(map, x, z, smp, coarse_layers, (j * cn + i) * lc)
 	var ratio := COLOR_STEP / STEP
+	var layers0 := PackedFloat32Array()
+	var layers1 := PackedFloat32Array()
+	layers0.resize(n * n * 4)
+	layers1.resize(n * n * 4)
 	for j in n:
 		for i in n:
 			var fx := minf(i / ratio, cn - 1.001)
@@ -78,15 +91,28 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 			var top := coarse[cj * cn + ci].lerp(coarse[cj * cn + ci + 1], tx)
 			var bottom := coarse[(cj + 1) * cn + ci].lerp(coarse[(cj + 1) * cn + ci + 1], tx)
 			var c := top.lerp(bottom, tz)
+			var rock := 0.0
 			if wet[j * n + i] == 0:
 				var h := heights[j * n + i]
 				var hx := heights[j * n + mini(i + 1, n - 1)] - heights[j * n + maxi(i - 1, 0)]
 				var hz := heights[mini(j + 1, n - 1) * n + i] - heights[maxi(j - 1, 0) * n + i]
 				var slope := Vector2(hx, hz).length() / (2.0 * STEP)
-				var rock := maxf(smoothstep(ROCK_SLOPE.x, ROCK_SLOPE.y, slope), smoothstep(0.2, 0.6, rocky[j * n + i]))
+				rock = maxf(smoothstep(ROCK_SLOPE.x, ROCK_SLOPE.y, slope), smoothstep(0.2, 0.6, rocky[j * n + i]))
 				if rock > 0.0:
 					c = c.lerp(CLIFF.darkened(0.08 * fposmod(h, 3.0)), rock * 0.85)
 			colors[j * n + i] = c
+			var a := (cj * cn + ci) * lc
+			var b := a + cn * lc
+			var keep := 1.0 - rock * 0.85
+			for l in lc:
+				var w := lerpf(lerpf(coarse_layers[a + l], coarse_layers[a + lc + l], tx),
+					lerpf(coarse_layers[b + l], coarse_layers[b + lc + l], tx), tz) * keep
+				if l == LAYER_ROCK:
+					w += rock * 0.85
+				if l < 4:
+					layers0[(j * n + i) * 4 + l] = w
+				else:
+					layers1[(j * n + i) * 4 + l - 4] = w
 	# Decor spots: {type: [Transform3D]}
 	var decor := {}
 	var biome := map.biome_of_sector(s)
@@ -137,7 +163,7 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 			for v in variants:
 				decor["%s#%d" % [kind, v]] = lists[v]
 	var out := {"sector": s, "n": n, "origin": rect.position, "heights": heights, "colors": colors,
-		"water": water, "decor": decor}
+		"layers0": layers0, "layers1": layers1, "water": water, "decor": decor}
 	_mesh_arrays(out)
 	# Decor as ready MultiMesh buffers: {part: PackedFloat32Array}.
 	var buffers := {}
@@ -225,6 +251,29 @@ static func _decor_buffer(kind: String, list: Array) -> PackedFloat32Array:
 	return buf
 
 
+## Ground texture weights at a point, written to `out[at ..]` (GROUND_LAYERS order):
+## the biome's two layers in patches, then mud near water and the road on top.
+static func _layers(map: WorldMap, x: float, z: float, smp: Vector3, out: PackedFloat32Array, at: int) -> void:
+	var b := map.biome_at(Vector3(x, 0, z))
+	var names: Array = b.get("layers", ["grass", "grass"])
+	var bounds: Array = b.get("layer_mix", [0.3, 0.7])
+	var t := smoothstep(float(bounds[0]), float(bounds[1]), clampf(map.patch_noise(x, z) * 0.8 + 0.5, 0.0, 1.0))
+	var lc := GROUND_LAYERS.size()
+	for l in lc:
+		out[at + l] = 0.0
+	out[at + maxi(GROUND_LAYERS.find(str(names[0])), 0)] += 1.0 - t
+	out[at + maxi(GROUND_LAYERS.find(str(names[1])), 0)] += t
+	var mud := smoothstep(0.15, 0.5, smp.z) if smp.z > 0.15 else 0.0
+	var rd := map.road_distance(Vector2(x, z))
+	var road := 1.0 - smoothstep(1.4, 3.2, rd) if rd < 3.2 else 0.0
+	if mud > 0.0 or road > 0.0:
+		var keep := (1.0 - mud) * (1.0 - road)
+		for l in lc:
+			out[at + l] *= keep
+		out[at + GROUND_LAYERS.find("mud")] += mud * (1.0 - road)
+		out[at + GROUND_LAYERS.find("path")] += road
+
+
 static func _color(map: WorldMap, zones: ZoneMap, x: float, z: float, smp: Vector3) -> Color:
 	var p := Vector3(x, 0, z)
 	var b := map.biome_at(p)
@@ -287,8 +336,15 @@ static func _terrain(data: Dictionary) -> MeshInstance3D:
 	arrays[Mesh.ARRAY_NORMAL] = data["normals"]
 	arrays[Mesh.ARRAY_COLOR] = data["colors"]
 	arrays[Mesh.ARRAY_INDEX] = data["idx"]
+	var flags := 0
+	if data.has("layers0"):
+		arrays[Mesh.ARRAY_CUSTOM0] = data["layers0"]
+		arrays[Mesh.ARRAY_CUSTOM1] = data["layers1"]
+		# Float weights: the Compatibility renderer drops the alpha of 8-bit custom data.
+		flags = (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) \
+			| (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
 	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags)
 	mesh.surface_set_material(0, _terrain_material())
 	var inst := MeshInstance3D.new()
 	inst.name = "Terrain"
@@ -323,7 +379,18 @@ static func _terrain_material() -> ShaderMaterial:
 		_terrain_mat = ShaderMaterial.new()
 		_terrain_mat.shader = preload("res://world/environment/terrain.gdshader")
 		_terrain_mat.set_shader_parameter("noise_tex", EnvTextures.noise())
+		_terrain_mat.set_shader_parameter("ground_tex", EnvTextures.ground(GROUND_LAYERS))
 	return _terrain_mat
+
+
+static var _ground_detail := true
+
+
+## Dev: ground detail textures on/off (`gfx ground`). Returns the new state.
+static func toggle_ground_detail() -> bool:
+	_ground_detail = not _ground_detail
+	_terrain_material().set_shader_parameter("detail_strength", 1.0 if _ground_detail else 0.0)
+	return _ground_detail
 
 
 static func _water(rect: Rect2) -> MeshInstance3D:

@@ -18,6 +18,11 @@ Własne modele (nie z paczek):
   autora, dopasowane i zanimowane naszymi skryptami (`tools/models/`, opis w `tools/models/README.md`).
 - Pałki wodne (trzcina na bagnach) budowane w kodzie: `SectorBuilder._cattail_mesh`.
 
+## Tekstury gruntu (własne)
+`game/assets/terrain/*.png` (trawa, ścieżka, skała, piasek, glina, śnieg, błoto, mech) generuje
+`tools/textures/gen_ground.py` (praca własna projektu, bez zewnętrznych źródeł). Po zmianie skryptu:
+`python3 tools/textures/gen_ground.py game/assets/terrain [--sheet podglad.png]`.
+
 ## Zasady
 - Tylko licencje **CC0** (lub własne prace). Inna licencja wymaga wpisu w `docs/DECISIONS.md`.
 - Każda nowa paczka dostaje wiersz w tej tabeli.
