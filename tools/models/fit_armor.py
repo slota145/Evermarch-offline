@@ -36,6 +36,7 @@ HEAD_BONES = {"Head", "FacialBone", "L_Eye", "R_Eye"}
 KEEP_BONES = HEAD_BONES | {"NeckTwist01", "NeckTwist02"}
 COVER_DIST = 0.08  # slot mesh this far outside the skin hides it (model height = 1.0)
 COVER_IN = 0.05  # skin this far outside a slot mesh is hidden too
+FACE_FRONT = 0.25  # helmet keeps head skin whose normal points this much forward
 SLOTS = ["Helmet", "Torso", "Gloves", "Boots"]
 
 
@@ -213,11 +214,17 @@ for v in b_mesh.data.vertices:
     for s, t in trees.items():
         if is_head != (s == "Helmet"):
             continue
-        if t.ray_cast(p, n, COVER_DIST)[0] is not None or t.ray_cast(p, -n, COVER_IN)[0] is not None:
+        outside = t.ray_cast(p, n, COVER_DIST)[0] is not None
+        # an open-face helmet must not hide the face: skip skin facing forward (+X is front in Tripo rigs)
+        if s == "Helmet" and n.x > FACE_FRONT:
+            outside = False
+        if outside or t.ray_cast(p, -n, COVER_IN)[0] is not None:
             cover[v.index].add(s)
 # grow each slot by one ring so slivers of skin do not peek between plates
 edges = [tuple(e.vertices) for e in b_mesh.data.edges]
 for s in pieces:
+    if s == "Helmet":
+        continue
     ring = {b for a, b in edges if s in cover[a]} | {a for a, b in edges if s in cover[b]}
     for i in ring:
         if (bone_weight(b_mesh.data.vertices[i], KEEP_BONES) > 0.5) == (s == "Helmet"):

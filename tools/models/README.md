@@ -61,9 +61,14 @@ Nowa referencja bez plecaka; z widoku z przodu usunięto filtrem medianowym nary
 Dwie referencje Gemini (ciało w bieliźnie, ta sama postać w płytowej zbroi), z każdej Tripo wygenerowało
 widoki z czterech stron (`tripo_multiview.png`), potem: siatka low-poly → `uv_unwrap` → tekstura z 4 widoków → rig (biped).
 - `body_rigged.glb`: ciało, 3197 trójkątów; `plate_character_rigged.glb`: postać w zbroi, 4958 trójkątów (obie 78 kości Tripo).
-- `tools/models/fit_armor.py` (`blender -b -P fit_armor.py -- body.glb armor.glb out.glb [out.blend]`):
+- `tools/models/fit_armor.py` (`blender -b -P fit_armor.py -- body.glb armor.glb out.glb [--helmet helmet.glb] [--blend out.blend]`):
   ustawia każdą kość zbroi w pozycji kości ciała, wypieka to w siatkę zbroi i podpina ją pod szkielet ciała
-  (te same nazwy kości = te same wagi), usuwa głowę zbroi, a ciało dzieli raycastem na `Body_Visible` i `Body_UnderArmor`.
-- `body_with_plate.glb`: jeden szkielet i trzy siatki. Bez zbroi: `Body_Visible` + `Body_UnderArmor`.
-  W zbroi: `Body_Visible` (głowa, szyja, 733 trójkąty) + `Armor_Plate` (4488 trójkątów), a `Body_UnderArmor` ukryte.
-- Podgląd: `blender -b body_with_plate.blend -P tools/models/render_armor_swap.py -- x out.png`.
+  (te same nazwy kości = te same wagi), usuwa głowę zbroi i dzieli zbroję na sloty według dominującej kości:
+  `Armor_Torso`, `Armor_Gloves` (przedramiona + dłonie), `Armor_Boots` (kolana, łydki, stopy). Hełm
+  (`plate_helmet.glb`, Tripo text-to-model) jest skalowany do głowy i przypięty w 100% do kości `Head`.
+  Ciało dzielone raycastem na `Body_Visible` i `Body_Under_<Slot>` (twarz pod otwartym hełmem zostaje widoczna).
+- W grze: widać `Body_Visible`; dla każdego slotu albo `Armor_<Slot>` (założony), albo `Body_Under_<Slot>` (pusty).
+- `body_armor_slots.glb`: ciało z referencji; `adventurer_armor_slots.glb`: ta sama zbroja na bohaterze w koszuli;
+  `dwarf_armor_slots.glb`: na krępej sylwetce z `make_body_variant.py` (`-- body.glb out.glb dwarf|tall`,
+  przeskalowane kości wypieczone jako nowa poza spoczynkowa). Żadna z tych wersji nie wymagała nowej generacji.
+- Podgląd kombinacji slotów: `blender -b out.blend -P tools/models/render_armor_slots.py -- out.png`.
