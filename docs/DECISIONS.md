@@ -34,6 +34,13 @@ Najnowsze na górze.
 | D-214 | Górna krawędź uskoku jest w siatce **przesunięta o 0,5 m w stronę spadku** (poza brzegiem sektora), więc trawa zaczyna się 0,75 m za licem ściany, a stroma ścianka terenu chowa się za modelami | Bez tego między kolumnami a trawą zostawał pas gołego stoku | Claude (domyślne) |
 | D-215 | Segmenty stoją **wzdłuż uskoku w siatce** (co 3 kratki, 4 kierunki), a nie w losowych punktach stoku; czapa modelu to już tylko **wąski, postrzępiony rąbek darni z frędzlami** nad szczytami kolumn (zastępuje dużą czapę z D-211) | Ciągła ściana bez dziur; rąbek łamie prostą linię siatki | Claude (domyślne) |
 
+## 2026-12-10: Narożniki klifów i kolor rąbka (G2, punkt 3, trzecia poprawka)
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-216 | Segmenty ściany są rozkładane **na całej długości każdego prostego odcinka uskoku** i ściskane / rozciągane wszerz tak, żeby pokryły go od końca do końca (odcinek ≤ 5 m = jeden segment); zastępuje stały rozstaw co 3 kratki z D-215 | Autor: w narożnikach prześwitywał goły stok; krótkie „schodki” na ukośnych krawędziach nie dostawały żadnego segmentu | Autor (uwaga) + Claude |
+| D-217 | Kolory rąbka darni (`cap_tint`) **dobrane pomiarem ze zrzutu** do średniego koloru trawy z teksturą (ok. 0,68 poprzedniej jasności; pustynia bardziej pomarańczowa) | Autor: rąbek był wyraźnie jaśniejszy od trawy za nim | Autor (uwaga) + Claude |
+
 ## 2026-12-10: Klify jako ściany z segmentów (G2, punkt 3, poprawka po uwagach autora)
 
 | # | Decyzja | Uzasadnienie | Źródło |

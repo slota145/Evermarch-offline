@@ -29,8 +29,12 @@ const CLIFF_MODEL_HEIGHT := 3.0
 const CLIFF_LIFT := 3
 ## Slopes steeper than this are cliff faces (walkable ramps are gentler).
 const CLIFF_SLOPE := 0.6
-## Cliff wall models: grid cells one segment covers, and the smallest drop that gets one.
-const CLIFF_SPAN := 3
+## Wall segments: the length of cliff (m) a model covers unscaled, the longest it may
+## be stretched to, and the smallest drop that gets one.
+const CLIFF_PITCH := 3.75
+const CLIFF_MAX_PITCH := 5.0
+## A run of wall reaches this far (m) past its ends, so walls close at corners.
+const CLIFF_END := 0.1
 const CLIFF_MIN_RISE := 1.5
 ## How far (m) the top edge of a cliff is pulled towards the drop (models expect
 ## the turf to start STEP - this = 0.75 m behind their face).
@@ -165,7 +169,7 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([seed_value, "decor", s.x, s.y])
 	var wanted: Dictionary = biome.get("decor", {})
-	var feet: Array[Vector4] = []
+	var feet: Array[PackedFloat32Array] = []
 	var feet_done := false
 	for kind: String in wanted:
 		var model: Dictionary = decor_models.get(kind, {})
@@ -193,14 +197,14 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 			for k: int in order:
 				if placed >= count:
 					break
-				var f := feet[k]
+				var f := Vector4(feet[k][0], feet[k][1], feet[k][2], feet[k][3])
 				var p := Vector3(f.x, 0, f.y)
 				if map.road_distance(Vector2(f.x, f.y)) < 4.0 or map.city_distance(p) < 30.0 \
 						or map.biome_id_at(p) != str(biome.get("id", "")):
 					continue
 				# One wall segment per spot: stretched to the wall's height, no random turn
 				# (segments tile side by side).
-				var basis := Basis(Vector3.UP, f.z).scaled(Vector3(model_scale, clampf(f.w / CLIFF_MODEL_HEIGHT, 0.6, 2.4), model_scale))
+				var basis := Basis(Vector3.UP, f.z).scaled(Vector3(model_scale * feet[k][4], clampf(f.w / CLIFF_MODEL_HEIGHT, 0.6, 2.4), model_scale))
 				lists[rng.randi() % variants].append(Transform3D(basis, Vector3(f.x, map.height_at(f.x, f.y) - 0.05, f.y)))
 				placed += 1
 			count = 0
@@ -340,32 +344,42 @@ static func _decor_buffer(kind: String, list: Array) -> PackedFloat32Array:
 
 
 ## Cliff walls of a sector, read from its height grid (after slopes were lifted, a
-## cliff is a drop between two neighbouring grid points): Vector4(x, z, yaw, rise).
-## One spot per CLIFF_SPAN cells of wall, at the foot of the drop; `yaw` turns a
-## model's back (-Z) to the wall, `rise` is the wall's height (m).
-static func _cliff_feet(heights: PackedFloat32Array, wet: PackedByteArray, n: int, origin: Vector2) -> Array[Vector4]:
-	var out: Array[Vector4] = []
+## cliff is a drop between two neighbouring grid points): [x, z, yaw, rise, width].
+## Every straight run of drop gets segments that cover it end to end (and a bit past,
+## so walls meet at corners); `yaw` turns a model's back (-Z) to the
+## wall, `rise` is the wall's height (m), `width` scales the model along the wall.
+static func _cliff_feet(heights: PackedFloat32Array, wet: PackedByteArray, n: int, origin: Vector2) -> Array[PackedFloat32Array]:
+	var out: Array[PackedFloat32Array] = []
 	const DIRS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
-	for j in range(1, n - 1):
-		for i in range(1, n - 1):
-			var k := j * n + i
-			if wet.size() > 0 and wet[k] != 0:
-				continue
-			var h := heights[k]
-			for d in DIRS:
-				# A segment covers CLIFF_SPAN cells along the wall: one per span.
-				var along := j if d.x != 0 else i
-				if along % CLIFF_SPAN != 1:
-					continue
-				var rise := heights[k + d.y * n + d.x] - h
-				if rise < CLIFF_MIN_RISE:
-					continue
-				# The tallest drop of the cells this segment covers.
-				var side := n if d.x != 0 else 1
-				for o: int in [-side, side]:
-					rise = maxf(rise, heights[k + o + d.y * n + d.x] - heights[k + o])
-				out.append(Vector4(origin.x + i * STEP, origin.y + j * STEP,
-					atan2(-float(d.x), -float(d.y)), rise))
+	for d in DIRS:
+		var up := d.y * n + d.x
+		var yaw := atan2(-float(d.x), -float(d.y))
+		for line in range(1, n - 1): # a grid line the wall may run along
+			var start := -1
+			var level := 0
+			var rise := 0.0
+			for t in range(1, n): # one past the end closes the last run
+				var here := 0
+				var r := 0.0
+				if t < n - 1:
+					var k := (t * n + line) if d.x != 0 else (line * n + t)
+					r = heights[k + up] - heights[k]
+					if r >= CLIFF_MIN_RISE and (wet.is_empty() or wet[k] == 0):
+						here = maxi(1, roundi(r / CLIFF_MODEL_HEIGHT))
+				if here != level:
+					if level != 0:
+						var length := (t - start) * STEP + 2.0 * CLIFF_END
+						var count := ceili(length / CLIFF_MAX_PITCH)
+						var pitch := length / count
+						for q in count:
+							var along := (start - 0.5) * STEP - CLIFF_END + pitch * (q + 0.5)
+							var px := origin.x + (line * STEP if d.x != 0 else along)
+							var pz := origin.y + (along if d.x != 0 else line * STEP)
+							out.append(PackedFloat32Array([px, pz, yaw, rise, pitch / CLIFF_PITCH]))
+					start = t
+					level = here
+					rise = 0.0
+				rise = maxf(rise, r)
 	return out
 
 
