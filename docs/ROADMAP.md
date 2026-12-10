@@ -142,7 +142,7 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
   - [x] Wszystkie 50 zestawów gotowe: 300 ikon, każdy przedmiot z `items.json` ma własną
   - [ ] Odświeżony styl UI wg `concept-art/ui/` (drewno, pergamin, złoto; prompty: `docs/UI_PROMPTS.md`)
     - [x] Elementy UI z Gemini (ramki, przyciski, sloty, zakładki) jako 9-slice w globalnym motywie (D-205–D-208)
-    - [x] Menu główne w nowym stylu: malowane tło, złoty tytuł, kamienny panel, „Kontynuuj” z portretem ostatniej postaci (D-217)
+    - [x] Menu główne w nowym stylu: malowane tło, złoty tytuł, kamienny panel, „Kontynuuj” z portretem ostatniej postaci (D-228)
     - [ ] Własne tło menu z Gemini (prompty 24–25; teraz koncept `08_miasto`)
     - [x] Ekran wyboru i tworzenia postaci z menu (lista, postać 3D na podeście w karczmie, ekwipunek; D-209)
     - [ ] Lista postaci w grze (menu pauzy) w tym samym stylu
