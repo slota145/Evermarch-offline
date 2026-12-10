@@ -43,3 +43,15 @@ Pliki z Tripo są kompresowane meshoptem, którego Blender 4.0 nie czyta; zapisa
 (`npx @gltf-transform/cli copy in.glb out.glb`). Postać w Tripo patrzy w stronę +X.
 Podgląd: `blender -b -P tools/models/render_tripo.py -- <katalog z dec_base/dec_rigged/dec_parts.glb> out.png`.
 Nie jest używana w grze.
+
+### Wersja low-poly bez plecaka (`adventurer_lowpoly_*`)
+
+Nowa referencja bez plecaka; z widoku z przodu usunięto filtrem medianowym narysowaną siatkę (wireframe),
+żeby nie trafiła do tekstury. Proces w Tripo: `multiview_to_model` (Smart Mesh, bez tekstury, limit 3500 trójkątów)
+→ `uv_unwrap` (UV z narzędzia Tripo) → `texture_model` z trzech widoków (2048²) → `rig_model` (biped) i
+`segment_model` (simple, 6 części).
+- `adventurer_lowpoly_base.glb`: 3720 trójkątów (stara wersja: 7602), tekstura 2048².
+- `adventurer_lowpoly_rigged.glb`: ten sam szkielet 78 kości.
+- `adventurer_lowpoly_parts.glb`: 6 części (głowa, tors, ręce, spodnie, buty, pas z sakwą).
+- Porównanie: `compare_lowpoly_sheet.png`, `compare_lowpoly_closeup.png`, `compare_uv_atlas.png` (po lewej stary atlas, po prawej nowy).
+  Render: `blender -b -P tools/models/render_tripo_compare.py -- <katalog> out.png` (pliki `dec_base.glb`, `lp_*.glb`).
