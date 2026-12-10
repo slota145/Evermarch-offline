@@ -8,6 +8,8 @@ const PITCH_MIN := 30.0
 const PITCH_MAX := 75.0
 const UI_SCALE_MIN := 0.75
 const UI_SCALE_MAX := 1.5
+const MINIMAP_SCALE_MIN := 0.7
+const MINIMAP_SCALE_MAX := 1.6
 
 ## Camera pitch in degrees below horizon (higher = more top-down).
 var camera_pitch: float = 50.0:
@@ -16,6 +18,10 @@ var camera_pitch: float = 50.0:
 var ui_scale: float = 1.0:
 	set(v):
 		ui_scale = clampf(v, UI_SCALE_MIN, UI_SCALE_MAX)
+## Minimap size relative to the default (HUD).
+var minimap_scale: float = 1.0:
+	set(v):
+		minimap_scale = clampf(v, MINIMAP_SCALE_MIN, MINIMAP_SCALE_MAX)
 var language: String = "pl":
 	set(v):
 		language = v if v in LANGUAGES else "en"
@@ -33,6 +39,7 @@ func to_dict() -> Dictionary:
 	return {
 		"camera_pitch": camera_pitch,
 		"ui_scale": ui_scale,
+		"minimap_scale": minimap_scale,
 		"language": language,
 		"joystick_mode": joystick_mode,
 		"fx_quality": fx_quality,
@@ -42,6 +49,7 @@ func to_dict() -> Dictionary:
 func from_dict(d: Dictionary) -> void:
 	camera_pitch = float(d.get("camera_pitch", camera_pitch))
 	ui_scale = float(d.get("ui_scale", ui_scale))
+	minimap_scale = float(d.get("minimap_scale", minimap_scale))
 	language = str(d.get("language", language))
 	joystick_mode = str(d.get("joystick_mode", joystick_mode))
 	fx_quality = str(d.get("fx_quality", fx_quality))
