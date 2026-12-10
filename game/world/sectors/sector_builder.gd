@@ -124,6 +124,8 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([seed_value, "decor", s.x, s.y])
 	var wanted: Dictionary = biome.get("decor", {})
+	var feet: Array[Vector4] = []
+	var feet_done := false
 	for kind: String in wanted:
 		var model: Dictionary = decor_models.get(kind, {})
 		var variants := maxi(1, (model.get("models", []) as Array).size())
@@ -136,6 +138,31 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 		var count := mini(int(wanted[kind]), DECOR_MAX)
 		# Shore / water spots are rare: more tries, the same count at most.
 		var placed := 0
+		if bool(model.get("cliff", false)):
+			# Cliff rocks: at the feet of cliffs, backs against the wall.
+			if not feet_done:
+				feet = _cliff_feet(heights, wet, n, rect.position)
+				feet_done = true
+			var order := range(feet.size())
+			for k in order.size(): # seeded shuffle
+				var o := rng.randi_range(k, order.size() - 1)
+				var tmp: int = order[k]
+				order[k] = order[o]
+				order[o] = tmp
+			for k: int in order:
+				if placed >= count:
+					break
+				var f := feet[k]
+				var p := Vector3(f.x, 0, f.y)
+				if map.road_distance(Vector2(f.x, f.y)) < 4.0 or map.city_distance(p) < 30.0 \
+						or map.biome_id_at(p) != str(biome.get("id", "")):
+					continue
+				var sc := rng.randf_range(0.8, 1.2) * model_scale * clampf(f.w / 2.6, 0.75, 1.3)
+				var basis := Basis(Vector3.UP, f.z + rng.randf_range(-0.2, 0.2)).scaled(Vector3(sc, sc, sc))
+				var into := Vector3(-sin(f.z), 0, -cos(f.z)) * 1.1 # towards the wall
+				lists[rng.randi() % variants].append(Transform3D(basis, Vector3(f.x, map.height_at(f.x, f.y), f.y) + into))
+				placed += 1
+			count = 0
 		for k in count * (12 if on_water else 6 if on_shore else 1):
 			if placed >= count:
 				break
@@ -262,6 +289,35 @@ static func _decor_buffer(kind: String, list: Array) -> PackedFloat32Array:
 		buf[k + 10] = b.z.z
 		buf[k + 11] = o.z
 	return buf
+
+
+## Feet of cliffs in a sector, read from its height grid: Vector4(x, z, yaw, rise).
+## `yaw` turns a model's back (-Z) to the wall; `rise` is the wall's height (m).
+static func _cliff_feet(heights: PackedFloat32Array, wet: PackedByteArray, n: int, origin: Vector2) -> Array[Vector4]:
+	var out: Array[Vector4] = []
+	const SPAN := 3 # grid cells: 3.75 m between spots and to the wall top
+	for j in range(SPAN, n - SPAN, SPAN):
+		for i in range(SPAN, n - SPAN, SPAN):
+			var k := j * n + i
+			if wet[k] != 0:
+				continue
+			var h := heights[k]
+			var best := 0.0
+			var dir := Vector2i.ZERO
+			for dz in range(-1, 2):
+				for dx in range(-1, 2):
+					var rise := heights[(j + dz * SPAN) * n + i + dx * SPAN] - h
+					if rise > best:
+						best = rise
+						dir = Vector2i(dx, dz)
+			if best < 1.8:
+				continue
+			# Standing ground: flat on the side away from the wall.
+			if absf(heights[(j - dir.y * 2) * n + i - dir.x * 2] - h) > 0.7:
+				continue
+			var d := Vector2(dir).normalized()
+			out.append(Vector4(origin.x + i * STEP, origin.y + j * STEP, atan2(-d.x, -d.y), best))
+	return out
 
 
 ## Ground texture weights at a point, written to `out[at ..]` (GROUND_LAYERS order):
@@ -611,6 +667,9 @@ static func _model_mesh(model: Dictionary, idx: int) -> Mesh:
 	for i in mesh.get_surface_count():
 		mesh.surface_set_material(i, _model_material(mesh.surface_get_material(i), tint, float(model.get("sway", 0.0)), linear_colors))
 		(mesh.surface_get_material(i) as ShaderMaterial).set_shader_parameter("snow", float(model.get("snow", 0.0)))
+		if bool(model.get("vertex_colors", false)): # painted models from tools/models
+			(mesh.surface_get_material(i) as ShaderMaterial).set_shader_parameter("use_vertex_color", true)
+			(mesh.surface_get_material(i) as ShaderMaterial).set_shader_parameter("vertex_srgb", true)
 	return mesh
 
 

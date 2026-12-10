@@ -3,6 +3,14 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-10: Skały klifowe (G2, punkt 3)
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-202 | Skały klifowe to **modele generowane kodem w Blenderze** (`tools/models/gen_rocks.py`): płyty (wyżyny, także polany/las/bagna), warstwy kanionu (pustynia), bloki z soplami (góry); po 3 warianty, 90–210 trójkątów | Bryły z otoczek wypukłych dają styl low-poly z grafik bez zewnętrznych paczek; śnieg na blokach dokłada shader (`snow`) | Claude (domyślne) |
+| D-203 | Skały stają **automatycznie u stóp klifów**: `SectorBuilder._cliff_feet` szuka w siatce wysokości sektora miejsc, gdzie teren obok rośnie ≥ 1,8 m na ~4 m, i obraca model plecami do ściany. Ozdoby z flagą `cliff` w `visuals.json`; liczba na sektor w `world.json` | Bez dodatkowych zapytań do mapy (korzysta z policzonych wysokości); skały są ozdobą bez kolizji, sam stok terenu nadal blokuje przejście | Claude (domyślne) |
+| D-204 | Teren klifu (pomalowany stok) **zostaje** pod modelami; modele go zasłaniają tylko częściowo (do 90 na sektor) | Budżet trójkątów telefonu; pełna wymiana stoków na modele to osobny, duży krok | Claude (domyślne) |
+
 ## 2026-12-10: Woda per biom (G2, punkt 2)
 
 | # | Decyzja | Uzasadnienie | Źródło |

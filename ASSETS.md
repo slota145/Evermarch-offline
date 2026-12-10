@@ -24,6 +24,9 @@ Własne modele (nie z paczek):
 `python3 tools/textures/gen_ground.py game/assets/terrain [--sheet podglad.png]`.
 Maski wody (`water_detail.png`: spękania lodu, szron, rzęsa): `python3 tools/textures/gen_water.py game/assets/terrain/water_detail.png`.
 
+## Skały klifowe (własne)
+`game/assets/nature/rocks/*.glb` generuje `tools/models/gen_rocks.py` (Blender, praca własna projektu).
+
 ## Zasady
 - Tylko licencje **CC0** (lub własne prace). Inna licencja wymaga wpisu w `docs/DECISIONS.md`.
 - Każda nowa paczka dostaje wiersz w tej tabeli.

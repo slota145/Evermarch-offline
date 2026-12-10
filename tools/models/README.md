@@ -15,6 +15,7 @@ Po zmianie `.glb` uruchom `godot --headless --path game --import`.
 |---|---|---|
 | `ore_node.glb` | `{Small,Medium,Large}_{Base,OreA,OreB,Chips}` | ~480 / ~670 / ~840 |
 | `fences.glb` (`gen_fences.py`, referencja `concept-art/referencje/ref_plot.jpg`) | `Fence_{Straight,Crooked,Broken,Corner,Post}` | ~320 / ~320 / ~500 / ~250 / ~70 |
+| `game/assets/nature/rocks/*.glb` (`gen_rocks.py`, podgląd `concept-art/models/cliff_rocks_sheet.png`) | `Cliff_Slab_1-3`, `Canyon_Wall_1-3`, `Snow_Block_1-3` | 90–210 |
 
 Konwencje: płaskie cieniowanie, kolory w kolorach wierzchołków (atrybut `Col`, bez UV i tekstur),
 jeden materiał na obiekt (`Rock` / `Ore`) – w grze materiały i tak podmienia kod.

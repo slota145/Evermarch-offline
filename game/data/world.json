@@ -111,6 +111,7 @@
     "deer": 2
    },
    "decor": {
+    "cliff_slab": 40,
     "water_rock": 10,
     "grass": 280,
     "bush": 32,
@@ -148,6 +149,7 @@
     "bear": 1
    },
    "decor": {
+    "cliff_slab": 40,
     "water_rock": 12,
     "grass": 160,
     "bush": 104,
@@ -185,6 +187,7 @@
     "bandit_warrior": 1
    },
    "decor": {
+    "cliff_slab": 90,
     "water_rock": 10,
     "grass": 180,
     "pebble": 96,
@@ -217,6 +220,7 @@
     "bear": 1
    },
    "decor": {
+    "snow_block": 90,
     "pebble": 120,
     "snow_pine": 48,
     "snow_rock": 36,
@@ -249,6 +253,7 @@
     "deer": 2
    },
    "decor": {
+    "cliff_slab": 25,
     "reed": 240,
     "grass": 120,
     "bush": 40,
@@ -285,6 +290,7 @@
     "bandit_warrior": 1
    },
    "decor": {
+    "canyon_wall": 90,
     "cactus": 40,
     "pebble": 104,
     "dry_bush": 56,

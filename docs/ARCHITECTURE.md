@@ -169,6 +169,8 @@ torbie, specjalizacje w oknie umiejętności, naprawa w zbrojowni, PK w menu pau
   drogi, błota i nachylenia; trafiają do siatki jako `CUSTOM0`/`CUSTOM1`. Tekstura mnoży kolor wierzchołka (0,5 = neutralnie).
 - Woda per biom (G2): `SectorBuilder._water` buduje siatkę 8×8 z kolorem wierzchołka = waga wyglądu
   (r lód, g bagno, b oaza; z `water_look` biomu). `water.gdshader` miesza wyglądy; maski w `assets/terrain/water_detail.png`.
+- Skały klifowe (G2): `assets/nature/rocks/*.glb` (`tools/models/gen_rocks.py`, kolory w wierzchołkach, flaga
+  `vertex_colors`). `SectorBuilder._cliff_feet` znajduje stopy klifów w siatce wysokości; ozdoby z flagą `cliff` stają tam plecami do ściany.
 - Shadery: `terrain.gdshader` (kolory wierzchołków × tekstury gruntu + szczegół proceduralny), `water.gdshader` (głębia z
   `hint_depth_texture`, osobny wzór dla renderera Compatibility), `grass.gdshader`, `decor.gdshader` (wiatr).
   `SectorBuilder` używa ich dla terenu, wody i dekoracji.
