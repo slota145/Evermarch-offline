@@ -139,6 +139,36 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
   - [ ] Później: latarnie i światła w mieście nocą, deszcz/śnieg, ustawienie jakości (trawa, cienie) w opcjach
 - [ ] Ikony przedmiotów (render modeli do ikon) i odświeżony styl UI; **każdy materiał T1–T6 ma własną ikonę** (D-175)
 
+## G2: Biomy jak na grafikach koncepcyjnych 🏞️
+Cel: każdy biom wygląda „z tej samej rodziny” co grafiki w `concept-art/biomy/` (10–15), w budżecie telefonu.
+Analiza różnic: `concept-art/README.md` („Biomy: co dzieli grę od tych grafik”). Kolejność wg wpływu na wygląd:
+
+- [ ] **1. Tekstury terenu per biom** (największa zmiana): kafelkowe tekstury 512 px – trawa, ziemia/ścieżka,
+  skała, piasek z falami, spękana glina, śnieg, błoto, mech. Shader miesza je wg biomu, nachylenia i drogi
+  (splat/wagi zamiast samych kolorów wierzchołków). Źródło: CC0 (np. ambientCG) dopasowane do stylu albo
+  wygenerowane przez autora. Budżet: 4–6 tekstur na raz
+- [ ] **2. Woda per biom** (ten sam shader, inne parametry w `visuals.json`):
+  - [ ] góry: lód ze spękaniami i krą, oszronione brzegi
+  - [ ] bagna: ciemnozielona woda z rzęsą (lilie już są)
+  - [ ] las/polany: wartki strumień z pianą i kamieniami w nurcie
+  - [ ] pustynia: oaza (turkusowa płycizna, palmy wokół)
+- [ ] **3. Klify i duże skały z modeli** zamiast pomalowanego stoku: płyty skalne (wyżyny), warstwowe ściany
+  kanionu (pustynia), ośnieżone bloki z soplami (góry); stawiane automatycznie wzdłuż krawędzi płaskowyżów
+  i u stóp klifów
+- [ ] **4. Gęstość i układ ozdób**: kępy zamiast losowego rozrzutu; „magnesy” – brzeg drogi, stopa klifu,
+  brzeg wody; więcej drobnicy (kamyczki, liście na ziemi, krzewy z jagodami, kępy kwiatów)
+- [ ] **5. Rzeczy zrobione przez ludzi**: płoty, mostki i kładki tam, gdzie droga przecina wodę, drogowskazy
+  na rozstajach, ruiny i łuki, obozy z ogniskiem i namiotem, palisady i wieże przy obozach bandytów, wozy,
+  czaszki na pustyni, menhiry z runami na wyżynach
+- [ ] **6. Drzewa charakterystyczne dla biomu**: wierzby płaczące z korzeniami (bagna), brzozy (polany),
+  grube dęby z korzeniami (las), palmy (oazy), sosny w śnieżnych czapach (góry); z paczek CC0, Tripo albo
+  modele autora
+- [ ] **7. Światło i postprocess**: ciepłe słońce, miękkie cienie, AO w zagłębieniach, tonemapping i korekcja
+  kolorów per biom, promienie światła w lesie, kolorowa mgła w głębi; ostrożnie z kosztem na telefonie
+  (opcje jakości)
+- [ ] Szczegóły biomów z grafik: kryształy lodu i sople (góry), świecące grzyby (bagna), motyle (polany),
+  spadające płatki śniegu i pył na pustyni (cząsteczki)
+
 ## M9a: Nowe bronie ✅
 - [x] 7 nowych typów broni (topór bojowy, sztylet, włócznia, kusza, kostur mrozu, kostur natury, młot) z własnymi umiejętnościami i specjalizacjami, T1–T6
 - [x] Oznaczenie broni dwuręcznych (łuk, topór bojowy, włócznia, kusza, młot)
