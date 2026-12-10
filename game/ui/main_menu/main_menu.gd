@@ -115,25 +115,28 @@ func _on_new_game() -> void:
 	confirm.add_button("COMMON_NO", confirm.queue_free)
 
 
-## New world: create the first character.
+## New world: create the first character (character screen in creator mode).
 func _open_creator() -> void:
-	var c := CharacterCreator.new()
-	c.created.connect(func(look: Dictionary) -> void: Game.start_new_game(look))
-	c.cancelled.connect(func() -> void: _menu.show())
+	var screen := CharacterScreen.new()
+	screen.setup([] as Array[Dictionary], _max_slots(), true)
+	screen.create_requested.connect(func(look: Dictionary) -> void: Game.start_new_game(look))
+	screen.closed.connect(func() -> void: _menu.show())
 	_menu.hide()
-	add_child(c)
+	add_child(screen)
 
 
 func _open_characters() -> void:
-	var rows := Game.saved_characters()
-	var list := CharacterList.new()
-	var max_slots := int(Data.gd.rules.get("characters", {}).get("max_slots", 4))
-	list.setup(rows, false, max_slots)
-	list.play_requested.connect(func(id: StringName) -> void: Game.continue_game(id))
-	list.create_requested.connect(func(look: Dictionary) -> void: Game.continue_game(&"", look))
-	list.closed.connect(func() -> void: _menu.show())
+	var screen := CharacterScreen.new()
+	screen.setup(Game.saved_characters(), _max_slots(), false)
+	screen.play_requested.connect(func(id: StringName) -> void: Game.continue_game(id))
+	screen.create_requested.connect(func(look: Dictionary) -> void: Game.continue_game(&"", look))
+	screen.closed.connect(func() -> void: _menu.show())
 	_menu.hide()
-	add_child(list)
+	add_child(screen)
+
+
+func _max_slots() -> int:
+	return int(Data.gd.rules.get("characters", {}).get("max_slots", 4))
 
 
 func _open_settings() -> void:

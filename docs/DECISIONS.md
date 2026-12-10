@@ -3,6 +3,12 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-10: Ekran postaci (styl UI, krok 3)
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-209 | Ekran postaci w menu (`CharacterScreen`): malowane tło karczmy (osobne na pion i poziom, z Gemini), na podeście animowany `CharacterModel` w przezroczystym SubViewport; kamerę ustawia `CharacterStage` tak, by stopy trafiły w punkt podestu zapisany przy tle. Lista kart postaci (wybrana złota, drugi tap = graj), pergaminowa karta ekwipunku (tylko w poziomie), kreator z podglądem na żywo w startowym stroju. Lista postaci w grze (zajęcia, usuwanie) na razie zostaje stara | Wygląd jak na koncepcie autora; prawdziwy model zamiast płaskiej sylwetki; malowane tło tańsze od sceny 3D karczmy | Autor (koncept) + Claude |
+
 ## 2026-12-10: Styl UI: malowane elementy (krok 1)
 
 | # | Decyzja | Uzasadnienie | Źródło |

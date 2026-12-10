@@ -143,7 +143,8 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
   - [ ] Odświeżony styl UI wg `concept-art/ui/` (drewno, pergamin, złoto; prompty: `docs/UI_PROMPTS.md`)
     - [x] Elementy UI z Gemini (ramki, przyciski, sloty, zakładki) jako 9-slice w globalnym motywie (D-205–D-208)
     - [ ] Menu główne w nowym stylu
-    - [ ] Ekran wyboru i tworzenia postaci (lista, postać 3D na podeście w karczmie, ekwipunek)
+    - [x] Ekran wyboru i tworzenia postaci z menu (lista, postać 3D na podeście w karczmie, ekwipunek; D-209)
+    - [ ] Lista postaci w grze (menu pauzy) w tym samym stylu
     - [ ] HUD: paski w ramkach, okrągłe przyciski, pasek umiejętności
 
 ## G2: Biomy jak na grafikach koncepcyjnych 🏞️

@@ -179,3 +179,14 @@ func test_paid_agent_joins_and_leaves_when_unpaid() -> void:
 	w.player_wallet.silver = 0
 	_run(w, 3700.0, 5.0)
 	assert_false(pop.party.has(target.id), "left after the unpaid hour")
+
+
+func test_save_summaries_carry_look_and_equipment() -> void:
+	var w := WorldState.create_new(gd, 1, {"name": "Mira", "height": 1.1, "build": 0.9})
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(w.to_dict()))
+	var rows := WorldState.summaries_from_save(saved)
+	assert_eq(rows.size(), 1)
+	assert_true(is_equal_approx(float(rows[0]["height"]), 1.1), "height in summary")
+	assert_true(is_equal_approx(float(rows[0]["build"]), 0.9), "build in summary")
+	assert_eq(rows[0]["equipment"], w.active_character().equipment.to_dict())
+	assert_eq(w.character_summaries()[0]["equipment"], w.active_character().equipment.to_dict())

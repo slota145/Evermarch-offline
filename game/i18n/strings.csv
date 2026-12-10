@@ -841,3 +841,10 @@ BUILD_WORKSHOP_ROW,"%s: poziom %d/%d, %d%% szybciej, zwrot %d%%","%s: level %d/%
 BUILD_CHOOSE,Wybierz,Choose
 BUILD_CHOSEN,W budowie,In progress
 BUILD_ERR_STARTED,Dostawy do obecnego ulepszenia już trwają – najpierw je dokończ.,Deliveries to the current upgrade have started – finish it first.
+CHAR_SELECT_TITLE,Wybierz postać,Select character
+CHAR_ENTER_WORLD,Wejdź do świata,Enter world
+CHAR_EQUIPMENT,Ekwipunek,Equipment
+CHAR_LAST_PLAYED,Ostatnio grana,Last played
+CHAR_TOP_TIER,Najlepszy przedmiot: T%d,Best item: T%d
+CHAR_NO_GEAR,Bez ekwipunku,No equipment
+COMMON_BACK,Wróć,Back
