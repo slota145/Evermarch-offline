@@ -10,7 +10,7 @@ automatycznie wyciąć. Numerów tieru nie ma na ikonach, gra rysuje je sama.
 - Gotowe arkusze wrzuć do sesji (albo do `concept-art/icon-sheets/<id>.jpg`). Cięcie:
   `python3 tools/icons/slice_sheet.py concept-art/icon-sheets/ore.jpg ore` (id to nazwa z nagłówka
   zestawu bez `_t1–t6`), potem `godot --headless --path game --import`. Gra sama pokaże ikonę (D-195).
-- Gotowe zestawy: ruda, miecz, mikstura leczenia.
+- Gotowe zestawy: wszystkie surowce (kłody, kamień, ruda, włókno, zioła, skóry), miecz, mikstura leczenia.
 - Najpierw wygeneruj 2–3 zestawy na próbę (np. ruda, miecz, mikstura leczenia) i sprawdź, czy styl pasuje.
 
 Kolejność metali w tierach: miedź, żelazo, kobalt, srebrzyt, gwiezdne żelazo, mythril.

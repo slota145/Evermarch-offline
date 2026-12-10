@@ -20,7 +20,10 @@ from PIL import Image
 
 MAGENTA = np.array([255.0, 0.0, 255.0])
 BG_TOL = 90.0      # colour distance to magenta still counted as plain background
-SOFT_BAND = 24     # px around the cut where pixels are un-mixed from the background
+HOLE_TOL = 60.0    # enclosed regions this close to magenta are background too
+SOFT_BAND = 24     # px around the background where soft edges are un-mixed
+UNMIX_FROM = 0.12  # magenta share below this is the item's own colour (purples)
+INNER_FROM = 0.22  # inside the item only stronger magenta casts are un-mixed
 OUT_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "game", "assets", "icons", "items")
 
 
@@ -51,20 +54,23 @@ def flood_from_border(allowed: np.ndarray) -> np.ndarray:
 def cut_cell(rgb: np.ndarray) -> np.ndarray:
     """RGBA float array (0..1) for one cell."""
     dist = np.linalg.norm(rgb - MAGENTA, axis=2)
-    near = dist < BG_TOL
-    # Only background reachable from the border (magenta-ish details inside stay).
-    bg = flood_from_border(near)
-    # Un-mix a band around the object: pixel = a * fg + (1 - a) * magenta.
-    # "Magentaness" m = min(R, B) - G is 255 on the background and ~0 on neutral/most colours.
-    band = dilate(bg, SOFT_BAND) & ~bg
+    # Plain background: the magenta reachable from the border plus enclosed holes
+    # (gaps between stalks and flowers) that are just as magenta.
+    bg = flood_from_border(dist < BG_TOL) | (dist < HOLE_TOL)
+    # Un-mix everything else: pixel = a * fg + (1 - a) * magenta, where the magenta
+    # share comes from m = min(R, B) - G (255 on the background, ~0 on neutral and most
+    # colours). Small m is ignored so purple items (stariron, nightsilk) stay opaque;
+    # glows and soft edges keep their own colour instead of a pink cast.
     m = np.clip(np.minimum(rgb[..., 0], rgb[..., 2]) - rgb[..., 1], 0, 255) / 255.0
-    alpha = np.ones(dist.shape)
+    mix = np.clip((m - UNMIX_FROM) / (1.0 - UNMIX_FROM), 0.0, 1.0)
+    near_bg = dilate(bg, SOFT_BAND)
+    # Away from the background only clear magenta casts are un-mixed (glow inside the object).
+    mix = np.where(near_bg, mix, np.where(m > INNER_FROM, mix, 0.0))
+    alpha = 1.0 - mix
     alpha[bg] = 0.0
-    alpha[band] = np.clip(1.0 - m[band], 0.0, 1.0)
     a = np.maximum(alpha, 1e-3)[..., None]
-    fg = (rgb - (1.0 - a) * MAGENTA) / a
-    fg = np.where(band[..., None], np.clip(fg, 0, 255), rgb)
-    # Drop faint specks (JPEG noise) and lift barely-visible halo pixels to nothing.
+    fg = np.clip((rgb - (1.0 - a) * MAGENTA) / a, 0, 255)
+    # Drop faint specks (JPEG noise).
     alpha[alpha < 0.06] = 0.0
     return np.dstack([fg / 255.0, alpha])
 
