@@ -182,11 +182,25 @@ func test_paid_agent_joins_and_leaves_when_unpaid() -> void:
 
 
 func test_save_summaries_carry_look_and_equipment() -> void:
-	var w := WorldState.create_new(gd, 1, {"name": "Mira", "height": 1.1, "build": 0.9})
+	var w := WorldState.create_new(gd, 1, {"name": "Mira", "height": 1.1, "build": 0.9, "portrait": 7})
 	var saved: Dictionary = JSON.parse_string(JSON.stringify(w.to_dict()))
 	var rows := WorldState.summaries_from_save(saved)
 	assert_eq(rows.size(), 1)
+	assert_eq(int(rows[0]["portrait"]), 7)
+	assert_eq(int(w.character_summaries()[0]["portrait"]), 7)
 	assert_true(is_equal_approx(float(rows[0]["height"]), 1.1), "height in summary")
 	assert_true(is_equal_approx(float(rows[0]["build"]), 0.9), "build in summary")
 	assert_eq(rows[0]["equipment"], w.active_character().equipment.to_dict())
 	assert_eq(w.character_summaries()[0]["equipment"], w.active_character().equipment.to_dict())
+
+
+func test_portrait_defaults_and_clamps() -> void:
+	var ch := PlayerCharacter.new(gd)
+	ch.load_dict({"id": "c1", "name": "Old"}) # saves from before portraits
+	assert_eq(ch.portrait, 1)
+	ch.apply_look({"portrait": 99})
+	assert_eq(ch.portrait, PlayerCharacter.PORTRAITS)
+	var copy := PlayerCharacter.new(gd)
+	ch.apply_look({"portrait": 4})
+	copy.load_dict(JSON.parse_string(JSON.stringify(ch.to_dict())))
+	assert_eq(copy.portrait, 4)

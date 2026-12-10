@@ -2,7 +2,8 @@ class_name SkillButton
 extends Control
 ## Touch-friendly skill button. Tap = use with auto-aim. Press and drag = aim
 ## manually: the skill aims where the finger is (the HUD reports the finger's
-## viewport position); release to cast, release over the button to cancel. Shows the skill name, a cooldown shade and the key number.
+## viewport position); release to cast, release over the button to cancel. Shows the
+## skill's painted icon (or its name) in a stone slot, a cooldown shade and the key number.
 
 signal tapped(index: int)
 ## `screen`: finger position in viewport coordinates; `active` false = aiming ended.
@@ -19,12 +20,17 @@ var cooldown_ratio: float = 0.0
 var cooldown_left: float = 0.0
 var usable: bool = true
 var empty: bool = false
+## Painted icon (null = the name is written instead).
+var icon: Texture2D
 
 var _pressed: bool = false
 var _aiming: bool = false
 var _start := Vector2.ZERO
 var _offset := Vector2.ZERO
 var _font: Font
+var _frame: StyleBox
+## Gap between the button's edge and the icon (inside the stone frame).
+const ICON_INSET := 7.0
 
 
 func _init() -> void:
@@ -35,6 +41,8 @@ func _init() -> void:
 
 func _ready() -> void:
 	_font = get_theme_default_font()
+	_frame = UiSkin.style(&"slot_stone", 0.0, 0.26)
+	(_frame as NinePatchStyle).draw_center = false
 
 
 func set_state(ratio: float, left: float, can_use: bool) -> void:
@@ -106,23 +114,27 @@ func _over(local: Vector2) -> bool:
 
 func _draw() -> void:
 	var r := Rect2(Vector2.ZERO, size)
-	var bg := Color(0.18, 0.22, 0.2, 0.88) if not empty else Color(0.12, 0.12, 0.12, 0.6)
-	if _pressed:
-		bg = bg.lightened(0.15)
-	draw_rect(r, bg)
-	draw_rect(r, Color(1, 1, 1, 0.25), false, 2.0)
+	var inner := r.grow(-ICON_INSET)
+	var bg := Color(0.13, 0.12, 0.11, 0.9) if not empty else Color(0.1, 0.1, 0.1, 0.55)
+	draw_rect(inner, bg)
+	if icon and not empty:
+		draw_texture_rect(icon, inner, false, Color(1, 1, 1) if not _pressed else Color(1.2, 1.2, 1.2))
 	if cooldown_ratio > 0.0:
-		draw_rect(Rect2(0, size.y * (1.0 - cooldown_ratio), size.x, size.y * cooldown_ratio), Color(0, 0, 0, 0.6))
+		draw_rect(Rect2(inner.position.x, inner.position.y + inner.size.y * (1.0 - cooldown_ratio), inner.size.x, inner.size.y * cooldown_ratio), Color(0, 0, 0, 0.62))
 	if not usable and cooldown_ratio <= 0.0 and not empty:
-		draw_rect(r, Color(0.1, 0.2, 0.6, 0.45)) # not enough energy
+		draw_rect(inner, Color(0.1, 0.2, 0.6, 0.45)) # not enough energy
+	if _frame:
+		draw_style_box(_frame, r)
 	if _font == null:
 		return
-	draw_string(_font, Vector2(5, 17), str(index + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.6))
-	var text := skill_name if cooldown_left <= 0.0 else "%.0f" % ceilf(cooldown_left)
+	draw_string_outline(_font, Vector2(11, 25), str(index + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, 4, Color(0, 0, 0, 0.8))
+	draw_string(_font, Vector2(11, 25), str(index + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("efe3c6"))
+	var text := "" if icon and cooldown_left <= 0.0 else (skill_name if cooldown_left <= 0.0 else "%.0f" % ceilf(cooldown_left))
 	var fs := 13 if cooldown_left <= 0.0 else 26
-	var lines := _wrap(text, fs)
+	var lines := _wrap(text, fs) if not text.is_empty() else PackedStringArray()
 	var y := size.y / 2.0 - (lines.size() - 1) * (fs + 2) / 2.0 + fs / 2.0
 	for l in lines:
+		draw_string_outline(_font, Vector2(3, y), l, HORIZONTAL_ALIGNMENT_CENTER, size.x - 6, fs, 4, Color.BLACK)
 		draw_string(_font, Vector2(3, y), l, HORIZONTAL_ALIGNMENT_CENTER, size.x - 6, fs, Color.WHITE)
 		y += fs + 2
 	if _aiming:

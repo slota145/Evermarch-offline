@@ -25,6 +25,25 @@ func item_icon(id: StringName) -> Texture2D:
 	return _icons[id]
 
 
+const SKILL_ICON_DIR := "res://assets/icons/skills/"
+const PORTRAIT_DIR := "res://assets/portraits/"
+var _skill_icons: Dictionary = {} # skill id -> Texture2D or null
+
+
+## Painted icon of a skill (assets/icons/skills/<id>.png), or null: the button shows its name.
+func skill_icon(id: StringName) -> Texture2D:
+	if not _skill_icons.has(id):
+		var path := SKILL_ICON_DIR + String(id) + ".png"
+		_skill_icons[id] = load(path) as Texture2D if ResourceLoader.exists(path) else null
+	return _skill_icons[id]
+
+
+## Character portrait 1..PlayerCharacter.PORTRAITS (out of range = the first one).
+func portrait(index: int) -> Texture2D:
+	var i := index if index >= 1 and index <= PlayerCharacter.PORTRAITS else 1
+	return load(PORTRAIT_DIR + "portrait_%02d.png" % i) as Texture2D
+
+
 ## Display name of an item (translated).
 func item_name(id: StringName) -> String:
 	var def := gd.item(id)

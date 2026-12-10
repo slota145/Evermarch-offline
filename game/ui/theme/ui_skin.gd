@@ -23,7 +23,13 @@ const MARGINS := {
 	&"tab_active": Vector4(64, 48, 64, 30),
 	&"tab_inactive": Vector4(64, 48, 64, 30),
 	&"bar_frame": Vector4(34, 30, 34, 30),
+	&"zone_banner": Vector4(60, 40, 60, 40),
+	&"actionbar_frame": Vector4(62, 40, 62, 36),
+	&"name_plate": Vector4(30, 26, 30, 26),
 }
+## Elements with an ornament in the middle of the top edge: its width (texture px)
+## is kept, see NinePatchStyle.center_width.
+const CENTER := {&"zone_banner": 70.0, &"actionbar_frame": 60.0}
 ## Default on-screen scale of a texture pixel.
 const SCALE := 0.4
 
@@ -35,6 +41,7 @@ static func style(element: StringName, content: float = -1.0, scale: float = SCA
 	sb.texture = load(DIR + String(element) + ".png")
 	sb.margins = MARGINS.get(element, Vector4(32, 32, 32, 32))
 	sb.draw_scale = scale
+	sb.center_width = CENTER.get(element, 0.0)
 	sb.modulate = tint
 	if content < 0.0:
 		content = minf(sb.margins.x, sb.margins.y) * scale * 0.8

@@ -1,6 +1,8 @@
 class_name Hud
 extends Control
-## In-game HUD (greybox). Two layouts: landscape and portrait, switched live.
+## In-game HUD in the painted style (assets/ui): portrait ring with name plate and
+## framed bars, zone banner, round minimap, stone action bar with skill icons and
+## icon buttons. Two layouts: landscape and portrait, switched live.
 ## Root ignores input; only real widgets catch touches, everything else reaches the world.
 
 signal menu_pressed
@@ -18,18 +20,35 @@ signal potion_pressed(index: int)
 
 const PAD := 8.0
 const SKILL_SLOTS := 6
+## Minimap ring texture: hole centre and radius in texture pixels (minimap_ring.png).
+const RING_HOLE_CENTER := Vector2(167, 172)
+const RING_HOLE_RADIUS := 99.0
+const TEXT_OUTLINE := Color(0.06, 0.04, 0.03)
+
+
+## Circle the minimap is clipped to (clip_children).
+class CircleClip extends Control:
+	func _draw() -> void:
+		draw_circle(size / 2.0, minf(size.x, size.y) / 2.0, Color.WHITE)
 
 var _frame: Control
-var _player_panel: PanelContainer
+var _player_panel: HBoxContainer
+var _portrait: PortraitFrame
 var _name_label: Label
-var _hp_bar: ProgressBar
-var _energy_bar: ProgressBar
-var _minimap: PanelContainer
+var _hp_bar: HudBar
+var _energy_bar: HudBar
+## Round minimap: clip circle + ring texture; size set per layout.
+var _minimap: Control
+var _minimap_clip: Control
+var _minimap_ring: TextureRect
+var _zone_banner: PanelContainer
 var _zone_label: Label
+var _zone_sub: Label
 ## The minimap drawing (world, player, markers); configured by the world scene.
 var minimap: Minimap
 var _menu_button: Button
 var _skills: GridContainer
+var _skill_bar: PanelContainer
 var _action_button: Button
 var _joystick: VirtualJoystick
 var _bag_button: Button
@@ -42,7 +61,7 @@ var _party_box: VBoxContainer
 var _skill_buttons: Array[SkillButton] = []
 var _target_panel: PanelContainer
 var _target_name: Label
-var _target_bar: ProgressBar
+var _target_bar: HudBar
 var _progress: ProgressBar
 ## Mounting cast bar (with a label), above the gathering bar.
 var _cast_bar: ProgressBar
@@ -63,6 +82,10 @@ func _ready() -> void:
 
 func set_player_name(n: String) -> void:
 	_name_label.text = n
+
+
+func set_player_portrait(tex: Texture2D) -> void:
+	_portrait.portrait = tex
 
 
 ## Party bar under the player panel: one button per member ({id, name, color}).
@@ -97,11 +120,12 @@ func set_energy(value: float, max_value: float) -> void:
 	_energy_bar.value = value
 
 
-## Names of the six skills ("" = empty slot).
-func set_skills(names: Array[String]) -> void:
+## Names of the six skills ("" = empty slot) and their icons (null = name only).
+func set_skills(names: Array[String], icons: Array[Texture2D] = []) -> void:
 	for i in _skill_buttons.size():
 		var b := _skill_buttons[i]
 		b.skill_name = names[i] if i < names.size() else ""
+		b.icon = icons[i] if i < icons.size() else null
 		b.empty = b.skill_name.is_empty()
 		b.queue_redraw()
 
@@ -116,22 +140,23 @@ func set_target(text_value: String, ratio: float) -> void:
 	_target_panel.visible = ratio >= 0.0
 	if ratio >= 0.0:
 		_target_name.text = text_value
-		_target_bar.value = ratio * 100.0
+		_target_bar.max_value = 1.0
+		_target_bar.value = ratio
 
 
 func set_action_text(key: String) -> void:
 	_action_button.text = key
 
 
-## Minimap frame: current sector / zone text, border in the zone colour.
+## Zone banner: first line (sector · tier · biome) and the rest (zone) in the zone colour.
 func set_zone(text_value: String, color: Color) -> void:
-	_zone_label.text = text_value
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.08, 0.1, 0.09, 0.9)
-	sb.border_color = color.lightened(0.3)
-	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(6)
-	_minimap.add_theme_stylebox_override("panel", sb)
+	var lines := text_value.split("\n", true, 1)
+	_zone_label.text = lines[0]
+	_zone_sub.visible = lines.size() > 1
+	if lines.size() > 1:
+		_zone_sub.text = lines[1]
+	_zone_sub.add_theme_color_override("font_color", color.darkened(0.5))
+	_place_zone_banner.call_deferred()
 
 
 ## Potion quick slot `index`: name, count left, cooldown (s); empty `label` = no potion set.
@@ -144,18 +169,19 @@ func set_potion_state(index: int, label: String, count: int, cooldown: float) ->
 	b.modulate.a = 0.45 if label.is_empty() or count <= 0 or cooldown > 0.0 else 1.0
 
 
-## Mount button: hidden without a mount; "get on" / "get off"; dimmed while mounting.
+## Mount button: hidden without a mount; gold while riding; dimmed while mounting.
 func set_mount_state(has_mount: bool, mounted: bool, casting: bool) -> void:
 	_mount_button.visible = has_mount
 	var key := "HUD_DISMOUNT" if mounted or casting else "HUD_MOUNT"
-	if _mount_button.text != key:
-		_mount_button.text = key
+	if _mount_button.tooltip_text != key:
+		_mount_button.tooltip_text = key
+		_style_icon_button(_mount_button, &"btn_gold" if mounted or casting else &"btn_stone")
 	_mount_button.modulate.a = 0.6 if casting else 1.0
 
 
 func set_load(weight: float, capacity: float) -> void:
 	_weight_label.text = "%.0f / %.0f kg" % [weight, capacity]
-	_weight_label.add_theme_color_override("font_color", Color("ff8a6a") if weight > capacity else Color("dddddd"))
+	_weight_label.add_theme_color_override("font_color", Color("ff8a6a") if weight > capacity else Color("e6dcc4"))
 
 
 func set_silver(amount: int) -> void:
@@ -205,65 +231,95 @@ func _build() -> void:
 	_joystick.action_right = &"move_right"
 	_frame.add_child(_joystick)
 
-	_player_panel = PanelContainer.new()
+	_player_panel = HBoxContainer.new()
 	_player_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_player_panel.add_theme_constant_override("separation", 2)
+	_portrait = PortraitFrame.new()
+	_portrait.custom_minimum_size = Vector2(100, 100)
+	_portrait.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_player_panel.add_child(_portrait)
 	var pbox := VBoxContainer.new()
-	pbox.custom_minimum_size = Vector2(220, 0)
+	pbox.custom_minimum_size = Vector2(210, 0)
+	pbox.add_theme_constant_override("separation", 1)
+	pbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_player_panel.add_child(pbox)
+	var plate := PanelContainer.new()
+	plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var plate_style := UiSkin.style(&"name_plate", 0.0, 0.3)
+	plate_style.content_margin_left = 12
+	plate_style.content_margin_right = 12
+	plate_style.content_margin_top = 2
+	plate_style.content_margin_bottom = 1
+	plate.add_theme_stylebox_override("panel", plate_style)
+	pbox.add_child(plate)
 	_name_label = Label.new()
 	_name_label.add_theme_font_size_override("font_size", 18)
-	pbox.add_child(_name_label)
-	_hp_bar = _make_bar(Color("c0392b"))
+	_name_label.add_theme_color_override("font_color", Color("3a2510"))
+	_name_label.clip_text = true
+	plate.add_child(_name_label)
+	_hp_bar = _make_bar(Color("b8322a"))
 	pbox.add_child(_hp_bar)
-	_energy_bar = _make_bar(Color("2e86c1"))
+	_energy_bar = _make_bar(Color("2b74b8"))
 	pbox.add_child(_energy_bar)
-	_weight_label = Label.new()
-	_weight_label.add_theme_font_size_override("font_size", 16)
-	pbox.add_child(_weight_label)
-	_silver_label = Label.new()
-	_silver_label.add_theme_font_size_override("font_size", 16)
+	var info := HBoxContainer.new()
+	info.add_theme_constant_override("separation", 10)
+	pbox.add_child(info)
+	_weight_label = _outlined_label(15)
+	info.add_child(_weight_label)
+	_silver_label = _outlined_label(15)
 	_silver_label.add_theme_color_override("font_color", Color("e8e8f0"))
-	pbox.add_child(_silver_label)
+	info.add_child(_silver_label)
 	_frame.add_child(_player_panel)
 
 	_party_box = VBoxContainer.new()
 	_party_box.add_theme_constant_override("separation", 4)
 	_frame.add_child(_party_box)
 
-	_minimap = PanelContainer.new()
+	_minimap = Control.new()
 	_minimap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var stack := Control.new()
-	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_minimap.add_child(stack)
+	_minimap_clip = CircleClip.new()
+	_minimap_clip.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+	_minimap_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_minimap.add_child(_minimap_clip)
 	minimap = Minimap.new()
 	minimap.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	minimap.pressed.connect(func() -> void: map_pressed.emit())
-	stack.add_child(minimap)
-	_zone_label = Label.new()
-	_zone_label.text = "HUD_MAP"
-	_zone_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_zone_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_zone_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	_zone_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_zone_label.add_theme_font_size_override("font_size", 13)
-	_zone_label.add_theme_color_override("font_outline_color", Color.BLACK)
-	_zone_label.add_theme_constant_override("outline_size", 5)
-	_zone_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_zone_label.offset_bottom = -2
-	stack.add_child(_zone_label)
+	_minimap_clip.add_child(minimap)
+	_minimap_ring = TextureRect.new()
+	_minimap_ring.texture = load(UiSkin.DIR + "minimap_ring.png")
+	_minimap_ring.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_minimap_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_minimap.add_child(_minimap_ring)
 	_frame.add_child(_minimap)
 
-	_menu_button = Button.new()
-	_menu_button.text = "☰"
-	_menu_button.focus_mode = Control.FOCUS_NONE
-	_menu_button.custom_minimum_size = Vector2(56, 56)
+	_zone_banner = PanelContainer.new()
+	_zone_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var banner_style := UiSkin.style(&"zone_banner", 0.0, 0.42)
+	banner_style.content_margin_left = 34
+	banner_style.content_margin_right = 34
+	banner_style.content_margin_top = 9
+	banner_style.content_margin_bottom = 8
+	_zone_banner.add_theme_stylebox_override("panel", banner_style)
+	var zbox := VBoxContainer.new()
+	zbox.add_theme_constant_override("separation", -2)
+	zbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_zone_banner.add_child(zbox)
+	_zone_label = Label.new()
+	_zone_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_zone_label.add_theme_font_size_override("font_size", 17)
+	_zone_label.add_theme_color_override("font_color", Color("3a2510"))
+	zbox.add_child(_zone_label)
+	_zone_sub = Label.new()
+	_zone_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_zone_sub.add_theme_font_size_override("font_size", 14)
+	zbox.add_child(_zone_sub)
+	_frame.add_child(_zone_banner)
+
+	_menu_button = _icon_button("icon_menu", 60, "HUD_MENU")
 	_menu_button.pressed.connect(func() -> void: menu_pressed.emit())
 	_frame.add_child(_menu_button)
 
-	_bag_button = Button.new()
-	_bag_button.text = "HUD_BAG"
-	_bag_button.focus_mode = Control.FOCUS_NONE
-	_bag_button.custom_minimum_size = Vector2(96, 56)
+	_bag_button = _icon_button("icon_bag", 76, "HUD_BAG")
 	_bag_button.pressed.connect(func() -> void: bag_pressed.emit())
 	_frame.add_child(_bag_button)
 
@@ -280,10 +336,7 @@ func _build() -> void:
 		_potion_buttons.append(pb)
 	_frame.add_child(_potion_box)
 
-	_mount_button = Button.new()
-	_mount_button.text = "HUD_MOUNT"
-	_mount_button.focus_mode = Control.FOCUS_NONE
-	_mount_button.custom_minimum_size = Vector2(96, 56)
+	_mount_button = _icon_button("icon_mount", 76, "HUD_MOUNT")
 	_mount_button.visible = false
 	_mount_button.pressed.connect(func() -> void: mount_pressed.emit())
 	_frame.add_child(_mount_button)
@@ -325,6 +378,8 @@ func _build() -> void:
 	_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_frame.add_child(_toast)
 
+	_skill_bar = PanelContainer.new()
+	_frame.add_child(_skill_bar)
 	_skills = GridContainer.new()
 	_skills.add_theme_constant_override("h_separation", 6)
 	_skills.add_theme_constant_override("v_separation", 6)
@@ -336,9 +391,11 @@ func _build() -> void:
 		b.aimed.connect(func(idx: int, at: Vector2) -> void: skill_aimed.emit(idx + 1, at))
 		_skills.add_child(b)
 		_skill_buttons.append(b)
-	_frame.add_child(_skills)
+	_skill_bar.add_child(_skills)
 
 	_target_panel = PanelContainer.new()
+	_target_panel.theme_type_variation = &"TooltipPanel"
+	_target_panel.add_theme_stylebox_override("panel", UiSkin.style(&"tooltip_dark", 10.0, 0.4))
 	_target_panel.visible = false
 	var tbox := HBoxContainer.new()
 	_target_panel.add_child(tbox)
@@ -359,56 +416,83 @@ func _build() -> void:
 	tbox.add_child(tclose)
 	_frame.add_child(_target_panel)
 
-	_action_button = Button.new()
+	_action_button = _icon_button("icon_interact", 100, "")
 	_action_button.text = "HUD_ACTION"
-	_action_button.focus_mode = Control.FOCUS_NONE
-	_action_button.custom_minimum_size = Vector2(96, 96)
+	_action_button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	_action_button.add_theme_font_size_override("font_size", 15)
+	_action_button.add_theme_constant_override("outline_size", 5)
 	_action_button.pressed.connect(func() -> void: action_pressed.emit())
 	_frame.add_child(_action_button)
 
 
-func _make_bar(color: Color) -> ProgressBar:
-	var bar := ProgressBar.new()
-	bar.show_percentage = false
-	bar.custom_minimum_size = Vector2(0, 14)
-	bar.value = 100
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = color
-	bar.add_theme_stylebox_override("fill", fill)
+func _make_bar(color: Color) -> HudBar:
+	var bar := HudBar.new()
+	bar.color = color
 	return bar
+
+
+func _outlined_label(font_size: int) -> Label:
+	var l := Label.new()
+	l.add_theme_font_size_override("font_size", font_size)
+	l.add_theme_color_override("font_outline_color", TEXT_OUTLINE)
+	l.add_theme_constant_override("outline_size", 5)
+	return l
+
+
+## Square stone button with a painted icon (assets/ui/<icon>.png).
+func _icon_button(icon_name: String, side: float, tooltip: String) -> Button:
+	var b := Button.new()
+	b.icon = load(UiSkin.DIR + icon_name + ".png")
+	b.expand_icon = true
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.tooltip_text = tooltip
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2(side, side)
+	_style_icon_button(b, &"btn_stone")
+	return b
+
+
+func _style_icon_button(b: Button, element: StringName) -> void:
+	var pad := 11.0
+	b.add_theme_stylebox_override("normal", UiSkin.style(element, pad, 0.3))
+	b.add_theme_stylebox_override("hover", UiSkin.style(element, pad, 0.3, Color(1.15, 1.15, 1.15)))
+	b.add_theme_stylebox_override("pressed", UiSkin.style(element, pad + 1.0, 0.3, Color(0.78, 0.78, 0.78)))
+	b.add_theme_stylebox_override("hover_pressed", UiSkin.style(element, pad + 1.0, 0.3, Color(0.78, 0.78, 0.78)))
 
 
 func _apply_layout(is_portrait: bool) -> void:
 	_place(_player_panel, Vector2(0, 0), Vector2(0, 0), Vector2(0, 0))
 	_place_party_box()
+	_skill_bar.add_theme_stylebox_override("panel", _skill_bar_style(is_portrait))
 	if is_portrait:
-		_minimap.custom_minimum_size = Vector2(140, 140)
+		_size_minimap(190.0)
 		_skills.columns = 3
 		# Joystick: bottom-left 55% x 35%.
 		_set_anchor_rect(_joystick, Rect2(0, 0.65, 0.55, 0.35))
 	else:
-		_minimap.custom_minimum_size = Vector2(180, 180)
+		_size_minimap(250.0)
 		_skills.columns = 6
 		_set_anchor_rect(_joystick, Rect2(0, 0.45, 0.4, 0.55))
 	_place(_minimap, Vector2(1, 0), Vector2(1, 0), Vector2(-_minimap.custom_minimum_size.x, 0))
-	_place(_menu_button, Vector2(1, 0), Vector2(1, 0), Vector2(-56, _minimap.custom_minimum_size.y + PAD))
-	_place(_action_button, Vector2(1, 1), Vector2(1, 1), Vector2(-96, -96))
-	var skills_size := _skills.get_combined_minimum_size()
+	_place(_menu_button, Vector2(1, 0), Vector2(1, 0), Vector2(-60, _minimap.custom_minimum_size.y + PAD))
+	_place(_action_button, Vector2(1, 1), Vector2(1, 1), Vector2(-100, -100))
+	_place_zone_banner()
+	var skills_size := _skill_bar.get_combined_minimum_size()
 	if is_portrait:
-		_place(_skills, Vector2(1, 1), Vector2(1, 1), Vector2(-skills_size.x, -96 - PAD - skills_size.y))
-		_place(_bag_button, Vector2(1, 1), Vector2(1, 1), Vector2(-96 - PAD - 96, -96 + 40))
-		_place(_mount_button, Vector2(1, 1), Vector2(1, 1), Vector2(-3 * 96 - 2 * PAD, -96 + 40))
+		_place(_skill_bar, Vector2(1, 1), Vector2(1, 1), Vector2(-skills_size.x, -100 - PAD - skills_size.y))
+		_place(_bag_button, Vector2(1, 1), Vector2(1, 1), Vector2(-100 - PAD - 76, -76))
+		_place(_mount_button, Vector2(1, 1), Vector2(1, 1), Vector2(-100 - 2 * PAD - 2 * 76, -76))
 		_place(_potion_box, Vector2(1, 1), Vector2(1, 1), Vector2(-skills_size.x - PAD - 76, -96 - PAD - 122))
 		_place(_progress, Vector2(0.5, 1), Vector2(0.5, 1), Vector2(-140, -96 - 2 * PAD - skills_size.y - 40))
 		_place(_cast_bar, Vector2(0.5, 1), Vector2(0.5, 1), Vector2(-140, -96 - 3 * PAD - skills_size.y - 74))
 	else:
-		_place(_skills, Vector2(0.5, 1), Vector2(0.5, 1), Vector2(-skills_size.x / 2, -skills_size.y))
-		_place(_bag_button, Vector2(1, 1), Vector2(1, 1), Vector2(-96 - PAD - 96, -56))
-		_place(_mount_button, Vector2(1, 1), Vector2(1, 1), Vector2(-3 * 96 - 2 * PAD, -56))
+		_place(_skill_bar, Vector2(0.5, 1), Vector2(0.5, 1), Vector2(-skills_size.x / 2, -skills_size.y))
+		_place(_bag_button, Vector2(1, 1), Vector2(1, 1), Vector2(-100 - PAD - 76, -76))
+		_place(_mount_button, Vector2(1, 1), Vector2(1, 1), Vector2(-100 - 2 * PAD - 2 * 76, -76))
 		_place(_potion_box, Vector2(0.5, 1), Vector2(0.5, 1), Vector2(skills_size.x / 2 + PAD, -122))
 		_place(_progress, Vector2(0.5, 1), Vector2(0.5, 1), Vector2(-140, -skills_size.y - PAD - 30))
 		_place(_cast_bar, Vector2(0.5, 1), Vector2(0.5, 1), Vector2(-140, -skills_size.y - 2 * PAD - 64))
-	_place(_target_panel, Vector2(0.5, 0), Vector2(0.5, 0), Vector2(-130, 44 if is_portrait else 40))
+	_place_target_panel()
 	_toast.anchor_left = 0.0
 	_toast.anchor_right = 1.0
 	_toast.anchor_top = 0.3
@@ -416,6 +500,45 @@ func _apply_layout(is_portrait: bool) -> void:
 	_toast.offset_left = 0
 	_toast.offset_right = 0
 	_apply_safe_area()
+
+
+## Ring around the minimap `side` px wide; the map fills the ring's hole.
+func _size_minimap(side: float) -> void:
+	var tex_size := _minimap_ring.texture.get_size()
+	var k := side / tex_size.x
+	var ring_size := tex_size * k
+	_minimap.custom_minimum_size = ring_size
+	_minimap_ring.position = Vector2.ZERO
+	_minimap_ring.size = ring_size
+	var r := (RING_HOLE_RADIUS + 3.0) * k
+	_minimap_clip.position = RING_HOLE_CENTER * k - Vector2(r, r)
+	_minimap_clip.size = Vector2(r, r) * 2.0
+
+
+## Banner at the top centre; in portrait (narrow) below the player panel and minimap.
+func _place_zone_banner() -> void:
+	_zone_banner.reset_size()
+	var w := _zone_banner.get_combined_minimum_size().x
+	var y := 0.0
+	if ScreenLayout.is_portrait:
+		y = maxf(_player_panel.get_combined_minimum_size().y, _minimap.custom_minimum_size.y) + PAD
+	_place(_zone_banner, Vector2(0.5, 0), Vector2(0.5, 0), Vector2(-w / 2.0, y))
+	_place_target_panel()
+
+
+func _place_target_panel() -> void:
+	var y := _zone_banner.offset_top + _zone_banner.get_combined_minimum_size().y + PAD
+	_place(_target_panel, Vector2(0.5, 0), Vector2(0.5, 0), Vector2(-_target_panel.get_combined_minimum_size().x / 2.0, y))
+
+
+## Forged iron bar behind the skills (landscape: one long row; portrait: 3 x 2 block).
+func _skill_bar_style(is_portrait: bool) -> StyleBox:
+	var sb := UiSkin.style(&"actionbar_frame", 0.0, 0.9 if not is_portrait else 0.75)
+	sb.content_margin_left = 46 if not is_portrait else 36
+	sb.content_margin_right = 46 if not is_portrait else 36
+	sb.content_margin_top = 22
+	sb.content_margin_bottom = 14
+	return sb
 
 
 ## Anchors a control at `anchor` with its top-left at `offset` from that anchor.

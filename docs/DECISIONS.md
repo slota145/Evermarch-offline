@@ -3,6 +3,14 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-10: HUD, portrety i ikony umiejętności (styl UI, krok 4)
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-213 | HUD w malowanym stylu wg `concept-art/ui/hud_reference.jpg`: portret w żelaznym pierścieniu, imię na pergaminowej tabliczce, paski życia/energii w kutej ramie z liczbami (`HudBar`), banner strefy u góry (w pionie pod panelem gracza), okrągła minimapa przycięta do koła (`clip_children`) w ramie kompasu, kuty pasek umiejętności, kamienne przyciski z ikonami (torba, menu, wierzchowiec, akcja). Brak tarczy tieru i czatu z konceptu (nie ma jeszcze poziomu postaci ani czatu) | Wygląd jak na koncepcie autora; czytelność na tle świata bez ciemnych paneli | Autor (koncept) + Claude |
+| D-214 | Postać ma **portret** (1–12, `assets/portraits/`), wybierany w kreatorze, zapisywany w postaci (`portrait`), widoczny na kartach postaci i w HUD. Stare zapisy dostają portret 1; nowe postacie w kreatorze losowy. Lista postaci w grze (stary kreator) na razie tworzy z portretem 1 | Twarz w HUD i na liście bez renderowania modelu; portret niezależny od modelu 3D, więc działa też przed modelem kobiecym | Autor (prompty) + Claude |
+| D-215 | Portrety i ikony umiejętności tniemy w trybie **kafelka**: środek zostaje z oryginalnych pikseli, od magenty odmieszany jest tylko brzeg (6 px). `NinePatchStyle.center_width` trzyma środkowy ornament (złoty romb banera i paska umiejętności) w stałym rozmiarze; rozciągają się części obok | Fiolety i róże w obrazku nie stają się przezroczyste; ornament się nie rozjeżdża | Claude |
+
 ## 2026-12-10: Ekran postaci (styl UI, krok 3)
 
 | # | Decyzja | Uzasadnienie | Źródło |

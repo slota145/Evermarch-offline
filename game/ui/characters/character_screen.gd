@@ -29,7 +29,7 @@ var _ui: Control
 var _name_edit: LineEdit
 var _colors: Array = []
 var _names: Array = []
-var _look := {"name": "", "color": "", "height": 1.0, "build": 1.0}
+var _look := {"name": "", "color": "", "height": 1.0, "build": 1.0, "portrait": 1}
 
 
 ## `create`: open the creator first (a new world has no characters yet).
@@ -51,6 +51,7 @@ func _ready() -> void:
 	_names = cfg.get("default_names", ["Wędrowiec"])
 	_look["color"] = str(_colors[0])
 	_look["name"] = str(_names[randi() % _names.size()])
+	_look["portrait"] = randi() % PlayerCharacter.PORTRAITS + 1
 	_stage = CharacterStage.new()
 	add_child(_stage)
 	ScreenLayout.layout_changed.connect(func(_p: bool) -> void: _build())
@@ -186,7 +187,11 @@ func _card(i: int) -> Control:
 	h.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	h.offset_left = 14
 	h.offset_right = -14
-	h.add_child(_medallion(str(r["name"]), r["color"]))
+	var face := PortraitFrame.new()
+	face.portrait = Data.portrait(int(r.get("portrait", 1)))
+	face.custom_minimum_size = Vector2(64, 64)
+	face.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(face)
 	var info := VBoxContainer.new()
 	info.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	info.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -209,28 +214,6 @@ func _card(i: int) -> Control:
 	sub.clip_text = true
 	info.add_child(sub)
 	return b
-
-
-## Bronze ring with the character's initial in its colour.
-func _medallion(name_text: String, color: Color) -> Control:
-	var m := TextureRect.new()
-	m.texture = load(UiSkin.DIR + "medallion_bronze.png")
-	m.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	m.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	m.custom_minimum_size = Vector2(54, 54)
-	m.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	m.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var l := Label.new()
-	l.text = name_text.left(1).to_upper()
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", 26)
-	l.add_theme_color_override("font_color", color.lightened(0.25))
-	l.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.02))
-	l.add_theme_constant_override("outline_size", 5)
-	m.add_child(l)
-	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	return m
 
 
 func _top_tier(equipment: Dictionary) -> int:
@@ -319,6 +302,29 @@ func _creator() -> Control:
 		_name_edit.text = _look["name"])
 	name_row.add_child(dice)
 
+	var faces := GridContainer.new()
+	faces.columns = 6
+	faces.add_theme_constant_override("h_separation", 4)
+	faces.add_theme_constant_override("v_separation", 2)
+	v.add_child(faces)
+	for i in range(1, PlayerCharacter.PORTRAITS + 1):
+		var chosen := int(_look["portrait"]) == i
+		var fb := Button.new()
+		fb.flat = true
+		fb.custom_minimum_size = Vector2(58, 58)
+		for st in ["normal", "hover", "pressed", "focus"]:
+			fb.add_theme_stylebox_override(st, StyleBoxEmpty.new())
+		var face := PortraitFrame.new()
+		face.portrait = Data.portrait(i)
+		face.show_ring = chosen
+		face.modulate = Color.WHITE if chosen else Color(0.75, 0.72, 0.68)
+		fb.add_child(face)
+		face.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		fb.pressed.connect(func() -> void:
+			_look["portrait"] = i
+			_build())
+		faces.add_child(fb)
+
 	var swatches := GridContainer.new()
 	swatches.columns = 8
 	swatches.add_theme_constant_override("h_separation", 4)
@@ -375,7 +381,7 @@ func _on_main() -> void:
 		if n.is_empty():
 			n = str(_names[0])
 		create_requested.emit({"name": n, "color": Color(str(_look["color"])).to_html(false),
-				"height": _look["height"], "build": _look["build"]})
+				"height": _look["height"], "build": _look["build"], "portrait": _look["portrait"]})
 	elif not _rows.is_empty():
 		play_requested.emit(_rows[_selected]["id"])
 

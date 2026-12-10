@@ -16,6 +16,9 @@ extends StyleBox
 ## Flat colour drawn under the frame (alpha 0 = none), inset by `fill_inset` px.
 @export var fill_color := Color(0, 0, 0, 0)
 @export var fill_inset := 0.0
+## Width (texture px) of a centre column kept at its size, e.g. a gold diamond on top
+## of a banner: the parts left and right of it stretch evenly instead (0 = off).
+@export var center_width := 0.0
 
 
 func _draw(to_canvas_item: RID, rect: Rect2) -> void:
@@ -36,13 +39,19 @@ func _draw(to_canvas_item: RID, rect: Rect2) -> void:
 	t *= fy
 	b *= fy
 	var sx: Array[float] = [0.0, margins.x, ts.x - margins.z, ts.x]
-	var sy: Array[float] = [0.0, margins.y, ts.y - margins.w, ts.y]
 	var dx: Array[float] = [rect.position.x, rect.position.x + l, rect.end.x - r, rect.end.x]
+	var cw := center_width * draw_scale * fx
+	if center_width > 0.0 and dx[2] - dx[1] > cw:
+		var smid := ts.x / 2.0
+		var dmid := rect.position.x + rect.size.x / 2.0
+		sx = [0.0, margins.x, smid - center_width / 2.0, smid + center_width / 2.0, ts.x - margins.z, ts.x]
+		dx = [dx[0], dx[1], dmid - cw / 2.0, dmid + cw / 2.0, dx[2], dx[3]]
+	var sy: Array[float] = [0.0, margins.y, ts.y - margins.w, ts.y]
 	var dy: Array[float] = [rect.position.y, rect.position.y + t, rect.end.y - b, rect.end.y]
 	var rid := texture.get_rid()
 	for iy in 3:
-		for ix in 3:
-			if ix == 1 and iy == 1 and not draw_center:
+		for ix in sx.size() - 1:
+			if ix > 0 and ix < sx.size() - 2 and iy == 1 and not draw_center:
 				continue
 			var dst := Rect2(dx[ix], dy[iy], dx[ix + 1] - dx[ix], dy[iy + 1] - dy[iy])
 			if dst.size.x <= 0.0 or dst.size.y <= 0.0:

@@ -159,6 +159,7 @@ func _build_ui() -> void:
 	hud = Hud.new()
 	ui.add_child(hud)
 	hud.set_player_name(player.display_name)
+	hud.set_player_portrait(Data.portrait(world.active_character().portrait))
 	hud.menu_pressed.connect(_open_pause)
 	hud.bag_pressed.connect(_toggle_bag)
 	hud.skill_pressed.connect(func(slot: int) -> void: _use_skill(slot - 1, false))
@@ -362,9 +363,11 @@ func _timed_on_equipment_changed() -> void:
 	player.set_outfit(Outfit.from_equipment(world.active_character().equipment, Data.gd))
 	_on_inventory_changed() # a mount changes the carrying capacity
 	var names: Array[String] = []
+	var icons: Array[Texture2D] = []
 	for sid in world.player_skills():
 		names.append(tr(Data.gd.skills[sid].name_key()) if sid != &"" else "")
-	hud.set_skills(names)
+		icons.append(Data.skill_icon(sid) if sid != &"" else null)
+	hud.set_skills(names, icons)
 
 
 ## Short button label of a potion: its kind and tier ("Leczenie T2").

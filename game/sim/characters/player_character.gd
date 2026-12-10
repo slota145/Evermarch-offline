@@ -7,6 +7,8 @@ extends RefCounted
 
 ## Activities of inactive characters: rest or gather one kind of resource node.
 const ACTIVITIES: Array[StringName] = [&"rest", &"tree", &"rock", &"ore", &"fiber", &"herb"]
+## Painted portraits to choose from (assets/portraits/portrait_01..NN).
+const PORTRAITS := 12
 
 var id: StringName
 var display_name: String = "Wędrowiec"
@@ -14,6 +16,8 @@ var color: Color = Color("3d6fb6")
 ## Silhouette scales (greybox): height 0.9–1.1, build (width) 0.85–1.2.
 var height: float = 1.0
 var build: float = 1.0
+## Chosen portrait, 1..PORTRAITS.
+var portrait: int = 1
 var position: Vector3 = Vector3(0, 0.1, 6)
 var inventory: Inventory
 var activity: StringName = &"rest"
@@ -41,7 +45,7 @@ func wear_start_gear(game_data: GameData) -> void:
 		equipment.wear(StringName(str(id)))
 
 
-## Applies creator choices: {name, color (html), height, build}.
+## Applies creator choices: {name, color (html), height, build, portrait}.
 func apply_look(desc: Dictionary) -> void:
 	var n := str(desc.get("name", display_name)).strip_edges()
 	if not n.is_empty():
@@ -49,12 +53,13 @@ func apply_look(desc: Dictionary) -> void:
 	color = Color.from_string(str(desc.get("color", color.to_html(false))), color)
 	height = clampf(float(desc.get("height", height)), 0.85, 1.15)
 	build = clampf(float(desc.get("build", build)), 0.8, 1.25)
+	portrait = clampi(int(desc.get("portrait", portrait)), 1, PORTRAITS)
 
 
 func to_dict() -> Dictionary:
 	return {
 		"id": String(id), "name": display_name, "color": color.to_html(false),
-		"height": height, "build": build,
+		"height": height, "build": build, "portrait": portrait,
 		"position": [position.x, position.y, position.z],
 		"inventory": inventory.to_dict(), "activity": String(activity), "created_at": created_at,
 		"equipment": equipment.to_dict(), "skills": skill_choices.duplicate(),

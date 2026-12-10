@@ -661,7 +661,7 @@ func character_summaries() -> Array[Dictionary]:
 		out.append({
 			"id": ch.id, "name": ch.display_name, "color": ch.color, "activity": ch.activity,
 			"active": ch.id == active_id, "status": population.describe_task(a) if a else "",
-			"height": ch.height, "build": ch.build, "equipment": ch.equipment.to_dict(),
+			"height": ch.height, "build": ch.build, "portrait": ch.portrait, "equipment": ch.equipment.to_dict(),
 		})
 	return out
 
@@ -677,6 +677,7 @@ static func summaries_from_save(d: Dictionary) -> Array[Dictionary]:
 			"activity": StringName(str(cd.get("activity", "rest"))),
 			"active": str(cd.get("id", "")) == active, "status": "",
 			"height": float(cd.get("height", 1.0)), "build": float(cd.get("build", 1.0)),
+			"portrait": clampi(int(cd.get("portrait", 1)), 1, PlayerCharacter.PORTRAITS),
 			"equipment": (cd.get("equipment", {}) as Dictionary).duplicate(),
 		})
 	return out

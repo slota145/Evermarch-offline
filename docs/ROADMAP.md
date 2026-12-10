@@ -145,8 +145,12 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
     - [ ] Menu główne w nowym stylu
     - [x] Ekran wyboru i tworzenia postaci z menu (lista, postać 3D na podeście w karczmie, ekwipunek; D-209)
     - [ ] Lista postaci w grze (menu pauzy) w tym samym stylu
-    - [ ] HUD wg `concept-art/ui/hud_reference.jpg`: ramka postaci z paskami, banner strefy, minimapa w ramie kompasu, pasek umiejętności, przyciski z ikonami (prompty 6–8)
+    - [x] HUD wg `concept-art/ui/hud_reference.jpg`: ramka postaci z paskami, banner strefy, minimapa w ramie kompasu, pasek umiejętności, przyciski z ikonami (D-213)
+    - [x] Portrety postaci: 12 do wyboru w kreatorze, na kartach i w HUD (D-214)
     - [ ] Ikony umiejętności: 64 ikony na 13 arkuszach (prompty 9–21, kolejność w `tools/ui/skill_sheets.json`)
+      - [x] Miecz i łuk (12 ikon)
+      - [ ] Ogień, światło, topór, sztylet, włócznia, kusza, mróz, natura, młot, zbroje (52 ikony)
+    - [ ] Wolne ikony HUD (rynek, drużyna, kontrakty, budowa, umiejętności, ustawienia, mapa, crafting) podpiąć pod przyciski, gdy powstanie pasek skrótów
 
 ## G2: Biomy jak na grafikach koncepcyjnych 🏞️
 Cel: każdy biom wygląda „z tej samej rodziny” co grafiki w `concept-art/biomy/` (10–15), w budżecie telefonu.
@@ -247,6 +251,7 @@ najpierw to, co widać najczęściej (postacie, potwory), potem budynki, unikaln
 - [ ] Dopiero potem kolejne typy broni (np. miecz dwuręczny, buzdygan, rękawice bojowe, kostur klątw, kostur tajemny)
 
 ## Później / pomysły
+- **Osobny model kobiecy** postaci (sylwetka, animacje, ubrania i zbroje dopasowane do niego); wybór w kreatorze obok portretu (pomysł autora, na bardzo daleko)
 - Latające wierzchowce (zmiana kamery, szybka podróż)
 - **Ubrania profesji** (np. fartuch kowala, rękawice garbarza): jeszcze szybsze wytwarzanie i zbieranie, większy zwrot (pomysł autora po M10d)
 - Rolnictwo i hodowla, domy graczy
