@@ -26,7 +26,15 @@ UNMIX_FROM = 0.12  # magenta share below this is the item's own colour (purples)
 INNER_FROM = 0.22
 PINK_HUE = (285.0, 350.0)  # hue range of glow + magenta mixes (stariron/nightsilk purples are ~260)
 GLOW_MAX_A = 0.5   # split only pixels that are at most this opaque as a glow
-GLOW_BAND = 70     # px from the background where pink glow halos are split  # inside the item only stronger magenta casts are un-mixed
+GLOW_BAND = 70     # px from the background where pink glow halos are split
+# Strong-glow mode for magic items whose light/mist fills a wide halo (bright gold,
+# icy mist): split also dense and violet-tinted mixes. Not for sheets with real pink or
+# purple details (potions, ribbons, stariron), which it would discolour.
+GLOW_SHEETS = {"fire_staff", "frost_staff", "holy_staff"}
+GLOW_HUE = (255.0, 352.0)
+GLOW_MAX_A_STRONG = 1.0
+GLOW_BAND_STRONG = 260
+GLOW_FADE = 1.7    # split glow alpha -> alpha ** GLOW_FADE  # inside the item only stronger magenta casts are un-mixed
 OUT_DIR = os.path.join(os.path.dirname(__file__), "..", "..", "game", "assets", "icons", "items")
 
 
@@ -54,7 +62,7 @@ def flood_from_border(allowed: np.ndarray) -> np.ndarray:
         seed = grown
 
 
-def cut_cell(rgb: np.ndarray) -> np.ndarray:
+def cut_cell(rgb: np.ndarray, glow: bool = False) -> np.ndarray:
     """RGBA float array (0..1) for one cell."""
     dist = np.linalg.norm(rgb - MAGENTA, axis=2)
     # Plain background: the magenta reachable from the border plus enclosed holes
@@ -75,15 +83,19 @@ def cut_cell(rgb: np.ndarray) -> np.ndarray:
     # most transparent glow that still has a valid colour: a = max((255-R), G, (255-B)) / 255.
     r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
     hue = np.degrees(np.arctan2(np.sqrt(3.0) * (g - b), 2.0 * r - g - b)) % 360.0
-    pink = (hue > PINK_HUE[0]) & (hue < PINK_HUE[1]) & (m > 0.08) & dilate(bg, GLOW_BAND)
+    hue_rng, band, max_a = (GLOW_HUE, GLOW_BAND_STRONG, GLOW_MAX_A_STRONG) if glow else (PINK_HUE, GLOW_BAND, GLOW_MAX_A)
+    pink = (hue > hue_rng[0]) & (hue < hue_rng[1]) & (m > 0.08) & dilate(bg, band)
     glow_a = np.maximum.reduce([(255.0 - r) / 255.0, g / 255.0, (255.0 - b) / 255.0])
     # Only clearly see-through mixes (glow_a low) are split; real pink details of an
     # item (glass, ribbons) are more opaque and keep their colour. Smooth hand-over.
-    w = np.clip((GLOW_MAX_A - glow_a) / 0.15, 0.0, 1.0) * pink
+    w = np.clip((max_a - glow_a) / 0.15, 0.0, 1.0) * pink
     alpha = alpha + w * (np.minimum(alpha, glow_a) - alpha)
     alpha[bg] = 0.0
     a = np.maximum(alpha, 1e-3)[..., None]
     fg = np.clip((rgb - (1.0 - a) * MAGENTA) / a, 0, 255)
+    # A split glow reads as a soft light, not a coat of paint: show it fainter
+    # (colour stays as un-mixed above), so pale halos don't muddy dark slots.
+    alpha = alpha - w * (alpha - alpha ** GLOW_FADE)
     # Drop faint specks (JPEG noise).
     alpha[alpha < 0.06] = 0.0
     return np.dstack([fg / 255.0, alpha])
@@ -95,6 +107,7 @@ def main() -> int:
     ap.add_argument("base")
     ap.add_argument("--size", type=int, default=128)
     ap.add_argument("--out", default=OUT_DIR)
+    ap.add_argument("--glow", action="store_true", help="strong-glow mode (default for GLOW_SHEETS)")
     args = ap.parse_args()
     img = np.asarray(Image.open(args.sheet).convert("RGB")).astype(np.float64)
     h, w = img.shape[:2]
@@ -103,7 +116,7 @@ def main() -> int:
         for col in range(3):
             y0, y1 = round(row * h / 2), round((row + 1) * h / 2)
             x0, x1 = round(col * w / 3), round((col + 1) * w / 3)
-            cells.append(cut_cell(img[y0:y1, x0:x1]))
+            cells.append(cut_cell(img[y0:y1, x0:x1], args.glow or args.base in GLOW_SHEETS))
     # One shared square crop (relative to the cell) for all six: keeps tier sizes.
     ch = min(c.shape[0] for c in cells)
     cw = min(c.shape[1] for c in cells)
