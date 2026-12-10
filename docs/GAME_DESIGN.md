@@ -37,7 +37,7 @@ Filary:
 - **Uczysz się przez robienie.** Każda czynność rozwija osobną gałąź drzewka specjalizacji:
   walka danym typem broni, noszenie danego typu zbroi, zbieranie danego surowca,
   przetwarzanie, crafting konkretnych linii przedmiotów, żegluga, budownictwo.
-- **Tiery (T1–T8)** przedmiotów i surowców. Wyższy tier wymaga wyższej specjalizacji.
+- **Tiery (T1–T8)** przedmiotów i surowców. Wyższy tier wymaga wyższej specjalizacji. Każdy tier surowca to inny, nazwany materiał (np. miedź, żelazo, kobalt… w metalach; pełna lista w D-173), z własnym modelem i ikoną.
 - **Wiele slotów postaci** w jednym świecie (wspólny zapis świata). Nieaktywne postaci gracza
   **żyją dalej w świecie jako symulowani gracze** (wg prostych ustawień zachowania),
   można je spotkać, handlować z nimi i **zaprosić do party**.

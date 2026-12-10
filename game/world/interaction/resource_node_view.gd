@@ -111,7 +111,7 @@ func _add_box(parent: Node3D, size: Vector3, pos: Vector3, color: Color) -> Mesh
 ## Ore model parts by name ("Medium_OreA"...), loaded once and shared by all views.
 static var _ore_meshes: Dictionary = {}
 static var _rock_mat: StandardMaterial3D
-static var _ore_mats: Dictionary = {} # tier -> StandardMaterial3D
+static var _ore_mats: Dictionary = {} # node id -> StandardMaterial3D
 
 
 ## Adds the ore model (size by tier: T1-2 small, T3-4 medium, T5+ large); returns
@@ -155,15 +155,19 @@ static func _rock_material() -> StandardMaterial3D:
 	return _rock_mat
 
 
-## Iron ore tinted per tier: higher tiers darker and cooler.
+## Ore tinted with its metal's colour from the data (copper, iron, cobalt...).
 static func _ore_material(def: NodeDef) -> StandardMaterial3D:
-	var mat: StandardMaterial3D = _ore_mats.get(def.tier)
+	var mat: StandardMaterial3D = _ore_mats.get(def.id)
 	if mat == null:
 		mat = StandardMaterial3D.new()
 		mat.vertex_color_use_as_albedo = true
 		mat.vertex_color_is_srgb = true
-		mat.albedo_color = Color.WHITE.lerp(Color("aab4d0"), 0.08 * (def.tier - 1)).darkened(0.05 * (def.tier - 1))
+		# Hue from the data colour, brightness kept near 1 so the painted shading survives.
+		var c := def.color
+		var peak := maxf(c.r, maxf(c.g, c.b))
+		var k := (0.75 + 0.5 * peak) / maxf(peak, 0.01)
+		mat.albedo_color = Color(c.r * k, c.g * k, c.b * k)
 		mat.metallic = 0.35
 		mat.roughness = 0.45
-		_ore_mats[def.tier] = mat
+		_ore_mats[def.id] = mat
 	return mat

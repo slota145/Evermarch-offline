@@ -3,6 +3,14 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-10: Nazwy materiałów T1–T6
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-173 | Każdy tier surowca to **osobny, nazwany materiał** (tier nadal w nazwie). Metale: miedź, żelazo, kobalt, srebrzyt, gwiezdne żelazo, smocza stal. Drewno: brzoza, sosna, dąb, cis, żelazodrzew, srebrny jesion. Kamień: wapień, piaskowiec, granit, bazalt, marmur, obsydian. Włókno: len, konopie, bawełna, srebrna pokrzywa, nocny jedwab, gwiezdny len. Zioła: rumianek, szałwia, dziurawiec, arnika, krwawnik księżycowy, smoczy kwiat. Skóry wg grubości: cienka, lekka, średnia, gruba, twarda, pancerna | Klimat świata i czytelność tieru; przetworzone dostają nazwy od materiału (sztabka miedzi, deska dębowa, tkanina lniana, gruba skóra garbowana) | Autor (ankieta) |
+| D-174 | Nazwy i kolory węzłów per tier w `tools/gen_items.py` (listy po 6); żyła rudy barwiona kolorem metalu z `resource_nodes.json` | Dane zamiast kodu, jedno miejsce zmian | Claude |
+| D-175 | **Każdy materiał dostanie własny model węzła i własną ikonę** (G1/G2); do tego czasu modele współdzielą kształt i różnią się kolorem | Decyzja autora | Autor |
+
 ## 2026-12-10: M10c, zlecenia miejskie
 
 | # | Decyzja | Uzasadnienie | Źródło |

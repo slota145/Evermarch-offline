@@ -153,7 +153,7 @@
   "yield": 1,
   "gather_time": 2.0,
   "respawn_time": 150,
-  "color": "9a6b4f"
+  "color": "c27a45"
  },
  {
   "id": "ore_t2",
@@ -165,7 +165,7 @@
   "yield": 1,
   "gather_time": 2.5,
   "respawn_time": 210,
-  "color": "9a6b4f"
+  "color": "9a9ea4"
  },
  {
   "id": "ore_t3",
@@ -177,7 +177,7 @@
   "yield": 1,
   "gather_time": 3.0,
   "respawn_time": 270,
-  "color": "9a6b4f"
+  "color": "5b7fc4"
  },
  {
   "id": "ore_t4",
@@ -189,7 +189,7 @@
   "yield": 1,
   "gather_time": 3.5,
   "respawn_time": 330,
-  "color": "9a6b4f"
+  "color": "d4dbe4"
  },
  {
   "id": "ore_t5",
@@ -201,7 +201,7 @@
   "yield": 1,
   "gather_time": 4.0,
   "respawn_time": 390,
-  "color": "9a6b4f"
+  "color": "8a7ad8"
  },
  {
   "id": "ore_t6",
@@ -213,7 +213,7 @@
   "yield": 1,
   "gather_time": 4.5,
   "respawn_time": 450,
-  "color": "9a6b4f"
+  "color": "b8433a"
  },
  {
   "id": "fiber_t1",
