@@ -10,7 +10,7 @@ automatycznie wyciąć. Numerów tieru nie ma na ikonach, gra rysuje je sama.
 - Gotowe arkusze wrzuć do sesji (albo do `concept-art/icon-sheets/<id>.jpg`). Cięcie:
   `python3 tools/icons/slice_sheet.py concept-art/icon-sheets/ore.jpg ore` (id to nazwa z nagłówka
   zestawu bez `_t1–t6`), potem `godot --headless --path game --import`. Gra sama pokaże ikonę (D-195).
-- Gotowe zestawy: wszystkie surowce, materiały przetworzone, narzędzia, bronie i zbroje płytowe, kaptur, kurtka i rękawice skórzane, mikstura leczenia.
+- Gotowe zestawy: wszystkie surowce, materiały przetworzone, narzędzia, bronie i zbroje (płytowe, skórzane, materiałowe), mikstura leczenia.
 - Kostury z mocną poświatą (ogień, mróz, świętość) skrypt tnie w trybie `--glow` (lista `GLOW_SHEETS` w skrypcie, także dla pojedynczych tierów, np. mythrilowe T6 zbroi płytowej); dopisz tam nowy zestaw, jeśli jego poświata wyjdzie różowa lub fioletowa.
 - Najpierw wygeneruj 2–3 zestawy na próbę (np. ruda, miecz, mikstura leczenia) i sprawdź, czy styl pasuje.
 
