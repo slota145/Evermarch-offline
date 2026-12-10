@@ -3,6 +3,12 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-10: Kształt ścian kanionu (G2, punkt 3, siódma poprawka)
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-241 | Ściana kanionu to **warstwy zaokrąglonych bloków piaskowca** wg `concept-art/referencje/ref_pustynia.jpg` (`shelf` w `gen_rocks.py`): każda warstwa cofnięta względem niższej, cienkie ciemne szwy między nimi, zamknięte końce segmentu. Wierzch to nierówne płyty o zaokrąglonej krawędzi, na które **piasek płaskowyżu nachodzi językami** (zakrywa prostą linię terenu). 610–720 trójkątów na segment, 260–290 na wąski | Autor: kanciaste bloki nie przypominały referencji, a góra ściany kończyła się kanciasto | Autor (uwagi + referencja) |
+
 ## 2026-12-10: Ściana przy każdym klifie i kolory pustyni (G2, punkt 3, szósta poprawka)
 
 | # | Decyzja | Uzasadnienie | Źródło |

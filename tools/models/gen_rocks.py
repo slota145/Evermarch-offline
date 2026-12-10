@@ -6,7 +6,8 @@ One .glb per model (the decor loader reads the first mesh of a file):
   Cliff_Wall_1..3    highlands (reference concept-art/referencje/ref_klif_wyzyny_*.jpg):
                      three rows of stones (tall blocks leaning back, shorter ones
                      in front, boulders at the foot) and a ragged turf edge on top
-  Canyon_Wall_1..3   desert: stacked strata in red, orange and cream
+  Canyon_Wall_1..3   desert (reference concept-art/referencje/ref_pustynia.jpg): layers of
+                     rounded sandstone blocks, a pale slab on top
   Snow_Wall_1..3     snowy mountains: blue-grey columns, a thick snow cap, icicles
 Cliff_Wall_S1..2, Canyon_Wall_S1..2, Snow_Wall_S1..2: 1.25 m pieces for short runs.
 Every model is one wall segment: 3.75 m of cliff (4.2 m wide, so neighbours overlap),
@@ -221,7 +222,7 @@ def quad(bm, pts, color):
 
 
 def boulders(bm, rng, pal, count, pebbles):
-    if SMALL:
+    if SMALL and count:
         count, pebbles = rng.randint(0, 1), 1
     span = HALF_W - 0.5
     for k in range(count):  # the foot of the wall: big rounded blocks leaning on it
@@ -239,7 +240,7 @@ def boulders(bm, rng, pal, count, pebbles):
             paint(bm, f, lit(rng, pal, f.normal))
 
 
-def cap(bm, rng, top_col, side_col, thickness=0.2, overhang=0.12, lumpy=0.0, side_alpha=1.0):
+def cap(bm, rng, top_col, side_col, thickness=0.2, overhang=0.12, lumpy=0.0, side_alpha=1.0, ragged=0.16, fringe=0.7):
     """The ragged edge of the plateau's turf: the game brings the terrain itself to
     EDGE behind the face, so this is only a narrow strip in front of it (over the
     columns' tops), dipping under the ground behind, with a fringe hanging down."""
@@ -247,7 +248,7 @@ def cap(bm, rng, top_col, side_col, thickness=0.2, overhang=0.12, lumpy=0.0, sid
     front_top, front_low, back = [], [], []
     for k in range(n):
         x = (-HALF_W + 0.12 * HALF_W) + (2 * HALF_W - 0.24 * HALF_W) * k / (n - 1)  # no further than the stretch of cliff it covers
-        y = EDGE - 0.22 - overhang + rng.uniform(-0.16, 0.16)
+        y = EDGE - 0.22 - overhang + rng.uniform(-ragged, ragged)
         z = H + 0.04 + rng.uniform(0, lumpy)
         front_top.append(bm.verts.new((x, y, z)))
         front_low.append(bm.verts.new((x, y + 0.04, z - thickness)))
@@ -260,7 +261,7 @@ def cap(bm, rng, top_col, side_col, thickness=0.2, overhang=0.12, lumpy=0.0, sid
     for k in range(n - 1):  # fringe: grass (or snow) hanging over the edge
         a, b = front_top[k].co, front_top[k + 1].co
         for t in (0.25, 0.75):
-            if rng.random() < 0.7:
+            if rng.random() < fringe:
                 m = a.lerp(b, t) + Vector((0, 0.02, 0))
                 w = (b - a) * rng.uniform(0.12, 0.2)
                 tip = m + Vector((rng.uniform(-0.05, 0.05), -rng.uniform(0.04, 0.14), -thickness - rng.uniform(0.1, 0.35)))
@@ -307,36 +308,87 @@ def cliff_wall(seed):
     return bm
 
 
+def shelf(bm, rng, x0, x1, y, z0, z1, back, color, top_color, bulge=0.16, joint=0.13):
+    """One rounded block of a sandstone layer: its face swells between two joints and
+    rolls in at the top and bottom edge; a flat ledge on top runs back to `back`."""
+    ts = (0.0, 0.5, 1.0) if x1 - x0 < 0.9 else (0.0, 0.18, 0.5, 0.82, 1.0)
+    swell = bulge * rng.uniform(0.7, 1.2)
+    skew = rng.uniform(-0.06, 0.06)
+    rows = []
+    round_top = min(0.12, (z1 - z0) * 0.3)
+    for z, tuck in ((z0, 0.07), ((z0 + z1) * 0.5 + rng.uniform(-0.05, 0.05), 0.0), (z1 - round_top, 0.03), (z1, 0.05 + round_top)):
+        row = []
+        for t in ts:
+            round_ = math.sin(math.pi * t) ** 0.6
+            yy = y + joint * (1.0 - round_) - swell * round_ + tuck + skew * (t - 0.5) + rng.uniform(-0.015, 0.015)
+            row.append(bm.verts.new((x0 + (x1 - x0) * t, yy, z)))
+        rows.append(row)
+    ledge = [bm.verts.new((x0 + (x1 - x0) * t, back, z1)) for t in ts]
+    faces = []
+    for a, b in zip(rows, rows[1:]):
+        faces += [bm.faces.new((a[k], a[k + 1], b[k + 1], b[k])) for k in range(len(ts) - 1)]
+    tops = [bm.faces.new((rows[-1][k], rows[-1][k + 1], ledge[k + 1], ledge[k])) for k in range(len(ts) - 1)]
+    for k, x in ((0, x0), (-1, x1)):  # the segment's ends are closed: a corner shows rock, not a hole
+        if abs(abs(x) - HALF_W) < 0.01:
+            faces.append(bm.faces.new([r[k] for r in rows] + [ledge[k], bm.verts.new((x, back, z0))]))
+    bm.normal_update()
+    tone = rng.uniform(0.94, 1.06)
+    for f in faces:
+        paint(bm, f, shade(rng, color, f.normal, 0.025) * tone)
+    for f in tops:
+        paint(bm, f, top_color * tone * rng.uniform(0.97, 1.03))
+
+
 def canyon_wall(seed):
+    """Sandstone like concept-art/referencje/ref_pustynia.jpg: horizontal layers of
+    rounded blocks, each layer set back from the one below, thin dark seams between
+    them and a thick slab on top whose pale rock rim shows before the sand begins."""
     rng = random.Random(seed)
     first = rng.randrange(len(STRATA))
-    band = [rng.uniform(0.45, 0.8) for _ in range(8)]
-
-    def strata(f):  # horizontal layers: the colour follows the height
-        z = f.calc_center_median().z + 0.3
-        k = 0
-        while k < len(band) - 1 and z > band[k]:
-            z -= band[k]
-            k += 1
-        return shade(rng, STRATA[(first + k) % len(STRATA)], f.normal, 0.05)
-
+    pale = Vector((0.80, 0.66, 0.60))
     bm = bmesh.new()
-    core(bm, rng, strata, 0.78)
+    core(bm, rng, lambda f: STRATA[3], 0.9)
+    layers = []  # (z0, z1, recessed)
     z = -0.3
-    k = 0
-    while z < H - 0.05:  # stacked eroded layers, every other one set back
-        h = min(band[k % len(band)], H - z)
+    slab = rng.uniform(0.36, 0.46)
+    while z < H - slab - 0.3:
+        t = min(rng.uniform(0.55, 0.9), H - slab - z)
+        layers.append((z, z + t, False))
+        z += t
+        if z < H - slab - 0.35 and rng.random() < 0.6:  # a thin seam, tucked in
+            t = rng.uniform(0.14, 0.22)
+            layers.append((z, z + t, True))
+            z += t
+    layers.append((z, H - 0.02, False))
+    for k, (z0, z1, recessed) in enumerate(layers):
+        last = k == len(layers) - 1
+        lean = max(0.0, z0) / H
+        y = -0.42 + 0.5 * lean + (0.14 if recessed else 0.0) - (0.12 if last else 0.0) + rng.uniform(-0.03, 0.03)
+        color = STRATA[0] * 0.88 if recessed else STRATA[(first + k) % len(STRATA)]
+        back = EDGE + 0.35 if last else y + 0.75
         x = -HALF_W
-        while x < HALF_W - 0.05:
-            w = min(rng.uniform(1.2, 2.0), HALF_W - x) if HALF_W - x > 2.4 else HALF_W - x
-            prism(bm, rng, x + w * 0.5, 0.22 + 0.42 * max(0.0, z) / H + (0.12 if k % 2 else 0.0) + rng.uniform(-0.06, 0.06), w * 0.64, 0.72,
-                  z, min(z + h + 0.03, H - 0.1), strata, 6, 0.95)
+        while x < HALF_W - 0.01:  # blocks of the layer, joints never line up
+            w = HALF_W - x if (SMALL or recessed) else min(rng.uniform(0.8, 1.4) if last else rng.uniform(1.1, 2.1), HALF_W - x)
+            if HALF_W - x - w < 0.7:
+                w = HALF_W - x
+            if last:  # the rim: slabs of uneven reach and height, so the outline is not a ruler line
+                shelf(bm, rng, x, x + w, y + rng.uniform(-0.1, 0.12), z0, z1 - rng.uniform(0.0, 0.1), back, color,
+                      pale * rng.uniform(0.9, 1.04), 0.22, 0.16)
+            else:
+                shelf(bm, rng, x, x + w, y, z0, z1, back, color, color.lerp(pale, 0.45),
+                      0.05 if recessed else 0.16, 0.04 if recessed else 0.13)
             x += w
-        z += h
-        k += 1
     pal = {"light": STRATA[2], "mid": STRATA[1], "dark": STRATA[0], "crack": STRATA[0]}
-    boulders(bm, rng, pal, rng.randint(1, 2), 4)
-    cap(bm, rng, lambda: Vector((1.0, 1.0, 1.0)), Vector((0.8, 0.8, 0.8)), thickness=0.22, overhang=0.2, side_alpha=0.0)  # sand all round
+    for k in range(0 if SMALL else rng.randint(1, 2)):  # fallen slabs at the foot
+        sz = rng.uniform(0.7, 1.1)
+        faces = chunk(bm, rng, (sz * 1.3, sz, sz * 0.45), (rng.uniform(-1.5, 1.5), rng.uniform(-0.85, -0.6), -0.08),
+                      (math.radians(rng.uniform(-8, 8)), math.radians(rng.uniform(-8, 8)), rng.uniform(0, 3.14)), points=10, boxy=0.7)
+        for f in faces:
+            paint(bm, f, lit(rng, pal, f.normal))
+    boulders(bm, rng, pal, 0, 1 if SMALL else 3)
+    # Sand drifting from the plateau onto the rim, in tongues: hides the straight edge of the terrain.
+    cap(bm, rng, lambda: Vector((1.0, 1.0, 1.0)), Vector((0.85, 0.85, 0.85)), thickness=0.05, overhang=0.02, side_alpha=0.0,
+        ragged=0.3, fringe=0.0)
     return bm
 
 
