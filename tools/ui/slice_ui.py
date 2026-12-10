@@ -94,6 +94,10 @@ def find_elements(img: np.ndarray, count: int, close: int = 0) -> list:
     cy = [(b[0] + b[1]) / 2 for b in boxes]
     gaps = [cy[i + 1] - cy[i] for i in range(len(cy) - 1)]
     cut = gaps.index(max(gaps)) + 1 if gaps else len(boxes)
+    # A single row (skills_cloth: 3 icons) has no real gap: keep it whole.
+    mean_h = sum(b[1] - b[0] for b in boxes) / max(len(boxes), 1)
+    if not gaps or max(gaps) < mean_h / 2:
+        cut = len(boxes)
     rows = [boxes[:cut], boxes[cut:]]
     return [b for row in rows for b in sorted(row, key=lambda b: b[2])]
 
