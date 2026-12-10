@@ -41,6 +41,8 @@ var _target_panel: PanelContainer
 var _target_name: Label
 var _target_bar: ProgressBar
 var _progress: ProgressBar
+## Mounting cast bar (with a label), above the gathering bar.
+var _cast_bar: ProgressBar
 var _toast: Label
 var _toast_tween: Tween
 
@@ -145,6 +147,14 @@ func set_load(weight: float, capacity: float) -> void:
 
 func set_silver(amount: int) -> void:
 	_silver_label.text = tr("HUD_SILVER") % amount
+
+
+## Mounting cast: bar with "Mounting…" while `active`.
+func set_cast(ratio: float, active: bool) -> void:
+	if _cast_bar.visible != active:
+		_cast_bar.visible = active
+	if active:
+		_cast_bar.value = ratio * 100.0
 
 
 func set_progress(ratio: float, active: bool) -> void:
@@ -262,6 +272,25 @@ func _build() -> void:
 	_progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_frame.add_child(_progress)
 
+	_cast_bar = ProgressBar.new()
+	_cast_bar.show_percentage = false
+	_cast_bar.custom_minimum_size = Vector2(280, 26)
+	var cfill := StyleBoxFlat.new()
+	cfill.bg_color = Color("8fb4e0")
+	_cast_bar.add_theme_stylebox_override("fill", cfill)
+	_cast_bar.visible = false
+	_cast_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var clabel := Label.new()
+	clabel.text = "HUD_MOUNTING"
+	clabel.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	clabel.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	clabel.add_theme_font_size_override("font_size", 15)
+	clabel.add_theme_color_override("font_outline_color", Color.BLACK)
+	clabel.add_theme_constant_override("outline_size", 4)
+	clabel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_cast_bar.add_child(clabel)
+	_frame.add_child(_cast_bar)
+
 	_toast = Label.new()
 	_toast.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_toast.add_theme_color_override("font_outline_color", Color.BLACK)
@@ -344,11 +373,13 @@ func _apply_layout(is_portrait: bool) -> void:
 		_place(_bag_button, Vector2(1, 1), Vector2(1, 1), Vector2(-96 - PAD - 96, -96 + 40))
 		_place(_mount_button, Vector2(1, 1), Vector2(1, 1), Vector2(-3 * 96 - 2 * PAD, -96 + 40))
 		_place(_progress, Vector2(0.5, 1), Vector2(0.5, 1), Vector2(-140, -96 - 2 * PAD - skills_size.y - 40))
+		_place(_cast_bar, Vector2(0.5, 1), Vector2(0.5, 1), Vector2(-140, -96 - 3 * PAD - skills_size.y - 74))
 	else:
 		_place(_skills, Vector2(0.5, 1), Vector2(0.5, 1), Vector2(-skills_size.x / 2, -skills_size.y))
 		_place(_bag_button, Vector2(1, 1), Vector2(1, 1), Vector2(-96 - PAD - 96, -56))
 		_place(_mount_button, Vector2(1, 1), Vector2(1, 1), Vector2(-3 * 96 - 2 * PAD, -56))
 		_place(_progress, Vector2(0.5, 1), Vector2(0.5, 1), Vector2(-140, -skills_size.y - PAD - 30))
+		_place(_cast_bar, Vector2(0.5, 1), Vector2(0.5, 1), Vector2(-140, -skills_size.y - 2 * PAD - 64))
 	_place(_target_panel, Vector2(0.5, 0), Vector2(0.5, 0), Vector2(-130, 44 if is_portrait else 40))
 	_toast.anchor_left = 0.0
 	_toast.anchor_right = 1.0

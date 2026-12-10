@@ -19,6 +19,11 @@ func casting() -> bool:
 	return cast_end >= 0.0
 
 
+## Mounting cast progress 0..1 at time `t` (0 when not casting).
+func cast_ratio(t: float) -> float:
+	return clampf(1.0 - (cast_end - t) / CAST, 0.0, 1.0) if casting() else 0.0
+
+
 func start(t: float, pos: Vector3) -> void:
 	cast_end = t + CAST
 	_cast_pos = pos

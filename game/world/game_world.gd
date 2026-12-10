@@ -279,6 +279,7 @@ func _update_combat_hud() -> void:
 	player.load_speed_factor = 0.0 if stunned else world.player_inventory.speed_multiplier() * u.speed_mult(t) * world.ride_speed()
 	var mount := world.player_mount()
 	hud.set_mount_state(mount != null, world.riding.mounted, world.riding.casting())
+	hud.set_cast(world.riding.cast_ratio(t), world.riding.casting())
 	player.set_mount(mount.mount_type if mount and world.riding.mounted else &"")
 
 

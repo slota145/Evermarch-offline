@@ -565,3 +565,4 @@ MOUNT_IN_COMBAT,Nie możesz dosiąść wierzchowca w walce.,You can't mount up i
 DEATH_MOUNT_LOST,Twój wierzchowiec (%s) uciekł – stracony.,Your mount (%s) ran off – it's lost.
 GEAR_MOUNT,"jazda ×%.2f szybciej, udźwig +%.0f kg","riding ×%.2f speed, carry +%.0f kg"
 PROF_MERCHANT,kupiec,merchant
+HUD_MOUNTING,Dosiadanie…,Mounting…

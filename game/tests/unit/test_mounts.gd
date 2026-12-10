@@ -124,3 +124,14 @@ func test_mount_survives_save_and_load() -> void:
 	loaded.apply_dict(SaveMigrations.migrate(saved))
 	assert_eq(loaded.active_character().equipment.item_in(&"mount"), &"ox_t1")
 	assert_almost_eq(loaded.player_inventory.total_capacity(), loaded.player_inventory.capacity + gd.item(&"ox_t1").carry, 0.01)
+
+
+func test_cast_ratio_grows_during_mounting() -> void:
+	var w := _world()
+	_equip(w, &"horse_t1")
+	var t0 := w.sim_time
+	assert_almost_eq(w.riding.cast_ratio(t0), 0.0, 0.001)
+	w.toggle_mount(t0)
+	assert_almost_eq(w.riding.cast_ratio(t0 + Riding.CAST / 2.0), 0.5, 0.01)
+	_step(w, Riding.CAST + 0.2)
+	assert_almost_eq(w.riding.cast_ratio(w.sim_time), 0.0, 0.001, "done")
