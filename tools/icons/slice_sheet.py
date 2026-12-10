@@ -35,6 +35,10 @@ GLOW_BAND = 70     # px from the background where pink glow halos are split
 GLOW_SHEETS = {"fire_staff": None, "frost_staff": None, "holy_staff": None,
                "plate_hands": {6}, "plate_feet": {6}, "plate_head": {6}, "plate_chest": {6}}
 GLOW_HUE = (255.0, 352.0)
+# Sheets with clear glass: the magenta shows through it and tints it pink. There,
+# pink-hued pixels inside the item get their magenta cast removed (pink -> neutral grey).
+# Not for the red healing potion, whose crimson swirls sit near that hue.
+GLASS_SHEETS = {"potion_energy", "potion_resist", "potion_might", "potion_swift", "potion_cleanse"}
 GLOW_MAX_A_STRONG = 1.0
 GLOW_BAND_STRONG = 260
 GLOW_FADE = 1.7    # split glow alpha -> alpha ** GLOW_FADE  # inside the item only stronger magenta casts are un-mixed
@@ -65,7 +69,19 @@ def flood_from_border(allowed: np.ndarray) -> np.ndarray:
         seed = grown
 
 
-def cut_cell(rgb: np.ndarray, glow: bool = False) -> np.ndarray:
+def neutralize_glass(rgb: np.ndarray) -> np.ndarray:
+    """Remove the pink cast magenta leaves in clear glass: pull R and B down to G."""
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    hue = np.degrees(np.arctan2(np.sqrt(3.0) * (g - b), 2.0 * r - g - b)) % 360.0
+    cast = np.clip(np.minimum(r, b) - g, 0, 255)
+    pink = ((hue > PINK_HUE[0]) & (hue < PINK_HUE[1])).astype(np.float64)
+    out = rgb.copy()
+    out[..., 0] -= cast * pink
+    out[..., 2] -= cast * pink
+    return out
+
+
+def cut_cell(rgb: np.ndarray, glow: bool = False, glass: bool = False) -> np.ndarray:
     """RGBA float array (0..1) for one cell."""
     dist = np.linalg.norm(rgb - MAGENTA, axis=2)
     # Plain background: the magenta reachable from the border plus enclosed holes
@@ -101,6 +117,8 @@ def cut_cell(rgb: np.ndarray, glow: bool = False) -> np.ndarray:
     alpha = alpha - w * (alpha - alpha ** GLOW_FADE)
     # Drop faint specks (JPEG noise).
     alpha[alpha < 0.06] = 0.0
+    if glass:
+        fg = neutralize_glass(fg)
     return np.dstack([fg / 255.0, alpha])
 
 
@@ -122,7 +140,7 @@ def main() -> int:
             tier = row * 3 + col + 1
             tiers = GLOW_SHEETS.get(args.base, set())
             glow = args.glow or (args.base in GLOW_SHEETS and (tiers is None or tier in tiers))
-            cells.append(cut_cell(img[y0:y1, x0:x1], glow))
+            cells.append(cut_cell(img[y0:y1, x0:x1], glow, args.base in GLASS_SHEETS))
     # One shared square crop (relative to the cell) for all six: keeps tier sizes.
     ch = min(c.shape[0] for c in cells)
     cw = min(c.shape[1] for c in cells)
