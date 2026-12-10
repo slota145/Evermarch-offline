@@ -197,3 +197,19 @@ Zapisz jako `bg_menu_portrait.jpg`. Górna i dolna część są spokojne, bo tam
 ```
 Tall painted key art for the main menu of a stylized fantasy MMO on a phone, hand-painted style with a slightly low-poly feel, warm golden-hour light, soft atmospheric depth, aspect ratio 9:16. A vista seen from a grassy hilltop: in the middle of the image a walled medieval market town with timber-framed houses, red and blue roofs, towers with banners and a stone keep, a river with a stone bridge and a dirt road with a small merchant caravan leading to the gate; forests and far blue mountains behind it. The top fifth is calm open sky with warm clouds, and the bottom third is a calm, darker shaded grassy slope with no important details, so a title and a menu can sit on top of them. No characters close to the camera, no text, no letters, no logo, no UI.
 ```
+
+### 26. logo · Logo „EVERMARCH”
+
+Zapisz jako `logo.jpg`. Tło magentowe, wytniemy je jak elementy UI. Sprawdź pisownię liter: generator czasem je myli.
+
+```
+Game logo for a stylized fantasy MMO called EVERMARCH, hand-painted style with a slightly low-poly feel, aspect ratio 16:9. The word "EVERMARCH" in large, bold, slightly flared serif capital letters made of polished warm gold with a forged look, a thick dark brown outline, a subtle bevel and soft light from the top-left; all nine letters clearly spelled E-V-E-R-M-A-R-C-H on one straight line. Above the middle of the word sits a small heraldic crest: a dark steel shield with a gold rim showing a golden castle tower, with a sword and a pickaxe crossed behind the shield. Below the word, a thin gold ornamental line with a small diamond in the middle. The whole logo is centered, seen straight from the front, perfectly symmetric, filling about 80% of the width. Background: flat solid pure magenta (#FF00FF) everywhere, no gradient, no glow, no drop shadow, no other text, no letters other than EVERMARCH.
+```
+
+### 27. app_icon · Ikona aplikacji (APK)
+
+Zapisz jako `app_icon.jpg`. Kwadrat z pełnym tłem (bez przezroczystości). Telefon przycina ikonę do koła lub zaokrąglonego kwadratu, więc ważne rzeczy są tylko w środku.
+
+```
+Mobile app icon for a stylized fantasy MMO, hand-painted style with a slightly low-poly feel, rich warm colors, square aspect ratio 1:1, full-bleed painting with no transparent areas and no rounded corners. In the center a heraldic crest: a dark steel shield with a thick gold rim showing a golden castle tower with a small red banner on top, with a sword and a pickaxe crossed behind the shield, crisp dark outline, soft light from the top-left, a gentle golden glow around the crest. Background: a warm golden-hour sky fading into soft distant blue mountains and green hills at the bottom, simple and slightly blurred so the crest stands out. The crest, including the sword and pickaxe, fits entirely inside the central 60% of the image; nothing important near the edges. No text, no letters, no frame, no border.
+```
