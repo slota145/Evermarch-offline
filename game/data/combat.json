@@ -37,7 +37,8 @@
    ],
    "e": [
     "bow_rain"
-   ]
+   ],
+   "two_handed": true
   },
   "fire_staff": {
    "auto": "fire_auto",
@@ -66,6 +67,108 @@
    "e": [
     "holy_grand"
    ]
+  },
+  "battleaxe": {
+   "auto": "battleaxe_auto",
+   "q": [
+    "battleaxe_chop",
+    "battleaxe_rend"
+   ],
+   "w": [
+    "battleaxe_leap",
+    "battleaxe_rally"
+   ],
+   "e": [
+    "battleaxe_carnage"
+   ],
+   "two_handed": true
+  },
+  "dagger": {
+   "auto": "dagger_auto",
+   "q": [
+    "dagger_stab",
+    "dagger_poison"
+   ],
+   "w": [
+    "dagger_dash",
+    "dagger_vanish"
+   ],
+   "e": [
+    "dagger_flurry"
+   ]
+  },
+  "spear": {
+   "auto": "spear_auto",
+   "q": [
+    "spear_thrust",
+    "spear_pin"
+   ],
+   "w": [
+    "spear_vault",
+    "spear_sweep"
+   ],
+   "e": [
+    "spear_skewer"
+   ],
+   "two_handed": true
+  },
+  "crossbow": {
+   "auto": "crossbow_auto",
+   "q": [
+    "crossbow_bolt",
+    "crossbow_explosive"
+   ],
+   "w": [
+    "crossbow_roll",
+    "crossbow_net"
+   ],
+   "e": [
+    "crossbow_sniper"
+   ],
+   "two_handed": true
+  },
+  "frost_staff": {
+   "auto": "frost_auto",
+   "q": [
+    "frost_shard",
+    "frost_spike"
+   ],
+   "w": [
+    "frost_nova",
+    "frost_barrier"
+   ],
+   "e": [
+    "frost_blizzard"
+   ]
+  },
+  "nature_staff": {
+   "auto": "nature_auto",
+   "q": [
+    "nature_bloom",
+    "nature_thorns"
+   ],
+   "w": [
+    "nature_roots",
+    "nature_bark"
+   ],
+   "e": [
+    "nature_rejuvenate"
+   ]
+  },
+  "hammer": {
+   "auto": "hammer_auto",
+   "q": [
+    "hammer_smash",
+    "hammer_quake"
+   ],
+   "w": [
+    "hammer_charge",
+    "hammer_guard"
+   ],
+   "e": [
+    "hammer_slam"
+   ],
+   "two_handed": true
   }
  },
  "unarmed": "sword_auto",
@@ -1052,6 +1155,1010 @@
     "color": "c05040",
     "ring": true
    }
+  },
+  {
+   "id": "battleaxe_auto",
+   "slot": "auto",
+   "cooldown": 1.5,
+   "cost": 0,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 80,
+     "kind": "phys"
+    }
+   ],
+   "range": 2.8,
+   "fx": {
+    "type": "slash",
+    "color": "f0e0d0",
+    "size": 1.2
+   }
+  },
+  {
+   "id": "battleaxe_chop",
+   "slot": "q",
+   "cooldown": 4,
+   "cost": 7,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 190,
+     "kind": "phys"
+    }
+   ],
+   "range": 3.0,
+   "fx": {
+    "type": "slash",
+    "color": "ffffff",
+    "size": 1.4
+   }
+  },
+  {
+   "id": "battleaxe_rend",
+   "slot": "q",
+   "cooldown": 6,
+   "cost": 8,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 100,
+     "kind": "phys"
+    },
+    {
+     "type": "dot",
+     "amount": 35,
+     "ticks": 5,
+     "interval": 1.0,
+     "kind": "phys"
+    }
+   ],
+   "range": 3.0,
+   "fx": {
+    "type": "slash",
+    "color": "d03030",
+    "size": 1.3
+   }
+  },
+  {
+   "id": "battleaxe_leap",
+   "slot": "w",
+   "cooldown": 11,
+   "cost": 12,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "dash",
+     "to": "target"
+    },
+    {
+     "type": "damage",
+     "amount": 120,
+     "kind": "phys"
+    },
+    {
+     "type": "slow",
+     "amount": 40,
+     "duration": 2.0
+    }
+   ],
+   "range": 9.0,
+   "fx": {
+    "type": "dash",
+    "color": "f0c0a0",
+    "impact": true
+   }
+  },
+  {
+   "id": "battleaxe_rally",
+   "slot": "w",
+   "cooldown": 14,
+   "cost": 10,
+   "shape": "self",
+   "effects": [
+    {
+     "type": "heal",
+     "amount": 150
+    },
+    {
+     "type": "buff",
+     "stat": "damage_pct",
+     "amount": 20,
+     "duration": 4.0
+    }
+   ],
+   "fx": {
+    "type": "aura",
+    "color": "ff9060"
+   }
+  },
+  {
+   "id": "battleaxe_carnage",
+   "slot": "e",
+   "cooldown": 22,
+   "cost": 25,
+   "shape": "self_circle",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 380,
+     "kind": "phys"
+    },
+    {
+     "type": "dot",
+     "amount": 40,
+     "ticks": 4,
+     "interval": 1.0,
+     "kind": "phys"
+    }
+   ],
+   "radius": 4.0,
+   "cast": 0.5,
+   "fx": {
+    "type": "burst",
+    "color": "ff7050",
+    "ring": true,
+    "spin": true
+   }
+  },
+  {
+   "id": "dagger_auto",
+   "slot": "auto",
+   "cooldown": 0.6,
+   "cost": 0,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 35,
+     "kind": "phys"
+    }
+   ],
+   "range": 2.4,
+   "fx": {
+    "type": "slash",
+    "color": "e0e8f0",
+    "size": 0.8
+   }
+  },
+  {
+   "id": "dagger_stab",
+   "slot": "q",
+   "cooldown": 2.5,
+   "cost": 5,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 150,
+     "kind": "phys"
+    }
+   ],
+   "range": 2.6,
+   "fx": {
+    "type": "slash",
+    "color": "ffffff",
+    "size": 0.9
+   }
+  },
+  {
+   "id": "dagger_poison",
+   "slot": "q",
+   "cooldown": 5,
+   "cost": 7,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 40,
+     "kind": "phys"
+    },
+    {
+     "type": "dot",
+     "amount": 30,
+     "ticks": 6,
+     "interval": 1.0,
+     "kind": "phys"
+    }
+   ],
+   "range": 2.6,
+   "fx": {
+    "type": "slash",
+    "color": "70e040",
+    "size": 0.9
+   }
+  },
+  {
+   "id": "dagger_dash",
+   "slot": "w",
+   "cooldown": 7,
+   "cost": 8,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "dash",
+     "to": "target"
+    },
+    {
+     "type": "damage",
+     "amount": 80,
+     "kind": "phys"
+    }
+   ],
+   "range": 8.0,
+   "fx": {
+    "type": "dash",
+    "color": "c0c8e0",
+    "impact": true
+   }
+  },
+  {
+   "id": "dagger_vanish",
+   "slot": "w",
+   "cooldown": 9,
+   "cost": 8,
+   "shape": "self",
+   "effects": [
+    {
+     "type": "dash",
+     "to": "back",
+     "distance": 5.0
+    },
+    {
+     "type": "buff",
+     "stat": "speed_pct",
+     "amount": 40,
+     "duration": 3.0
+    }
+   ],
+   "fx": {
+    "type": "dash",
+    "color": "9090c0"
+   }
+  },
+  {
+   "id": "dagger_flurry",
+   "slot": "e",
+   "cooldown": 18,
+   "cost": 22,
+   "shape": "cone",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 450,
+     "kind": "phys"
+    },
+    {
+     "type": "dot",
+     "amount": 30,
+     "ticks": 4,
+     "interval": 1.0,
+     "kind": "phys"
+    }
+   ],
+   "range": 3.0,
+   "angle": 70,
+   "cast": 0.3,
+   "fx": {
+    "type": "slash",
+    "color": "ffd0d0",
+    "size": 1.2
+   }
+  },
+  {
+   "id": "spear_auto",
+   "slot": "auto",
+   "cooldown": 1.3,
+   "cost": 0,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 65,
+     "kind": "phys"
+    }
+   ],
+   "range": 3.6,
+   "fx": {
+    "type": "slash",
+    "color": "e8e0c8"
+   }
+  },
+  {
+   "id": "spear_thrust",
+   "slot": "q",
+   "cooldown": 4,
+   "cost": 7,
+   "shape": "line",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 170,
+     "kind": "phys"
+    }
+   ],
+   "range": 6.0,
+   "width": 1.2,
+   "cast": 0.2,
+   "fx": {
+    "type": "beam",
+    "color": "f0e8c8"
+   }
+  },
+  {
+   "id": "spear_pin",
+   "slot": "q",
+   "cooldown": 6,
+   "cost": 8,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 90,
+     "kind": "phys"
+    },
+    {
+     "type": "slow",
+     "amount": 50,
+     "duration": 2.5
+    }
+   ],
+   "range": 4.0,
+   "fx": {
+    "type": "slash",
+    "color": "a0c8ff"
+   }
+  },
+  {
+   "id": "spear_vault",
+   "slot": "w",
+   "cooldown": 11,
+   "cost": 12,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "dash",
+     "to": "target"
+    },
+    {
+     "type": "damage",
+     "amount": 110,
+     "kind": "phys"
+    },
+    {
+     "type": "stun",
+     "duration": 0.6
+    }
+   ],
+   "range": 11.0,
+   "fx": {
+    "type": "dash",
+    "color": "f0e0b0",
+    "impact": true
+   }
+  },
+  {
+   "id": "spear_sweep",
+   "slot": "w",
+   "cooldown": 9,
+   "cost": 12,
+   "shape": "self_circle",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 130,
+     "kind": "phys"
+    },
+    {
+     "type": "slow",
+     "amount": 30,
+     "duration": 2.0
+    }
+   ],
+   "radius": 3.8,
+   "cast": 0.3,
+   "fx": {
+    "type": "burst",
+    "color": "e8dcb0",
+    "ring": true,
+    "spin": true
+   }
+  },
+  {
+   "id": "spear_skewer",
+   "slot": "e",
+   "cooldown": 22,
+   "cost": 26,
+   "shape": "line",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 420,
+     "kind": "phys"
+    },
+    {
+     "type": "stun",
+     "duration": 1.0
+    }
+   ],
+   "range": 10.0,
+   "width": 2.0,
+   "cast": 0.6,
+   "fx": {
+    "type": "beam",
+    "color": "fff0b0"
+   }
+  },
+  {
+   "id": "crossbow_auto",
+   "slot": "auto",
+   "cooldown": 1.5,
+   "cost": 0,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 75,
+     "kind": "phys"
+    }
+   ],
+   "range": 12.0,
+   "fx": {
+    "type": "projectile",
+    "color": "d0c0a0",
+    "shape": "arrow",
+    "speed": 44
+   }
+  },
+  {
+   "id": "crossbow_bolt",
+   "slot": "q",
+   "cooldown": 5,
+   "cost": 8,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 210,
+     "kind": "phys"
+    }
+   ],
+   "range": 13.0,
+   "fx": {
+    "type": "projectile",
+    "color": "fff0c0",
+    "shape": "arrow",
+    "speed": 50,
+    "size": 1.3
+   }
+  },
+  {
+   "id": "crossbow_explosive",
+   "slot": "q",
+   "cooldown": 7,
+   "cost": 10,
+   "shape": "circle",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 150,
+     "kind": "phys"
+    }
+   ],
+   "range": 12.0,
+   "radius": 2.5,
+   "cast": 0.4,
+   "fx": {
+    "type": "burst",
+    "color": "ffa040"
+   }
+  },
+  {
+   "id": "crossbow_roll",
+   "slot": "w",
+   "cooldown": 9,
+   "cost": 8,
+   "shape": "self",
+   "effects": [
+    {
+     "type": "dash",
+     "to": "back",
+     "distance": 6.0
+    }
+   ],
+   "fx": {
+    "type": "dash",
+    "color": "d8d0b0"
+   }
+  },
+  {
+   "id": "crossbow_net",
+   "slot": "w",
+   "cooldown": 10,
+   "cost": 10,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 50,
+     "kind": "phys"
+    },
+    {
+     "type": "slow",
+     "amount": 60,
+     "duration": 2.5
+    }
+   ],
+   "range": 12.0,
+   "fx": {
+    "type": "projectile",
+    "color": "c0e0ff",
+    "shape": "orb",
+    "speed": 30
+   }
+  },
+  {
+   "id": "crossbow_sniper",
+   "slot": "e",
+   "cooldown": 22,
+   "cost": 25,
+   "shape": "line",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 600,
+     "kind": "phys"
+    }
+   ],
+   "range": 18.0,
+   "width": 1.5,
+   "cast": 1.0,
+   "fx": {
+    "type": "beam",
+    "color": "fff8e0"
+   }
+  },
+  {
+   "id": "frost_auto",
+   "slot": "auto",
+   "cooldown": 1.1,
+   "cost": 0,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 50,
+     "kind": "magic"
+    }
+   ],
+   "range": 10.0,
+   "fx": {
+    "type": "projectile",
+    "color": "a0e0ff",
+    "shape": "orb",
+    "speed": 26
+   }
+  },
+  {
+   "id": "frost_shard",
+   "slot": "q",
+   "cooldown": 4,
+   "cost": 8,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 150,
+     "kind": "magic"
+    },
+    {
+     "type": "slow",
+     "amount": 30,
+     "duration": 2.0
+    }
+   ],
+   "range": 11.0,
+   "fx": {
+    "type": "projectile",
+    "color": "c0f0ff",
+    "shape": "orb",
+    "speed": 28,
+    "size": 1.3
+   }
+  },
+  {
+   "id": "frost_spike",
+   "slot": "q",
+   "cooldown": 6,
+   "cost": 10,
+   "shape": "circle",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 120,
+     "kind": "magic"
+    },
+    {
+     "type": "slow",
+     "amount": 40,
+     "duration": 2.0
+    }
+   ],
+   "range": 11.0,
+   "radius": 2.5,
+   "cast": 0.4,
+   "fx": {
+    "type": "burst",
+    "color": "a0e8ff"
+   }
+  },
+  {
+   "id": "frost_nova",
+   "slot": "w",
+   "cooldown": 12,
+   "cost": 15,
+   "shape": "self_circle",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 80,
+     "kind": "magic"
+    },
+    {
+     "type": "stun",
+     "duration": 1.2
+    }
+   ],
+   "radius": 4.5,
+   "cast": 0.2,
+   "fx": {
+    "type": "burst",
+    "color": "d0f4ff",
+    "ring": true
+   }
+  },
+  {
+   "id": "frost_barrier",
+   "slot": "w",
+   "cooldown": 14,
+   "cost": 14,
+   "shape": "self",
+   "effects": [
+    {
+     "type": "shield",
+     "amount": 260,
+     "duration": 5.0
+    }
+   ],
+   "fx": {
+    "type": "aura",
+    "color": "b0e8ff"
+   }
+  },
+  {
+   "id": "frost_blizzard",
+   "slot": "e",
+   "cooldown": 22,
+   "cost": 28,
+   "shape": "circle",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 300,
+     "kind": "magic"
+    },
+    {
+     "type": "slow",
+     "amount": 60,
+     "duration": 3.0
+    }
+   ],
+   "range": 12.0,
+   "radius": 5.0,
+   "cast": 0.8,
+   "fx": {
+    "type": "burst",
+    "color": "e0f8ff",
+    "pre": "rain",
+    "size": 1.5
+   }
+  },
+  {
+   "id": "nature_auto",
+   "slot": "auto",
+   "cooldown": 1.1,
+   "cost": 0,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 45,
+     "kind": "magic"
+    }
+   ],
+   "range": 10.0,
+   "fx": {
+    "type": "projectile",
+    "color": "90e070",
+    "shape": "orb",
+    "speed": 24
+   }
+  },
+  {
+   "id": "nature_bloom",
+   "slot": "q",
+   "cooldown": 4,
+   "cost": 9,
+   "shape": "self",
+   "effects": [
+    {
+     "type": "heal",
+     "amount": 60
+    },
+    {
+     "type": "hot",
+     "amount": 60,
+     "ticks": 6,
+     "interval": 1.0
+    }
+   ],
+   "fx": {
+    "type": "aura",
+    "color": "a0ff90"
+   }
+  },
+  {
+   "id": "nature_thorns",
+   "slot": "q",
+   "cooldown": 5,
+   "cost": 8,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 120,
+     "kind": "magic"
+    },
+    {
+     "type": "dot",
+     "amount": 25,
+     "ticks": 4,
+     "interval": 1.0,
+     "kind": "magic"
+    }
+   ],
+   "range": 10.0,
+   "fx": {
+    "type": "projectile",
+    "color": "70c050",
+    "shape": "orb",
+    "speed": 24
+   }
+  },
+  {
+   "id": "nature_roots",
+   "slot": "w",
+   "cooldown": 12,
+   "cost": 14,
+   "shape": "circle",
+   "effects": [
+    {
+     "type": "stun",
+     "duration": 1.0
+    },
+    {
+     "type": "slow",
+     "amount": 40,
+     "duration": 2.0
+    },
+    {
+     "type": "damage",
+     "amount": 60,
+     "kind": "magic"
+    }
+   ],
+   "range": 10.0,
+   "radius": 3.0,
+   "cast": 0.5,
+   "fx": {
+    "type": "burst",
+    "color": "6a9a40"
+   }
+  },
+  {
+   "id": "nature_bark",
+   "slot": "w",
+   "cooldown": 12,
+   "cost": 12,
+   "shape": "self",
+   "effects": [
+    {
+     "type": "shield",
+     "amount": 200,
+     "duration": 5.0
+    },
+    {
+     "type": "hot",
+     "amount": 40,
+     "ticks": 5,
+     "interval": 1.0
+    }
+   ],
+   "fx": {
+    "type": "aura",
+    "color": "b09060"
+   }
+  },
+  {
+   "id": "nature_rejuvenate",
+   "slot": "e",
+   "cooldown": 25,
+   "cost": 30,
+   "shape": "self",
+   "effects": [
+    {
+     "type": "heal",
+     "amount": 400
+    },
+    {
+     "type": "hot",
+     "amount": 50,
+     "ticks": 4,
+     "interval": 1.0
+    }
+   ],
+   "cast": 0.6,
+   "fx": {
+    "type": "aura",
+    "color": "c0ffa0",
+    "size": 2.0
+   }
+  },
+  {
+   "id": "hammer_auto",
+   "slot": "auto",
+   "cooldown": 1.7,
+   "cost": 0,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 90,
+     "kind": "phys"
+    }
+   ],
+   "range": 2.8,
+   "fx": {
+    "type": "slash",
+    "color": "d8d8e0",
+    "size": 1.3
+   }
+  },
+  {
+   "id": "hammer_smash",
+   "slot": "q",
+   "cooldown": 5,
+   "cost": 8,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 170,
+     "kind": "phys"
+    },
+    {
+     "type": "stun",
+     "duration": 0.5
+    }
+   ],
+   "range": 3.0,
+   "fx": {
+    "type": "slash",
+    "color": "ffffff",
+    "size": 1.5
+   }
+  },
+  {
+   "id": "hammer_quake",
+   "slot": "q",
+   "cooldown": 6,
+   "cost": 10,
+   "shape": "cone",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 140,
+     "kind": "phys"
+    },
+    {
+     "type": "slow",
+     "amount": 40,
+     "duration": 2.0
+    }
+   ],
+   "range": 5.0,
+   "angle": 80,
+   "cast": 0.3,
+   "fx": {
+    "type": "slash",
+    "color": "c8b090",
+    "size": 1.4
+   }
+  },
+  {
+   "id": "hammer_charge",
+   "slot": "w",
+   "cooldown": 12,
+   "cost": 12,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "dash",
+     "to": "target"
+    },
+    {
+     "type": "damage",
+     "amount": 90,
+     "kind": "phys"
+    },
+    {
+     "type": "stun",
+     "duration": 1.0
+    }
+   ],
+   "range": 9.0,
+   "fx": {
+    "type": "dash",
+    "color": "d0d8f0",
+    "impact": true
+   }
+  },
+  {
+   "id": "hammer_guard",
+   "slot": "w",
+   "cooldown": 14,
+   "cost": 12,
+   "shape": "self",
+   "effects": [
+    {
+     "type": "shield",
+     "amount": 350,
+     "duration": 4.0
+    }
+   ],
+   "fx": {
+    "type": "aura",
+    "color": "d8dce8"
+   }
+  },
+  {
+   "id": "hammer_slam",
+   "slot": "e",
+   "cooldown": 24,
+   "cost": 28,
+   "shape": "self_circle",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 320,
+     "kind": "phys"
+    },
+    {
+     "type": "stun",
+     "duration": 1.5
+    }
+   ],
+   "radius": 4.5,
+   "cast": 0.7,
+   "fx": {
+    "type": "burst",
+    "color": "f0e0c0",
+    "ring": true,
+    "size": 1.4
+   }
   }
  ],
  "monsters": [
@@ -1277,12 +2384,22 @@
    "hunt": [
     "sword",
     "bow",
-    "fire_staff"
+    "fire_staff",
+    "battleaxe",
+    "spear",
+    "crossbow",
+    "frost_staff",
+    "hammer",
+    "dagger"
    ],
    "bandit": [
     "sword",
     "bow",
-    "fire_staff"
+    "fire_staff",
+    "battleaxe",
+    "dagger",
+    "crossbow",
+    "hammer"
    ]
   },
   "armor": {

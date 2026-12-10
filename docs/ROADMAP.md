@@ -119,9 +119,6 @@ Wcześnie, bo ułatwia testowanie każdego następnego etapu na telefonie.
 - [x] Handel między miastami: agenci-kupcy wożą towary tam, gdzie płacą więcej; hodowcy w stajniach
 - [x] Tryb dev: teleport do miasta, wierzchowiec od ręki, lista karawan
 
-## M8d: Terytoria na mapie 🟪
-- [ ] Mapa świata: właściciele sektorów (pod terytoria z M11)
-
 ## G1: Grafika tymczasowa – paczki CC0 i grafika z kodu 🎨
 Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
 - [ ] Wybór jednej rodziny darmowych paczek CC0 (spójny styl low-poly), plik `ASSETS.md` ze źródłami i licencjami
@@ -131,13 +128,17 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
 - [ ] Z kodu: shader terenu, woda, niebo i oświetlenie, trawa, mgła/klimat stref (Mroczny las)
 - [ ] Ikony przedmiotów (render modeli do ikon) i odświeżony styl UI
 
-## M9: Więcej broni i zbroi 🟩
-- [ ] Nowe typy broni (np. topór, sztylet, włócznia, kusza, kostur mrozu, kostur natury, młot) z własnymi umiejętnościami i specjalizacjami
-- [ ] Ręka pomocnicza (tarcza, księga, pochodnia)
+## M9a: Nowe bronie ✅
+- [x] 7 nowych typów broni (topór bojowy, sztylet, włócznia, kusza, kostur mrozu, kostur natury, młot) z własnymi umiejętnościami i specjalizacjami, T1–T6
+- [x] Oznaczenie broni dwuręcznych (łuk, topór bojowy, włócznia, kusza, młot)
+- [x] Receptury w zbrojowni, sklep T1, agenci-myśliwi i rozbójnicy z nowymi broniami; tryb dev: zestawy z nowymi broniami
+
+## M9b: Ręka pomocnicza i nowe sloty 🟩
+- [ ] Ręka pomocnicza (tarcza, księga, pochodnia); dwuręczne bronie ją blokują
 - [ ] Nowe sloty: **rękawice** oraz **plecy** (peleryna albo plecak – plecak zwiększa udźwig/torbę)
 - [ ] Receptury i miejsce w gospodarce (agenci je wytwarzają i kupują)
 
-## M9b: Alchemia 🟩🟨
+## M9c: Alchemia 🟩🟨
 - [ ] Stanowisko alchemika: mikstury (leczenie, energia, odporności, wzmocnienia) z roślin alchemicznych
 - [ ] Szybki slot na miksturę w walce; agenci-alchemicy na rynku
 
@@ -153,6 +154,7 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
 
 ## M12: Terytoria i bitwy o sektory 🟪
 - [ ] Własność sektorów (miasto/gildia), korzyści z posiadania (podatki, dostęp do surowców)
+- [ ] Mapa świata: właściciele sektorów (przeniesione z M8d)
 - [ ] Bitwy o sektory (zapowiadane), uczestnictwo agentów
 - [ ] Machiny oblężnicze (taran, balista) jako wymagające surowców przedmioty
 - [ ] Fortyfikacje

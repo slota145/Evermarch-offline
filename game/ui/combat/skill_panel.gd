@@ -70,9 +70,6 @@ func _build() -> void:
 			_list.add_child(b)
 
 
-const MASTERY_TYPES: Array[StringName] = [&"sword", &"bow", &"fire_staff", &"holy_staff", &"plate", &"leather", &"cloth"]
-
-
 ## Specialization levels (weapon and armor types) with progress bars.
 func _add_mastery(m: Mastery) -> void:
 	var head := Label.new()
@@ -92,7 +89,7 @@ func _add_mastery(m: Mastery) -> void:
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 12)
 	_list.add_child(grid)
-	for type in MASTERY_TYPES:
+	for type in Mastery.types(world.data):
 		var l := Label.new()
 		l.text = "%s · %d" % [tr("MASTERY_" + String(type).to_upper()), m.level(type)]
 		l.custom_minimum_size.x = 220

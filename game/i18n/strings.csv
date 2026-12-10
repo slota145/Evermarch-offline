@@ -566,3 +566,95 @@ DEATH_MOUNT_LOST,Twój wierzchowiec (%s) uciekł – stracony.,Your mount (%s) r
 GEAR_MOUNT,"jazda ×%.2f szybciej, udźwig +%.0f kg","riding ×%.2f speed, carry +%.0f kg"
 PROF_MERCHANT,kupiec,merchant
 HUD_MOUNTING,Dosiadanie…,Mounting…
+SKILL_BATTLEAXE_AUTO,Cios toporem,Axe strike
+SKILL_BATTLEAXE_CHOP,Rąbnięcie,Chop
+SKILL_BATTLEAXE_REND,Rozdarcie,Rend
+SKILL_BATTLEAXE_LEAP,Skok topornika,Axe leap
+SKILL_BATTLEAXE_RALLY,Okrzyk bojowy,Battle cry
+SKILL_BATTLEAXE_CARNAGE,Rzeź,Carnage
+SKILL_DAGGER_AUTO,Dźgnięcie,Dagger jab
+SKILL_DAGGER_STAB,Pchnięcie,Stab
+SKILL_DAGGER_POISON,Zatrute ostrze,Poisoned blade
+SKILL_DAGGER_DASH,Skok do celu,Shadow step
+SKILL_DAGGER_VANISH,Unik,Vanish
+SKILL_DAGGER_FLURRY,Grad ciosów,Flurry
+SKILL_SPEAR_AUTO,Pchnięcie włócznią,Spear poke
+SKILL_SPEAR_THRUST,Przebicie,Thrust
+SKILL_SPEAR_PIN,Przyszpilenie,Pin
+SKILL_SPEAR_VAULT,Skok o tyczce,Vault
+SKILL_SPEAR_SWEEP,Zamiatanie,Sweep
+SKILL_SPEAR_SKEWER,Nadzianie,Skewer
+SKILL_CROSSBOW_AUTO,Bełt,Bolt
+SKILL_CROSSBOW_BOLT,Ciężki bełt,Heavy bolt
+SKILL_CROSSBOW_EXPLOSIVE,Bełt wybuchowy,Explosive bolt
+SKILL_CROSSBOW_ROLL,Przewrót,Roll
+SKILL_CROSSBOW_NET,Sieć,Net
+SKILL_CROSSBOW_SNIPER,Strzał snajperski,Sniper shot
+SKILL_FROST_AUTO,Lodowy pocisk,Ice bolt
+SKILL_FROST_SHARD,Odłamek lodu,Ice shard
+SKILL_FROST_SPIKE,Lodowe kolce,Frost spikes
+SKILL_FROST_NOVA,Mroźna fala,Frost nova
+SKILL_FROST_BARRIER,Lodowa bariera,Ice barrier
+SKILL_FROST_BLIZZARD,Zamieć,Blizzard
+SKILL_NATURE_AUTO,Pnącze,Vine lash
+SKILL_NATURE_BLOOM,Rozkwit,Bloom
+SKILL_NATURE_THORNS,Ciernie,Thorns
+SKILL_NATURE_ROOTS,Korzenie,Entangling roots
+SKILL_NATURE_BARK,Kora,Barkskin
+SKILL_NATURE_REJUVENATE,Odrodzenie,Rejuvenation
+SKILL_HAMMER_AUTO,Uderzenie młotem,Hammer blow
+SKILL_HAMMER_SMASH,Zmiażdżenie,Smash
+SKILL_HAMMER_QUAKE,Wstrząs,Quake
+SKILL_HAMMER_CHARGE,Taran,Ram
+SKILL_HAMMER_GUARD,Zasłona,Guard
+SKILL_HAMMER_SLAM,Trzęsienie ziemi,Ground slam
+MASTERY_BATTLEAXE,Topór bojowy,Battleaxe
+MASTERY_DAGGER,Sztylet,Dagger
+MASTERY_SPEAR,Włócznia,Spear
+MASTERY_CROSSBOW,Kusza,Crossbow
+MASTERY_FROST_STAFF,Kostur mrozu,Frost staff
+MASTERY_NATURE_STAFF,Kostur natury,Nature staff
+MASTERY_HAMMER,Młot,Hammer
+GEAR_TWO_HANDED,dwuręczna,two-handed
+ITEM_BATTLEAXE_T1,Topór bojowy T1,Battleaxe T1
+ITEM_BATTLEAXE_T2,Topór bojowy T2,Battleaxe T2
+ITEM_BATTLEAXE_T3,Topór bojowy T3,Battleaxe T3
+ITEM_BATTLEAXE_T4,Topór bojowy T4,Battleaxe T4
+ITEM_BATTLEAXE_T5,Topór bojowy T5,Battleaxe T5
+ITEM_BATTLEAXE_T6,Topór bojowy T6,Battleaxe T6
+ITEM_DAGGER_T1,Sztylet T1,Dagger T1
+ITEM_DAGGER_T2,Sztylet T2,Dagger T2
+ITEM_DAGGER_T3,Sztylet T3,Dagger T3
+ITEM_DAGGER_T4,Sztylet T4,Dagger T4
+ITEM_DAGGER_T5,Sztylet T5,Dagger T5
+ITEM_DAGGER_T6,Sztylet T6,Dagger T6
+ITEM_SPEAR_T1,Włócznia T1,Spear T1
+ITEM_SPEAR_T2,Włócznia T2,Spear T2
+ITEM_SPEAR_T3,Włócznia T3,Spear T3
+ITEM_SPEAR_T4,Włócznia T4,Spear T4
+ITEM_SPEAR_T5,Włócznia T5,Spear T5
+ITEM_SPEAR_T6,Włócznia T6,Spear T6
+ITEM_CROSSBOW_T1,Kusza T1,Crossbow T1
+ITEM_CROSSBOW_T2,Kusza T2,Crossbow T2
+ITEM_CROSSBOW_T3,Kusza T3,Crossbow T3
+ITEM_CROSSBOW_T4,Kusza T4,Crossbow T4
+ITEM_CROSSBOW_T5,Kusza T5,Crossbow T5
+ITEM_CROSSBOW_T6,Kusza T6,Crossbow T6
+ITEM_FROST_STAFF_T1,Kostur mrozu T1,Frost staff T1
+ITEM_FROST_STAFF_T2,Kostur mrozu T2,Frost staff T2
+ITEM_FROST_STAFF_T3,Kostur mrozu T3,Frost staff T3
+ITEM_FROST_STAFF_T4,Kostur mrozu T4,Frost staff T4
+ITEM_FROST_STAFF_T5,Kostur mrozu T5,Frost staff T5
+ITEM_FROST_STAFF_T6,Kostur mrozu T6,Frost staff T6
+ITEM_NATURE_STAFF_T1,Kostur natury T1,Nature staff T1
+ITEM_NATURE_STAFF_T2,Kostur natury T2,Nature staff T2
+ITEM_NATURE_STAFF_T3,Kostur natury T3,Nature staff T3
+ITEM_NATURE_STAFF_T4,Kostur natury T4,Nature staff T4
+ITEM_NATURE_STAFF_T5,Kostur natury T5,Nature staff T5
+ITEM_NATURE_STAFF_T6,Kostur natury T6,Nature staff T6
+ITEM_HAMMER_T1,Młot T1,Hammer T1
+ITEM_HAMMER_T2,Młot T2,Hammer T2
+ITEM_HAMMER_T3,Młot T3,Hammer T3
+ITEM_HAMMER_T4,Młot T4,Hammer T4
+ITEM_HAMMER_T5,Młot T5,Hammer T5
+ITEM_HAMMER_T6,Młot T6,Hammer T6

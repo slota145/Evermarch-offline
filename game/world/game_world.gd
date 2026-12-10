@@ -814,7 +814,7 @@ func _register_dev_commands() -> void:
 	DevConsole.register("party", _cmd_party, "Show the party")
 	DevConsole.register("god", _cmd_god, "Invulnerable on/off", "[on|off]")
 	DevConsole.register("heal", _cmd_heal, "Full health and energy, no cooldowns")
-	DevConsole.register("gear", _cmd_gear, "Wear a weapon + armor set", "<sword|bow|fire_staff|holy_staff> <plate|leather|cloth> [tier]")
+	DevConsole.register("gear", _cmd_gear, "Wear a weapon + armor set", "<weapon type> <plate|leather|cloth> [tier]")
 	DevConsole.register("tpcamp", _cmd_tpcamp, "Teleport next to a monster camp", "<wolf|boar|bandit> [tier]")
 	DevConsole.register("killnear", _cmd_killnear, "Kill monsters within 15 m (loot included)")
 	DevConsole.register("monsters", _cmd_monsters, "Monster camps and their state")
@@ -1125,7 +1125,7 @@ func _cmd_heal(_args: PackedStringArray) -> String:
 
 func _cmd_gear(args: PackedStringArray) -> String:
 	if args.size() < 2:
-		return "Usage: gear <sword|bow|fire_staff|holy_staff> <plate|leather|cloth> [tier]"
+		return "Usage: gear <weapon type> <plate|leather|cloth> [tier]"
 	var tier := clampi(args[2].to_int(), 1, GameData.MAX_TIER) if args.size() > 2 else 1
 	var eq := world.active_character().equipment
 	var ids := ["%s_t%d" % [args[0], tier]]
@@ -1311,14 +1311,14 @@ func _cmd_mastery(args: PackedStringArray) -> String:
 	if args.size() >= 2 and args[1].is_valid_int():
 		var types: Array[StringName] = []
 		if args[0] == "all":
-			types.assign(SkillPanel.MASTERY_TYPES)
+			types.assign(Mastery.types(world.data))
 		else:
 			types.append(StringName(args[0]))
 		for t in types:
 			m.set_level(t, args[1].to_int())
 		_on_equipment_changed()
 	var parts := PackedStringArray()
-	for t in SkillPanel.MASTERY_TYPES:
+	for t in Mastery.types(world.data):
 		parts.append("%s %d (%.0f xp)" % [t, m.level(t), m.xp.get(t, 0.0)])
 	return ", ".join(parts)
 

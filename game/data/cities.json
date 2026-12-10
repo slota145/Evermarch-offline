@@ -150,7 +150,14 @@
    "horse_t1": 1.8,
    "ox_t1": 1.8,
    "horse_t2": 1.8,
-   "ox_t2": 1.8
+   "ox_t2": 1.8,
+   "battleaxe_t1": 2.0,
+   "dagger_t1": 2.0,
+   "spear_t1": 2.0,
+   "crossbow_t1": 2.0,
+   "frost_staff_t1": 2.0,
+   "nature_staff_t1": 2.0,
+   "hammer_t1": 2.0
   },
   "camps": [
    {
@@ -405,7 +412,14 @@
    "horse_t1": 1.8,
    "ox_t1": 1.8,
    "horse_t2": 1.8,
-   "ox_t2": 1.8
+   "ox_t2": 1.8,
+   "battleaxe_t1": 2.0,
+   "dagger_t1": 2.0,
+   "spear_t1": 2.0,
+   "crossbow_t1": 2.0,
+   "frost_staff_t1": 2.0,
+   "nature_staff_t1": 2.0,
+   "hammer_t1": 2.0
   },
   "camps": [
    {
@@ -641,7 +655,14 @@
    "horse_t1": 1.8,
    "ox_t1": 1.8,
    "horse_t2": 1.8,
-   "ox_t2": 1.8
+   "ox_t2": 1.8,
+   "battleaxe_t1": 2.0,
+   "dagger_t1": 2.0,
+   "spear_t1": 2.0,
+   "crossbow_t1": 2.0,
+   "frost_staff_t1": 2.0,
+   "nature_staff_t1": 2.0,
+   "hammer_t1": 2.0
   },
   "camps": [
    {
@@ -871,7 +892,14 @@
    "horse_t1": 1.8,
    "ox_t1": 1.8,
    "horse_t2": 1.8,
-   "ox_t2": 1.8
+   "ox_t2": 1.8,
+   "battleaxe_t1": 2.0,
+   "dagger_t1": 2.0,
+   "spear_t1": 2.0,
+   "crossbow_t1": 2.0,
+   "frost_staff_t1": 2.0,
+   "nature_staff_t1": 2.0,
+   "hammer_t1": 2.0
   },
   "camps": [
    {

@@ -48,6 +48,8 @@ static func gear(gd: GameData, def: ItemDef) -> String:
 		var auto := StringName(str(gd.combat.get("weapons", {}).get(String(def.weapon_type), {}).get("auto", "")))
 		var p := Loadout.tier_mult(gd, def.tier)
 		var line := TranslationServer.translate("GEAR_POWER") % p
+		if Loadout.is_two_handed(gd, def.weapon_type):
+			line += " · " + TranslationServer.translate("GEAR_TWO_HANDED")
 		if gd.skills.has(auto):
 			line += " · " + TranslationServer.translate("GEAR_AUTO") % describe(gd.skills[auto], p).get_slice("\n", 0)
 		return line

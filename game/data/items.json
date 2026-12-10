@@ -906,6 +906,384 @@
   "weapon_type": "holy_staff"
  },
  {
+  "id": "battleaxe_t1",
+  "category": "weapon",
+  "tier": 1,
+  "weight": 5.0,
+  "max_stack": 1,
+  "value": 700,
+  "weapon_type": "battleaxe"
+ },
+ {
+  "id": "battleaxe_t2",
+  "category": "weapon",
+  "tier": 2,
+  "weight": 5.0,
+  "max_stack": 1,
+  "value": 2650,
+  "weapon_type": "battleaxe"
+ },
+ {
+  "id": "battleaxe_t3",
+  "category": "weapon",
+  "tier": 3,
+  "weight": 5.0,
+  "max_stack": 1,
+  "value": 8000,
+  "weapon_type": "battleaxe"
+ },
+ {
+  "id": "battleaxe_t4",
+  "category": "weapon",
+  "tier": 4,
+  "weight": 5.0,
+  "max_stack": 1,
+  "value": 22600,
+  "weapon_type": "battleaxe"
+ },
+ {
+  "id": "battleaxe_t5",
+  "category": "weapon",
+  "tier": 5,
+  "weight": 5.0,
+  "max_stack": 1,
+  "value": 62000,
+  "weapon_type": "battleaxe"
+ },
+ {
+  "id": "battleaxe_t6",
+  "category": "weapon",
+  "tier": 6,
+  "weight": 5.0,
+  "max_stack": 1,
+  "value": 168500,
+  "weapon_type": "battleaxe"
+ },
+ {
+  "id": "dagger_t1",
+  "category": "weapon",
+  "tier": 1,
+  "weight": 1.5,
+  "max_stack": 1,
+  "value": 362,
+  "weapon_type": "dagger"
+ },
+ {
+  "id": "dagger_t2",
+  "category": "weapon",
+  "tier": 2,
+  "weight": 1.5,
+  "max_stack": 1,
+  "value": 1390,
+  "weapon_type": "dagger"
+ },
+ {
+  "id": "dagger_t3",
+  "category": "weapon",
+  "tier": 3,
+  "weight": 1.5,
+  "max_stack": 1,
+  "value": 4220,
+  "weapon_type": "dagger"
+ },
+ {
+  "id": "dagger_t4",
+  "category": "weapon",
+  "tier": 4,
+  "weight": 1.5,
+  "max_stack": 1,
+  "value": 11900,
+  "weapon_type": "dagger"
+ },
+ {
+  "id": "dagger_t5",
+  "category": "weapon",
+  "tier": 5,
+  "weight": 1.5,
+  "max_stack": 1,
+  "value": 32700,
+  "weapon_type": "dagger"
+ },
+ {
+  "id": "dagger_t6",
+  "category": "weapon",
+  "tier": 6,
+  "weight": 1.5,
+  "max_stack": 1,
+  "value": 88800,
+  "weapon_type": "dagger"
+ },
+ {
+  "id": "spear_t1",
+  "category": "weapon",
+  "tier": 1,
+  "weight": 3.5,
+  "max_stack": 1,
+  "value": 550,
+  "weapon_type": "spear"
+ },
+ {
+  "id": "spear_t2",
+  "category": "weapon",
+  "tier": 2,
+  "weight": 3.5,
+  "max_stack": 1,
+  "value": 2075,
+  "weapon_type": "spear"
+ },
+ {
+  "id": "spear_t3",
+  "category": "weapon",
+  "tier": 3,
+  "weight": 3.5,
+  "max_stack": 1,
+  "value": 6250,
+  "weapon_type": "spear"
+ },
+ {
+  "id": "spear_t4",
+  "category": "weapon",
+  "tier": 4,
+  "weight": 3.5,
+  "max_stack": 1,
+  "value": 17700,
+  "weapon_type": "spear"
+ },
+ {
+  "id": "spear_t5",
+  "category": "weapon",
+  "tier": 5,
+  "weight": 3.5,
+  "max_stack": 1,
+  "value": 48700,
+  "weapon_type": "spear"
+ },
+ {
+  "id": "spear_t6",
+  "category": "weapon",
+  "tier": 6,
+  "weight": 3.5,
+  "max_stack": 1,
+  "value": 132500,
+  "weapon_type": "spear"
+ },
+ {
+  "id": "crossbow_t1",
+  "category": "weapon",
+  "tier": 1,
+  "weight": 4.0,
+  "max_stack": 1,
+  "value": 635,
+  "weapon_type": "crossbow"
+ },
+ {
+  "id": "crossbow_t2",
+  "category": "weapon",
+  "tier": 2,
+  "weight": 4.0,
+  "max_stack": 1,
+  "value": 2425,
+  "weapon_type": "crossbow"
+ },
+ {
+  "id": "crossbow_t3",
+  "category": "weapon",
+  "tier": 3,
+  "weight": 4.0,
+  "max_stack": 1,
+  "value": 7350,
+  "weapon_type": "crossbow"
+ },
+ {
+  "id": "crossbow_t4",
+  "category": "weapon",
+  "tier": 4,
+  "weight": 4.0,
+  "max_stack": 1,
+  "value": 20850,
+  "weapon_type": "crossbow"
+ },
+ {
+  "id": "crossbow_t5",
+  "category": "weapon",
+  "tier": 5,
+  "weight": 4.0,
+  "max_stack": 1,
+  "value": 57500,
+  "weapon_type": "crossbow"
+ },
+ {
+  "id": "crossbow_t6",
+  "category": "weapon",
+  "tier": 6,
+  "weight": 4.0,
+  "max_stack": 1,
+  "value": 156550,
+  "weapon_type": "crossbow"
+ },
+ {
+  "id": "frost_staff_t1",
+  "category": "weapon",
+  "tier": 1,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 470,
+  "weapon_type": "frost_staff"
+ },
+ {
+  "id": "frost_staff_t2",
+  "category": "weapon",
+  "tier": 2,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 1825,
+  "weapon_type": "frost_staff"
+ },
+ {
+  "id": "frost_staff_t3",
+  "category": "weapon",
+  "tier": 3,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 5580,
+  "weapon_type": "frost_staff"
+ },
+ {
+  "id": "frost_staff_t4",
+  "category": "weapon",
+  "tier": 4,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 15900,
+  "weapon_type": "frost_staff"
+ },
+ {
+  "id": "frost_staff_t5",
+  "category": "weapon",
+  "tier": 5,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 44100,
+  "weapon_type": "frost_staff"
+ },
+ {
+  "id": "frost_staff_t6",
+  "category": "weapon",
+  "tier": 6,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 120500,
+  "weapon_type": "frost_staff"
+ },
+ {
+  "id": "nature_staff_t1",
+  "category": "weapon",
+  "tier": 1,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 512,
+  "weapon_type": "nature_staff"
+ },
+ {
+  "id": "nature_staff_t2",
+  "category": "weapon",
+  "tier": 2,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 1840,
+  "weapon_type": "nature_staff"
+ },
+ {
+  "id": "nature_staff_t3",
+  "category": "weapon",
+  "tier": 3,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 5470,
+  "weapon_type": "nature_staff"
+ },
+ {
+  "id": "nature_staff_t4",
+  "category": "weapon",
+  "tier": 4,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 15400,
+  "weapon_type": "nature_staff"
+ },
+ {
+  "id": "nature_staff_t5",
+  "category": "weapon",
+  "tier": 5,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 42550,
+  "weapon_type": "nature_staff"
+ },
+ {
+  "id": "nature_staff_t6",
+  "category": "weapon",
+  "tier": 6,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 115950,
+  "weapon_type": "nature_staff"
+ },
+ {
+  "id": "hammer_t1",
+  "category": "weapon",
+  "tier": 1,
+  "weight": 6.0,
+  "max_stack": 1,
+  "value": 725,
+  "weapon_type": "hammer"
+ },
+ {
+  "id": "hammer_t2",
+  "category": "weapon",
+  "tier": 2,
+  "weight": 6.0,
+  "max_stack": 1,
+  "value": 2750,
+  "weapon_type": "hammer"
+ },
+ {
+  "id": "hammer_t3",
+  "category": "weapon",
+  "tier": 3,
+  "weight": 6.0,
+  "max_stack": 1,
+  "value": 8310,
+  "weapon_type": "hammer"
+ },
+ {
+  "id": "hammer_t4",
+  "category": "weapon",
+  "tier": 4,
+  "weight": 6.0,
+  "max_stack": 1,
+  "value": 23500,
+  "weapon_type": "hammer"
+ },
+ {
+  "id": "hammer_t5",
+  "category": "weapon",
+  "tier": 5,
+  "weight": 6.0,
+  "max_stack": 1,
+  "value": 64250,
+  "weapon_type": "hammer"
+ },
+ {
+  "id": "hammer_t6",
+  "category": "weapon",
+  "tier": 6,
+  "weight": 6.0,
+  "max_stack": 1,
+  "value": 174450,
+  "weapon_type": "hammer"
+ },
+ {
   "id": "plate_head_t1",
   "category": "armor",
   "tier": 1,

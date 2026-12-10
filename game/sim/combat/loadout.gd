@@ -56,6 +56,11 @@ static func weapon_power(gd: GameData, eq: Equipment) -> float:
 	return tier_mult(gd, gd.item(id).tier) if id != &"" else 0.6
 
 
+## Two-handed weapon type (no off-hand item with it).
+static func is_two_handed(gd: GameData, weapon_type: StringName) -> bool:
+	return bool(gd.combat.get("weapons", {}).get(String(weapon_type), {}).get("two_handed", false))
+
+
 static func auto_skill(gd: GameData, eq: Equipment) -> StringName:
 	var wt := weapon_type(gd, eq)
 	if wt == &"":

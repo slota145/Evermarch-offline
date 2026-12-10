@@ -56,6 +56,13 @@ WEAPONS = {  # type: (pl, en, inputs {material: count}, weight)
     "bow": ("Łuk", "Bow", {"plank": 5}, 3.0),
     "fire_staff": ("Kostur ognia", "Fire staff", {"plank": 3, "bar": 2}, 3.0),
     "holy_staff": ("Kostur światła", "Holy staff", {"plank": 3, "block": 2}, 3.0),
+    "battleaxe": ("Topór bojowy", "Battleaxe", {"bar": 4, "plank": 2}, 5.0),
+    "dagger": ("Sztylet", "Dagger", {"bar": 2, "leather": 1}, 1.5),
+    "spear": ("Włócznia", "Spear", {"plank": 3, "bar": 2}, 3.5),
+    "crossbow": ("Kusza", "Crossbow", {"plank": 3, "bar": 2, "cloth": 1}, 4.0),
+    "frost_staff": ("Kostur mrozu", "Frost staff", {"plank": 3, "cloth": 2}, 3.0),
+    "nature_staff": ("Kostur natury", "Nature staff", {"plank": 3, "leather": 1, "herb": 2}, 3.0),
+    "hammer": ("Młot", "Hammer", {"bar": 5, "block": 1}, 6.0),
 }
 ARMOR_TYPES = {  # type: (pl by slot, en by slot, material)
     "plate": ({"head": "Hełm płytowy", "chest": "Zbroja płytowa", "feet": "Buty płytowe"},

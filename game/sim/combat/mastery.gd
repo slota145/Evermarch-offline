@@ -12,6 +12,16 @@ var data: GameData
 var xp: Dictionary[StringName, float] = {}
 
 
+## Every specialization: weapon types, then armor types (from combat.json).
+static func types(gd: GameData) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for k: String in gd.combat.get("weapons", {}):
+		out.append(StringName(k))
+	for k: String in gd.combat.get("armor", {}):
+		out.append(StringName(k))
+	return out
+
+
 func _init(game_data: GameData) -> void:
 	data = game_data
 
