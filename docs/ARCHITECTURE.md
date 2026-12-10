@@ -148,6 +148,11 @@ torbie, specjalizacje w oknie umiejętności, naprawa w zbrojowni, PK w menu pau
   `update(t)` co `refresh_hours` (mieszkańcy biorą oferty → `npc_order` kupna na rynku, nowe oferty, terminy),
   `on_kill` z `_monster_killed`, `turn_in` przy tablicy (`notice_board` w układzie miasta), `marker()` → „!”/„?”
   (Label3D nad tablicą w `game_world`, minimapa). UI: `ContractPanel`.
+- M10d: `CityGrowth` po ostatnim budynku zwraca w `current()` projekty `kind: upgrade` (`upgrade_<warsztat>_<poziom>`,
+  dane `upgrades` w `town_buildings.json`), `station_levels` i `upgrade_target` są zapisywane; `time_mult(st)` /
+  `craft_return(st)` (Cech + poziom) czytają `WorldState.workshop_*` i agenci (`_start_craft`, `_finish_craft`).
+  Wytwarzanie gracza to `WorldState.craft_job` (`start_craft` / `cancel_craft`, partia w `update`, sygnały
+  `crafted` / `craft_stopped`); `CraftingPanel` tylko o nie prosi i pokazuje postęp.
 
 ## Efekty walki (M7c)
 

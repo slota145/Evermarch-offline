@@ -136,6 +136,14 @@ func validate() -> PackedStringArray:
 		for c: CityDef in cities.values():
 			if not c.lots.is_empty() and c.lots.filter(func(l: Dictionary) -> bool: return String(l["plot"]) == str(p.get("plot"))).is_empty():
 				errors.append("project %s: city %s has no plot %s" % [p.get("id"), c.id, p.get("plot")])
+	var up: Dictionary = town_buildings.get("upgrades", {})
+	for lvl: String in up.get("levels", {}):
+		for id: String in up["levels"][lvl].get("cost", {}):
+			if not items.has(StringName(id)):
+				errors.append("upgrade level %s needs unknown item %s" % [lvl, id])
+	for st: Variant in up.get("stations", []):
+		if not StringName(str(st)) in get_stations():
+			errors.append("upgrade of unknown station %s" % st)
 	for p: Dictionary in agents.get("professions", []):
 		if p.get("kind") == "craft" and not StringName(str(p.get("station", ""))) in get_stations():
 			errors.append("profession %s uses unknown station %s" % [p.get("id"), p.get("station")])

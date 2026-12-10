@@ -156,9 +156,10 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
 - [x] Tablica zleceń na placu ze złotym „!” / „?” (świat i minimapa); dostawy i polowania, 3 przyjęte naraz, 24 h
 - [x] Mieszkańcy wykonują nieprzyjęte zlecenia (dostawy to realny popyt na rynku); tryb dev: `contracts`, `contractsrefresh`, `contractdone`
 - [x] (z M10b) Wpływ rozwoju na usługi i populację: nowi mieszkańcy, opłaty, leczenie, zwrot surowców
-### M10d: Ulepszenia warsztatów
-- [ ] Czas wytwarzania z paskiem postępu (gracz i agenci)
-- [ ] Cech rzemieślników: +10% zwrotu i odblokowanie ulepszeń; warsztaty poziomy 1→3 (budowa jak budynki): krótszy czas i większy zwrot
+### M10d: Ulepszenia warsztatów ✅
+- [x] Czas wytwarzania z paskiem postępu (gracz i agenci)
+- [x] Cech rzemieślników: +10% zwrotu i odblokowanie ulepszeń; warsztaty poziomy 1→3 (budowa jak budynki): krótszy czas i większy zwrot
+- [x] Tryb dev: `upgrade <warsztat> [poziom]`, poziomy warsztatów w `growth`
 
 ## M11: Gildie 🟥🟨
 - [ ] Gildie agentów i gildia gracza (członkowie, ranga, skarbiec)

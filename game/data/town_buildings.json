@@ -8,6 +8,15 @@
   {"id": "houses", "plot": "sw_a", "height": 4.0, "color": "b08f6a", "cost": {"plank_t1": 3000, "block_t1": 3000}, "effects": {"agents": 8}},
   {"id": "tavern", "plot": "se_b", "height": 5.0, "color": "a0785a", "cost": {"plank_t2": 1000, "block_t2": 1000, "cloth_t2": 400}, "effects": {"hp_regen_ooc_mult": 3.0}},
   {"id": "warehouse", "plot": "sw_b", "height": 5.0, "color": "8a8270", "cost": {"plank_t3": 300, "block_t3": 300, "bar_t3": 200}, "effects": {"market_fee_mult": 0.5}},
-  {"id": "craft_guild", "plot": "sw_yard", "height": 7.0, "color": "7a6a8a", "cost": {"plank_t4": 100, "block_t4": 100, "bar_t4": 80, "leather_t4": 60}, "effects": {"craft_return": 0.15}}
- ]
+  {"id": "craft_guild", "plot": "sw_yard", "height": 7.0, "color": "7a6a8a", "cost": {"plank_t4": 100, "block_t4": 100, "bar_t4": 80, "leather_t4": 60}, "effects": {"craft_return": 0.1}}
+ ],
+ "upgrades": {
+  "_doc": "Workshop upgrades (M10d), unlocked by a finished unlocked_by building. Each station of the city goes from level 1 to max_level; the player picks the next one at the construction board (else the first in this list). Per level: cost, time_mult (crafting time of the player and residents), craft_return (added to the guild's).",
+  "unlocked_by": "craft_guild",
+  "stations": ["smelter", "sawmill", "stonemason", "loom", "tannery", "workbench", "armory", "alchemy", "stable"],
+  "levels": {
+   "2": {"cost": {"plank_t3": 150, "block_t3": 150, "bar_t3": 60}, "time_mult": 0.75, "craft_return": 0.05},
+   "3": {"cost": {"plank_t5": 50, "block_t5": 50, "bar_t5": 25}, "time_mult": 0.5, "craft_return": 0.1}
+  }
+ }
 }

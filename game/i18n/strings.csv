@@ -796,7 +796,7 @@ BUILDING_WAREHOUSE,Magazyn,Warehouse
 BUILDING_CRAFT_GUILD,Cech rzemieślników,Craft guild
 CITY_GREW,"%s osiąga poziom %d: %s!","%s reaches level %d: %s!"
 CRAFT_RETURNED,(zwrot: %d),(returned: %d)
-CRAFT_GUILD_NOTE,"Cech rzemieślników: %d%% surowców wraca przy wytwarzaniu.","Craft guild: %d%% of materials come back when crafting."
+CRAFT_GUILD_NOTE,"Ten warsztat zwraca %d%% surowców przy wytwarzaniu.","This workshop returns %d%% of materials when crafting."
 STATION_NOTICE_BOARD,Tablica zleceń,Notice board
 CONTRACT_TITLE,Zlecenia: %s,Contracts: %s
 CONTRACT_MINE,Moje zlecenia (%d/%d),My contracts (%d/%d)
@@ -824,3 +824,20 @@ CONTRACT_ERR_GONE,To zlecenie jest już nieaktualne,This contract is no longer a
 CONTRACT_ERR_CITY,To zlecenie oddajesz w innym mieście,This contract is turned in at another city
 CONTRACT_ERR_NO_GOODS,Nie masz tego towaru w torbie,You don't have these goods in your bag
 CONTRACT_ERR_NOT_DONE,Jeszcze nie wykonane,Not done yet
+CRAFT_FASTER_NOTE,Praca idzie %d%% szybciej.,Work goes %d%% faster.
+CRAFT_TIME,%s s na partię,%s s per batch
+CRAFT_CANCEL,Przerwij,Stop
+CRAFT_PROGRESS,"Wytwarzanie: %s (%d/%d)","Crafting: %s (%d/%d)"
+CRAFT_FINISHED,Wytwarzanie zakończone.,Crafting finished.
+CRAFT_STOPPED,Wytwarzanie przerwane.,Crafting stopped.
+CRAFT_STOPPED_AWAY,Odszedłeś od warsztatu – wytwarzanie przerwane.,You walked away from the workshop – crafting stopped.
+STATION_LEVEL,poziom %d,level %d
+STATION_UPGRADED,"%s: %s ulepszona do poziomu %d!","%s: %s upgraded to level %d!"
+BUILD_UPGRADE_SIGN,Ulepszenia warsztatów,Workshop upgrades
+BUILD_UPGRADE_NOW,"Ulepszenie: %s → poziom %d","Upgrade: %s → level %d"
+BUILD_FX_UPGRADE,"wytwarzanie %d%% szybsze, +%d%% zwrotu surowców w tym warsztacie","crafting %d%% faster, +%d%% materials returned at this workshop"
+BUILD_WORKSHOPS,Warsztaty (Cech pozwala je ulepszać),Workshops (the guild lets you upgrade them)
+BUILD_WORKSHOP_ROW,"%s: poziom %d/%d, %d%% szybciej, zwrot %d%%","%s: level %d/%d, %d%% faster, %d%% returned"
+BUILD_CHOOSE,Wybierz,Choose
+BUILD_CHOSEN,W budowie,In progress
+BUILD_ERR_STARTED,Dostawy do obecnego ulepszenia już trwają – najpierw je dokończ.,Deliveries to the current upgrade have started – finish it first.
