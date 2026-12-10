@@ -12,6 +12,7 @@ var interaction: PlayerInteraction
 var pause_menu: PauseMenu
 var bag_panel: InventoryPanel
 var craft_panel: CraftingPanel
+var construction_panel: ConstructionPanel
 var market_panel: MarketPanel
 var agent_views: AgentViewManager
 var agent_panel: AgentPanel
@@ -42,6 +43,9 @@ var _mouse_move_held: bool = false
 var _mouse_rotate_held: bool = false
 var _marker: MeshInstance3D
 var _autosave_left: float = AUTOSAVE_SECONDS
+## City id -> its 3D town; last shown construction progress step (0..20).
+var _towns: Dictionary[StringName, Node3D] = {}
+var _town_step: Dictionary[StringName, int] = {}
 
 
 func _ready() -> void:
@@ -51,12 +55,12 @@ func _ready() -> void:
 	_build_environment()
 	world.generate_world()
 	Ground.map = world.map
-	for city: CityDef in world.data.cities.values():
-		TownBuilder.build(self, city)
 	if not Game.pending_save.is_empty():
 		world.apply_dict(Game.pending_save)
 		Game.pending_save = {}
 		Log.info("World loaded (t=%.0f)" % world.sim_time)
+	for id: StringName in world.data.cities:
+		_rebuild_town(id)
 	if not Game.pending_new_look.is_empty():
 		var ch := world.create_character(Game.pending_new_look, world.sim_time)
 		if ch:
@@ -114,6 +118,8 @@ func _ready() -> void:
 	world.player_died.connect(_on_player_died)
 	world.player_looted.connect(_on_player_looted)
 	world.sacks_changed.connect(_sync_sacks)
+	world.city_grew.connect(_on_city_grew)
+	world.city_progressed.connect(_on_city_progressed)
 	world.sack_picked.connect(_on_sack_picked)
 	world.agent_fell.connect(_on_agent_fell)
 	world.active_character().mastery.level_up.connect(_on_mastery_up)
@@ -178,6 +184,9 @@ func _build_ui() -> void:
 	ui.add_child(craft_panel)
 	craft_panel.bind(world.player_inventory)
 	craft_panel.repair_cost = func() -> int: return world.active_character().equipment.repair_cost_all()
+	craft_panel.return_rate = func() -> float: return world.town_effect("craft_return", 0.0)
+	construction_panel = ConstructionPanel.new()
+	ui.add_child(construction_panel)
 	craft_panel.repair_requested.connect(_on_repair)
 	craft_panel.crafted.connect(func(id: StringName, n: int) -> void:
 		FloatingText.spawn(self, player.global_position + Vector3(0, 2.4, 0), "+%d %s" % [n, Data.item_name(id)]))
@@ -528,11 +537,38 @@ func _on_repair() -> void:
 	craft_panel.refresh()
 
 
+# --- Towns (M10b growth) -----------------------------------------------------------
+
+func _rebuild_town(id: StringName) -> void:
+	if _towns.has(id):
+		_towns[id].queue_free()
+	var m := world.market(id)
+	_towns[id] = TownBuilder.build(self, world.data.cities[id], m.growth if m else null)
+	_town_step[id] = floori(m.growth.progress() * 20.0) if m else 0
+
+
+func _on_city_grew(id: StringName, project: StringName, level: int) -> void:
+	_rebuild_town(id)
+	hud.show_toast(tr("CITY_GREW") % [tr(world.data.cities[id].name_key()), level, tr("BUILDING_" + String(project).to_upper())])
+	if construction_panel.visible:
+		construction_panel.refresh()
+
+
+func _on_city_progressed(id: StringName) -> void:
+	var m := world.market(id)
+	if m and floori(m.growth.progress() * 20.0) != _town_step.get(id, -1):
+		_rebuild_town(id)
+	if construction_panel.visible:
+		construction_panel.refresh()
+
+
 func _on_station_opened(station: StringName) -> void:
 	if station == &"market":
 		open_market(false)
 	elif station == &"bank":
 		open_market(false, MarketPanel.Tab.CLAIMS)
+	elif station == &"construction":
+		construction_panel.open_for(world)
 	else:
 		craft_panel.open_station(station)
 
@@ -805,7 +841,7 @@ const DEV_COMMANDS: PackedStringArray = ["tp", "speed", "pos", "give", "items", 
 	"chars", "newchar", "switchchar", "activity", "invite", "dismiss", "party",
 	"god", "heal", "gear", "tpcamp", "killnear", "monsters",
 	"zone", "tpzone", "pk", "mastery", "durability", "sack", "fighters", "bandit",
-	"sector", "tpsector", "worldmap", "camps", "tpcity", "mount", "caravans", "wear", "potion", "goto", "town"]
+	"sector", "tpsector", "worldmap", "camps", "tpcity", "mount", "caravans", "wear", "potion", "goto", "town", "growth", "build"]
 
 
 func _register_dev_commands() -> void:
@@ -854,8 +890,10 @@ func _register_dev_commands() -> void:
 	DevConsole.register("mount", _cmd_mount, "Get a mount, put it on and ride", "<horse|ox> [tier]")
 	DevConsole.register("caravans", _cmd_caravans, "Merchants travelling between cities")
 	DevConsole.register("potion", _cmd_potion, "Get potions and put them in a quick slot", "<heal|energy|resist|might|swift|cleanse> [tier] [slot 1|2]")
-	DevConsole.register("goto", _cmd_goto, "Teleport to a building's door in the nearest city", "<station|market|bank|plot id>")
+	DevConsole.register("goto", _cmd_goto, "Teleport to a building's door in the nearest city", "<station|market|bank|plot id|site>")
 	DevConsole.register("town", _cmd_town, "Nearest city's layout: lots, plots, gates")
+	DevConsole.register("growth", _cmd_growth, "City levels and construction progress", "[city]")
+	DevConsole.register("build", _cmd_build, "Finish the current construction (nearest or given city; all = every project)", "[city] [all]")
 	DevConsole.register("wear", _cmd_wear, "Get an item and put it on", "<item_id>")
 	DevConsole.register("camps", _cmd_camps, "Wild monster camps (nearest first)", "[count]")
 	DevConsole.register("fx", _cmd_fx, "Get/set combat effects quality", "[high|low]")
@@ -1291,7 +1329,7 @@ func _cmd_goto(args: PackedStringArray) -> String:
 	var city: CityDef = Data.gd.cities[world.nearest_city(world.player_position)]
 	var want := StringName(args[0]) if not args.is_empty() else &""
 	for lot in city.lots:
-		if lot["station"] == want or lot["plot"] == want:
+		if lot["station"] == want or lot["plot"] == want or (want == &"site" and bool(lot.get("site", false))):
 			interaction.cancel()
 			teleport_player(city.center + (lot["door"] as Vector3) + (lot["front"] as Vector3))
 			return "At %s in %s" % [want, city.id]
@@ -1303,6 +1341,46 @@ func _cmd_town(_args: PackedStringArray) -> String:
 	var plots := city.lots.filter(func(l: Dictionary) -> bool: return l["plot"] != &"")
 	return "%s: %dx%d m, %d gates, %d lots (%d free plots)\n%s" % [city.id, int(city.half_size * 2), int(city.half_size * 2),
 		city.gates.size(), city.lots.size(), plots.size(), ", ".join(_lot_names(city))]
+
+
+func _cmd_growth(args: PackedStringArray) -> String:
+	var ids: Array[StringName] = GameData.sorted_ids(world.markets.keys())
+	if not args.is_empty():
+		ids = [StringName(args[0])]
+	var lines := PackedStringArray()
+	for id in ids:
+		var m := world.market(id)
+		if m == null:
+			return "Cities: %s" % ", ".join(GameData.sorted_ids(world.markets.keys()))
+		var g := m.growth
+		var p := g.current()
+		var line := "%s: level %d/%d, built %s" % [id, g.level(), g.max_level(), g.built]
+		if not p.is_empty():
+			var need := PackedStringArray()
+			for item: StringName in p["cost"]:
+				need.append("%s %d/%d" % [item, p["cost"][item] - g.remaining(item), p["cost"][item]])
+			line += ", now %s %.0f%% (%s)" % [p["id"], g.progress() * 100.0, ", ".join(need)]
+		lines.append(line)
+	return "\n".join(lines)
+
+
+func _cmd_build(args: PackedStringArray) -> String:
+	var id := world.nearest_city(world.player_position)
+	if not args.is_empty() and args[0] != "all":
+		id = StringName(args[0])
+	var m := world.market(id)
+	if m == null:
+		return "Unknown city"
+	var every := args.has("all")
+	var done := PackedStringArray()
+	while true:
+		var p := m.growth.finish_current()
+		if p == &"":
+			break
+		done.append(String(p))
+		if not every:
+			break
+	return "%s: finished %s (level %d)" % [id, ", ".join(done) if not done.is_empty() else "nothing", m.growth.level()]
 
 
 func _lot_names(city: CityDef) -> PackedStringArray:

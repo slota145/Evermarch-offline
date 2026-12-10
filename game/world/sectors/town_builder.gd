@@ -27,7 +27,8 @@ const STATION_COLORS := {
 const STATION_HEIGHT := {&"market": 2.6, &"stable": 3.6, &"bank": 5.5}
 
 
-static func build(parent: Node3D, city: CityDef) -> void:
+## `growth` (optional): finished buildings and the construction site on the plots.
+static func build(parent: Node3D, city: CityDef, growth: CityGrowth = null) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Town_%s" % city.id
 	parent.add_child(root)
@@ -37,14 +38,24 @@ static func build(parent: Node3D, city: CityDef) -> void:
 		for id: StringName in city.stations:
 			var p := city.station_pos(id)
 			_add_station(root, id, p, Rect2(Vector2(p.x - 2, p.z - 4), Vector2(4, 4)))
-		return
+		return root
 	for lot in city.lots:
 		var r: Rect2 = lot["rect"]
 		var world_rect := Rect2(r.position + Vector2(city.center.x, city.center.z), r.size)
+		var door := city.center + (lot["door"] as Vector3)
 		if lot["station"] != &"":
-			_add_station(root, lot["station"], city.center + (lot["door"] as Vector3), world_rect)
+			_add_station(root, lot["station"], door, world_rect)
+		elif growth and lot.has("project"):
+			var p := growth.project(lot["project"])
+			if bool(lot.get("site", false)):
+				_add_site(root, door, lot["front"], world_rect, p, growth.progress())
+			else:
+				var view := StationView.new()
+				view.setup(p["id"], door, p["color"], world_rect, p["height"], false, "BUILDING_" + String(p["id"]).to_upper())
+				root.add_child(view)
 		else:
 			_add_plot(root, world_rect)
+	return root
 
 
 static func _build_walls(root: Node3D, city: CityDef) -> void:
@@ -101,6 +112,37 @@ static func _add_station(root: Node3D, id: StringName, door: Vector3, rect: Rect
 	var view := StationView.new()
 	view.setup(id, door, STATION_COLORS.get(id, Color.GRAY), rect, float(STATION_HEIGHT.get(id, 4.5)))
 	root.add_child(view)
+
+
+## A construction site: the building rising with the progress inside scaffolding, and the
+## board (a station: deliveries) at the door.
+static func _add_site(root: Node3D, door: Vector3, front: Vector3, rect: Rect2, p: Dictionary, progress: float) -> void:
+	var mid := rect.get_center()
+	var full: float = p["height"]
+	var h := maxf(0.4, full * progress)
+	var body_color: Color = (p["color"] as Color).lerp(Color("9a8a70"), 0.35)
+	_add_block(root, Vector3(rect.size.x - 1.0, h, rect.size.y - 1.0), Vector3(mid.x, h / 2.0, mid.y), body_color)
+	var pole := StandardMaterial3D.new()
+	pole.albedo_color = Color("a07a48")
+	var corners := [rect.position, Vector2(rect.end.x, rect.position.y), Vector2(rect.position.x, rect.end.y), rect.end]
+	for i in 4:
+		var c: Vector2 = (corners[i] as Vector2).move_toward(mid, 0.3)
+		_add_slab(root, Vector3(0.25, full + 1.0, 0.25), Vector3(c.x, 0, c.y), pole)
+	for level in [full * 0.45, full + 0.6]:
+		for edge in [[corners[0], corners[1]], [corners[2], corners[3]], [corners[0], corners[2]], [corners[1], corners[3]]]:
+			var a: Vector2 = (edge[0] as Vector2).move_toward(mid, 0.3)
+			var b: Vector2 = (edge[1] as Vector2).move_toward(mid, 0.3)
+			var m := (a + b) / 2.0
+			var size := Vector3(maxf(0.2, absf(b.x - a.x)), 0.18, maxf(0.2, absf(b.y - a.y)))
+			_add_slab(root, size, Vector3(m.x, level, m.y), pole)
+	var side := Vector3(-front.z, 0, front.x)
+	var board_mid := door - front * 1.3
+	var board_size := (side.abs() * 2.2 + front.abs() * 0.3)
+	var board := StationView.new()
+	board.setup(&"construction", door, Color("c8a46a"),
+		Rect2(Vector2(board_mid.x - board_size.x / 2, board_mid.z - board_size.z / 2), Vector2(board_size.x, board_size.z)), 1.8,
+		true, "BUILD_SITE_SIGN")
+	root.add_child(board)
 
 
 ## An empty lot: a patch of bare earth with corner posts (built on as the city grows).

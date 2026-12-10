@@ -1,7 +1,7 @@
 # Modele generowane skryptem (Blender)
 
 Modele obiektów nieożywionych powstają z kodu: skrypt Blendera jest źródłem, `.glb` w
-`game/assets/models/` to wynik (commitowany). Zobacz D-160–D-162 w `docs/DECISIONS.md`.
+`game/assets/models/` to wynik (commitowany). Zobacz D-165–D-167 w `docs/DECISIONS.md`.
 
 ```
 blender -b -P tools/models/gen_ore_node.py -- game/assets/models/ore_node.glb

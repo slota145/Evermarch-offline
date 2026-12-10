@@ -36,6 +36,8 @@ var account_claims: Dictionary[StringName, Dictionary] = {}
 var accounts: Dictionary[StringName, Wallet] = {}
 var traders: FakeTraders
 var buyer: CityBuyer
+## The city's construction projects (M10b): buy orders for building goods.
+var growth: CityGrowth
 var player_wallet: Wallet
 var now: float = 0.0
 ## Economy counters since the world started (for the dev view).
@@ -65,6 +67,17 @@ func _init(city_def: CityDef, game_data: GameData, wallet: Wallet, world_seed: i
 	_bucket_count = int(r.get("history_buckets", _bucket_count))
 	traders = FakeTraders.new(city_def, game_data, hash([world_seed, String(city_def.id)]))
 	buyer = CityBuyer.new(city_def, game_data)
+	growth = CityGrowth.new(city_def, game_data)
+	growth.completed.connect(func(_p: StringName) -> void: apply_growth())
+	apply_growth()
+
+
+## Fees follow the city's buildings (a warehouse lowers them).
+func apply_growth() -> void:
+	var r := data.market_rules()
+	var mult := growth.effect("market_fee_mult")
+	setup_fee = float(r.get("setup_fee", 0.015)) * mult
+	sales_tax = float(r.get("sales_tax", 0.04)) * mult
 
 
 func register_account(owner: StringName, wallet: Wallet) -> void:
@@ -78,6 +91,7 @@ func register_account(owner: StringName, wallet: Wallet) -> void:
 func update(t: float) -> void:
 	var steps := traders.update(self, t)
 	steps += buyer.update(self, t)
+	steps += growth.update(self, t)
 	var expired := expire_until(t)
 	now = maxf(now, t)
 	if steps > 0 or expired > 0:
@@ -324,7 +338,7 @@ func to_dict() -> Dictionary:
 		if not account_claims[owner].is_empty():
 			acc[String(owner)] = _str_keys(account_claims[owner])
 	return {"orders": book.to_list(), "next_id": book.next_id, "history": hist, "claims": _str_keys(claims),
-		"account_claims": acc, "traders": traders.to_dict(), "buyer": buyer.to_dict(), "totals": totals.duplicate(), "now": now}
+		"account_claims": acc, "traders": traders.to_dict(), "buyer": buyer.to_dict(), "growth": growth.to_dict(), "totals": totals.duplicate(), "now": now}
 
 
 func load_dict(d: Dictionary) -> void:
@@ -341,6 +355,8 @@ func load_dict(d: Dictionary) -> void:
 		_load_items(_claims_of(StringName(owner)), acc[owner])
 	traders.load_dict(d.get("traders", {}))
 	buyer.load_dict(d.get("buyer", {}), book)
+	growth.load_dict(d.get("growth", {}), book)
+	apply_growth()
 	var tot: Dictionary = d.get("totals", {})
 	for k: String in tot:
 		totals[k] = int(tot[k])

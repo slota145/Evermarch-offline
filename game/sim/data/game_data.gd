@@ -34,6 +34,8 @@ var skills: Dictionary[StringName, SkillDef] = {}
 var monsters: Dictionary[StringName, MonsterDef] = {}
 ## Open world layout (data/world.json): sectors, biomes, terrain, roads.
 var world: Dictionary = {}
+## City growth projects (data/town_buildings.json).
+var town_buildings: Dictionary = {}
 
 
 static func load_from_dir(dir: String = DATA_DIR) -> GameData:
@@ -50,6 +52,9 @@ static func load_from_dir(dir: String = DATA_DIR) -> GameData:
 	var w: Variant = _read_json(dir.path_join("world.json"))
 	if w is Dictionary:
 		gd.world = w
+	var tb: Variant = _read_json(dir.path_join("town_buildings.json"))
+	if tb is Dictionary:
+		gd.town_buildings = tb
 	return gd
 
 
@@ -119,6 +124,13 @@ func validate() -> PackedStringArray:
 			if not items.has(StringName(key)) and not _has_category(StringName(key)):
 				errors.append("city %s price_mod references unknown item/category %s" % [c.id, key])
 	errors.append_array(_validate_combat())
+	for p: Dictionary in town_buildings.get("projects", []):
+		for id: String in p.get("cost", {}):
+			if not items.has(StringName(id)):
+				errors.append("project %s needs unknown item %s" % [p.get("id"), id])
+		for c: CityDef in cities.values():
+			if not c.lots.is_empty() and c.lots.filter(func(l: Dictionary) -> bool: return String(l["plot"]) == str(p.get("plot"))).is_empty():
+				errors.append("project %s: city %s has no plot %s" % [p.get("id"), c.id, p.get("plot")])
 	for p: Dictionary in agents.get("professions", []):
 		if p.get("kind") == "craft" and not StringName(str(p.get("station", ""))) in get_stations():
 			errors.append("profession %s uses unknown station %s" % [p.get("id"), p.get("station")])

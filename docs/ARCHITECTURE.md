@@ -137,6 +137,13 @@ torbie, specjalizacje w oknie umiejętności, naprawa w zbrojowni, PK w menu pau
   `sim/world/CityNav`: siatka 1 m wewnątrz murów (budynki + margines i mury zablokowane, bramy otwarte),
   A* + skracanie po linii widoku, pamięć tras. Wolne komórki miasta w siatce świata są zablokowane,
   więc `WorldMap.route` łączy: trasa w mieście → najlepsza brama (`best_gate`) → siatka świata.
+- M10b: `sim/city/CityGrowth` (pole `CityMarket.growth`, zapisywane z rynkiem): projekty z `town_buildings.json`,
+  `delivered`, `built`, poziom; co 5 min wystawia zlecenia kupna (właściciel `CITY`, cena z `_update_price`),
+  wypełnienia liczą się jako dostawy. `apply_to_city()` oznacza działki w `CityDef.lots` (`built`, `site`,
+  `project`) i przebudowuje `CityNav`. Efekty: `effect(key)` (suma albo iloczyn dla `*_mult`), używane przez
+  `CityMarket.apply_growth` (opłaty), `WorldState.town_effect` (leczenie w mieście, zwrot przy wytwarzaniu),
+  `AgentPopulation.grow_city` (nowi mieszkańcy). `WorldState.city_grew` / `city_progressed` → `game_world`
+  przebudowuje miasto (`TownBuilder.build(..., growth)`), okno `ConstructionPanel`.
 
 ## Efekty walki (M7c)
 
