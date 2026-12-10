@@ -127,7 +127,7 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
   - [ ] Dzik i niedźwiedź (brak w stylu CC0; np. Tripo, D-188)
 - [ ] Drzewa, skały, żyły rudy, budynki miasta i stanowiska
   - [x] Ozdoby CC0: skały (zwykłe, z mchem, śnieżne, pustynne), kamyki, powalone kłody, pniaki, krzewy, kwiaty, paprocie, grzyby, kaktusy, lilie wodne; pałki wodne z kodu przy brzegu bagien
-  - [ ] Drzewa z modeli (dąb, sosna, martwe drzewa) zamiast brył
+  - [x] Drzewa z modeli CC0 (liściaste, sosny, ośnieżone sosny, martwe drzewa) zamiast brył; kora odchudzona w Blenderze (D-189)
   - [x] Żyła rudy żelaza: model low-poly z Blendera (3 rozmiary wg tieru, 3 stany wydobycia), generator `tools/models/gen_ore_node.py`
   - [x] Nazwane materiały T1–T6 (miedź…smocza stal, brzoza…srebrny jesion itd.), żyła barwiona kolorem metalu (D-173)
   - [ ] **Własny model dla każdego materiału** (D-175): 6 metali, 6 drzew, 6 skał, 6 roślin włóknistych, 6 ziół

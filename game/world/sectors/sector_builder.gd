@@ -500,9 +500,12 @@ static func _model_mesh(model: Dictionary, idx: int) -> Mesh:
 	if mesh == null:
 		push_warning("decor model missing: %s" % str(paths))
 		return BoxMesh.new()
+	# A copy per kind: kinds share files (forest and snow pines) with other tint / sway.
+	mesh = mesh.duplicate() as Mesh
 	var tint := Color.from_string(str(model.get("tint", "ffffff")), Color.WHITE)
 	for i in mesh.get_surface_count():
 		mesh.surface_set_material(i, _model_material(mesh.surface_get_material(i), tint, float(model.get("sway", 0.0)), linear_colors))
+		(mesh.surface_get_material(i) as ShaderMaterial).set_shader_parameter("snow", float(model.get("snow", 0.0)))
 	return mesh
 
 

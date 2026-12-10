@@ -7,6 +7,7 @@ zmieniać i rozpowszechniać, także komercyjnie, bez podawania autora. Mimo to 
 | Folder w `game/` | Paczka | Autor | Licencja | Źródło | Zmiany |
 |---|---|---|---|---|---|
 | `assets/nature/megakit/` | Stylized Nature MegaKit (Standard) | Quaternius | CC0 1.0 | https://quaternius.itch.io/stylized-nature-megakit | Wybrane modele (skały, kamyki, krzewy, kwiaty, paprocie, grzyby); tekstury zmniejszone do 512 px (grzyby i kamyki do 256 px) |
+| `assets/nature/trees/` | Stylized Nature MegaKit (Standard) | Quaternius | CC0 1.0 | https://quaternius.itch.io/stylized-nature-megakit | Drzewa liściaste (CommonTree), sosny (Pine) i martwe drzewa (DeadTree): kora uproszczona w Blenderze (`tools/models/slim_trees.py`), bez normal map, tekstury 512 px; liście bez zmian |
 | `assets/nature/lowpoly/` | Ultimate Nature Pack | Quaternius | CC0 1.0 | https://quaternius.com/packs/ultimatenature.html | Wybrane modele OBJ (kaktusy, kłody, pniaki, skały z mchem / śniegiem, lilie wodne); usunięte linie `Ka` z plików `.mtl` |
 | `assets/animals/` | Ultimate Animated Animal Pack | Quaternius | CC0 1.0 | https://quaternius.com/packs/ultimateanimatedanimals.html | Wilk, łania, jeleń; glTF z osadzonymi danymi przepakowany do `.glb` (bez zmian w siatkach i animacjach) |
 
