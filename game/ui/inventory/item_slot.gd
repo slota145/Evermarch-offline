@@ -1,6 +1,7 @@
 class_name ItemSlot
 extends Button
-## One bag slot (greybox icon: colored tile with name, tier and count).
+## One bag slot: the item's painted icon (or, without one, its name) on a tile
+## coloured by category, with tier and count.
 
 const CATEGORY_COLORS := {
 	&"resource": Color("4a5d3a"),
@@ -15,6 +16,7 @@ const CATEGORY_COLORS := {
 }
 
 var item_id: StringName = &""
+var _icon: TextureRect
 var _tier: Label
 var _name: Label
 var _count: Label
@@ -24,6 +26,16 @@ func _init() -> void:
 	custom_minimum_size = Vector2(88, 88)
 	focus_mode = Control.FOCUS_NONE
 	clip_contents = true
+	_icon = TextureRect.new()
+	_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	add_child(_icon)
+	_icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_icon.offset_left = 4
+	_icon.offset_top = 4
+	_icon.offset_right = -4
+	_icon.offset_bottom = -4
 	_name = _label(Rect2(4, 18, -4, -18), 14, HORIZONTAL_ALIGNMENT_CENTER)
 	_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -58,15 +70,22 @@ func show_slot(slot: Dictionary) -> void:
 		_name.text = ""
 		_tier.text = ""
 		_count.text = ""
+		_icon.texture = null
+		tooltip_text = ""
 		_set_bg(Color(0.15, 0.17, 0.16, 0.9))
 		return
 	item_id = slot["id"]
 	_name.modulate = Color.WHITE
 	var def := Data.gd.item(item_id)
-	_name.text = Data.item_name(item_id)
+	_icon.texture = Data.item_icon(item_id)
+	# With an icon the name moves to the tooltip (details show it on tap anyway).
+	_name.text = "" if _icon.texture else Data.item_name(item_id)
+	tooltip_text = Data.item_name(item_id)
 	_tier.text = "T%d" % def.tier
 	_count.text = str(slot["count"]) if def.max_stack > 1 else ""
-	_set_bg(CATEGORY_COLORS.get(def.category, Color("444444")).lightened(0.08 * (def.tier - 1)))
+	var cat: Color = CATEGORY_COLORS.get(def.category, Color("444444"))
+	# Painted icons read best on a calm dark tile; name-only tiles brighten with tier.
+	_set_bg(cat.darkened(0.35) if _icon.texture else cat.lightened(0.08 * (def.tier - 1)))
 
 
 ## Durability of a worn item (shown when below 100 %; red when broken).
@@ -80,6 +99,7 @@ func show_durability(pct: float) -> void:
 
 ## Empty equipment slot with a label (e.g. "Weapon").
 func show_placeholder(text_value: String) -> void:
+	_icon.texture = null
 	_name.text = text_value
 	_name.modulate = Color(1, 1, 1, 0.45)
 
@@ -93,3 +113,18 @@ func _set_bg(color: Color) -> void:
 			sb.border_color = Color("ffe9a8")
 			sb.set_border_width_all(2)
 		add_theme_stylebox_override(state, sb)
+
+
+## Square icon for list rows (market, crafting), or null when the item has no icon yet.
+static func small_icon(id: StringName, px: int) -> TextureRect:
+	var tex := Data.item_icon(id)
+	if tex == null:
+		return null
+	var r := TextureRect.new()
+	r.texture = tex
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	r.custom_minimum_size = Vector2(px, px)
+	r.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return r

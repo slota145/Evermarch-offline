@@ -378,6 +378,9 @@ func _item_row(id: StringName, info: String) -> Control:
 	row.offset_left = 12
 	row.offset_right = -12
 	b.add_child(row)
+	var icon := ItemSlot.small_icon(id, 48)
+	if icon:
+		row.add_child(icon)
 	var name_l := Label.new()
 	name_l.text = Data.item_name(id)
 	name_l.add_theme_font_size_override("font_size", 20)

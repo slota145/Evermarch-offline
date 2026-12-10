@@ -3,6 +3,13 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-10: Ikony przedmiotów z Gemini
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-194 | Ikony przedmiotów są **malowane w Gemini** (zamiast renderu modeli 3D z ROADMAP): arkusz 6 tierów w siatce 3×2 na magentowym tle, prompty w `docs/ICON_PROMPTS.md`. Arkusze źródłowe w `concept-art/icon-sheets/<id>.jpg`, cięcie skryptem `tools/icons/slice_sheet.py` do `game/assets/icons/items/<id>_tN.png` (128 px, przezroczystość, wspólny kadr dla 6 tierów, żeby zostały różnice wielkości) | Autor wybrał Gemini; ikony wyglądają lepiej niż render prostych modeli i powstają szybko | Autor |
+| D-195 | Gra szuka ikony po id przedmiotu (`Data.item_icon`); bez pliku zostaje kafelek z nazwą, więc ikony można dodawać zestawami. Slot z ikoną ma ciemne tło kategorii (bez rozjaśniania wg tieru), nazwa idzie do podpowiedzi. Ikony także w wierszach rynku i craftingu | Stopniowe dodawanie bez psucia UI; jasne ikony (mythril) czytelne na ciemnym tle | Claude |
+
 ## 2026-12-10: G1, postać z modelu i widoczna zbroja
 
 | # | Decyzja | Uzasadnienie | Źródło |

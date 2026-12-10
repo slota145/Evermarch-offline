@@ -7,8 +7,10 @@ automatycznie wyciąć. Numerów tieru nie ma na ikonach, gra rysuje je sama.
 **Jak używać**
 - Kopiuj prompty po kolei, każdy w osobnej wiadomości (albo w nowym czacie, jeśli styl zacznie się rozjeżdżać).
 - Jeśli Gemini da inny układ niż 3×2, dopisz: `Keep exactly 6 icons in a 3 x 2 grid.`
-- Gotowe arkusze zapisuj jako `<id>.png` (np. `ore.png`, `sword.png`) i wrzuć do sesji lub repo:
-  pocięcie na pojedyncze ikony, usunięcie tła i podpięcie do gry zrobię skryptem.
+- Gotowe arkusze wrzuć do sesji (albo do `concept-art/icon-sheets/<id>.jpg`). Cięcie:
+  `python3 tools/icons/slice_sheet.py concept-art/icon-sheets/ore.jpg ore` (id to nazwa z nagłówka
+  zestawu bez `_t1–t6`), potem `godot --headless --path game --import`. Gra sama pokaże ikonę (D-195).
+- Gotowe zestawy: ruda, miecz, mikstura leczenia.
 - Najpierw wygeneruj 2–3 zestawy na próbę (np. ruda, miecz, mikstura leczenia) i sprawdź, czy styl pasuje.
 
 Kolejność metali w tierach: miedź, żelazo, kobalt, srebrzyt, gwiezdne żelazo, mythril.

@@ -137,7 +137,10 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
   - [ ] Hełmy skórzany i materiałowy, broń i tarcza w dłoniach, peleryna/plecak, kolor/zdobienia wg tieru (D-193)
 - [x] Z kodu: shader terenu, woda, niebo i oświetlenie (pora dnia), trawa, mgła/klimat stref; tryb dev `gfx`
   - [ ] Później: latarnie i światła w mieście nocą, deszcz/śnieg, ustawienie jakości (trawa, cienie) w opcjach
-- [ ] Ikony przedmiotów (render modeli do ikon) i odświeżony styl UI; **każdy materiał T1–T6 ma własną ikonę** (D-175)
+- [ ] Ikony przedmiotów (malowane w Gemini, D-194) i odświeżony styl UI; **każdy materiał T1–T6 ma własną ikonę** (D-175)
+  - [x] Potok ikon: prompty (`docs/ICON_PROMPTS.md`), cięcie arkuszy (`tools/icons/slice_sheet.py`), ikony w slotach, na rynku i w craftingu (D-195)
+  - [x] Pierwsze zestawy: ruda, miecz, mikstura leczenia (3/50)
+  - [ ] Pozostałe 47 zestawów
 
 ## G2: Biomy jak na grafikach koncepcyjnych 🏞️
 Cel: każdy biom wygląda „z tej samej rodziny” co grafiki w `concept-art/biomy/` (10–15), w budżecie telefonu.

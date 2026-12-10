@@ -12,6 +12,19 @@ func _ready() -> void:
 	Log.info("Data: %d items, %d recipes, %d node types" % [gd.items.size(), gd.recipes.size(), gd.nodes.size()])
 
 
+const ITEM_ICON_DIR := "res://assets/icons/items/"
+var _icons: Dictionary = {} # item id -> Texture2D or null (no icon yet)
+
+
+## Painted icon of an item (assets/icons/items/<id>.png), or null when it has none yet:
+## callers fall back to the coloured tile with the name.
+func item_icon(id: StringName) -> Texture2D:
+	if not _icons.has(id):
+		var path := ITEM_ICON_DIR + String(id) + ".png"
+		_icons[id] = load(path) as Texture2D if ResourceLoader.exists(path) else null
+	return _icons[id]
+
+
 ## Display name of an item (translated).
 func item_name(id: StringName) -> String:
 	var def := gd.item(id)

@@ -136,10 +136,13 @@ func _make_row(r: RecipeDef) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	panel.add_child(row)
+	var out_id: StringName = r.outputs.keys()[0]
+	var icon := ItemSlot.small_icon(out_id, 64)
+	if icon:
+		row.add_child(icon)
 	var info := VBoxContainer.new()
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(info)
-	var out_id: StringName = r.outputs.keys()[0]
 	var title := Label.new()
 	title.text = "%s ×%d" % [Data.item_name(out_id), r.outputs[out_id]]
 	title.add_theme_font_size_override("font_size", 22)
