@@ -3,6 +3,16 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-10: M10b, poziomy miast i rozbudowa
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-160 | Rozbudowa to **budynki z bonusami** stawiane po kolei na działkach; **poziom miasta = 1 + gotowe budynki** (1–5). Kolejność i koszty w `data/town_buildings.json`: Domy (deski i bloki T1, +8 mieszkańców), Karczma (T2 + tkanina, leczenie poza walką w mieście ×3), Magazyn (T3 + sztabki, opłaty rynkowe −50%), Cech rzemieślników (T4 + skóra, 15% surowców wraca przy wytwarzaniu w tym mieście) | Ankieta autora | Autor (ankieta) + Claude |
+| D-161 | **Zapłata jak na rynku**: miasto płaci 105% ceny rynkowej, co najmniej 110% i najwyżej 200% ceny bazowej, i zawsze więcej niż jego zwykły popyt. Dostawy przyjmuje tablica na placu budowy (gracz) albo stałe zlecenia kupna miasta na rynku (wszyscy: agenci, handlarze, gracz) | Ankieta autora; przy 110% bazowej budowa przegrywała ze zwykłym popytem miasta na deski i stała w miejscu | Autor (ankieta) + Claude |
+| D-162 | **Plac budowy**: rusztowania, budynek rośnie z postępem (co 5%), tablica przy drzwiach otwiera okno dostaw; po ukończeniu stoi gotowy budynek, a działka blokuje ruch | Ankieta autora | Autor (ankieta) |
+| D-163 | Miasta **tylko rosną** (bez utrzymania i upadku); zniszczenia mogą dojść z oblężeniami w M12 | Ankieta autora | Autor (ankieta) |
+| D-164 | Tempo bez gracza (seed 1): poziom 2 po ok. 6–7 dniach, poziom 3 po ok. 2 tygodniach. Dalej budowa staje na towarach, których w danym mieście nikt nie robi (np. bloki T3 w placówkach, skóra T4), i to jest okazja dla gracza | Gracz realnie przyspiesza rozwój, a miasta nie dochodzą do końca same | Claude |
+
 ## 2026-12-10: M10a, nowy układ miast
 
 | # | Decyzja | Uzasadnienie | Źródło |

@@ -9,11 +9,13 @@ var station_id: StringName
 
 
 ## `door`: point in front of the entrance (world); `rect`: the lot (world x, z).
-func setup(id: StringName, door: Vector3, color: Color, rect: Rect2, height: float = 4.5) -> void:
+## `interactive` false: a plain building (no station to use); `sign_text` replaces the station name.
+func setup(id: StringName, door: Vector3, color: Color, rect: Rect2, height: float = 4.5, interactive: bool = true, sign_text: String = "") -> void:
 	station_id = id
-	add_to_group(&"stations")
+	if interactive:
+		add_to_group(&"stations")
 	position = door
-	collision_layer = PhysicsLayers.WORLD | PhysicsLayers.STATION
+	collision_layer = PhysicsLayers.WORLD | (PhysicsLayers.STATION if interactive else 0)
 	var mid := rect.get_center()
 	var offset := Vector3(mid.x - door.x, 0, mid.y - door.z)
 	var size := Vector3(rect.size.x, height, rect.size.y)
@@ -32,7 +34,7 @@ func setup(id: StringName, door: Vector3, color: Color, rect: Rect2, height: flo
 		else Vector3(signf(to_door.x) * (size.x / 2 + 0.05), 0, 0)
 	_box(door_size, offset + edge + Vector3(0, 1.2, 0), Color("3a2a1e"))
 	var sign := Label3D.new()
-	sign.text = "STATION_" + String(id).to_upper()
+	sign.text = sign_text if not sign_text.is_empty() else "STATION_" + String(id).to_upper()
 	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	sign.font_size = 64
 	sign.pixel_size = 0.012

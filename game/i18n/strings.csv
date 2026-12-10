@@ -773,3 +773,27 @@ POTION_DESC,"%s (odnowienie %.0f s)","%s (cooldown %.0f s)"
 SKT_BUFF_RESIST_PCT,odporność magiczna +%d%% na %.0f s,magic resist +%d%% for %.0f s
 SKT_BUFF_ENERGY_REGEN,odnowa energii +%d/s na %.0f s,energy regen +%d/s for %.0f s
 SKT_CLEANSE,"usuwa spowolnienia, ogłuszenia i trucizny","removes slows, stuns and poisons"
+STATION_CONSTRUCTION,Plac budowy,Construction site
+BUILD_SITE_SIGN,Plac budowy,Construction site
+BUILD_TITLE,"Rozbudowa: %s (poziom %d/%d)","Growth: %s (level %d/%d)"
+BUILD_NOW,Teraz budujemy: %s,Now building: %s
+BUILD_HINT,"Miasto płaci za dostawy srebrem (więcej niż cena bazowa). Towary możesz też sprzedać na rynku do zleceń kupna miasta, tak jak robią to mieszkańcy.","The city pays for deliveries in silver (above the base price). You can also sell the goods on the market to the city's buy orders, like the residents do."
+BUILD_ROW,"%s: %d/%d · %d srebra/szt. · w torbie: %d","%s: %d/%d · %d silver each · in bag: %d"
+BUILD_DELIVER,Oddaj %d,Deliver %d
+BUILD_DELIVER_NONE,Brak,None
+BUILD_DELIVERED,"Oddano %d × %s, otrzymano %d srebra","Delivered %d × %s, received %d silver"
+BUILD_ALL_DONE,"Miasto osiągnęło najwyższy poziom. Na razie nic więcej nie budujemy.",The city has reached its highest level. Nothing more to build for now.
+BUILD_DONE_LIST,Gotowe budynki,Finished buildings
+BUILD_FX_AGENTS,+%d mieszkańców,+%d residents
+BUILD_FX_REGEN,"leczenie poza walką w mieście ×%.0f","out-of-combat healing in town ×%.0f"
+BUILD_FX_FEES,opłaty rynkowe −%d%%,market fees −%d%%
+BUILD_FX_RETURN,zwrot %d%% surowców przy wytwarzaniu w tym mieście,%d%% of materials returned when crafting in this city
+BUILD_ERR_NOTHING,Tu nic się nie buduje,Nothing is being built here
+BUILD_ERR_NOT_NEEDED,Ten towar nie jest już potrzebny,This good is no longer needed
+BUILDING_HOUSES,Domy,Houses
+BUILDING_TAVERN,Karczma,Tavern
+BUILDING_WAREHOUSE,Magazyn,Warehouse
+BUILDING_CRAFT_GUILD,Cech rzemieślników,Craft guild
+CITY_GREW,"%s osiąga poziom %d: %s!","%s reaches level %d: %s!"
+CRAFT_RETURNED,(zwrot: %d),(returned: %d)
+CRAFT_GUILD_NOTE,"Cech rzemieślników: %d%% surowców wraca przy wytwarzaniu.","Craft guild: %d%% of materials come back when crafting."

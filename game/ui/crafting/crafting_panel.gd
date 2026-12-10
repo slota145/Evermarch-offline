@@ -9,6 +9,8 @@ signal repair_requested
 
 ## Repair price of the active character's gear (set by the world; 0 = nothing to repair).
 var repair_cost: Callable
+## Share of inputs returned in this city (craft guild); set by the world.
+var return_rate: Callable
 
 var inventory: Inventory
 var station: StringName
@@ -56,6 +58,13 @@ func _rebuild() -> void:
 		c.queue_free()
 	if station == &"armory" and repair_cost.is_valid():
 		_list.add_child(_make_repair_row(int(repair_cost.call())))
+	var rate: float = return_rate.call() if return_rate.is_valid() else 0.0
+	if rate > 0.0:
+		var note := Label.new()
+		note.text = tr("CRAFT_GUILD_NOTE") % roundi(rate * 100.0)
+		note.add_theme_color_override("font_color", Color("b9d98a"))
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_list.add_child(note)
 	for r in Data.gd.recipes_for_station(station):
 		_list.add_child(_make_row(r))
 
@@ -127,10 +136,20 @@ func _make_row(r: RecipeDef) -> Control:
 
 
 func _craft(r: RecipeDef, times: int) -> void:
-	var err := Crafting.craft(inventory, r, times)
+	var rate: float = return_rate.call() if return_rate.is_valid() else 0.0
+	var before := {}
+	for id: StringName in r.inputs:
+		before[id] = inventory.count_of(id)
+	var err := Crafting.craft(inventory, r, times, rate, randf())
 	if not err.is_empty():
 		_status.text = tr(err)
 		return
 	var out_id: StringName = r.outputs.keys()[0]
 	_status.text = tr("CRAFT_DONE") % ["%d× %s" % [r.outputs[out_id] * times, Data.item_name(out_id)]]
+	if rate > 0.0:
+		var back := 0
+		for id: StringName in r.inputs:
+			back += inventory.count_of(id) - (int(before[id]) - r.inputs[id] * times)
+		if back > 0:
+			_status.text += "  " + tr("CRAFT_RETURNED") % back
 	crafted.emit(out_id, r.outputs[out_id] * times)

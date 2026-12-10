@@ -147,9 +147,10 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
 - [x] Miasta 64×64 m, 4 bramy z wieżami, plac targowy, ulice, kwartały, bank jako budynek
 - [x] Układ w danych (`town_layouts.json`, obrót o 90° na miasto), wolne działki pod rozwój
 - [x] Chodzenie po mieście wokół budynków (siatka + A*), wyjście najbliższą bramą; minimapa z budynkami; tryb dev: `goto`, `town`
-### M10b: Poziomy miast i projekty rozbudowy
-- [ ] Poziom miasta 1–5, projekty rozbudowy z zapotrzebowaniem na towary (dostawy gracza i agentów za srebro)
-- [ ] Nowe budynki na działkach wraz z poziomem
+### M10b: Poziomy miast i projekty rozbudowy ✅
+- [x] Poziom miasta 1–5, projekty rozbudowy z zapotrzebowaniem na towary (dostawy gracza i agentów za srebro)
+- [x] Nowe budynki na działkach wraz z poziomem: Domy, Karczma, Magazyn, Cech rzemieślników (plac budowy z postępem)
+- [x] Tryb dev: `growth`, `build [miasto] [all]`, `goto site`
 ### M10c: Skutki rozwoju
 - [ ] Zlecenia miejskie (kontrakty dostaw) dla gracza i agentów
 - [ ] Wpływ rozwoju miasta na ceny, usługi i populację agentów

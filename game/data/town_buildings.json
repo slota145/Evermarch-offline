@@ -1,0 +1,13 @@
+{
+ "_doc": "City growth (M10b): projects built one after another on the layout's plots. Goods are delivered by the player at the construction board or sold by anyone to the city's standing buy orders; the city pays market_premium x the market price, within pay_ratio..max_ratio x its base price. City level = 1 + finished projects. effects: agents (+residents), hp_regen_ooc_mult (player out-of-combat healing inside the walls), market_fee_mult (setup fee and sales tax), craft_return (share of inputs returned when the player crafts here).",
+ "pay_ratio": 1.1,
+ "market_premium": 1.05,
+ "max_ratio": 2.0,
+ "order_share": 0.125,
+ "projects": [
+  {"id": "houses", "plot": "sw_a", "height": 4.0, "color": "b08f6a", "cost": {"plank_t1": 3000, "block_t1": 3000}, "effects": {"agents": 8}},
+  {"id": "tavern", "plot": "se_b", "height": 5.0, "color": "a0785a", "cost": {"plank_t2": 1000, "block_t2": 1000, "cloth_t2": 400}, "effects": {"hp_regen_ooc_mult": 3.0}},
+  {"id": "warehouse", "plot": "sw_b", "height": 5.0, "color": "8a8270", "cost": {"plank_t3": 300, "block_t3": 300, "bar_t3": 200}, "effects": {"market_fee_mult": 0.5}},
+  {"id": "craft_guild", "plot": "sw_yard", "height": 7.0, "color": "7a6a8a", "cost": {"plank_t4": 100, "block_t4": 100, "bar_t4": 80, "leather_t4": 60}, "effects": {"craft_return": 0.15}}
+ ]
+}

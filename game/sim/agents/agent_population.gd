@@ -107,9 +107,36 @@ func populate(t: float) -> void:
 ## Simulated players living in a city (outposts can have fewer than the capital).
 func _city_agents(city_id: StringName) -> int:
 	var c: CityDef = data.cities.get(city_id)
-	if c and c.agents >= 0:
-		return c.agents
-	return int(_f("per_city", 0))
+	var base := c.agents if c and c.agents >= 0 else int(_f("per_city", 0))
+	var m: CityMarket = _markets.get(city_id)
+	return base + (roundi(m.growth.effect("agents")) if m and base > 0 else 0)
+
+
+## New residents move in after the city grew (houses): professions fill up to the plan.
+## Returns how many arrived.
+func grow_city(city_id: StringName, t: float) -> int:
+	if agents.filter(func(a: Agent) -> bool: return not a.owned).is_empty():
+		return 0 # no simulated population in this world
+	var have: Dictionary[StringName, int] = {}
+	var top := 0
+	for a in agents:
+		if a.city == city_id and not a.owned:
+			have[a.profession] = have.get(a.profession, 0) + 1
+		if String(a.id).begins_with("a"):
+			top = maxi(top, String(a.id).substr(1).to_int())
+	var plan: Dictionary[StringName, int] = {}
+	for prof in _profession_plan(_city_agents(city_id)):
+		plan[prof] = plan.get(prof, 0) + 1
+	var names: Array = _cfg.get("names", [])
+	var added := 0
+	for prof: StringName in plan:
+		for k in range(have.get(prof, 0), plan[prof]):
+			top += 1
+			var a := _new_agent(StringName("a%d" % top), prof, city_id)
+			a.display_name = str(names[(top - 1) % names.size()]) if not names.is_empty() else "Agent"
+			_start_agent(a, k, t)
+			added += 1
+	return added
 
 
 ## Tier, starting silver, tool and first task of a new simulated player

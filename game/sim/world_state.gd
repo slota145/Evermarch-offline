@@ -72,6 +72,10 @@ var _node_cursor: int = 0
 signal player_died(info: Dictionary)
 ## Sacks appeared / disappeared / changed.
 signal sacks_changed
+## A city finished a building (M10b) and reached `level`.
+signal city_grew(city: StringName, project: StringName, level: int)
+## Goods were delivered to a city's construction.
+signal city_progressed(city: StringName)
 ## The player picked up a sack (items: id -> count taken).
 signal sack_picked(items: Dictionary)
 ## A simulated player (or own character) fell: name, killer's name.
@@ -91,6 +95,8 @@ func _create_markets() -> void:
 	markets.clear()
 	for id in GameData.sorted_ids(data.cities.keys()):
 		markets[id] = CityMarket.new(data.cities[id], data, player_wallet, seed_value)
+		markets[id].growth.completed.connect(_on_city_grew.bind(id))
+		markets[id].growth.progressed.connect(func() -> void: city_progressed.emit(id))
 	population = AgentPopulation.new(data, nodes, markets, seed_value)
 	population.player_wallet = player_wallet
 	zones = ZoneMap.new(data)
@@ -422,6 +428,38 @@ func local_market() -> CityMarket:
 	return market(nearest_city(player_position))
 
 
+# --- City growth (M10b) ---------------------------------------------------------------
+
+func _on_city_grew(project: StringName, city_id: StringName) -> void:
+	var g := markets[city_id].growth
+	population.grow_city(city_id, econ_time)
+	city_grew.emit(city_id, project, g.level())
+
+
+## Effect of the buildings of the city the player stands in (`default` outside the walls).
+func town_effect(key: String, default: float) -> float:
+	var id := nearest_city(player_position)
+	if not data.cities[id].is_inside(player_position):
+		return default
+	return markets[id].growth.effect(key)
+
+
+## Delivers up to `amount` of `item` from the bag to the local city's construction.
+## Result: {error, delivered, silver}.
+func deliver_to_project(item: StringName, amount: int) -> Dictionary:
+	var m := local_market()
+	if m == null or m.growth.current().is_empty():
+		return {"error": "BUILD_ERR_NOTHING", "delivered": 0, "silver": 0}
+	var n := mini(mini(amount, player_inventory.count_of(item)), m.growth.remaining(item))
+	if n <= 0:
+		return {"error": "BUILD_ERR_NOT_NEEDED", "delivered": 0, "silver": 0}
+	var unit := m.growth.price(item)
+	player_inventory.remove(item, n)
+	player_wallet.add(unit * n)
+	m.growth.deliver(item, n)
+	return {"error": "", "delivered": n, "silver": unit * n}
+
+
 ## The starting city (new characters, the default spawn): rules "start_city", else
 ## the first city by id.
 func home_city() -> StringName:
@@ -666,6 +704,7 @@ func _update_combat(now: float) -> void:
 			player_unit.hp = player_unit.max_hp
 		return
 	player_unit.position = player_position
+	player_unit.hp_regen_ooc = float(data.combat.get("player", {}).get("hp_regen_ooc", 30.0)) * town_effect("hp_regen_ooc_mult", 1.0)
 	var p0 := Perf.now()
 	combat.update(now)
 	Perf.add("sim: walka (z reakcjami)", p0)
@@ -685,6 +724,7 @@ func _warm_up(at: float) -> void:
 	for m: CityMarket in markets.values():
 		m.traders.next_step = start
 		m.buyer.next_step = start
+		m.growth.next_step = start
 		m.now = start
 	population.populate(start)
 	econ_time = start
