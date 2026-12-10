@@ -128,7 +128,8 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
   - [x] Nazwane materiały T1–T6 (miedź…smocza stal, brzoza…srebrny jesion itd.), żyła barwiona kolorem metalu (D-173)
   - [ ] **Własny model dla każdego materiału** (D-175): 6 metali, 6 drzew, 6 skał, 6 roślin włóknistych, 6 ziół
 - [ ] Założony ekwipunek widoczny na postaci (broń i tarcza w dłoniach, części zbroi, rękawice, peleryna/plecak; kolor/zdobienia wg tieru) – też u agentów
-- [ ] Z kodu: shader terenu, woda, niebo i oświetlenie, trawa, mgła/klimat stref (Mroczny las)
+- [x] Z kodu: shader terenu, woda, niebo i oświetlenie (pora dnia), trawa, mgła/klimat stref; tryb dev `gfx`
+  - [ ] Później: latarnie i światła w mieście nocą, deszcz/śnieg, ustawienie jakości (trawa, cienie) w opcjach
 - [ ] Ikony przedmiotów (render modeli do ikon) i odświeżony styl UI; **każdy materiał T1–T6 ma własną ikonę** (D-175)
 
 ## M9a: Nowe bronie ✅
@@ -199,6 +200,7 @@ najpierw to, co widać najczęściej (postacie, potwory), potem budynki, unikaln
 
 ## Później / pomysły
 - Latające wierzchowce (zmiana kamery, szybka podróż)
+- **Ubrania profesji** (np. fartuch kowala, rękawice garbarza): jeszcze szybsze wytwarzanie i zbieranie, większy zwrot (pomysł autora po M10d)
 - Rolnictwo i hodowla, domy graczy
 - Wydarzenia świata (inwazje, karawany, sezony)
 - Wiele światów / ustawienia generowania świata

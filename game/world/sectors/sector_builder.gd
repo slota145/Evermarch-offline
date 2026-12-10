@@ -19,7 +19,7 @@ const DECOR_MAX := 600
 ## Decor meshes are centred: lift each kind so it stands on the ground.
 ## Decor kinds drawn as several meshes (same transforms).
 const DECOR_PARTS := {"oak": ["oak_trunk", "oak_crown"], "dead_tree": ["dead_tree"]}
-const DECOR_LIFT := {"oak_trunk": 1.1, "oak_crown": 3.0, "dead_tree": 1.3, "grass": 0.2, "fern": 0.18, "flower": 0.25, "snow_pine": 1.35, "reed": 0.5,
+const DECOR_LIFT := {"oak_trunk": 1.1, "oak_crown": 3.0, "dead_tree": 1.3, "grass": 0.0, "fern": 0.18, "flower": 0.25, "snow_pine": 1.35, "reed": 0.5,
 	"cactus": 0.75, "bush": 0.22, "dry_bush": 0.12, "pebble": 0.06}
 
 static var _decor_meshes: Dictionary = {}
@@ -256,26 +256,25 @@ static func _terrain(data: Dictionary) -> MeshInstance3D:
 	return inst
 
 
-static var _terrain_mat: StandardMaterial3D
-static var _water_mat: StandardMaterial3D
+static var _terrain_mat: ShaderMaterial
+static var _water_mat: ShaderMaterial
+## Wind sway per decor part (data/visuals.json "wind"); set by the streamer.
+static var wind: Dictionary = {}
+## Local height that stays still when a decor mesh sways (meshes are centred).
+const DECOR_PIVOT := {"oak_crown": -1.2, "bush": -0.4, "fern": -0.2, "reed": -0.55, "flower": -0.5, "snow_pine": -1.4}
 
 
-static func _terrain_material() -> StandardMaterial3D:
+static func _terrain_material() -> ShaderMaterial:
 	if _terrain_mat == null:
-		_terrain_mat = StandardMaterial3D.new()
-		_terrain_mat.vertex_color_use_as_albedo = true
-		_terrain_mat.vertex_color_is_srgb = true
-		_terrain_mat.roughness = 1.0
+		_terrain_mat = ShaderMaterial.new()
+		_terrain_mat.shader = preload("res://world/environment/terrain.gdshader")
 	return _terrain_mat
 
 
 static func _water(rect: Rect2) -> MeshInstance3D:
 	if _water_mat == null:
-		_water_mat = StandardMaterial3D.new()
-		_water_mat.albedo_color = WATER
-		_water_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		_water_mat.roughness = 0.15
-		_water_mat.metallic_specular = 0.8
+		_water_mat = ShaderMaterial.new()
+		_water_mat.shader = preload("res://world/environment/water.gdshader")
 	var plane := PlaneMesh.new()
 	plane.size = rect.size
 	plane.material = _water_mat
@@ -306,14 +305,34 @@ static func _multimesh(kind: String, buffer: PackedFloat32Array, decor_colors: D
 static func _decor_mesh(kind: String, color: Color) -> Mesh:
 	if _decor_meshes.has(kind):
 		return _decor_meshes[kind]
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.roughness = 1.0
+	if kind == "grass":
+		var gm := ShaderMaterial.new()
+		gm.shader = preload("res://world/environment/grass.gdshader")
+		gm.set_shader_parameter("use_instance_color", false)
+		gm.set_shader_parameter("fallback_color", color)
+		gm.set_shader_parameter("wind", float(wind.get("grass", 0.12)))
+		var clump := GrassField.clump_mesh(0.55)
+		clump.surface_set_material(0, gm)
+		_decor_meshes[kind] = clump
+		return clump
+	var mat: Material
+	if DECOR_PIVOT.has(kind):
+		var sm := ShaderMaterial.new()
+		sm.shader = preload("res://world/environment/decor.gdshader")
+		sm.set_shader_parameter("albedo", color)
+		sm.set_shader_parameter("sway", float(wind.get(kind, 0.05)))
+		sm.set_shader_parameter("pivot_y", float(DECOR_PIVOT[kind]))
+		mat = sm
+	else:
+		var st := StandardMaterial3D.new()
+		st.albedo_color = color
+		st.roughness = 1.0
+		mat = st
 	var mesh: PrimitiveMesh
 	match kind:
-		"grass", "fern":
+		"fern":
 			var m := PrismMesh.new()
-			m.size = Vector3(0.35, 0.45, 0.12) if kind == "grass" else Vector3(0.6, 0.4, 0.5)
+			m.size = Vector3(0.6, 0.4, 0.5)
 			mesh = m
 		"bush", "dry_bush":
 			var m := SphereMesh.new()
