@@ -18,6 +18,20 @@ Po zmianie `.glb` uruchom `godot --headless --path game --import`.
 Konwencje: płaskie cieniowanie, kolory w kolorach wierzchołków (atrybut `Col`, bez UV i tekstur),
 jeden materiał na obiekt (`Rock` / `Ore`) – w grze materiały i tak podmienia kod.
 
+## Drzewa CC0 odchudzone na telefon
+
+Drzewa z Quaternius Stylized Nature MegaKit (CC0, `ASSETS.md`): kora ma większość trójkątów, a kamera z góry
+prawie jej nie widzi. Skrypt upraszcza tylko korę (Decimate do podanej liczby trójkątów) i usuwa normal mapy:
+
+```
+blender -b -P tools/models/slim_trees.py -- <MegaKit>/glTF game/assets/nature/trees \
+  CommonTree_2:400 CommonTree_3:400 CommonTree_4:400 CommonTree_5:400 \
+  Pine_1:300 Pine_2:300 Pine_4:300 Pine_5:300 DeadTree_1:900 DeadTree_2:900 DeadTree_3:900
+```
+
+Potem zmniejsz tekstury do 512 px. Trójkąty: drzewa liściaste ~1400–2200, sosny ~1400–1600, martwe ~1100–1300
+(wcześniej 3200–6600).
+
 ## Eksperyment: postać modułowa (poza grą)
 
 ```

@@ -148,11 +148,12 @@
     "grass": 160,
     "bush": 104,
     "fern": 120,
-    "oak": 104,
+    "oak": 80,
     "mossy_rock": 24,
     "log": 18,
     "stump": 12,
-    "mushroom": 40
+    "mushroom": 40,
+    "pine": 30
    }
   },
   "H": {
@@ -182,7 +183,8 @@
     "pebble": 96,
     "bush": 24,
     "rock": 40,
-    "stump": 6
+    "stump": 6,
+    "pine": 14
    }
   },
   "S": {

@@ -33,8 +33,12 @@
 	},
 	"grass": {"radius": 30.0, "chunk": 10.0, "chunks_per_frame": 2, "wind": 0.12},
 	"wind": {"bush": 0.04, "oak_crown": 0.07, "fern": 0.08, "reed": 0.16, "flower": 0.05, "snow_pine": 0.03, "grass": 0.12},
-	"_decor_models": "Decor kinds drawn with CC0 models (assets/nature, see ASSETS.md): model files under res://assets/nature/ (one is picked per spot), scale, lift (m), sway (wind, by local height squared), shadow, water (floats on open water), tint (multiplies the colours), shore (only near water), mesh 'cattail' (built in code instead of a file). Other kinds stay greybox shapes from code.",
+	"_decor_models": "Decor kinds drawn with CC0 models (assets/nature, see ASSETS.md): model files under res://assets/nature/ (one is picked per spot), scale, lift (m), sway (wind, by local height squared), shadow, water (floats on open water), tint (multiplies the colours), shore (only near water), mesh 'cattail' (built in code instead of a file), snow (0..1 white cover on faces looking up). Other kinds stay greybox shapes from code.",
 	"decor_models": {
+		"oak": {"models": ["trees/CommonTree_3.gltf", "trees/CommonTree_4.gltf", "trees/CommonTree_5.gltf", "trees/CommonTree_2.gltf"], "scale": 0.7, "lift": -0.1, "sway": 0.0012, "shadow": true},
+		"pine": {"models": ["trees/Pine_1.gltf", "trees/Pine_2.gltf", "trees/Pine_4.gltf", "trees/Pine_5.gltf"], "scale": 0.75, "lift": -0.1, "sway": 0.001, "shadow": true},
+		"snow_pine": {"models": ["trees/Pine_1.gltf", "trees/Pine_2.gltf", "trees/Pine_4.gltf"], "scale": 0.7, "lift": -0.1, "sway": 0.0008, "shadow": true, "snow": 0.55, "tint": "a0bcb0"},
+		"dead_tree": {"models": ["trees/DeadTree_1.gltf", "trees/DeadTree_2.gltf", "trees/DeadTree_3.gltf"], "scale": 0.42, "lift": -0.1, "shadow": true},
 		"bush": {"models": ["megakit/Bush_Common.gltf", "megakit/Bush_Common_Flowers.gltf"], "scale": 0.75, "lift": -0.1, "sway": 0.02, "shadow": true},
 		"flower": {"models": ["megakit/Flower_3_Group.gltf", "megakit/Flower_4_Group.gltf", "megakit/Clover_1.gltf"], "scale": 0.55, "sway": 0.03},
 		"fern": {"models": ["megakit/Fern_1.gltf", "megakit/Plant_1_Big.gltf", "megakit/Plant_7_Big.gltf"], "scale": 0.3, "sway": 0.01},
