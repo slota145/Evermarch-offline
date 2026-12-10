@@ -3,6 +3,15 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-10: G1, świat z kodu (teren, woda, niebo, trawa, mgła)
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-179 | Ta sesja robi w G1 **świat z kodu**; modele postaci i węzłów robi równolegle inna sesja | Ankieta autora; brak kolizji między sesjami | Autor (ankieta) |
+| D-180 | **Pora dnia** wyłącznie dla wyglądu: pełna doba trwa **40 min gry**, start o 9:00. Noc (20:30–5:00) jest rozjaśniona światłem księżyca, żeby dało się grać. Kolory nieba, słońca i otoczenia to klucze w `data/visuals.json`. Na razie pora dnia nie wpływa na rozgrywkę | Klimat bez zmian w symulacji; czytelność na telefonie | Claude |
+| D-181 | **Mgła** ma kolor i gęstość biomu, na którym stoi gracz (las i bagna gęściej). **Klimat stref**: w czerwonej strefie mgła jest lekko czerwonawa, w czarnej ciemna i gęsta, a światło przygaszone. Przejścia między obszarami są płynne | „Mgła/klimat stref” z planu; mgła przy okazji ukrywa brzeg wczytanych sektorów | Claude |
+| D-182 | Zamiast tekstur są shadery: **teren** (kolory wierzchołków jak dotąd plus proceduralne plamy, ziarno i warstwy skał na stokach), **woda** (zmarszczki, kolor wg głębokości i piana przy brzegu z bufora głębi) oraz **wiatr** dla krzewów, koron drzew, trzcin i paproci. **Gęsta trawa** rośnie wokół gracza w promieniu 30 m: kępy po 5 źdźbeł, w kawałkach 10×10 m, z gęstością i kolorem wg biomu; na śniegu i pustyni jej nie ma. Tryb dev `gfx` wyłącza trawę, mgłę i cienie oraz ustawia porę dnia | Brak zależności i plików graficznych; koszt na telefonie pod kontrolą, a gęstość zmienia się w danych | Claude |
+
 ## 2026-12-10: M10d, ulepszenia warsztatów
 
 | # | Decyzja | Uzasadnienie | Źródło |

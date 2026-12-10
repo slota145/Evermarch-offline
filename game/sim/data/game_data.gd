@@ -38,6 +38,8 @@ var world: Dictionary = {}
 var town_buildings: Dictionary = {}
 ## City contracts on the notice boards (data/contracts.json).
 var contracts: Dictionary = {}
+## Looks of the world (data/visuals.json): time of day, fog, grass, wind.
+var visuals: Dictionary = {}
 
 
 static func load_from_dir(dir: String = DATA_DIR) -> GameData:
@@ -57,6 +59,9 @@ static func load_from_dir(dir: String = DATA_DIR) -> GameData:
 	var tb: Variant = _read_json(dir.path_join("town_buildings.json"))
 	if tb is Dictionary:
 		gd.town_buildings = tb
+	var vis: Variant = _read_json(dir.path_join("visuals.json"))
+	if vis is Dictionary:
+		gd.visuals = vis
 	var ct: Variant = _read_json(dir.path_join("contracts.json"))
 	if ct is Dictionary:
 		gd.contracts = ct

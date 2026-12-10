@@ -154,6 +154,17 @@ torbie, specjalizacje w oknie umiejętności, naprawa w zbrojowni, PK w menu pau
   Wytwarzanie gracza to `WorldState.craft_job` (`start_craft` / `cancel_craft`, partia w `update`, sygnały
   `crafted` / `craft_stopped`); `CraftingPanel` tylko o nie prosi i pokazuje postęp.
 
+## Wygląd świata (G1)
+
+- `data/visuals.json`: pora dnia (klucze kolorów), mgła i trawa per biom, klimat stref, wiatr. Ładowane do `GameData.visuals`.
+- `core/DayCycle` (czysty, testowany): godzina z `GameClock.sim_time`, interpolacja kluczy, kąty słońca i księżyca.
+- `world/environment/WorldLighting`: `WorldEnvironment` (ProceduralSky, mgła wykładnicza), słońce/księżyc;
+  co 0,5 s czyta biom i strefę pod graczem, płynnie zmienia mgłę i światło.
+- `world/environment/GrassField`: kawałki 10×10 m z `MultiMesh` (kolor per instancja) w promieniu wokół gracza, 2 na klatkę.
+- Shadery: `terrain.gdshader` (kolory wierzchołków + szczegół proceduralny), `water.gdshader` (głębia z
+  `hint_depth_texture`, osobny wzór dla renderera Compatibility), `grass.gdshader`, `decor.gdshader` (wiatr).
+  `SectorBuilder` używa ich dla terenu, wody i dekoracji.
+
 ## Efekty walki (M7c)
 
 - `SkillDef.fx` (z `combat.json`): opis efektu umiejętności; `GameData` sprawdza typy.

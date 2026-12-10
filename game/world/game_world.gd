@@ -30,6 +30,8 @@ var _aim_indicator: TelegraphView
 var _aim_skill: StringName = &""
 var _aim_slot: int = 0
 var streamer: SectorStreamer
+var lighting: WorldLighting
+var grass: GrassField
 var map_panel: WorldMapPanel
 var map_texture: Texture2D
 var _map_task: int = -1
@@ -56,7 +58,6 @@ func _ready() -> void:
 	if Game.world == null: # scene started directly (editor / tests)
 		Game.world = WorldState.create_new(Data.gd, 1)
 	world = Game.world
-	_build_environment()
 	world.generate_world()
 	Ground.map = world.map
 	if not Game.pending_save.is_empty():
@@ -87,11 +88,17 @@ func _ready() -> void:
 		player.router = world.map.route
 		player.walkable = world.map.is_walkable
 	add_child(player)
+	_build_environment()
+	SectorBuilder.wind = world.data.visuals.get("wind", {})
 	streamer = SectorStreamer.new()
 	streamer.name = "Sectors"
 	streamer.setup(world, player)
 	add_child(streamer)
 	streamer.load_around_now(player.global_position)
+	grass = GrassField.new()
+	grass.name = "Grass"
+	grass.setup(world.map, player, world.data.visuals, world.seed_value)
+	add_child(grass)
 	player.destination_changed.connect(_on_destination_changed)
 
 	camera_rig = CameraRig.new()
@@ -907,21 +914,10 @@ static func _flat(p: Vector3) -> Vector3:
 
 
 func _build_environment() -> void:
-	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("8fb8c9")
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("c9d6dc")
-	env.ambient_light_energy = 0.35
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	var we := WorldEnvironment.new()
-	we.environment = env
-	add_child(we)
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-55, -35, 0)
-	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 60.0
-	add_child(sun)
+	lighting = WorldLighting.new()
+	lighting.name = "Lighting"
+	add_child(lighting)
+	lighting.setup(world, player)
 
 
 # --- Dev commands ------------------------------------------------------------
@@ -932,7 +928,7 @@ const DEV_COMMANDS: PackedStringArray = ["tp", "speed", "pos", "give", "items", 
 	"chars", "newchar", "switchchar", "activity", "invite", "dismiss", "party",
 	"god", "heal", "gear", "tpcamp", "killnear", "monsters",
 	"zone", "tpzone", "pk", "mastery", "durability", "sack", "fighters", "bandit",
-	"sector", "tpsector", "worldmap", "camps", "tpcity", "mount", "caravans", "wear", "potion", "goto", "town", "growth", "build", "upgrade", "contracts", "contractsrefresh", "contractdone"]
+	"sector", "tpsector", "worldmap", "camps", "tpcity", "mount", "caravans", "wear", "potion", "goto", "town", "growth", "build", "upgrade", "gfx", "contracts", "contractsrefresh", "contractdone"]
 
 
 func _register_dev_commands() -> void:
@@ -988,6 +984,7 @@ func _register_dev_commands() -> void:
 	DevConsole.register("contractdone", _cmd_contract_done, "Fill the player's contracts (hunts done, goods put in the bag)")
 	DevConsole.register("growth", _cmd_growth, "City levels and construction progress", "[city]")
 	DevConsole.register("upgrade", _cmd_upgrade, "Set a workshop's level in the nearest city (needs the craft guild for deliveries)", "<station> [level]")
+	DevConsole.register("gfx", _cmd_gfx, "World looks: time of day, fog, grass, shadows", "[time <hour>|clock|cycle <min>|fog|grass|shadows]")
 	DevConsole.register("build", _cmd_build, "Finish the current construction (nearest or given city; all = every project)", "[city] [all]")
 	DevConsole.register("wear", _cmd_wear, "Get an item and put it on", "<item_id>")
 	DevConsole.register("camps", _cmd_camps, "Wild monster camps (nearest first)", "[count]")
@@ -1489,6 +1486,33 @@ func _cmd_growth(args: PackedStringArray) -> String:
 			line += "\n  workshops: " + ", ".join(lv)
 		lines.append(line)
 	return "\n".join(lines)
+
+
+func _cmd_gfx(args: PackedStringArray) -> String:
+	var what := args[0] if not args.is_empty() else ""
+	match what:
+		"time":
+			if args.size() < 2 or not args[1].is_valid_float():
+				return "Usage: gfx time <hour 0-24>"
+			lighting.frozen_hour = fposmod(args[1].to_float(), 24.0)
+		"clock":
+			lighting.frozen_hour = -1.0
+		"cycle":
+			if args.size() > 1 and args[1].is_valid_float():
+				lighting.cycle.cycle_minutes = maxf(0.1, args[1].to_float())
+		"fog":
+			lighting.fog_on = not lighting.fog_on
+		"grass":
+			grass.enabled = not grass.enabled
+		"shadows":
+			lighting.sun.shadow_enabled = not lighting.sun.shadow_enabled
+		"":
+			pass
+		_:
+			return "Usage: gfx [time <hour>|clock|cycle <min>|fog|grass|shadows]"
+	return "hour %.1f%s, day %.0f min, fog %s, grass %s (%d chunks), shadows %s" % [lighting.hour(),
+		" (frozen)" if lighting.frozen_hour >= 0.0 else "", lighting.cycle.cycle_minutes, lighting.fog_on, grass.enabled,
+		grass.get_child_count(), lighting.sun.shadow_enabled]
 
 
 func _cmd_upgrade(args: PackedStringArray) -> String:
