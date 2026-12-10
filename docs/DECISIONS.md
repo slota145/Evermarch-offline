@@ -3,6 +3,12 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-10: Mythril jako metal T6
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-189 | Metal T6 to **mythril** (ruda i sztabka mythrilu) zamiast smoczej stali (zmienia D-173). Żyła ma jasny, srebrzysto-niebieski kolor i **lekko świeci** – pole `glow` w `resource_nodes.json` (siła emisji materiału, bez źródła światła, więc tanie na telefonie) | Autor chciał bajkowy, rozpoznawalny metal najwyższego tieru; świecenie wyróżnia żyłę z daleka | Autor |
+
 ## 2026-12-10: G1, ozdoby i zwierzęta z paczek CC0
 
 | # | Decyzja | Uzasadnienie | Źródło |
@@ -35,7 +41,7 @@ Najnowsze na górze.
 
 | # | Decyzja | Uzasadnienie | Źródło |
 |---|---|---|---|
-| D-173 | Każdy tier surowca to **osobny, nazwany materiał** (tier nadal w nazwie). Metale: miedź, żelazo, kobalt, srebrzyt, gwiezdne żelazo, smocza stal. Drewno: brzoza, sosna, dąb, cis, żelazodrzew, srebrny jesion. Kamień: wapień, piaskowiec, granit, bazalt, marmur, obsydian. Włókno: len, konopie, bawełna, srebrna pokrzywa, nocny jedwab, gwiezdny len. Zioła: rumianek, szałwia, dziurawiec, arnika, krwawnik księżycowy, smoczy kwiat. Skóry wg grubości: cienka, lekka, średnia, gruba, twarda, pancerna | Klimat świata i czytelność tieru; przetworzone dostają nazwy od materiału (sztabka miedzi, deska dębowa, tkanina lniana, gruba skóra garbowana) | Autor (ankieta) |
+| D-173 | Każdy tier surowca to **osobny, nazwany materiał** (tier nadal w nazwie). Metale: miedź, żelazo, kobalt, srebrzyt, gwiezdne żelazo, smocza stal (od D-189: mythril). Drewno: brzoza, sosna, dąb, cis, żelazodrzew, srebrny jesion. Kamień: wapień, piaskowiec, granit, bazalt, marmur, obsydian. Włókno: len, konopie, bawełna, srebrna pokrzywa, nocny jedwab, gwiezdny len. Zioła: rumianek, szałwia, dziurawiec, arnika, krwawnik księżycowy, smoczy kwiat. Skóry wg grubości: cienka, lekka, średnia, gruba, twarda, pancerna | Klimat świata i czytelność tieru; przetworzone dostają nazwy od materiału (sztabka miedzi, deska dębowa, tkanina lniana, gruba skóra garbowana) | Autor (ankieta) |
 | D-174 | Nazwy i kolory węzłów per tier w `tools/gen_items.py` (listy po 6); żyła rudy barwiona kolorem metalu z `resource_nodes.json` | Dane zamiast kodu, jedno miejsce zmian | Claude |
 | D-175 | **Każdy materiał dostanie własny model węzła i własną ikonę** (G1/G2); do tego czasu modele współdzielą kształt i różnią się kolorem | Decyzja autora | Autor |
 

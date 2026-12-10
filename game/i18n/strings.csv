@@ -459,7 +459,7 @@ ITEM_STONE_T5,Marmur T5,Marble T5
 ITEM_STONE_T6,Obsydian T6,Obsidian T6
 ITEM_ORE_T4,Ruda srebrzytu T4,Silverite ore T4
 ITEM_ORE_T5,Ruda gwiezdnego żelaza T5,Stariron ore T5
-ITEM_ORE_T6,Ruda smoczej stali T6,Dragonsteel ore T6
+ITEM_ORE_T6,Ruda mythrilu T6,Mythril ore T6
 ITEM_FIBER_T1,Len T1,Flax T1
 ITEM_FIBER_T2,Konopie T2,Hemp T2
 ITEM_FIBER_T3,Bawełna T3,Cotton T3
@@ -483,7 +483,7 @@ ITEM_BLOCK_T5,Blok marmurowy T5,Marble block T5
 ITEM_BLOCK_T6,Blok obsydianowy T6,Obsidian block T6
 ITEM_BAR_T4,Sztabka srebrzytu T4,Silverite bar T4
 ITEM_BAR_T5,Sztabka gwiezdnego żelaza T5,Stariron bar T5
-ITEM_BAR_T6,Sztabka smoczej stali T6,Dragonsteel bar T6
+ITEM_BAR_T6,Sztabka mythrilu T6,Mythril bar T6
 ITEM_CLOTH_T4,Tkanina pokrzywowa T4,Nettle cloth T4
 ITEM_CLOTH_T5,Tkanina z nocnego jedwabiu T5,Nightsilk cloth T5
 ITEM_CLOTH_T6,Tkanina z gwiezdnego lnu T6,Starlinen T6

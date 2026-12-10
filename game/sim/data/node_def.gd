@@ -12,6 +12,7 @@ var yield_count: int = 1
 var gather_time: float = 2.0 # seconds per gather with a same-tier tool
 var respawn_time: float = 120.0 # sim seconds
 var color: Color = Color.GRAY
+var glow: float = 0.0 # self-illumination strength of the vein (0 = none; visual only)
 
 
 static func from_dict(d: Dictionary) -> NodeDef:
@@ -26,4 +27,5 @@ static func from_dict(d: Dictionary) -> NodeDef:
 	n.gather_time = float(d.get("gather_time", 2.0))
 	n.respawn_time = float(d.get("respawn_time", 120.0))
 	n.color = Color(str(d.get("color", "888888")))
+	n.glow = clampf(float(d.get("glow", 0.0)), 0.0, 4.0)
 	return n

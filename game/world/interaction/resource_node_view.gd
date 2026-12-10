@@ -169,5 +169,9 @@ static func _ore_material(def: NodeDef) -> StandardMaterial3D:
 		mat.albedo_color = Color(c.r * k, c.g * k, c.b * k)
 		mat.metallic = 0.35
 		mat.roughness = 0.45
+		if def.glow > 0.0: # e.g. mythril: a soft light of its own, cheap (no light node)
+			mat.emission_enabled = true
+			mat.emission = c.lerp(Color.WHITE, 0.5)
+			mat.emission_energy_multiplier = def.glow
 		_ore_mats[def.id] = mat
 	return mat
