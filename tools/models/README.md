@@ -86,7 +86,13 @@ Klipy Tripo nałożone (retarget) na szkielet ciała `body_rigged.glb`, każdy j
 (sam szkielet, bez siatki):
 - z gotowych presetów Tripo: `idle`, `walk`, `run`, `hit` (`hit_to_body_01`), `death` (`fall`), `spell` (`cast_a_spell`);
 - wygenerowane z opisu (Tripo text-to-motion), bo presety `slash`/`chop`/`dig` to w praktyce schylanie się:
-  `attack` (cięcie mieczem), `woodcut` (rąbanie siekierą), `mine` (kilof), `gather` (zbieranie roślin z ziemi).
+  `attack` (cięcie mieczem), `gather` (zbieranie roślin z ziemi);
+- ułożone ręcznie skryptem `tools/models/make_tool_anims.py` (`blender -b -P make_tool_anims.py -- body.glb mine|woodcut out.glb [--preview out.png]`),
+  bo text-to-motion nie daje powtarzalnych ruchów z narzędziem: `mine` (kilof znad głowy w dół, ruda i kamień)
+  i `woodcut` (siekiera z nad prawego barku skośnie w pień). Obie dłonie trzymają wirtualny trzonek (IK), dłonie
+  przedłużają przedramię i tylko obracają się wnętrzem do trzonka (obrót rozłożony na kości skrętne przedramienia,
+  więc nadgarstek się nie rwie), palce zaciśnięte, stopy przypięte, tułów się pochyla, biodra opadają przy uderzeniu.
+  Pętle 1,25–1,33 s. Kości dłoni Tripo nie są lustrzane: wnętrze dłoni to +Z prawej i −Z lewej.
 - `tools/models/add_animations.py` (`blender -b fitted.blend -P add_animations.py -- out.glb clips/*.glb [--in-place walk,run] [--blend out.blend]`)
   dokłada klipy do postaci z `fit_armor.py` (jedna ścieżka NLA na klip = osobne animacje w glb). `--in-place`
   usuwa przesunięcie biodra w chodzie i biegu (w grze ruchem steruje nawigacja). Gdy szkielet postaci ma inną
@@ -95,4 +101,5 @@ Klipy Tripo nałożone (retarget) na szkielet ciała `body_rigged.glb`, każdy j
 - `body_armor_animated.glb`, `dwarf_armor_animated.glb`, `adventurer_armor_animated.glb`: postać ze zbroją w slotach
   i 10 animacjami (sprawdzone importem w Godot 4.7: 10 animacji, 9 części postaci).
 - Podgląd: `blender -b out.blend -P tools/models/render_animations.py -- out.png [--frames 6]` (wiersz = klip):
-  `animations_sheet.jpg`, `animations_on_dwarf.jpg`, `animations_on_adventurer.jpg`; film `animations_preview.mp4`.
+  `animations_sheet.jpg`, `animations_on_dwarf.jpg`, `animations_on_adventurer.jpg`; film `animations_preview.mp4`
+  (starsza wersja rąbania i kopania); `tools_preview.mp4`: nowe `mine` i `woodcut` z narzędziem w dłoniach.
