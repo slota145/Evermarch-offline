@@ -3,6 +3,15 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-10: M9c, alchemia
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-149 | **6 mikstur T1–T6**: leczenie (natychmiast + w czasie), energia (+energia i odnowa), odporność (+30% pancerza i odporności magicznej na 15 s), siła (+15% obrażeń na 15 s), szybkość (+30% na 10 s), oczyszczenie (zdejmuje spowolnienia, ogłuszenia i trucizny + małe leczenie). Moc leczenia/energii rośnie jak sprzęt (`tier_mult`), wzmocnienia +10% na tier | Ankieta autora: 6 rodzajów | Autor (ankieta) |
+| D-150 | Nowe stanowisko **stół alchemika** w każdym mieście; mikstura = zioła tieru + dodatek tego samego tieru (włókno, ruda, skóra, kamień), **3 sztuki z jednego wytworzenia** | Zioła dostają główne zastosowanie; partie jak w Albionie | Claude |
+| D-151 | **Dwa sloty mikstur**: w torbie wybierasz miksturę i „Do slotu 1/2” (slot wskazuje rodzaj, pije się z torby); dwa przyciski na HUD (klawisze 7 i 8) pokazują liczbę sztuk i odnowienie; **odnowienie 30 s osobno dla każdego slotu** | Ankieta autora: dwa sloty | Autor (ankieta) + Claude |
+| D-152 | Agenci-alchemicy (stół alchemika); miasta kupują mikstury leczenia T1–T3, sklep sprzedaje leczenie i energię T1 | Mikstury mają rynek od początku | Claude |
+
 ## 2026-12-10: M9b, ręka pomocnicza, rękawice, plecy
 
 | # | Decyzja | Uzasadnienie | Źródło |

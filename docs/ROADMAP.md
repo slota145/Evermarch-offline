@@ -138,9 +138,9 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
 - [x] Nowe sloty: **rękawice** oraz **plecy** (peleryna albo plecak – plecak zwiększa udźwig i torbę)
 - [x] Receptury (zbrojownia, tkalnia, garbarnia), sklep miejski T1; agenci-wojownicy noszą rękawice; tryb dev: `wear <przedmiot>`
 
-## M9c: Alchemia 🟩🟨
-- [ ] Stanowisko alchemika: mikstury (leczenie, energia, odporności, wzmocnienia) z roślin alchemicznych
-- [ ] Szybki slot na miksturę w walce; agenci-alchemicy na rynku
+## M9c: Alchemia ✅
+- [x] Stół alchemika: 6 mikstur T1–T6 (leczenie, energia, odporność, siła, szybkość, oczyszczenie) z ziół
+- [x] Dwa sloty mikstur na HUD (7/8) z odnowieniem; agenci-alchemicy, popyt miast na leczenie, sklep T1; tryb dev: `potion`
 
 ## M9d: Unikatowe umiejętności broni, potem więcej broni 🟩
 - [ ] Bardziej unikatowe umiejętności broni: nowe mechaniki zamiast samych liczb (np. leczenie sojuszników, odepchnięcie, przyciągnięcie, pułapki, stosy efektów, przemiany, kombinacje), żeby każda broń grała inaczej

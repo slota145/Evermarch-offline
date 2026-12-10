@@ -2136,6 +2136,330 @@
   "carry": 420
  },
  {
+  "id": "potion_heal_t1",
+  "category": "potion",
+  "tier": 1,
+  "weight": 0.3,
+  "max_stack": 20,
+  "value": 50,
+  "gear_type": "heal"
+ },
+ {
+  "id": "potion_heal_t2",
+  "category": "potion",
+  "tier": 2,
+  "weight": 0.3,
+  "max_stack": 20,
+  "value": 138,
+  "gear_type": "heal"
+ },
+ {
+  "id": "potion_heal_t3",
+  "category": "potion",
+  "tier": 3,
+  "weight": 0.3,
+  "max_stack": 20,
+  "value": 375,
+  "gear_type": "heal"
+ },
+ {
+  "id": "potion_heal_t4",
+  "category": "potion",
+  "tier": 4,
+  "weight": 0.3,
+  "max_stack": 20,
+  "value": 1010,
+  "gear_type": "heal"
+ },
+ {
+  "id": "potion_heal_t5",
+  "category": "potion",
+  "tier": 5,
+  "weight": 0.3,
+  "max_stack": 20,
+  "value": 2750,
+  "gear_type": "heal"
+ },
+ {
+  "id": "potion_heal_t6",
+  "category": "potion",
+  "tier": 6,
+  "weight": 0.3,
+  "max_stack": 20,
+  "value": 7440,
+  "gear_type": "heal"
+ },
+ {
+  "id": "potion_energy_t1",
+  "category": "potion",
+  "tier": 1,
+  "weight": 0.3,
+  "max_stack": 20,
+  "value": 46,
+  "gear_type": "energy"
+ },
+ {
+  "id": "potion_energy_t2",
+  "category": "potion",
+  "tier": 2,
+  "weight": 0.3,
+  "max_stack": 20,
+  "value": 129,
+  "gear_type": "energy"
+ },
+ {
+  "id": "potion_energy_t3",
+  "category": "potion",
+  "tier": 3,
+  "weight": 0.3,
+  "max_stack": 20,
+  "value": 354,
+  "gear_type": "energy"
+ },
+ {
+  "id": "potion_energy_t4",
+  "category": "potion",
+  "tier": 4,
+  "weight": 0.3,
+  "max_stack": 20,
+  "value": 958,
+  "gear_type": "energy"
+ },
+ {
+  "id": "potion_energy_t5",
+  "category": "potion",
+  "tier": 5,
+  "weight": 0.3,
+  "max_stack": 20,
+  "value": 2605,
+  "gear_type": "energy"
+ },
+ {
+  "id": "potion_energy_t6",
+  "category": "potion",
+  "tier": 6,
+  "weight": 0.3,
+  "max_stack": 20,
+  "value": 7040,
+  "gear_type": "energy"
+ },
+ {
+  "id": "potion_resist_t1",
+  "category": "potion",
+  "tier": 1,
+  "weight": 0.3,
+  "max_stack": 20,
+  "value": 50,
+  "gear_type": "resist"
+ },
+ {
+  "id": "potion_resist_t2",
+  "category": "potion",
+  "tier": 2,
+  "weight": 0.3,
+  "max_stack": 20,
+  "value": 142,
+  "gear_type": "resist"
+ },
+ {
+  "id": "potion_resist_t3",
+  "category": "potion",
+  "tier": 3,
+  "weight": 0.3,
+  "max_stack": 20,
+  "value": 383,
+  "gear_type": "resist"
+ },
+ {
+  "id": "potion_resist_t4",
+  "category": "potion",
+  "tier": 4,
+  "weight": 0.3,
+  "max_stack": 20,
+  "value": 1035,
+  "gear_type": "resist"
+ },
+ {
+  "id": "potion_resist_t5",
+  "category": "potion",
+  "tier": 5,
+  "weight": 0.3,
+  "max_stack": 20,
+  "value": 2790,
+  "gear_type": "resist"
+ },
+ {
+  "id": "potion_resist_t6",
+  "category": "potion",
+  "tier": 6,
+  "weight": 0.3,
+  "max_stack": 20,
+  "value": 7540,
+  "gear_type": "resist"
+ },
+ {
+  "id": "potion_might_t1",
+  "category": "potion",
+  "tier": 1,
+  "weight": 0.3,
+  "max_stack": 20,
+  "value": 50,
+  "gear_type": "might"
+ },
+ {
+  "id": "potion_might_t2",
+  "category": "potion",
+  "tier": 2,
+  "weight": 0.3,
+  "max_stack": 20,
+  "value": 138,
+  "gear_type": "might"
+ },
+ {
+  "id": "potion_might_t3",
+  "category": "potion",
+  "tier": 3,
+  "weight": 0.3,
+  "max_stack": 20,
+  "value": 375,
+  "gear_type": "might"
+ },
+ {
+  "id": "potion_might_t4",
+  "category": "potion",
+  "tier": 4,
+  "weight": 0.3,
+  "max_stack": 20,
+  "value": 1010,
+  "gear_type": "might"
+ },
+ {
+  "id": "potion_might_t5",
+  "category": "potion",
+  "tier": 5,
+  "weight": 0.3,
+  "max_stack": 20,
+  "value": 2750,
+  "gear_type": "might"
+ },
+ {
+  "id": "potion_might_t6",
+  "category": "potion",
+  "tier": 6,
+  "weight": 0.3,
+  "max_stack": 20,
+  "value": 7440,
+  "gear_type": "might"
+ },
+ {
+  "id": "potion_swift_t1",
+  "category": "potion",
+  "tier": 1,
+  "weight": 0.3,
+  "max_stack": 20,
+  "value": 58,
+  "gear_type": "swift"
+ },
+ {
+  "id": "potion_swift_t2",
+  "category": "potion",
+  "tier": 2,
+  "weight": 0.3,
+  "max_stack": 20,
+  "value": 167,
+  "gear_type": "swift"
+ },
+ {
+  "id": "potion_swift_t3",
+  "category": "potion",
+  "tier": 3,
+  "weight": 0.3,
+  "max_stack": 20,
+  "value": 458,
+  "gear_type": "swift"
+ },
+ {
+  "id": "potion_swift_t4",
+  "category": "potion",
+  "tier": 4,
+  "weight": 0.3,
+  "max_stack": 20,
+  "value": 1240,
+  "gear_type": "swift"
+ },
+ {
+  "id": "potion_swift_t5",
+  "category": "potion",
+  "tier": 5,
+  "weight": 0.3,
+  "max_stack": 20,
+  "value": 3375,
+  "gear_type": "swift"
+ },
+ {
+  "id": "potion_swift_t6",
+  "category": "potion",
+  "tier": 6,
+  "weight": 0.3,
+  "max_stack": 20,
+  "value": 9125,
+  "gear_type": "swift"
+ },
+ {
+  "id": "potion_cleanse_t1",
+  "category": "potion",
+  "tier": 1,
+  "weight": 0.3,
+  "max_stack": 20,
+  "value": 62,
+  "gear_type": "cleanse"
+ },
+ {
+  "id": "potion_cleanse_t2",
+  "category": "potion",
+  "tier": 2,
+  "weight": 0.3,
+  "max_stack": 20,
+  "value": 175,
+  "gear_type": "cleanse"
+ },
+ {
+  "id": "potion_cleanse_t3",
+  "category": "potion",
+  "tier": 3,
+  "weight": 0.3,
+  "max_stack": 20,
+  "value": 479,
+  "gear_type": "cleanse"
+ },
+ {
+  "id": "potion_cleanse_t4",
+  "category": "potion",
+  "tier": 4,
+  "weight": 0.3,
+  "max_stack": 20,
+  "value": 1295,
+  "gear_type": "cleanse"
+ },
+ {
+  "id": "potion_cleanse_t5",
+  "category": "potion",
+  "tier": 5,
+  "weight": 0.3,
+  "max_stack": 20,
+  "value": 3520,
+  "gear_type": "cleanse"
+ },
+ {
+  "id": "potion_cleanse_t6",
+  "category": "potion",
+  "tier": 6,
+  "weight": 0.3,
+  "max_stack": 20,
+  "value": 9520,
+  "gear_type": "cleanse"
+ },
+ {
   "id": "shield_t1",
   "category": "offhand",
   "tier": 1,

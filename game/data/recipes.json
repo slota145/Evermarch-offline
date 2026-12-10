@@ -3898,6 +3898,738 @@
   "time": 5.0
  },
  {
+  "id": "potion_heal_t1",
+  "station": "alchemy",
+  "inputs": [
+   {
+    "item": "herb_t1",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "potion_heal_t1",
+    "count": 3
+   }
+  ],
+  "time": 2.0
+ },
+ {
+  "id": "potion_heal_t2",
+  "station": "alchemy",
+  "inputs": [
+   {
+    "item": "herb_t2",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "potion_heal_t2",
+    "count": 3
+   }
+  ],
+  "time": 2.0
+ },
+ {
+  "id": "potion_heal_t3",
+  "station": "alchemy",
+  "inputs": [
+   {
+    "item": "herb_t3",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "potion_heal_t3",
+    "count": 3
+   }
+  ],
+  "time": 2.0
+ },
+ {
+  "id": "potion_heal_t4",
+  "station": "alchemy",
+  "inputs": [
+   {
+    "item": "herb_t4",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "potion_heal_t4",
+    "count": 3
+   }
+  ],
+  "time": 2.0
+ },
+ {
+  "id": "potion_heal_t5",
+  "station": "alchemy",
+  "inputs": [
+   {
+    "item": "herb_t5",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "potion_heal_t5",
+    "count": 3
+   }
+  ],
+  "time": 2.0
+ },
+ {
+  "id": "potion_heal_t6",
+  "station": "alchemy",
+  "inputs": [
+   {
+    "item": "herb_t6",
+    "count": 3
+   }
+  ],
+  "outputs": [
+   {
+    "item": "potion_heal_t6",
+    "count": 3
+   }
+  ],
+  "time": 2.0
+ },
+ {
+  "id": "potion_energy_t1",
+  "station": "alchemy",
+  "inputs": [
+   {
+    "item": "herb_t1",
+    "count": 2
+   },
+   {
+    "item": "fiber_t1",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "potion_energy_t1",
+    "count": 3
+   }
+  ],
+  "time": 2.0
+ },
+ {
+  "id": "potion_energy_t2",
+  "station": "alchemy",
+  "inputs": [
+   {
+    "item": "herb_t2",
+    "count": 2
+   },
+   {
+    "item": "fiber_t2",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "potion_energy_t2",
+    "count": 3
+   }
+  ],
+  "time": 2.0
+ },
+ {
+  "id": "potion_energy_t3",
+  "station": "alchemy",
+  "inputs": [
+   {
+    "item": "herb_t3",
+    "count": 2
+   },
+   {
+    "item": "fiber_t3",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "potion_energy_t3",
+    "count": 3
+   }
+  ],
+  "time": 2.0
+ },
+ {
+  "id": "potion_energy_t4",
+  "station": "alchemy",
+  "inputs": [
+   {
+    "item": "herb_t4",
+    "count": 2
+   },
+   {
+    "item": "fiber_t4",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "potion_energy_t4",
+    "count": 3
+   }
+  ],
+  "time": 2.0
+ },
+ {
+  "id": "potion_energy_t5",
+  "station": "alchemy",
+  "inputs": [
+   {
+    "item": "herb_t5",
+    "count": 2
+   },
+   {
+    "item": "fiber_t5",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "potion_energy_t5",
+    "count": 3
+   }
+  ],
+  "time": 2.0
+ },
+ {
+  "id": "potion_energy_t6",
+  "station": "alchemy",
+  "inputs": [
+   {
+    "item": "herb_t6",
+    "count": 2
+   },
+   {
+    "item": "fiber_t6",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "potion_energy_t6",
+    "count": 3
+   }
+  ],
+  "time": 2.0
+ },
+ {
+  "id": "potion_resist_t1",
+  "station": "alchemy",
+  "inputs": [
+   {
+    "item": "herb_t1",
+    "count": 2
+   },
+   {
+    "item": "ore_t1",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "potion_resist_t1",
+    "count": 3
+   }
+  ],
+  "time": 2.0
+ },
+ {
+  "id": "potion_resist_t2",
+  "station": "alchemy",
+  "inputs": [
+   {
+    "item": "herb_t2",
+    "count": 2
+   },
+   {
+    "item": "ore_t2",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "potion_resist_t2",
+    "count": 3
+   }
+  ],
+  "time": 2.0
+ },
+ {
+  "id": "potion_resist_t3",
+  "station": "alchemy",
+  "inputs": [
+   {
+    "item": "herb_t3",
+    "count": 2
+   },
+   {
+    "item": "ore_t3",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "potion_resist_t3",
+    "count": 3
+   }
+  ],
+  "time": 2.0
+ },
+ {
+  "id": "potion_resist_t4",
+  "station": "alchemy",
+  "inputs": [
+   {
+    "item": "herb_t4",
+    "count": 2
+   },
+   {
+    "item": "ore_t4",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "potion_resist_t4",
+    "count": 3
+   }
+  ],
+  "time": 2.0
+ },
+ {
+  "id": "potion_resist_t5",
+  "station": "alchemy",
+  "inputs": [
+   {
+    "item": "herb_t5",
+    "count": 2
+   },
+   {
+    "item": "ore_t5",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "potion_resist_t5",
+    "count": 3
+   }
+  ],
+  "time": 2.0
+ },
+ {
+  "id": "potion_resist_t6",
+  "station": "alchemy",
+  "inputs": [
+   {
+    "item": "herb_t6",
+    "count": 2
+   },
+   {
+    "item": "ore_t6",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "potion_resist_t6",
+    "count": 3
+   }
+  ],
+  "time": 2.0
+ },
+ {
+  "id": "potion_might_t1",
+  "station": "alchemy",
+  "inputs": [
+   {
+    "item": "herb_t1",
+    "count": 2
+   },
+   {
+    "item": "hide_t1",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "potion_might_t1",
+    "count": 3
+   }
+  ],
+  "time": 2.0
+ },
+ {
+  "id": "potion_might_t2",
+  "station": "alchemy",
+  "inputs": [
+   {
+    "item": "herb_t2",
+    "count": 2
+   },
+   {
+    "item": "hide_t2",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "potion_might_t2",
+    "count": 3
+   }
+  ],
+  "time": 2.0
+ },
+ {
+  "id": "potion_might_t3",
+  "station": "alchemy",
+  "inputs": [
+   {
+    "item": "herb_t3",
+    "count": 2
+   },
+   {
+    "item": "hide_t3",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "potion_might_t3",
+    "count": 3
+   }
+  ],
+  "time": 2.0
+ },
+ {
+  "id": "potion_might_t4",
+  "station": "alchemy",
+  "inputs": [
+   {
+    "item": "herb_t4",
+    "count": 2
+   },
+   {
+    "item": "hide_t4",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "potion_might_t4",
+    "count": 3
+   }
+  ],
+  "time": 2.0
+ },
+ {
+  "id": "potion_might_t5",
+  "station": "alchemy",
+  "inputs": [
+   {
+    "item": "herb_t5",
+    "count": 2
+   },
+   {
+    "item": "hide_t5",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "potion_might_t5",
+    "count": 3
+   }
+  ],
+  "time": 2.0
+ },
+ {
+  "id": "potion_might_t6",
+  "station": "alchemy",
+  "inputs": [
+   {
+    "item": "herb_t6",
+    "count": 2
+   },
+   {
+    "item": "hide_t6",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "potion_might_t6",
+    "count": 3
+   }
+  ],
+  "time": 2.0
+ },
+ {
+  "id": "potion_swift_t1",
+  "station": "alchemy",
+  "inputs": [
+   {
+    "item": "herb_t1",
+    "count": 2
+   },
+   {
+    "item": "fiber_t1",
+    "count": 2
+   }
+  ],
+  "outputs": [
+   {
+    "item": "potion_swift_t1",
+    "count": 3
+   }
+  ],
+  "time": 2.0
+ },
+ {
+  "id": "potion_swift_t2",
+  "station": "alchemy",
+  "inputs": [
+   {
+    "item": "herb_t2",
+    "count": 2
+   },
+   {
+    "item": "fiber_t2",
+    "count": 2
+   }
+  ],
+  "outputs": [
+   {
+    "item": "potion_swift_t2",
+    "count": 3
+   }
+  ],
+  "time": 2.0
+ },
+ {
+  "id": "potion_swift_t3",
+  "station": "alchemy",
+  "inputs": [
+   {
+    "item": "herb_t3",
+    "count": 2
+   },
+   {
+    "item": "fiber_t3",
+    "count": 2
+   }
+  ],
+  "outputs": [
+   {
+    "item": "potion_swift_t3",
+    "count": 3
+   }
+  ],
+  "time": 2.0
+ },
+ {
+  "id": "potion_swift_t4",
+  "station": "alchemy",
+  "inputs": [
+   {
+    "item": "herb_t4",
+    "count": 2
+   },
+   {
+    "item": "fiber_t4",
+    "count": 2
+   }
+  ],
+  "outputs": [
+   {
+    "item": "potion_swift_t4",
+    "count": 3
+   }
+  ],
+  "time": 2.0
+ },
+ {
+  "id": "potion_swift_t5",
+  "station": "alchemy",
+  "inputs": [
+   {
+    "item": "herb_t5",
+    "count": 2
+   },
+   {
+    "item": "fiber_t5",
+    "count": 2
+   }
+  ],
+  "outputs": [
+   {
+    "item": "potion_swift_t5",
+    "count": 3
+   }
+  ],
+  "time": 2.0
+ },
+ {
+  "id": "potion_swift_t6",
+  "station": "alchemy",
+  "inputs": [
+   {
+    "item": "herb_t6",
+    "count": 2
+   },
+   {
+    "item": "fiber_t6",
+    "count": 2
+   }
+  ],
+  "outputs": [
+   {
+    "item": "potion_swift_t6",
+    "count": 3
+   }
+  ],
+  "time": 2.0
+ },
+ {
+  "id": "potion_cleanse_t1",
+  "station": "alchemy",
+  "inputs": [
+   {
+    "item": "herb_t1",
+    "count": 3
+   },
+   {
+    "item": "stone_t1",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "potion_cleanse_t1",
+    "count": 3
+   }
+  ],
+  "time": 2.0
+ },
+ {
+  "id": "potion_cleanse_t2",
+  "station": "alchemy",
+  "inputs": [
+   {
+    "item": "herb_t2",
+    "count": 3
+   },
+   {
+    "item": "stone_t2",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "potion_cleanse_t2",
+    "count": 3
+   }
+  ],
+  "time": 2.0
+ },
+ {
+  "id": "potion_cleanse_t3",
+  "station": "alchemy",
+  "inputs": [
+   {
+    "item": "herb_t3",
+    "count": 3
+   },
+   {
+    "item": "stone_t3",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "potion_cleanse_t3",
+    "count": 3
+   }
+  ],
+  "time": 2.0
+ },
+ {
+  "id": "potion_cleanse_t4",
+  "station": "alchemy",
+  "inputs": [
+   {
+    "item": "herb_t4",
+    "count": 3
+   },
+   {
+    "item": "stone_t4",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "potion_cleanse_t4",
+    "count": 3
+   }
+  ],
+  "time": 2.0
+ },
+ {
+  "id": "potion_cleanse_t5",
+  "station": "alchemy",
+  "inputs": [
+   {
+    "item": "herb_t5",
+    "count": 3
+   },
+   {
+    "item": "stone_t5",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "potion_cleanse_t5",
+    "count": 3
+   }
+  ],
+  "time": 2.0
+ },
+ {
+  "id": "potion_cleanse_t6",
+  "station": "alchemy",
+  "inputs": [
+   {
+    "item": "herb_t6",
+    "count": 3
+   },
+   {
+    "item": "stone_t6",
+    "count": 1
+   }
+  ],
+  "outputs": [
+   {
+    "item": "potion_cleanse_t6",
+    "count": 3
+   }
+  ],
+  "time": 2.0
+ },
+ {
   "id": "shield_t1",
   "station": "armory",
   "inputs": [

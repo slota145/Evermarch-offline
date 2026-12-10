@@ -16,6 +16,8 @@ var slots: Dictionary[StringName, StringName] = {}
 var durability: Dictionary[StringName, float] = {}
 ## Damaged items in the bag: item id -> durability of that copy.
 var bag_wear: Dictionary[StringName, float] = {}
+## Two quick slots for potions (item ids; drunk from the bag, the slot only points at the kind).
+var potions: Array[StringName] = [&"", &""]
 ## Specializations that gate higher tiers (null = no requirements).
 var mastery: Mastery
 
@@ -116,6 +118,20 @@ func prune(inv: Inventory) -> void:
 			bag_wear.erase(id)
 
 
+## Points quick slot `index` (0/1) at a potion kind (&"" clears it).
+func set_potion(index: int, id: StringName) -> String:
+	if index < 0 or index >= potions.size():
+		return "EQUIP_NOT_GEAR"
+	if id != &"" and (data.item(id) == null or data.item(id).category != &"potion"):
+		return "EQUIP_NOT_GEAR"
+	for i in potions.size(): # one kind sits in one slot
+		if potions[i] == id:
+			potions[i] = &""
+	potions[index] = id
+	changed.emit()
+	return ""
+
+
 ## The item in `slot` is gone for good (e.g. a mount lost on death). Returns its id.
 func lose(slot: StringName) -> StringName:
 	var old := item_in(slot)
@@ -214,6 +230,8 @@ func to_dict() -> Dictionary:
 	for s in SLOTS:
 		if slots[s] != &"":
 			d[String(s)] = String(slots[s])
+	if potions.any(func(p: StringName) -> bool: return p != &""):
+		d["potions"] = [String(potions[0]), String(potions[1])]
 	return d
 
 
@@ -221,6 +239,10 @@ func load_dict(d: Dictionary) -> void:
 	for s in SLOTS:
 		var id := StringName(str(d.get(String(s), "")))
 		slots[s] = id if data.items.has(id) else &""
+	var saved: Array = d.get("potions", [])
+	for i in potions.size():
+		var pid := StringName(str(saved[i])) if i < saved.size() else &""
+		potions[i] = pid if data.items.has(pid) and data.item(pid).category == &"potion" else &""
 	changed.emit()
 
 

@@ -42,6 +42,28 @@ static func describe(sk: SkillDef, power: float) -> String:
 	return ", ".join(parts) + "\n" + " · ".join(info)
 
 
+## What a potion does at its tier, with the shared cooldown.
+static func potion(gd: GameData, def: ItemDef) -> String:
+	var cfg: Dictionary = gd.combat.get("potions", {})
+	var power := Loadout.tier_mult(gd, def.tier)
+	var buff_power := 1.0 + float(cfg.get("buff_per_tier", 0.1)) * (def.tier - 1)
+	var parts := PackedStringArray()
+	for e: Dictionary in cfg.get("types", {}).get(String(def.gear_type), []):
+		var amount := float(e.get("amount", 0))
+		match str(e.get("type")):
+			"heal":
+				parts.append(TranslationServer.translate("SKT_HEAL") % roundi(amount * power))
+			"hot":
+				parts.append(TranslationServer.translate("SKT_HOT") % [roundi(amount * power), int(e.get("ticks", 1))])
+			"energy":
+				parts.append(TranslationServer.translate("SKT_ENERGY") % roundi(amount * power))
+			"buff":
+				parts.append(TranslationServer.translate("SKT_BUFF_" + str(e.get("stat", "")).to_upper()) % [roundi(amount * buff_power), float(e.get("duration", 0))])
+			"cleanse":
+				parts.append(TranslationServer.translate("SKT_CLEANSE"))
+	return TranslationServer.translate("POTION_DESC") % [", ".join(parts), float(cfg.get("cooldown", 30.0))]
+
+
 ## Gear stats line (armor: stats; weapon: power and auto attack).
 static func gear(gd: GameData, def: ItemDef) -> String:
 	if def.category == &"weapon":

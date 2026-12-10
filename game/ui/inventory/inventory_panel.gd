@@ -11,6 +11,7 @@ var _equip_slots: Array[ItemSlot] = []
 var _equip_selected: int = -1
 var _action_row: HBoxContainer
 var _action_btn: Button
+var _potion_btns: Array[Button] = []
 var _summary: Label
 var _grid: GridContainer
 var _details: Label
@@ -57,6 +58,12 @@ func _ready() -> void:
 	_action_btn.custom_minimum_size = Vector2(200, 56)
 	_action_btn.pressed.connect(_on_action)
 	_action_row.add_child(_action_btn)
+	for i in 2:
+		var pb := Button.new()
+		pb.custom_minimum_size = Vector2(150, 56)
+		pb.pressed.connect(_assign_potion.bind(i))
+		_action_row.add_child(pb)
+		_potion_btns.append(pb)
 	ScreenLayout.layout_changed.connect(_on_layout)
 	_on_layout(ScreenLayout.is_portrait)
 
@@ -122,6 +129,15 @@ func _on_action() -> void:
 	_refresh()
 
 
+func _assign_potion(index: int) -> void:
+	if equipment == null or _selected < 0 or inventory.slots[_selected].is_empty():
+		return
+	var err := equipment.set_potion(index, inventory.slots[_selected]["id"])
+	if not err.is_empty():
+		_details.text = tr(err)
+	_refresh()
+
+
 func _refresh() -> void:
 	if inventory == null or not visible:
 		return
@@ -147,6 +163,9 @@ func _refresh() -> void:
 
 func _refresh_details() -> void:
 	_action_row.visible = false
+	_action_btn.visible = true
+	for pb in _potion_btns:
+		pb.visible = false
 	if equipment and _equip_selected >= 0:
 		var eid := equipment.item_in(Equipment.SLOTS[_equip_selected])
 		if eid == &"":
@@ -167,6 +186,14 @@ func _refresh_details() -> void:
 	_details.text = "%s  ·  T%d  ·  %s ×%d  ·  %.1f kg" % [
 		Data.item_name(def.id), def.tier, tr("CATEGORY_" + String(def.category).to_upper()),
 		slot["count"], def.weight * int(slot["count"])]
+	if equipment and def.category == &"potion":
+		_details.text += "\n" + SkillText.potion(Data.gd, def)
+		_action_btn.visible = false
+		for i in _potion_btns.size():
+			_potion_btns[i].visible = true
+			_potion_btns[i].text = ("● " if equipment.potions[i] == def.id else "") + tr("BAG_POTION_SLOT") % (i + 1)
+		_action_row.visible = true
+		return
 	if equipment and def.equip_slot() != &"":
 		_details.text += "\n" + SkillText.gear(Data.gd, def)
 		var need := Mastery.required_level(Data.gd, def.tier)

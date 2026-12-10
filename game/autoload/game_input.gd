@@ -21,6 +21,8 @@ const ACTIONS := {
 	"interact": [KEY_F],
 	"bag": [KEY_I, KEY_B],
 	"mount": [KEY_R],
+	"potion_1": [KEY_7],
+	"potion_2": [KEY_8],
 }
 
 func _ready() -> void:

@@ -3,7 +3,7 @@ extends RefCounted
 ## Items arranged for browsing: category -> subcategory (ItemDef.group) -> ids,
 ## sorted by tier (then armor slot). Categories in CATEGORY_ORDER first.
 
-const CATEGORY_ORDER: Array[StringName] = [&"resource", &"refined", &"tool", &"weapon", &"offhand", &"armor", &"back", &"mount"]
+const CATEGORY_ORDER: Array[StringName] = [&"resource", &"refined", &"tool", &"weapon", &"offhand", &"armor", &"back", &"potion", &"mount"]
 const SLOT_ORDER: Array[StringName] = [&"head", &"chest", &"hands", &"feet"]
 
 

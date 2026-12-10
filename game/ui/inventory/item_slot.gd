@@ -11,6 +11,7 @@ const CATEGORY_COLORS := {
 	&"mount": Color("6d4a30"),
 	&"offhand": Color("5a3a6d"),
 	&"back": Color("3a6d5f"),
+	&"potion": Color("6d3a52"),
 }
 
 var item_id: StringName = &""

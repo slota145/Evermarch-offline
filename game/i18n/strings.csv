@@ -715,3 +715,60 @@ CATEGORY_BACK,plecy,back
 GEAR_BACKPACK,"udźwig +%.0f kg, torba +%d miejsc","carry +%.0f kg, bag +%d slots"
 GEAR_OFFHAND_IDLE,(nie działa z bronią dwuręczną),(does nothing with a two-handed weapon)
 STAT_HP_REGEN,regeneracja zdrowia +%.1f/s,health regen +%.1f/s
+ITEM_POTION_HEAL_T1,Mikstura leczenia T1,Healing potion T1
+ITEM_POTION_HEAL_T2,Mikstura leczenia T2,Healing potion T2
+ITEM_POTION_HEAL_T3,Mikstura leczenia T3,Healing potion T3
+ITEM_POTION_HEAL_T4,Mikstura leczenia T4,Healing potion T4
+ITEM_POTION_HEAL_T5,Mikstura leczenia T5,Healing potion T5
+ITEM_POTION_HEAL_T6,Mikstura leczenia T6,Healing potion T6
+ITEM_POTION_ENERGY_T1,Mikstura energii T1,Energy potion T1
+ITEM_POTION_ENERGY_T2,Mikstura energii T2,Energy potion T2
+ITEM_POTION_ENERGY_T3,Mikstura energii T3,Energy potion T3
+ITEM_POTION_ENERGY_T4,Mikstura energii T4,Energy potion T4
+ITEM_POTION_ENERGY_T5,Mikstura energii T5,Energy potion T5
+ITEM_POTION_ENERGY_T6,Mikstura energii T6,Energy potion T6
+ITEM_POTION_RESIST_T1,Mikstura odporności T1,Resistance potion T1
+ITEM_POTION_RESIST_T2,Mikstura odporności T2,Resistance potion T2
+ITEM_POTION_RESIST_T3,Mikstura odporności T3,Resistance potion T3
+ITEM_POTION_RESIST_T4,Mikstura odporności T4,Resistance potion T4
+ITEM_POTION_RESIST_T5,Mikstura odporności T5,Resistance potion T5
+ITEM_POTION_RESIST_T6,Mikstura odporności T6,Resistance potion T6
+ITEM_POTION_MIGHT_T1,Mikstura siły T1,Potion of might T1
+ITEM_POTION_MIGHT_T2,Mikstura siły T2,Potion of might T2
+ITEM_POTION_MIGHT_T3,Mikstura siły T3,Potion of might T3
+ITEM_POTION_MIGHT_T4,Mikstura siły T4,Potion of might T4
+ITEM_POTION_MIGHT_T5,Mikstura siły T5,Potion of might T5
+ITEM_POTION_MIGHT_T6,Mikstura siły T6,Potion of might T6
+ITEM_POTION_SWIFT_T1,Mikstura szybkości T1,Swiftness potion T1
+ITEM_POTION_SWIFT_T2,Mikstura szybkości T2,Swiftness potion T2
+ITEM_POTION_SWIFT_T3,Mikstura szybkości T3,Swiftness potion T3
+ITEM_POTION_SWIFT_T4,Mikstura szybkości T4,Swiftness potion T4
+ITEM_POTION_SWIFT_T5,Mikstura szybkości T5,Swiftness potion T5
+ITEM_POTION_SWIFT_T6,Mikstura szybkości T6,Swiftness potion T6
+ITEM_POTION_CLEANSE_T1,Mikstura oczyszczenia T1,Cleansing potion T1
+ITEM_POTION_CLEANSE_T2,Mikstura oczyszczenia T2,Cleansing potion T2
+ITEM_POTION_CLEANSE_T3,Mikstura oczyszczenia T3,Cleansing potion T3
+ITEM_POTION_CLEANSE_T4,Mikstura oczyszczenia T4,Cleansing potion T4
+ITEM_POTION_CLEANSE_T5,Mikstura oczyszczenia T5,Cleansing potion T5
+ITEM_POTION_CLEANSE_T6,Mikstura oczyszczenia T6,Cleansing potion T6
+FX_CLEANSE,Oczyszczenie,Cleansed
+HUD_POTION,Mikstura,Potion
+POTION_EMPTY,Pusty slot – w torbie wybierz miksturę i przypisz ją do slotu.,Empty slot – pick a potion in the bag and assign it.
+POTION_NONE_LEFT,Nie masz już tej mikstury.,You have none of this potion left.
+POTION_COOLDOWN,Mikstura jeszcze się odnawia.,Potion is on cooldown.
+POTION_SHORT_HEAL,Leczenie,Heal
+POTION_SHORT_ENERGY,Energia,Energy
+POTION_SHORT_RESIST,Odporność,Resist
+POTION_SHORT_MIGHT,Siła,Might
+POTION_SHORT_SWIFT,Szybkość,Swift
+POTION_SHORT_CLEANSE,Oczyszcz.,Cleanse
+BAG_POTION_SLOT,Do slotu %d,To slot %d
+CATEGORY_POTION,mikstura,potion
+STATION_ALCHEMY,Stół alchemika,Alchemy table
+PROF_ALCHEMIST,alchemik,alchemist
+STAT_ARMOR_PCT,pancerz +%.0f%%,armor +%.0f%%
+STAT_RESIST_PCT,odporność magiczna +%.0f%%,magic resist +%.0f%%
+POTION_DESC,"%s (odnowienie %.0f s)","%s (cooldown %.0f s)"
+SKT_BUFF_RESIST_PCT,odporność magiczna +%d%% na %.0f s,magic resist +%d%% for %.0f s
+SKT_BUFF_ENERGY_REGEN,odnowa energii +%d/s na %.0f s,energy regen +%d/s for %.0f s
+SKT_CLEANSE,"usuwa spowolnienia, ogłuszenia i trucizny","removes slows, stuns and poisons"

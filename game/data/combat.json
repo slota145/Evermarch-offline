@@ -2446,5 +2446,74 @@
    "hp_regen": 3.0
   },
   "backpack": {}
+ },
+ "potions": {
+  "cooldown": 30.0,
+  "buff_per_tier": 0.1,
+  "types": {
+   "heal": [
+    {
+     "type": "heal",
+     "amount": 250
+    },
+    {
+     "type": "hot",
+     "amount": 40,
+     "ticks": 5,
+     "interval": 1.0
+    }
+   ],
+   "energy": [
+    {
+     "type": "energy",
+     "amount": 50
+    },
+    {
+     "type": "buff",
+     "stat": "energy_regen",
+     "amount": 2.0,
+     "duration": 10.0
+    }
+   ],
+   "resist": [
+    {
+     "type": "buff",
+     "stat": "armor_pct",
+     "amount": 30,
+     "duration": 15.0
+    },
+    {
+     "type": "buff",
+     "stat": "resist_pct",
+     "amount": 30,
+     "duration": 15.0
+    }
+   ],
+   "might": [
+    {
+     "type": "buff",
+     "stat": "damage_pct",
+     "amount": 15,
+     "duration": 15.0
+    }
+   ],
+   "swift": [
+    {
+     "type": "buff",
+     "stat": "speed_pct",
+     "amount": 30,
+     "duration": 10.0
+    }
+   ],
+   "cleanse": [
+    {
+     "type": "cleanse"
+    },
+    {
+     "type": "heal",
+     "amount": 100
+    }
+   ]
+  }
  }
 }

@@ -85,6 +85,16 @@ GEAR_EXTRA = {
                  lambda t: {"carry": 30 + 15 * (t - 1), "bag_slots": 3 + t}),
 }
 GEAR_MARGIN = 1.25
+# Potions (alchemy table): type: (pl, en, inputs at T1 (raw of the same tier)); a craft makes POTION_BATCH
+POTIONS = {
+    "potion_heal": ("Mikstura leczenia", "Healing potion", {"herb": 3}),
+    "potion_energy": ("Mikstura energii", "Energy potion", {"herb": 2, "fiber": 1}),
+    "potion_resist": ("Mikstura odporności", "Resistance potion", {"herb": 2, "ore": 1}),
+    "potion_might": ("Mikstura siły", "Potion of might", {"herb": 2, "hide": 1}),
+    "potion_swift": ("Mikstura szybkości", "Swiftness potion", {"herb": 2, "fiber": 2}),
+    "potion_cleanse": ("Mikstura oczyszczenia", "Cleansing potion", {"herb": 3, "stone": 1}),
+}
+POTION_BATCH = 3
 # Mounts (stable): type: (pl, en, inputs at T1 (scaled like tools), ride speed T1, +per tier, carry kg T1, +per tier)
 MOUNTS = {
     "horse": ("Koń", "Horse", {"leather": 3, "herb": 4}, 1.6, 0.06, 20, 10),
@@ -164,6 +174,17 @@ def main():
             item(iid, "mount", t, 0.0, 1, round_value(cost * GEAR_MARGIN), pl, en, mount_type=mtype,
                  ride_speed=round(speed + dspeed * (t - 1), 2), carry=carry + dcarry * (t - 1))
             recipe(iid, "stable", inputs, 5.0)
+
+    for ptype, (pl, en, mats) in POTIONS.items():
+        for t in TIERS:
+            iid = f"{ptype}_t{t}"
+            inputs = {f"{m}_t{t}": n for m, n in mats.items()}
+            cost = sum(value[m] * n for m, n in inputs.items())
+            item(iid, "potion", t, 0.3, 20, max(1, round_value(cost * GEAR_MARGIN / POTION_BATCH)), pl, en,
+                 gear_type=ptype.removeprefix("potion_"))
+            recipes.append({"id": iid, "station": "alchemy",
+                            "inputs": [{"item": m, "count": n} for m, n in inputs.items()],
+                            "outputs": [{"item": iid, "count": POTION_BATCH}], "time": 2.0})
 
     for gtype, (pl, en, cat, station, mats, weight, extra) in GEAR_EXTRA.items():
         for t in TIERS:

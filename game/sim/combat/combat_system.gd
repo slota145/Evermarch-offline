@@ -196,7 +196,7 @@ func update(t: float) -> void:
 		_tick_effects(c, t)
 		if not c.alive:
 			continue
-		c.energy = minf(c.max_energy, c.energy + c.energy_regen * dt)
+		c.energy = minf(c.max_energy, c.energy + (c.energy_regen + c.buff("energy_regen", t)) * dt)
 		var regen := c.hp_regen
 		if c.hp_regen_ooc > 0.0 and not c.in_combat(t, _ooc_seconds):
 			regen += c.hp_regen_ooc
@@ -331,7 +331,7 @@ func _damage(src: Combatant, tg: Combatant, amount: float, kind: String, direct:
 	if not tg.alive:
 		return
 	var mult := 1.0 + (src.damage_pct + src.buff("damage_pct", now)) / 100.0
-	var res := tg.armor * (1.0 + tg.buff("armor_pct", now) / 100.0) if kind == "phys" else tg.resist
+	var res := tg.armor * (1.0 + tg.buff("armor_pct", now) / 100.0) if kind == "phys" else tg.resist * (1.0 + tg.buff("resist_pct", now) / 100.0)
 	var dmg := amount * mult * _resist_k / (_resist_k + maxf(0.0, res))
 	var absorbed := minf(tg.shield, dmg)
 	tg.shield -= absorbed
@@ -350,6 +350,38 @@ func _damage(src: Combatant, tg: Combatant, amount: float, kind: String, direct:
 		tg.casting_until = 0.0
 		pending = pending.filter(func(p: Dictionary) -> bool: return p["caster"] != tg.id)
 		event.emit({"type": "death", "id": tg.id, "killer": src.id})
+
+
+## Effects on oneself outside a skill (potions): heal, hot, energy, shield, buff,
+## cleanse (removes slows, stuns and damage over time). `power` scales amounts of
+## heal / hot / energy / shield, `buff_power` scales buffs.
+func apply_self(c: Combatant, effects: Array, power: float, buff_power: float) -> void:
+	if not c.alive:
+		return
+	for e: Dictionary in effects:
+		var amount := float(e.get("amount", 0.0))
+		match str(e.get("type")):
+			"heal":
+				_heal(c, amount * power)
+			"hot":
+				c.effects.append({"type": "hot", "amount": amount * power, "ticks_left": int(e.get("ticks", 3)),
+					"interval": float(e.get("interval", 1.0)), "next_tick": now + float(e.get("interval", 1.0)), "until": INF})
+			"energy":
+				c.energy = minf(c.max_energy, c.energy + amount * power)
+			"shield":
+				c.shield = maxf(c.shield, amount * power)
+				c.shield_until = now + float(e.get("duration", 4.0))
+				event.emit({"type": "effect", "id": c.id, "effect": "shield"})
+			"buff":
+				c.effects.append({"type": "buff", "stat": str(e.get("stat", "")), "amount": amount * buff_power, "until": now + float(e.get("duration", 3.0))})
+				event.emit({"type": "effect", "id": c.id, "effect": "buff"})
+			"cleanse":
+				var kept: Array[Dictionary] = []
+				for x in c.effects:
+					if not (x["type"] in ["slow", "stun", "dot"]):
+						kept.append(x)
+				c.effects = kept
+				event.emit({"type": "effect", "id": c.id, "effect": "cleanse"})
 
 
 func _heal(c: Combatant, amount: float) -> void:

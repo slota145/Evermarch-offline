@@ -60,6 +60,10 @@
    "stable": [
     -9,
     -1
+   ],
+   "alchemy": [
+    9,
+    -1
    ]
   },
   "gather_distance": [
@@ -113,7 +117,10 @@
    "horse_t3": 1,
    "ox_t1": 4,
    "ox_t2": 2,
-   "ox_t3": 1
+   "ox_t3": 1,
+   "potion_heal_t1": 120,
+   "potion_heal_t2": 40,
+   "potion_heal_t3": 12
   },
   "shop": {
    "axe_t1": 2.0,
@@ -165,7 +172,9 @@
    "backpack_t1": 2.0,
    "plate_hands_t1": 2.0,
    "leather_hands_t1": 2.0,
-   "cloth_hands_t1": 2.0
+   "cloth_hands_t1": 2.0,
+   "potion_heal_t1": 2.0,
+   "potion_energy_t1": 2.0
   },
   "camps": [
    {
@@ -330,6 +339,10 @@
    "stable": [
     -9,
     -1
+   ],
+   "alchemy": [
+    9,
+    -1
    ]
   },
   "gather_distance": [
@@ -383,7 +396,10 @@
    "horse_t3": 1,
    "ox_t1": 4,
    "ox_t2": 2,
-   "ox_t3": 1
+   "ox_t3": 1,
+   "potion_heal_t1": 120,
+   "potion_heal_t2": 40,
+   "potion_heal_t3": 12
   },
   "shop": {
    "axe_t1": 2.0,
@@ -435,7 +451,9 @@
    "backpack_t1": 2.0,
    "plate_hands_t1": 2.0,
    "leather_hands_t1": 2.0,
-   "cloth_hands_t1": 2.0
+   "cloth_hands_t1": 2.0,
+   "potion_heal_t1": 2.0,
+   "potion_energy_t1": 2.0
   },
   "camps": [
    {
@@ -581,6 +599,10 @@
    "stable": [
     -9,
     -1
+   ],
+   "alchemy": [
+    9,
+    -1
    ]
   },
   "gather_distance": [
@@ -634,7 +656,10 @@
    "horse_t3": 1,
    "ox_t1": 4,
    "ox_t2": 2,
-   "ox_t3": 1
+   "ox_t3": 1,
+   "potion_heal_t1": 120,
+   "potion_heal_t2": 40,
+   "potion_heal_t3": 12
   },
   "shop": {
    "axe_t1": 2.0,
@@ -686,7 +711,9 @@
    "backpack_t1": 2.0,
    "plate_hands_t1": 2.0,
    "leather_hands_t1": 2.0,
-   "cloth_hands_t1": 2.0
+   "cloth_hands_t1": 2.0,
+   "potion_heal_t1": 2.0,
+   "potion_energy_t1": 2.0
   },
   "camps": [
    {
@@ -826,6 +853,10 @@
    "stable": [
     -9,
     -1
+   ],
+   "alchemy": [
+    9,
+    -1
    ]
   },
   "gather_distance": [
@@ -879,7 +910,10 @@
    "horse_t3": 1,
    "ox_t1": 4,
    "ox_t2": 2,
-   "ox_t3": 1
+   "ox_t3": 1,
+   "potion_heal_t1": 120,
+   "potion_heal_t2": 40,
+   "potion_heal_t3": 12
   },
   "shop": {
    "axe_t1": 2.0,
@@ -931,7 +965,9 @@
    "backpack_t1": 2.0,
    "plate_hands_t1": 2.0,
    "leather_hands_t1": 2.0,
-   "cloth_hands_t1": 2.0
+   "cloth_hands_t1": 2.0,
+   "potion_heal_t1": 2.0,
+   "potion_energy_t1": 2.0
   },
   "camps": [
    {

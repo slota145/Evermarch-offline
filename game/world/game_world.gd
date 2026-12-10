@@ -152,6 +152,7 @@ func _build_ui() -> void:
 	hud.minimap.agents_of = func() -> Array: return world.population.agents.filter(func(a: Agent) -> bool: return a.in_world)
 	hud.map_pressed.connect(_open_world_map)
 	hud.mount_pressed.connect(_toggle_mount)
+	hud.potion_pressed.connect(_drink_potion)
 	map_panel = WorldMapPanel.new()
 	ui.add_child(map_panel)
 	map_panel.teleport_requested.connect(teleport_player)
@@ -280,6 +281,11 @@ func _update_combat_hud() -> void:
 	var mount := world.player_mount()
 	hud.set_mount_state(mount != null, world.riding.mounted, world.riding.casting())
 	hud.set_cast(world.riding.cast_ratio(t), world.riding.casting())
+	var eq := world.active_character().equipment
+	for i in eq.potions.size():
+		var pid := eq.potions[i]
+		hud.set_potion_state(i, _potion_label(pid), world.player_inventory.count_of(pid) if pid != &"" else 0,
+			world.potion_cooldown_left(i, t))
 	player.set_mount(mount.mount_type if mount and world.riding.mounted else &"")
 
 
@@ -296,6 +302,20 @@ func _timed_on_equipment_changed() -> void:
 	for sid in world.player_skills():
 		names.append(tr(Data.gd.skills[sid].name_key()) if sid != &"" else "")
 	hud.set_skills(names)
+
+
+## Short button label of a potion: its kind and tier ("Leczenie T2").
+func _potion_label(id: StringName) -> String:
+	if id == &"":
+		return ""
+	var def := Data.gd.item(id)
+	return "%s T%d" % [tr("POTION_SHORT_" + String(def.gear_type).to_upper()), def.tier]
+
+
+func _drink_potion(index: int) -> void:
+	var err := world.drink_potion(index, GameClock.sim_time)
+	if not err.is_empty():
+		hud.show_toast(tr(err))
 
 
 func _toggle_mount() -> void:
@@ -589,6 +609,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("mount"):
 		_toggle_mount()
 		return
+	for i in 2:
+		if event.is_action_pressed("potion_%d" % (i + 1)):
+			_drink_potion(i)
+			return
 	for i in 6:
 		if event.is_action_pressed("skill_%d" % (i + 1)):
 			_use_skill(i, true)
@@ -779,7 +803,7 @@ const DEV_COMMANDS: PackedStringArray = ["tp", "speed", "pos", "give", "items", 
 	"chars", "newchar", "switchchar", "activity", "invite", "dismiss", "party",
 	"god", "heal", "gear", "tpcamp", "killnear", "monsters",
 	"zone", "tpzone", "pk", "mastery", "durability", "sack", "fighters", "bandit",
-	"sector", "tpsector", "worldmap", "camps", "tpcity", "mount", "caravans", "wear"]
+	"sector", "tpsector", "worldmap", "camps", "tpcity", "mount", "caravans", "wear", "potion"]
 
 
 func _register_dev_commands() -> void:
@@ -827,6 +851,7 @@ func _register_dev_commands() -> void:
 	DevConsole.register("tpcity", _cmd_tpcity, "Teleport to a city market", "<dawnhold|thornwood|frostpeak|mirefen>")
 	DevConsole.register("mount", _cmd_mount, "Get a mount, put it on and ride", "<horse|ox> [tier]")
 	DevConsole.register("caravans", _cmd_caravans, "Merchants travelling between cities")
+	DevConsole.register("potion", _cmd_potion, "Get potions and put them in a quick slot", "<heal|energy|resist|might|swift|cleanse> [tier] [slot 1|2]")
 	DevConsole.register("wear", _cmd_wear, "Get an item and put it on", "<item_id>")
 	DevConsole.register("camps", _cmd_camps, "Wild monster camps (nearest first)", "[count]")
 	DevConsole.register("fx", _cmd_fx, "Get/set combat effects quality", "[high|low]")
@@ -1272,6 +1297,18 @@ func _cmd_mount(args: PackedStringArray) -> String:
 	world.riding.reset()
 	world.riding.mounted = true
 	return "Riding %s (speed ×%.2f, carry +%.0f kg)" % [id, Data.gd.item(id).ride_speed, Data.gd.item(id).carry]
+
+
+func _cmd_potion(args: PackedStringArray) -> String:
+	var kind := args[0] if not args.is_empty() else "heal"
+	var tier := clampi(args[1].to_int(), 1, GameData.MAX_TIER) if args.size() > 1 and args[1].is_valid_int() else 1
+	var slot := clampi(args[2].to_int(), 1, 2) if args.size() > 2 and args[2].is_valid_int() else 1
+	var id := StringName("potion_%s_t%d" % [kind, tier])
+	if Data.gd.item(id) == null:
+		return "Usage: potion <heal|energy|resist|might|swift|cleanse> [tier] [slot]"
+	world.player_inventory.add(id, 10)
+	world.active_character().equipment.set_potion(slot - 1, id)
+	return "10× %s in slot %d" % [id, slot]
 
 
 func _cmd_wear(args: PackedStringArray) -> String:

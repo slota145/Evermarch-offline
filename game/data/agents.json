@@ -108,6 +108,12 @@
    "id": "merchant",
    "weight": 3,
    "kind": "haul"
+  },
+  {
+   "id": "alchemist",
+   "weight": 2,
+   "kind": "craft",
+   "station": "alchemy"
   }
  ],
  "names": [

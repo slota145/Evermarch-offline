@@ -590,6 +590,35 @@ func update(now: float) -> void:
 	econ_time = maxf(econ_time, now)
 
 
+# --- Potions ---------------------------------------------------------------------------
+
+## Drinks the potion in quick slot `index` (0/1) from the bag. Returns "" or an error key.
+func drink_potion(index: int, t: float) -> String:
+	var ch := active_character()
+	if ch == null or not player_unit.alive or index < 0 or index >= ch.equipment.potions.size():
+		return "POTION_EMPTY"
+	var id := ch.equipment.potions[index]
+	if id == &"":
+		return "POTION_EMPTY"
+	if player_inventory.count_of(id) <= 0:
+		return "POTION_NONE_LEFT"
+	if potion_cooldown_left(index, t) > 0.0:
+		return "POTION_COOLDOWN"
+	var def := data.item(id)
+	var cfg: Dictionary = data.combat.get("potions", {})
+	var effects: Array = cfg.get("types", {}).get(String(def.gear_type), [])
+	player_inventory.remove(id, 1)
+	combat.now = maxf(combat.now, t)
+	combat.apply_self(player_unit, effects, Loadout.tier_mult(data, def.tier),
+		1.0 + float(cfg.get("buff_per_tier", 0.1)) * (def.tier - 1))
+	player_unit.cooldowns[StringName("potion_%d" % index)] = t + float(cfg.get("cooldown", 30.0))
+	return ""
+
+
+func potion_cooldown_left(index: int, t: float) -> float:
+	return player_unit.cooldown_left(StringName("potion_%d" % index), t)
+
+
 # --- Riding ----------------------------------------------------------------------------
 
 ## The active character's usable mount, or null.

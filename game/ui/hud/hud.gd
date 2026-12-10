@@ -14,6 +14,7 @@ signal bag_pressed
 signal party_member_pressed(id: StringName)
 signal map_pressed
 signal mount_pressed
+signal potion_pressed(index: int)
 
 const PAD := 8.0
 const SKILL_SLOTS := 6
@@ -33,6 +34,8 @@ var _action_button: Button
 var _joystick: VirtualJoystick
 var _bag_button: Button
 var _mount_button: Button
+var _potion_box: VBoxContainer
+var _potion_buttons: Array[Button] = []
 var _weight_label: Label
 var _silver_label: Label
 var _party_box: VBoxContainer
@@ -129,6 +132,16 @@ func set_zone(text_value: String, color: Color) -> void:
 	sb.set_border_width_all(3)
 	sb.set_corner_radius_all(6)
 	_minimap.add_theme_stylebox_override("panel", sb)
+
+
+## Potion quick slot `index`: name, count left, cooldown (s); empty `label` = no potion set.
+func set_potion_state(index: int, label: String, count: int, cooldown: float) -> void:
+	var b := _potion_buttons[index]
+	var text := "%d\n%s" % [index + 7, tr("HUD_POTION")] if label.is_empty() else (
+		"%s\n%.0f s" % [label, ceilf(cooldown)] if cooldown > 0.0 else "%s\n×%d" % [label, count])
+	if b.text != text:
+		b.text = text
+	b.modulate.a = 0.45 if label.is_empty() or count <= 0 or cooldown > 0.0 else 1.0
 
 
 ## Mount button: hidden without a mount; "get on" / "get off"; dimmed while mounting.
@@ -254,6 +267,19 @@ func _build() -> void:
 	_bag_button.pressed.connect(func() -> void: bag_pressed.emit())
 	_frame.add_child(_bag_button)
 
+	_potion_box = VBoxContainer.new()
+	_potion_box.add_theme_constant_override("separation", 6)
+	for i in 2:
+		var pb := Button.new()
+		pb.focus_mode = Control.FOCUS_NONE
+		pb.custom_minimum_size = Vector2(76, 58)
+		pb.clip_text = true
+		pb.add_theme_font_size_override("font_size", 13)
+		pb.pressed.connect(func() -> void: potion_pressed.emit(i))
+		_potion_box.add_child(pb)
+		_potion_buttons.append(pb)
+	_frame.add_child(_potion_box)
+
 	_mount_button = Button.new()
 	_mount_button.text = "HUD_MOUNT"
 	_mount_button.focus_mode = Control.FOCUS_NONE
@@ -372,12 +398,14 @@ func _apply_layout(is_portrait: bool) -> void:
 		_place(_skills, Vector2(1, 1), Vector2(1, 1), Vector2(-skills_size.x, -96 - PAD - skills_size.y))
 		_place(_bag_button, Vector2(1, 1), Vector2(1, 1), Vector2(-96 - PAD - 96, -96 + 40))
 		_place(_mount_button, Vector2(1, 1), Vector2(1, 1), Vector2(-3 * 96 - 2 * PAD, -96 + 40))
+		_place(_potion_box, Vector2(1, 1), Vector2(1, 1), Vector2(-skills_size.x - PAD - 76, -96 - PAD - 122))
 		_place(_progress, Vector2(0.5, 1), Vector2(0.5, 1), Vector2(-140, -96 - 2 * PAD - skills_size.y - 40))
 		_place(_cast_bar, Vector2(0.5, 1), Vector2(0.5, 1), Vector2(-140, -96 - 3 * PAD - skills_size.y - 74))
 	else:
 		_place(_skills, Vector2(0.5, 1), Vector2(0.5, 1), Vector2(-skills_size.x / 2, -skills_size.y))
 		_place(_bag_button, Vector2(1, 1), Vector2(1, 1), Vector2(-96 - PAD - 96, -56))
 		_place(_mount_button, Vector2(1, 1), Vector2(1, 1), Vector2(-3 * 96 - 2 * PAD, -56))
+		_place(_potion_box, Vector2(0.5, 1), Vector2(0.5, 1), Vector2(skills_size.x / 2 + PAD, -122))
 		_place(_progress, Vector2(0.5, 1), Vector2(0.5, 1), Vector2(-140, -skills_size.y - PAD - 30))
 		_place(_cast_bar, Vector2(0.5, 1), Vector2(0.5, 1), Vector2(-140, -skills_size.y - 2 * PAD - 64))
 	_place(_target_panel, Vector2(0.5, 0), Vector2(0.5, 0), Vector2(-130, 44 if is_portrait else 40))
