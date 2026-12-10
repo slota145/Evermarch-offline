@@ -174,7 +174,9 @@ Analiza różnic: `concept-art/README.md` („Biomy: co dzieli grę od tych graf
   Skarpa z trzech rzędów kamieni (pochylona jak w referencji), grunt płaskowyżu do samej krawędzi,
   rąbek z teksturą gruntu (D-222…D-224).
   Lita skała za kamieniami (bez prześwitów), ściana nie wyższa niż uskok (D-225…D-227).
-  Do poprawy później: referencje kanionu i śniegu, większe formacje
+  Ściana przy każdym klifie (limit 1200, wąskie modele na krótkie odcinki, grupy 4×4), pustynia w kolorach
+  referencji `ref_pustynia.jpg` (D-228…D-231).
+  Do poprawy później: kształt kanionu wg referencji pustyni (zaokrąglone półki), referencja śniegu, większe formacje
 - [ ] **4. Gęstość i układ ozdób**: kępy zamiast losowego rozrzutu; „magnesy” – brzeg drogi, stopa klifu,
   brzeg wody; więcej drobnicy (kamyczki, liście na ziemi, krzewy z jagodami, kępy kwiatów)
 - [ ] **5. Rzeczy zrobione przez ludzi**: płoty, mostki i kładki tam, gdzie droga przecina wodę, drogowskazy

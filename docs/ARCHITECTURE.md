@@ -173,7 +173,8 @@ torbie, specjalizacje w oknie umiejętności, naprawa w zbrojowni, PK w menu pau
   (`vertex_colors`), rąbek darni z alfą 0 barwiony `cap_tint` × tekstura gruntu `cap_layer`. `SectorBuilder.compute` podnosi strome stoki do
   wysokości płaskowyżu (tylko siatka terenu, nie symulacja), `_mesh_arrays` dosuwa górną krawędź do spadku,
   a `_cliff_feet` znajduje proste odcinki uskoku w siatce i dzieli je na segmenty (z szerokością); ozdoby z flagą `cliff` stają tam plecami do ściany,
-  rozciągnięte w pionie do jej wysokości.
+  rozciągnięte w pionie do jej wysokości. Krótkie odcinki biorą wąskie modele (`cliff_small` ostatnich z listy);
+  instancje ścian są dzielone na grupy 4×4 na sektor (klucz `rodzaj#wariant@grupa`), żeby działało odrzucanie poza kadrem.
 - Shadery: `terrain.gdshader` (kolory wierzchołków × tekstury gruntu + szczegół proceduralny), `water.gdshader` (głębia z
   `hint_depth_texture`, osobny wzór dla renderera Compatibility), `grass.gdshader`, `decor.gdshader` (wiatr).
   `SectorBuilder` używa ich dla terenu, wody i dekoracji.

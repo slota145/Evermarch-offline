@@ -34,7 +34,7 @@ static func render(map: WorldMap, zones: ZoneMap) -> Image:
 			var z := map.bounds.position.y + (j + 0.5) * sc
 			var s := map.sample(x, z)
 			var b := map.biome_at(Vector3(x, 0, z))
-			var c := Color.from_string(str(b.get("ground", "6a8a4a")), Color.DARK_OLIVE_GREEN)
+			var c := Color.from_string(str(b.get("map_color", b.get("ground", "6a8a4a"))), Color.DARK_OLIVE_GREEN)
 			c = c.lightened(0.06 + clampf(s.x / 14.0, 0.0, 1.0) * 0.22)
 			# Light from the north-west: steps up are bright, cliffs down dark.
 			var dh := s.x - (heights[i - 1] if i > 0 else s.x) + s.x - (heights[i] if j > 0 else s.x)

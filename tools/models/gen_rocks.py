@@ -8,6 +8,7 @@ One .glb per model (the decor loader reads the first mesh of a file):
                      in front, boulders at the foot) and a ragged turf edge on top
   Canyon_Wall_1..3   desert: stacked strata in red, orange and cream
   Snow_Wall_1..3     snowy mountains: blue-grey columns, a thick snow cap, icicles
+Cliff_Wall_S1..2, Canyon_Wall_S1..2, Snow_Wall_S1..2: 1.25 m pieces for short runs.
 Every model is one wall segment: 3.75 m of cliff (4.2 m wide, so neighbours overlap),
 3 m tall (one plateau level), standing on z = 0 with its face at y = 0 looking along
 -Y; the game lifts the terrain to the wall's top and brings its edge to 0.75 m
@@ -29,8 +30,8 @@ OUT = ARGS[0] if ARGS and not ARGS[0].startswith("--") else "game/assets/nature/
 RENDER = ARGS[ARGS.index("--render") + 1] if "--render" in ARGS else ""
 
 GREY = [Vector((0.52, 0.51, 0.49)), Vector((0.60, 0.58, 0.54)), Vector((0.45, 0.45, 0.46))]
-STRATA = [Vector((0.58, 0.33, 0.24)), Vector((0.70, 0.45, 0.28)), Vector((0.80, 0.66, 0.46)),
-          Vector((0.63, 0.38, 0.26)), Vector((0.75, 0.55, 0.35))]
+STRATA = [Vector((0.50, 0.36, 0.35)), Vector((0.60, 0.44, 0.42)), Vector((0.72, 0.58, 0.53)),
+          Vector((0.55, 0.40, 0.38)), Vector((0.66, 0.50, 0.47))]  # terracotta, as in concept-art/referencje/ref_pustynia.jpg
 ICE_ROCK = [Vector((0.44, 0.50, 0.58)), Vector((0.52, 0.57, 0.64)), Vector((0.38, 0.44, 0.54))]
 ICICLE = Vector((0.78, 0.90, 0.98))
 
@@ -120,6 +121,7 @@ def material(name):
 
 H = 3.0       # wall height: one plateau level (instances are stretched to the real rise)
 HALF_W = 2.1  # a segment is 3.75 m of cliff plus overlap with its neighbours
+SMALL = False  # building a narrow piece (short runs of cliff): fewer stones
 EDGE = 0.75  # where the terrain's own top begins behind the face (the game shifts it there)
 
 STONE = {"light": Vector((0.68, 0.64, 0.57)), "mid": Vector((0.51, 0.49, 0.47)), "dark": Vector((0.33, 0.32, 0.37)),
@@ -167,13 +169,15 @@ def stone(bm, rng, cx, cy, rx, ry, z0, z1, color_fn, sides=6, lean=0.0, top=0.6)
     off = rng.uniform(-0.12, 0.12) * rx
     levels = [(z0, 1.0, 0.0, 0.0), (z0 + h * rng.uniform(0.4, 0.6), rng.uniform(0.92, 1.03), lean * 0.5, off * 0.4),
               (z1 - chamfer, rng.uniform(0.8, 0.92), lean * 0.9, off * 0.8), (z1, top, lean, off)]
+    if h < 1.9:  # short blocks do without the bulge (triangle budget)
+        del levels[1]
     rings = []
     for n, (z, scale, dy, dx) in enumerate(levels):
         ring = []
         for a, r in zip(angles, radii):
             x, y = math.cos(a) * rx * r * scale, math.sin(a) * ry * r * scale
             j = 0.0 if n == 0 else 0.035
-            zz = z + (x * tilt[0] + y * tilt[1] if n == 3 else rng.uniform(-j, j))
+            zz = z + (x * tilt[0] + y * tilt[1] if n == len(levels) - 1 else rng.uniform(-j, j))
             ring.append(bm.verts.new((cx + dx + x + rng.uniform(-j, j), cy + dy + y + rng.uniform(-j, j), min(zz, H - 0.02))))
         rings.append(ring)
     faces = []
@@ -189,7 +193,7 @@ def stone(bm, rng, cx, cy, rx, ry, z0, z1, color_fn, sides=6, lean=0.0, top=0.6)
 def core(bm, rng, color_fn, dim=0.82):
     """The solid rock behind the stones: a faceted sheet that follows the wall's lean
     and wraps round both ends, so no gap between stones shows what is behind the wall."""
-    cols = 8
+    cols = 3 if SMALL else 6
     levels = [-0.3, 0.75, 1.8, H - 0.03]
     grid = []
     for z in levels:
@@ -217,16 +221,19 @@ def quad(bm, pts, color):
 
 
 def boulders(bm, rng, pal, count, pebbles):
+    if SMALL:
+        count, pebbles = rng.randint(0, 1), 1
+    span = HALF_W - 0.5
     for k in range(count):  # the foot of the wall: big rounded blocks leaning on it
-        s = rng.uniform(0.8, 1.2)
-        x = -1.6 + 3.2 * (k + rng.uniform(0.2, 0.8)) / count
+        s = rng.uniform(0.6, 0.8) if SMALL else rng.uniform(0.8, 1.2)
+        x = -span + 2 * span * (k + rng.uniform(0.2, 0.8)) / count
         faces = chunk(bm, rng, (s, s * 0.85, s * rng.uniform(1.1, 1.6)), (x, rng.uniform(-0.55, -0.38), -0.12),
                       (math.radians(rng.uniform(-14, -4)), 0, rng.uniform(0, 3.14)), points=12, color_fn=lambda f: pal["mid"])
         for f in faces:
             paint(bm, f, lit(rng, pal, f.normal))
     for _ in range(pebbles):
         s = rng.uniform(0.14, 0.3)
-        faces = chunk(bm, rng, (s * 1.3, s, s * 0.7), (rng.uniform(-1.8, 1.8), rng.uniform(-1.0, -0.65), -0.03),
+        faces = chunk(bm, rng, (s * 1.3, s, s * 0.7), (rng.uniform(-span, span), rng.uniform(-1.0, -0.65), -0.03),
                       (0, 0, rng.uniform(0, 3.14)), points=7, color_fn=lambda f: pal["mid"])
         for f in faces:
             paint(bm, f, lit(rng, pal, f.normal))
@@ -236,10 +243,10 @@ def cap(bm, rng, top_col, side_col, thickness=0.2, overhang=0.12, lumpy=0.0, sid
     """The ragged edge of the plateau's turf: the game brings the terrain itself to
     EDGE behind the face, so this is only a narrow strip in front of it (over the
     columns' tops), dipping under the ground behind, with a fringe hanging down."""
-    n = 13
+    n = 5 if SMALL else 9
     front_top, front_low, back = [], [], []
     for k in range(n):
-        x = (-HALF_W + 0.24) + (2 * HALF_W - 0.48) * k / (n - 1)  # no further than the stretch of cliff it covers
+        x = (-HALF_W + 0.12 * HALF_W) + (2 * HALF_W - 0.24 * HALF_W) * k / (n - 1)  # no further than the stretch of cliff it covers
         y = EDGE - 0.22 - overhang + rng.uniform(-0.16, 0.16)
         z = H + 0.04 + rng.uniform(0, lumpy)
         front_top.append(bm.verts.new((x, y, z)))
@@ -262,14 +269,14 @@ def cap(bm, rng, top_col, side_col, thickness=0.2, overhang=0.12, lumpy=0.0, sid
     return [v.co.copy() for v in front_top]
 
 
-def wall(rng, pal, color_fn=None, columns=(4, 6), ledges=0.7, sides=6):
+def wall(rng, pal, color_fn=None, columns=(4, 5), ledges=0.6, sides=5):
     """Three rows of stones, like the reference's profile: tall blocks leaning back
     into the plateau, shorter ones stacked in front of them, boulders at the foot
     (added by the caller). A dark backing shows in the cracks."""
     bm = bmesh.new()
     fn = color_fn or (lambda f: lit(rng, pal, f.normal))
     core(bm, rng, fn)
-    count = rng.randint(*columns)
+    count = rng.randint(1, 2) if SMALL else rng.randint(*columns)
     widths = [rng.uniform(0.6, 1.5) for _ in range(count)]
     total = sum(widths)
     x = -HALF_W
@@ -284,10 +291,10 @@ def wall(rng, pal, color_fn=None, columns=(4, 6), ledges=0.7, sides=6):
         else:
             stone(bm, rng, cx, cy, w * 0.66, 0.55, -0.3, H - rng.uniform(0.02, 0.1), fn, sides, 0.28, 0.72)
         x += w
-    count = rng.randint(3, 4)
+    count = 1 if SMALL else rng.randint(3, 4)
     for k in range(count):  # middle row: shorter blocks leaning on the wall
         cx = -HALF_W + 2 * HALF_W * (k + rng.uniform(0.25, 0.75)) / count
-        stone(bm, rng, cx, rng.uniform(-0.3, -0.12), rng.uniform(0.4, 0.62), 0.42, -0.3, H * rng.uniform(0.38, 0.72), fn, 5,
+        stone(bm, rng, cx, rng.uniform(-0.3, -0.12), min(rng.uniform(0.4, 0.62), HALF_W * 0.7), 0.42, -0.3, H * rng.uniform(0.38, 0.72), fn, 5,
               rng.uniform(0.18, 0.3), rng.uniform(0.45, 0.65))
     return bm
 
@@ -321,7 +328,7 @@ def canyon_wall(seed):
         h = min(band[k % len(band)], H - z)
         x = -HALF_W
         while x < HALF_W - 0.05:
-            w = min(rng.uniform(1.2, 2.0), HALF_W - x)
+            w = min(rng.uniform(1.2, 2.0), HALF_W - x) if HALF_W - x > 2.4 else HALF_W - x
             prism(bm, rng, x + w * 0.5, 0.22 + 0.42 * max(0.0, z) / H + (0.12 if k % 2 else 0.0) + rng.uniform(-0.06, 0.06), w * 0.64, 0.72,
                   z, min(z + h + 0.03, H - 0.1), strata, 6, 0.95)
             x += w
@@ -335,22 +342,38 @@ def canyon_wall(seed):
 
 def snow_wall(seed):
     rng = random.Random(seed)
-    bm = wall(rng, ICE_STONE, ledges=0.75)
+    bm = wall(rng, ICE_STONE, ledges=0.65)
     boulders(bm, rng, ICE_STONE, rng.randint(1, 2), 3)
     edge = cap(bm, rng, lambda: Vector((1.0, 1.0, 1.0)), SNOW * 0.9, thickness=0.42, overhang=0.3, lumpy=0.15)
-    for _ in range(rng.randint(6, 9)):  # icicles under the snow's overhang
+    for _ in range(2 if SMALL else rng.randint(4, 6)):  # icicles under the snow's overhang
         p = rng.choice(edge)
-        icicle(bm, rng, Vector((p.x + rng.uniform(-0.3, 0.3), p.y + rng.uniform(0.0, 0.12), H - 0.2)),
+        icicle(bm, rng, Vector((p.x + rng.uniform(-0.15, 0.15), p.y + rng.uniform(0.0, 0.12), H - 0.2)),
                rng.uniform(0.35, 1.0), rng.uniform(0.04, 0.08))
     return bm
 
 
-MODELS = [("Cliff_Wall", cliff_wall, 3, 100), ("Canyon_Wall", canyon_wall, 3, 200), ("Snow_Wall", snow_wall, 3, 300)]
+def narrow(build):
+    """The same wall as a 1.25 m piece (1.4 m wide) for short runs of cliff: corners
+    and the steps of diagonal edges. Far fewer triangles than a squeezed segment."""
+    def make(seed):
+        global HALF_W, SMALL
+        keep = HALF_W
+        HALF_W, SMALL = 0.7, True
+        try:
+            return build(seed)
+        finally:
+            HALF_W, SMALL = keep, False
+    return make
+
+
+MODELS = [("Cliff_Wall", cliff_wall, 3, 100), ("Canyon_Wall", canyon_wall, 3, 200), ("Snow_Wall", snow_wall, 3, 300),
+          ("Cliff_Wall_S", narrow(cliff_wall), 2, 150), ("Canyon_Wall_S", narrow(canyon_wall), 2, 250),
+          ("Snow_Wall_S", narrow(snow_wall), 2, 350)]
 
 
 def render(path, objects):
     for k, o in enumerate(objects):
-        o.location = ((k % 3) * 6.0 - 6.0, (k // 3) * 9.0 - 6.0, 0)
+        o.location = ((k % 3) * 6.0 - 6.0, (k // 3) * 9.0 - 6.0, 0) if k < 9 else (9.0 + ((k - 9) % 2) * 2.5, ((k - 9) // 2) * 9.0 - 6.0, 0)
         o.rotation_euler = (0, 0, math.radians(-25))
     scene = bpy.context.scene
     world = bpy.data.worlds.new("W")
@@ -388,7 +411,7 @@ def main():
     objects = []
     for name, build, count, seed in MODELS:
         for k in range(count):
-            o = make_object("%s_%d" % (name, k + 1), build(seed + k), mat)
+            o = make_object("%s%d" % (name if name.endswith("_S") else name + "_", k + 1), build(seed + k), mat)
             objects.append(o)
             print("%-14s tris: %d" % (o.name, sum(len(p.vertices) - 2 for p in o.data.polygons)))
             bpy.ops.object.select_all(action="DESELECT")

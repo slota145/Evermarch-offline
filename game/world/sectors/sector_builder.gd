@@ -33,6 +33,11 @@ const CLIFF_SLOPE := 0.6
 ## be stretched to, and the smallest drop that gets one.
 const CLIFF_PITCH := 3.75
 const CLIFF_MAX_PITCH := 5.0
+## Narrow models: the length they cover unscaled, and runs shorter than this use them.
+const CLIFF_SMALL_PITCH := 1.25
+const CLIFF_SMALL_BELOW := 2.3
+## Wall instances of a sector are grouped in this many chunks per side (culling).
+const CLIFF_CHUNKS := 4
 ## A run of wall reaches this far (m) past its ends, so walls close at corners.
 const CLIFF_END := 0.1
 const CLIFF_MIN_RISE := 1.5
@@ -203,17 +208,31 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 				order[k] = order[o]
 				order[o] = tmp
 			for k: int in order:
-				if placed >= count:
+				if placed >= int(wanted[kind]): # walls have their own, higher limit
 					break
 				var f := Vector4(feet[k][0], feet[k][1], feet[k][2], feet[k][3])
 				var p := Vector3(f.x, 0, f.y)
 				# Every cliff of the sector gets a wall, also where another biome reaches in.
 				if map.road_distance(Vector2(f.x, f.y)) < 4.0 or map.city_distance(p) < 30.0:
 					continue
+				# Short runs (corners, steps of diagonal edges) take the narrow, cheap models:
+				# the last `cliff_small` of the kind's list.
+				var pitch := feet[k][4]
+				var big := maxi(1, variants - int(model.get("cliff_small", 0)))
+				var small := big < variants and pitch < CLIFF_SMALL_BELOW
 				# One wall segment per spot: stretched to the wall's height, no random turn
 				# (segments tile side by side).
-				var basis := Basis(Vector3.UP, f.z).scaled(Vector3(model_scale * feet[k][4], clampf(f.w / CLIFF_MODEL_HEIGHT, 0.45, 2.4), model_scale))
-				lists[rng.randi() % variants].append(Transform3D(basis, Vector3(f.x, map.height_at(f.x, f.y) - 0.05, f.y)))
+				var basis := Basis(Vector3.UP, f.z).scaled(Vector3(model_scale * pitch / (CLIFF_SMALL_PITCH if small else CLIFF_PITCH), clampf(f.w / CLIFF_MODEL_HEIGHT, 0.45, 2.4), model_scale))
+				var pick := (big + rng.randi() % (variants - big)) if small else rng.randi() % big
+				# Walls are many and heavy: kept in CLIFF_CHUNKS x CLIFF_CHUNKS groups per
+				# sector, so the ones off screen are culled.
+				var cell := map.sector_size / CLIFF_CHUNKS
+				var chunk := clampi(int((f.y - rect.position.y) / cell), 0, CLIFF_CHUNKS - 1) * CLIFF_CHUNKS \
+					+ clampi(int((f.x - rect.position.x) / cell), 0, CLIFF_CHUNKS - 1)
+				var key := "%s#%d@%d" % [kind, pick, chunk]
+				if not decor.has(key):
+					decor[key] = [] as Array[Transform3D]
+				(decor[key] as Array).append(Transform3D(basis, Vector3(f.x, map.height_at(f.x, f.y) - 0.05, f.y)))
 				placed += 1
 			count = 0
 		for k in count * (12 if on_water else 6 if on_shore else 1):
@@ -242,6 +261,8 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 			var v := rng.randi() % variants if variants > 1 else 0
 			lists[v].append(Transform3D(basis, Vector3(x, y, z)))
 			placed += 1
+		if bool(model.get("cliff", false)):
+			continue # stored per chunk above
 		if variants == 1:
 			decor[kind] = lists[0]
 		else:
@@ -352,21 +373,24 @@ static func _decor_buffer(kind: String, list: Array) -> PackedFloat32Array:
 
 
 ## Cliff walls of a sector, read from its height grid (after slopes were lifted, a
-## cliff is a drop between two neighbouring grid points): [x, z, yaw, rise, width].
+## cliff is a drop between two neighbouring grid points): [x, z, yaw, rise, pitch].
 ## Every straight run of drop gets segments that cover it end to end (and a bit past,
 ## so walls meet at corners); `yaw` turns a model's back (-Z) to the
-## wall, `rise` is the wall's height (m), `width` scales the model along the wall.
+## wall, `rise` is the wall's height (m), `pitch` is the length of wall (m) the segment covers.
 static func _cliff_feet(heights: PackedFloat32Array, wet: PackedByteArray, n: int, origin: Vector2) -> Array[PackedFloat32Array]:
 	var out: Array[PackedFloat32Array] = []
 	const DIRS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 	for d in DIRS:
 		var up := d.y * n + d.x
 		var yaw := atan2(-float(d.x), -float(d.y))
-		for line in range(1, n - 1): # a grid line the wall may run along
+		# Grid lines the wall may run along. A border line belongs to the sector that
+		# holds the wall's high side; a border cell to the sector it starts in.
+		var first := 0 if d.x + d.y > 0 else 1
+		for line in range(first, first + n - 1):
 			var start := -1
 			var level := 0
 			var rise := INF
-			for t in range(1, n): # one past the end closes the last run
+			for t in range(0, n): # one past the end closes the last run
 				var here := 0
 				var r := 0.0
 				if t < n - 1:
@@ -383,7 +407,7 @@ static func _cliff_feet(heights: PackedFloat32Array, wet: PackedByteArray, n: in
 							var along := (start - 0.5) * STEP - CLIFF_END + pitch * (q + 0.5)
 							var px := origin.x + (line * STEP if d.x != 0 else along)
 							var pz := origin.y + (along if d.x != 0 else line * STEP)
-							out.append(PackedFloat32Array([px, pz, yaw, rise, pitch / CLIFF_PITCH]))
+							out.append(PackedFloat32Array([px, pz, yaw, rise, pitch]))
 					start = t
 					level = here
 					rise = INF
@@ -452,7 +476,7 @@ static func build(data: Dictionary, world: WorldState, decor_colors: Dictionary)
 		root.add_child(_water(world.map.sector_rect(s), data.get("water_types", PackedColorArray())))
 	var buffers: Dictionary = data.get("decor_buffers", {})
 	for part: String in buffers:
-		root.add_child(_multimesh(part, buffers[part], decor_colors))
+		root.add_child(_multimesh(part.get_slice("@", 0), buffers[part], decor_colors)) # "kind#variant@chunk"
 	return root
 
 
