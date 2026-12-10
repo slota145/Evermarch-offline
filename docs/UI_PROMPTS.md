@@ -165,3 +165,19 @@ Icons, top row left to right: 1) Steadfast: a steel helmet glowing with a golden
 Game skill icon sheet for a stylized fantasy MMO, hand-painted style with a slightly low-poly feel, rich saturated colors, dramatic lighting, bold readable shapes. Exactly 3 separate square icons in one row, aspect ratio 3:1; each icon is a square painting with straight edges and slightly rounded corners, filling about 85% of its cell, and the icons are separated by wide gaps of flat solid pure magenta (#FF00FF). Each icon shows one ability as a dynamic close-up motif on its own dark painted background (deep browns, blues or greens; never magenta or pink inside the icons). No frames, no borders, no text, no letters, no numbers. All 3 share the same style, camera distance and lighting.
 Icons left to right: 1) Meditate: a hooded mage head in calm meditation with blue mana swirls; 2) Barrier: a shimmering blue magic sphere; 3) Blink: a figure teleporting between two bursts of blue sparkles.
 ```
+
+### 22. portraits_1 · Portrety postaci (1)
+
+Do wyboru w kreatorze; trafiają w ramkę portretu w HUD i na karty postaci.
+
+```
+Character portrait sheet for a stylized fantasy MMO, hand-painted style with a slightly low-poly feel, rich but not oversaturated colors, warm soft light from the top-left. Exactly 6 separate round portraits arranged in a 3 x 2 grid of equal square cells, aspect ratio 3:2; each portrait is a filled circle painting about 85% of its cell, separated by wide gaps of flat solid pure magenta (#FF00FF). Each circle shows one adventurer's head and shoulders, three-quarter view facing slightly left, looking at the viewer, centered, on a dark warm brown painted background inside the circle (never magenta or pink inside). All 6 share exactly the same style, framing, size and lighting, and wear simple medieval traveller clothes (linen shirt, leather collar, plain cloak). No frames, no rings, no borders, no text, no letters, no numbers.
+Portraits, top row left to right: 1) a young man with short brown hair and light stubble; 2) a young woman with long auburn hair in a braid; 3) a grizzled older man with a grey beard and a scar over one eyebrow. Bottom row left to right: 4) a woman with dark skin and short black curly hair; 5) a stocky man with a bald head and a thick red beard; 6) a young woman with blond hair tied up and freckles.
+```
+
+### 23. portraits_2 · Portrety postaci (2)
+
+```
+Character portrait sheet for a stylized fantasy MMO, hand-painted style with a slightly low-poly feel, rich but not oversaturated colors, warm soft light from the top-left. Exactly 6 separate round portraits arranged in a 3 x 2 grid of equal square cells, aspect ratio 3:2; each portrait is a filled circle painting about 85% of its cell, separated by wide gaps of flat solid pure magenta (#FF00FF). Each circle shows one adventurer's head and shoulders, three-quarter view facing slightly left, looking at the viewer, centered, on a dark warm brown painted background inside the circle (never magenta or pink inside). All 6 share exactly the same style, framing, size and lighting, and wear simple medieval traveller clothes (linen shirt, leather collar, plain cloak). No frames, no rings, no borders, no text, no letters, no numbers.
+Portraits, top row left to right: 1) a man with dark skin, a shaved head and a short black beard; 2) an older woman with silver hair in a bun and kind eyes; 3) a lean young man with long black hair tied back. Bottom row left to right: 4) a woman with olive skin and wavy dark brown hair; 5) a broad-shouldered young man with messy blond hair; 6) a woman with pale skin, short red hair and a nose ring.
+```
