@@ -24,6 +24,10 @@ extends StyleBox
 ## Scale each band so the texture's full height fits it (`draw_scale` ignored): end
 ## ornaments keep their shape instead of being stretched vertically.
 @export var fit_height := false
+## Px by which stacked bands overlap (the next band is drawn over the previous one).
+@export var row_overlap := 0.0
+## Draw every second band upside down (a stacked pair framed like one block).
+@export var flip_alternate := false
 
 
 func _draw(to_canvas_item: RID, rect: Rect2) -> void:
@@ -32,9 +36,17 @@ func _draw(to_canvas_item: RID, rect: Rect2) -> void:
 	if texture == null:
 		return
 	var n := maxi(rows, 1)
-	var band := Vector2(rect.size.x, rect.size.y / n)
+	var band := Vector2(rect.size.x, (rect.size.y + (n - 1) * row_overlap) / n)
 	for i in n:
-		_draw_patch(to_canvas_item, Rect2(rect.position + Vector2(0, band.y * i), band))
+		var r := Rect2(rect.position + Vector2(0, (band.y - row_overlap) * i), band)
+		if flip_alternate and i % 2 == 1:
+			# Mirror vertically around the band's centre line.
+			var cy := r.position.y + r.size.y / 2.0
+			RenderingServer.canvas_item_add_set_transform(to_canvas_item, Transform2D(Vector2(1, 0), Vector2(0, -1), Vector2(0, 2.0 * cy)))
+			_draw_patch(to_canvas_item, r)
+			RenderingServer.canvas_item_add_set_transform(to_canvas_item, Transform2D.IDENTITY)
+		else:
+			_draw_patch(to_canvas_item, r)
 
 
 func _draw_patch(to_canvas_item: RID, rect: Rect2) -> void:

@@ -28,6 +28,8 @@ const TEXT_OUTLINE := Color(0.06, 0.04, 0.03)
 const SKILL_BAR_SIDE := 50.0
 const SKILL_BAR_TOP := 20.0
 const SKILL_BAR_BOTTOM := 14.0
+## Portrait: how far the two stacked bars overlap (px).
+const SKILL_BAR_OVERLAP := 16.0
 
 
 ## Circle the minimap is clipped to (clip_children).
@@ -543,12 +545,16 @@ func _skill_bar_style(is_portrait: bool) -> StyleBox:
 	var sb := UiSkin.style(&"actionbar_frame", 0.0)
 	sb.fit_height = true
 	sb.rows = 2 if is_portrait else 1
+	# Portrait: the lower bar is upside down (diamond at the bottom) and tucked
+	# under the upper one, so the pair reads as one frame.
+	sb.flip_alternate = true
+	sb.row_overlap = SKILL_BAR_OVERLAP if is_portrait else 0.0
 	sb.content_margin_left = SKILL_BAR_SIDE
 	sb.content_margin_right = SKILL_BAR_SIDE
 	sb.content_margin_top = SKILL_BAR_TOP
-	sb.content_margin_bottom = SKILL_BAR_BOTTOM
-	# Between the two rows: the bottom of the first bar and the top of the second.
-	_skills.add_theme_constant_override("v_separation", int(SKILL_BAR_TOP + SKILL_BAR_BOTTOM))
+	sb.content_margin_bottom = SKILL_BAR_TOP if is_portrait else SKILL_BAR_BOTTOM
+	# Between the rows: the plain edges of both bars, minus the overlap.
+	_skills.add_theme_constant_override("v_separation", int(2.0 * SKILL_BAR_BOTTOM - SKILL_BAR_OVERLAP))
 	return sb
 
 
