@@ -144,6 +144,7 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
     - [x] Elementy UI z Gemini (ramki, przyciski, sloty, zakładki) jako 9-slice w globalnym motywie (D-205–D-208)
     - [x] Menu główne w nowym stylu: malowane tło, złoty tytuł, kamienny panel, „Kontynuuj” z portretem ostatniej postaci (D-228)
     - [x] Własne tło menu z Gemini (prompty 24–25)
+    - [x] Malowane logo i ikona aplikacji z herbem (D-240)
     - [x] Ekran wyboru i tworzenia postaci z menu (lista, postać 3D na podeście w karczmie, ekwipunek; D-209)
     - [ ] Lista postaci w grze (menu pauzy) w tym samym stylu
     - [x] HUD wg `concept-art/ui/hud_reference.jpg`: ramka postaci z paskami, banner strefy, minimapa w ramie kompasu, pasek umiejętności, przyciski z ikonami (D-213)

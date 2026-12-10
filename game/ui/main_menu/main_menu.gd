@@ -1,5 +1,5 @@
 extends Control
-## Main menu: painted background, gold title and a stone panel with the actions
+## Main menu: painted background, the painted logo and a stone panel with the actions
 ## (Continue shows the last played character's portrait and name). Landscape: panel on
 ## the left over a darkened side; portrait: title on top, panel at the bottom.
 
@@ -11,6 +11,9 @@ const BG := {
 var _bg: TextureRect
 var _shade: TextureRect
 var _title_box: VBoxContainer
+var _logo: TextureRect
+## Logo width on screen (landscape, portrait).
+const LOGO_WIDTH := {false: 470.0, true: 620.0}
 var _panel: PanelContainer
 var _menu: VBoxContainer
 var _version: Label
@@ -44,16 +47,12 @@ func _ready() -> void:
 	_title_box.add_theme_constant_override("separation", 0)
 	_title_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_title_box)
-	var title := Label.new()
-	title.text = "EVERMARCH"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 72)
-	title.add_theme_color_override("font_color", Color("f0cc72"))
-	title.add_theme_color_override("font_outline_color", Color("1a120a"))
-	title.add_theme_constant_override("outline_size", 16)
-	title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
-	title.add_theme_constant_override("shadow_offset_y", 5)
-	_title_box.add_child(title)
+	_logo = TextureRect.new()
+	_logo.texture = load("res://assets/ui/logo.png")
+	_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_title_box.add_child(_logo)
 	var subtitle := Label.new()
 	subtitle.text = "MENU_SUBTITLE"
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -127,19 +126,22 @@ func _ready() -> void:
 
 func _apply_layout(is_portrait: bool) -> void:
 	_bg.texture = load(BG[is_portrait])
+	var tex := _logo.texture.get_size()
+	var lw: float = LOGO_WIDTH[is_portrait]
+	_logo.custom_minimum_size = Vector2(lw, lw * tex.y / tex.x)
 	_shade.texture = _shade_texture(is_portrait)
 	var ps := _panel.get_combined_minimum_size()
 	var ts := _title_box.get_combined_minimum_size()
 	if is_portrait:
-		_anchor(_title_box, Vector2(0.5, 0.0), Vector2(-ts.x / 2.0, 90))
+		_anchor(_title_box, Vector2(0.5, 0.0), Vector2(-ts.x / 2.0, 120))
 		_anchor(_panel, Vector2(0.5, 1.0), Vector2(-ps.x / 2.0, -ps.y - 70))
 	else:
 		# Left column, 7% from the edge: title above the panel, both centred on it.
 		var x := 0.07
-		var total := ts.y + 24 + ps.y
+		var total := ts.y + 16 + ps.y
 		var w := maxf(ps.x, ts.x)
 		_anchor(_title_box, Vector2(x, 0.5), Vector2((w - ts.x) / 2.0, -total / 2.0))
-		_anchor(_panel, Vector2(x, 0.5), Vector2((w - ps.x) / 2.0, -total / 2.0 + ts.y + 24))
+		_anchor(_panel, Vector2(x, 0.5), Vector2((w - ps.x) / 2.0, -total / 2.0 + ts.y + 16))
 
 
 ## Places `c` at its minimum size, top-left at `offset` from anchor point `a`.

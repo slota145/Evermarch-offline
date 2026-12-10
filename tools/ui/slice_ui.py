@@ -34,6 +34,7 @@ SHEETS = {
     "hud_frames": ["portrait_ring", "minimap_ring", "tier_badge", "zone_banner", "actionbar_frame", "name_plate"],
     "hud_icons_1": ["icon_bag", "icon_map", "icon_crafting", "icon_mount", "icon_interact", "icon_menu"],
     "hud_icons_2": ["icon_market", "icon_party", "icon_contracts", "icon_construction", "icon_skills", "icon_settings"],
+    "logo": ["logo"],
     "portraits_1": ["portrait_%02d" % i for i in range(1, 7)],
     "portraits_2": ["portrait_%02d" % i for i in range(7, 13)],
 }
@@ -113,7 +114,9 @@ def main() -> int:
     names = SHEETS[args.base]
     out_dir, size_spec, tile = sheet_config(args.base)
     out_dir = args.out or out_dir
-    boxes = find_elements(img, len(names), 10 if args.base.startswith("hud_icons") else 0)
+    # Pieces of one element (menu bars; the logo's crest, letters and line) are merged.
+    close = {"logo": 24}.get(args.base, 10 if args.base.startswith("hud_icons") else 0)
+    boxes = find_elements(img, len(names), close)
     if len(boxes) < len(names):
         print(f"found {len(boxes)} elements, expected {len(names)}", file=sys.stderr)
         return 1
