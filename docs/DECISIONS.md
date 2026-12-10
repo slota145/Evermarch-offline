@@ -3,6 +3,15 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-10: G1, ozdoby i zwierzęta z paczek CC0
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-185 | Gotowe modele tylko na licencji **CC0**, z rodziny paczek **Quaternius**: Stylized Nature MegaKit (skały, kamyki, krzewy, kwiaty, paprocie, grzyby), Ultimate Nature Pack (kaktusy, kłody, pniaki, skały z mchem i śniegiem, lilie wodne) oraz Ultimate Animated Animal Pack (wilk, łania, jeleń z animacjami). Źródła i zmiany są w `ASSETS.md`. Do repo trafiają tylko używane modele, tekstury zmniejszone do 512 px | Prośba autora o ozdoby i zwierzęta; jeden autor = spójny styl low-poly; CC0 nie wymaga zgód ani podpisów. To pliki danych, nie addony | Autor / Claude |
+| D-186 | Które modele rysują dany rodzaj ozdoby (`decor_models`) i potwora (`monster_models`), decyduje `data/visuals.json`: lista plików (losowany jeden na miejsce), skala, wiatr, cień, „na wodzie” (lilie), „przy brzegu” (pałki). Ozdoby to nadal MultiMesh (jeden na wariant modelu), bez kolizji | Dane zamiast kodu; koszt na telefonie jak dotąd | Claude |
+| D-187 | **Pałki wodne** budujemy w kodzie (kępa łodyg z brązowymi kolbami i liśćmi), bo żadna paczka CC0 w tym stylu ich nie ma. Rosną tylko przy wodzie na bagnach | Brak gotowego modelu | Claude |
+| D-188 | **Dzik i niedźwiedź** zostają na razie szarymi bryłami: Quaternius nie ma ich w tym stylu, a inne paczki CC0 nie pasują wyglądem. Można je później wygenerować w Tripo (jak postacie) | Spójność stylu ważniejsza niż szybka podmiana | Claude |
+
 ## 2026-12-10: G1, świat z kodu (teren, woda, niebo, trawa, mgła)
 
 | # | Decyzja | Uzasadnienie | Źródło |

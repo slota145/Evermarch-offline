@@ -90,6 +90,9 @@ func _ready() -> void:
 	add_child(player)
 	_build_environment()
 	SectorBuilder.wind = world.data.visuals.get("wind", {})
+	SectorBuilder.decor_models = world.data.visuals.get("decor_models", {})
+	MonsterView.models = world.data.visuals.get("monster_models", {})
+	MonsterView.preload_models()
 	streamer = SectorStreamer.new()
 	streamer.name = "Sectors"
 	streamer.setup(world, player)

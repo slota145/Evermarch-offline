@@ -113,7 +113,11 @@
     "grass": 280,
     "bush": 32,
     "flower": 88,
-    "oak": 20
+    "oak": 20,
+    "rock": 10,
+    "stump": 4,
+    "log": 4,
+    "mushroom": 10
    }
   },
   "F": {
@@ -144,7 +148,11 @@
     "grass": 160,
     "bush": 104,
     "fern": 120,
-    "oak": 104
+    "oak": 104,
+    "mossy_rock": 24,
+    "log": 18,
+    "stump": 12,
+    "mushroom": 40
    }
   },
   "H": {
@@ -172,7 +180,9 @@
    "decor": {
     "grass": 180,
     "pebble": 96,
-    "bush": 24
+    "bush": 24,
+    "rock": 40,
+    "stump": 6
    }
   },
   "S": {
@@ -197,7 +207,10 @@
    },
    "decor": {
     "pebble": 120,
-    "snow_pine": 48
+    "snow_pine": 48,
+    "snow_rock": 36,
+    "snow_log": 8,
+    "snow_stump": 6
    }
   },
   "W": {
@@ -226,7 +239,11 @@
     "reed": 240,
     "grass": 120,
     "bush": 40,
-    "dead_tree": 32
+    "dead_tree": 32,
+    "lilypad": 70,
+    "log": 12,
+    "stump": 8,
+    "mossy_rock": 10
    }
   },
   "D": {
@@ -254,7 +271,8 @@
    "decor": {
     "cactus": 40,
     "pebble": 104,
-    "dry_bush": 56
+    "dry_bush": 56,
+    "desert_rock": 36
    }
   }
  },

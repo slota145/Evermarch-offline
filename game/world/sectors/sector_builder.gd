@@ -23,6 +23,18 @@ const DECOR_LIFT := {"oak_trunk": 1.1, "oak_crown": 3.0, "dead_tree": 1.3, "gras
 	"cactus": 0.75, "bush": 0.22, "dry_bush": 0.12, "pebble": 0.06}
 
 static var _decor_meshes: Dictionary = {}
+## Decor kinds drawn with imported models (data/visuals.json "decor_models"):
+## {kind: {models: [path under res://assets/nature/], scale, lift, sway, shadow,
+## water, tint}}. Several models split the kind into parts "kind#i". Set before
+## the streamer starts; only read afterwards (worker threads).
+static var decor_models: Dictionary = {}
+const MODEL_ROOT := "res://assets/nature/"
+
+
+## "rock#2" -> "rock".
+static func base_kind(part: String) -> String:
+	var i := part.find("#")
+	return part if i < 0 else part.substr(0, i)
 
 
 ## Pure: everything needed to build sector `s` (safe on a worker thread).
@@ -82,20 +94,48 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 	rng.seed = hash([seed_value, "decor", s.x, s.y])
 	var wanted: Dictionary = biome.get("decor", {})
 	for kind: String in wanted:
-		var list: Array[Transform3D] = []
+		var model: Dictionary = decor_models.get(kind, {})
+		var variants := maxi(1, (model.get("models", []) as Array).size())
+		var on_water := bool(model.get("water", false))
+		var on_shore := bool(model.get("shore", false))
+		var model_scale := float(model.get("scale", 1.0))
+		var lists: Array = []
+		for v in variants:
+			lists.append([] as Array[Transform3D])
 		var count := mini(int(wanted[kind]), DECOR_MAX)
-		for k in count:
+		# Shore / water spots are rare: more tries, the same count at most.
+		var placed := 0
+		for k in count * (12 if on_water else 6 if on_shore else 1):
+			if placed >= count:
+				break
 			var x := rng.randf_range(rect.position.x, rect.end.x)
 			var z := rng.randf_range(rect.position.y, rect.end.y)
 			var p := Vector3(x, 0, z)
-			if not map.is_walkable(p) or map.road_distance(Vector2(x, z)) < 2.5 or map.city_distance(p) < 26.0:
-				continue
+			var y := 0.0
+			if on_water:
+				# Floating (water lilies): open water a bit away from the shore.
+				if not _water_around(map, x, z, 2.0) or map.city_distance(p) < 26.0:
+					continue
+				y = WorldMap.WATER_LEVEL + 0.02
+			else:
+				if not map.is_walkable(p) or map.road_distance(Vector2(x, z)) < 2.5 or map.city_distance(p) < 26.0:
+					continue
+				if on_shore and not _near_water(map, x, z, 3.0):
+					continue
+				y = map.height_at(x, z)
 			if map.biome_id_at(p) != str(biome.get("id", "")):
 				continue # keep decor true to the local biome near borders
-			var sc := rng.randf_range(0.75, 1.3)
-			var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sc, sc * rng.randf_range(0.85, 1.2), sc))
-			list.append(Transform3D(basis, Vector3(x, map.height_at(x, z), z)))
-		decor[kind] = list
+			var sc := rng.randf_range(0.75, 1.3) * model_scale
+			var sy := 1.0 if on_water else rng.randf_range(0.85, 1.2)
+			var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sc, sc * sy, sc))
+			var v := rng.randi() % variants if variants > 1 else 0
+			lists[v].append(Transform3D(basis, Vector3(x, y, z)))
+			placed += 1
+		if variants == 1:
+			decor[kind] = lists[0]
+		else:
+			for v in variants:
+				decor["%s#%d" % [kind, v]] = lists[v]
 	var out := {"sector": s, "n": n, "origin": rect.position, "heights": heights, "colors": colors,
 		"water": water, "decor": decor}
 	_mesh_arrays(out)
@@ -163,7 +203,8 @@ static func _mesh_arrays(data: Dictionary) -> void:
 static func _decor_buffer(kind: String, list: Array) -> PackedFloat32Array:
 	var buf := PackedFloat32Array()
 	buf.resize(list.size() * 12)
-	var lift := float(DECOR_LIFT.get(kind, 0.1))
+	var model: Dictionary = decor_models.get(base_kind(kind), {})
+	var lift := float(model.get("lift", 0.0)) if not model.is_empty() else float(DECOR_LIFT.get(kind, 0.1))
 	for i in list.size():
 		var tr: Transform3D = list[i]
 		var o := tr.origin + Vector3(0, lift * tr.basis.y.length(), 0)
@@ -312,7 +353,9 @@ static func _multimesh(kind: String, buffer: PackedFloat32Array, decor_colors: D
 	var inst := MultiMeshInstance3D.new()
 	inst.name = "Decor_" + kind
 	inst.multimesh = mm
-	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if kind in ["grass", "flower", "pebble", "fern", "reed", "oak_trunk"] else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	var model: Dictionary = decor_models.get(base_kind(kind), {})
+	var shadow := bool(model.get("shadow", false)) if not model.is_empty() else not kind in ["grass", "flower", "pebble", "fern", "reed", "oak_trunk"]
+	inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# No visibility range: it applies to the whole multimesh (a 160 m sector), so
 	# decor would pop in and out as a block; far sectors are unloaded anyway.
 	return inst
@@ -332,6 +375,15 @@ static func _decor_mesh(kind: String, color: Color) -> Mesh:
 		clump.surface_set_material(0, gm)
 		_decor_meshes[kind] = clump
 		return clump
+	var base := base_kind(kind)
+	if decor_models.has(base):
+		var idx := int(kind.substr(base.length() + 1)) if kind != base else 0
+		var model: Dictionary = decor_models[base]
+		if str(model.get("mesh", "")) == "cattail":
+			_decor_meshes[kind] = _cattail_mesh(float(model.get("sway", 0.05)))
+		else:
+			_decor_meshes[kind] = _model_mesh(model, idx)
+		return _decor_meshes[kind]
 	var mat: Material
 	if DECOR_PIVOT.has(kind):
 		var sm := ShaderMaterial.new()
@@ -411,3 +463,136 @@ static func _decor_mesh(kind: String, color: Color) -> Mesh:
 	mesh.material = mat
 	_decor_meshes[kind] = mesh
 	return mesh
+
+
+## Water at the point and `r` metres around it (open water, away from the shore).
+static func _water_around(map: WorldMap, x: float, z: float, r: float) -> bool:
+	if not map.is_water(x, z):
+		return false
+	for d: Vector2 in [Vector2(r, 0), Vector2(-r, 0), Vector2(0, r), Vector2(0, -r)]:
+		if not map.is_water(x + d.x, z + d.y):
+			return false
+	return true
+
+
+## Some water within `r` metres (shore plants).
+static func _near_water(map: WorldMap, x: float, z: float, r: float) -> bool:
+	for k in 8:
+		var a := TAU * k / 8.0
+		if map.is_water(x + cos(a) * r, z + sin(a) * r):
+			return true
+	return false
+
+
+## Mesh of an imported decor model (.obj mesh or the first mesh of a glTF scene),
+## its materials swapped for the decor shader (sway, no shine).
+static func _model_mesh(model: Dictionary, idx: int) -> Mesh:
+	var paths: Array = model.get("models", [])
+	var res: Resource = load(MODEL_ROOT + str(paths[clampi(idx, 0, paths.size() - 1)]))
+	var mesh: Mesh = res as Mesh
+	# OBJ colours (.mtl Kd) are linear, Godot reads them as sRGB: brighten back.
+	var linear_colors := mesh != null
+	if res is PackedScene:
+		var root := (res as PackedScene).instantiate()
+		var mi := _first_mesh(root)
+		mesh = mi.mesh if mi else null
+		root.free()
+	if mesh == null:
+		push_warning("decor model missing: %s" % str(paths))
+		return BoxMesh.new()
+	var tint := Color.from_string(str(model.get("tint", "ffffff")), Color.WHITE)
+	for i in mesh.get_surface_count():
+		mesh.surface_set_material(i, _model_material(mesh.surface_get_material(i), tint, float(model.get("sway", 0.0)), linear_colors))
+	return mesh
+
+
+static func _first_mesh(n: Node) -> MeshInstance3D:
+	if n is MeshInstance3D:
+		return n
+	for c in n.get_children():
+		var m := _first_mesh(c)
+		if m:
+			return m
+	return null
+
+
+static func _model_material(src: Material, tint: Color, sway: float, linear_colors: bool) -> ShaderMaterial:
+	var sm := ShaderMaterial.new()
+	sm.shader = preload("res://world/environment/decor_model.gdshader")
+	var c := tint
+	if src is BaseMaterial3D:
+		var b := src as BaseMaterial3D
+		c *= b.albedo_color.linear_to_srgb() if linear_colors else b.albedo_color
+		if b.albedo_texture:
+			sm.set_shader_parameter("albedo_tex", b.albedo_texture)
+			sm.set_shader_parameter("use_tex", true)
+		sm.set_shader_parameter("use_vertex_color", b.vertex_color_use_as_albedo)
+		if b.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+			sm.set_shader_parameter("alpha_cut", b.alpha_scissor_threshold if b.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR else 0.5)
+	sm.set_shader_parameter("tint", c)
+	sm.set_shader_parameter("sway", sway)
+	return sm
+
+
+## A clump of cattails: stalks with brown heads and long leaves (vertex colours).
+static func _cattail_mesh(sway: float) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var stalk := Color("6f8a3c").srgb_to_linear()
+	var leaf_low := Color("4f6a2c").srgb_to_linear()
+	var leaf_top := Color("9aae58").srgb_to_linear()
+	var head := Color("5a3a22").srgb_to_linear()
+	for k in 5: # stalks with heads
+		var base := Vector3(rng.randf_range(-0.25, 0.25), 0, rng.randf_range(-0.25, 0.25))
+		var h := rng.randf_range(0.95, 1.4)
+		var lean := Vector3(rng.randf_range(-0.08, 0.08), 0, rng.randf_range(-0.08, 0.08))
+		var top := base + Vector3(0, h, 0) + lean
+		_blade(st, base, top + Vector3(0, 0.12, 0), 0.018, 0.008, stalk, stalk)
+		_prism(st, base.lerp(top, 0.78), top, 0.045, head)
+	for k in 7: # leaves
+		var a := rng.randf() * TAU
+		var base := Vector3(rng.randf_range(-0.2, 0.2), 0, rng.randf_range(-0.2, 0.2))
+		var out := Vector3(cos(a), 0, sin(a)) * rng.randf_range(0.2, 0.4)
+		var top := base + out + Vector3(0, rng.randf_range(0.8, 1.2), 0)
+		_blade(st, base, top, 0.05, 0.0, leaf_low, leaf_top)
+	var mesh := st.commit()
+	var sm := ShaderMaterial.new()
+	sm.shader = preload("res://world/environment/decor_model.gdshader")
+	sm.set_shader_parameter("use_vertex_color", true)
+	sm.set_shader_parameter("sway", sway)
+	mesh.surface_set_material(0, sm)
+	return mesh
+
+
+## A flat tapering blade from `a` to `b`, facing the camera from above.
+static func _blade(st: SurfaceTool, a: Vector3, b: Vector3, w0: float, w1: float, c0: Color, c1: Color) -> void:
+	var dir := (b - a).normalized()
+	var side := dir.cross(Vector3(0.3, 0.2, 1.0)).normalized()
+	var pts := [a - side * w0, a + side * w0, b + side * w1, b - side * w1]
+	var cols := [c0, c0, c1, c1]
+	for i: int in [0, 1, 2, 0, 2, 3]:
+		st.set_color(cols[i])
+		st.set_normal(Vector3.UP)
+		st.add_vertex(pts[i])
+
+
+## A six-sided prism (cattail head) from `a` to `b`.
+static func _prism(st: SurfaceTool, a: Vector3, b: Vector3, r: float, c: Color) -> void:
+	for i in 6:
+		var a0 := TAU * i / 6.0
+		var a1 := TAU * (i + 1) / 6.0
+		var d0 := Vector3(cos(a0), 0, sin(a0))
+		var d1 := Vector3(cos(a1), 0, sin(a1))
+		var n := (d0 + d1).normalized()
+		var quad := [a + d0 * r, a + d1 * r, b + d1 * r, b + d0 * r]
+		for j: int in [0, 1, 2, 0, 2, 3]:
+			st.set_color(c)
+			st.set_normal(n)
+			st.add_vertex(quad[j])
+		st.set_color(c) # top cap
+		st.set_normal(Vector3.UP)
+		st.add_vertex(b)
+		st.add_vertex(b + d0 * r)
+		st.add_vertex(b + d1 * r)
