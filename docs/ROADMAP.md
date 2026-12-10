@@ -148,9 +148,8 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
     - [x] HUD wg `concept-art/ui/hud_reference.jpg`: ramka postaci z paskami, banner strefy, minimapa w ramie kompasu, pasek umiejętności, przyciski z ikonami (D-213)
     - [x] Ustawienie wielkości minimapy (70–160%) i równa rama paska umiejętności w pionie (D-216)
     - [x] Portrety postaci: 12 do wyboru w kreatorze, na kartach i w HUD (D-214)
-    - [ ] Ikony umiejętności: 64 ikony na 13 arkuszach (prompty 9–21, kolejność w `tools/ui/skill_sheets.json`)
-      - [x] Miecz, łuk, ogień, światło, topór, sztylet, włócznia (42 ikony; topór, sztylet i włócznia czekają na swoje bronie)
-      - [ ] Kusza, mróz, natura, młot, zbroje (22 ikony)
+    - [x] Ikony umiejętności: 75 ikon z 13 arkuszy (kolejność w `tools/ui/skill_sheets.json`); każda umiejętność gracza ma ikonę, część czeka na swoje bronie (topór, sztylet, włócznia, kusza, mróz, natura, młot)
+    - [ ] Ikony umiejętności potworów (do podglądu celu), jeśli będą potrzebne
     - [ ] Wolne ikony HUD (rynek, drużyna, kontrakty, budowa, umiejętności, ustawienia, mapa, crafting) podpiąć pod przyciski, gdy powstanie pasek skrótów
 
 ## G2: Biomy jak na grafikach koncepcyjnych 🏞️
