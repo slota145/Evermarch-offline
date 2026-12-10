@@ -79,3 +79,20 @@ widoki z czterech stron (`tripo_multiview.png`), potem: siatka low-poly → `uv_
   (`slots_sheet.png`, `slots_on_adventurer.png`, `slots_on_dwarf.png`); z `--poses` zbroja w pozach chodu i
   unoszenia rąk (`slots_poses.png`). `pauldron_before_after.png`: naramienniki przed (góra) i po usztywnieniu (dół);
   `pauldron_roll_fix.png`: prawy naramiennik przed (góra) i po (dół) poprawce skrętu kości.
+
+### Animacje (`animations/`)
+
+Klipy Tripo nałożone (retarget) na szkielet ciała `body_rigged.glb`, każdy jako osobny plik w `clips/`
+(sam szkielet, bez siatki):
+- z gotowych presetów Tripo: `idle`, `walk`, `run`, `hit` (`hit_to_body_01`), `death` (`fall`), `spell` (`cast_a_spell`);
+- wygenerowane z opisu (Tripo text-to-motion), bo presety `slash`/`chop`/`dig` to w praktyce schylanie się:
+  `attack` (cięcie mieczem), `woodcut` (rąbanie siekierą), `mine` (kilof), `gather` (zbieranie roślin z ziemi).
+- `tools/models/add_animations.py` (`blender -b fitted.blend -P add_animations.py -- out.glb clips/*.glb [--in-place walk,run] [--blend out.blend]`)
+  dokłada klipy do postaci z `fit_armor.py` (jedna ścieżka NLA na klip = osobne animacje w glb). `--in-place`
+  usuwa przesunięcie biodra w chodzie i biegu (w grze ruchem steruje nawigacja). Gdy szkielet postaci ma inną
+  pozę spoczynkową niż klip (inny rig Tripo, np. bohater w koszuli), klip jest przeliczany klatka po klatce
+  przez orientacje kości w przestrzeni szkieletu; dla ciała i wariantów z `make_body_variant.py` idzie bez zmian.
+- `body_armor_animated.glb`, `dwarf_armor_animated.glb`, `adventurer_armor_animated.glb`: postać ze zbroją w slotach
+  i 10 animacjami (sprawdzone importem w Godot 4.7: 10 animacji, 9 części postaci).
+- Podgląd: `blender -b out.blend -P tools/models/render_animations.py -- out.png [--frames 6]` (wiersz = klip):
+  `animations_sheet.jpg`, `animations_on_dwarf.jpg`, `animations_on_adventurer.jpg`; film `animations_preview.mp4`.
