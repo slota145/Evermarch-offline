@@ -101,13 +101,23 @@ Klipy Tripo nałożone (retarget) na szkielet ciała `body_rigged.glb`, każdy j
   przypięte, tułów się pochyla, biodra opadają przy uderzeniu. Pętle 1,25–1,33 s. Kości dłoni Tripo nie są
   lustrzane: wnętrze dłoni to +Z prawej i −Z lewej. IK nie może obejmować kości dłoni (nadpisuje jej obrót).
   Zbliżenie chwytu: `tool_grip_closeup.jpg`.
+- Narzędzia w dłoniach (`concept-art/models/tripo/tools/`): `axe.glb` i `pickaxe.glb` wygenerowane w Tripo z opisu
+  (Smart Mesh, ok. 800 trójkątów, malowana tekstura w stylu postaci; podgląd `tools_sheet.jpg`).
+  `tools/models/prepare_tool.py` (`blender -b -P prepare_tool.py -- in.glb out.glb --length 0.56 --head-length 0.44
+  [--grip 0.22] [--flip-edge]`) ustawia model w przestrzeni uchwytu: trzonek wzdłuż +Y (głowica na końcu +Y),
+  ostrze w stronę −Z, początek układu w środku chwytu oburącz; `--head-length` zostawia rozmiar głowicy i wydłuża
+  sam trzonek, `--flip-edge` wybiera drugą stronę głowicy jako roboczą (kilof uderza długim grotem).
+  Klipy `mine` i `woodcut` animują dodatkową kość `Tool` (dziecko `R_Hand`), która idzie dokładnie za trzonkiem;
+  `add_animations.py --tools Tool_Axe=axe.glb,Tool_Pickaxe=pickaxe.glb` dodaje tę kość postaci i przypina do niej
+  narzędzia jako osobne siatki (gra pokazuje tę, której używa; w pozostałych klipach kość leży w prawej pięści).
+  Podgląd: `animations/tools_in_hands.jpg`, `animations/tools_preview.mp4`.
 - `tools/models/add_animations.py` (`blender -b fitted.blend -P add_animations.py -- out.glb clips/*.glb [--in-place walk,run] [--blend out.blend]`)
   dokłada klipy do postaci z `fit_armor.py` (jedna ścieżka NLA na klip = osobne animacje w glb). `--in-place`
   usuwa przesunięcie biodra w chodzie i biegu (w grze ruchem steruje nawigacja). Gdy szkielet postaci ma inną
   pozę spoczynkową niż klip (inny rig Tripo, np. bohater w koszuli), klip jest przeliczany klatka po klatce
   przez orientacje kości w przestrzeni szkieletu; dla ciała i wariantów z `make_body_variant.py` idzie bez zmian.
 - `body_armor_animated.glb`, `dwarf_armor_animated.glb`, `adventurer_armor_animated.glb`: postać ze zbroją w slotach
-  i 10 animacjami (sprawdzone importem w Godot 4.7: 10 animacji, 9 części postaci).
+  i 10 animacjami (sprawdzone importem w Godot 4.7: 10 animacji, 9 części postaci + `Tool_Axe` i `Tool_Pickaxe`).
 - Podgląd: `blender -b out.blend -P tools/models/render_animations.py -- out.png [--frames 6]` (wiersz = klip):
   `animations_sheet.jpg`, `animations_on_dwarf.jpg`, `animations_on_adventurer.jpg`; film `animations_preview.mp4`
   (starsza wersja rąbania i kopania); `tools_preview.mp4`: nowe `mine` i `woodcut` z narzędziem w dłoniach.
