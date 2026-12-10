@@ -7,10 +7,10 @@ Najnowsze na górze.
 
 | # | Decyzja | Uzasadnienie | Źródło |
 |---|---|---|---|
-| D-228 | Limit ścian na sektor podniesiony z 400 do **1200** (osobny od limitu zwykłych ozdób), a krótkie odcinki (< 2,3 m: rogi, schodki ukośnych krawędzi) dostają **wąskie, lekkie modele** `*_S1..2` (160–200 trójkątów zamiast ściśniętego pełnego segmentu) | Autor: dużo ziemnych klifów było gołych – w górach sektor ma ponad 900 odcinków, a limit 400 losowo je pomijał | Autor (uwaga) + Claude |
-| D-229 | Ściany sektora są trzymane w **16 grupach (4×4)**, żeby karta nie rysowała tych poza kadrem; pełne segmenty odchudzone do 370–520 trójkątów. W kadrze wychodzi mniej trójkątów niż przed zmianą (góry: 188 tys. wobec 204 tys.) | Budżet telefonu przy trzykrotnie większej liczbie ścian | Claude (domyślne) |
-| D-230 | Odcinki ściany obejmują też **brzeg sektora** (linia brzegowa należy do sektora z wyższą stroną, kratka brzegowa do sektora, w którym się zaczyna) | Autor: na styku sektorów zostawała szczelina między ścianą a klifem terenu | Autor (uwaga) + Claude |
-| D-231 | Pustynia w kolorach referencji autora (`concept-art/referencje/ref_pustynia.jpg`): blady, brzoskwiniowy piasek i terakotowe skały zamiast nasyconej żółci i pomarańczu. Kolor gruntu dobrany pomiarem ze zrzutu (w świetle dnia jasne kolory się prześwietlają i żółkną), więc w danych wygląda szaro-różowo; minimapa ma osobny `map_color` | Autor: pustynia i jej klify były przesaturowane | Autor (uwaga + referencja) |
+| D-229 | Limit ścian na sektor podniesiony z 400 do **1200** (osobny od limitu zwykłych ozdób), a krótkie odcinki (< 2,3 m: rogi, schodki ukośnych krawędzi) dostają **wąskie, lekkie modele** `*_S1..2` (160–200 trójkątów zamiast ściśniętego pełnego segmentu) | Autor: dużo ziemnych klifów było gołych – w górach sektor ma ponad 900 odcinków, a limit 400 losowo je pomijał | Autor (uwaga) + Claude |
+| D-230 | Ściany sektora są trzymane w **16 grupach (4×4)**, żeby karta nie rysowała tych poza kadrem; pełne segmenty odchudzone do 370–520 trójkątów. W kadrze wychodzi mniej trójkątów niż przed zmianą (góry: 188 tys. wobec 204 tys.) | Budżet telefonu przy trzykrotnie większej liczbie ścian | Claude (domyślne) |
+| D-231 | Odcinki ściany obejmują też **brzeg sektora** (linia brzegowa należy do sektora z wyższą stroną, kratka brzegowa do sektora, w którym się zaczyna) | Autor: na styku sektorów zostawała szczelina między ścianą a klifem terenu | Autor (uwaga) + Claude |
+| D-232 | Pustynia w kolorach referencji autora (`concept-art/referencje/ref_pustynia.jpg`): blady, brzoskwiniowy piasek i terakotowe skały zamiast nasyconej żółci i pomarańczu. Kolor gruntu dobrany pomiarem ze zrzutu (w świetle dnia jasne kolory się prześwietlają i żółkną), więc w danych wygląda szaro-różowo; minimapa ma osobny `map_color` | Autor: pustynia i jej klify były przesaturowane | Autor (uwaga + referencja) |
 
 ## 2026-12-10: Klify bez prześwitów (G2, punkt 3, piąta poprawka)
 
