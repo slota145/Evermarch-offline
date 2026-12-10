@@ -19,53 +19,8 @@
    0,
    -30
   ],
-  "half_size": 12,
-  "gate": [
-   0,
-   12
-  ],
-  "stations": {
-   "smelter": [
-    -6,
-    -6
-   ],
-   "sawmill": [
-    6,
-    -6
-   ],
-   "stonemason": [
-    -6,
-    4
-   ],
-   "workbench": [
-    6,
-    4
-   ],
-   "market": [
-    0,
-    -1
-   ],
-   "armory": [
-    0,
-    -8
-   ],
-   "loom": [
-    -6,
-    9
-   ],
-   "tannery": [
-    6,
-    9
-   ],
-   "stable": [
-    -9,
-    -1
-   ],
-   "alchemy": [
-    9,
-    -1
-   ]
-  },
+  "layout": "standard",
+  "layout_turn": 0,
   "gather_distance": [
    80,
    200,
@@ -181,8 +136,8 @@
     "monster": "wolf",
     "tier": 1,
     "pos": [
-     -27,
-     -30
+     -53,
+     -55
     ],
     "count": 3
    },
@@ -190,8 +145,8 @@
     "monster": "wolf",
     "tier": 1,
     "pos": [
-     27,
-     -32
+     53,
+     -55
     ],
     "count": 3
    },
@@ -199,8 +154,8 @@
     "monster": "bandit",
     "tier": 1,
     "pos": [
-     -24,
-     -6
+     -41,
+     11
     ],
     "count": 2
    },
@@ -208,8 +163,8 @@
     "monster": "boar",
     "tier": 1,
     "pos": [
-     -14,
-     24
+     -25,
+     23
     ],
     "count": 2
    },
@@ -235,8 +190,8 @@
     "monster": "bandit",
     "tier": 2,
     "pos": [
-     28,
-     34
+     30,
+     33
     ],
     "count": 3
    }
@@ -298,53 +253,8 @@
    -460,
    76
   ],
-  "half_size": 12,
-  "gate": [
-   0,
-   12
-  ],
-  "stations": {
-   "smelter": [
-    -6,
-    -6
-   ],
-   "sawmill": [
-    6,
-    -6
-   ],
-   "stonemason": [
-    -6,
-    4
-   ],
-   "workbench": [
-    6,
-    4
-   ],
-   "market": [
-    0,
-    -1
-   ],
-   "armory": [
-    0,
-    -8
-   ],
-   "loom": [
-    -6,
-    9
-   ],
-   "tannery": [
-    6,
-    9
-   ],
-   "stable": [
-    -9,
-    -1
-   ],
-   "alchemy": [
-    9,
-    -1
-   ]
-  },
+  "layout": "standard",
+  "layout_turn": 1,
   "gather_distance": [
    80,
    200,
@@ -460,8 +370,8 @@
     "monster": "wolf",
     "tier": 1,
     "pos": [
-     -488,
-     76
+     -513,
+     51
     ],
     "count": 3
    },
@@ -469,8 +379,8 @@
     "monster": "deer",
     "tier": 1,
     "pos": [
-     -434,
-     50
+     -419,
+     35
     ],
     "count": 3
    },
@@ -478,8 +388,8 @@
     "monster": "boar",
     "tier": 2,
     "pos": [
-     -490,
-     110
+     -498,
+     119
     ],
     "count": 2
    },
@@ -487,8 +397,8 @@
     "monster": "wolf",
     "tier": 2,
     "pos": [
-     -426,
-     106
+     -417,
+     114
     ],
     "count": 3
    }
@@ -558,53 +468,8 @@
    330,
    -454
   ],
-  "half_size": 12,
-  "gate": [
-   0,
-   12
-  ],
-  "stations": {
-   "smelter": [
-    -6,
-    -6
-   ],
-   "sawmill": [
-    6,
-    -6
-   ],
-   "stonemason": [
-    -6,
-    4
-   ],
-   "workbench": [
-    6,
-    4
-   ],
-   "market": [
-    0,
-    -1
-   ],
-   "armory": [
-    0,
-    -8
-   ],
-   "loom": [
-    -6,
-    9
-   ],
-   "tannery": [
-    6,
-    9
-   ],
-   "stable": [
-    -9,
-    -1
-   ],
-   "alchemy": [
-    9,
-    -1
-   ]
-  },
+  "layout": "standard",
+  "layout_turn": 2,
   "gather_distance": [
    80,
    200,
@@ -720,8 +585,8 @@
     "monster": "wolf",
     "tier": 1,
     "pos": [
-     302,
-     -454
+     277,
+     -479
     ],
     "count": 3
    },
@@ -729,8 +594,8 @@
     "monster": "wolf",
     "tier": 2,
     "pos": [
-     358,
-     -458
+     383,
+     -479
     ],
     "count": 3
    },
@@ -738,8 +603,8 @@
     "monster": "bandit",
     "tier": 2,
     "pos": [
-     300,
-     -422
+     290,
+     -412
     ],
     "count": 3
    },
@@ -747,8 +612,8 @@
     "monster": "bear",
     "tier": 4,
     "pos": [
-     370,
-     -414
+     371,
+     -413
     ],
     "count": 2
    }
@@ -812,53 +677,8 @@
    560,
    146
   ],
-  "half_size": 12,
-  "gate": [
-   0,
-   12
-  ],
-  "stations": {
-   "smelter": [
-    -6,
-    -6
-   ],
-   "sawmill": [
-    6,
-    -6
-   ],
-   "stonemason": [
-    -6,
-    4
-   ],
-   "workbench": [
-    6,
-    4
-   ],
-   "market": [
-    0,
-    -1
-   ],
-   "armory": [
-    0,
-    -8
-   ],
-   "loom": [
-    -6,
-    9
-   ],
-   "tannery": [
-    6,
-    9
-   ],
-   "stable": [
-    -9,
-    -1
-   ],
-   "alchemy": [
-    9,
-    -1
-   ]
-  },
+  "layout": "standard",
+  "layout_turn": 3,
   "gather_distance": [
    80,
    200,
@@ -974,8 +794,8 @@
     "monster": "boar",
     "tier": 1,
     "pos": [
-     532,
-     146
+     507,
+     121
     ],
     "count": 2
    },
@@ -983,8 +803,8 @@
     "monster": "deer",
     "tier": 1,
     "pos": [
-     534,
-     118
+     521,
+     103
     ],
     "count": 3
    },
@@ -992,8 +812,8 @@
     "monster": "bandit",
     "tier": 1,
     "pos": [
-     590,
-     126
+     608,
+     114
     ],
     "count": 2
    },
@@ -1001,8 +821,8 @@
     "monster": "boar",
     "tier": 2,
     "pos": [
-     594,
-     176
+     603,
+     184
     ],
     "count": 2
    }

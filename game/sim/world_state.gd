@@ -777,6 +777,9 @@ func apply_dict(d: Dictionary) -> void:
 		characters.append(c)
 	var active := character(StringName(str(p.get("active", ""))))
 	_activate(active if active else characters[0])
+	var home: CityDef = data.cities.get(nearest_city(player_position))
+	if home and home.is_inside(player_position) and home.nav().is_blocked(player_position):
+		player_position = home.station_pos(&"market") + Vector3(0, SPAWN.y, 3) # saved inside a (new) building
 	player_unit.position = player_position
 	player_wallet.silver = int(p.get("silver", 0))
 	player_wallet.changed.emit()

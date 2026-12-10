@@ -65,8 +65,11 @@ func bind(m: CityMarket, inv: Inventory, w: Wallet) -> void:
 		w.changed.connect(_mark_dirty)
 
 
-func open_market(m: CityMarket, inv: Inventory, w: Wallet, show_dev: bool = false) -> void:
+## `tab` >= 0 opens that tab (the bank building opens the bank).
+func open_market(m: CityMarket, inv: Inventory, w: Wallet, show_dev: bool = false, tab: int = -1) -> void:
 	bind(m, inv, w)
+	if tab >= 0:
+		_tab = tab as Tab
 	dev_view = show_dev
 	_status.text = ""
 	_item = &""

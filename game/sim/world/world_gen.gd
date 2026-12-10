@@ -84,9 +84,9 @@ static func _free_spot(world: WorldState, pos: Vector3, ncfg: Dictionary) -> boo
 	for c: CityDef in world.data.cities.values():
 		if absf(pos.x - c.center.x) < c.half_size + margin and absf(pos.z - c.center.z) < c.half_size + margin:
 			return false
-		var gate := c.center + c.gate * ((c.half_size + 4.0) / maxf(1.0, c.gate.length()))
-		if pos.distance_to(gate) < 6.0:
-			return false
+		for gi in c.gates.size():
+			if pos.distance_to(c.gate_point(gi, 4.0)) < 6.0:
+				return false
 	return Vector2(pos.x - WorldState.SPAWN.x, pos.z - WorldState.SPAWN.z).length() > 6.0
 
 

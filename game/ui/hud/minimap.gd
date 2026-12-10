@@ -80,6 +80,11 @@ func _draw() -> void:
 		var v := Vector2(c.center.x - p.x, c.center.z - p.z) * ppm
 		var hs := c.half_size * ppm
 		draw_rect(Rect2(v - Vector2(hs, hs), Vector2(hs, hs) * 2.0), Color(0.85, 0.8, 0.65, 0.9), false, 2.0)
+		if v.length() < (RANGE + c.half_size * 1.5) * ppm:
+			for lot in c.lots:
+				if c.lot_built(lot):
+					var r: Rect2 = lot["rect"]
+					draw_rect(Rect2(v + r.position * ppm, r.size * ppm), Color(0.62, 0.52, 0.4, 0.95))
 	for sack in world.sacks:
 		var sp: Vector3 = sack["pos"]
 		_dot(Vector2(sp.x - p.x, sp.z - p.z) * ppm, Color("c08a4a"), 4.0)

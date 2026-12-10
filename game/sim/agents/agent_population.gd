@@ -947,12 +947,11 @@ func _items_in_bag(a: Agent) -> Array[StringName]:
 
 
 func _market_pos(a: Agent) -> Vector3:
-	return data.cities[a.city].station_pos(&"market") + a.spot
+	return data.cities[a.city].market_spot(a.spot)
 
 
 func _station_pos(a: Agent) -> Vector3:
-	var p := data.cities[a.city].station_pos(a.station)
-	return p + a.spot.normalized() * 3.0
+	return data.cities[a.city].station_spot(a.station, clampf(a.spot.x / 4.5, -1.0, 1.0))
 
 
 func _f(key: String, default: float) -> float:

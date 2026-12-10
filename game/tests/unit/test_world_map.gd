@@ -160,8 +160,12 @@ func test_route_goes_around_water_and_through_the_gate() -> void:
 			assert_false(m.is_water(p.x, p.z), "never swims")
 	var home: CityDef = gd.cities[&"dawnhold"]
 	var out := m.route(home.center, Vector3(100, 0, -30))
-	var gate := home.center + home.gate
-	assert_true(out[1].distance_to(gate) < 4.0, "leaves through the gate")
+	var gate := home.gate_point(home.best_gate(home.center, Vector3(100, 0, -30)), 0.0)
+	assert_eq(gate, home.center + Vector3(home.half_size, 0, 0), "the east gate is closest")
+	var through := false
+	for q in out:
+		through = through or q.distance_to(gate) < 4.0
+	assert_true(through, "leaves through the gate")
 
 
 func test_world_gen_places_nodes_by_biome_and_distance() -> void:

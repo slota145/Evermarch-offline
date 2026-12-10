@@ -91,6 +91,7 @@ UPDATE_ERR_BAD_MANIFEST,Nieprawidłowe dane wydania.,Invalid release data.
 UPDATE_ERR_CHECKSUM,Pobrany plik jest uszkodzony (zła suma kontrolna). Spróbuj ponownie.,Downloaded file is corrupt (checksum mismatch). Try again.
 UPDATE_ERR_INSTALL,Nie udało się otworzyć instalatora,Could not open the installer
 STATION_MARKET,Rynek,Market
+STATION_BANK,Bank,Bank
 CITY_DAWNHOLD,Świtogród,Dawnhold
 CITY_THORNWOOD,Ciernigaj,Thornwood
 CITY_FROSTPEAK,Mroźny Szczyt,Frostpeak

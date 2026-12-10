@@ -531,14 +531,16 @@ func _on_repair() -> void:
 func _on_station_opened(station: StringName) -> void:
 	if station == &"market":
 		open_market(false)
+	elif station == &"bank":
+		open_market(false, MarketPanel.Tab.CLAIMS)
 	else:
 		craft_panel.open_station(station)
 
 
-func open_market(dev: bool) -> void:
+func open_market(dev: bool, tab: int = -1) -> void:
 	var m := world.local_market()
 	if m:
-		market_panel.open_market(m, world.player_inventory, world.player_wallet, dev)
+		market_panel.open_market(m, world.player_inventory, world.player_wallet, dev, tab)
 
 
 func _on_wallet_changed() -> void:
@@ -803,7 +805,7 @@ const DEV_COMMANDS: PackedStringArray = ["tp", "speed", "pos", "give", "items", 
 	"chars", "newchar", "switchchar", "activity", "invite", "dismiss", "party",
 	"god", "heal", "gear", "tpcamp", "killnear", "monsters",
 	"zone", "tpzone", "pk", "mastery", "durability", "sack", "fighters", "bandit",
-	"sector", "tpsector", "worldmap", "camps", "tpcity", "mount", "caravans", "wear", "potion"]
+	"sector", "tpsector", "worldmap", "camps", "tpcity", "mount", "caravans", "wear", "potion", "goto", "town"]
 
 
 func _register_dev_commands() -> void:
@@ -852,6 +854,8 @@ func _register_dev_commands() -> void:
 	DevConsole.register("mount", _cmd_mount, "Get a mount, put it on and ride", "<horse|ox> [tier]")
 	DevConsole.register("caravans", _cmd_caravans, "Merchants travelling between cities")
 	DevConsole.register("potion", _cmd_potion, "Get potions and put them in a quick slot", "<heal|energy|resist|might|swift|cleanse> [tier] [slot 1|2]")
+	DevConsole.register("goto", _cmd_goto, "Teleport to a building's door in the nearest city", "<station|market|bank|plot id>")
+	DevConsole.register("town", _cmd_town, "Nearest city's layout: lots, plots, gates")
 	DevConsole.register("wear", _cmd_wear, "Get an item and put it on", "<item_id>")
 	DevConsole.register("camps", _cmd_camps, "Wild monster camps (nearest first)", "[count]")
 	DevConsole.register("fx", _cmd_fx, "Get/set combat effects quality", "[high|low]")
@@ -1281,6 +1285,31 @@ func _cmd_tpcity(args: PackedStringArray) -> String:
 	interaction.cancel()
 	teleport_player(Data.gd.cities[id].station_pos(&"market") + Vector3(0, 0, 3))
 	return "Teleported to %s" % id
+
+
+func _cmd_goto(args: PackedStringArray) -> String:
+	var city: CityDef = Data.gd.cities[world.nearest_city(world.player_position)]
+	var want := StringName(args[0]) if not args.is_empty() else &""
+	for lot in city.lots:
+		if lot["station"] == want or lot["plot"] == want:
+			interaction.cancel()
+			teleport_player(city.center + (lot["door"] as Vector3) + (lot["front"] as Vector3))
+			return "At %s in %s" % [want, city.id]
+	return "Lots: %s" % ", ".join(_lot_names(city))
+
+
+func _cmd_town(_args: PackedStringArray) -> String:
+	var city: CityDef = Data.gd.cities[world.nearest_city(world.player_position)]
+	var plots := city.lots.filter(func(l: Dictionary) -> bool: return l["plot"] != &"")
+	return "%s: %dx%d m, %d gates, %d lots (%d free plots)\n%s" % [city.id, int(city.half_size * 2), int(city.half_size * 2),
+		city.gates.size(), city.lots.size(), plots.size(), ", ".join(_lot_names(city))]
+
+
+func _lot_names(city: CityDef) -> PackedStringArray:
+	var out := PackedStringArray()
+	for lot in city.lots:
+		out.append(String(lot["station"]) if lot["station"] != &"" else "%s(%s)" % [lot["plot"], lot["size"]])
+	return out
 
 
 func _cmd_mount(args: PackedStringArray) -> String:

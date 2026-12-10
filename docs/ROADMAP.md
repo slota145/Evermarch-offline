@@ -142,12 +142,15 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
 - [x] Stół alchemika: 6 mikstur T1–T6 (leczenie, energia, odporność, siła, szybkość, oczyszczenie) z ziół
 - [x] Dwa sloty mikstur na HUD (7/8) z odnowieniem; agenci-alchemicy, popyt miast na leczenie, sklep T1; tryb dev: `potion`
 
-## M9d: Unikatowe umiejętności broni, potem więcej broni 🟩
-- [ ] Bardziej unikatowe umiejętności broni: nowe mechaniki zamiast samych liczb (np. leczenie sojuszników, odepchnięcie, przyciągnięcie, pułapki, stosy efektów, przemiany, kombinacje), żeby każda broń grała inaczej
-- [ ] Dopiero potem kolejne typy broni (np. miecz dwuręczny, buzdygan, rękawice bojowe, kostur klątw, kostur tajemny)
-
 ## M10: Miasta, które rosną 🟨🟪
-- [ ] Poziom miasta, budynki, zapotrzebowanie na surowce
+### M10a: Nowy układ miast ✅
+- [x] Miasta 64×64 m, 4 bramy z wieżami, plac targowy, ulice, kwartały, bank jako budynek
+- [x] Układ w danych (`town_layouts.json`, obrót o 90° na miasto), wolne działki pod rozwój
+- [x] Chodzenie po mieście wokół budynków (siatka + A*), wyjście najbliższą bramą; minimapa z budynkami; tryb dev: `goto`, `town`
+### M10b: Poziomy miast i projekty rozbudowy
+- [ ] Poziom miasta 1–5, projekty rozbudowy z zapotrzebowaniem na towary (dostawy gracza i agentów za srebro)
+- [ ] Nowe budynki na działkach wraz z poziomem
+### M10c: Skutki rozwoju
 - [ ] Zlecenia miejskie (kontrakty dostaw) dla gracza i agentów
 - [ ] Wpływ rozwoju miasta na ceny, usługi i populację agentów
 
@@ -180,6 +183,10 @@ najpierw to, co widać najczęściej (postacie, potwory), potem budynki, unikaln
 - [ ] Wymiana modeli z G1 na docelowe, partiami, z kontrolą budżetu
 - [ ] Muzyka i efekty dźwiękowe
 - [ ] Optymalizacja pod telefony (LOD modeli, batching, budżety)
+
+## M9d (później, decyzja autora): Unikatowe umiejętności broni, potem więcej broni 🟩
+- [ ] Bardziej unikatowe umiejętności broni: nowe mechaniki zamiast samych liczb (np. leczenie sojuszników, odepchnięcie, przyciągnięcie, pułapki, stosy efektów, przemiany, kombinacje), żeby każda broń grała inaczej
+- [ ] Dopiero potem kolejne typy broni (np. miecz dwuręczny, buzdygan, rękawice bojowe, kostur klątw, kostur tajemny)
 
 ## Później / pomysły
 - Latające wierzchowce (zmiana kamery, szybka podróż)

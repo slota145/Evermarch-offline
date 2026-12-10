@@ -24,6 +24,8 @@ var recipes: Dictionary[StringName, RecipeDef] = {}
 var nodes: Dictionary[StringName, NodeDef] = {}
 var rules: Dictionary = {}
 var cities: Dictionary[StringName, CityDef] = {}
+## City buildings that are not crafting stations.
+const CITY_SERVICES: Array[StringName] = [&"market", &"bank"]
 ## Simulated players settings (data/agents.json).
 var agents: Dictionary = {}
 ## Combat settings (data/combat.json): player base stats, weapon skill sets, armor stats.
@@ -43,6 +45,7 @@ static func load_from_dir(dir: String = DATA_DIR) -> GameData:
 		_read_json(dir.path_join("cities.json")),
 		_read_json(dir.path_join("agents.json")),
 		_read_json(dir.path_join("combat.json")),
+		_read_json(dir.path_join("town_layouts.json")),
 	)
 	var w: Variant = _read_json(dir.path_join("world.json"))
 	if w is Dictionary:
@@ -50,7 +53,7 @@ static func load_from_dir(dir: String = DATA_DIR) -> GameData:
 	return gd
 
 
-static func from_dicts(item_list: Variant, recipe_list: Variant, node_list: Variant, rules_dict: Variant, city_list: Variant = [], agent_dict: Variant = {}, combat_dict: Variant = {}) -> GameData:
+static func from_dicts(item_list: Variant, recipe_list: Variant, node_list: Variant, rules_dict: Variant, city_list: Variant = [], agent_dict: Variant = {}, combat_dict: Variant = {}, layout_dict: Variant = {}) -> GameData:
 	var gd := GameData.new()
 	if item_list is Array:
 		for d: Dictionary in item_list:
@@ -68,7 +71,7 @@ static func from_dicts(item_list: Variant, recipe_list: Variant, node_list: Vari
 		gd.rules = rules_dict
 	if city_list is Array:
 		for d: Dictionary in city_list:
-			var c := CityDef.from_dict(d)
+			var c := CityDef.from_dict(d, layout_dict if layout_dict is Dictionary else {})
 			gd.cities[c.id] = c
 	if agent_dict is Dictionary:
 		gd.agents = agent_dict
@@ -104,7 +107,7 @@ func validate() -> PackedStringArray:
 			errors.append("start kit has unknown item %s" % e.get("item"))
 	for c: CityDef in cities.values():
 		for st: StringName in c.stations:
-			if st != &"market" and not st in get_stations():
+			if not st in CITY_SERVICES and not st in get_stations():
 				errors.append("city %s has unknown station %s" % [c.id, st])
 		for id: StringName in c.shop:
 			if not items.has(id):

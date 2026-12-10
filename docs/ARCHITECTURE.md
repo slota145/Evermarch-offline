@@ -49,7 +49,7 @@
 - Poziomy szczegółowości v1: **szczegółowy** (normalna gra: zbieracze chodzą do prawdziwych węzłów
   i je wyczerpują; widok `AgentView` tylko w promieniu 45 m od gracza) i **abstrakcyjny**
   (przewijanie czasu, rozgrzewka świata: cała wyprawa to jedno zdarzenie z wyliczonym wynikiem).
-  Ruch po trasach z `WorldMap.route` (od M8a omija wodę i góry, przez bramę miasta).
+  Ruch po trasach z `WorldMap.route` (od M8a omija wodę i góry; od M10a przez najbliższą bramę i wokół budynków miasta: `CityNav`).
 - `WorldState.update` przesuwa gospodarkę (rynki + agenci) odcinkami po 60 s (`ECON_SLICE`), więc
   przy długim przewijaniu zdarzenia zostają mniej więcej w kolejności czasu.
 - Agenci handlują przez to samo API rynku co gracz (`CityMarket.sell/buy`, prawdziwe srebro i towar).
@@ -131,6 +131,12 @@ torbie, specjalizacje w oknie umiejętności, naprawa w zbrojowni, PK w menu pau
   dokłada punkty ramp do nieosiągalnych płaskowyży; wynik i punkty ramp w `user://cache`
   (`WorldMap.cache_dir`, ustawiane przez `Game`). `SectorBuilder`: siatka 1,25 m, kolory 2,5 m,
   skała wg nachylenia, przekątne wg terenu.
+- M10a: układ miasta w `data/town_layouts.json` (działki: prostokąt, drzwi, strona; stanowisko albo wolna
+  działka), `CityDef._apply_layout` obraca go o `layout_turn` × 90°. `CityDef.station_pos` = punkt przed
+  drzwiami (tam stoi `StationView`, budynek wypełnia działkę), `station_spot`/`market_spot` = miejsca agentów.
+  `sim/world/CityNav`: siatka 1 m wewnątrz murów (budynki + margines i mury zablokowane, bramy otwarte),
+  A* + skracanie po linii widoku, pamięć tras. Wolne komórki miasta w siatce świata są zablokowane,
+  więc `WorldMap.route` łączy: trasa w mieście → najlepsza brama (`best_gate`) → siatka świata.
 
 ## Efekty walki (M7c)
 

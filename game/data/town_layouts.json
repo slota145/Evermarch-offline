@@ -1,0 +1,33 @@
+{
+ "_doc": "Town layouts (local metres, x east, z south, from the city centre). lots: building plots; 'station' = built crafting station, 'plot' = empty lot for growth (M10b). rect = [x0, z0, x1, z1], door = walkable point in front, face = side of the door (n/e/s/w). A city may turn its layout by quarter turns (cities.json layout_turn).",
+ "standard": {
+  "half_size": 32,
+  "gate_width": 6,
+  "plaza": 12,
+  "street_width": 6,
+  "gates": [[0, -32], [0, 32], [-32, 0], [32, 0]],
+  "lots": [
+   {"station": "market", "rect": [-3, -2, 3, 2], "door": [0, 3], "face": "s"},
+   {"station": "smelter", "rect": [-12, -20, -4, -13], "door": [-8, -12], "face": "s"},
+   {"station": "stonemason", "rect": [-20, -12, -13, -4], "door": [-12, -8], "face": "e"},
+   {"station": "sawmill", "rect": [-12, -28, -4, -22], "door": [-3, -25], "face": "e"},
+   {"station": "workbench", "rect": [-28, -12, -22, -4], "door": [-25, -3], "face": "s"},
+   {"plot": "nw_yard", "size": "large", "rect": [-28, -28, -14, -14], "door": [-13, -21], "face": "e"},
+   {"station": "bank", "rect": [4, -20, 12, -13], "door": [8, -12], "face": "s"},
+   {"station": "armory", "rect": [13, -12, 20, -4], "door": [12, -8], "face": "w"},
+   {"station": "loom", "rect": [4, -28, 12, -22], "door": [3, -25], "face": "w"},
+   {"station": "tannery", "rect": [22, -12, 28, -4], "door": [25, -3], "face": "s"},
+   {"plot": "ne_yard", "size": "large", "rect": [14, -28, 28, -14], "door": [13, -21], "face": "w"},
+   {"station": "alchemy", "rect": [4, 13, 12, 20], "door": [8, 12], "face": "n"},
+   {"plot": "se_b", "size": "small", "rect": [13, 4, 20, 12], "door": [12, 8], "face": "w"},
+   {"plot": "se_c", "size": "small", "rect": [4, 22, 12, 28], "door": [3, 25], "face": "w"},
+   {"station": "stable", "rect": [22, 4, 28, 12], "door": [25, 3], "face": "n"},
+   {"plot": "se_yard", "size": "large", "rect": [14, 14, 28, 28], "door": [13, 21], "face": "w"},
+   {"plot": "sw_a", "size": "small", "rect": [-12, 13, -4, 20], "door": [-8, 12], "face": "n"},
+   {"plot": "sw_b", "size": "small", "rect": [-20, 4, -13, 12], "door": [-12, 8], "face": "e"},
+   {"plot": "sw_c", "size": "small", "rect": [-12, 22, -4, 28], "door": [-3, 25], "face": "e"},
+   {"plot": "sw_d", "size": "small", "rect": [-28, 4, -22, 12], "door": [-25, 3], "face": "n"},
+   {"plot": "sw_yard", "size": "large", "rect": [-28, 14, -14, 28], "door": [-13, 21], "face": "e"}
+  ]
+ }
+}

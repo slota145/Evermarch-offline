@@ -3,6 +3,18 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-10: M10a, nowy układ miast
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-153 | Kolejność: najpierw **rosnące miasta (M10)**; unikatowe umiejętności i nowe bronie (M9d) przesunięte na dużo później | Prośba autora | Autor |
+| D-154 | Miasta **64×64 m** (było 24×24), **4 bramy** (po jednej z każdej strony, z wieżami), w środku **rynek z placem**, ulice od bram do placu, 4 kwartały: rzemieślniczy (huta, kamieniarz, tartak, warsztat), z bankiem i rzemiosłem lekkim (bank, zbrojmistrz, tkalnia, garbarnia), z alchemikiem i stajnią przy bramie, oraz wolne działki | Ankieta autora; miejsce na docelowe, większe modele budynków | Autor (ankieta) |
+| D-155 | Układ miasta to dane: `data/town_layouts.json` (działki: prostokąt, drzwi, strona drzwi; stanowisko albo wolna działka mała/duża). Miasta w `cities.json` wskazują układ i **obrót o 90°** (`layout_turn`), więc wyglądają różnie przy jednym szablonie | Dane zamiast kodu; łatwa podmiana na unikalne układy | Claude |
+| D-156 | **Bank jako osobny budynek** na placu (otwiera zakładkę banku na rynku) | Czytelniejsze miasto; zapowiedź z ankiety | Claude |
+| D-157 | Ruch w mieście: **siatka 1 m wewnątrz murów** (`CityNav`, A* + skracanie po linii widoku), budynki i mury blokują, bramy otwarte; wyjście przez **najbliższą bramę względem celu**. Stanowisko „stoi” przy drzwiach (tam podchodzi gracz i czekają agenci) | Większe miasto z budynkami wymaga omijania przeszkód; tanie (64×64 komórek) i z pamięcią podręczną | Claude |
+| D-158 | 10 wolnych działek (6 małych, 4 duże podwórza) czeka na budynki z rozwoju miasta (M10b). Obozy potworów odsunięte od murów i od dróg z bram, drogi z mapy świata zaczynają się i kończą przy bramach | Miasto ma miejsce, by rosnąć | Claude |
+| D-159 | Rozwój miasta (M10b) napędzają **dostawy surowców** do projektów rozbudowy (gracz i agenci dostają srebro), poziomy 1–5 | Ankieta autora | Autor (ankieta) |
+
 ## 2026-12-10: M9c, alchemia
 
 | # | Decyzja | Uzasadnienie | Źródło |

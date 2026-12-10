@@ -441,20 +441,21 @@ func route(from: Vector3, to: Vector3) -> PackedVector3Array:
 	var a := from
 	var b := to
 	if city_a and city_a == city_b:
-		pts.append(to)
-		return pts
+		return city_a.nav().route(from, to)
+	var gb := city_b.best_gate(to, from) if city_b else -1
 	if city_a:
-		pts.append(_gate(city_a, -3.0))
-		a = _gate(city_a, 3.0)
+		var ga := city_a.best_gate(from, city_b.gate_point(gb, 0.0) if city_b else to)
+		pts = city_a.nav().route(from, city_a.gate_point(ga, -3.0))
+		a = city_a.gate_point(ga, 3.0)
 		pts.append(a)
 	if city_b:
-		b = _gate(city_b, 3.0)
+		b = city_b.gate_point(gb, 3.0)
 	var mid := _grid_route(a, b)
 	for i in range(1, mid.size()):
 		pts.append(mid[i])
 	if city_b:
-		pts.append(_gate(city_b, -3.0))
-		pts.append(to)
+		var inner := city_b.nav().route(city_b.gate_point(gb, -3.0), to)
+		pts.append_array(inner)
 	elif pts[pts.size() - 1] != to:
 		pts.append(to)
 	return pts
@@ -465,11 +466,6 @@ func _city_containing(p: Vector3) -> CityDef:
 		if c.is_inside(p):
 			return c
 	return null
-
-
-## Gate point just inside (`offset` < 0) or outside (> 0) the wall.
-func _gate(c: CityDef, offset: float) -> Vector3:
-	return c.center + c.gate * ((c.half_size + offset) / maxf(1.0, c.gate.length()))
 
 
 func _grid_route(a: Vector3, b: Vector3) -> PackedVector3Array:
@@ -543,6 +539,9 @@ func _nearest_open(c: Vector2i) -> Vector2i:
 
 ## Nearest point on open, reachable ground (for teleports and spawns).
 func nearest_open(pos: Vector3) -> Vector3:
+	var city := _city_containing(pos)
+	if city:
+		return city.nav().nearest_open_point(pos)
 	if cell_open(pos) and is_walkable(pos):
 		return Vector3(pos.x, 0, pos.z)
 	var c := _nearest_open(_cell_of(pos))
@@ -641,7 +640,7 @@ func _cache_path() -> String:
 		return ""
 	var sig := hash([GRID_VERSION, seed_value, JSON.stringify(cfg), _grid_size])
 	for c in _cities:
-		sig = hash([sig, c.center, c.half_size, c.gate])
+		sig = hash([sig, c.center, c.half_size, c.gates])
 	return "%s/grid_%d_%x.bin" % [cache_dir, seed_value, sig & 0x7fffffff]
 
 
@@ -729,10 +728,11 @@ func _connect_plateaus(state: PackedByteArray, level: PackedFloat32Array, blocke
 	reached.resize(w * h)
 	var first: Array = []
 	for c in _cities: # every city's gate is a start (cities on separate plateaus too)
-		var start := _cell_of(_gate(c, 3.0))
-		for dy in range(-2, 3):
-			for dx in range(-2, 3):
-				first.append(start + Vector2i(dx, dy))
+		for gi in c.gates.size():
+			var start := _cell_of(c.gate_point(gi, 3.0))
+			for dy in range(-2, 3):
+				for dx in range(-2, 3):
+					first.append(start + Vector2i(dx, dy))
 	_flood(state, reached, first)
 	var min_size := int(cfg.get("terrain", {}).get("min_plateau_cells", 12))
 	var tried := {}
