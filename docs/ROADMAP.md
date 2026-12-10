@@ -160,10 +160,10 @@ Analiza różnic: `concept-art/README.md` („Biomy: co dzieli grę od tych graf
   - [x] bagna: ciemnozielona mętna woda z rzęsą, gęstszą przy brzegu (lilie już są)
   - [x] las/polany/wyżyny: kamienie w wodzie (`water_rock`); piana przy brzegu była już w G1
   - [x] pustynia: oaza (turkusowa płycizna); palmy wokół przyjdą z drzewami biomów (p. 6)
-- [x] **3. Klify i duże skały z modeli**: płyty skalne (wyżyny, polany, las, bagna), warstwowe ściany kanionu
-  (pustynia), ośnieżone bloki z soplami (góry); modele z `tools/models/gen_rocks.py`, stawiane automatycznie
-  u stóp klifów (flaga `cliff` w `visuals.json`). Do poprawy później: skały także na krawędziach płaskowyżów,
-  gęstsze pokrycie stoku, większe formacje (kolumny, łuki)
+- [x] **3. Klify i duże skały z modeli**: segmenty ściany klifu wg referencji (`ref_klif_wyzyny_*.jpg`):
+  kolumny, półki, głazy, czapa z nawisem w kolorze gruntu biomu; kanion warstwowy (pustynia), ośnieżona ściana
+  z soplami (góry). Modele z `tools/models/gen_rocks.py`, stawiane ciasno wzdłuż krawędzi (flaga `cliff`).
+  Do poprawy później: referencje kanionu i śniegu, narożniki, tekstura terenu na czapie, większe formacje
 - [ ] **4. Gęstość i układ ozdób**: kępy zamiast losowego rozrzutu; „magnesy” – brzeg drogi, stopa klifu,
   brzeg wody; więcej drobnicy (kamyczki, liście na ziemi, krzewy z jagodami, kępy kwiatów)
 - [ ] **5. Rzeczy zrobione przez ludzi**: płoty, mostki i kładki tam, gdzie droga przecina wodę, drogowskazy

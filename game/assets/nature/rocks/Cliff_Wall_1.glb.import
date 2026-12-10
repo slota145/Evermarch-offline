@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cqf5v8r65por5"
-path="res://.godot/imported/Cliff_Slab_1.glb-99dd0a0356d2218c2b991cb83a87bf1b.scn"
+uid="uid://bcpdjv4d2hd55"
+path="res://.godot/imported/Cliff_Wall_1.glb-e8946c3b41fba7f124a40950fc31ce51.scn"
 
 [deps]
 
-source_file="res://assets/nature/rocks/Cliff_Slab_1.glb"
-dest_files=["res://.godot/imported/Cliff_Slab_1.glb-99dd0a0356d2218c2b991cb83a87bf1b.scn"]
+source_file="res://assets/nature/rocks/Cliff_Wall_1.glb"
+dest_files=["res://.godot/imported/Cliff_Wall_1.glb-e8946c3b41fba7f124a40950fc31ce51.scn"]
 
 [params]
 

@@ -18,6 +18,14 @@ Najnowsze na górze.
 | D-207 | Domyślny panel to **ciemny kamień**, przycisk to **drewno**; warianty `ButtonGold/Green/Red/Steel/Stone` i `HeaderLabel` w motywie. Pergaminowe okna z ciemnym tekstem dochodzą ekran po ekranie | Istniejące teksty w oknach są jasne; zmiana całego motywu naraz bez łamania czytelności | Claude (domyślne) |
 | D-208 | Tekstury 2D filtrowane z mipmapami (`default_texture_filter` = liniowy z mipmapami; ikony i UI importowane z mipmapami) | Duże malowane tekstury rysowane w małym rozmiarze nie migoczą | Claude |
 
+## 2026-12-10: Klify jako ściany z segmentów (G2, punkt 3, poprawka po uwagach autora)
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-210 | Luźne skały pod stokiem (D-202) zastąpione **segmentami ściany klifu** wg referencji autora (`concept-art/referencje/ref_klif_wyzyny_*.jpg`): kolumny kamienia jedna przy drugiej, półki, głazy u podstawy, czapa z nawisem. Segment = 3,75 m klifu, 3 m wysokości; gra rozciąga go do faktycznej wysokości ściany i stawia **wzdłuż całej krawędzi** (do 400 na sektor) | Autor: poprzednie klify „wyglądały biednie i nie przypominały referencji” | Autor (uwaga) + Claude |
+| D-211 | Czapa segmentu (wierzch płaskowyżu) ma w modelu **alfę wierzchołka 0** i jest barwiona kolorem gruntu biomu (`cap_tint` w `visuals.json`); stąd osobne rodzaje ozdób `cliff_wall`, `_glade`, `_forest`, `_swamp` na tym samym modelu | Jeden model kamienia pasuje do każdego zielonego biomu bez szwu koloru na krawędzi | Claude (domyślne) |
+| D-212 | Kanion (pustynia) i ośnieżona ściana (góry) zbudowane tym samym sposobem bez własnej referencji; do dopracowania, gdy autor wygeneruje `ref_klif_kanion` i `ref_klif_snieg` | Spójny wygląd klifów we wszystkich biomach od razu | Claude (domyślne) |
+
 ## 2026-12-10: Skały klifowe (G2, punkt 3)
 
 | # | Decyzja | Uzasadnienie | Źródło |

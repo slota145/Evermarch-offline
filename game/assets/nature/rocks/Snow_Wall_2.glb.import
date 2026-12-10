@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dg2bds45yl7hs"
-path="res://.godot/imported/Snow_Block_2.glb-8217d9bc7fa65a69123a0800bf7d0a71.scn"
+uid="uid://bqu1d4hgkhn8w"
+path="res://.godot/imported/Snow_Wall_2.glb-1e70c412eb0e22e63963c657750b1fb8.scn"
 
 [deps]
 
-source_file="res://assets/nature/rocks/Snow_Block_2.glb"
-dest_files=["res://.godot/imported/Snow_Block_2.glb-8217d9bc7fa65a69123a0800bf7d0a71.scn"]
+source_file="res://assets/nature/rocks/Snow_Wall_2.glb"
+dest_files=["res://.godot/imported/Snow_Wall_2.glb-1e70c412eb0e22e63963c657750b1fb8.scn"]
 
 [params]
 

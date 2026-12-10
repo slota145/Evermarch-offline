@@ -5,6 +5,7 @@ render_mode cull_disabled, diffuse_lambert_wrap;
 // gentle sway in the wind. Models stand on the ground (local y = 0 stays still).
 
 uniform vec4 tint : source_color = vec4(1.0);
+uniform vec4 tint2 : source_color = vec4(1.0); // for faces with vertex alpha 0 (cliff caps)
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform bool use_tex = false;
 uniform bool use_vertex_color = false;
@@ -32,6 +33,10 @@ void fragment() {
 	}
 	if (use_vertex_color) {
 		c.rgb *= vertex_srgb ? pow(COLOR.rgb, vec3(2.2)) : COLOR.rgb;
+		if (COLOR.a < 0.5) {
+			c.rgb = tint2.rgb * (vertex_srgb ? pow(COLOR.rgb, vec3(2.2)) : COLOR.rgb);
+			c.a = 1.0;
+		}
 	}
 	if (c.a < alpha_cut) {
 		discard;

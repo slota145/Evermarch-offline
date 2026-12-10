@@ -3,12 +3,15 @@
 Run headless:  blender -b -P tools/models/gen_rocks.py -- [out dir] [--render sheet.png]
 
 One .glb per model (the decor loader reads the first mesh of a file):
-  Cliff_Slab_1..3    highlands: tall grey slabs leaning on the cliff, rubble in front
+  Cliff_Wall_1..3    highlands (reference concept-art/referencje/ref_klif_wyzyny_*.jpg):
+                     stone columns packed side by side, ledges, boulders at the base,
+                     a grassy cap hanging over the edge
   Canyon_Wall_1..3   desert: stacked strata in red, orange and cream
-  Snow_Block_1..3    snowy mountains: blue-grey blocks with icicles (snow caps come
-                     from the decor shader's `snow` parameter)
-Every model stands on z = 0 (a little sunk), its back (+Y) goes against the cliff and
-its face looks along -Y. Colours are per face in vertex colours ("Col", sRGB values,
+  Snow_Wall_1..3     snowy mountains: blue-grey columns, a thick snow cap, icicles
+Every model is one wall segment: 3.75 m of cliff (4.2 m wide, so neighbours overlap),
+3 m tall (one plateau level), standing on z = 0 with its face at y = 0 looking along
+-Y; the cap reaches 3.4 m back (+Y) to meet the plateau. Cap faces are white with
+vertex alpha 0: the game tints them with the biome's ground colour (`cap_tint`). Colours are per face in vertex colours ("Col", sRGB values,
 flat shaded). Seeded: same output every run.
 """
 import math
@@ -25,8 +28,8 @@ OUT = ARGS[0] if ARGS and not ARGS[0].startswith("--") else "game/assets/nature/
 RENDER = ARGS[ARGS.index("--render") + 1] if "--render" in ARGS else ""
 
 GREY = [Vector((0.52, 0.51, 0.49)), Vector((0.60, 0.58, 0.54)), Vector((0.45, 0.45, 0.46))]
-STRATA = [Vector((0.62, 0.27, 0.16)), Vector((0.78, 0.42, 0.20)), Vector((0.88, 0.66, 0.40)),
-          Vector((0.70, 0.33, 0.18)), Vector((0.84, 0.54, 0.28))]
+STRATA = [Vector((0.58, 0.33, 0.24)), Vector((0.70, 0.45, 0.28)), Vector((0.80, 0.66, 0.46)),
+          Vector((0.63, 0.38, 0.26)), Vector((0.75, 0.55, 0.35))]
 ICE_ROCK = [Vector((0.44, 0.50, 0.58)), Vector((0.52, 0.57, 0.64)), Vector((0.38, 0.44, 0.54))]
 ICICLE = Vector((0.78, 0.90, 0.98))
 
@@ -35,10 +38,11 @@ def col_layer(bm):
     return bm.loops.layers.float_color.get("Col") or bm.loops.layers.float_color.new("Col")
 
 
-def paint(bm, face, color):
+def paint(bm, face, color, alpha=1.0):
+    """alpha 0 marks the cap (plateau top): the game tints it with the biome's ground colour."""
     layer = col_layer(bm)
     for loop in face.loops:
-        loop[layer] = (max(0.0, min(1.0, color.x)), max(0.0, min(1.0, color.y)), max(0.0, min(1.0, color.z)), 1.0)
+        loop[layer] = (max(0.0, min(1.0, color.x)), max(0.0, min(1.0, color.y)), max(0.0, min(1.0, color.z)), alpha)
 
 
 def shade(rng, base, normal, jitter=0.07):
@@ -113,82 +117,184 @@ def material(name):
     return m
 
 
-def cliff_slab(seed):
-    rng = random.Random(seed)
+H = 3.0       # wall height: one plateau level (instances are stretched to the real rise)
+HALF_W = 2.1  # a segment is 3.75 m of cliff plus overlap with its neighbours
+CAP_BACK = 3.4
+
+STONE = {"light": Vector((0.68, 0.64, 0.57)), "mid": Vector((0.51, 0.49, 0.47)), "dark": Vector((0.33, 0.32, 0.37)),
+         "crack": Vector((0.24, 0.21, 0.25))}
+ICE_STONE = {"light": Vector((0.62, 0.68, 0.76)), "mid": Vector((0.47, 0.53, 0.63)), "dark": Vector((0.32, 0.37, 0.48)),
+             "crack": Vector((0.20, 0.23, 0.32))}
+GRASS = [Vector((0.52, 0.55, 0.22)), Vector((0.60, 0.58, 0.24)), Vector((0.44, 0.50, 0.20))]
+SOIL = Vector((0.36, 0.26, 0.17))
+SNOW = Vector((0.90, 0.94, 0.98))
+SUN = Vector((-0.45, -0.62, 0.64)).normalized()
+
+
+def lit(rng, pal, normal, jitter=0.1):
+    """Painted light like the reference: warm lit faces, cool shadowed ones."""
+    t = max(0.0, min(1.0, normal.dot(SUN) * 0.9 + 0.4))
+    c = pal["dark"].lerp(pal["mid"], min(1.0, t * 2.0)) if t < 0.5 else pal["mid"].lerp(pal["light"], (t - 0.5) * 2.0)
+    return c * (1.0 + rng.uniform(-jitter, jitter))
+
+
+def prism(bm, rng, cx, cy, rx, ry, z0, z1, color_fn, sides=6, taper=0.9, lean=(0.0, 0.0)):
+    """An angular stone column: an irregular polygon pushed up, a bit narrower on top."""
+    angles = sorted((k + rng.uniform(-0.3, 0.3)) / sides * math.tau for k in range(sides))
+    low, top = [], []
+    for a in angles:
+        r = rng.uniform(0.86, 1.0)
+        x, y = math.cos(a) * rx * r, math.sin(a) * ry * r
+        low.append(bm.verts.new((cx + x, cy + y, z0)))
+        top.append(bm.verts.new((cx + x * taper + lean[0], cy + y * taper + lean[1], z1 + rng.uniform(-0.05, 0.05))))
+    faces = [bm.faces.new((low[k], low[(k + 1) % sides], top[(k + 1) % sides], top[k])) for k in range(sides)]
+    faces.append(bm.faces.new(top))
+    bm.normal_update()
+    for f in faces:
+        paint(bm, f, color_fn(f))
+    return faces
+
+
+def quad(bm, pts, color):
+    f = bm.faces.new([bm.verts.new(p) for p in pts])
+    paint(bm, f, color)
+    return f
+
+
+def boulders(bm, rng, pal, count, pebbles):
+    for _ in range(count):  # leaning on the wall
+        s = rng.uniform(0.75, 1.25)
+        faces = chunk(bm, rng, (s, s * 0.85, s * rng.uniform(1.0, 1.5)), (rng.uniform(-1.7, 1.7), rng.uniform(-0.35, 0.05), -0.12),
+                      (math.radians(rng.uniform(-10, 10)), 0, rng.uniform(0, 3.14)), points=12, color_fn=lambda f: pal["mid"])
+        for f in faces:
+            paint(bm, f, lit(rng, pal, f.normal))
+    for _ in range(pebbles):
+        s = rng.uniform(0.14, 0.3)
+        faces = chunk(bm, rng, (s * 1.3, s, s * 0.7), (rng.uniform(-2.0, 2.0), rng.uniform(-1.4, -0.5), -0.03),
+                      (0, 0, rng.uniform(0, 3.14)), points=7, color_fn=lambda f: pal["mid"])
+        for f in faces:
+            paint(bm, f, lit(rng, pal, f.normal))
+
+
+def cap(bm, rng, top_col, side_col, thickness=0.2, overhang=0.12, lumpy=0.0):
+    """The plateau's edge on top of the wall: a slab reaching back to the hill."""
+    n = 7
+    front_top, front_low = [], []
+    for k in range(n):
+        x = -HALF_W - 0.05 + (2 * HALF_W + 0.1) * k / (n - 1)
+        y = -overhang + rng.uniform(-0.12, 0.16)
+        z = H + thickness * 0.5 + rng.uniform(0, lumpy)
+        front_top.append(bm.verts.new((x, y + 0.1, z)))
+        front_low.append(bm.verts.new((x, y, H - thickness * 0.5)))
+    back = [bm.verts.new((-HALF_W - 0.05, CAP_BACK, H + thickness * 0.5)), bm.verts.new((HALF_W + 0.05, CAP_BACK, H + thickness * 0.5))]
+    for k in range(n - 1):
+        paint(bm, bm.faces.new((front_low[k], front_low[k + 1], front_top[k + 1], front_top[k])), side_col * rng.uniform(0.9, 1.1))
+    mid = n // 2
+    for k in range(n - 1):  # top: a fan to the two back corners
+        b = back[0] if k < mid else back[1]
+        paint(bm, bm.faces.new((front_top[k], front_top[k + 1], b)), top_col(), 0.0)
+    paint(bm, bm.faces.new((front_top[mid], back[1], back[0])), top_col(), 0.0)
+    return [v.co.copy() for v in front_top]
+
+
+def tufts(bm, rng, edge, count):
+    for _ in range(count):
+        p = rng.choice(edge) + Vector((rng.uniform(-0.2, 0.2), rng.uniform(0.1, 0.5), 0))
+        for _ in range(3):
+            a = rng.uniform(0, math.tau)
+            d = Vector((math.cos(a), math.sin(a), 0))
+            side = Vector((-d.y, d.x, 0)) * 0.06
+            tip = p + d * rng.uniform(0.12, 0.3) + Vector((0, 0, rng.uniform(0.3, 0.55)))
+            f = bm.faces.new((bm.verts.new(p - side), bm.verts.new(p + side), bm.verts.new(tip)))
+            paint(bm, f, Vector((1, 1, 1)) * rng.uniform(0.85, 1.0), 0.0)
+
+
+def wall(rng, pal, color_fn=None, columns=(4, 6), ledges=0.7, sides=6):
+    """Columns packed side by side over a dark backing (the cracks between them)."""
     bm = bmesh.new()
-    x = -1.7
-    for _ in range(rng.randint(3, 4)):  # tall slabs side by side, leaning back
-        w = rng.uniform(1.0, 1.7)
-        h = rng.uniform(2.2, 3.8)
-        chunk(bm, rng, (w, rng.uniform(0.9, 1.4), h), (x + w * 0.5, rng.uniform(0.2, 0.6), -0.25),
-              (math.radians(rng.uniform(-14, -4)), math.radians(rng.uniform(-6, 6)), math.radians(rng.uniform(-12, 12))),
-              points=14, boxy=0.75)
-        x += w * rng.uniform(0.7, 0.9)
-    for _ in range(rng.randint(2, 4)):  # fallen rubble in front
-        s = rng.uniform(0.4, 0.9)
-        chunk(bm, rng, (s * 1.3, s, s * 0.8), (rng.uniform(-1.6, 1.6), rng.uniform(-1.3, -0.5), -0.1),
-              (0, 0, rng.uniform(0, 3.14)), points=10, boxy=0.3)
+    quad(bm, [(-HALF_W, 0.75, -0.3), (HALF_W, 0.75, -0.3), (HALF_W, 0.75, H), (-HALF_W, 0.75, H)], pal["crack"])
+    fn = color_fn or (lambda f: lit(rng, pal, f.normal))
+    count = rng.randint(*columns)
+    widths = [rng.uniform(0.55, 1.5) for _ in range(count)]
+    total = sum(widths)
+    x = -HALF_W
+    for w in widths:
+        w = w / total * 2 * HALF_W
+        cx = x + w * 0.5
+        cy = rng.uniform(0.3, 0.8)
+        ry = rng.uniform(0.5, 0.8)
+        if rng.random() < ledges:  # a broken column: a wider block below, a ledge, a block set back
+            split = H * rng.uniform(0.25, 0.7)
+            prism(bm, rng, cx, cy - rng.uniform(0.1, 0.3), w * 0.58, ry, -0.3, split, fn, sides, 0.9)
+            prism(bm, rng, cx + rng.uniform(-0.06, 0.06), cy + 0.1, w * 0.5, ry * 0.85, split - 0.1, H - rng.uniform(0.0, 0.12), fn, sides, 0.92)
+        else:
+            prism(bm, rng, cx, cy, w * 0.55, ry, -0.3, H - rng.uniform(0.0, 0.1), fn, sides, 0.9,
+                  (rng.uniform(-0.05, 0.05), rng.uniform(0.0, 0.12)))
+        x += w
+    return bm
+
+
+def cliff_wall(seed):
+    rng = random.Random(seed)
+    bm = wall(rng, STONE)
+    boulders(bm, rng, STONE, rng.randint(2, 3), 5)
+    edge = cap(bm, rng, lambda: Vector((0.9, 0.9, 0.9)), SOIL)
+    tufts(bm, rng, edge, 4)
     return bm
 
 
 def canyon_wall(seed):
     rng = random.Random(seed)
-    bm = bmesh.new()
-    z = -0.2
-    w, d = rng.uniform(3.4, 4.2), rng.uniform(1.8, 2.3)
     first = rng.randrange(len(STRATA))
-    for k in range(rng.randint(5, 6)):  # strata: each layer a bit smaller and shifted
-        h = rng.uniform(0.45, 0.85)
-        base = STRATA[(first + k) % len(STRATA)]
-        chunk(bm, rng, (w, d, h * 1.15), (rng.uniform(-0.2, 0.2), 0.4 + k * 0.1 + rng.uniform(-0.1, 0.1), z),
-              (0, 0, math.radians(rng.uniform(-7, 7))), points=18, boxy=0.9, color_fn=lambda f, b=base: b)
-        z += h
-        w *= rng.uniform(0.84, 0.97)
-        d *= rng.uniform(0.86, 0.97)
-    for _ in range(rng.randint(1, 3)):  # blocks broken off
-        s = rng.uniform(0.5, 0.9)
-        chunk(bm, rng, (s * 1.4, s, s * 0.6), (rng.uniform(-1.8, 1.8), rng.uniform(-1.4, -0.8), -0.08),
-              (0, 0, rng.uniform(0, 3.14)), points=10, boxy=0.8, palette=STRATA)
-    return bm
+    band = [rng.uniform(0.45, 0.8) for _ in range(8)]
 
+    def strata(f):  # horizontal layers: the colour follows the height
+        z = f.calc_center_median().z + 0.3
+        k = 0
+        while k < len(band) - 1 and z > band[k]:
+            z -= band[k]
+            k += 1
+        return shade(rng, STRATA[(first + k) % len(STRATA)], f.normal, 0.05)
 
-def snow_block(seed):
-    rng = random.Random(seed)
     bm = bmesh.new()
-    tops = []
-    x = -1.5
-    for _ in range(rng.randint(2, 3)):  # big angular blocks
-        w = rng.uniform(1.3, 2.0)
-        h = rng.uniform(1.8, 3.0)
-        d = rng.uniform(1.2, 1.7)
-        y = rng.uniform(0.2, 0.5)
-        chunk(bm, rng, (w, d, h), (x + w * 0.5, y, -0.25),
-              (math.radians(rng.uniform(-8, 2)), 0, math.radians(rng.uniform(-10, 10))), points=14, boxy=0.85,
-              palette=ICE_ROCK)
-        tops.append((x + w * 0.5, y - d * 0.5, h - 0.25, w))
-        x += w * rng.uniform(0.75, 0.95)
-    for _ in range(rng.randint(1, 2)):  # a ledge sticking out: icicles hang from it
-        cx, cy, top, w = rng.choice(tops)
-        lz = top * rng.uniform(0.55, 0.8)
-        chunk(bm, rng, (w * 0.9, 0.9, 0.45), (cx, cy - 0.25, lz), (0, 0, math.radians(rng.uniform(-8, 8))),
-              points=12, boxy=0.9, palette=ICE_ROCK)
-        for _ in range(rng.randint(4, 6)):
-            icicle(bm, rng, Vector((cx + rng.uniform(-w * 0.38, w * 0.38), cy - 0.25 - rng.uniform(0.2, 0.4), lz + 0.06)),
-                   rng.uniform(0.35, 0.9), rng.uniform(0.04, 0.08))
-    for _ in range(rng.randint(1, 3)):
-        s = rng.uniform(0.4, 0.8)
-        chunk(bm, rng, (s * 1.3, s, s * 0.8), (rng.uniform(-1.5, 1.5), rng.uniform(-1.4, -0.7), -0.1),
-              (0, 0, rng.uniform(0, 3.14)), points=10, boxy=0.4, palette=ICE_ROCK)
+    quad(bm, [(-HALF_W, 0.8, -0.3), (HALF_W, 0.8, -0.3), (HALF_W, 0.8, H), (-HALF_W, 0.8, H)], Vector((0.36, 0.15, 0.10)))
+    z = -0.3
+    k = 0
+    while z < H - 0.05:  # stacked eroded layers, every other one set back
+        h = min(band[k % len(band)], H - z)
+        x = -HALF_W
+        while x < HALF_W - 0.05:
+            w = min(rng.uniform(1.2, 2.0), HALF_W - x)
+            prism(bm, rng, x + w * 0.5, 0.6 + (0.14 if k % 2 else 0.0) + rng.uniform(-0.06, 0.06), w * 0.58, 0.72,
+                  z, z + h + 0.03, strata, 6, 0.95)
+            x += w
+        z += h
+        k += 1
+    pal = {"light": STRATA[2], "mid": STRATA[1], "dark": STRATA[0], "crack": STRATA[0]}
+    boulders(bm, rng, pal, rng.randint(1, 2), 4)
+    cap(bm, rng, lambda: Vector((0.9, 0.9, 0.9)), STRATA[4], thickness=0.3, overhang=0.2)
     return bm
 
 
-MODELS = [("Cliff_Slab", cliff_slab, 3, 100), ("Canyon_Wall", canyon_wall, 3, 200), ("Snow_Block", snow_block, 3, 300)]
+def snow_wall(seed):
+    rng = random.Random(seed)
+    bm = wall(rng, ICE_STONE, ledges=0.75)
+    boulders(bm, rng, ICE_STONE, rng.randint(1, 2), 3)
+    edge = cap(bm, rng, lambda: Vector((0.9, 0.9, 0.9)), SNOW * 0.9, thickness=0.42, overhang=0.3, lumpy=0.15)
+    for _ in range(rng.randint(6, 9)):  # icicles under the snow's overhang
+        p = rng.choice(edge)
+        icicle(bm, rng, Vector((p.x + rng.uniform(-0.3, 0.3), p.y + rng.uniform(0.0, 0.12), H - 0.2)),
+               rng.uniform(0.35, 1.0), rng.uniform(0.04, 0.08))
+    return bm
+
+
+MODELS = [("Cliff_Wall", cliff_wall, 3, 100), ("Canyon_Wall", canyon_wall, 3, 200), ("Snow_Wall", snow_wall, 3, 300)]
 
 
 def render(path, objects):
     for k, o in enumerate(objects):
-        o.location = ((k % 3) * 5.5 - 5.5, (k // 3) * 5.0, 0)
-        o.rotation_euler = (0, 0, math.radians(18))
+        o.location = ((k % 3) * 6.0 - 6.0, (k // 3) * 9.0 - 6.0, 0)
+        o.rotation_euler = (0, 0, math.radians(-25))
     scene = bpy.context.scene
     world = bpy.data.worlds.new("W")
     world.use_nodes = True
@@ -201,8 +307,8 @@ def render(path, objects):
     bpy.context.collection.objects.link(sun)
     cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam"))
     cam.data.type = "ORTHO"
-    cam.data.ortho_scale = 19.0
-    cam.location = (0, -16, 22)
+    cam.data.ortho_scale = 24.0
+    cam.location = (0, -22, 24)
     cam.rotation_euler = (math.radians(48), 0, 0)
     bpy.context.collection.objects.link(cam)
     scene.camera = cam
