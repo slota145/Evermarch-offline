@@ -5,6 +5,8 @@ extends StaticBody3D
 ## mining stages; other shapes are still greybox and shrink to a stump when depleted.
 
 const ORE_MODEL := "res://assets/models/ore_node.glb"
+## Seconds for one breath of a pulsing vein glow (mythril).
+const GLOW_PULSE_PERIOD := 2.6
 
 var state: ResourceNodeState
 var _full: Node3D
@@ -69,6 +71,23 @@ func setup(node_state: ResourceNodeState) -> void:
 	add_child(_label)
 	state.changed.connect(_refresh)
 	_refresh()
+	# Only pulsing veins (mythril) tick; everything else stays process-free.
+	set_process(def.shape == &"ore" and def.glow > 0.0 and def.glow_pulse > 0.0)
+
+
+## Glow pulse of the shared vein material: the first view to tick in a frame
+## updates it for every vein of that type.
+func _process(_delta: float) -> void:
+	var def := state.def
+	var frame := Engine.get_process_frames()
+	if _pulse_frames.get(def.id, -1) == frame:
+		return
+	_pulse_frames[def.id] = frame
+	var t := Time.get_ticks_msec() / 1000.0
+	var wave := 0.5 + 0.5 * sin(t * TAU / GLOW_PULSE_PERIOD)
+	var mat: StandardMaterial3D = _ore_mats.get(def.id)
+	if mat != null:
+		mat.emission_energy_multiplier = def.glow * (1.0 - def.glow_pulse * wave)
 
 
 func interaction_point() -> Vector3:
@@ -112,6 +131,7 @@ func _add_box(parent: Node3D, size: Vector3, pos: Vector3, color: Color) -> Mesh
 static var _ore_meshes: Dictionary = {}
 static var _rock_mat: StandardMaterial3D
 static var _ore_mats: Dictionary = {} # node id -> StandardMaterial3D
+static var _pulse_frames: Dictionary = {} # node id -> last frame its glow was updated
 
 
 ## Adds the ore model (size by tier: T1-2 small, T3-4 medium, T5+ large); returns
@@ -171,7 +191,7 @@ static func _ore_material(def: NodeDef) -> StandardMaterial3D:
 		mat.roughness = 0.45
 		if def.glow > 0.0: # e.g. mythril: a soft light of its own, cheap (no light node)
 			mat.emission_enabled = true
-			mat.emission = c.lerp(Color.WHITE, 0.5)
+			mat.emission = c
 			mat.emission_energy_multiplier = def.glow
 		_ore_mats[def.id] = mat
 	return mat

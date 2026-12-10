@@ -153,3 +153,20 @@ z klipami i narzędziami.
 
 Sloty mają te same nazwy i te same cięcia (łokieć, kolano) co w zbroi płytowej, więc części z różnych
 kompletów da się mieszać na jednym szkielecie. Nic z tego nie jest jeszcze w grze.
+
+### Zbroja mieszana (`armor_sets/mixed_*`)
+
+`tools/models/mix_armor.py` ubiera jedno ciało w sloty wzięte z różnych kompletów:
+
+```
+blender -b -P tools/models/mix_armor.py -- out.glb base_animated.glb \
+    Helmet=plate.glb Torso=leather.glb Gloves=robe.glb Boots=leather.glb [--blend out.blend] [--preview out.png]
+```
+
+Zestaw bazowy daje szkielet, animacje, narzędzia i ciało. Skóra pod slotem znika tak, jak w komplecie,
+z którego ten slot pochodzi (trójkąty dopasowane po środkach). Pominięty slot zostaje pusty.
+`mixed_sheet.jpg` pokazuje cztery zestawienia, a `mixed_example_animated.glb` to pierwsze z nich (hełm płytowy,
+skórzany tors i buty, bandaże z szaty).
+
+`fit_armor.py` przenosi teraz luźny materiał odcięty na kolanie (dół tuniki szaty) ze slotu butów do torsu,
+żeby buty z szaty założone pod inny tors nie ciągnęły za sobą strzępów materiału.

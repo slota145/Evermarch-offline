@@ -30,9 +30,9 @@ def grow(base):
 # name for all tiers; node colour likewise.
 ORE_PL = ["Ruda miedzi", "Ruda żelaza", "Ruda kobaltu", "Ruda srebrzytu", "Ruda gwiezdnego żelaza", "Ruda mythrilu"]
 ORE_EN = ["Copper ore", "Iron ore", "Cobalt ore", "Silverite ore", "Stariron ore", "Mythril ore"]
-ORE_COLORS = ["c27a45", "9a9ea4", "5b7fc4", "d4dbe4", "8a7ad8", "b9d6f2"]
-# Self-illumination of a node per tier (visual only; 0 = none): mythril glows softly.
-NODE_GLOW = {"ore_t6": 0.45}
+ORE_COLORS = ["c27a45", "9a9ea4", "5b7fc4", "d4dbe4", "8a7ad8", "8fb8e8"]
+# Self-illumination of a node per tier (visual only): strength and how much it pulses (0..1).
+NODE_GLOW = {"ore_t6": (0.7, 0.6)}
 BAR_PL = ["Sztabka miedzi", "Sztabka żelaza", "Sztabka kobaltu", "Sztabka srebrzytu", "Sztabka gwiezdnego żelaza", "Sztabka mythrilu"]
 BAR_EN = ["Copper bar", "Iron bar", "Cobalt bar", "Silverite bar", "Stariron bar", "Mythril bar"]
 LOG_PL = ["Kłoda brzozowa", "Kłoda sosnowa", "Kłoda dębowa", "Kłoda cisowa", "Kłoda żelazodrzewu", "Kłoda srebrnego jesionu"]
@@ -166,7 +166,7 @@ def main():
                               "charges": 3 + t, "yield": 1, "gather_time": 2.0 + 0.5 * (t - 1),
                               "respawn_time": 150 + 60 * (t - 1), "color": per_tier(color, t)})
                 if f"{shape}_t{t}" in NODE_GLOW:
-                    nodes[-1]["glow"] = NODE_GLOW[f"{shape}_t{t}"]
+                    nodes[-1]["glow"], nodes[-1]["glow_pulse"] = NODE_GLOW[f"{shape}_t{t}"]
 
     for key, (pl, en, raw, station, weight, fixed) in REFINED.items():
         for t in TIERS:

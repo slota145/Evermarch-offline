@@ -7,7 +7,7 @@ Najnowsze na górze.
 
 | # | Decyzja | Uzasadnienie | Źródło |
 |---|---|---|---|
-| D-190 | Metal T6 to **mythril** (ruda i sztabka mythrilu) zamiast smoczej stali (zmienia D-173). Żyła ma jasny, srebrzysto-niebieski kolor i **lekko świeci** – pole `glow` w `resource_nodes.json` (siła emisji materiału, bez źródła światła, więc tanie na telefonie) | Autor chciał bajkowy, rozpoznawalny metal najwyższego tieru; świecenie wyróżnia żyłę z daleka | Autor |
+| D-190 | Metal T6 to **mythril** (ruda i sztabka mythrilu) zamiast smoczej stali (zmienia D-173). Żyła ma jasny, srebrzysto-niebieski kolor i **lekko świeci** – pole `glow` w `resource_nodes.json` (siła emisji materiału, bez źródła światła, więc tanie na telefonie); `glow_pulse` (0–1) to siła pulsowania, cykl ok. 2,6 s. Mythril: `glow` 0.7, `glow_pulse` 0.6. Świecenie ma kolor żyły, a nie białe, żeby w szczycie pulsu kryształy nie przepalały się do bieli | Autor chciał bajkowy, rozpoznawalny metal najwyższego tieru; świecenie wyróżnia żyłę z daleka | Autor |
 
 ## 2026-12-10: G1, ozdoby i zwierzęta z paczek CC0
 
