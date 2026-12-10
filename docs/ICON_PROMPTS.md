@@ -320,6 +320,12 @@ Game item icon sheet for a stylized fantasy MMO with a crafting economy. Exactly
 Item: A neatly folded cloak lying flat as a single stacked bundle of fabric, the round metal clasp and a short piece of chain resting on top of the fold; it is an empty piece of cloth, not worn: no body, no mannequin, no dress, no robe, no sleeves, no hood shape, nothing inside it. The 6 tiers, in order: linen (off-white), hemp cloth (coarse beige), cotton (clean white), nettle cloth (grey-green), nightsilk (deep midnight blue with a sheen), starlinen (white with tiny glowing star specks); clasps and trims grow richer each tier.
 ```
 
+Wariant: peleryna rozłożona płasko, widok z góry (zamiast złożonej). Wstaw tę linię zamiast linii `Item:` powyżej:
+
+```
+Item: A cloak laid out completely flat on the ground, seen from directly above (top-down view, not three-quarter), spread open as one wide half-circle of fabric, the clasp with a short chain at the top center of the straight edge, the hood laid flat and empty above it; it is an empty piece of cloth, not worn: no body, no mannequin, no dress, no robe, no sleeves, no shoulders, nothing inside it, no fabric folded over the front. The 6 tiers, in order: linen (off-white), hemp cloth (coarse beige), cotton (clean white), nettle cloth (grey-green), nightsilk (deep midnight blue with a sheen), starlinen (white with tiny glowing star specks); clasps and trims grow richer each tier.
+```
+
 ### 42. backpack_t1–t6 · Plecaki
 
 ```
