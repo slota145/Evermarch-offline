@@ -172,6 +172,8 @@ Analiza różnic: `concept-art/README.md` („Biomy: co dzieli grę od tych graf
   Wierzch klifu to sam teren: stok podniesiony do poziomu płaskowyżu, segmenty wzdłuż uskoku, na górze tylko
   rąbek darni (D-217…D-219).
   Narożniki zamknięte (segmenty dopasowane do długości odcinka), rąbek w kolorze trawy (D-220, D-221).
+  Skarpa z trzech rzędów kamieni (pochylona jak w referencji), grunt płaskowyżu do samej krawędzi,
+  rąbek z teksturą gruntu (D-222…D-224).
   Do poprawy później: referencje kanionu i śniegu, większe formacje
 - [ ] **4. Gęstość i układ ozdób**: kępy zamiast losowego rozrzutu; „magnesy” – brzeg drogi, stopa klifu,
   brzeg wody; więcej drobnicy (kamyczki, liście na ziemi, krzewy z jagodami, kępy kwiatów)

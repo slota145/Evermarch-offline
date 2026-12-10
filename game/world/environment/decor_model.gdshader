@@ -7,6 +7,8 @@ render_mode cull_disabled, diffuse_lambert_wrap;
 uniform vec4 tint : source_color = vec4(1.0);
 uniform vec4 tint2 : source_color = vec4(1.0); // for faces with vertex alpha 0 (cliff caps)
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D cap_tex : filter_linear_mipmap, repeat_enable; // ground detail for cap faces
+uniform bool use_cap_tex = false;
 uniform bool use_tex = false;
 uniform bool use_vertex_color = false;
 uniform bool vertex_srgb = false; // colours painted as sRGB values (models from tools/models)
@@ -15,7 +17,10 @@ uniform float sway = 0.0;
 uniform float snow = 0.0; // white cover on faces looking up (snowy pines)
 uniform vec2 wind_dir = vec2(0.8, 0.6);
 
+varying vec3 world_pos;
+
 void vertex() {
+	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	if (sway > 0.0) {
 		vec3 origin = MODEL_MATRIX[3].xyz;
 		float h = max(0.0, VERTEX.y);
@@ -36,6 +41,9 @@ void fragment() {
 		if (COLOR.a < 0.5) {
 			// Cap faces (the turf edge of a cliff): the biome's ground colour.
 			c.rgb = tint2.rgb * (vertex_srgb ? pow(COLOR.rgb, vec3(2.2)) : COLOR.rgb);
+			if (use_cap_tex) { // same tiling as terrain.gdshader (GROUND_TILE)
+				c.rgb *= texture(cap_tex, world_pos.xz / 6.0).rgb * 2.0;
+			}
 			c.a = 1.0;
 		}
 	}

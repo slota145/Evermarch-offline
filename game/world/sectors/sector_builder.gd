@@ -112,6 +112,7 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 				for di in range(0, 2 * CLIFF_LIFT + 1):
 					top = maxf(top, ext[(j + dj) * m + i + di])
 			heights[j * n + i] = top
+			rocky[j * n + i] = 0.0 # the plateau's turf, not a rock face
 	var cn := int(map.sector_size / COLOR_STEP) + 1
 	var coarse := PackedColorArray()
 	coarse.resize(cn * cn)
@@ -147,6 +148,13 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 				var hx := heights[j * n + mini(i + 1, n - 1)] - heights[j * n + maxi(i - 1, 0)]
 				var hz := heights[mini(j + 1, n - 1) * n + i] - heights[maxi(j - 1, 0) * n + i]
 				var slope := Vector2(hx, hz).length() / (2.0 * STEP)
+				# The top edge of a cliff keeps the plateau's ground up to the drop.
+				var low := minf(minf(heights[j * n + mini(i + 1, n - 1)], heights[j * n + maxi(i - 1, 0)]),
+					minf(heights[mini(j + 1, n - 1) * n + i], heights[maxi(j - 1, 0) * n + i]))
+				var high := maxf(maxf(heights[j * n + mini(i + 1, n - 1)], heights[j * n + maxi(i - 1, 0)]),
+					maxf(heights[mini(j + 1, n - 1) * n + i], heights[maxi(j - 1, 0) * n + i]))
+				if h - low >= CLIFF_MIN_RISE and high - h < CLIFF_MIN_RISE:
+					slope = 0.0
 				rock = maxf(smoothstep(ROCK_SLOPE.x, ROCK_SLOPE.y, slope), smoothstep(0.2, 0.6, rocky[j * n + i]))
 				if rock > 0.0:
 					c = c.lerp(CLIFF.darkened(0.08 * fposmod(h, 3.0)), rock * 0.85)
@@ -735,6 +743,10 @@ static func _model_mesh(model: Dictionary, idx: int) -> Mesh:
 			(mesh.surface_get_material(i) as ShaderMaterial).set_shader_parameter("vertex_srgb", true)
 			(mesh.surface_get_material(i) as ShaderMaterial).set_shader_parameter("tint2",
 				Color.from_string(str(model.get("cap_tint", "ffffff")), Color.WHITE))
+			if model.has("cap_layer"): # the turf edge carries the ground texture
+				(mesh.surface_get_material(i) as ShaderMaterial).set_shader_parameter("use_cap_tex", true)
+				(mesh.surface_get_material(i) as ShaderMaterial).set_shader_parameter("cap_tex",
+					load("res://assets/terrain/%s.png" % str(model["cap_layer"])))
 	return mesh
 
 

@@ -3,6 +3,14 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-10: Kształt skarpy i trawa na krawędzi (G2, punkt 3, czwarta poprawka)
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-222 | Segment ściany to **trzy rzędy kamieni** jak w profilu z referencji: wysokie bloki pochylone w głąb płaskowyżu, niższe bloki oparte o nie, głazy u stopy (stopa wysunięta ok. 1 m). Kamień (`stone` w `gen_rocks.py`) ma nieregularny przekrój, lekkie wybrzuszenie i ściętą, przechyloną górę. 500–740 trójkątów na segment | Autor: skarpa była zbyt pionowa i złożona z ewidentnych prostokątów | Autor (uwaga) + Claude |
+| D-223 | Podniesiony stok (D-217) i górna krawędź uskoku **nie dostają już skalnej tekstury ani koloru**: to zwykły grunt płaskowyżu aż do krawędzi | Autor: trawa tuż przy klifie miała inną teksturę niż reszta łąki | Autor (uwaga) + Claude |
+| D-224 | Rąbek darni dostaje **tę samą teksturę gruntu co teren** (`cap_layer` w `visuals.json`, próbkowana w `decor_model.gdshader` po współrzędnych świata) i kolor gruntu biomu (`cap_tint` = średnia `ground`/`ground2`); kępki trawy z modelu usunięte (rośnie tam trawa gry). Zastępuje kolory z pomiaru (D-221) | Autor: kępy trawy na klifie miały zły kolor | Autor (uwaga) + Claude |
+
 ## 2026-12-10: HUD, portrety i ikony umiejętności (styl UI, krok 4)
 
 | # | Decyzja | Uzasadnienie | Źródło |

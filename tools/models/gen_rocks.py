@@ -4,8 +4,8 @@ Run headless:  blender -b -P tools/models/gen_rocks.py -- [out dir] [--render sh
 
 One .glb per model (the decor loader reads the first mesh of a file):
   Cliff_Wall_1..3    highlands (reference concept-art/referencje/ref_klif_wyzyny_*.jpg):
-                     stone columns packed side by side, ledges, boulders at the base,
-                     a grassy cap hanging over the edge
+                     three rows of stones (tall blocks leaning back, shorter ones
+                     in front, boulders at the foot) and a ragged turf edge on top
   Canyon_Wall_1..3   desert: stacked strata in red, orange and cream
   Snow_Wall_1..3     snowy mountains: blue-grey columns, a thick snow cap, icicles
 Every model is one wall segment: 3.75 m of cliff (4.2 m wide, so neighbours overlap),
@@ -156,6 +156,36 @@ def prism(bm, rng, cx, cy, rx, ry, z0, z1, color_fn, sides=6, taper=0.9, lean=(0
     return faces
 
 
+def stone(bm, rng, cx, cy, rx, ry, z0, z1, color_fn, sides=6, lean=0.0, top=0.6):
+    """One hewn block like the reference: an irregular polygon that leans back into
+    the wall, bulges a little half-way up and ends in a chamfered, tilted top."""
+    angles = sorted((k + rng.uniform(-0.32, 0.32)) / sides * math.tau for k in range(sides))
+    radii = [rng.uniform(0.78, 1.0) for _ in range(sides)]
+    h = z1 - z0
+    chamfer = min(0.4, h * rng.uniform(0.14, 0.26))
+    tilt = (rng.uniform(-0.12, 0.12), rng.uniform(-0.1, 0.02))
+    off = rng.uniform(-0.12, 0.12) * rx
+    levels = [(z0, 1.0, 0.0, 0.0), (z0 + h * rng.uniform(0.4, 0.6), rng.uniform(0.92, 1.03), lean * 0.5, off * 0.4),
+              (z1 - chamfer, rng.uniform(0.8, 0.92), lean * 0.9, off * 0.8), (z1, top, lean, off)]
+    rings = []
+    for n, (z, scale, dy, dx) in enumerate(levels):
+        ring = []
+        for a, r in zip(angles, radii):
+            x, y = math.cos(a) * rx * r * scale, math.sin(a) * ry * r * scale
+            j = 0.0 if n == 0 else 0.035
+            zz = z + (x * tilt[0] + y * tilt[1] if n == 3 else rng.uniform(-j, j))
+            ring.append(bm.verts.new((cx + dx + x + rng.uniform(-j, j), cy + dy + y + rng.uniform(-j, j), min(zz, H - 0.02))))
+        rings.append(ring)
+    faces = []
+    for a, b in zip(rings, rings[1:]):
+        faces += [bm.faces.new((a[k], a[(k + 1) % sides], b[(k + 1) % sides], b[k])) for k in range(sides)]
+    faces.append(bm.faces.new(rings[-1]))
+    bm.normal_update()
+    for f in faces:
+        paint(bm, f, color_fn(f))
+    return faces
+
+
 def quad(bm, pts, color):
     f = bm.faces.new([bm.verts.new(p) for p in pts])
     paint(bm, f, color)
@@ -163,15 +193,16 @@ def quad(bm, pts, color):
 
 
 def boulders(bm, rng, pal, count, pebbles):
-    for _ in range(count):  # leaning on the wall
-        s = rng.uniform(0.75, 1.25)
-        faces = chunk(bm, rng, (s, s * 0.85, s * rng.uniform(1.0, 1.5)), (rng.uniform(-1.7, 1.7), rng.uniform(-0.35, 0.05), -0.12),
-                      (math.radians(rng.uniform(-10, 10)), 0, rng.uniform(0, 3.14)), points=12, color_fn=lambda f: pal["mid"])
+    for k in range(count):  # the foot of the wall: big rounded blocks leaning on it
+        s = rng.uniform(0.8, 1.2)
+        x = -1.6 + 3.2 * (k + rng.uniform(0.2, 0.8)) / count
+        faces = chunk(bm, rng, (s, s * 0.85, s * rng.uniform(1.1, 1.6)), (x, rng.uniform(-0.7, -0.45), -0.12),
+                      (math.radians(rng.uniform(-14, -4)), 0, rng.uniform(0, 3.14)), points=12, color_fn=lambda f: pal["mid"])
         for f in faces:
             paint(bm, f, lit(rng, pal, f.normal))
     for _ in range(pebbles):
         s = rng.uniform(0.14, 0.3)
-        faces = chunk(bm, rng, (s * 1.3, s, s * 0.7), (rng.uniform(-2.0, 2.0), rng.uniform(-1.4, -0.5), -0.03),
+        faces = chunk(bm, rng, (s * 1.3, s, s * 0.7), (rng.uniform(-2.0, 2.0), rng.uniform(-1.5, -0.9), -0.03),
                       (0, 0, rng.uniform(0, 3.14)), points=7, color_fn=lambda f: pal["mid"])
         for f in faces:
             paint(bm, f, lit(rng, pal, f.normal))
@@ -184,7 +215,7 @@ def cap(bm, rng, top_col, side_col, thickness=0.2, overhang=0.12, lumpy=0.0):
     n = 13
     front_top, front_low, back = [], [], []
     for k in range(n):
-        x = -HALF_W - 0.05 + (2 * HALF_W + 0.1) * k / (n - 1)
+        x = (-HALF_W + 0.24) + (2 * HALF_W - 0.48) * k / (n - 1)  # no further than the stretch of cliff it covers
         y = EDGE - 0.22 - overhang + rng.uniform(-0.16, 0.16)
         z = H + 0.04 + rng.uniform(0, lumpy)
         front_top.append(bm.verts.new((x, y, z)))
@@ -207,49 +238,41 @@ def cap(bm, rng, top_col, side_col, thickness=0.2, overhang=0.12, lumpy=0.0):
     return [v.co.copy() for v in front_top]
 
 
-def tufts(bm, rng, edge, count):
-    for _ in range(count):
-        p = rng.choice(edge) + Vector((rng.uniform(-0.2, 0.2), rng.uniform(0.1, 0.5), 0))
-        for _ in range(3):
-            a = rng.uniform(0, math.tau)
-            d = Vector((math.cos(a), math.sin(a), 0))
-            side = Vector((-d.y, d.x, 0)) * 0.06
-            tip = p + d * rng.uniform(0.12, 0.3) + Vector((0, 0, rng.uniform(0.3, 0.55)))
-            f = bm.faces.new((bm.verts.new(p - side), bm.verts.new(p + side), bm.verts.new(tip)))
-            paint(bm, f, Vector((1, 1, 1)) * rng.uniform(0.85, 1.0), 0.0)
-
-
 def wall(rng, pal, color_fn=None, columns=(4, 6), ledges=0.7, sides=6):
-    """Columns packed side by side over a dark backing (the cracks between them)."""
+    """Three rows of stones, like the reference's profile: tall blocks leaning back
+    into the plateau, shorter ones stacked in front of them, boulders at the foot
+    (added by the caller). A dark backing shows in the cracks."""
     bm = bmesh.new()
     quad(bm, [(-HALF_W, 0.12, -0.3), (HALF_W, 0.12, -0.3), (HALF_W, EDGE - 0.08, H), (-HALF_W, EDGE - 0.08, H)], pal["crack"])
     fn = color_fn or (lambda f: lit(rng, pal, f.normal))
     count = rng.randint(*columns)
-    widths = [rng.uniform(0.55, 1.5) for _ in range(count)]
+    widths = [rng.uniform(0.6, 1.5) for _ in range(count)]
     total = sum(widths)
     x = -HALF_W
-    for w in widths:
+    for w in widths:  # back row: full height
         w = w / total * 2 * HALF_W
         cx = x + w * 0.5
-        cy = rng.uniform(0.3, 0.6)
-        ry = rng.uniform(0.45, 0.6)
-        if rng.random() < ledges:  # a broken column: a wider block below, a ledge, a block set back
-            split = H * rng.uniform(0.25, 0.7)
-            prism(bm, rng, cx, cy - rng.uniform(0.1, 0.3), w * 0.58, ry, -0.3, split, fn, sides, 0.9)
-            prism(bm, rng, cx + rng.uniform(-0.06, 0.06), cy + 0.1, w * 0.5, ry * 0.85, split - 0.1, H - rng.uniform(0.0, 0.12), fn, sides, 0.92)
+        cy = rng.uniform(0.3, 0.42)
+        if rng.random() < ledges:  # two stacked blocks, the upper one set back
+            split = H * rng.uniform(0.3, 0.62)
+            stone(bm, rng, cx, cy - rng.uniform(0.08, 0.2), w * 0.6, 0.55, -0.3, split, fn, sides, 0.16, 0.7)
+            stone(bm, rng, cx + rng.uniform(-0.08, 0.08), cy + 0.16, w * 0.55, 0.5, split - 0.25, H - rng.uniform(0.02, 0.12), fn, sides, 0.14, 0.72)
         else:
-            prism(bm, rng, cx, cy, w * 0.55, ry, -0.3, H - rng.uniform(0.0, 0.1), fn, sides, 0.9,
-                  (rng.uniform(-0.05, 0.05), rng.uniform(0.0, 0.12)))
+            stone(bm, rng, cx, cy, w * 0.58, 0.55, -0.3, H - rng.uniform(0.02, 0.1), fn, sides, 0.28, 0.72)
         x += w
+    count = rng.randint(3, 4)
+    for k in range(count):  # middle row: shorter blocks leaning on the wall
+        cx = -HALF_W + 2 * HALF_W * (k + rng.uniform(0.25, 0.75)) / count
+        stone(bm, rng, cx, rng.uniform(-0.3, -0.12), rng.uniform(0.4, 0.62), 0.42, -0.3, H * rng.uniform(0.38, 0.72), fn, 5,
+              rng.uniform(0.18, 0.3), rng.uniform(0.45, 0.65))
     return bm
 
 
 def cliff_wall(seed):
     rng = random.Random(seed)
     bm = wall(rng, STONE)
-    boulders(bm, rng, STONE, rng.randint(2, 3), 5)
-    edge = cap(bm, rng, lambda: Vector((1.0, 1.0, 1.0)), SOIL)
-    tufts(bm, rng, edge, 10)
+    boulders(bm, rng, STONE, rng.randint(2, 3), 6)
+    cap(bm, rng, lambda: Vector((1.0, 1.0, 1.0)), SOIL)
     return bm
 
 
@@ -275,7 +298,7 @@ def canyon_wall(seed):
         x = -HALF_W
         while x < HALF_W - 0.05:
             w = min(rng.uniform(1.2, 2.0), HALF_W - x)
-            prism(bm, rng, x + w * 0.5, 0.6 + (0.14 if k % 2 else 0.0) + rng.uniform(-0.06, 0.06), w * 0.58, 0.72,
+            prism(bm, rng, x + w * 0.5, 0.22 + 0.42 * max(0.0, z) / H + (0.12 if k % 2 else 0.0) + rng.uniform(-0.06, 0.06), w * 0.58, 0.72,
                   z, z + h + 0.03, strata, 6, 0.95)
             x += w
         z += h
