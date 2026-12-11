@@ -693,6 +693,47 @@ Layout, six views of the SAME plant in one wide row, same scale, whole object vi
 6. the same harvested patch seen from above at 55 degrees, as the game camera sees it.
 ```
 
+### ref_wlokno_t5_nocny_jedwab: nocny jedwab, węzeł włókna T5
+Dołącz `biomy/13_biom_bagna.jpg`. Piąta sylwetka włókien: płaczący krzew z ciemnymi liśćmi i wiszącymi pasmami jedwabiu.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE harvestable
+plant node from that world: a stylized fantasy "nightsilk" bush (a rare shrub whose seed pods burst into
+long strands of dark-lustred silk) for a cozy fantasy MMO seen from a top-down 3/4 camera. It is the
+fifth-tier fibre plant, cut with a sickle. The earlier tiers are a low clump of thin flax stalks with
+sky-blue flowers, a tall narrow stand of dark green hemp canes, a low wide cotton bush with white fluff
+balls and an upright clump of purple stems with frosted silver nettle leaves, so this one must have its
+own shape and colour and from above it must read instantly as a different, much more precious fibre
+plant, clearly different from all four.
+
+The node: a weeping shrub about 1.2 m wide and 1.1 m tall. From a short twisted near-black trunk 6-8
+slender dark branches rise and then arch over and hang down all around like a small weeping willow or
+an umbrella. Along the branches grow narrow pointed leaves of deep midnight blue-violet with a slightly
+lighter indigo upper side. From the arching branches hang 8-12 long teardrop-shaped silk tassels: each
+is a small dark split pod at the top with a thick smooth bundle of pale lilac-white silk strands
+pouring out of it and tapering to a point, 25-35 cm long, like little horse tails. The pale tassels are
+the brightest part of the plant and are spread over the whole dome, also on top, so they are clearly
+visible from above against the dark leaves. At the foot there is a small patch of bare dark grey-brown
+soil with a few tiny indigo seedlings. No glow, no sparkles, no moths, no spider webs, no tools, no
+ground, no grass around, no stones, no water.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes (leaves are simple flat faceted
+blades, silk tassels are solid faceted teardrops, not individual hairs), flat-shaded facets, limited
+palette (3 midnight blue-violets for the leaves, 2 near-black purple-browns for the wood, 3 pale
+lilac-whites for the silk, 1 pale straw for cut ends, 1 dark grey-brown for the soil), warm sunlight
+from the upper left, soft shading. Plain light grey background so the dark leaves stay readable, no
+scenery, no text, no labels, no watermark.
+
+Layout, six views of the SAME plant in one wide row, same scale, whole object visible in each:
+1. front view (straight on, eye level),
+2. side view (rotated 90 degrees),
+3. view from above at 55 degrees, as the game camera sees it,
+4. the same shrub half harvested: on one side the silk tassels are gone (only the small empty split
+   pods remain) and a few branches are cut short with pale cut ends, the other side is untouched,
+5. the shrub fully harvested, front view: only the short twisted trunk with a few cut branch stubs with
+   pale cut ends, a few leaves left, empty pods, a couple of silk wisps and fallen leaves on the soil,
+6. the same harvested shrub seen from above at 55 degrees, as the game camera sees it.
+```
+
 ## 5. Tekstury terenu (widok prosto z góry)
 
 Dla tekstur użyj **innego bloku stylu** zamiast tego powyżej:
