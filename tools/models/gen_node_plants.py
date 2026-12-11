@@ -976,9 +976,123 @@ def chamomile(seed):
     return stages
 
 
+
+SG_LEAF = (V((0.34, 0.45, 0.39)), V((0.51, 0.62, 0.54)), V((0.70, 0.79, 0.70)))
+SG_FLOWER = (V((0.41, 0.28, 0.54)), V((0.57, 0.43, 0.71)), V((0.74, 0.62, 0.85)))
+SG_STEM = (V((0.30, 0.34, 0.18)), V((0.43, 0.47, 0.26)), V((0.57, 0.61, 0.35)))
+
+
+def oval_leaf(bm, rng, root, out, length, width, droop):
+    """A thick oval leaf folded along its midrib (two quads a side). Returns its faces."""
+    d = out.normalized()
+    side = V((-d.y, d.x, 0.0)).normalized()
+    lift = UP * width * 0.28
+
+    def at(t, w):
+        return root + d * length * t + side * width * w + lift * abs(w) - UP * droop * t * t
+
+    mid = [bm.verts.new(at(t, 0.0)) for t in (0.0, 0.5, 1.0)]
+    faces = []
+    for sign in (1, -1):
+        rim = [bm.verts.new(at(t + rng.uniform(-0.03, 0.03), sign * w * 0.5)) for t, w in ((0.22, 0.7), (0.56, 1.0), (0.86, 0.6))]
+        quads = ((mid[0], rim[0], rim[1], mid[1]), (mid[1], rim[1], rim[2], mid[2]))
+        for q in quads:
+            faces.append(bm.faces.new(q if sign < 0 else q[::-1]))
+    return faces
+
+
+def sage_spike(bm, rng, base, top, r0=0.02):
+    """A stem carrying a column of stacked flower whorls that shrink to a pointed tip.
+    Returns (stem faces, flower faces)."""
+    d = (top - base).normalized()
+    u, v = frame(d)
+    length = (top - base).length
+    start = base + d * length * rng.uniform(0.4, 0.48)
+    walls, cap = stem(bm, [base, start + d * 0.02], r0, r0 * 0.7, 4, rng.uniform(0, 1))
+    whorls = 5 if length > 0.5 else 4
+    step = (top - start).length / (whorls + 0.4)
+    flowers = []
+    for k in range(whorls):
+        r = 0.072 - 0.034 * k / (whorls - 1)
+        c = start + d * step * k
+        rot = rng.uniform(0, math.tau)
+        pts = [c + (u * math.cos(rot + j * math.tau / 5) + v * math.sin(rot + j * math.tau / 5)) * r * rng.uniform(0.9, 1.1) + d * step * 0.25
+               for j in range(5)]
+        pts += [c - d * step * 0.05, c + d * step * (1.05 if k < whorls - 1 else 1.5)]
+        flowers += go.hull(bm, pts)
+    return walls + [cap], flowers
+
+
+def sage(seed):
+    """Returns (full, half, empty) bmeshes of one sage plant: a bowl of grey-green oval leaves with a
+    cluster of upright violet flower spikes in the middle."""
+    stages = []
+    for stage in ("full", "half", "empty"):
+        rng = random.Random(seed)
+        bm = bmesh.new()
+        paint_rng = random.Random(seed * 7 + 4)
+        paint_all(bm, soil_patch(bm, rng, 0.43), SOIL, paint_rng, 0.12, 0.6, 0.85)
+        cut_dir = rng.uniform(0, math.tau)
+        stems, cuts, leaves, flowers = [], [], [], []
+
+        def is_cut(a):
+            return stage == "empty" or (stage == "half" and math.cos(a - cut_dir) > 0.0)
+
+        count = rng.choice((8, 9, 10))
+        for i in range(count):  # flower spikes, tallest in the middle
+            a = i * 2.39996 + rng.uniform(-0.3, 0.3)
+            rad = 0.13 * math.sqrt((i + 0.3) / count)
+            base = gt.polar(a, rad, 0.05)
+            st = random.Random(seed * 131 + i)
+            height = st.uniform(0.5, 0.62) * (1.25 - 0.45 * i / count)
+            direction = (UP + gt.polar(a, 0.1 + rad * 2.2, 0.0)).normalized()
+            if is_cut(a) and i > 0 or stage == "empty":
+                h = st.uniform(0.1, 0.24)
+                walls, cap = stem(bm, [base, base + (UP + gt.polar(a, 0.35, 0.0)).normalized() * h], 0.024, 0.021, 4, st.uniform(0, 1))
+                stems += walls
+                cuts.append(cap)
+                continue
+            sf, ff = sage_spike(bm, st, base, base + direction * height)
+            stems += sf
+            flowers += ff
+        leaf = random.Random(seed * 7 + 2)
+        for n, length, rise, start_r in ((9, 0.36, 0.3, 0.08), (7, 0.31, 0.8, 0.06), (6, 0.25, 1.5, 0.04)):  # the bowl, in layers
+            for k in range(n):
+                a = k * math.tau / n + leaf.uniform(-0.2, 0.2) + n
+                ln = length * leaf.uniform(0.88, 1.1)
+                droop = ln * leaf.uniform(0.12, 0.25)
+                if is_cut(a):
+                    continue
+                leaves += oval_leaf(bm, leaf, gt.polar(a, start_r, 0.06), gt.polar(a, 1.0, rise), ln, ln * 0.5, droop)
+        if stage != "full":  # a few small leaves left low on the cut side
+            low = random.Random(seed * 7 + 6)
+            for i in range(4 if stage == "empty" else 2):
+                a = cut_dir + (i - 1.5) * (1.5 if stage == "empty" else 0.9) + low.uniform(-0.3, 0.3)
+                ln = low.uniform(0.17, 0.24)
+                leaves += oval_leaf(bm, low, gt.polar(a, 0.1, 0.06), gt.polar(a, 1.0, 0.1), ln, ln * 0.5, ln * 0.15)
+        if stage == "empty":  # one cut spike left lying on the soil
+            lie = random.Random(seed * 7 + 3)
+            a = lie.uniform(0, math.tau)
+            c = gt.polar(a, 0.3, 0.1)
+            d = gt.polar(a + 1.6, 1.0, 0.0)
+            sf, ff = sage_spike(bm, lie, c - d * 0.2, c + d * 0.2, 0.014)
+            stems += sf
+            flowers += ff
+        paint_all(bm, stems, SG_STEM, paint_rng, 0.1, 0.3)
+        paint_all(bm, cuts, STRAW, paint_rng, 0.05, 0.9, 1.1)
+        paint_all(bm, flowers, SG_FLOWER, paint_rng, 0.12, 0.45)
+        bm.normal_update()
+        for f in leaves:  # silvery where they face the sky, dull green in the folds
+            if f.is_valid:
+                nn = f.normal if f.normal.z >= 0 else -f.normal
+                gt.paint(bm, f, shade(SG_LEAF, nn, paint_rng, 0.1, 0.5))
+        stages.append(bm)
+    return stages
+
+
 SPECIES = [("Flax", flax, 3, 201), ("Hemp", hemp, 3, 211), ("Cotton", cotton, 3, 221), ("Nettle", nettle, 3, 231),
            ("Nightsilk", nightsilk, 3, 241), ("Starflax", starflax, 3, 251),
-           ("Chamomile", chamomile, 3, 301)]
+           ("Chamomile", chamomile, 3, 301), ("Sage", sage, 3, 311)]
 PARTS = ("", "_Half", "_Empty")
 
 
