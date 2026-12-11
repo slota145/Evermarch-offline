@@ -613,6 +613,15 @@ static func set_uv_origin(o: Vector2) -> void:
 		_water_mat.set_shader_parameter("uv_origin", o)
 
 
+## Metres covered by one ground detail tile (grass, path...); divides EnvTextures.PERIOD.
+static func set_ground_tile(metres: float) -> void:
+	_terrain_material().set_shader_parameter("ground_tile", metres)
+
+
+static func ground_tile() -> float:
+	return float(_terrain_material().get_shader_parameter("ground_tile"))
+
+
 static func _terrain_material() -> ShaderMaterial:
 	if _terrain_mat == null:
 		_terrain_mat = ShaderMaterial.new()

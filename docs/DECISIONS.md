@@ -7,6 +7,7 @@ Najnowsze na górze.
 
 | # | Decyzja | Uzasadnienie | Źródło |
 |---|---|---|---|
+| D-252 | Tekstura podłoża (trawa, ścieżka, skała…) **dwa razy drobniejsza**: jeden kafel = 3 m zamiast 6 m (na próbę). Rozmiar to parametr shadera `ground_tile`, komenda dev `groundtile <m>` zmienia go na żywo (musi dzielić 96 m) | Z góry trawa wyglądała na zbyt dużą przy postaci; łatwo wrócić | Claude |
 | D-251 | Klif bez rąbka ma u góry **rząd niskich bloków skalnych** okrakiem na krawędzi płaskowyżu (wystają 5–20 cm nad grunt); boki rąbka (ziemia) znikają razem z nim (alfa 0,75 w modelu). Ściany 580–600 trójkątów (było 460–495) | Po zdjęciu rąbka między czubkami kamieni było widać płaskie paski ściany z terenu; autor: łatać skałą | Autor / Claude |
 | D-250 | **Na próbę: klify bez rąbka darni** (goła skała u góry) na polanach, w lesie, na bagnach, wyżynach i pustyni; śnieżne ściany zachowują czapę śniegu. Przełącznik `cap` w `visuals.json` (`false` = bez rąbka), modele bez zmian | Autor: zielona góra klifów wygląda gorzej niż sama skała; łatwo wrócić | Autor |
 | D-249 | **Każdy segment ściany klifu ma bryłę kolizji** (prostopadłościan: 0,9 m przed linią ściany, 0,6 m za nią), w tym samym obiekcie statycznym co pnie i głazy. Blokada z symulacji (D-246) zostaje dla agentów i potworów | Kamienie ściany wystają ok. 1 m przed grunt blokowany przez symulację, więc gracz wchodził między nie (zrzuty z b257) | Autor (uwaga z testu) / Claude |

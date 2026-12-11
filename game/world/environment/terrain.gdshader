@@ -7,10 +7,11 @@ shader_type spatial;
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 // Ground detail layers (grass, path, rock, sand, clay, snow, mud, moss): each is
 // detail around 0.5 grey that multiplies the vertex colour, weighted per vertex
-// (CUSTOM0 / CUSTOM1). One tile covers GROUND_TILE metres (divides the 96 m period).
+// (CUSTOM0 / CUSTOM1). One tile covers `ground_tile` metres (must divide the 96 m
+// period, or the pattern jumps when uv_origin moves).
 uniform sampler2DArray ground_tex : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float detail_strength = 1.0;
-const float GROUND_TILE = 6.0;
+uniform float ground_tile = 3.0;
 uniform vec2 uv_origin = vec2(0.0);
 uniform vec3 stone_light : source_color = vec3(0.66, 0.61, 0.52);
 uniform vec3 stone_dark : source_color = vec3(0.42, 0.38, 0.33);
@@ -48,7 +49,7 @@ void fragment() {
 	col *= 0.9 + 0.2 * mid;
 	// Ground detail: only layers present here are sampled (gradients taken outside
 	// the branches, so mip levels stay right at layer borders).
-	vec2 guv = rel / GROUND_TILE;
+	vec2 guv = rel / ground_tile;
 	vec2 gdx = dFdx(guv);
 	vec2 gdy = dFdy(guv);
 	vec3 detail = vec3(0.0);
