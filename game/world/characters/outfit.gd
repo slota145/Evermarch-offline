@@ -12,6 +12,9 @@ const TYPES: Array[StringName] = [&"plate", &"leather", &"cloth"]
 ## Clips that repeat (the rest play once).
 const LOOPED: Array[StringName] = [&"idle", &"walk", &"run", &"gather", &"mine", &"woodcut"]
 const STAFFS: Array[StringName] = [&"fire_staff", &"frost_staff", &"holy_staff", &"nature_staff"]
+## Tools with a model in hand (assets/models/held_tools.glb, tools/models/gen_held_tools.py).
+const HELD_TOOLS: Array[StringName] = [&"axe", &"pickaxe"]
+const MAX_TOOL_TIER := 6
 
 
 ## Armor worn in `eq` (broken pieces still show).
@@ -73,11 +76,10 @@ static func gather_clip(tool_type: StringName) -> StringName:
 	return &"gather"
 
 
-## Model node of the tool held while gathering with `tool_type` (&"" = bare hands).
-static func tool_node(tool_type: StringName) -> StringName:
-	match tool_type:
-		&"axe": return &"Tool_Axe"
-		&"pickaxe": return &"Tool_Pickaxe"
+## Model of the tool held while gathering with `tool_type` of `tier` ("axe_t3"; &"" = bare hands).
+static func tool_node(tool_type: StringName, tier: int = 1) -> StringName:
+	if tool_type in HELD_TOOLS:
+		return StringName("%s_t%d" % [tool_type, clampi(tier, 1, MAX_TOOL_TIER)])
 	return &""
 
 

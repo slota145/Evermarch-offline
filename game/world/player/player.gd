@@ -40,6 +40,8 @@ var dead: bool = false
 var _flinch: float = 0.0
 ## Dev mode: clip played instead of everything else (&"" = off).
 var forced_clip: StringName = &""
+## Dev mode: tier of the tool shown with a forced mine / woodcut clip.
+var forced_tier: int = 1
 
 
 func _ready() -> void:
@@ -166,7 +168,7 @@ func _process(delta: float) -> void:
 		clip = &"hit"
 	if forced_clip != &"":
 		clip = forced_clip
-		tool = Outfit.tool_node(&"axe" if clip == &"woodcut" else (&"pickaxe" if clip == &"mine" else &""))
+		tool = Outfit.tool_node(&"axe" if clip == &"woodcut" else (&"pickaxe" if clip == &"mine" else &""), forced_tier)
 	model.set_tool(tool)
 	model.play(clip, 0.15, speed)
 

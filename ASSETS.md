@@ -12,6 +12,8 @@ zmieniać i rozpowszechniać, także komercyjnie, bez podawania autora. Mimo to 
 
 Własne modele (nie z paczek):
 - `assets/models/ore_node.glb`: żyła rudy, generator `tools/models/gen_ore_node.py`.
+- `assets/models/held_tools.glb`: siekiery i kilofy T1–T6 w dłoniach postaci, generator `tools/models/gen_held_tools.py`
+  (praca własna projektu, wzorowana na naszych ikonkach przedmiotów). Zastępują siekierę i kilof z Tripo w `human.glb`.
 - `assets/characters/human.glb`: postać gracza i agentów (ciało, zbroje płytowa, skórzana i materiałowa,
   siekiera, kilof, animacje). Siatki i tekstury wygenerowane w Tripo z naszych rysunków koncepcyjnych na koncie
   autora, dopasowane i zanimowane naszymi skryptami (`tools/models/`, opis w `tools/models/README.md`).

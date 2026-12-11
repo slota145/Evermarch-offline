@@ -151,6 +151,10 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
 - [ ] Założony ekwipunek widoczny na postaci (broń i tarcza w dłoniach, części zbroi, rękawice, peleryna/plecak; kolor/zdobienia wg tieru) – też u agentów
   - [x] Zbroja płytowa, skórzana i materiałowa (tors, rękawice, buty; hełm płytowy), części z różnych kompletów da się mieszać; siekiera i kilof w dłoniach przy pracy; agenci też (D-191, D-192)
   - [ ] Hełmy skórzany i materiałowy, broń i tarcza w dłoniach, peleryna/plecak, kolor/zdobienia wg tieru (D-193)
+  - [ ] **Narzędzia i bronie wg ikonek** (D-277, D-278), model z kodu (`gen_held_tools.py`) → zrzut:
+    - [x] Siekiera i kilof T1–T6 w dłoniach (gracz: najlepsze narzędzie z torby, agenci: ich tier)
+    - [ ] Sierp T1–T6 · [ ] miecz i sztylet + punkty zaczepienia na plecach i u pasa · [ ] tarcza, pochodnia, księga (lewa ręka)
+    - [ ] Topór bojowy, młot, włócznia · [ ] łuk i kusza · [ ] 4 kostury (świecące kryształy)
 - [x] Z kodu: shader terenu, woda, niebo i oświetlenie (pora dnia), trawa, mgła/klimat stref; tryb dev `gfx`
   - [ ] Później: latarnie i światła w mieście nocą, deszcz/śnieg, ustawienie jakości (trawa, cienie) w opcjach
 - [ ] Ikony przedmiotów (malowane w Gemini, D-194) i odświeżony styl UI; **każdy materiał T1–T6 ma własną ikonę** (D-175)

@@ -1,0 +1,459 @@
+"""Hand tools held by characters: axe and pickaxe, tiers T1..T6, after the item icons.
+
+Run headless:  blender -b -P tools/models/gen_held_tools.py -- [out.glb] [--render sheet.png]
+
+References: game/assets/icons/items/axe_t<N>.png, pickaxe_t<N>.png (copper, iron, cobalt, silver, star iron,
+mythril; ornaments grow with the tier). One glb with one object per tool, named axe_t1 .. pickaxe_t6.
+
+Tool-socket space (the "Tool" bone of assets/characters/human.glb, see tools/models/prepare_tool.py):
+the handle runs along +Y with the head at the +Y end, the working edge (axe blade, long pick point) looks
+along -Z, X is the flat side of the blade, the origin is the middle of the two-handed grip. Shapes are built
+in metres and scaled by 1 / CHARACTER_HEIGHT on export (the character model is 1 unit tall in the file).
+Flat shading, sRGB vertex colours in "Col", no UVs or textures. Faces with material index 1 use the
+material "Glow" (gems of the top tiers): the game makes them shine.
+"""
+import math
+import os
+import random
+import sys
+
+import bmesh
+import bpy
+from mathutils import Matrix, Vector
+
+ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+RENDER = ARGS[ARGS.index("--render") + 1] if "--render" in ARGS else None
+POS = [a for i, a in enumerate(ARGS) if not a.startswith("--") and (i == 0 or ARGS[i - 1] != "--render")]
+OUT = POS[0] if POS else "game/assets/models/held_tools.glb"
+
+CHARACTER_HEIGHT = 1.8
+V = Vector
+LIGHT = V((0.35, 0.55, 0.75)).normalized()  # mild painted light in tool space; the game lights the rest
+
+
+def hexc(h):
+    return V((int(h[0:2], 16) / 255.0, int(h[2:4], 16) / 255.0, int(h[4:6], 16) / 255.0))
+
+
+# Metals per tier, from the icons: (dark, mid, light, sharpened edge). Pale metals are darker than on
+# the icons: in the game's sun they burn out to white.
+METAL = {
+    1: [hexc(h) for h in ("7a4026", "b8683a", "d89060", "f0b488")],  # copper
+    2: [hexc(h) for h in ("383b3e", "55595d", "6e7276", "9a9ea2")],  # iron
+    3: [hexc(h) for h in ("22386a", "3a5694", "5674b0", "c98a4a")],  # cobalt, bronze edge
+    4: [hexc(h) for h in ("4a4c62", "72748c", "9294aa", "c2c4d4")],  # silver
+    5: [hexc(h) for h in ("2a2858", "443e86", "6260b4", "a89ce8")],  # star iron
+    6: [hexc(h) for h in ("3e6496", "6890c4", "8cb4e0", "c4e2fa")],  # mythril
+}
+WOOD = [hexc(h) for h in ("6a3e22", "94643a", "b48454")]
+PALE_WOOD = [hexc(h) for h in ("8a7458", "b09878", "c8b494")]  # T6 handle
+LEATHER = [hexc(h) for h in ("3a2018", "5c3022", "74402a")]
+PURPLE_LEATHER = [hexc(h) for h in ("2c1a30", "46284a", "5c3862")]  # T5 pickaxe grip
+CORD = [hexc(h) for h in ("8a7450", "b49c6c", "cdb88a")]
+GOLD = [hexc(h) for h in ("9a7424", "d0a640", "f0d070")]
+GEM = {5: hexc("c8b8ff"), 6: hexc("9ee8ff")}
+TRIM = {1: None, 2: METAL[2], 3: GOLD, 4: METAL[4], 5: GOLD, 6: GOLD}  # rings, langets, caps
+
+
+class Paint:
+    def __init__(self, bm, rng):
+        self.bm, self.rng = bm, rng
+        self.layer = bm.loops.layers.float_color.get("Col") or bm.loops.layers.float_color.new("Col")
+
+    def face(self, f, pal, jitter=0.04, glow=False):
+        """pal: [dark, mid, light] (or a single colour); lit by the face normal."""
+        f.normal_update()
+        if isinstance(pal, Vector):
+            c = pal * (1.0 + self.rng.uniform(-jitter, jitter))
+        else:
+            k = max(-1.0, min(1.0, f.normal.dot(LIGHT) + self.rng.uniform(-jitter, jitter) * 3))
+            c = pal[1].lerp(pal[2], k) if k > 0 else pal[1].lerp(pal[0], -k * 0.8)
+        for loop in f.loops:
+            loop[self.layer] = (min(1, max(0, c.x)), min(1, max(0, c.y)), min(1, max(0, c.z)), 1.0)
+        if glow:
+            f.material_index = 1
+
+
+def frame(d):
+    """Side axes of a path running along d (paths lie in the Y-Z plane, X is always a side)."""
+    u = V((1, 0, 0))
+    w = d.cross(u).normalized()
+    return u, w
+
+
+def tube(p, pts, radii, sides, pal, squash=1.0, phase=0.0, caps=(True, True), wobble=None, glow=False):
+    """Faceted tube along pts. radii per point; squash scales the X side; wobble(i, angle) -> offset along
+    the path (tilted bands of a wrap)."""
+    bm = p.bm
+    rings = []
+    for i, c in enumerate(pts):
+        d = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
+        u, w = frame(d)
+        ring = []
+        for s in range(sides):
+            a = phase + s * math.tau / sides
+            off = d * wobble(i, a) if wobble and 0 < i < len(pts) - 1 else V((0, 0, 0))
+            ring.append(bm.verts.new(c + u * math.cos(a) * radii[i] * squash + w * math.sin(a) * radii[i] + off))
+        rings.append(ring)
+    faces = []
+    for i in range(len(rings) - 1):
+        for s in range(sides):
+            f = bm.faces.new((rings[i][s], rings[i][(s + 1) % sides], rings[i + 1][(s + 1) % sides], rings[i + 1][s]))
+            faces.append((i, f))
+    for i, f in faces:
+        p.face(f, pal(i) if callable(pal) else pal, glow=glow)
+    if caps[0]:
+        f = bm.faces.new(list(reversed(rings[0])))
+        p.face(f, pal(0) if callable(pal) else pal, glow=glow)
+    if caps[1]:
+        f = bm.faces.new(rings[-1])
+        p.face(f, pal(len(rings) - 2) if callable(pal) else pal, glow=glow)
+    return rings
+
+
+def hull(p, pts, pal, glow=False):
+    bm = p.bm
+    before = set(bm.faces)
+    verts = [bm.verts.new(q) for q in pts]
+    res = bmesh.ops.convex_hull(bm, input=verts)
+    junk = {g for g in res["geom_interior"] + res["geom_unused"] if isinstance(g, bmesh.types.BMVert)}
+    bmesh.ops.delete(bm, geom=list(junk), context="VERTS")
+    new = [f for f in bm.faces if f not in before]
+    for f in new:
+        p.face(f, pal, glow=glow)
+    return new
+
+
+def gem(p, centre, rx, ry, rz, pal, glow=False):
+    """Octahedron (a cut stone / diamond cap)."""
+    return hull(p, [centre + V((rx, 0, 0)), centre - V((rx, 0, 0)), centre + V((0, ry, 0)),
+                    centre - V((0, ry, 0)), centre + V((0, 0, rz)), centre - V((0, 0, rz))], pal, glow)
+
+
+def box(p, lo, hi, pal):
+    return hull(p, [V((x, y, z)) for x in (lo.x, hi.x) for y in (lo.y, hi.y) for z in (lo.z, hi.z)], pal)
+
+
+def loft(p, cols, pal_for_col, glow_for_col=None):
+    """Blade loft: cols = [(z, [y per row bottom->top], half_thickness, [z offset per row])]; the blade is
+    the surface through these columns, mirrored on +X / -X. Column strips are painted by pal_for_col(i)."""
+    bm = p.bm
+    grid = []
+    for z, ys, t, dz in cols:
+        grid.append([(bm.verts.new(V((t, y, z + o))), bm.verts.new(V((-t, y, z + o)))) for y, o in zip(ys, dz)])
+    rows = len(cols[0][1])
+    for i in range(len(cols) - 1):
+        pal = pal_for_col(i)
+        glow = bool(glow_for_col and glow_for_col(i))
+        a, b = grid[i], grid[i + 1]
+        for r in range(rows - 1):
+            p.face(bm.faces.new((a[r][0], b[r][0], b[r + 1][0], a[r + 1][0])), pal, glow=glow)  # +X side
+            p.face(bm.faces.new((a[r + 1][1], b[r + 1][1], b[r][1], a[r][1])), pal, glow=glow)  # -X side
+        p.face(bm.faces.new((a[-1][0], b[-1][0], b[-1][1], a[-1][1])), pal)  # top
+        p.face(bm.faces.new((a[0][1], b[0][1], b[0][0], a[0][0])), pal)  # bottom
+    for idx, flip in ((0, False), (len(grid) - 1, True)):
+        ring = [v for v, _ in grid[idx]] + [v for _, v in reversed(grid[idx])]
+        p.face(bm.faces.new(ring if flip else list(reversed(ring))), pal_for_col(min(idx, len(cols) - 2)))
+    return grid
+
+
+def star(p, centre, size, normal_x, pal):
+    """A four-point sparkle lying on a blade cheek (+X or -X side)."""
+    bm = p.bm
+    x = centre.x
+    pts = []
+    for k in range(8):
+        a = k * math.tau / 8
+        r = size if k % 2 == 0 else size * 0.3
+        pts.append(bm.verts.new(V((x, centre.y + math.cos(a) * r, centre.z + math.sin(a) * r))))
+    mid = bm.verts.new(V((x + 0.002 * normal_x, centre.y, centre.z)))
+    for k in range(8):
+        f = bm.faces.new((mid, pts[k], pts[(k + 1) % 8]) if normal_x > 0 else (mid, pts[(k + 1) % 8], pts[k]))
+        p.face(f, pal, jitter=0.0, glow=True)
+
+
+# --- handle and its fittings -------------------------------------------------------------------
+BUTT, TOP = -0.19, 0.74  # handle ends along Y (m); grip middle at 0
+HEAD_Y = 0.645  # middle of the head
+
+
+def handle_path(curve):
+    """Points of the handle; curve > 0 bends the butt forward (towards -Z) like the icons."""
+    pts = []
+    for i in range(13):
+        t = i / 12
+        y = BUTT + (TOP - BUTT) * t
+        z = -curve * (1 - t) ** 2 + curve * 0.25 * math.sin(t * math.pi)
+        pts.append(V((0, y, z)))
+    return pts
+
+
+def handle_z(curve, y):
+    t = (y - BUTT) / (TOP - BUTT)
+    return -curve * (1 - t) ** 2 + curve * 0.25 * math.sin(t * math.pi)
+
+
+def handle(p, tier, kind, curve):
+    wood = PALE_WOOD if tier == 6 else WOOD
+    pts = handle_path(curve)
+    radii = []
+    for q in pts:
+        t = (q.y - BUTT) / (TOP - BUTT)
+        r = 0.026 + 0.005 * (1 - t)  # thicker at the butt
+        radii.append(r)
+    tube(p, pts, radii, 7, wood, squash=0.86, phase=0.2)
+
+
+def band(p, curve, y0, y1, r, pal, sides=8, steps=1, wobble=None):
+    pts = [V((0, y, handle_z(curve, y))) for y in (y0 + (y1 - y0) * k / steps for k in range(steps + 1))]
+    return tube(p, pts, [r] * len(pts), sides, pal, squash=0.88, wobble=wobble)
+
+
+def grip(p, tier, curve, kind):
+    """Wrap where the hands hold: cord just under the head on T1, leather grip and metal rings above."""
+    if tier == 1:
+        if kind == "axe":
+            band(p, curve, HEAD_Y - 0.13, HEAD_Y - 0.075, 0.0305, lambda i: CORD, steps=4,
+                 wobble=lambda i, a: 0.006 * math.cos(a))
+        else:
+            band(p, curve, -0.17, -0.04, 0.0335, lambda i: CORD if i % 2 == 0 else [c * 0.85 for c in CORD],
+                 steps=6, wobble=lambda i, a: 0.008 * math.cos(a))
+        return
+    if tier == 2 and kind == "axe":
+        return  # plain hickory handle on the icon
+    leather = PURPLE_LEATHER if (tier == 5 and kind == "pickaxe") else LEATHER
+    if tier == 6:
+        leather = PALE_WOOD
+    y0, y1 = -0.17, 0.12 if kind == "pickaxe" else 0.06
+    band(p, curve, y0, y1, 0.0325, lambda i: leather if i % 2 == 0 else [c * 1.18 for c in leather],
+         steps=10, wobble=lambda i, a: 0.009 * math.cos(a))
+    trim = TRIM[tier]
+    band(p, curve, y1, y1 + 0.022, 0.0355, trim)  # ring above the grip
+    if tier >= 4:
+        band(p, curve, -0.13, -0.11, 0.0355, trim)  # a second ring low on the grip
+    if tier == 6:  # gold filigree: a few thin rings up the pale handle
+        for y in (0.24, 0.33, 0.42, 0.51):
+            band(p, curve, y, y + 0.012, 0.0295, GOLD)
+
+
+def pommel(p, tier, curve):
+    z = handle_z(curve, BUTT)
+    c = V((0, BUTT, z))
+    if tier == 3:  # flared wooden knob
+        tube(p, [c + V((0, -0.008, 0)), c + V((0, 0.012, 0)), c + V((0, 0.03, 0))], [0.034, 0.037, 0.03], 8, WOOD,
+             squash=0.9)
+    if tier == 4:
+        tube(p, [c + V((0, -0.012, 0)), c + V((0, 0.03, 0))], [0.032, 0.040], 8, METAL[4], squash=0.9)
+    elif tier >= 5:
+        tube(p, [c + V((0, 0.0, 0)), c + V((0, 0.03, 0))], [0.032, 0.039], 8, GOLD, squash=0.9)
+        gem(p, c + V((0, -0.02, 0)), 0.03, 0.038, 0.03, GOLD)
+
+
+def langets(p, tier, curve, metal):
+    """Metal straps riveted down the handle below the head (both flat sides)."""
+    if tier < 2:
+        return
+    trim = METAL[2] if tier == 2 else TRIM[tier]
+    for sx in (1, -1):
+        y0, y1 = HEAD_Y - 0.15, HEAD_Y - 0.04
+        z0 = handle_z(curve, (y0 + y1) / 2)
+        box(p, V((0.0 if sx > 0 else -0.032, y0, z0 - 0.013)), V((0.032 if sx > 0 else 0.0, y1, z0 + 0.013)), trim)
+        gem(p, V((sx * 0.033, y0 + 0.03, z0)), 0.005, 0.009, 0.009, GOLD if tier >= 3 else METAL[2])
+
+
+# --- axe -----------------------------------------------------------------------------------------
+def axe(tier):
+    rng = random.Random(100 + tier)
+    bm = bmesh.new()
+    p = Paint(bm, rng)
+    metal = METAL[tier]
+    curve = 0.03
+    handle(p, tier, "axe", curve)
+    grip(p, tier, curve, "axe")
+    pommel(p, tier, curve)
+    langets(p, tier, curve, metal)
+    hz = handle_z(curve, HEAD_Y)
+    big = 1.12 + 0.035 * (tier - 1)  # higher tiers: a slightly bigger, more flared blade
+    # columns from the poll (behind the handle, +Z) to the edge (-Z): (z, [bottom, mid, top], half thickness)
+    # columns from the poll (behind the handle, +Z) to the edge (-Z): (z, bottom, top, half thickness, bulge)
+    spec = [
+        (0.050, -0.046, 0.046, 0.028, 0.0),
+        (0.032, -0.056, 0.056, 0.036, 0.0),
+        (-0.032, -0.056, 0.056, 0.036, 0.0),
+        (-0.062, -0.062, 0.058, 0.021, 0.0),
+        (-0.105, -0.092 * big, 0.064 * big, 0.015, 0.004),
+        (-0.150, -0.148 * big, 0.076 * big, 0.011, 0.012),
+        (-0.192, -0.198 * big, 0.090 * big, 0.008, 0.022),
+        (-0.214, -0.216 * big, 0.098 * big, 0.003, 0.030),
+    ]
+    cols = []
+    for z, lo, hi, t, bulge in spec:
+        ys = [HEAD_Y + lo + (hi - lo) * r / 4 for r in range(5)]
+        dz = [-bulge * math.sin(math.pi * (r + 0.6) / 4.6) for r in range(5)]  # convex edge, the beard sweeps back
+        cols.append((hz + z * (big if z < 0 else 1.0), ys, t, dz))
+    edge = metal[3]
+    shade = [metal[0], metal[1], metal[2]]
+    loft(p, cols, lambda i: [edge * 0.7, edge * 0.85, edge * 0.95] if i == len(cols) - 2 else shade)  # thin, catches the sun
+    # tip of the handle poking out above the head (T1-T3 icons)
+    if tier <= 3:
+        tube(p, [V((0, HEAD_Y + 0.05, hz)), V((0, HEAD_Y + 0.075, hz))], [0.025, 0.023], 7, WOOD, squash=0.86)
+    face_z = hz - 0.10 * big
+    if tier == 4:  # engraved boss on both cheeks
+        for sx in (1, -1):
+            gem(p, V((sx * 0.016, HEAD_Y - 0.01, face_z)), 0.008, 0.034, 0.026, [metal[0], metal[1], metal[3]])
+    if tier == 5:  # gold rim along the top of the blade, sparkles on the cheeks
+        tube(p, [V((0, HEAD_Y + 0.054, hz - 0.03)), V((0, HEAD_Y + 0.066 * big, hz - 0.13 * big)),
+                 V((0, HEAD_Y + 0.084 * big, hz - 0.19 * big))], [0.012, 0.011, 0.009], 6, GOLD)
+        for sx in (1, -1):
+            star(p, V((sx * 0.0155, HEAD_Y - 0.015, face_z + 0.01)), 0.032, sx, GEM[5])
+            star(p, V((sx * 0.0115, HEAD_Y - 0.10, face_z - 0.06)), 0.018, sx, GEM[5])
+    if tier == 6:  # gold diamond with a shining gem, a back spike
+        for sx in (1, -1):
+            gem(p, V((sx * 0.027, HEAD_Y - 0.01, hz - 0.06)), 0.012, 0.044, 0.03, GOLD)
+            gem(p, V((sx * 0.037, HEAD_Y - 0.01, hz - 0.06)), 0.007, 0.022, 0.015, GEM[6], glow=True)
+        hull(p, [V((s1 * 0.02, HEAD_Y + s2 * 0.03, hz + 0.05)) for s1 in (1, -1) for s2 in (1, -1)]
+             + [V((0, HEAD_Y, hz + 0.11))], metal)
+    return bm
+
+
+# --- pickaxe -------------------------------------------------------------------------------------
+def arm(p, hz, side, length, rise, drop, r0, tip, pal):
+    """One curved pick arm from the collar: side -1 = working point (-Z), +1 = back point."""
+    a = V((0, HEAD_Y, hz + side * 0.03))
+    b = V((0, HEAD_Y + rise, hz + side * length * 0.55))
+    c = V((0, HEAD_Y - drop, hz + side * length))
+    pts = [a.lerp(b, t).lerp(b.lerp(c, t), t) for t in (k / 6 for k in range(7))]
+    radii = [r0 + (tip - r0) * (k / 6) ** 0.8 for k in range(7)]
+    tube(p, pts, radii, 6, pal, squash=0.72, phase=math.pi / 6, caps=(False, True))
+
+
+def pickaxe(tier):
+    rng = random.Random(200 + tier)
+    bm = bmesh.new()
+    p = Paint(bm, rng)
+    metal = METAL[tier]
+    curve = 0.0
+    handle(p, tier, "pickaxe", curve)
+    grip(p, tier, curve, "pickaxe")
+    pommel(p, tier, curve)
+    hz = 0.0
+    shade = [metal[0], metal[1], metal[2]]
+    big = 1.0 + 0.03 * (tier - 1)
+    arm(p, hz, -1, 0.30 * big, 0.045, 0.13 * big, 0.042, 0.004, shade)  # long working point
+    arm(p, hz, 1, 0.21 * big, 0.036, 0.095 * big, 0.038, 0.007, shade)
+    collar = TRIM[tier] if tier in (4, 5, 6) else metal
+    cpal = [collar[0], collar[1], collar[2]] if collar is not metal else shade
+    box(p, V((-0.038, HEAD_Y - 0.06, hz - 0.044)), V((0.038, HEAD_Y + 0.045, hz + 0.044)), cpal)
+    if tier in (1, 2, 3):  # handle tip above the collar
+        tube(p, [V((0, HEAD_Y + 0.04, hz)), V((0, HEAD_Y + 0.062, hz))], [0.025, 0.023], 7, WOOD, squash=0.86)
+    if tier == 3:  # bronze rivet strap below the collar
+        for sx in (1, -1):
+            gem(p, V((sx * 0.04, HEAD_Y, hz)), 0.006, 0.01, 0.01, [METAL[3][3] * 0.8, METAL[3][3], METAL[3][3] * 1.1])
+    if tier >= 4:  # plates hugging the arms next to the collar
+        for side in (1, -1):
+            box(p, V((-0.034, HEAD_Y - 0.035, hz + side * 0.05 - 0.012)), V((0.034, HEAD_Y + 0.05, hz + side * 0.05 + 0.012)),
+                cpal)
+    if tier == 5:
+        for sx in (1, -1):
+            star(p, V((sx * 0.0385, HEAD_Y, hz)), 0.024, sx, GEM[5])
+    if tier == 6:  # spike on top and a gem in the collar
+        hull(p, [V((s1 * 0.024, HEAD_Y + 0.045, hz + s2 * 0.024)) for s1 in (1, -1) for s2 in (1, -1)]
+             + [V((0, HEAD_Y + 0.12, hz))], shade)
+        for sx in (1, -1):
+            gem(p, V((sx * 0.04, HEAD_Y, hz)), 0.009, 0.022, 0.018, GEM[6], glow=True)
+    return bm
+
+
+TOOLS = [("axe", axe), ("pickaxe", pickaxe)]
+
+
+def build():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    mat = bpy.data.materials.new("Tool")
+    glow = bpy.data.materials.new("Glow")
+    objs = []
+    scale = Matrix.Scale(1.0 / CHARACTER_HEIGHT, 4)
+    for name, fn in TOOLS:
+        for tier in range(1, 7):
+            bm = fn(tier)
+            bmesh.ops.transform(bm, matrix=scale, verts=bm.verts)
+            mesh = bpy.data.meshes.new("%s_t%d" % (name, tier))
+            bm.to_mesh(mesh)
+            bm.free()
+            for poly in mesh.polygons:
+                poly.use_smooth = False
+            mesh.color_attributes.active_color = mesh.color_attributes["Col"]
+            mesh.color_attributes.render_color_index = mesh.color_attributes.find("Col")
+            mesh.materials.append(mat)
+            if any(poly.material_index == 1 for poly in mesh.polygons):
+                mesh.materials.append(glow)
+            obj = bpy.data.objects.new(mesh.name, mesh)
+            bpy.context.collection.objects.link(obj)
+            tris = sum(len(poly.vertices) - 2 for poly in mesh.polygons)
+            dims = obj.dimensions * CHARACTER_HEIGHT
+            print("%-10s tris: %4d  size (m): %.2f x %.2f x %.2f" % (obj.name, tris, dims.x, dims.y, dims.z))
+            objs.append(obj)
+    return objs
+
+
+def export(objs):
+    os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in objs:
+        o.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", use_selection=True, export_yup=True,
+                              export_colors=True, export_normals=True, export_texcoords=False, export_apply=True)
+
+
+def render(objs, path):
+    """Sheet: one row per tool kind, tiers left to right, seen from the flat side (+X), head up."""
+    for o in objs:
+        kind, tier = o.name.split("_t")
+        row = [k for k, _ in TOOLS].index(kind)
+        # stand the tool up in the picture: socket +Y (handle) -> world +Z, edge (-Z) -> world -Y... seen from +X
+        o.matrix_world = Matrix.Translation(V(((3.5 - int(tier)) * 0.36, 0, 0.1 - row * 0.62))) @ Matrix.Rotation(math.pi / 2, 4, "Z") @ Matrix.Rotation(math.pi / 2, 4, "X")
+    for mat in bpy.data.materials:
+        mat.use_nodes = True
+        nt = mat.node_tree
+        bsdf = nt.nodes.get("Principled BSDF")
+        attr = nt.nodes.new("ShaderNodeVertexColor")
+        attr.layer_name = "Col"
+        gamma = nt.nodes.new("ShaderNodeGamma")  # the colours are sRGB values, like the game reads them
+        gamma.inputs["Gamma"].default_value = 2.2
+        nt.links.new(attr.outputs["Color"], gamma.inputs["Color"])
+        nt.links.new(gamma.outputs["Color"], bsdf.inputs["Base Color"])
+        bsdf.inputs["Roughness"].default_value = 0.6
+        if mat.name == "Glow":
+            nt.links.new(attr.outputs["Color"], bsdf.inputs["Emission Color"])
+            bsdf.inputs["Emission Strength"].default_value = 1.5
+    scene = bpy.context.scene
+    scene.render.engine = "CYCLES"
+    scene.cycles.samples = 24
+    scene.cycles.use_denoising = False
+    scene.render.resolution_x, scene.render.resolution_y = 1500, 900
+    scene.world = bpy.data.worlds.new("w")
+    scene.world.color = (0.18, 0.18, 0.2)
+    cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
+    cam.data.type = "ORTHO"
+    cam.data.ortho_scale = 2.5
+    cam.location = (0, 3, -0.06)
+    cam.rotation_euler = (math.pi / 2, 0, math.pi)
+    scene.collection.objects.link(cam)
+    scene.camera = cam
+    sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
+    sun.data.energy = 2.2
+    sun.rotation_euler = (math.radians(50), math.radians(-30), math.radians(160))
+    scene.collection.objects.link(sun)
+    scene.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+
+
+def main():
+    objs = build()
+    export(objs)
+    if RENDER:
+        render(objs, RENDER)
+
+
+if __name__ == "__main__":
+    main()

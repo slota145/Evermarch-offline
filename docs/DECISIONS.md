@@ -3,6 +3,13 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-11: Narzędzia i bronie w dłoniach według ikonek
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-278 | **Siekiera i kilof T1–T6 z kodu** (`tools/models/gen_held_tools.py` → `game/assets/models/held_tools.glb`, siatki `axe_t1`…`pickaxe_t6`, 400–790 trójkątów, kolory wierzchołków, bez tekstur). Modelowane w przestrzeni kości `Tool` postaci (trzonek wzdłuż +Y, ostrze w −Z, środek chwytu w 0), więc pasują do istniejących klipów `woodcut` i `mine`. `CharacterModel` przypina siatkę przez `BoneAttachment3D` do kości `Tool` (obrót `TOOL_SOCKET` cofa zamianę osi z eksportu glTF), a stare narzędzia z Tripo w `human.glb` są usuwane przy wczytaniu. `Outfit.tool_node(typ, tier)` zwraca nazwę siatki; gracz trzyma najlepsze narzędzie z torby, agent narzędzie swojego tieru. Materiał matowy (domyślny połysk przepalał płaskie ostrze do bieli), blade metale (żelazo, srebrzyt, mythril) ciemniejsze niż na ikonkach. Dev: `pose woodcut|mine <tier>`, `cam <odległość> [obrót]` | Pilot stylu przed resztą broni; Tripo tylko dla zwierząt, zbroi i łodzi (D-256) | Claude |
+| D-277 | **Broń poza walką na plecach lub u pasa** (dwuręczne, łuk i kostury na plecach; miecz i sztylet u pasa), w walce w dłoni; przy pracy w dłoni narzędzie. **Tiery wyglądają jak na ikonkach**: wspólny kształt typu, metal wg tieru (miedź, żelazo, kobalt, srebrzyt, gwiezdne żelazo, mythril), od T4 zdobienia, w T5–T6 złoto i świecące klejnoty | Najbardziej klimatyczne i wierne ikonkom, które gracz już zna | Autor (ankieta) |
+
 ## 2026-12-11: Kolizje klifów i drzew, liście bez czarnych plam
 
 | # | Decyzja | Uzasadnienie | Źródło |
