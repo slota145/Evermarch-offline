@@ -123,6 +123,10 @@ Kopiec = 7 kamieni dookoła + 4 wyżej + czapa (`stone`: kadłub spłaszczonej k
 Stany z tego samego ziarna: wpół wykopana = bez czapy i dużych samorodków, górne kamienie jasne („świeża
 skała”); krater = niższy pierścień, jasne wnętrze, okruchy. Gra pokazuje dokładnie jeden stan (`_staged`).
 Kolory w grze ciemnieją i się nasycają: skała jaśniej niż na referencji, metal mniej nasycony.
+**Krater** (wszystkie rudy, prośba autora): `crater_ring` – zamknięty pierścień 8–10 nieregularnych głazów
+(kadłub z ustalonych kierunków: osie + narożniki, `roundness` 0 kanciaste .. 1 okrągłe, `flat` płyty) o
+różnej wysokości (×0,55–1,35), wzdłuż pierścienia zachodzą na siebie, luki od zewnątrz zatkane mniejszym
+kamieniem, czasem kamyk na wierzchu. Żadnych pudełek w kółko ani trójkątnych wcięć.
 Każdy tier ma inną sylwetkę i kształt metalu: miedź = okrągły kopiec + kuliste samorodki; żelazo = stożek
 kanciastych słupów (`pillar`) + kostki z fazą (`block`). Niebieskawa skała w grze wychodzi za niebieska:
 odbarwiaj ją. Metal odróżniaj od skały jasnością (ciemny metal, odblask tylko na górze, `top=0.75`).

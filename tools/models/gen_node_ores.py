@@ -93,6 +93,55 @@ def seams(bm, rng, centres, width=0.036, rise=0.014):
     return faces, pts_all
 
 
+def crater_ring(bm, rng, radius, height, roundness, flat=0.0):
+    """What is left after mining: a closed ring of irregular stones of uneven height around the crater.
+    Main stones overlap along the ring, filler stones close the gaps outside and inside, some stones carry
+    a smaller one on top. roundness: 0 = blocky facets .. 1 = rounded; flat > 0 = slab-like (layered rock).
+    Returns (rock faces, fresh faces): faces looking into the crater or up are fresh rock."""
+    rock, fresh = [], []
+
+    def chunk(centre, yaw, l, w, h):
+        e = 0.3 + 0.7 * roundness
+        pts = []
+        dirs = [V(d) for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]
+        dirs += [V((x, y, z)) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]
+        if roundness > 0.5:
+            dirs += [V((x, y, 0)) for x in (-1, 1) for y in (-1, 1)] + [V((x, 0, z)) for x in (-1, 1) for z in (-1, 1)]
+        for d in dirs:
+            d = (d.normalized() + V((rng.uniform(-0.18, 0.18), rng.uniform(-0.18, 0.18), rng.uniform(-0.12, 0.12)))).normalized()
+            q = V(tuple(math.copysign(abs(c) ** e, c) for c in d)) * rng.uniform(0.86, 1.04)
+            if flat > 0.0 and q.z > 0.3:
+                q.z = 0.3 + (q.z - 0.3) * (1.0 - flat)
+            x, y, z = q.x * l, q.y * w, (q.z * 0.5 + 0.5) * h
+            c, s_ = math.cos(yaw), math.sin(yaw)
+            pts.append(centre + V((x * c - y * s_, x * s_ + y * c, max(0.0, z - h * 0.06))))
+        return go.hull(bm, pts)
+
+    def add(faces):
+        for f in faces:
+            c = f.calc_center_median()
+            inner = f.normal.dot(-V((c.x, c.y, 0)).normalized()) > 0.35 or f.normal.z > 0.7
+            (fresh if inner else rock).append(f)
+
+    n = rng.choice((8, 9, 10))
+    rot = rng.uniform(0, math.tau)
+    arc = math.tau * radius / n
+    angles = [rot + i * math.tau / n + rng.uniform(-0.08, 0.08) for i in range(n)]
+    for i, a in enumerate(angles):
+        h = height * rng.uniform(0.55, 1.35)
+        r = radius * rng.uniform(0.95, 1.05)
+        # tangential length overlaps the neighbours: no wedge-shaped gaps along the ring
+        add(chunk(gt.polar(a, r, 0.0), a + math.pi / 2 + rng.uniform(-0.25, 0.25),
+                  arc * rng.uniform(0.62, 0.75), radius * rng.uniform(0.22, 0.3), h))
+        if rng.random() < 0.4:  # a smaller stone resting on top
+            add(chunk(gt.polar(a + rng.uniform(-0.2, 0.2), r + rng.uniform(-0.05, 0.05), h * 0.75),
+                      rng.uniform(0, math.tau), arc * 0.3, radius * 0.14, height * rng.uniform(0.35, 0.55)))
+        b = a + math.pi / n
+        add(chunk(gt.polar(b, radius * rng.uniform(1.1, 1.16), 0.0), b + math.pi / 2 + rng.uniform(-0.3, 0.3),
+                  arc * 0.42, radius * 0.18, height * rng.uniform(0.4, 0.65)))  # fills the gap outside
+    return rock, fresh
+
+
 def stone(bm, rng, centre, r, h):
     """A chunky, slightly rounded rock: hull of a squashed jittered sphere (fewer points = blockier)."""
     return nugget(bm, rng, centre, r, h / r, rng.choice((12, 13, 14)))
@@ -114,11 +163,9 @@ def copper(seed):
                rng.uniform(0.18, 0.21)) for i in range(4)]
         cap = (rng.uniform(0.24, 0.27), rng.uniform(0.14, 0.16))
         if stage == "empty":
-            for a, r, sr, sh in low:
-                for f in stone(bm, rng, gt.polar(a, r + 0.06, 0.06), sr * 0.82, sh * 0.85):
-                    c = f.calc_center_median()
-                    inner = f.normal.dot(-V((c.x, c.y, 0)).normalized()) > 0.35 or f.normal.z > 0.75
-                    (fresh if inner else rock).append(f)
+            rock_, fresh_ = crater_ring(bm, rng, 0.47, 0.26, 0.75)
+            rock += rock_
+            fresh += fresh_
             floor = []
             for i in range(10):
                 a = i * math.tau / 10
@@ -266,13 +313,9 @@ def iron(seed):
                 (rng.uniform(0.15, 0.18), rng.uniform(0.12, 0.15), rng.uniform(0.75, 0.88))) for i in range(4)]
         top_h = rng.uniform(0.95, 1.05)
         if stage == "empty":
-            for a, r, (sx, sy, h) in low:
-                fs = pillar(bm, rng, gt.polar(a, r + 0.06, 0.0), (sx * 0.85, sy * 1.35, h * 0.42),
-                            gt.polar(a, -0.03, 0.0), a + rng.uniform(-0.2, 0.2))
-                for f in fs:
-                    c = f.calc_center_median()
-                    inner = f.normal.dot(-V((c.x, c.y, 0)).normalized()) > 0.35 or f.normal.z > 0.75
-                    (fresh if inner else rock).append(f)
+            rock_, fresh_ = crater_ring(bm, rng, 0.5, 0.3, 0.3)
+            rock += rock_
+            fresh += fresh_
             floor = []
             for i in range(10):
                 a = i * math.tau / 10
@@ -413,16 +456,9 @@ def cobalt(seed):
         shift = [gt.polar(rng.uniform(0, math.tau), rng.uniform(0.0, 0.05), 0.0) for _ in range(n_layers)]
         rot = rng.uniform(0, math.tau)
         if stage == "empty":
-            for i in range(8):  # what is left of the bottom layer: a broken ring of slabs
-                a = rot + i * math.tau / 8 + rng.uniform(-0.1, 0.1)
-                fs = pillar(bm, rng, gt.polar(a, 0.52, 0.0), (0.13, 0.2, rng.uniform(0.2, 0.27)),
-                            gt.polar(a, -0.02, 0.0), a + rng.uniform(-0.15, 0.15))
-                if rng.random() < 0.5:  # a thinner second layer on some
-                    fs += pillar(bm, rng, gt.polar(a + 0.05, 0.55, 0.2), (0.1, 0.15, 0.1), V((0, 0, 0)), a)
-                for f in fs:
-                    c = f.calc_center_median()
-                    inner = f.normal.dot(-V((c.x, c.y, 0)).normalized()) > 0.35 or f.normal.z > 0.75
-                    (fresh if inner else rock).append(f)
+            rock_, fresh_ = crater_ring(bm, rng, 0.52, 0.24, 0.35, flat=0.55)
+            rock += rock_
+            fresh += fresh_
             floor = []
             for i in range(10):
                 a = i * math.tau / 10
