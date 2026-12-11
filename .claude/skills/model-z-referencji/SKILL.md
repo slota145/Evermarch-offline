@@ -211,8 +211,14 @@ Zdobienia muszą wystawać ponad powierzchnię (sprawdź grubość ostrza w tym 
 Na telefonie płaskie ostrze w słońcu bieleje: materiał matowy, blade metale ciemniej niż na ikonce, cienki
 pasek krawędzi ciemniej niż reszta. Oglądanie: `shot.sh` z `tpnode tree_t1;cam 4 200;pose woodcut 3`.
 Bronie: głownia ok. 1/7 długości szerokości (miecz), 1/3,5 (sztylet) – węższe giną z kamery. Broń noszona
-(`CharacterModel.CARRY`) ma pozycję w przestrzeni szkieletu (przód +X, lewo −Z, 1 = wzrost) i musi wystawać
+(`CharacterModel.PLACES`) ma pozycję w przestrzeni szkieletu (przód +X, lewo −Z, 1 = wzrost) i musi wystawać
 poza zbroję płytową (sprawdź `gear sword plate 1;cam 4 0` i kilka obrotów kamery).
+Ściany budowane ręcznie (`bm.faces.new`) muszą mieć wierzchołki przeciwnie do wskazówek zegara patrząc z zewnątrz:
+Blender renderuje obie strony, a Godot ukrywa tylne ściany, więc odwrócona tarcza w grze pokazywała tył zamiast
+lica (sprawdzaj normalne: środek ściany minus środek siatki · normalna > 0 dla większości ścian).
+Lewa ręka (`PLACES`: `left_forearm`, `left_hand`, `left_hand_flat`, `back`, `belt_back`): kierunki dla dłoni licz
+odwrotnym obrotem kości z klatki idle (poza spoczynkowa to A-poza), sprawdzaj w Blenderze na idle/attack/run,
+potem `wear shield_t5;pose attack 3;cam 2.5 270`. Kamera z góry skraca pion: pochodnia 50° w górę wygląda na poziomą.
 
 ## 6. Po wszystkim
 

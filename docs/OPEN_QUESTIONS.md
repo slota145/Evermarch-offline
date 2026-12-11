@@ -15,4 +15,4 @@ _Rozstrzygnięte: Q-003 → D-016, Q-001 → D-012, Q-002 → D-013, Q-013 (czas
 - **Q-015 Rozmiar bitew**: ilu uczestników w bitwach o sektory na telefonie? (party: do 5, D-058)
 - **Q-016 Symulowany czat**: czy agenci mają „pisać” na czacie (ogłoszenia, handel, zaczepki)?
 - **Q-017 Grafika docelowa**: modele ręcznie / generowane AI (np. Tripo) / paczki assetów?
-- **Q-018 Drzewa na pustyni**: czy w biomie pustynnym mają w ogóle rosnąć drzewa do ścinania (dziś są, z żółtym podbarwieniem)? Autor skłania się ku „nie”, temat na osobną sesję.
+- **Q-018 Drzewa na pustyni**: czy w biomie pustynnym mają w ogóle rosnąć drzewa do ścinania (dziś są, z żółtym podbarwieniem)? Autor skłania się ku „nie”, temat na osobną sesję. Uwaga: wg D-283 drzewem pustyni (oazy) byłaby palma jako wariant drewna T1.

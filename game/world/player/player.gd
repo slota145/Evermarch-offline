@@ -39,6 +39,8 @@ var action_tool: StringName = &""
 ## Set by the world: model of the equipped weapon (Outfit.weapon_node) and whether it is drawn (fighting).
 var weapon: StringName = &""
 var weapon_drawn: bool = false
+## Model of the equipped off-hand item (Outfit.offhand_node), used together with the weapon.
+var offhand: StringName = &""
 var dead: bool = false
 var _flinch: float = 0.0
 ## Dev mode: clip played instead of everything else (&"" = off).
@@ -177,6 +179,7 @@ func _process(delta: float) -> void:
 		drawn = clip in [&"attack", &"spell"]
 	model.set_tool(tool)
 	model.set_weapon(weapon, drawn)
+	model.set_offhand(offhand, drawn)
 	model.play(clip, 0.15, speed)
 
 
