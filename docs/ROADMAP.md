@@ -184,7 +184,7 @@ Analiza różnic: `concept-art/README.md` („Biomy: co dzieli grę od tych graf
   Do poprawy później: referencja śniegu, większe formacje
   **Kolizje**: ściana stoi dokładnie tam, gdzie symulacja blokuje przejście (uskok środkiem pasa klifu);
   pnie drzew, głazy, kaktusy i pniaki zatrzymują gracza. Liście bez cieni własnych (czarne plamy na telefonie)
-  (D-246…D-249). Na próbę bez rąbka darni: goła skała u góry (D-250).
+  (D-246…D-249). Bez rąbka darni: goła skała u góry, zatwierdzone przez autora (D-250).
 - [ ] **4. Gęstość i układ ozdób**: kępy zamiast losowego rozrzutu; „magnesy” – brzeg drogi, stopa klifu,
   brzeg wody; więcej drobnicy (kamyczki, liście na ziemi, krzewy z jagodami, kępy kwiatów)
 - [ ] **5. Rzeczy zrobione przez ludzi**: płoty, mostki i kładki tam, gdzie droga przecina wodę, drogowskazy
