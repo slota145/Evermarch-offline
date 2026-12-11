@@ -848,8 +848,137 @@ def starflax(seed):
     return stages
 
 
+
+CH_LEAF = (V((0.20, 0.40, 0.15)), V((0.32, 0.56, 0.21)), V((0.50, 0.71, 0.31)))
+CH_STEM = (V((0.30, 0.46, 0.18)), V((0.44, 0.62, 0.26)), V((0.60, 0.76, 0.36)))
+CH_PETAL = (V((0.66, 0.69, 0.72)), V((0.83, 0.84, 0.84)), V((0.95, 0.95, 0.93)))
+CH_DOME = (V((0.80, 0.56, 0.10)), V((0.95, 0.75, 0.17)), V((1.0, 0.89, 0.38)))
+CH_BUD = (V((0.62, 0.70, 0.52)), V((0.80, 0.86, 0.70)), V((0.93, 0.95, 0.85)))
+
+
+def daisy(bm, rng, centre, facing, size, petals=8):
+    """A chamomile head: a raised yellow dome in a flat ring of short white petals. Paints itself."""
+    n = facing.normalized()
+    u, v = frame(n)
+    rot = rng.uniform(0, math.tau)
+
+    def ring(angle, r, lift):
+        return centre + (u * math.cos(angle) + v * math.sin(angle)) * r + n * lift
+
+    step = math.tau / petals
+    for i in range(petals):
+        a = rot + i * step
+        k = rng.uniform(0.9, 1.08)
+        sag = rng.uniform(-0.12, 0.02) * size
+        f = bm.faces.new((bm.verts.new(ring(a - step * 0.3, size * 0.25, 0.0)), bm.verts.new(ring(a - step * 0.44, size * 0.8 * k, sag)),
+                          bm.verts.new(ring(a, size * k, sag)), bm.verts.new(ring(a + step * 0.44, size * 0.8 * k, sag)),
+                          bm.verts.new(ring(a + step * 0.3, size * 0.25, 0.0))))
+        f.normal_update()
+        nn = f.normal if f.normal.dot(n) > 0 else -f.normal
+        gt.paint(bm, f, shade(CH_PETAL, nn, rng, 0.07, 0.35))
+    pts = [centre + n * size * 0.34] + [ring(rot + i * math.tau / 6, size * 0.36, 0.02 * size) for i in range(6)]
+    faces = go.hull(bm, pts)
+    bm.normal_update()
+    for f in faces:
+        gt.paint(bm, f, shade(CH_DOME, f.normal, rng, 0.06, 0.5))
+
+
+def chamomile(seed):
+    """Returns (full, half, empty) bmeshes of one chamomile cushion: a low mound of feathery leaves
+    dotted all over with white daisies on short stems."""
+    stages = []
+    R, H = 0.36, 0.36
+    for stage in ("full", "half", "empty"):
+        rng = random.Random(seed)
+        bm = bmesh.new()
+        paint_rng = random.Random(seed * 7 + 4)
+        paint_all(bm, soil_patch(bm, rng, 0.43), SOIL, paint_rng, 0.12, 0.6, 0.85)
+        cut_dir = rng.uniform(0, math.tau)
+        stems, cuts, leaves, buds = [], [], [], []
+
+        def dome(a, t):
+            """A point on the cushion: t=0 at the top, 1 at the rim."""
+            return gt.polar(a, R * math.sin(t * 1.45) / math.sin(1.45), 0.06 + H * math.cos(t * 1.45))
+
+        def is_cut(a, t):
+            return stage == "empty" or (stage == "half" and (math.cos(a - cut_dir) * t > 0.05))
+
+        body_rng = random.Random(seed * 7 + 8)
+        body_pts = []
+        for ring_t, n in ((0.0, 1), (0.45, 6), (0.85, 9), (1.0, 9)):  # the solid green heart of the cushion
+            for k in range(n):
+                a = k * math.tau / n + body_rng.uniform(-0.2, 0.2) + ring_t * 2
+                if not is_cut(a, max(ring_t, 0.2)):
+                    q = dome(a, ring_t) * body_rng.uniform(0.76, 0.86)
+                    q.z = 0.05 if ring_t == 1.0 else q.z
+                    body_pts.append(q)
+        body = go.hull(bm, body_pts) if len(body_pts) > 6 else []
+        count = rng.choice((15, 16, 17))
+        for i in range(count):  # flowers spread over the whole cushion
+            t = math.sqrt((i + 0.6) / count)
+            a = i * 2.39996 + rng.uniform(-0.25, 0.25)
+            st = random.Random(seed * 131 + i)
+            foot = gt.polar(a, R * 0.45 * t, 0.05)
+            if is_cut(a, t):
+                h = st.uniform(0.07, 0.17)
+                foot = gt.polar(a, R * 0.62 * t, 0.05)
+                walls, cap = stem(bm, [foot, foot + (UP + gt.polar(a, 0.3 * t, 0.0)).normalized() * h], 0.027, 0.024, 4, st.uniform(0, 1))
+                stems += walls
+                cuts.append(cap)
+                continue
+            p = dome(a, t)
+            facing = (UP * 1.2 + gt.polar(a, 1.4 * t, 0.0) + gt.polar(st.uniform(0, math.tau), 0.2, 0.0)).normalized()
+            head = p + facing * st.uniform(0.05, 0.11)
+            walls, cap = stem(bm, [foot, p - facing * 0.03, head], 0.012, 0.009, 3, st.uniform(0, 1))
+            stems += walls + [cap]
+            if st.random() < 0.88:
+                daisy(bm, st, head, facing, st.uniform(0.09, 0.105))
+            else:
+                buds += pod(bm, st, head + facing * 0.02, 0.03)
+        leaf = random.Random(seed * 7 + 2)
+        n_leaf = 30
+        for i in range(n_leaf):  # feathery leaves covering the mound
+            t = 0.25 + 0.75 * math.sqrt((i + 0.5) / n_leaf)
+            a = i * 2.39996 + leaf.uniform(-0.3, 0.3)
+            size = leaf.uniform(0.15, 0.2)
+            if is_cut(a, t):
+                leaf.random()
+                continue
+            root = dome(a, t) * 0.8
+            root.z = max(root.z, 0.06)
+            leaves += palm(bm, leaf, root, gt.polar(a + leaf.uniform(-0.5, 0.5), 1.0, 1.3 - 1.3 * t), size, 5, width=0.3, spread=1.5)
+        if stage != "full":  # a few small leaves left low between the stubs
+            low = random.Random(seed * 7 + 6)
+            for i in range(5):
+                a = cut_dir + (i - 2) * (0.5 if stage == "half" else 1.25) + low.uniform(-0.2, 0.2)
+                leaves += palm(bm, low, gt.polar(a, low.uniform(0.1, 0.24), 0.055), gt.polar(a, 1.0, 0.25), low.uniform(0.09, 0.12), 3, width=0.3, spread=1.2)
+        if stage == "empty":  # cut flowers left lying by the stubs
+            lie = random.Random(seed * 7 + 3)
+            a = lie.uniform(0, math.tau)
+            for k in range(2):
+                c = gt.polar(a + k * 0.7, 0.3, 0.085)
+                d = gt.polar(a + k * 0.7 + 1.7, 1.0, 0.0)
+                walls, cap = stem(bm, [c - d * 0.2 - gt.polar(a, 0.05, 0.01), c], 0.012, 0.009, 3, 0.2)
+                stems += walls + [cap]
+                daisy(bm, lie, c + UP * 0.01, (UP + d * 0.5).normalized(), 0.085)
+            buds += pod(bm, lie, gt.polar(a + 2.6, 0.3, 0.085), 0.03)
+        paint_all(bm, body, CH_LEAF, paint_rng, 0.1, 0.5, 0.8)
+        paint_all(bm, stems, CH_STEM, paint_rng, 0.1, 0.3)
+        paint_all(bm, cuts, STRAW, paint_rng, 0.05, 0.9, 1.1)
+        paint_all(bm, buds, CH_BUD, paint_rng, 0.08, 0.5)
+        bm.normal_update()
+        for f in leaves:  # darker deep in the cushion, fresh on top
+            if f.is_valid:
+                nn = f.normal if f.normal.z >= 0 else -f.normal
+                k = max(0.0, min(1.0, f.calc_center_median().z / 0.35))
+                gt.paint(bm, f, shade(CH_LEAF, nn, paint_rng, 0.14, 0.45) * (0.8 + 0.25 * k))
+        stages.append(bm)
+    return stages
+
+
 SPECIES = [("Flax", flax, 3, 201), ("Hemp", hemp, 3, 211), ("Cotton", cotton, 3, 221), ("Nettle", nettle, 3, 231),
-           ("Nightsilk", nightsilk, 3, 241), ("Starflax", starflax, 3, 251)]
+           ("Nightsilk", nightsilk, 3, 241), ("Starflax", starflax, 3, 251),
+           ("Chamomile", chamomile, 3, 301)]
 PARTS = ("", "_Half", "_Empty")
 
 
