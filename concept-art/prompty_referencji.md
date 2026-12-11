@@ -777,6 +777,46 @@ Layout, six views of the SAME plant in one wide row, same scale, whole object vi
 6. the same harvested patch seen from above at 55 degrees, as the game camera sees it.
 ```
 
+### ref_ziolo_t1_rumianek: rumianek, węzeł ziół T1
+Dołącz `biomy/14_biom_polany.jpg`. Pierwsza sylwetka ziół: niska okrągła poduszka pierzastej zieleni z białymi koszyczkami.
+Zioła są niższe i bardziej zbite niż włókna (poduszki, rozety, kępki), żeby z góry nie myliły się z roślinami na włókno.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE harvestable
+plant node from that world: a stylized fantasy chamomile patch (a common healing herb picked for
+potions) for a cozy fantasy MMO seen from a top-down 3/4 camera. It is the first-tier herb, cut with a
+sickle. The fibre plants of this world are tall clumps and bushes (thin flax stalks with sky-blue
+flowers, a cotton bush with white fluff balls and others), so this herb must be clearly lower and more
+compact and from above it must read instantly as a small medicinal flower cushion, not as a fibre plant
+and not as ordinary meadow grass.
+
+The node: a low, dense, round cushion about 0.9 m wide and 0.45 m tall. The body is a mound of soft
+feathery fresh-green foliage made of many short finely divided leaves. Above the mound, on short thin
+green stems of slightly different heights, stand 14-18 chamomile flowers, each about 9 cm across: a
+big raised golden-yellow dome in the middle with a flat ring of 8-10 short rounded white petals, some
+petals bent slightly down. The flowers face up and slightly outward and are spread evenly over the
+whole cushion, also on top, so from above the plant looks like a green pillow dotted with white-and-
+yellow daisies. A few small closed green buds between them. At the foot there is a small patch of bare
+brown soil. No glow, no sparkles, no bees, no butterflies, no tools, no ground, no grass around, no
+stones.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes (foliage as a few faceted leafy
+clumps, not individual hairs; petals are simple flat faceted shapes, thick enough to read from far
+away), flat-shaded facets, limited palette (3 fresh greens for the foliage, 2 whites for the petals, 2
+golden yellows for the domes, 1 pale straw for cut ends, 1 brown for the soil), warm sunlight from the
+upper left, soft shading. Plain mid grey background so the white petals stay readable, no scenery, no
+text, no labels, no watermark.
+
+Layout, six views of the SAME plant in one wide row, same scale, whole object visible in each:
+1. front view (straight on, eye level),
+2. side view (rotated 90 degrees),
+3. view from above at 55 degrees, as the game camera sees it,
+4. the same cushion half harvested: on one half the flowers and most of the foliage are cut away
+   leaving short green stubs with pale cut ends on bare soil, the other half is untouched,
+5. the cushion fully harvested, front view: only a low ring of short green stubs with pale cut ends
+   and a few small leaves on the soil, two or three fallen flower heads lying beside them,
+6. the same harvested patch seen from above at 55 degrees, as the game camera sees it.
+```
+
 ## 5. Tekstury terenu (widok prosto z góry)
 
 Dla tekstur użyj **innego bloku stylu** zamiast tego powyżej:
