@@ -10,11 +10,18 @@ const SCENE := preload("res://assets/characters/human.glb")
 const HELD_ITEMS := preload("res://assets/models/held_items.glb")
 const TOOL_BONE := "Tool"
 const TOOL_SOCKET := Basis(Vector3.RIGHT, PI / 2.0)
-## Weapons carried outside a fight, in the skeleton's space at rest (model units, 1 = body height; +X is
-## forward, +Y up, -Z the character's left): [bone, grip centre, towards the tip, out of the flat side].
-const CARRY := {
+## Places for items outside the right hand, in the skeleton's space at rest (model units, 1 = body height;
+## +X is forward, +Y up, -Z the character's left): [bone, grip centre, towards the tip, out of the flat side].
+## Weapons are carried at the belt (Outfit.CARRY); off-hand items go to the left arm in a fight and to the
+## back or the belt outside it (Outfit.OFFHAND).
+const PLACES := {
 	&"belt_left": [&"Hip", Vector3(0.035, 0.585, -0.172), Vector3(-0.5, -0.85, -0.1), Vector3(0.0, 0.0, -1.0)],
 	&"belt_right": [&"Hip", Vector3(-0.05, 0.58, 0.17), Vector3(-0.2, -0.97, 0.08), Vector3(0.0, 0.0, 1.0)],
+	&"left_forearm": [&"L_Forearm", Vector3(-0.017, 0.644, -0.285), Vector3(-0.3, 0.65, 0.7), Vector3(0.0, 0.72, -0.69)],
+	&"left_hand": [&"L_Hand", Vector3(-0.022, 0.512, -0.333), Vector3(0.377, 0.923, 0.071), Vector3(-0.447, 0.509, -0.736)],
+	&"left_hand_flat": [&"L_Hand", Vector3(-0.022, 0.512, -0.333), Vector3(0.891, 0.328, -0.314), Vector3(-0.447, 0.509, -0.736)],
+	&"back": [&"Spine02", Vector3(-0.1, 0.70, 0.0), Vector3(0.0, 1.0, 0.0), Vector3(-1.0, 0.0, 0.0)],
+	&"belt_back": [&"Spine02", Vector3(-0.115, 0.56, 0.07), Vector3(0.0, 1.0, 0.0), Vector3(-1.0, 0.0, 0.0)],
 }
 const HEIGHT := 1.8
 ## Locomotion clips are played faster or slower to match the speed (m/s at speed_scale 1).
@@ -28,6 +35,8 @@ var _tool: MeshInstance3D
 var _tool_name: StringName = &""
 var _weapon: StringName = &""
 var _drawn: bool = false
+var _offhand: StringName = &""
+var _offhand_drawn: bool = false
 var _hand_name: StringName = &""
 var _carried: Dictionary[StringName, MeshInstance3D] = {}
 var _outfit: Dictionary = {}
@@ -89,24 +98,41 @@ func set_weapon(node: StringName, drawn: bool) -> void:
 	_update_held()
 
 
+## The off-hand item the character wears (Outfit.offhand_node, e.g. "shield_t2"; &"" = none) and whether it
+## is in use (fight): then on the left arm, else at its carry place (Outfit.offhand_place).
+func set_offhand(node: StringName, drawn: bool) -> void:
+	_offhand = node
+	_offhand_drawn = drawn
+	_update_held()
+
+
 func _update_held() -> void:
 	var hand := _tool_name if _tool_name != &"" else (_weapon if _drawn else &"")
 	_show_in_hand(hand)
 	var carried := _weapon if hand != _weapon else &""
-	var slot := Outfit.carry_slot(carried) if carried != &"" else &""
+	var shown: Dictionary[StringName, StringName] = {}
+	if carried != &"":
+		shown[Outfit.carry_slot(carried)] = carried
+	if _offhand != &"":
+		var place := Outfit.offhand_place(_offhand, _offhand_drawn, _tool_name != &"")
+		if place != &"":
+			shown[place] = _offhand
 	for s: StringName in _carried:
-		_carried[s].visible = s == slot
-	if slot != &"":
-		var mi := _carry_mesh(slot)
+		if not shown.has(s):
+			_carried[s].visible = false
+	for s: StringName in shown:
+		var mi := _carry_mesh(s)
 		if mi:
-			mi.mesh = item_mesh(carried)
+			mi.mesh = item_mesh(shown[s])
 			mi.visible = mi.mesh != null
 
 
 func _carry_mesh(slot: StringName) -> MeshInstance3D:
 	if _carried.has(slot):
 		return _carried[slot]
-	var d: Array = CARRY[slot]
+	if not PLACES.has(slot):
+		return null
+	var d: Array = PLACES[slot]
 	var bi := _skeleton.find_bone(String(d[0])) if _skeleton else -1
 	if bi < 0:
 		return null

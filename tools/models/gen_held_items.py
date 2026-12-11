@@ -1,4 +1,5 @@
-"""Tools and weapons held by characters (axe, pickaxe, sickle, sword, dagger), tiers T1..T6, after the item icons.
+"""Tools, weapons and off-hand items held by characters (axe, pickaxe, sickle, sword, dagger, shield, torch,
+book), tiers T1..T6, after the item icons.
 
 Run headless:  blender -b -P tools/models/gen_held_items.py -- [out.glb] [--render sheet.png] [--only sword,dagger]
 
@@ -9,7 +10,9 @@ Tool-socket space (the "Tool" bone of assets/characters/human.glb, see tools/mod
 the handle runs along +Y with the head at the +Y end, the working edge (axe blade, long pick point) looks
 along -Z, X is the flat side of the blade, the origin is the middle of the two-handed grip (one-handed tools
 like the sickle and swords: the middle of their grip; the bone lies in the right fist; blades point along +Y
-with the edges towards -Z / +Z). Shapes are built in metres and
+with the edges towards -Z / +Z). Off-hand items (left hand) use the same space mirrored by the game: the
+torch handle runs along +Y with the flame up; the shield and the book have the grip at the origin and are
+turned into place by CharacterModel.OFFHAND_FRAME. Shapes are built in metres and
 scaled by 1 / CHARACTER_HEIGHT on export (the character model is 1 unit tall in the file).
 Flat shading, sRGB vertex colours in "Col", no UVs or textures. Faces with material index 1 use the
 material "Glow" (gems of the top tiers): the game makes them shine.
@@ -579,7 +582,230 @@ def dagger(tier):
     return sword(tier, "dagger")
 
 
-TOOLS = [("axe", axe), ("pickaxe", pickaxe), ("sickle", sickle), ("sword", sword), ("dagger", dagger)]
+# --- shield --------------------------------------------------------------------------------------
+# Built facing +X (front), top up (+Y), width along Z; the grip on the back is at the origin.
+SH_W, SH_TOP, SH_SIDE, SH_TIP = 0.23, 0.29, 0.02, -0.33
+FIELD = {1: WOOD, 2: METAL[2][:3], 3: METAL[3][:3], 4: METAL[4][:3], 5: METAL[5][:3], 6: METAL[6][:3]}
+RIM = {1: METAL[1][:3], 2: [c * 0.8 for c in METAL[2][:3]], 3: [METAL[3][3] * 0.8, METAL[3][3], METAL[3][3] * 1.1],
+       4: [METAL[4][1], METAL[4][2], METAL[4][3]], 5: GOLD, 6: GOLD}
+
+
+def heater_outline(n):
+    """Rim of the heater shape, n points round it (n even), starting at the top middle, going right (-Z)."""
+    half = []
+    m = n // 2
+    for i in range(m + 1):
+        a = i / m * 3.0  # 0..1 top edge, 1..1.6 straight side, 1.6..3 curve down to the tip
+        if a <= 1.0:
+            half.append(V((0, SH_TOP + 0.012 * math.cos(a * math.pi / 2), -a * SH_W)))
+        elif a <= 1.6:
+            half.append(V((0, SH_TOP + (SH_SIDE - SH_TOP) * (a - 1.0) / 0.6, -SH_W)))
+        else:
+            u = (a - 1.6) / 1.4 * math.pi / 2
+            half.append(V((0, SH_SIDE + (SH_TIP - SH_SIDE) * math.sin(u), -SH_W * math.cos(u) ** 1.3)))
+    half[-1] = V((0, SH_TIP, 0))
+    return half + [V((0, q.y, -q.z)) for q in reversed(half[1:-1])]
+
+
+def bulge(p):
+    """Front surface: the shield bows out (+X) towards the middle."""
+    return 0.045 * (1 - (p.z / SH_W) ** 2) * 0.8 + 0.02 * (1 - ((p.y - 0.0) / 0.35) ** 2)
+
+
+def shield(tier):
+    rng = random.Random(500 + tier)
+    bm = bmesh.new()
+    p = Paint(bm, rng)
+    n = 28
+    outline = heater_outline(n)
+    outline = outline[:1] + outline[:0:-1]  # counter-clockwise seen from the front: faces point out
+    scales = [0.0, 0.42, 0.76, 0.88, 1.0]
+    field, rim = FIELD[tier], RIM[tier]
+    rings = []
+    for k, sc in enumerate(scales):
+        ring = []
+        for q in outline:
+            pt = V((0, q.y * sc + 0.0 * (1 - sc), q.z * sc))
+            x = bulge(pt) + (0.008 if k >= 3 else 0.0) + 0.012
+            ring.append(bm.verts.new(V((x, pt.y, pt.z))))
+        rings.append(ring)
+    back = [bm.verts.new(V((bulge(q) - 0.012, q.y, q.z))) for q in outline]
+    edge = [bm.verts.new(V((bulge(q) + 0.012, q.y, q.z))) for q in outline]
+
+    def plank(i, k):
+        if tier != 1:
+            return field
+        z = (outline[i].z + outline[(i + 1) % n].z) / 2 * scales[k]
+        return WOOD if int((z + 1) / 0.075) % 2 == 0 else [c * 0.86 for c in WOOD]
+
+    centre = rings[0][0]
+    for i in range(n):  # fan in the middle
+        p.face(bm.faces.new((centre, rings[1][i], rings[1][(i + 1) % n])), plank(i, 1))
+    for k in range(1, len(rings) - 1):
+        for i in range(n):
+            f = bm.faces.new((rings[k][i], rings[k + 1][i], rings[k + 1][(i + 1) % n], rings[k][(i + 1) % n]))
+            p.face(f, rim if k >= 3 else plank(i, k + 1))
+    for i in range(n):  # rim side and back
+        j = (i + 1) % n
+        p.face(bm.faces.new((rings[-1][i], edge[i], edge[j], rings[-1][j])), rim)
+        p.face(bm.faces.new((edge[i], back[i], back[j], edge[j])), rim)
+    p.face(bm.faces.new(list(reversed(back))), [c * 0.7 for c in WOOD])
+    # grip bar on the back, across the origin
+    box(p, V((-0.035, -0.06, -0.016)), V((bulge(V((0, 0, 0))) - 0.01, 0.06, 0.016)), LEATHER)
+    fx = lambda y, z: bulge(V((0, y, z))) + 0.02  # on the front surface
+    if tier in (1, 2):  # rivets round the rim
+        for i in range(0, n, 2):
+            q = outline[i] * 0.94
+            gem(p, V((fx(q.y, q.z) + 0.006, q.y, q.z)), 0.007, 0.009, 0.009, rim)
+    if tier == 1:  # copper boss
+        hull(p, [V((fx(0, 0) - 0.005, math.sin(a) * 0.075, math.cos(a) * 0.075)) for a in (k * math.tau / 10 for k in range(10))]
+             + [V((fx(0, 0) + 0.035, math.sin(a) * 0.04, math.cos(a) * 0.04)) for a in (k * math.tau / 8 for k in range(8))],
+             METAL[1][:3])
+    if tier == 2:  # iron cross bands and a small heater boss
+        box(p, V((fx(0, 0) - 0.02, SH_TIP + 0.06, -0.028)), V((fx(0, 0) + 0.004, SH_TOP - 0.02, 0.028)), rim)
+        box(p, V((fx(0, 0) - 0.03, -0.03, -SH_W + 0.02)), V((fx(0, 0) + 0.0, 0.026, SH_W - 0.02)), rim)
+    if tier >= 2:  # emblem: a small heater in the middle
+        k = {2: 0.3, 3: 0.4, 4: 0.42, 5: 0.0, 6: 0.0}[tier]
+        if k:
+            pts = [q * k for q in heater_outline(16)]
+            em = METAL[tier][:3] if tier != 3 else rim
+            hull(p, [V((fx(q.y, q.z) + 0.004, q.y, q.z)) for q in pts] + [V((fx(q.y, q.z) + 0.02, q.y * 0.7, q.z * 0.7)) for q in pts],
+                 [c * 1.08 for c in em] if tier != 3 else em)
+            if tier == 3:
+                hull(p, [V((fx(q.y, q.z) + 0.022, q.y * 0.7, q.z * 0.7)) for q in pts] + [V((fx(0, 0) + 0.03, 0, 0))], FIELD[3])
+    if tier == 4:  # scrolls: two raised curls
+        for sz in (1, -1):
+            pts = [V((0, 0.2 * math.sin(a), sz * (0.08 + 0.07 * math.cos(a)))) for a in (k * math.pi / 6 for k in range(-3, 4))]
+            tube(p, [V((fx(q.y, q.z) + 0.004, q.y, q.z)) for q in pts], [0.008] * len(pts), 4, RIM[4], squash=0.6)
+    if tier == 5:  # golden compass star with a gem
+        for a in range(8):
+            ang = a * math.pi / 4
+            d = V((0, math.cos(ang), math.sin(ang)))
+            side = V((0, -d.z, d.y))
+            length = 0.15 if a % 2 == 0 else 0.07
+            hull(p, [V((fx(0, 0) + 0.004, 0, 0)) + side * 0.022 * s2 for s2 in (1, -1)] + [V((fx(0, 0) + 0.018, 0, 0))]
+                 + [V((fx(d.y * length, d.z * length) + 0.004, d.y * length, d.z * length))], GOLD)
+        gem(p, V((fx(0, 0) + 0.02, 0, 0)), 0.014, 0.03, 0.03, GEM[5], glow=True)
+        for y, z in ((0.17, 0.1), (-0.12, -0.12), (0.1, -0.15), (-0.2, 0.06)):
+            star(p, V((fx(y, z) + 0.001, y, z)), 0.02, 1, GEM[5])
+    if tier == 6:  # golden wings and a shining gem
+        for sz in (1, -1):
+            for k, (y, z, w) in enumerate(((0.1, 0.07, 0.05), (0.05, 0.12, 0.045), (0.0, 0.16, 0.04))):
+                c = V((0, y, sz * z))
+                hull(p, [V((fx(c.y, c.z) + 0.004, c.y + dy, c.z + sz * dz)) for dy, dz in ((w, -0.04), (-w * 0.6, -0.05), (w * 0.3, 0.05))]
+                     + [V((fx(c.y, c.z) + 0.014, c.y, c.z))], GOLD)
+        gem(p, V((fx(0, 0) + 0.018, -0.02, 0)), 0.016, 0.05, 0.03, GEM[6], glow=True)
+        for y, z in ((0.18, 0.12), (-0.15, -0.1), (0.2, -0.13)):
+            star(p, V((fx(y, z) + 0.001, y, z)), 0.018, 1, GEM[6])
+    return bm
+
+
+# --- torch ---------------------------------------------------------------------------------------
+FLAME = {1: [hexc("e86a1c"), hexc("ffb040")], 2: [hexc("e86a1c"), hexc("ffb040")], 3: [hexc("e8601c"), hexc("ffb040")],
+         4: [hexc("e86a1c"), hexc("ffc050")], 5: [hexc("c0306a"), hexc("ff9a50")], 6: [hexc("3a8cff"), hexc("bfe8ff")]}
+
+
+def flame(p, base, tier, size=1.0):
+    """Two nested faceted tongues of fire (glowing)."""
+    outer, inner = FLAME[tier]
+    rng = p.rng
+    for colour, r, h, twist in ((outer, 0.07, 0.27, 0.0), (outer, 0.045, 0.2, 1.1), (inner, 0.042, 0.17, 0.5)):
+        pts = []
+        for k in range(6):
+            a = twist + k * math.tau / 6
+            rr = r * size * rng.uniform(0.8, 1.15)
+            pts.append(base + V((math.cos(a) * rr, 0.0, math.sin(a) * rr)))
+            pts.append(base + V((math.cos(a + 0.4) * rr * 0.75, h * size * 0.4, math.sin(a + 0.4) * rr * 0.75)))
+        lean = V((rng.uniform(-0.03, 0.03), 0, rng.uniform(-0.03, 0.03))) if colour is outer and r < 0.06 else V((0, 0, 0))
+        pts.append(base + lean * 2 + V((0, h * size, 0)))
+        hull(p, pts, colour, glow=True)
+
+
+def torch(tier):
+    rng = random.Random(600 + tier)
+    bm = bmesh.new()
+    p = Paint(bm, rng)
+    wood = PURPLE_LEATHER if tier == 5 else (PALE_WOOD if tier == 6 else WOOD)
+    butt, top = -0.17, 0.27
+    pts = [V((0, butt + (top - butt) * k / 6, 0.012 * math.sin(k) if tier == 1 else 0.0)) for k in range(7)]
+    tube(p, pts, [0.022 + 0.004 * (1 - k / 6) for k in range(7)], 7, wood, squash=0.9, phase=0.3)
+    cage = {2: METAL[2][:3], 3: RIM[3], 4: RIM[3], 5: [c * 0.8 for c in METAL[2][:3]], 6: GOLD}.get(tier)
+    if tier == 1:  # cloth wrapped head
+        band(p, 0.0, top - 0.1, top + 0.01, 0.042, lambda i: CORD if i % 2 == 0 else [c * 0.8 for c in CORD], steps=5,
+             wobble=lambda i, a: 0.012 * math.cos(a))
+        flame(p, V((0, top + 0.0, 0)), tier)
+        return bm
+    if tier >= 2:
+        band(p, 0.0, -0.02, 0.0, 0.028, cage)  # ring on the handle
+        if tier >= 4:
+            band(p, 0.0, -0.13, -0.11, 0.029, cage)
+    if tier >= 5:
+        gem(p, V((0, butt - 0.02, 0)), 0.02, 0.035, 0.02, cage)
+    # cage basket: a collar and six bars flaring out, coals inside
+    base_y = top - 0.02
+    band(p, 0.0, base_y - 0.03, base_y, 0.032, cage)
+    coals = hexc("ff7a2a") if tier < 6 else hexc("8fd8ff")
+    hull(p, [V((math.cos(a) * 0.045, base_y + 0.02 + 0.02 * (k % 2), math.sin(a) * 0.045)) for k, a in
+             enumerate(i * math.tau / 7 for i in range(7))] + [V((0, base_y, 0))], coals, glow=True)
+    for k in range(6):
+        a = k * math.tau / 6
+        tube(p, [V((math.cos(a) * 0.03, base_y, math.sin(a) * 0.03)), V((math.cos(a) * 0.058, base_y + 0.06, math.sin(a) * 0.058)),
+                 V((math.cos(a) * 0.05, base_y + 0.11, math.sin(a) * 0.05))], [0.0065] * 3, 4, cage, caps=(False, False))
+    band(p, 0.0, base_y + 0.1, base_y + 0.115, 0.056, cage, sides=10)
+    if tier == 6:  # crystal in the basket
+        gem(p, V((0, base_y + 0.07, 0)), 0.03, 0.06, 0.03, GEM[6], glow=True)
+    flame(p, V((0, base_y + 0.06, 0)), tier, 1.15)
+    return bm
+
+
+# --- book ----------------------------------------------------------------------------------------
+COVER = {1: [hexc(h) for h in ("6a3e22", "8c5430", "a86c40")], 2: [hexc(h) for h in ("5c3020", "7a4028", "94543a")],
+         3: [hexc(h) for h in ("4a1e1e", "6a2a28", "84403a")], 4: [hexc(h) for h in ("5c3020", "7a4028", "94543a")],
+         5: [hexc(h) for h in ("2e2458", "463a82", "5e52a6")], 6: [hexc(h) for h in ("5c80b0", "86a8d4", "a8c6ea")]}
+PAGES = [hexc(h) for h in ("b8a682", "d8c8a0", "ece0bc")]
+
+
+def book(tier):
+    """A closed tome standing on its bottom edge: spine towards -Z, covers facing +X / -X, held at the origin
+    (the middle of the spine)."""
+    rng = random.Random(700 + tier)
+    bm = bmesh.new()
+    p = Paint(bm, rng)
+    H, W, T = 0.15, 0.21, 0.045  # half height, width, half thickness (with covers; bigger than life to read)
+    cover = COVER[tier]
+    z0 = -0.01  # spine
+    box(p, V((-T + 0.006, -H + 0.008, z0 + 0.004)), V((T - 0.006, H - 0.008, z0 + W - 0.006)), PAGES)  # page block
+    for sx in (1, -1):  # boards
+        box(p, V((sx * T - 0.006 if sx > 0 else -T, -H, z0)), V((T if sx > 0 else -T + 0.006, H, z0 + W)), cover)
+    tube(p, [V((0, -H, z0 + 0.008)), V((0, H, z0 + 0.008))], [T * 1.02, T * 1.02], 8, cover, squash=1.0)  # round spine
+    trim = {1: None, 2: METAL[1][:3], 3: GOLD, 4: RIM[4], 5: [c * 0.8 for c in METAL[2][:3]], 6: GOLD}[tier]
+    if tier == 1:  # cord tied round it
+        for y in (-0.03, 0.04):
+            box(p, V((-T - 0.004, y - 0.006, z0 + 0.01)), V((T + 0.004, y + 0.006, z0 + W + 0.004)), CORD)
+    if trim:
+        for sx in (1, -1):
+            for sy in (1, -1):  # corner caps
+                c = V((sx * (T + 0.001), sy * (H - 0.018), z0 + W - 0.018))
+                hull(p, [c + V((sx * 0.004 * k, sy * a, b)) for k in (0, 1) for a, b in ((0.02, 0.02), (0.02, -0.034), (-0.034, 0.02))],
+                     trim)
+        # clasp across the fore edge
+        box(p, V((-T - 0.006, -0.018, z0 + W - 0.01)), V((T + 0.006, 0.018, z0 + W + 0.008)), trim)
+    if tier >= 3:  # emblem on the front cover
+        c = V((T + 0.003, 0.0, z0 + W * 0.52))
+        for a in range(4):
+            ang = a * math.pi / 2
+            d = V((0, math.cos(ang), math.sin(ang)))
+            hull(p, [c + V((0, -d.z, d.y)) * 0.016 * s2 for s2 in (1, -1)] + [c + d * 0.06, c + V((0.008, 0, 0))], trim)
+        if tier >= 4:
+            gem(p, c + V((0.008, 0, 0)), 0.01, 0.026, 0.026, GEM.get(tier, hexc("7ab8ff")), glow=True)
+    if tier >= 5:  # sparkles
+        for y, z in ((0.07, 0.04), (-0.08, 0.12), (0.08, 0.13)):
+            star(p, V((T + 0.001, y, z0 + z)), 0.012, 1, GEM[tier])
+    return bm
+
+
+TOOLS = [("axe", axe), ("pickaxe", pickaxe), ("sickle", sickle), ("sword", sword), ("dagger", dagger),
+         ("shield", shield), ("torch", torch), ("book", book)]
 
 
 def build():

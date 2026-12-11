@@ -67,6 +67,7 @@ func _scan() -> void:
 			var look := world.character(id) if ag.owned else null
 			v.setup(ag, look, world.population.is_bandit(ag))
 			v.weapon = _weapon_of(ag, look)
+			v.offhand = _offhand_of(look)
 			add_child(v)
 			_views[id] = v
 		var a := _views[id].agent
@@ -82,6 +83,15 @@ func _weapon_of(a: Agent, look: PlayerCharacter) -> StringName:
 		var def := world.data.item(id) if id != &"" else null
 		return Outfit.weapon_node(def.weapon_type, def.tier) if def else &""
 	return Outfit.weapon_node(world.fighters.weapon_type_for(a), a.tier)
+
+
+## Off-hand model of the player's own characters (simulated players carry none).
+func _offhand_of(look: PlayerCharacter) -> StringName:
+	if look and look.equipment:
+		var id := look.equipment.item_in(&"offhand")
+		var def := world.data.item(id) if id != &"" else null
+		return Outfit.offhand_node(def.gear_type, def.tier) if def else &""
+	return &""
 
 
 func visible_count() -> int:

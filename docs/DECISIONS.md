@@ -3,6 +3,12 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-11: Tarcza, pochodnia i księga w lewej ręce
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-284 | **Tarcza, pochodnia i księga T1–T6** w `gen_held_items.py` (`held_items.glb`): tarcza w kształcie herbowej (T1 deski z miedzianym umbo i nitami, T2 żelazo z okuciem krzyżowym, T3 niebieskie pole ze złotym obrzeżem, T4 srebrne zawijasy, T5 granat ze złotą gwiazdą róży wiatrów i klejnotem, T6 jasny błękit ze złotymi skrzydłami), pochodnia z trzonkiem i koszem (płomień i żar świecą, T5 różowy, T6 lodowy), księga z okuciami narożników i gwiazdą od T3. **W walce** (te same warunki co broń w dłoni, D-280): tarcza na lewym przedramieniu, księga płasko w lewej dłoni. **Poza walką**: tarcza na plecach, księga z tyłu pasa; pochodnia zawsze w lewej dłoni (świeci), chowana tylko przy pracy narzędziem. Miejsca w `CharacterModel.PLACES` (przestrzeń szkieletu, jak `CARRY` z D-280), przypisanie w `Outfit.OFFHAND`. Pokazywane u gracza i u postaci gracza grających jako agenci; symulowani gracze nie mają przedmiotów drugiej ręki (symulacja walki ich nie daje). | Domyślny wybór zgodny z D-277 (broń na plecach/pasie); łatwo zmienić w `Outfit.OFFHAND` | Claude |
+
 ## 2026-12-11: Drzewa biomów jako warianty drewna T1 (plan na później)
 
 | # | Decyzja | Uzasadnienie | Źródło |

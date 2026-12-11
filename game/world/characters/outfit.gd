@@ -15,8 +15,15 @@ const STAFFS: Array[StringName] = [&"fire_staff", &"frost_staff", &"holy_staff",
 ## Tools with a model in hand (assets/models/held_items.glb, tools/models/gen_held_items.py).
 const HELD_TOOLS: Array[StringName] = [&"axe", &"pickaxe", &"sickle"]
 const MAX_TOOL_TIER := 6
-## Weapons with a model, and where each is carried outside a fight (CharacterModel.CARRY).
+## Weapons with a model, and where each is carried outside a fight (CharacterModel.PLACES).
 const CARRY: Dictionary[StringName, StringName] = {&"sword": &"belt_left", &"dagger": &"belt_right"}
+## Off-hand items with a model (gear_type): [place in a fight, outside it, while a tool is used]
+## (CharacterModel.PLACES; &"" = not shown). The torch stays lit in the hand, put away only for work.
+const OFFHAND: Dictionary[StringName, Array] = {
+	&"shield": [&"left_forearm", &"back", &"back"],
+	&"torch": [&"left_hand", &"left_hand", &""],
+	&"book": [&"left_hand_flat", &"belt_back", &"belt_back"],
+}
 
 
 ## Armor worn in `eq` (broken pieces still show).
@@ -96,6 +103,22 @@ static func weapon_node(weapon_type: StringName, tier: int = 1) -> StringName:
 static func carry_slot(node: StringName) -> StringName:
 	var kind := StringName(String(node).get_slice("_t", 0))
 	return CARRY.get(kind, &"")
+
+
+## Off-hand model for an item of `gear_type` (shield | torch | book) and tier, or &"" when it has none.
+static func offhand_node(gear_type: StringName, tier: int = 1) -> StringName:
+	if OFFHAND.has(gear_type):
+		return StringName("%s_t%d" % [gear_type, clampi(tier, 1, MAX_TOOL_TIER)])
+	return &""
+
+
+## Where the off-hand model `node` ("shield_t2") is shown: in a fight, outside it, or while working
+## with a tool (&"" = hidden).
+static func offhand_place(node: StringName, fighting: bool, working: bool = false) -> StringName:
+	var places: Array = OFFHAND.get(StringName(String(node).get_slice("_t", 0)), [])
+	if places.is_empty():
+		return &""
+	return places[2] if working else (places[0] if fighting else places[1])
 
 
 ## Clip for using a skill with `weapon_type` (staffs cast, everything else swings).

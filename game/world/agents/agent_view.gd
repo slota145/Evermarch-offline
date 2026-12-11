@@ -17,6 +17,8 @@ var _speed: float = 0.0
 var attacking: bool = false
 ## Model of the agent's weapon (Outfit.weapon_node), set by the manager; drawn while fighting.
 var weapon: StringName = &""
+## Model of the agent's off-hand item (Outfit.offhand_node), set by the manager.
+var offhand: StringName = &""
 ## Where the agent is working (resource node), set by the manager.
 var target_position: Vector3 = Vector3.ZERO
 
@@ -112,6 +114,7 @@ func _animate() -> void:
 				clip = &"attack" if attacking else &"idle"
 	model.set_tool(tool)
 	model.set_weapon(weapon, agent.task == &"fight")
+	model.set_offhand(offhand, agent.task == &"fight")
 	model.play(clip, 0.2, _speed)
 
 

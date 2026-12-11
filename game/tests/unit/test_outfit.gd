@@ -74,3 +74,15 @@ func test_clips() -> void:
 	assert_eq(Outfit.move_clip(0.0), &"idle")
 	assert_eq(Outfit.move_clip(1.5), &"walk")
 	assert_eq(Outfit.move_clip(5.5), &"run")
+
+
+func test_offhand_places() -> void:
+	assert_eq(Outfit.offhand_node(&"shield", 2), &"shield_t2")
+	assert_eq(Outfit.offhand_node(&"book", 9), &"book_t6")
+	assert_eq(Outfit.offhand_node(&"heal", 1), &"", "potion-like gear has no model")
+	assert_eq(Outfit.offhand_place(&"shield_t1", true), &"left_forearm")
+	assert_eq(Outfit.offhand_place(&"shield_t1", false), &"back")
+	assert_eq(Outfit.offhand_place(&"torch_t3", false), &"left_hand", "torch stays lit in hand")
+	assert_eq(Outfit.offhand_place(&"torch_t3", false, true), &"", "put away for work")
+	assert_eq(Outfit.offhand_place(&"book_t4", false), &"belt_back")
+	assert_eq(Outfit.offhand_place(&"", true), &"")

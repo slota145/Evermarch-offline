@@ -355,6 +355,9 @@ func _update_player_action(u: Combatant, t: float) -> void:
 	var wdef := Data.gd.item(wid) if wid != &"" else null
 	player.weapon = Outfit.weapon_node(wdef.weapon_type, wdef.tier) if wdef else &""
 	player.weapon_drawn = u.alive and (u.casting_until > t or u.in_combat(t, _ooc_seconds()))
+	var oid := world.active_character().equipment.item_in(&"offhand")
+	var odef := Data.gd.item(oid) if oid != &"" else null
+	player.offhand = Outfit.offhand_node(odef.gear_type, odef.tier) if odef else &""
 	if u.casting_until > t:
 		player.action_clip = Outfit.attack_clip(wdef.weapon_type if wdef else &"")
 	elif interaction.mode == PlayerInteraction.Mode.GATHER:
