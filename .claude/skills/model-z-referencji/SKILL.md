@@ -159,6 +159,10 @@ Cis: pień z kilku zrośniętych `limb` spiralą (żłobienia za darmo); kępy-t
 Pniak z kilku pni: ostatni pierścień pionowo (punkt 12 cm pod cięciem), inaczej przechylone pierścienie przebijają
 czoło; korzenie zaczynaj poniżej cięcia. Płaskie czoła i drobne jaskrawe detale (owoce) w grze świecą w słońcu:
 dawaj im kolory ciemniejsze niż na referencji i sprawdź zrzut.
+Autor chce **płaskie liście na każdej koronie**, także gdy referencja ma gładkie bryły (żelazodrzew): bryła to
+ciemny rdzeń, liście kładź po jej analitycznym kształcie (`pod_surface` zwraca punkt i normalną). Akcent koloru
+(miedź) dawaj liściom w świetle, nie rdzeniowi. Wysokie drzewa z bliska kamera widzi od spodu: korona wychodzi
+ciemniej niż na arkuszu.
 
 **Co nie zadziałało po drodze:** same gładkie kępy (wyglądały jak kulki), kolory wprost z referencji (blado),
 cieniowanie liczone tylko z normalnej (płasko z góry), zmniejszanie drzewa zamiast okna.

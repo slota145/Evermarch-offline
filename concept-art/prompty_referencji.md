@@ -258,6 +258,39 @@ Layout, five views of the SAME tree in one wide row, same scale, whole object vi
    sapwood around a deep orange-red heart with rings, fluted red-brown bark around it, same roots.
 ```
 
+### ref_drzewo_t5_zelazodrzew: żelazodrzew, węzeł drewna T5 (do ścinania)
+Dołącz `biomy/10_biom_gory_snieg.jpg` (drewno T5 rośnie wysoko w górach). Fantastyczny, „metalowy”, smukły i strzelisty.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE tree from that
+world: a stylized fantasy "ironwood" tree for a cozy fantasy MMO seen from a top-down 3/4 camera. It is a
+rare high-tier tree whose wood is as hard as iron, so it must look stern, strong and slightly metallic, and
+from above it must read instantly as "ironwood", clearly different from a round leafy oak, a pointed pine and
+a broad dark yew.
+
+The tree: about 9 m tall, crown about 5 m wide - tall and upright, like a flame or a narrow vase. A straight,
+massive trunk (about 80 cm across) with dark blue-grey bark made of big angular plates like hammered iron,
+with a faint metallic sheen and thin rusty orange cracks between the plates, a flare of 4 straight, angular
+roots like iron wedges. From about 3 m, 4-5 stiff, straight limbs rise steeply upwards in a V shape (no
+drooping, no curls). The crown is made of 6-7 SEPARATE angular leaf clusters, each a chunky faceted volume
+with sharp edges like a cut gemstone or a rough crystal, pointing upwards, with clear gaps where the grey
+limbs show. Leaves are dark bronze-green with copper-orange tips on the top facets and almost black-green
+undersides - NOT thousands of leaves, no thin twigs, no transparency. No snow, no moss, no birds, no ground,
+no grass, no glowing.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes, flat-shaded facets, limited palette
+(2 dark greens, 1 copper-orange, 3 blue-greys, 1 rust), warm sunlight from the upper left, soft shading.
+Plain light grey background, no scenery, no text, no labels, no watermark.
+
+Layout, five views of the SAME tree in one wide row, same scale, whole object visible in each:
+1. front view (straight on, eye level),
+2. side view (rotated 90 degrees),
+3. view from above at 55 degrees, as the game camera sees it,
+4. front view of the bare trunk and limbs with all leaves removed,
+5. the stump left after the tree was chopped down: about 60 cm tall, flat cut on top showing very dense
+   dark grey-brown wood with tight rings and a rusty orange ring near the bark, blue-grey bark plates around
+   it, same roots.
+```
+
 ### ref_drzewo_sosna_snieg: sosna w śniegu
 ```
 Object: a snow-covered pine tree with layered branches, each branch tier topped with a thick rounded snow cap,
