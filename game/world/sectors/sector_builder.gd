@@ -27,8 +27,10 @@ const CLIFF_MODEL_HEIGHT := 3.0
 ## Grid cells a blocked cliff slope looks around for the plateau it is lifted to
 ## (cliffs are 3.5 m wide).
 const CLIFF_LIFT := 3
-## A blocked point with walkable ground this much (m) above and below it lies in a
-## cliff band between two levels.
+## A blocked point lies in a cliff band between two levels when walkable ground near
+## it differs by at least CLIFF_BAND_RISE (m) and the point is between the two
+## (give or take the margin).
+const CLIFF_BAND_RISE := 1.0
 const CLIFF_BAND_MARGIN := 0.3
 ## Height (m) of the collision cylinders of solid decor (trees, boulders).
 const SOLID_HEIGHT := 3.0
@@ -122,6 +124,7 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 			var top := h
 			var low := INF
 			var high := -INF
+			var nearest := INF
 			for dj in range(0, 2 * CLIFF_LIFT + 1):
 				for di in range(0, 2 * CLIFF_LIFT + 1):
 					var e := (j + dj) * m + i + di
@@ -131,9 +134,16 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 					if ext_kind[e] == 0:
 						low = minf(low, ext[e])
 						high = maxf(high, ext[e])
-			if high > h + CLIFF_BAND_MARGIN and low < h - CLIFF_BAND_MARGIN:
-				heights[j * n + i] = high if h >= (low + high) * 0.5 else low
+						if absf(ext[e] - h) < absf(nearest - h):
+							nearest = ext[e]
+			var c := (j + CLIFF_LIFT) * m + i + CLIFF_LIFT
+			if high - low >= CLIFF_BAND_RISE and h <= high + CLIFF_BAND_MARGIN and h >= low - CLIFF_BAND_MARGIN:
+				# Joins the walkable level closest to it in height (with several levels
+				# around, not the highest one: that made thin, hollow walls).
+				heights[j * n + i] = nearest
 				rocky[j * n + i] = 0.0 # the ground of the level it joined, not a rock face
+			elif (ext_kind[c - 1] == 0 and ext_kind[c + 1] == 0) or (ext_kind[c - m] == 0 and ext_kind[c + m] == 0):
+				pass # a lone blocked point between walkable ground stays a bump, not a spike
 			else:
 				heights[j * n + i] = top
 	var cn := int(map.sector_size / COLOR_STEP) + 1
@@ -263,8 +273,8 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 				var key := "%s#%d@%d" % [kind, pick, chunk]
 				if not decor.has(key):
 					decor[key] = [] as Array[Transform3D]
-				(decor[key] as Array).append(Transform3D(basis, Vector3(f.x, map.height_at(f.x, f.y) - 0.05, f.y)))
-				wall_solids.append_array([f.x, map.height_at(f.x, f.y), f.y, f.z, pitch])
+				(decor[key] as Array).append(Transform3D(basis, Vector3(f.x, feet[k][5] - 0.05, f.y)))
+				wall_solids.append_array([f.x, feet[k][5], f.y, f.z, pitch])
 				placed += 1
 			count = 0
 		for k in count * (12 if on_water else 6 if on_shore else 1):
@@ -407,10 +417,11 @@ static func _decor_buffer(kind: String, list: Array) -> PackedFloat32Array:
 
 
 ## Cliff walls of a sector, read from its height grid (after slopes were lifted, a
-## cliff is a drop between two neighbouring grid points): [x, z, yaw, rise, pitch].
+## cliff is a drop between two neighbouring grid points): [x, z, yaw, rise, pitch, base].
 ## Every straight run of drop gets segments that cover it end to end (and a bit past,
 ## so walls meet at corners); `yaw` turns a model's back (-Z) to the
-## wall, `rise` is the wall's height (m), `pitch` is the length of wall (m) the segment covers.
+## wall, `rise` is the wall's height (m), `pitch` is the length of wall (m) the segment covers,
+## `base` is the drawn ground's height at its foot.
 static func _cliff_feet(heights: PackedFloat32Array, wet: PackedByteArray, n: int, origin: Vector2) -> Array[PackedFloat32Array]:
 	var out: Array[PackedFloat32Array] = []
 	const DIRS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
@@ -424,6 +435,7 @@ static func _cliff_feet(heights: PackedFloat32Array, wet: PackedByteArray, n: in
 			var start := -1
 			var level := 0
 			var rise := INF
+			var base := INF
 			for t in range(0, n): # one past the end closes the last run
 				var here := 0
 				var r := 0.0
@@ -441,12 +453,14 @@ static func _cliff_feet(heights: PackedFloat32Array, wet: PackedByteArray, n: in
 							var along := (start - 0.5) * STEP - CLIFF_END + pitch * (q + 0.5)
 							var px := origin.x + (line * STEP if d.x != 0 else along)
 							var pz := origin.y + (along if d.x != 0 else line * STEP)
-							out.append(PackedFloat32Array([px, pz, yaw, rise, pitch]))
+							out.append(PackedFloat32Array([px, pz, yaw, rise, pitch, base]))
 					start = t
 					level = here
 					rise = INF
+					base = INF
 				if here != 0:
 					rise = minf(rise, r)
+					base = minf(base, heights[(t * n + line) if d.x != 0 else (line * n + t)])
 	return out
 
 

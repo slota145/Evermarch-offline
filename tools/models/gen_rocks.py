@@ -125,7 +125,6 @@ HALF_W = 2.1  # a segment is 3.75 m of cliff plus overlap with its neighbours
 SMALL = False  # building a narrow piece (short runs of cliff): fewer stones
 END_TUCK = 0.4  # how far (m) a canyon layer rolls back at the segment's ends
 END_OUT = 0.45  # ...and how far it reaches sideways past the segment
-RIM_BACK = 1.7  # how far (m) behind the wall line the canyon's top slabs reach
 EDGE = 0.75  # where the terrain's own top begins behind the face (the game shifts it there)
 
 STONE = {"light": Vector((0.68, 0.64, 0.57)), "mid": Vector((0.51, 0.49, 0.47)), "dark": Vector((0.33, 0.32, 0.37)),
@@ -194,19 +193,20 @@ def stone(bm, rng, cx, cy, rx, ry, z0, z1, color_fn, sides=6, lean=0.0, top=0.6,
     return faces
 
 
-def core(bm, rng, color_fn, dim=0.82):
+def core(bm, rng, color_fn, dim=0.82, back=None, roof=None):
     """The solid rock behind the stones: a faceted sheet that follows the wall's lean
     and wraps round both ends, so no gap between stones shows what is behind the wall."""
     cols = 3 if SMALL else 6
     levels = [-0.3, 0.75, 1.8, H - 0.03]
     grid = []
+    back = EDGE + 0.4 if back is None else back
     for z in levels:
         t = (z + 0.3) / (H + 0.3)
-        row = [bm.verts.new((-HALF_W, EDGE + 0.4, z))]
+        row = [bm.verts.new((-HALF_W, back, z))]
         for k in range(cols + 1):
             x = -HALF_W + 2 * HALF_W * k / cols
             row.append(bm.verts.new((x, -0.04 + (EDGE - 0.1) * t + rng.uniform(-0.05, 0.05), z)))
-        row.append(bm.verts.new((HALF_W, EDGE + 0.4, z)))
+        row.append(bm.verts.new((HALF_W, back, z)))
         grid.append(row)
     faces = []
     for a, b in zip(grid, grid[1:]):
@@ -216,6 +216,8 @@ def core(bm, rng, color_fn, dim=0.82):
     bm.normal_update()
     for f in faces:
         paint(bm, f, color_fn(f) * dim)
+    if roof is not None:  # a lid on the block: a gap between the stones above shows rock, never a hole
+        paint(bm, bm.faces.new(grid[-1]), roof)
 
 
 def quad(bm, pts, color):
@@ -326,7 +328,7 @@ def cliff_wall(seed):
     return bm
 
 
-def shelf(bm, rng, x0, x1, y, z0, z1, back, color, top_color, bulge=0.16, joint=0.13):
+def shelf(bm, rng, x0, x1, y, z0, z1, back, color, top_color, bulge=0.16, joint=0.13, back_z=None):
     """One rounded block of a sandstone layer: its face swells between two joints and
     rolls in at the top and bottom edge; a flat ledge on top runs back to `back`."""
     ts = (0.0, 0.5, 1.0) if x1 - x0 < 0.9 else (0.0, 0.18, 0.5, 0.82, 1.0)
@@ -349,7 +351,7 @@ def shelf(bm, rng, x0, x1, y, z0, z1, back, color, top_color, bulge=0.16, joint=
                 xx += END_OUT
             row.append(bm.verts.new((xx, yy, z)))
         rows.append(row)
-    ledge = [bm.verts.new((x0 + (x1 - x0) * t, back, z1)) for t in ts]
+    ledge = [bm.verts.new((x0 + (x1 - x0) * t, back, z1 if back_z is None else back_z)) for t in ts]
     faces = []
     for a, b in zip(rows, rows[1:]):
         faces += [bm.faces.new((a[k], a[k + 1], b[k + 1], b[k])) for k in range(len(ts) - 1)]
@@ -372,7 +374,7 @@ def canyon_wall(seed):
     first = rng.randrange(len(STRATA))
     pale = Vector((0.80, 0.66, 0.60))
     bm = bmesh.new()
-    core(bm, rng, lambda f: STRATA[3], 0.9)
+    core(bm, rng, lambda f: STRATA[3], 0.9, roof=pale * 0.92)
     layers = []  # (z0, z1, recessed)
     z = -0.3
     slab = rng.uniform(0.36, 0.46)
@@ -390,9 +392,7 @@ def canyon_wall(seed):
         lean = max(0.0, z0) / H
         y = -0.42 + 0.5 * lean + (0.14 if recessed else 0.0) - (0.12 if last else 0.0) + rng.uniform(-0.03, 0.03)
         color = STRATA[0] * 0.88 if recessed else STRATA[(first + k) % len(STRATA)]
-        # The rim's slabs lie well onto the plateau: a thin ridge or a lone peak of terrain
-        # is roofed over from both sides, so no hollow shows between its walls.
-        back = RIM_BACK if last else y + 0.75
+        back = EDGE + 0.35 if last else y + 0.75
         x = -HALF_W
         while x < HALF_W - 0.01:  # blocks of the layer, joints never line up
             w = HALF_W - x if (SMALL or recessed) else min(rng.uniform(0.8, 1.4) if last else rng.uniform(1.1, 2.1), HALF_W - x)
