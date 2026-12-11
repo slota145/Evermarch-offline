@@ -139,12 +139,14 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
     - [x] T6 srebrny jesion (`gen_node_trees.py`)
   - [x] Żyła rudy żelaza: model low-poly z Blendera (3 rozmiary wg tieru, 3 stany wydobycia), generator `tools/models/gen_ore_node.py`
   - [x] Nazwane materiały T1–T6 (miedź…mythril, brzoza…srebrny jesion itd.), żyła barwiona kolorem metalu (D-173); żyła mythrilu świeci i pulsuje (D-190)
-  - [ ] **Rudy wg tieru** (D-268), referencja → model z kodu (`gen_node_ores.py`, 3 stany) → zrzut:
+  - [x] **Rudy wg tieru** (D-268), referencja → model z kodu (`gen_node_ores.py`, 3 stany) → zrzut:
     - [x] T1 miedź
     - [x] T2 żelazo
     - [x] T3 kobalt
     - [x] Kratery wszystkich rud: nieregularne kamienie różnej wysokości bez szczelin (`crater_ring`)
     - [x] T4 srebrzyt · [x] T5 gwiezdne żelazo (D-272) · [x] T6 mythril (D-273, świeci i pulsuje)
+  - [ ] **Rośliny włókniste wg tieru** (D-274), referencja → model z kodu (`gen_node_plants.py`, 3 stany) → zrzut:
+    - [x] T1 len · [ ] T2 konopie · [ ] T3 bawełna · [ ] T4 srebrna pokrzywa · [ ] T5 nocny jedwab · [ ] T6 gwiezdny len
   - [ ] **Własny model dla każdego materiału** (D-175): 6 metali, 6 drzew, 6 skał, 6 roślin włóknistych, 6 ziół
 - [ ] Założony ekwipunek widoczny na postaci (broń i tarcza w dłoniach, części zbroi, rękawice, peleryna/plecak; kolor/zdobienia wg tieru) – też u agentów
   - [x] Zbroja płytowa, skórzana i materiałowa (tors, rękawice, buty; hełm płytowy), części z różnych kompletów da się mieszać; siekiera i kilof w dłoniach przy pracy; agenci też (D-191, D-192)

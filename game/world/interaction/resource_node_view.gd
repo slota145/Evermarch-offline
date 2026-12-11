@@ -37,7 +37,10 @@ func setup(node_state: ResourceNodeState) -> void:
 	_full = Node3D.new()
 	add_child(_full)
 	var col_size: Vector3
+	var staged := _build_staged_model(def) if def.shape in [&"ore", &"fiber", &"herb"] else Vector3.ZERO
 	match def.shape:
+		_ when staged != Vector3.ZERO: # a model of its own with harvest stages
+			col_size = staged
 		&"tree" when _build_tree(def):
 			col_size = Vector3(0.9, 3.0, 0.9) * (0.8 + 0.07 * def.tier)
 		&"tree":
@@ -46,9 +49,7 @@ func setup(node_state: ResourceNodeState) -> void:
 			_add_box(_full, Vector3(2.2, 1.6, 2.2) * s, Vector3(0, h, 0), color)
 			col_size = Vector3(0.9, h, 0.9) * Vector3(s, 1, s)
 		&"ore":
-			col_size = _build_ore_model(def)
-			if col_size == Vector3.ZERO:
-				col_size = _build_ore(def)
+			col_size = _build_ore(def)
 		&"fiber": # a tuft of tall stalks
 			for o: Vector3 in [Vector3(0, 0, 0), Vector3(0.35, 0, 0.2), Vector3(-0.3, 0, 0.25), Vector3(0.1, 0, -0.35), Vector3(-0.25, 0, -0.2)]:
 				var h := (1.3 + 0.3 * absf(o.x + o.z)) * s
@@ -113,7 +114,7 @@ func interaction_point() -> Vector3:
 
 func _refresh() -> void:
 	var depleted := state.is_depleted()
-	if _staged: # ore of its own model: full, half mined or mined out
+	if _staged: # ore or plant of its own model: full, half harvested or empty
 		var full := state.charges * 2 > state.def.charges
 		_full.visible = full and not depleted
 		_half.visible = not full and not depleted
@@ -176,9 +177,9 @@ func _build_tree(def: NodeDef) -> bool:
 	return true
 
 
-## Ore of a tier with its own models (full / half mined / mined out); the collider
+## Ore or plant of a tier with its own models (full / half harvested / empty); the collider
 ## size, or zero when the data names no model for this node and biome.
-func _build_ore_model(def: NodeDef) -> Vector3:
+func _build_staged_model(def: NodeDef) -> Vector3:
 	var looks: Dictionary = models.get(String(def.id), {})
 	var kind := str(looks.get(biome, looks.get("default", "")))
 	if kind == "":
