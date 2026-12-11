@@ -734,6 +734,49 @@ Layout, six views of the SAME plant in one wide row, same scale, whole object vi
 6. the same harvested shrub seen from above at 55 degrees, as the game camera sees it.
 ```
 
+### ref_wlokno_t6_gwiezdny_len: gwiezdny len, węzeł włókna T6
+Dołącz `biomy/10_biom_gory_snieg.jpg`. Szósta sylwetka włókien: wysoki złoty snop z gwiaździstymi kwiatami o świecących sercach.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE harvestable
+plant node from that world: a stylized fantasy "starflax" sheaf (a legendary flax whose golden stalks
+give the finest fibre in the world and whose flowers look like small stars) for a cozy fantasy MMO seen
+from a top-down 3/4 camera. It is the sixth and highest tier fibre plant, cut with a sickle. The earlier
+tiers are a low clump of thin green flax stalks with small round sky-blue flowers, a tall stand of dark
+green hemp canes, a low wide cotton bush with white fluff balls, an upright clump of purple stems with
+frosted silver nettle leaves and a weeping midnight-blue shrub with hanging pale silk tassels, so this
+one must have its own shape and colour and from above it must read instantly as the most precious fibre
+plant, clearly different from all five, especially from the small green flax.
+
+The node: a tall, tight, upright sheaf about 0.7 m wide and 1.5 m tall of 12-16 straight slender stalks
+standing close together at the base and fanning out only slightly at the top, like a standing sheaf of
+ripe grain. The stalks are warm glossy gold, darker amber near the ground. Along the stalks grow a few
+short narrow upright leaves of pale gold-green. Each stalk ends at a different height in ONE large flat
+star-shaped flower with exactly five long sharp pointed petals, about 14 cm across, pale icy blue-white,
+with a small bright cyan heart that glows softly. The stars face up and outward and sit at different
+heights over the upper third of the sheaf, so from above the plant looks like a little constellation of
+white-blue stars on a gold sheaf. Two or three stalks carry a closed pointed gold bud instead. At the
+foot there is a small patch of bare grey-brown soil with a few short golden shoots. Only the flower
+hearts glow softly; no sparkles, no light rays, no floating particles, no butterflies, no tools, no
+ground, no grass around, no stones, no snow.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes (stalks are thin faceted rods, star
+petals are simple flat faceted points, thick enough to read from far away), flat-shaded facets, limited
+palette (3 golds from dark amber to pale straw-gold for the stalks, 1 pale gold-green for the leaves, 2
+icy blue-whites for the petals, 1 bright cyan for the glowing hearts, 1 pale cream for cut ends, 1
+grey-brown for the soil), warm sunlight from the upper left, soft shading. Plain mid grey background so
+the pale stars stay readable, no scenery, no text, no labels, no watermark.
+
+Layout, six views of the SAME plant in one wide row, same scale, whole object visible in each:
+1. front view (straight on, eye level),
+2. side view (rotated 90 degrees),
+3. view from above at 55 degrees, as the game camera sees it,
+4. the same sheaf half harvested: about half of the stalks are cut off low leaving short gold stubs
+   with pale cut ends, the other half still stands with its star flowers,
+5. the sheaf fully harvested, front view: only a round patch of short gold stubs with pale cut ends of
+   uneven height on the soil, the short golden shoots, two fallen stalks and one fallen star flower,
+6. the same harvested patch seen from above at 55 degrees, as the game camera sees it.
+```
+
 ## 5. Tekstury terenu (widok prosto z góry)
 
 Dla tekstur użyj **innego bloku stylu** zamiast tego powyżej:

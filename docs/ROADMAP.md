@@ -146,7 +146,7 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
     - [x] Kratery wszystkich rud: nieregularne kamienie różnej wysokości bez szczelin (`crater_ring`)
     - [x] T4 srebrzyt · [x] T5 gwiezdne żelazo (D-272) · [x] T6 mythril (D-273, świeci i pulsuje)
   - [ ] **Rośliny włókniste wg tieru** (D-274), referencja → model z kodu (`gen_node_plants.py`, 3 stany) → zrzut:
-    - [x] T1 len · [x] T2 konopie (D-275) · [x] T3 bawełna (D-276) · [x] T4 srebrna pokrzywa (D-277) · [ ] T5 nocny jedwab · [ ] T6 gwiezdny len
+    - [x] T1 len · [x] T2 konopie (D-275) · [x] T3 bawełna (D-276) · [x] T4 srebrna pokrzywa (D-277) · [x] T5 nocny jedwab (D-278) · [ ] T6 gwiezdny len
   - [ ] **Własny model dla każdego materiału** (D-175): 6 metali, 6 drzew, 6 skał, 6 roślin włóknistych, 6 ziół
 - [ ] Założony ekwipunek widoczny na postaci (broń i tarcza w dłoniach, części zbroi, rękawice, peleryna/plecak; kolor/zdobienia wg tieru) – też u agentów
   - [x] Zbroja płytowa, skórzana i materiałowa (tors, rękawice, buty; hełm płytowy), części z różnych kompletów da się mieszać; siekiera i kilof w dłoniach przy pracy; agenci też (D-191, D-192)
