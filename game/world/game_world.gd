@@ -996,7 +996,7 @@ func _build_environment() -> void:
 
 # --- Dev commands ------------------------------------------------------------
 
-const DEV_COMMANDS: PackedStringArray = ["tp", "speed", "pos", "give", "items", "clearbag", "resetnodes", "save", "wipesave",
+const DEV_COMMANDS: PackedStringArray = ["groundtile", "tp", "speed", "pos", "give", "items", "clearbag", "resetnodes", "save", "wipesave",
 	"silver", "market", "book", "skiptime", "traders", "marketreset",
 	"agents", "agent", "tpagent", "econ", "agentsim", "agentviews", "agentpanel",
 	"chars", "newchar", "switchchar", "activity", "invite", "dismiss", "party",
@@ -1008,6 +1008,7 @@ const DEV_COMMANDS: PackedStringArray = ["tp", "speed", "pos", "give", "items", 
 func _register_dev_commands() -> void:
 	DevConsole.register("tp", _cmd_tp, "Teleport player", "<x> <z>")
 	DevConsole.register("pose", _cmd_pose, "Play a character animation in a loop (no argument = normal)", "[idle|walk|run|attack|spell|gather|mine|woodcut|hit|death]")
+	DevConsole.register("groundtile", _cmd_groundtile, "Size of the ground texture tile in metres (divides 96)", "[1|1.5|2|3|4|6|8|12]")
 	DevConsole.register("speed", _cmd_speed, "Get/set player move speed", "[value]")
 	DevConsole.register("pos", _cmd_pos, "Show player position and camera")
 	DevConsole.register("give", _cmd_give, "Add items to the bag", "<item_id|all_tN|tools_tN> [count]")
@@ -1089,6 +1090,16 @@ func _cmd_tp(args: PackedStringArray) -> String:
 func _cmd_pose(args: PackedStringArray) -> String:
 	player.forced_clip = StringName(args[0]) if args.size() > 0 else &""
 	return "pose = %s" % (player.forced_clip if player.forced_clip != &"" else "normal")
+
+
+func _cmd_groundtile(args: PackedStringArray) -> String:
+	if args.size() > 0 and args[0].is_valid_float():
+		var m := args[0].to_float()
+		var n := EnvTextures.PERIOD / maxf(m, 0.001)
+		if m < 1.0 or absf(n - roundf(n)) > 0.001:
+			return "ground tile must divide %.0f m (1, 1.5, 2, 3, 4, 6, 8, 12...)" % EnvTextures.PERIOD
+		SectorBuilder.set_ground_tile(m)
+	return "ground tile = %.1f m" % SectorBuilder.ground_tile()
 
 
 func _cmd_speed(args: PackedStringArray) -> String:

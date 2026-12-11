@@ -43,8 +43,8 @@ void fragment() {
 		if (COLOR.a < 0.5) {
 			// Cap faces (the turf edge of a cliff): the biome's ground colour.
 			c.rgb = tint2.rgb * (vertex_srgb ? pow(COLOR.rgb, vec3(2.2)) : COLOR.rgb);
-			if (use_cap_tex) { // same tiling as terrain.gdshader (GROUND_TILE)
-				c.rgb *= texture(cap_tex, world_pos.xz / 6.0).rgb * 2.0;
+			if (use_cap_tex) { // same tiling as terrain.gdshader (ground_tile default)
+				c.rgb *= texture(cap_tex, world_pos.xz / 3.0).rgb * 2.0;
 			}
 			c.a = 1.0;
 		}
