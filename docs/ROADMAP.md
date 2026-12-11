@@ -217,6 +217,8 @@ Analiza różnic: `concept-art/README.md` („Biomy: co dzieli grę od tych graf
   - [x] drogowskazy na rozstajach i przy wyjazdach z miast, latarnie nad drogą (D-291, D-292)
   - [x] obozy bandytów (ognisko, namioty, skrzynie, palisada z wieżą i chorągwią) i legowiska wilków
     i niedźwiedzi (jaskinia, gniazdo, kości) (D-295, D-296)
+  - [x] ruiny i łuki: rzadkie skupiska (brama, świątynia, dom) we wszystkich biomach, wersje ze śniegiem
+    i z piaskowca (D-300, D-301)
 - [ ] **6. Drzewa charakterystyczne dla biomu**: wierzby płaczące z korzeniami (bagna), brzozy (polany),
   grube dęby z korzeniami (las), palmy (oazy), sosny w śnieżnych czapach (góry); z paczek CC0, Tripo albo
   modele autora
