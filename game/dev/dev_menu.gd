@@ -101,6 +101,7 @@ const SECTIONS := [
 		["Wyżyny (B4)", "tpsector B4"],
 		["Dzikie obozy obok", "camps"],
 		["Do ruin (najbliższe)", "tpruin"],
+		["Do wozu przy drodze", "tpwagon"],
 	]],
 	["Miasta, wierzchowce, karawany", [
 		["Do Świtogrodu", "tpcity dawnhold"],

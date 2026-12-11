@@ -96,6 +96,7 @@ func _ready() -> void:
 	SectorBuilder.signposts = world.data.visuals.get("signposts", {})
 	SectorBuilder.camp_looks = world.data.visuals.get("camp_looks", {})
 	SectorBuilder.ruin_sites = world.data.visuals.get("ruin_sites", {})
+	SectorBuilder.road_wagons = world.data.visuals.get("road_wagons", {})
 	var camps: Array[Dictionary] = []
 	camps.append_array(world.wild_camps)
 	for id: StringName in world.data.cities:
@@ -1023,7 +1024,7 @@ const DEV_COMMANDS: PackedStringArray = ["groundtile", "tp", "speed", "pos", "gi
 	"chars", "newchar", "switchchar", "activity", "invite", "dismiss", "party",
 	"god", "heal", "gear", "tpcamp", "tpmob", "killnear", "monsters",
 	"zone", "tpzone", "pk", "mastery", "durability", "sack", "fighters", "bandit",
-	"sector", "tpsector", "worldmap", "camps", "tpruin", "tpcity", "mount", "caravans", "wear", "potion", "goto", "town", "growth", "build", "upgrade", "gfx", "contracts", "contractsrefresh", "contractdone"]
+	"sector", "tpsector", "worldmap", "camps", "tpruin", "tpwagon", "tpcity", "mount", "caravans", "wear", "potion", "goto", "town", "growth", "build", "upgrade", "gfx", "contracts", "contractsrefresh", "contractdone"]
 
 
 func _register_dev_commands() -> void:
@@ -1089,6 +1090,7 @@ func _register_dev_commands() -> void:
 	DevConsole.register("build", _cmd_build, "Finish the current construction (nearest or given city; all = every project)", "[city] [all]")
 	DevConsole.register("wear", _cmd_wear, "Get an item and put it on", "<item_id>")
 	DevConsole.register("tpruin", _cmd_tpruin, "Teleport to the nearest ruin site (with a number: the n-th site in sector order)", "[n]")
+	DevConsole.register("tpwagon", _cmd_tpwagon, "Teleport to a roadside wagon (nearest, or the n-th in road order)", "[n]")
 	DevConsole.register("camps", _cmd_camps, "Wild monster camps (nearest first)", "[count]")
 	DevConsole.register("fx", _cmd_fx, "Get/set combat effects quality", "[high|low]")
 	DevConsole.register("mastery", _cmd_mastery, "Show / set specialization levels", "[type|all] [level]")
@@ -1792,6 +1794,23 @@ func _cmd_tpruin(args: PackedStringArray) -> String:
 	else: # n-th site in sector order, stable whatever the player's position
 		c = sites[clampi(args[0].to_int() - 1, 0, sites.size() - 1)]
 	return _cmd_tp(PackedStringArray([str(c.x), str(c.z + 4.0)])) + " (ruins at %d, %d, %s; %d sites)" % [c.x, c.z, world.map.biome_id_at(c), sites.size()]
+
+
+func _cmd_tpwagon(args: PackedStringArray) -> String:
+	var wagons: Array[Vector3] = []
+	for spot: Dictionary in SectorBuilder.wagon_spots(world.map, world.map.bounds, world.seed_value):
+		if int(spot["piece"].get("model", 0)) <= 1:
+			wagons.append(spot["pos"])
+	if wagons.is_empty():
+		return "No wagons"
+	var c := wagons[0]
+	if args.is_empty():
+		for q in wagons:
+			if q.distance_to(world.player_position) < c.distance_to(world.player_position):
+				c = q
+	else:
+		c = wagons[clampi(args[0].to_int() - 1, 0, wagons.size() - 1)]
+	return _cmd_tp(PackedStringArray([str(c.x), str(c.z + 4.0)])) + " (wagon at %d, %d, %s; %d wagons)" % [c.x, c.z, world.map.biome_id_at(c), wagons.size()]
 
 
 func _cmd_camps(args: PackedStringArray) -> String:
