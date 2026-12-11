@@ -953,6 +953,48 @@ Layout, six views of the SAME plant in one wide row, same scale, whole object vi
 6. the same harvested patch seen from above at 55 degrees, as the game camera sees it.
 ```
 
+### ref_ziolo_t5_krwawnik_ksiezycowy: krwawnik księżycowy, węzeł ziół T5
+Dołącz `biomy/13_biom_bagna.jpg`. Piąta sylwetka ziół: ciemne pierzaste liście i kilka płaskich, bladych „księżyców” kwiatów na różnych wysokościach.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE harvestable
+plant node from that world: a stylized fantasy "moon yarrow" plant (a very rare night-blooming healing
+herb picked for the strongest potions) for a cozy fantasy MMO seen from a top-down 3/4 camera. It is
+the fifth-tier herb, cut with a sickle. The earlier herbs are a low green cushion with small white-and-
+yellow chamomile daisies, a grey-green rosette with upright violet sage spikes, a goblet-shaped bush
+with one flat golden-yellow flower cap and a rosette with a few tall stalks carrying big shaggy orange
+flowers, so this one must have its own shape and colour and from above it must read instantly as a
+different, much more precious, slightly magical herb.
+
+The node: about 0.8 m wide and 0.8 m tall. At the bottom a loose mound of long feathery, finely
+divided leaves of deep blue-green, almost teal, arching outward like fern fronds. From the mound rise
+6-8 thin stiff dark blue-grey stalks of clearly different heights. Each stalk ends in ONE flat round
+flower plate, like a small table or a full moon lying flat: a disc 14-18 cm across made of many tiny
+tightly packed pale silver-white flowers with a faint cool blue tint, slightly domed, with a thin ring
+of tiny branches underneath. The discs are separate, do not touch, sit at different heights and face
+straight up, so from above the plant looks like several pale moons floating over dark teal fronds.
+The centre of each disc glows very softly with cool moonlight. One or two stalks carry a small closed
+grey-blue bud cluster instead. At the foot there is a small patch of bare dark grey-brown soil. Only
+the flower discs glow softly; no sparkles, no light rays, no floating particles, no moths, no tools,
+no ground, no grass around, no stones, no water.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes (each flower disc is one thick
+faceted plate with a bumpy top, not single tiny flowers; fronds are simple faceted feather shapes with
+a few big lobes), flat-shaded facets, limited palette (3 deep blue-greens for the fronds, 2 dark
+blue-greys for the stalks, 3 pale silver-whites with a blue tint for the discs, 1 pale straw for cut
+ends, 1 dark grey-brown for the soil), warm sunlight from the upper left, soft shading. Plain mid grey
+background so the pale discs stay readable, no scenery, no text, no labels, no watermark.
+
+Layout, six views of the SAME plant in one wide row, same scale, whole object visible in each:
+1. front view (straight on, eye level),
+2. side view (rotated 90 degrees),
+3. view from above at 55 degrees, as the game camera sees it,
+4. the same plant half harvested: about half of the stalks are cut off low leaving short blue-grey
+   stubs with pale cut ends and the fronds on that side are trimmed, the other half is untouched,
+5. the plant fully harvested, front view: only short blue-grey stubs with pale cut ends of uneven
+   height, a few short trimmed fronds on the soil and one fallen pale flower disc lying beside,
+6. the same harvested patch seen from above at 55 degrees, as the game camera sees it.
+```
+
 ## 4d. Zwierzęta T1–T6 (robione kodem w Blenderze, z kośćmi i animacjami, D-299)
 
 Drabinka: zając T1, jeleń T2, dzik T3, wilk T4, niedźwiedź T5, żubr T6. Każde zwierzę to **dwa obrazki**:
