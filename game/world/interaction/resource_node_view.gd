@@ -9,7 +9,7 @@ const ORE_MODEL := "res://assets/models/ore_node.glb"
 ## Seconds for one breath of a pulsing vein glow (mythril).
 const GLOW_PULSE_PERIOD := 2.6
 
-## data/visuals.json "node_models": shape -> {biome id or "default" -> decor_models kind}.
+## data/visuals.json "node_models": node id or shape -> {biome id or "default" -> decor_models kind}.
 static var models: Dictionary = {}
 
 var state: ResourceNodeState
@@ -140,7 +140,7 @@ func _add_box(parent: Node3D, size: Vector3, pos: Vector3, color: Color) -> Mesh
 
 ## A tree of this biome (bigger with the tier) and its stump; false when the data names no model.
 func _build_tree(def: NodeDef) -> bool:
-	var looks: Dictionary = models.get("tree", {})
+	var looks: Dictionary = models.get(String(def.id), models.get("tree", {})) # species per tier, else by biome
 	var kind := str(looks.get(biome, looks.get("default", "")))
 	if kind == "":
 		return false

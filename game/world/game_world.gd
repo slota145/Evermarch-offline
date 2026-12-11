@@ -997,7 +997,7 @@ func _build_environment() -> void:
 
 # --- Dev commands ------------------------------------------------------------
 
-const DEV_COMMANDS: PackedStringArray = ["groundtile", "tp", "speed", "pos", "give", "items", "clearbag", "resetnodes", "save", "wipesave",
+const DEV_COMMANDS: PackedStringArray = ["groundtile", "tp", "speed", "pos", "give", "items", "clearbag", "resetnodes", "deplete", "tpnode", "save", "wipesave",
 	"silver", "market", "book", "skiptime", "traders", "marketreset",
 	"agents", "agent", "tpagent", "econ", "agentsim", "agentviews", "agentpanel",
 	"chars", "newchar", "switchchar", "activity", "invite", "dismiss", "party",
@@ -1016,6 +1016,8 @@ func _register_dev_commands() -> void:
 	DevConsole.register("items", _cmd_items, "List item ids (optional filter)", "[filter]")
 	DevConsole.register("clearbag", _cmd_clearbag, "Empty the bag")
 	DevConsole.register("resetnodes", _cmd_resetnodes, "Refill all resource nodes")
+	DevConsole.register("deplete", _cmd_deplete, "Empty resource nodes near the player (felled trees, mined veins)", "[radius m]")
+	DevConsole.register("tpnode", _cmd_tpnode, "Teleport next to the nearest resource node of a type", "<node id, e.g. tree_t1>")
 	DevConsole.register("save", _cmd_save, "Save the world now")
 	DevConsole.register("wipesave", _cmd_wipesave, "Delete the save file (takes effect on next start)")
 	DevConsole.register("silver", _cmd_silver, "Add silver (negative = remove)", "<amount>")
@@ -1155,6 +1157,35 @@ func _cmd_resetnodes(_args: PackedStringArray) -> String:
 	for n: ResourceNodeState in world.nodes.values():
 		n.refill()
 	return "%d nodes refilled" % world.nodes.size()
+
+
+func _cmd_deplete(args: PackedStringArray) -> String:
+	var r := args[0].to_float() if args.size() > 0 and args[0].is_valid_float() else 6.0
+	var here := _flat(player.global_position)
+	var count := 0
+	for n: ResourceNodeState in world.nodes.values():
+		if not n.is_depleted() and _flat(n.position).distance_to(here) <= r:
+			while n.harvest(world.sim_time):
+				pass
+			count += 1
+	return "%d nodes depleted within %.0f m" % [count, r]
+
+
+func _cmd_tpnode(args: PackedStringArray) -> String:
+	if args.is_empty():
+		return "Usage: tpnode <node id>"
+	var here := _flat(player.global_position)
+	var best: ResourceNodeState = null
+	for n: ResourceNodeState in world.nodes.values():
+		if String(n.def.id) == args[0] and (best == null or _flat(n.position).distance_to(here) < _flat(best.position).distance_to(here)):
+			best = n
+	if best == null:
+		return "No node %s" % args[0]
+	interaction.cancel()
+	player.stop()
+	teleport_player(best.position + Vector3(1.6, 0.0, 1.6))
+	camera_rig.snap_to_target()
+	return "Next to %s %s at %s" % [best.def.id, best.uid, best.position]
 
 
 func _cmd_save(_args: PackedStringArray) -> String:

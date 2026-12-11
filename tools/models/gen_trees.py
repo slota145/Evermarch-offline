@@ -42,8 +42,8 @@ def bezier(a, b, c, steps):
     return [a.lerp(b, t).lerp(b.lerp(c, t), t) for t in (i / steps for i in range(steps + 1))]
 
 
-def limb(bm, rng, pts, radii, sides, twist=0.0, rough=0.12, squash=None):
-    """A faceted tube along pts; the last point is a tip. Returns nothing, paints bark."""
+def limb(bm, rng, pts, radii, sides, twist=0.0, rough=0.12, squash=None, pal=BARK, base=None):
+    """A faceted tube along pts; the last point is a tip. Paints bark (`base`: (height, palette) below it)."""
     rings = []
     for i, p in enumerate(pts[:-1]):
         t = (pts[i + 1] - pts[max(i - 1, 0)]).normalized()
@@ -71,10 +71,11 @@ def limb(bm, rng, pts, radii, sides, twist=0.0, rough=0.12, squash=None):
     bm.normal_update()
     for f in faces:
         n = f.normal if f.normal.dot(f.calc_center_median() - pts[len(pts) // 2]) >= 0.0 else -f.normal
-        paint(bm, f, tone(rng, BARK, n, 0.22, 0.25))
+        low = base is not None and f.calc_center_median().z < base[0] * rng.uniform(0.75, 1.25)
+        paint(bm, f, tone(rng, base[1] if low else pal, n, 0.22, 0.25))
 
 
-def clump(bm, rng, centre, radius, flat=0.74):
+def clump(bm, rng, centre, radius, flat=0.74, pal=LEAF):
     """A leaf cushion: a bumpy faceted blob, domed on top, flatter and darker below."""
     made = bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
     spin = rng.uniform(0.0, math.tau)
@@ -93,11 +94,11 @@ def clump(bm, rng, centre, radius, flat=0.74):
         # painted light carries the shape: the game's midday sun lights every top face alike
         k = 0.5 * n.dot(SUN) + 0.35 * n.z + 0.35 * (f.calc_center_median().z - centre.z) / radius
         k = max(-1.0, min(1.0, k - 0.5 + rng.uniform(-0.2, 0.2))) # the core is the shade between the leaves
-        c = LEAF["mid"].lerp(LEAF["light"], k) if k > 0.0 else LEAF["mid"].lerp(LEAF["dark"], -k)
+        c = pal["mid"].lerp(pal["light"], k) if k > 0.0 else pal["mid"].lerp(pal["dark"], -k)
         paint(bm, f, c * shade)
 
 
-def leaves(bm, rng, centre, radius, count, flat=0.74):
+def leaves(bm, rng, centre, radius, count, flat=0.74, pal=LEAF):
     """Flat leaves laid on a cushion like shingles, tips pointing out and down; their edges make the outline."""
     spin = rng.uniform(0.0, math.tau)
     for _ in range(count):
@@ -116,7 +117,7 @@ def leaves(bm, rng, centre, radius, count, flat=0.74):
         right = bm.verts.new(p + side * width * 0.5 + n * size * 0.14)
         k = 0.45 * n.dot(SUN) + 0.3 * n.z + 0.4 * (p.z - centre.z) / radius + 0.1 + rng.uniform(-0.3, 0.3)
         k = max(-1.0, min(1.0, k))
-        c = LEAF["mid"].lerp(LEAF["light"], k) if k > 0.0 else LEAF["mid"].lerp(LEAF["dark"], -k)
+        c = pal["mid"].lerp(pal["light"], k) if k > 0.0 else pal["mid"].lerp(pal["dark"], -k)
         paint(bm, bm.faces.new((base, left, tip)), c)
         paint(bm, bm.faces.new((base, tip, right)), c * 0.93)
 

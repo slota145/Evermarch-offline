@@ -21,6 +21,7 @@ Po zmianie `.glb` uruchom `godot --headless --path game --import`.
 | `fences.glb` (`gen_fences.py`, referencja `concept-art/referencje/ref_plot.jpg`) | `Fence_{Straight,Crooked,Broken,Corner,Post}` | ~320 / ~320 / ~500 / ~250 / ~70 |
 | `game/assets/nature/rocks/*.glb` (`gen_rocks.py`, referencja `concept-art/referencje/ref_klif_wyzyny_*.jpg`, podgląd `concept-art/models/cliff_rocks_sheet.png`) | `Cliff_Wall_1-3`, `Canyon_Wall_1-3`, `Snow_Wall_1-3` (segment ściany 4,2 × 3 m) | 210–340 |
 | `game/assets/nature/trees/Oak_1-3.glb`, `Oak_Stump_1-3.glb` (pniak po ścięciu, ~110) (`gen_trees.py`, referencja `concept-art/referencje/ref_drzewo_dab.jpg`, podgląd `concept-art/models/dab_arkusz.png`) | pień z korzeniami, konary, 7 kęp oblepionych płaskimi liśćmi | ~2550 |
+| `game/assets/nature/trees/Birch_1-3.glb`, `Birch_Stump_1-3.glb` (`gen_node_trees.py`, drewno T1, referencja `concept-art/referencje/ref_drzewo_t1_brzoza.jpg`, podgląd `concept-art/models/brzoza_arkusz.png`) | biały pień z czarnymi kreskami, ciemna nasada z korzeniami, gałęzie, 5–6 okrągłych kęp; pniak ze ściętym czołem | ~1900 / ~250 |
 
 Konwencje: płaskie cieniowanie, kolory w kolorach wierzchołków (atrybut `Col`, bez UV i tekstur),
 jeden materiał na obiekt (`Rock` / `Ore`) – w grze materiały i tak podmienia kod.

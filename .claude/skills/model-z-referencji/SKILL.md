@@ -144,6 +144,14 @@ kamera gry 55°, **goły pień z konarami**. Kępy korony mają być osobne i po
 `decor_model.gdshaderinc`, D-258), więc korony mogą być szerokie jak na konceptach. Nie zmniejszaj drzew,
 żeby nie zasłaniały – autor woli duże.
 
+**Gatunki drewna T1–T6 (D-263)** robisz w `tools/models/gen_node_trees.py` (helpery z `gen_trees.py`, paleta
+przez `pal=`): funkcja gatunku zwraca `(drzewo, pniak)`; układ losuj z osobnego `Random`, żeby pniak k miał te
+same korzenie co drzewo k. W pniu daj dodatkowe pierścienie na wysokości cięcia (0,25 i 0,5 m), inaczej pniak
+to jeden stożek. Podłączenie: rodzaj w `decor_models` (`models` + `stumps`) i `node_models["tree_tN"]`.
+Oglądanie w grze: `tpnode tree_tN;deplete 4;tpnode tree_tN` w `shot.sh`. Brzoza (okrągłe kępy z referencji):
+liście `round_leaves` leżą płasko (czubek odstaje 6–14%), bo „spódnica” z dębu robiła z kul postrzępione grzyby;
+kreski kory to osobne paski 2-trójkątne 1 cm nad korą, malowanie pojedynczych ścian pnia było za grube.
+
 **Co nie zadziałało po drodze:** same gładkie kępy (wyglądały jak kulki), kolory wprost z referencji (blado),
 cieniowanie liczone tylko z normalnej (płasko z góry), zmniejszanie drzewa zamiast okna.
 
