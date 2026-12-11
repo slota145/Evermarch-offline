@@ -993,36 +993,50 @@ func _f(key: String, default: float) -> float:
 func describe_task(a: Agent) -> String:
 	match a.task:
 		&"travel":
-			return "→ " + ("rynek" if a.task_info == "market" else ("warsztat" if a.task_info == "station" else "węzeł"))
+			var where := "TASK_TO_NODE"
+			if a.task_info == "market":
+				where = "TASK_TO_MARKET"
+			elif a.task_info == "station":
+				where = "TASK_TO_STATION"
+			return _t(where)
 		&"gather":
-			return "zbiera (%d)" % a.task_amount
+			return _t("TASK_GATHER") % a.task_amount
 		&"trip":
-			return "wyprawa: %d× %s" % [a.task_amount, a.task_info]
+			return _t("TASK_TRIP") % [a.task_amount, _item_label(StringName(a.task_info))]
 		&"craft":
-			return "wytwarza %d× %s" % [a.task_amount, a.task_info]
-		&"trade":
-			return "handluje"
+			return _t("TASK_CRAFT") % [a.task_amount, _recipe_label(StringName(a.task_info))]
 		&"caravan":
-			return "karawana → %s" % (a.task_info if a.task_info != "home" else String(a.city))
-		&"offline":
-			return "offline"
-		&"break":
-			return "przerwa"
-		&"wait":
-			return "czeka"
-		&"work":
-			return "praca dorywcza"
+			var dest := a.city if a.task_info == "home" else StringName(a.task_info)
+			return _t("TASK_CARAVAN") % _city_label(dest)
 		&"rest":
-			return "odpoczywa" if a.task_info != "no_tool" else "brak narzędzia"
-		&"follow":
-			return "w drużynie"
-		&"fight":
-			return "walczy"
+			return _t("TASK_NO_TOOL" if a.task_info == "no_tool" else "TASK_REST")
 		&"patrol":
-			return "poluje" if not is_bandit(a) else "czai się"
-		&"dead":
-			return "poległ"
+			return _t("TASK_LURK" if is_bandit(a) else "TASK_HUNT")
+		&"trade", &"offline", &"break", &"wait", &"work", &"follow", &"fight", &"dead":
+			return _t("TASK_" + String(a.task).to_upper())
 	return String(a.task)
+
+
+func _t(key: String) -> String:
+	return TranslationServer.translate(key)
+
+
+func _item_label(id: StringName) -> String:
+	var def := data.item(id)
+	return _t(def.name_key()) if def else String(id)
+
+
+## Craft tasks store the recipe id: name its first output.
+func _recipe_label(id: StringName) -> String:
+	var r: RecipeDef = data.recipes.get(id)
+	if r and not r.outputs.is_empty():
+		return _item_label(r.outputs.keys()[0])
+	return _item_label(id)
+
+
+func _city_label(id: StringName) -> String:
+	var c: CityDef = data.cities.get(id)
+	return _t(c.name_key()) if c else String(id)
 
 
 ## Multi-line report for the dev inspector.

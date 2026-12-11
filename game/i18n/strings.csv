@@ -167,17 +167,36 @@ MARKET_REMOTE_BOUGHT,Rynek: kupiono %d× %s – czeka do odebrania,Market: bough
 MARKET_EXPIRED,Rynek: zlecenie wygasło (%s),Market: order expired (%s)
 MARKET_BOOK_LINE,%d srebra × %d szt.,%d silver × %d pcs
 AGENT_TAP,%s – %s T%d,%s – %s T%d
-PROF_WOODCUTTER,drwal,woodcutter
-PROF_QUARRIER,łamacz kamienia,quarrier
-PROF_MINER,górnik,miner
-PROF_SAWYER,tracz,sawyer
-PROF_MASON,kamieniarz,mason
-PROF_SMELTER,hutnik,smelter
-PROF_TOOLSMITH,kowal narzędzi,toolsmith
-PROF_HARVESTER,zbieracz włókna,fiber harvester
-PROF_HERBALIST,zielarz,herbalist
-PROF_WEAVER,tkacz,weaver
-PROF_TANNER,garbarz,tanner
+PROF_WOODCUTTER,Drwal,Woodcutter
+PROF_QUARRIER,Łamacz kamienia,Quarrier
+PROF_MINER,Górnik,Miner
+PROF_SAWYER,Tracz,Sawyer
+PROF_MASON,Kamieniarz,Mason
+PROF_SMELTER,Hutnik,Smelter
+PROF_TOOLSMITH,Kowal narzędzi,Toolsmith
+PROF_HARVESTER,Zbieracz włókna,Fiber harvester
+PROF_HERBALIST,Zielarz,Herbalist
+PROF_WEAVER,Tkacz,Weaver
+TASK_TO_MARKET,→ rynek,→ market
+TASK_TO_STATION,→ warsztat,→ workshop
+TASK_TO_NODE,→ złoże,→ resource node
+TASK_GATHER,zbiera (%d),gathering (%d)
+TASK_TRIP,wyprawa: %d× %s,expedition: %d× %s
+TASK_CRAFT,wytwarza %d× %s,crafting %d× %s
+TASK_CARAVAN,karawana → %s,caravan → %s
+TASK_TRADE,handluje,trading
+TASK_OFFLINE,offline,offline
+TASK_BREAK,przerwa,on a break
+TASK_WAIT,czeka,waiting
+TASK_WORK,praca dorywcza,odd jobs
+TASK_REST,odpoczywa,resting
+TASK_NO_TOOL,brak narzędzia,no tool
+TASK_FOLLOW,w drużynie,in your party
+TASK_FIGHT,walczy,fighting
+TASK_HUNT,poluje,hunting
+TASK_LURK,czai się,lurking
+TASK_DEAD,poległ,fallen
+PROF_TANNER,Garbarz,Tanner
 MENU_CHARACTERS,Postacie,Characters
 PAUSE_CHARACTERS,Postacie,Characters
 COMMON_CANCEL,Anuluj,Cancel
@@ -574,7 +593,7 @@ ITEM_OX_T3,Wół T3,Ox T3
 ITEM_OX_T4,Wół T4,Ox T4
 ITEM_OX_T5,Wół T5,Ox T5
 ITEM_OX_T6,Wół T6,Ox T6
-PROF_BREEDER,hodowca,breeder
+PROF_BREEDER,Hodowca,Breeder
 CATEGORY_MOUNT,wierzchowiec,mount
 EQUIP_SLOT_MOUNT,Wierzch.,Mount
 HUD_MOUNT,Dosiądź,Mount
@@ -583,7 +602,7 @@ MOUNT_NONE,Załóż wierzchowca w ekwipunku (slot Wierzch.).,Equip a mount first
 MOUNT_IN_COMBAT,Nie możesz dosiąść wierzchowca w walce.,You can't mount up in combat.
 DEATH_MOUNT_LOST,Twój wierzchowiec (%s) uciekł – stracony.,Your mount (%s) ran off – it's lost.
 GEAR_MOUNT,"jazda ×%.2f szybciej, udźwig +%.0f kg","riding ×%.2f speed, carry +%.0f kg"
-PROF_MERCHANT,kupiec,merchant
+PROF_MERCHANT,Kupiec,Merchant
 HUD_MOUNTING,Dosiadanie…,Mounting…
 SKILL_BATTLEAXE_AUTO,Cios toporem,Axe strike
 SKILL_BATTLEAXE_CHOP,Rąbnięcie,Chop
@@ -784,7 +803,7 @@ POTION_SHORT_CLEANSE,Oczyszcz.,Cleanse
 BAG_POTION_SLOT,Do slotu %d,To slot %d
 CATEGORY_POTION,mikstura,potion
 STATION_ALCHEMY,Stół alchemika,Alchemy table
-PROF_ALCHEMIST,alchemik,alchemist
+PROF_ALCHEMIST,Alchemik,Alchemist
 STAT_ARMOR_PCT,pancerz +%.0f%%,armor +%.0f%%
 STAT_RESIST_PCT,odporność magiczna +%.0f%%,magic resist +%.0f%%
 POTION_DESC,%s (odnowienie %.0f s),%s (cooldown %.0f s)
