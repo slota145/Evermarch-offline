@@ -24,6 +24,18 @@ if name_filter:
             o.hide_render = True
     meshes = [o for o in meshes if name_filter in o.name]
 
+# Painted models keep sRGB values in the vertex colours (the game converts them): do the same here.
+for mat in bpy.data.materials:
+    if not mat.use_nodes:
+        continue
+    for node in list(mat.node_tree.nodes):
+        if node.type in ("VERTEX_COLOR", "ATTRIBUTE"):
+            for link in list(node.outputs["Color"].links):
+                gamma = mat.node_tree.nodes.new("ShaderNodeGamma")
+                gamma.inputs["Gamma"].default_value = 2.2
+                mat.node_tree.links.new(node.outputs["Color"], gamma.inputs["Color"])
+                mat.node_tree.links.new(gamma.outputs["Color"], link.to_socket)
+
 lo = Vector((1e9, 1e9, 1e9))
 hi = Vector((-1e9, -1e9, -1e9))
 total = 0
