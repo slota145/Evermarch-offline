@@ -86,3 +86,11 @@ func test_offhand_places() -> void:
 	assert_eq(Outfit.offhand_place(&"torch_t3", false, true), &"", "put away for work")
 	assert_eq(Outfit.offhand_place(&"book_t4", false), &"belt_back")
 	assert_eq(Outfit.offhand_place(&"", true), &"")
+
+
+func test_two_handed_carried_on_back() -> void:
+	assert_eq(Outfit.weapon_node(&"battleaxe", 2), &"battleaxe_t2")
+	assert_eq(Outfit.carry_slot(&"battleaxe_t2"), &"back_weapon")
+	assert_eq(Outfit.carry_slot(&"hammer_t6"), &"back_weapon")
+	assert_eq(Outfit.carry_slot(&"spear_t1"), &"back_spear")
+	assert_eq(Outfit.weapon_node(&"bow", 3), &"", "no bow model yet")

@@ -16,7 +16,10 @@ const STAFFS: Array[StringName] = [&"fire_staff", &"frost_staff", &"holy_staff",
 const HELD_TOOLS: Array[StringName] = [&"axe", &"pickaxe", &"sickle"]
 const MAX_TOOL_TIER := 6
 ## Weapons with a model, and where each is carried outside a fight (CharacterModel.PLACES).
-const CARRY: Dictionary[StringName, StringName] = {&"sword": &"belt_left", &"dagger": &"belt_right"}
+const CARRY: Dictionary[StringName, StringName] = {
+	&"sword": &"belt_left", &"dagger": &"belt_right",
+	&"battleaxe": &"back_weapon", &"hammer": &"back_weapon", &"spear": &"back_spear",
+}
 ## Off-hand items with a model (gear_type): [place in a fight, outside it, while a tool is used]
 ## (CharacterModel.PLACES; &"" = not shown). The torch stays lit in the hand, put away only for work.
 const OFFHAND: Dictionary[StringName, Array] = {

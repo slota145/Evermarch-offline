@@ -21,6 +21,8 @@ const PLACES := {
 	&"left_hand": [&"L_Hand", Vector3(-0.022, 0.512, -0.333), Vector3(0.109, 0.935, 0.336), Vector3(-0.447, 0.509, -0.736)],
 	&"left_hand_flat": [&"L_Hand", Vector3(-0.022, 0.512, -0.333), Vector3(0.891, 0.328, -0.314), Vector3(-0.447, 0.509, -0.736)],
 	&"back": [&"Spine02", Vector3(-0.1, 0.70, 0.0), Vector3(0.0, 1.0, 0.0), Vector3(-1.0, 0.0, 0.0)],
+	&"back_weapon": [&"Spine02", Vector3(-0.13, 0.5, 0.12), Vector3(0.0, 0.85, -0.53), Vector3(-1.0, 0.0, 0.0)],
+	&"back_spear": [&"Spine02", Vector3(-0.13, 0.42, 0.1), Vector3(0.0, 0.94, -0.34), Vector3(-1.0, 0.0, 0.0)],
 	&"belt_back": [&"Spine02", Vector3(-0.115, 0.56, 0.07), Vector3(0.0, 1.0, 0.0), Vector3(-1.0, 0.0, 0.0)],
 }
 const HEIGHT := 1.8

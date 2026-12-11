@@ -219,6 +219,7 @@ lica (sprawdzaj normalne: środek ściany minus środek siatki · normalna > 0 d
 Lewa ręka (`PLACES`: `left_forearm`, `left_hand`, `left_hand_flat`, `back`, `belt_back`): kierunki dla dłoni licz
 odwrotnym obrotem kości z klatki idle (poza spoczynkowa to A-poza), sprawdzaj w Blenderze na idle/attack/run,
 potem `wear shield_t5;pose attack 3;cam 2.5 270`. Kamera z góry skraca pion: pochodnia 50° w górę wygląda na poziomą (oglądaj z boku: `cam 2.5 270 10`).
+Długie bronie renderuj w arkuszu po jednym typie (`--only spear`), bo wiersze nachodzą na siebie.
 Ogień, dym, iskry: nie modeluj ich w siatce (bryłowy płomień wygląda źle), daj efekt w grze (jak `TorchFire`:
 cząsteczki w przestrzeni świata, emiter co klatkę obracany pionowo, bo kierunek cząsteczek jest lokalny).
 

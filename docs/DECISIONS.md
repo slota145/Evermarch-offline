@@ -3,6 +3,12 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-11: Bronie dwuręczne na plecach
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-290 | **Topór bojowy, młot i włócznia T1–T6** w `gen_held_items.py` (wspólne drzewce `shaft`: owijka, pierścienie i okucie wg tieru; T5 fioletowe, T6 jasne ze złotem). Topór: dwustronne ostrze z półksiężycowymi krawędziami, kolec na górze od T2 (T3 złote romby, T4 zawijasy, T5 gwiazdki, T6 złote skrzydła i klejnot), ~1,2–1,4 m, 730–960 trójkątów. Młot: fazowany obuch z obręczami przy obu obuchach, kolec na grzbiecie od T2, boczne kolce od T4, ~1,0–1,2 m, 570–800 trójkątów. Włócznia: ~1,75 m, liściasty grot z graniem, wąsy przy tulei od T3, 500–680 trójkątów. **W walce w prawej dłoni** (jak miecz, D-280; animacja ataku jest na razie jednoręczna), **poza walką na plecach po skosie**: topór i młot obuchem nad lewym ramieniem (`back_weapon`), włócznia prawie pionowo (`back_spear`), przypięte do `Spine02` (`CharacterModel.PLACES`, `Outfit.CARRY`) | D-277 (ankieta autora: broń na plecach/pasie) | Claude |
+
 ## 2026-12-11: Płoty wzdłuż dróg
 
 | # | Decyzja | Uzasadnienie | Źródło |
