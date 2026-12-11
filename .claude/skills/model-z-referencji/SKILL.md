@@ -136,6 +136,8 @@ Lekcje z gwiezdnego żelaza (T5, D-272): gładka bryła z naklejonymi detalami w
 prawdziwe wgłębienia w siatce (krater = wgniecenie + rant + ciemne dno, `pock`), gradient jasności z wysokością
 (ciemniej przy ziemi), kryształy ciemne u nasady i jasne na czubkach, drugi rząd kamieni na pierścieniu.
 Ciemna skała z referencji w grze robi się czarna: środkowy ton ok. 0,42–0,48.
+Świecenie (mythril T6, D-273): ścianom daj `material_index = 1` – generator dopina materiał „Glow”, a gra
+świeci tymi powierzchniami wg `glow`/`glow_pulse` węzła. Biały kamień na śniegu znika: przyciemnij do beżu.
 Każdy tier ma inną sylwetkę i kształt metalu: miedź = okrągły kopiec + kuliste samorodki; żelazo = stożek
 kanciastych słupów (`pillar`) + kostki z fazą (`block`). Niebieskawa skała w grze wychodzi za niebieska:
 odbarwiaj ją. Metal odróżniaj od skały jasnością (ciemny metal, odblask tylko na górze, `top=0.75`).

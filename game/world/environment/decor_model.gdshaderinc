@@ -14,6 +14,7 @@ uniform bool vertex_srgb = false; // colours painted as sRGB values (models from
 uniform float alpha_cut = 0.0;
 uniform float sway = 0.0;
 uniform float snow = 0.0; // white cover on faces looking up (snowy pines)
+uniform float glow = 0.0; // own light of the surface (mythril metal), no light node
 uniform vec2 wind_dir = vec2(0.8, 0.6);
 uniform bool see_through = false; // trees: open a dithered window where they cover the player
 global uniform vec3 player_pos;
@@ -81,6 +82,7 @@ void fragment() {
 		c.rgb = mix(c.rgb, vec3(0.9, 0.94, 0.98), snow * smoothstep(0.55, 0.9, up.y));
 	}
 	ALBEDO = c.rgb;
+	EMISSION = c.rgb * glow;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.1;
 }
