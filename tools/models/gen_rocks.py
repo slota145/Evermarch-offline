@@ -159,7 +159,7 @@ def prism(bm, rng, cx, cy, rx, ry, z0, z1, color_fn, sides=6, taper=0.9, lean=(0
     return faces
 
 
-def stone(bm, rng, cx, cy, rx, ry, z0, z1, color_fn, sides=6, lean=0.0, top=0.6):
+def stone(bm, rng, cx, cy, rx, ry, z0, z1, color_fn, sides=6, lean=0.0, top=0.6, zmax=None):
     """One hewn block like the reference: an irregular polygon that leans back into
     the wall, bulges a little half-way up and ends in a chamfered, tilted top."""
     angles = sorted((k + rng.uniform(-0.32, 0.32)) / sides * math.tau for k in range(sides))
@@ -179,7 +179,7 @@ def stone(bm, rng, cx, cy, rx, ry, z0, z1, color_fn, sides=6, lean=0.0, top=0.6)
             x, y = math.cos(a) * rx * r * scale, math.sin(a) * ry * r * scale
             j = 0.0 if n == 0 else 0.035
             zz = z + (x * tilt[0] + y * tilt[1] if n == len(levels) - 1 else rng.uniform(-j, j))
-            ring.append(bm.verts.new((cx + dx + x + rng.uniform(-j, j), cy + dy + y + rng.uniform(-j, j), min(zz, H - 0.02))))
+            ring.append(bm.verts.new((cx + dx + x + rng.uniform(-j, j), cy + dy + y + rng.uniform(-j, j), min(zz, H - 0.02 if zmax is None else zmax))))
         rings.append(ring)
     faces = []
     for a, b in zip(rings, rings[1:]):
@@ -300,9 +300,24 @@ def wall(rng, pal, color_fn=None, columns=(4, 5), ledges=0.6, sides=5):
     return bm
 
 
+def rim(bm, rng, pal):
+    """The top edge without turf: a row of low blocks astride the line where the
+    plateau's ground begins, standing a little proud of it, so no strip of the
+    terrain's own face shows between the tops of the tall stones."""
+    fn = lambda f: lit(rng, pal, f.normal)
+    count = 2 if SMALL else 5
+    step = 2 * HALF_W / count
+    for k in range(count):
+        cx = -HALF_W + step * (k + 0.5) + rng.uniform(-0.12, 0.12) * step
+        top = H + rng.uniform(0.05, 0.22)
+        stone(bm, rng, cx, EDGE - rng.uniform(0.05, 0.25), step * rng.uniform(0.62, 0.78), rng.uniform(0.42, 0.55),
+              H - rng.uniform(0.7, 1.0), top, fn, 5, rng.uniform(0.0, 0.08), rng.uniform(0.7, 0.85), zmax=top + 0.06)
+
+
 def cliff_wall(seed):
     rng = random.Random(seed)
     bm = wall(rng, STONE)
+    rim(bm, rng, STONE)
     boulders(bm, rng, STONE, rng.randint(2, 3), 6)
     cap(bm, rng, lambda: Vector((1.0, 1.0, 1.0)), SOIL)
     return bm
