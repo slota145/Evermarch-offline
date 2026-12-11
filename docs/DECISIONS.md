@@ -3,6 +3,13 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-11: Wozy przy drogach
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-305 | **Wozy przy drogach** (`SectorBuilder.wagon_spots` / `_wagons`, dane `visuals.json` → `road_wagons`, szansa per biom w `world.json` → `wagons`): co 70 m drogi jedno losowanie (polany 55%, wyżyny 50%, las i pustynia 40%, góry 35%, bagna 25%); wóz kryty albo z sianem stoi 5,6 m od drogi, wzdłuż niej, czasem z kupką towaru (45%) i luźnym kołem (25%). Nie przy mieście (50 m), obozach, wodzie ani w promieniu 14 m od zakrętów i rozstajów dróg; dwa wozy nie bliżej niż 12 m (drogi przy mieście biegną tym samym śladem). Przy obozach bandytów za palisadą czasem wywrócony wóz, towar i koło (ślady napadu, w `camp_looks`). Gracz wpada na wozy i towar. Komenda deweloperska `tpwagon [n]` (przycisk „Do wozu przy drodze”) | Drogi ożywają; wywrócony wóz przy obozie opowiada, kto tu mieszka | Autor (kolejność z listy) / Claude |
+| D-304 | **Zestaw wozów z kodu** (`tools/models/gen_wagons.py` → `wagons.glb`, referencja `ref_woz.jpg`): `Wagon_Covered` (4 koła, tylne większe, plandeka na pałąkach z łatami i ciemnym otworem z przodu, ławka, dyszel; ~1600 trójkątów), `Wagon_Hay` (2 koła, rozchylone burty, kopa siana ze źdźbłami, dyszle na ziemi), `Wagon_Broken` (przechylony na stronę bez koła, połamane deski burty, deski i piasta na ziemi), `Wagon_Spare` (luźne koło), `Wagon_Cargo` (beczka i skrzynia z zestawu obozu, dwa worki). Koła: dzwono z żelazną obręczą, 8 szprych, piasta. **Nazwa „Wagon_Wheel” odpadła**: importer Godota czyta końcówkę `_wheel` jako koło pojazdu (`VehicleWheel3D`) i gra rysowała zamiast koła kryty wóz | Wierne referencji, w budżecie rekwizytu | Claude |
+
 ## 2026-12-11: Ruiny i łuki
 
 | # | Decyzja | Uzasadnienie | Źródło |

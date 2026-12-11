@@ -86,10 +86,11 @@
   "_max_tier": "Highest monster tier (monsters with min_tier above a camp's tier are skipped).",
   "max_tier": 6
  },
- "_biomes": "terraces: how many plateau levels pile up; hills: small bumps (m); mountains/water: share of impassable rock/water; density: resource nodes per sector. ruins: {kind, chance} of a ruin site per sector (visuals.json ruin_sites); fences: {kind, chance} of a fence run per stretch of road (visuals.json fence_runs); signs: decor kind of signposts (default signpost).",
+ "_biomes": "terraces: how many plateau levels pile up; hills: small bumps (m); mountains/water: share of impassable rock/water; density: resource nodes per sector. wagons: {kind, chance} of a wagon per stretch of road (visuals.json road_wagons); ruins: {kind, chance} of a ruin site per sector (visuals.json ruin_sites); fences: {kind, chance} of a fence run per stretch of road (visuals.json fence_runs); signs: decor kind of signposts (default signpost).",
  "biomes": {
   "G": {
    "id": "glade",
+   "wagons": {"kind": "wagon", "chance": 0.55},
    "ruins": {"kind": "ruin", "chance": 0.3},
    "ground": "5f9039",
    "ground2": "77a243",
@@ -128,6 +129,7 @@
   },
   "F": {
    "id": "forest",
+   "wagons": {"kind": "wagon", "chance": 0.4},
    "ruins": {"kind": "ruin", "chance": 0.25},
    "ground": "4a7a34",
    "ground2": "3c6a2e",
@@ -168,6 +170,7 @@
   },
   "H": {
    "id": "highlands",
+   "wagons": {"kind": "wagon", "chance": 0.5},
    "ruins": {"kind": "ruin", "chance": 0.4},
    "ground": "7a7650",
    "ground2": "6c6646",
@@ -204,6 +207,7 @@
   },
   "S": {
    "id": "snow",
+   "wagons": {"kind": "wagon", "chance": 0.35},
    "ruins": {"kind": "ruin_snow", "chance": 0.2},
    "water_look": "ice",
    "ground": "b4bec8",
@@ -237,6 +241,7 @@
   },
   "W": {
    "id": "swamp",
+   "wagons": {"kind": "wagon", "chance": 0.25},
    "ruins": {"kind": "ruin", "chance": 0.15},
    "water_look": "swamp",
    "ground": "4c5c34",
@@ -274,6 +279,7 @@
   },
   "D": {
    "id": "desert",
+   "wagons": {"kind": "wagon", "chance": 0.4},
    "ruins": {"kind": "ruin_sand", "chance": 0.35},
    "water_look": "oasis",
    "ground": "beaaa2",

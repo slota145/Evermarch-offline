@@ -222,6 +222,7 @@ Analiza różnic: `concept-art/README.md` („Biomy: co dzieli grę od tych graf
     i niedźwiedzi (jaskinia, gniazdo, kości) (D-295, D-296)
   - [x] ruiny i łuki: rzadkie skupiska (brama, świątynia, dom) we wszystkich biomach, wersje ze śniegiem
     i z piaskowca (D-300, D-301)
+  - [x] wozy przy drogach (kryty, z sianem, towar, koło) i wywrócony wóz przy obozach bandytów (D-304, D-305)
 - [ ] **6. Drzewa charakterystyczne dla biomu**: wierzby płaczące z korzeniami (bagna), brzozy (polany),
   grube dęby z korzeniami (las), palmy (oazy), sosny w śnieżnych czapach (góry); z paczek CC0, Tripo albo
   modele autora
