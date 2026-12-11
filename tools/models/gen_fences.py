@@ -10,6 +10,9 @@ Objects (each stands on z = 0, a segment runs along X, 2 m from end to end, 1 m 
   Fence_Broken     top rail cracked, bottom rail snapped in the middle
   Fence_Corner     one post with rail stubs along +X and +Y
   Fence_Post       a lone post (ends of a run)
+  Fence_Run, Fence_Run_Crooked, Fence_Run_Broken
+                   pieces of a long fence placed every 2 m: one post at the left end (x = -1)
+                   and rails from -1 to +1, so neighbours share a post; a Fence_Post closes the run
 Colours are painted per face into vertex colours (attribute "Col", sRGB values, flat
 shaded), one material "Wood". Everything is seeded: same output every run.
 """
@@ -232,6 +235,30 @@ def lone_post(mat):
     return make_object("Fence_Post", bm, mat)
 
 
+def run_piece(mat, name, seed, kind):
+    """A piece of a long fence: post at x = -HALF_LEN, rails over the whole 2 m, so the
+    next piece's post carries the other ends (no doubled posts in a run)."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    if kind == "crooked":
+        post(bm, rng, Vector((-HALF_LEN, 0, 0)), lean=Vector((-0.04, 0.03, 0)), height=1.02)
+        rail(bm, rng, -HALF_LEN, HALF_LEN, RAIL_Z[1], RAIL_Y, sag=0.05, tilt=0.05, wobble=0.14)
+        rail(bm, rng, -HALF_LEN, HALF_LEN, RAIL_Z[0], RAIL_Y, sag=-0.03, tilt=-0.06, wobble=0.14)
+    elif kind == "broken":
+        post(bm, rng, Vector((-HALF_LEN, 0, 0)))
+        rail(bm, rng, -HALF_LEN, 0.12, RAIL_Z[1], RAIL_Y, sag=0.01, segs=3)
+        rail(bm, rng, 0.1, HALF_LEN, RAIL_Z[1] - 0.012, RAIL_Y, sag=0.01, segs=3)
+        rail(bm, rng, -HALF_LEN, -0.35, RAIL_Z[0], RAIL_Y, segs=3, caps=(True, False), end_drop=0.1)
+        splinter(bm, rng, Vector((-0.08, RAIL_Y, RAIL_Z[0] - 0.19)), Vector((-0.35, RAIL_Y, RAIL_Z[0] - 0.1)), 0.045, RAIL_Y)
+        rail(bm, rng, HALF_LEN, 0.3, RAIL_Z[0], RAIL_Y, segs=3, caps=(True, False), end_drop=0.2)
+        splinter(bm, rng, Vector((0.04, RAIL_Y, RAIL_Z[0] - 0.32)), Vector((0.3, RAIL_Y, RAIL_Z[0] - 0.2)), 0.045, RAIL_Y)
+    else:
+        post(bm, rng, Vector((-HALF_LEN, 0, 0)))
+        for z in RAIL_Z:
+            rail(bm, rng, -HALF_LEN, HALF_LEN, z, RAIL_Y, sag=0.012)
+    return make_object(name, bm, mat)
+
+
 def render(path):
     """Preview sheet like the reference: front, side and 3/4 views of every piece."""
     names = ["Fence_Straight", "Fence_Crooked", "Fence_Broken", "Fence_Corner"]
@@ -281,7 +308,11 @@ def render(path):
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     mat = material("Wood")
-    for build in (straight, crooked, broken, corner, lone_post):
+    builds = [straight, crooked, broken, corner, lone_post,
+              lambda m: run_piece(m, "Fence_Run", 61, "straight"),
+              lambda m: run_piece(m, "Fence_Run_Crooked", 62, "crooked"),
+              lambda m: run_piece(m, "Fence_Run_Broken", 63, "broken")]
+    for build in builds:
         o = build(mat)
         print("%-15s tris: %d" % (o.name, sum(len(p.vertices) - 2 for p in o.data.polygons)))
     os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)

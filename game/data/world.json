@@ -86,7 +86,7 @@
   "_max_tier": "Highest monster tier (monsters with min_tier above a camp's tier are skipped).",
   "max_tier": 6
  },
- "_biomes": "terraces: how many plateau levels pile up; hills: small bumps (m); mountains/water: share of impassable rock/water; density: resource nodes per sector.",
+ "_biomes": "terraces: how many plateau levels pile up; hills: small bumps (m); mountains/water: share of impassable rock/water; density: resource nodes per sector. fences: {kind, chance} of a fence run per stretch of road (visuals.json fence_runs).",
  "biomes": {
   "G": {
    "id": "glade",
@@ -111,6 +111,7 @@
     "boar": 2,
     "deer": 2
    },
+   "fences": {"kind": "fence", "chance": 0.5},
    "decor": {
     "cliff_wall_glade": 1600,
     "water_rock": 10,
@@ -148,6 +149,7 @@
     "deer": 2,
     "bear": 1
    },
+   "fences": {"kind": "fence", "chance": 0.2},
    "decor": {
     "cliff_wall_forest": 1600,
     "water_rock": 12,
@@ -184,6 +186,7 @@
     "bear": 1,
     "bandit_warrior": 1
    },
+   "fences": {"kind": "fence", "chance": 0.35},
    "decor": {
     "cliff_wall": 1600,
     "water_rock": 10,
@@ -216,6 +219,7 @@
     "wolf": 3,
     "bear": 1
    },
+   "fences": {"kind": "fence_snow", "chance": 0.3},
    "decor": {
     "snow_wall": 1600,
     "pebble": 120,
@@ -248,6 +252,7 @@
     "bandit": 1,
     "deer": 2
    },
+   "fences": {"kind": "fence", "chance": 0.08},
    "decor": {
     "cliff_wall_swamp": 1600,
     "reed": 240,

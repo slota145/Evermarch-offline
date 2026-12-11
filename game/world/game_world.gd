@@ -92,6 +92,7 @@ func _ready() -> void:
 	_build_environment()
 	SectorBuilder.wind = world.data.visuals.get("wind", {})
 	SectorBuilder.decor_models = world.data.visuals.get("decor_models", {})
+	SectorBuilder.fence_runs = world.data.visuals.get("fence_runs", {})
 	MonsterView.models = world.data.visuals.get("monster_models", {})
 	ResourceNodeView.models = world.data.visuals.get("node_models", {})
 	MonsterView.preload_models()

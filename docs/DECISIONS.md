@@ -3,6 +3,13 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-11: Płoty wzdłuż dróg
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-286 | **Ciągi płotów przy drogach** (`SectorBuilder._fences`): każdy prosty odcinek drogi dzielony na bloki po 36 m, w bloku rzut ziarnem (nie per sektor, więc sąsiednie sektory się zgadzają) o szansie z `world.json` → biom `fences` {kind, chance}: polany 0,5, wyżyny 0,35, góry 0,3 (`fence_snow`, ośnieżony), las 0,2, bagna 0,08, pustynia brak. Ciąg ma 3–8 przęseł po 2 m, 3,9 m (+/-) od osi drogi, po losowej stronie, żerdziami do drogi; ok. 22% krzywych, 10% połamanych, na końcu sam słupek. Ciąg odpada w całości, gdy słupek stałby poza terenem do chodzenia, przy wodzie, bliżej niż 34 m od miasta, na innej drodze albo na stopniu > 0,7 m. Na pochyłości przęsło jest ścięte (słupki pionowo, żerdzie wzdłuż stoku). Parametry w `visuals.json` → `fence_runs`. **Gracz wpada na płot** (cienkie pudło na przęsło), symulacja i agenci go nie widzą (jak pnie drzew) | Pierwsze „rzeczy ludzkie” z grafik (punkt 5 G2) przy tym, co już mamy: drogach. Krótkie ciągi zostawiają przejścia | Autor (kolejność) / Claude |
+| D-285 | **Przęsła do ciągów** w `gen_fences.py`: `Fence_Run`, `Fence_Run_Crooked`, `Fence_Run_Broken` mają jeden słupek na początku (x = −1) i żerdzie na całe 2 m, więc sąsiednie przęsła dzielą słupek (stare segmenty z dwoma słupkami dawały w rzędzie podwójne słupki). Model z innego katalogu i jeden obiekt z zestawu: ścieżka `res://...glb#NazwaObiektu` w `decor_models` | Ciąg wygląda jak jeden płot | Claude |
+
 ## 2026-12-11: Tarcza, pochodnia i księga w lewej ręce
 
 | # | Decyzja | Uzasadnienie | Źródło |

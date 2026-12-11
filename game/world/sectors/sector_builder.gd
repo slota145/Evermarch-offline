@@ -69,6 +69,9 @@ static var _decor_meshes: Dictionary = {}
 ## water, tint}}. Several models split the kind into parts "kind#i". Set before
 ## the streamer starts; only read afterwards (worker threads).
 static var decor_models: Dictionary = {}
+## Fence runs along roads (data/visuals.json "fence_runs"); each biome's "fences" in
+## world.json says which decor kind and how often. Set before the streamer starts.
+static var fence_runs: Dictionary = {}
 const MODEL_ROOT := "res://assets/nature/"
 
 
@@ -312,6 +315,8 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 		else:
 			for v in variants:
 				decor["%s#%d" % [kind, v]] = lists[v]
+	var fence_solids := PackedFloat32Array()
+	_fences(map, rect, seed_value, decor, fence_solids)
 	var water_types := PackedColorArray()
 	if water:
 		water_types.resize((WATER_GRID + 1) * (WATER_GRID + 1))
@@ -321,7 +326,8 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 				var wb := map.biome_at(Vector3(rect.position.x + i * cell, 0, rect.position.y + j * cell))
 				water_types[j * (WATER_GRID + 1) + i] = WATER_TYPES.get(str(wb.get("water_look", "")), Color(0, 0, 0))
 	var out := {"sector": s, "n": n, "water_types": water_types, "origin": rect.position, "heights": heights, "colors": colors,
-		"layers0": layers0, "layers1": layers1, "water": water, "decor": decor, "solids": solids, "wall_solids": wall_solids}
+		"layers0": layers0, "layers1": layers1, "water": water, "decor": decor, "solids": solids, "wall_solids": wall_solids,
+		"fence_solids": fence_solids}
 	_mesh_arrays(out)
 	# Decor as ready MultiMesh buffers: {part: PackedFloat32Array}.
 	var buffers := {}
@@ -527,8 +533,9 @@ static func build(data: Dictionary, world: WorldState, decor_colors: Dictionary)
 		root.add_child(_multimesh(part.get_slice("@", 0), buffers[part], decor_colors)) # "kind#variant@chunk"
 	var solids: PackedFloat32Array = data.get("solids", PackedFloat32Array())
 	var wall_solids: PackedFloat32Array = data.get("wall_solids", PackedFloat32Array())
-	if not solids.is_empty() or not wall_solids.is_empty():
-		root.add_child(_solids(solids, wall_solids))
+	var fence_solids: PackedFloat32Array = data.get("fence_solids", PackedFloat32Array())
+	if not solids.is_empty() or not wall_solids.is_empty() or not fence_solids.is_empty():
+		root.add_child(_solids(solids, wall_solids, fence_solids))
 	return root
 
 
@@ -536,7 +543,8 @@ static func build(data: Dictionary, world: WorldState, decor_colors: Dictionary)
 ## cylinders for decor (tree trunks, boulders, cacti) and a box per cliff wall segment
 ## (the stones of a wall stand in front of the ground the simulation blocks).
 ## Shapes without nodes: there are hundreds.
-static func _solids(solids: PackedFloat32Array, wall_solids: PackedFloat32Array) -> StaticBody3D:
+static func _solids(solids: PackedFloat32Array, wall_solids: PackedFloat32Array,
+		fence_solids: PackedFloat32Array = PackedFloat32Array()) -> StaticBody3D:
 	var body := StaticBody3D.new()
 	body.name = "DecorSolids"
 	body.collision_layer = PhysicsLayers.WORLD
@@ -565,7 +573,114 @@ static func _solids(solids: PackedFloat32Array, wall_solids: PackedFloat32Array)
 		var owner := body.create_shape_owner(body)
 		body.shape_owner_add_shape(owner, shapes[key])
 		body.shape_owner_set_transform(owner, Transform3D(basis, centre))
+	# Fence pieces: a thin box along each piece (x, y, z, yaw, length).
+	for i in range(0, fence_solids.size(), 5):
+		var key := -100000 - roundi(fence_solids[i + 4] * 10.0)
+		if not shapes.has(key):
+			var fbox := BoxShape3D.new()
+			fbox.size = Vector3(fence_solids[i + 4], FENCE_SOLID_HEIGHT, FENCE_SOLID_DEPTH)
+			shapes[key] = fbox
+		var owner := body.create_shape_owner(body)
+		body.shape_owner_add_shape(owner, shapes[key])
+		body.shape_owner_set_transform(owner, Transform3D(Basis(Vector3.UP, fence_solids[i + 3]),
+			Vector3(fence_solids[i], fence_solids[i + 1] + FENCE_SOLID_HEIGHT * 0.5 - 0.3, fence_solids[i + 2])))
 	return body
+
+
+const FENCE_SOLID_HEIGHT := 1.6
+const FENCE_SOLID_DEPTH := 0.35
+
+
+## Fence runs along the roads of sector `rect` (pure, worker thread). Every straight
+## stretch of road is cut into blocks of `block` metres; a seeded roll per block (not
+## per sector, so neighbours agree) decides whether a run of `run` pieces stands there,
+## on which side and how far in. Pieces are 2 m with a post at their start; a lone post
+## closes the run. The kind's model list: straight, crooked, broken piece, lone post.
+## A run is dropped whole when any post would stand off walkable ground, near water or
+## a city, on another road, or the ground under a piece is too steep.
+static func _fences(map: WorldMap, rect: Rect2, seed_value: int, decor: Dictionary, fence_solids: PackedFloat32Array) -> void:
+	if fence_runs.is_empty():
+		return
+	var block := float(fence_runs.get("block", 40.0))
+	var run: Array = fence_runs.get("run", [3, 7])
+	var offset := float(fence_runs.get("offset", 3.8))
+	var crooked := float(fence_runs.get("crooked", 0.2))
+	var broken := float(fence_runs.get("broken", 0.1))
+	var city_clear := float(fence_runs.get("city_clear", 34.0))
+	var max_step := float(fence_runs.get("max_step", 0.7))
+	var pitch := 2.0
+	var area := rect.grow(block)
+	var rng := RandomNumberGenerator.new()
+	var roads := map.roads()
+	for ri in roads.size():
+		var line := roads[ri]
+		for si in line.size() - 1:
+			var a := line[si]
+			var b := line[si + 1]
+			var seg := Rect2(a, Vector2.ZERO).expand(b)
+			if not seg.intersects(area):
+				continue
+			var length := a.distance_to(b)
+			var dir := (b - a) / length
+			for bi in int(length / block):
+				rng.seed = hash([seed_value, "fence", ri, si, bi])
+				var mid := a + dir * (bi + 0.5) * block
+				var cfg: Dictionary = map.biome_at(Vector3(mid.x, 0, mid.y)).get("fences", {})
+				if rng.randf() >= float(cfg.get("chance", 0.0)):
+					continue
+				var kind := str(cfg.get("kind", "fence"))
+				var pieces := rng.randi_range(int(run[0]), int(run[1]))
+				var side := 1.0 if rng.randf() < 0.5 else -1.0
+				var off := offset + rng.randf_range(-0.3, 0.6)
+				var start := bi * block + rng.randf_range(1.0, maxf(1.0, block - pieces * pitch - 1.0))
+				var normal := Vector2(-dir.y, dir.x) * side
+				var posts: Array[Vector3] = []
+				var ok := true
+				for k in pieces + 1:
+					var q := a + dir * (start + k * pitch) + normal * off
+					var p := Vector3(q.x, 0, q.y)
+					if not map.is_walkable(p) or _near_water(map, q.x, q.y, 2.0) or map.city_distance(p) < city_clear \
+							or map.road_distance(q) < off - 0.6:
+						ok = false
+						break
+					p.y = map.height_at(q.x, q.y)
+					if not posts.is_empty() and absf(p.y - posts[-1].y) > max_step:
+						ok = false
+						break
+					posts.append(p)
+				if not ok:
+					continue
+				# Rails face the road (model +Z): walk the run from the end whose order makes
+				# +Z point back to the road.
+				var forward := Vector3(dir.x, 0, dir.y)
+				if forward.cross(Vector3.UP).dot(Vector3(-normal.x, 0, -normal.y)) < 0.0:
+					posts.reverse()
+				for k in pieces:
+					var p0 := posts[k]
+					var p1 := posts[k + 1]
+					var centre := (p0 + p1) * 0.5
+					var pick := 0
+					var roll := rng.randf()
+					if roll < broken:
+						pick = 2
+					elif roll < broken + crooked:
+						pick = 1
+					if not rect.has_point(Vector2(centre.x, centre.z)):
+						continue
+					var half := (p1 - p0) * 0.5
+					var flat := Vector3(half.x, 0, half.z)
+					var basis := Basis(half, Vector3.UP, flat.cross(Vector3.UP).normalized())
+					_add_decor(decor, "%s#%d" % [kind, pick], Transform3D(basis, centre - Vector3(0, 0.05, 0)))
+					fence_solids.append_array([centre.x, centre.y, centre.z, atan2(-flat.z, flat.x), flat.length() * 2.0])
+				var last := posts[pieces]
+				if rect.has_point(Vector2(last.x, last.z)):
+					_add_decor(decor, "%s#3" % kind, Transform3D(Basis(Vector3.UP, rng.randf() * 0.3), last - Vector3(0, 0.05, 0)))
+
+
+static func _add_decor(decor: Dictionary, key: String, tr: Transform3D) -> void:
+	if not decor.has(key):
+		decor[key] = [] as Array[Transform3D]
+	(decor[key] as Array).append(tr)
 
 
 ## Adds views for up to `limit` of `uids` starting at `from`; returns the next index.
@@ -843,13 +958,18 @@ static func _near_water(map: WorldMap, x: float, z: float, r: float) -> bool:
 ## its materials swapped for the decor shader (sway, no shine).
 static func _model_mesh(model: Dictionary, idx: int) -> Mesh:
 	var paths: Array = model.get("models", [])
-	var res: Resource = load(MODEL_ROOT + str(paths[clampi(idx, 0, paths.size() - 1)]))
+	# "file.glb" under MODEL_ROOT, or "res://...glb"; "#Name" picks one mesh of a kit.
+	var path := str(paths[clampi(idx, 0, paths.size() - 1)])
+	var node_name := path.get_slice("#", 1) if path.contains("#") else ""
+	path = path.get_slice("#", 0)
+	var res: Resource = load(path if path.begins_with("res://") else MODEL_ROOT + path)
 	var mesh: Mesh = res as Mesh
 	# OBJ colours (.mtl Kd) are linear, Godot reads them as sRGB: brighten back.
 	var linear_colors := mesh != null
 	if res is PackedScene:
 		var root := (res as PackedScene).instantiate()
-		var mi := _first_mesh(root)
+		var named := root.find_child(node_name, true, false) if node_name != "" else null
+		var mi := _first_mesh(named if named else root)
 		mesh = mi.mesh if mi else null
 		root.free()
 	if mesh == null:

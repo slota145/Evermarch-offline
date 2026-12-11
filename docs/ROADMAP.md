@@ -210,7 +210,9 @@ Analiza różnic: `concept-art/README.md` („Biomy: co dzieli grę od tych graf
 - [ ] **5. Rzeczy zrobione przez ludzi**: płoty, mostki i kładki tam, gdzie droga przecina wodę, drogowskazy
   na rozstajach, ruiny i łuki, obozy z ogniskiem i namiotem, palisady i wieże przy obozach bandytów, wozy,
   czaszki na pustyni, menhiry z runami na wyżynach
-  - [x] model: zestaw płotów (`game/assets/models/fences.glb`, `tools/models/gen_fences.py`) – gotowy, czeka na rozstawienie w świecie
+  - [x] model: zestaw płotów (`game/assets/models/fences.glb`, `tools/models/gen_fences.py`)
+  - [x] płoty rozstawione wzdłuż dróg: krótkie ciągi, częstość per biom, gracz na nie wpada (D-285, D-286)
+  - [ ] drogowskazy na rozstajach (czeka na referencję `ref_drogowskaz`)
 - [ ] **6. Drzewa charakterystyczne dla biomu**: wierzby płaczące z korzeniami (bagna), brzozy (polany),
   grube dęby z korzeniami (las), palmy (oazy), sosny w śnieżnych czapach (góry); z paczek CC0, Tripo albo
   modele autora
