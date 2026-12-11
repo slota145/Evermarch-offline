@@ -153,7 +153,7 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
   - [ ] Hełmy skórzany i materiałowy, broń i tarcza w dłoniach, peleryna/plecak, kolor/zdobienia wg tieru (D-193)
   - [ ] **Narzędzia i bronie wg ikonek** (D-277, D-278), model z kodu (`gen_held_tools.py`) → zrzut:
     - [x] Siekiera i kilof T1–T6 w dłoniach (gracz: najlepsze narzędzie z torby, agenci: ich tier)
-    - [ ] Sierp T1–T6 · [ ] miecz i sztylet + punkty zaczepienia na plecach i u pasa · [ ] tarcza, pochodnia, księga (lewa ręka)
+    - [x] Sierp T1–T6 (przy zbieraniu włókien i ziół) · [ ] miecz i sztylet + punkty zaczepienia na plecach i u pasa · [ ] tarcza, pochodnia, księga (lewa ręka)
     - [ ] Topór bojowy, młot, włócznia · [ ] łuk i kusza · [ ] 4 kostury (świecące kryształy)
 - [x] Z kodu: shader terenu, woda, niebo i oświetlenie (pora dnia), trawa, mgła/klimat stref; tryb dev `gfx`
   - [ ] Później: latarnie i światła w mieście nocą, deszcz/śnieg, ustawienie jakości (trawa, cienie) w opcjach

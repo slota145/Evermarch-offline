@@ -13,7 +13,7 @@ const TYPES: Array[StringName] = [&"plate", &"leather", &"cloth"]
 const LOOPED: Array[StringName] = [&"idle", &"walk", &"run", &"gather", &"mine", &"woodcut"]
 const STAFFS: Array[StringName] = [&"fire_staff", &"frost_staff", &"holy_staff", &"nature_staff"]
 ## Tools with a model in hand (assets/models/held_tools.glb, tools/models/gen_held_tools.py).
-const HELD_TOOLS: Array[StringName] = [&"axe", &"pickaxe"]
+const HELD_TOOLS: Array[StringName] = [&"axe", &"pickaxe", &"sickle"]
 const MAX_TOOL_TIER := 6
 
 

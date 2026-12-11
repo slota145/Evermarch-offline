@@ -1,14 +1,15 @@
-"""Hand tools held by characters: axe and pickaxe, tiers T1..T6, after the item icons.
+"""Hand tools held by characters: axe, pickaxe and sickle, tiers T1..T6, after the item icons.
 
 Run headless:  blender -b -P tools/models/gen_held_tools.py -- [out.glb] [--render sheet.png]
 
-References: game/assets/icons/items/axe_t<N>.png, pickaxe_t<N>.png (copper, iron, cobalt, silver, star iron,
-mythril; ornaments grow with the tier). One glb with one object per tool, named axe_t1 .. pickaxe_t6.
+References: game/assets/icons/items/{axe,pickaxe,sickle}_t<N>.png (copper, iron, cobalt, silver, star iron,
+mythril; ornaments grow with the tier). One glb with one object per tool, named axe_t1 .. sickle_t6.
 
 Tool-socket space (the "Tool" bone of assets/characters/human.glb, see tools/models/prepare_tool.py):
 the handle runs along +Y with the head at the +Y end, the working edge (axe blade, long pick point) looks
-along -Z, X is the flat side of the blade, the origin is the middle of the two-handed grip. Shapes are built
-in metres and scaled by 1 / CHARACTER_HEIGHT on export (the character model is 1 unit tall in the file).
+along -Z, X is the flat side of the blade, the origin is the middle of the two-handed grip (one-handed tools
+like the sickle: the middle of their grip; the bone lies in the right fist). Shapes are built in metres and
+scaled by 1 / CHARACTER_HEIGHT on export (the character model is 1 unit tall in the file).
 Flat shading, sRGB vertex colours in "Col", no UVs or textures. Faces with material index 1 use the
 material "Glow" (gems of the top tiers): the game makes them shine.
 """
@@ -236,9 +237,9 @@ def grip(p, tier, curve, kind):
             band(p, curve, y, y + 0.012, 0.0295, GOLD)
 
 
-def pommel(p, tier, curve):
-    z = handle_z(curve, BUTT)
-    c = V((0, BUTT, z))
+def pommel(p, tier, curve, butt=BUTT):
+    z = handle_z(curve, butt)
+    c = V((0, butt, z))
     if tier == 3:  # flared wooden knob
         tube(p, [c + V((0, -0.008, 0)), c + V((0, 0.012, 0)), c + V((0, 0.03, 0))], [0.034, 0.037, 0.03], 8, WOOD,
              squash=0.9)
@@ -364,7 +365,96 @@ def pickaxe(tier):
     return bm
 
 
-TOOLS = [("axe", axe), ("pickaxe", pickaxe)]
+# --- sickle --------------------------------------------------------------------------------------
+S_BUTT, S_TOP = -0.095, 0.105  # one-hand grip around the origin
+S_CENTRE, S_RADIUS = V((0, 0.235, -0.08)), 0.13  # the crescent
+
+
+def crescent_point(t, r):
+    """Point on the blade arc: t = 0 at the handle, 1 at the tip; the arc runs up, forward (-Z) and down."""
+    start = math.atan2(S_TOP - S_CENTRE.y, 0.0 - S_CENTRE.z)  # angle of the handle top seen from the centre
+    a = start - t * math.radians(255)
+    return V((0, S_CENTRE.y + math.sin(a) * r, S_CENTRE.z + math.cos(a) * r)), a
+
+
+def blade_arc(p, metal, edge, samples=16):
+    """Crescent blade: thick spine outside, sharp edge inside, tapering to a point. Returns (spine point,
+    half thickness) per sample."""
+    bm = p.bm
+    rows, spine = [], []
+    for i in range(samples + 1):
+        t = i / samples
+        width = 0.082 * math.sin(math.pi * (0.15 + 0.8 * t)) + 0.004  # widest over the top
+        thick = 0.011 * (1 - t) + 0.004
+        c_out, _ = crescent_point(t, S_RADIUS + width * 0.4)
+        c_in, _ = crescent_point(t, S_RADIUS - width * 0.6)
+        c_mid = c_out.lerp(c_in, 0.62)
+        if i == 0:  # the blade grows out of the handle top
+            c_out, c_mid, c_in = V((0, S_TOP + 0.01, 0.028)), V((0, S_TOP + 0.03, -0.012)), V((0, S_TOP + 0.05, -0.036))
+        rows.append([bm.verts.new(c_out + V((thick, 0, 0))), bm.verts.new(c_mid + V((thick * 0.75, 0, 0))),
+                     bm.verts.new(c_in + V((0.0015, 0, 0))), bm.verts.new(c_in - V((0.0015, 0, 0))),
+                     bm.verts.new(c_mid - V((thick * 0.75, 0, 0))), bm.verts.new(c_out - V((thick, 0, 0)))])
+        spine.append((c_out, thick))
+    shade = [metal[0], metal[1], metal[2]]
+    band_pal = [edge * 0.7, edge * 0.85, edge * 0.95]
+    for i in range(samples):
+        a, b = rows[i], rows[i + 1]
+        for k in range(6):
+            f = bm.faces.new((a[k], a[(k + 1) % 6], b[(k + 1) % 6], b[k]))
+            p.face(f, band_pal if k in (1, 2, 3) else shade)
+    p.face(bm.faces.new(list(reversed(rows[0]))), shade)
+    p.face(bm.faces.new(rows[-1]), shade)
+    return spine
+
+
+def sickle(tier):
+    rng = random.Random(300 + tier)
+    bm = bmesh.new()
+    p = Paint(bm, rng)
+    metal = METAL[tier]
+    bronze = [METAL[3][3] * 0.8, METAL[3][3], METAL[3][3] * 1.1]
+    wood = PALE_WOOD if tier == 6 else WOOD
+    pts = [V((0, S_BUTT + (S_TOP - S_BUTT) * k / 5, 0)) for k in range(6)]
+    radii = [0.031, 0.035, 0.036, 0.035, 0.032, 0.029]  # a fat, slightly barrel-shaped grip
+    tube(p, pts, radii, 8, wood, squash=0.9, phase=0.2)
+    if tier == 1:
+        band(p, 0.0, S_BUTT + 0.015, S_TOP - 0.03, 0.036, lambda i: CORD if i % 2 == 0 else [c * 0.85 for c in CORD],
+             steps=6, wobble=lambda i, a: 0.008 * math.cos(a))
+    elif tier == 5:
+        band(p, 0.0, S_BUTT + 0.02, S_TOP - 0.02, 0.037, lambda i: PURPLE_LEATHER if i % 2 == 0 else
+             [c * 1.18 for c in PURPLE_LEATHER], steps=7, wobble=lambda i, a: 0.008 * math.cos(a))
+    elif tier == 6:
+        for y in (-0.03, 0.01, 0.045):
+            band(p, 0.0, y, y + 0.01, 0.0355, GOLD)
+    if tier >= 2:  # ferrule where the blade goes in
+        band(p, 0.0, S_TOP - 0.022, S_TOP + 0.012, 0.035, bronze if tier == 3 else TRIM[tier])
+    if tier == 3:  # bronze knob at the butt
+        tube(p, [V((0, S_BUTT - 0.012, 0)), V((0, S_BUTT + 0.01, 0))], [0.031, 0.036], 8, bronze, squash=0.9)
+    pommel(p, tier, 0.0, butt=S_BUTT)
+    spine = blade_arc(p, metal, metal[3])
+    if tier == 3:  # rivet strap across the blade root
+        for sx in (1, -1):
+            box(p, V((0.0 if sx > 0 else -0.016, S_TOP + 0.04, -0.03)), V((0.016 if sx > 0 else 0.0, S_TOP + 0.058, 0.03)),
+                bronze)
+    if tier == 4:  # raised silver bosses along the spine
+        for t in (0.2, 0.45):
+            c, th = spine[int(t * (len(spine) - 1))]
+            for sx in (1, -1):
+                gem(p, c.lerp(S_CENTRE, 0.12) + V((sx * th, 0, 0)), 0.005, 0.014, 0.014, [metal[0], metal[1], metal[3]])
+    if tier == 5:  # sparkles on the blade
+        for t, size in ((0.22, 0.022), (0.5, 0.016), (0.72, 0.011)):
+            c, th = spine[int(t * (len(spine) - 1))]
+            for sx in (1, -1):
+                star(p, c.lerp(S_CENTRE, 0.17) + V((sx * (th + 0.0005), 0, 0)), size, sx, GEM[5])
+    if tier == 6:  # gold inlay along the spine, a shining gem at the root
+        for sx in (1, -1):
+            line = [c.lerp(S_CENTRE, 0.1) + V((sx * (th + 0.001), 0, 0)) for c, th in spine[1:12]]
+            tube(p, line, [0.006] * len(line), 4, GOLD, squash=0.5)
+            gem(p, V((sx * 0.014, S_TOP + 0.05, -0.005)), 0.007, 0.018, 0.016, GEM[6], glow=True)
+    return bm
+
+
+TOOLS = [("axe", axe), ("pickaxe", pickaxe), ("sickle", sickle)]
 
 
 def build():
@@ -411,7 +501,7 @@ def render(objs, path):
         kind, tier = o.name.split("_t")
         row = [k for k, _ in TOOLS].index(kind)
         # stand the tool up in the picture: socket +Y (handle) -> world +Z, edge (-Z) -> world -Y... seen from +X
-        o.matrix_world = Matrix.Translation(V(((3.5 - int(tier)) * 0.36, 0, 0.1 - row * 0.62))) @ Matrix.Rotation(math.pi / 2, 4, "Z") @ Matrix.Rotation(math.pi / 2, 4, "X")
+        o.matrix_world = Matrix.Translation(V(((3.5 - int(tier)) * 0.36, 0, 0.32 - row * 0.6 + (0.12 if kind == "sickle" else 0.0)))) @ Matrix.Rotation(math.pi / 2, 4, "Z") @ Matrix.Rotation(math.pi / 2, 4, "X")
     for mat in bpy.data.materials:
         mat.use_nodes = True
         nt = mat.node_tree
@@ -430,13 +520,13 @@ def render(objs, path):
     scene.render.engine = "CYCLES"
     scene.cycles.samples = 24
     scene.cycles.use_denoising = False
-    scene.render.resolution_x, scene.render.resolution_y = 1500, 900
+    scene.render.resolution_x, scene.render.resolution_y = 1500, 1250
     scene.world = bpy.data.worlds.new("w")
     scene.world.color = (0.18, 0.18, 0.2)
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
     cam.data.type = "ORTHO"
     cam.data.ortho_scale = 2.5
-    cam.location = (0, 3, -0.06)
+    cam.location = (0, 3, -0.24)
     cam.rotation_euler = (math.pi / 2, 0, math.pi)
     scene.collection.objects.link(cam)
     scene.camera = cam

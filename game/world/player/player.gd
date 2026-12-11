@@ -168,7 +168,8 @@ func _process(delta: float) -> void:
 		clip = &"hit"
 	if forced_clip != &"":
 		clip = forced_clip
-		tool = Outfit.tool_node(&"axe" if clip == &"woodcut" else (&"pickaxe" if clip == &"mine" else &""), forced_tier)
+		var kinds := {&"woodcut": &"axe", &"mine": &"pickaxe", &"gather": &"sickle"}
+		tool = Outfit.tool_node(kinds.get(clip, &""), forced_tier)
 	model.set_tool(tool)
 	model.play(clip, 0.15, speed)
 
