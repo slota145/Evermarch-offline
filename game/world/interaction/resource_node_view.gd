@@ -87,8 +87,8 @@ func setup(node_state: ResourceNodeState) -> void:
 	add_child(_label)
 	state.changed.connect(_refresh)
 	_refresh()
-	# Only pulsing veins (mythril) tick; everything else stays process-free.
-	set_process(def.shape == &"ore" and def.glow > 0.0 and def.glow_pulse > 0.0)
+	# Only pulsing nodes (mythril veins, starflax hearts) tick; everything else stays process-free.
+	set_process(def.glow > 0.0 and def.glow_pulse > 0.0)
 
 
 ## Glow pulse of the shared vein material: the first view to tick in a frame
