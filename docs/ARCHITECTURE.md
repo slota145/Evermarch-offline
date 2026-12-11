@@ -171,7 +171,7 @@ torbie, specjalizacje w oknie umiejętności, naprawa w zbrojowni, PK w menu pau
   (r lód, g bagno, b oaza; z `water_look` biomu). `water.gdshader` miesza wyglądy; maski w `assets/terrain/water_detail.png`.
 - Klify (G2): `assets/nature/rocks/*.glb` (`tools/models/gen_rocks.py`): segmenty ściany, kolory w wierzchołkach
   (`vertex_colors`), rąbek darni z alfą 0 barwiony `cap_tint` × tekstura gruntu `cap_layer`. `SectorBuilder.compute` rysuje punkty zablokowane w symulacji (`sample().y ≥ 0,5`) jako pionowy uskok:
-  w pasie klifu górna połowa dołącza do płaskowyżu, dolna do gruntu niżej, zbocze góry rośnie od podnóża
+  w pasie klifu punkt dołącza do poziomu przechodniego gruntu najbliższego mu wysokością, zbocze góry rośnie od podnóża
   (tylko siatka terenu, nie symulacja; ściana = bariera, ścian na przechodnim stoku nie stawiamy), `_mesh_arrays` dosuwa górną krawędź do spadku,
   a `_cliff_feet` znajduje proste odcinki uskoku w siatce i dzieli je na segmenty (z szerokością); ozdoby z flagą `cliff` stają tam plecami do ściany,
   rozciągnięte w pionie do jej wysokości. Krótkie odcinki biorą wąskie modele (`cliff_small` ostatnich z listy);
