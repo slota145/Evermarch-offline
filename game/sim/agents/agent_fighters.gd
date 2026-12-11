@@ -165,14 +165,19 @@ func refresh_unit(a: Agent) -> void:
 	_skills[a.id] = list
 
 
+## Weapon type a simulated player fights with (deterministic per agent, combat.json agent_combat.weapons).
+func weapon_type_for(a: Agent) -> StringName:
+	var role := "bandit" if pop.is_bandit(a) else String(a.kind)
+	var types: Array = _cfg.get("weapons", {}).get(role, ["sword"])
+	return StringName(str(types[absi(hash(a.id)) % types.size()])) if not types.is_empty() else &"sword"
+
+
 ## Gear of a simulated player: weapon and armor of its tier (deterministic per agent).
 func gear_for(a: Agent) -> Equipment:
 	var eq := Equipment.new(data)
 	var role := "bandit" if pop.is_bandit(a) else String(a.kind)
-	var types: Array = _cfg.get("weapons", {}).get(role, ["sword"])
-	var wt := str(types[absi(hash(a.id)) % types.size()]) if not types.is_empty() else "sword"
 	var tier := clampi(a.tier, 1, GameData.MAX_TIER)
-	eq.wear(StringName("%s_t%d" % [wt, tier]))
+	eq.wear(StringName("%s_t%d" % [weapon_type_for(a), tier]))
 	var armor := str(_cfg.get("armor", {}).get(role, "leather"))
 	for slot in ["head", "chest", "hands", "feet"]:
 		eq.wear(StringName("%s_%s_t%d" % [armor, slot, tier]))

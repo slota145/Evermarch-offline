@@ -1,14 +1,15 @@
-"""Hand tools held by characters: axe, pickaxe and sickle, tiers T1..T6, after the item icons.
+"""Tools and weapons held by characters (axe, pickaxe, sickle, sword, dagger), tiers T1..T6, after the item icons.
 
-Run headless:  blender -b -P tools/models/gen_held_tools.py -- [out.glb] [--render sheet.png]
+Run headless:  blender -b -P tools/models/gen_held_items.py -- [out.glb] [--render sheet.png] [--only sword,dagger]
 
-References: game/assets/icons/items/{axe,pickaxe,sickle}_t<N>.png (copper, iron, cobalt, silver, star iron,
-mythril; ornaments grow with the tier). One glb with one object per tool, named axe_t1 .. sickle_t6.
+References: game/assets/icons/items/<kind>_t<N>.png (copper, iron, cobalt, silver, star iron,
+mythril; ornaments grow with the tier). One glb with one object per tool, named axe_t1 .. dagger_t6.
 
 Tool-socket space (the "Tool" bone of assets/characters/human.glb, see tools/models/prepare_tool.py):
 the handle runs along +Y with the head at the +Y end, the working edge (axe blade, long pick point) looks
 along -Z, X is the flat side of the blade, the origin is the middle of the two-handed grip (one-handed tools
-like the sickle: the middle of their grip; the bone lies in the right fist). Shapes are built in metres and
+like the sickle and swords: the middle of their grip; the bone lies in the right fist; blades point along +Y
+with the edges towards -Z / +Z). Shapes are built in metres and
 scaled by 1 / CHARACTER_HEIGHT on export (the character model is 1 unit tall in the file).
 Flat shading, sRGB vertex colours in "Col", no UVs or textures. Faces with material index 1 use the
 material "Glow" (gems of the top tiers): the game makes them shine.
@@ -24,8 +25,9 @@ from mathutils import Matrix, Vector
 
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 RENDER = ARGS[ARGS.index("--render") + 1] if "--render" in ARGS else None
-POS = [a for i, a in enumerate(ARGS) if not a.startswith("--") and (i == 0 or ARGS[i - 1] != "--render")]
-OUT = POS[0] if POS else "game/assets/models/held_tools.glb"
+ONLY = ARGS[ARGS.index("--only") + 1].split(",") if "--only" in ARGS else None  # kinds on the sheet
+POS = [a for i, a in enumerate(ARGS) if not a.startswith("--") and (i == 0 or ARGS[i - 1] not in ("--render", "--only"))]
+OUT = POS[0] if POS else "game/assets/models/held_items.glb"
 
 CHARACTER_HEIGHT = 1.8
 V = Vector
@@ -454,7 +456,130 @@ def sickle(tier):
     return bm
 
 
-TOOLS = [("axe", axe), ("pickaxe", pickaxe), ("sickle", sickle)]
+# --- swords --------------------------------------------------------------------------------------
+def blade(p, sections, metal, edge, glow=False):
+    """Straight double-edged blade along +Y: sections = [(y, half width, half thickness)], the last one is
+    the tip. Diamond cross-section with a central ridge; the outer bevels carry the bright edge colour."""
+    bm = p.bm
+    shade = [metal[0], metal[1], metal[2]]
+    band_pal = [edge * 0.7, edge * 0.85, edge * 0.95]
+    rings = []
+    for y, w, t in sections:
+        ring = [(0.0, w), (t * 0.45, w * 0.62), (t, 0.0), (t * 0.45, -w * 0.62), (0.0, -w), (-t * 0.45, -w * 0.62),
+                (-t, 0.0), (-t * 0.45, w * 0.62)]
+        rings.append([bm.verts.new(V((x, y, z))) for x, z in ring])
+    for i in range(len(rings) - 1):
+        a, b = rings[i], rings[i + 1]
+        for k in range(8):
+            f = bm.faces.new((a[k], a[(k + 1) % 8], b[(k + 1) % 8], b[k]))
+            p.face(f, band_pal if k in (0, 3, 4, 7) else shade, glow=glow)
+    p.face(bm.faces.new(list(reversed(rings[0]))), shade)
+    tip = bm.verts.new(V((0, sections[-1][0] + 0.0001, 0)))
+    for k in range(8):  # close the last ring to a point
+        p.face(bm.faces.new((rings[-1][k], rings[-1][(k + 1) % 8], tip)), shade)
+
+
+def guard(p, tier, y, half, metal, kind):
+    """Cross guard across the blade root (along Z); the ends and the middle grow with the tier."""
+    trim = GOLD if tier == 6 else metal
+    tpal = [trim[0], trim[1], trim[2]]
+    h, th = 0.04, 0.021
+    box(p, V((-th, y - h / 2, -half)), V((th, y + h / 2, half)), tpal)
+    if tier <= 2:  # squared knobs at the ends
+        for sz in (1, -1):
+            box(p, V((-th * 1.2, y - h * 0.65, sz * half - 0.02)), V((th * 1.2, y + h * 0.65, sz * half + 0.004)), tpal)
+    if tier >= 3:  # ends bent towards the blade
+        for sz in (1, -1):
+            hull(p, [V((sx * th, y + dy, sz * (half - dz))) for sx in (1, -1) for dy, dz in ((-0.013, 0.0), (0.013, 0.0))]
+                 + [V((sx * th * 0.8, y + 0.045, sz * (half + 0.012))) for sx in (1, -1)], tpal)
+    if tier == 3:
+        gem(p, V((0, y, 0)), 0.024, 0.026, 0.026, [METAL[3][3] * 0.8, METAL[3][3], METAL[3][3] * 1.1])
+    if tier == 4:  # flared middle plate
+        hull(p, [V((sx * (th + 0.004), y + dy, dz)) for sx in (1, -1) for dy, dz in ((-0.04, 0), (0.06, 0), (0, 0.05), (0, -0.05))],
+             [metal[0], metal[1], metal[3]])
+    if tier == 5:  # star: four spikes around a gem
+        for a in range(4):
+            ang = math.pi / 4 + a * math.pi / 2
+            d = V((0, math.sin(ang), math.cos(ang)))
+            hull(p, [V((sx * th, 0, 0)) + V((0, y, 0)) + d.cross(V((1, 0, 0))) * 0.012 * sy for sx in (1, -1) for sy in (1, -1)]
+                 + [V((0, y, 0)) + d * 0.09], tpal)
+        for sx in (1, -1):
+            gem(p, V((sx * th, y, 0)), 0.01, 0.02, 0.02, GEM[5], glow=True)
+    if tier == 6:  # golden wings rising along the blade, a shining gem
+        for sz in (1, -1):
+            hull(p, [V((sx * th * 0.8, y + dy, sz * dz)) for sx in (1, -1)
+                     for dy, dz in ((-0.012, 0.03), (0.01, 0.03), (0.02, half + 0.02), (0.075, half + 0.035), (0.05, half - 0.01))],
+                 GOLD)
+        for sx in (1, -1):
+            gem(p, V((sx * (th + 0.002), y + 0.01, 0)), 0.008, 0.024, 0.018, GEM[6], glow=True)
+
+
+def hilt(p, tier, kind, g0, g1):
+    """Grip from g0 to g1 (Y) and the pommel below it."""
+    metal = METAL[tier]
+    wood = PALE_WOOD if tier == 6 else WOOD
+    r = 0.024 if kind == "sword" else 0.026
+    tube(p, [V((0, g0, 0)), V((0, (g0 + g1) / 2, 0)), V((0, g1, 0))], [r * 0.95, r * 1.08, r], 7, wood, squash=0.85)
+    if tier == 1 and kind == "dagger":
+        band(p, 0.0, g0 + 0.01, g1 - 0.01, r + 0.004, lambda i: CORD if i % 2 == 0 else [c * 0.85 for c in CORD],
+             steps=5, wobble=lambda i, a: 0.007 * math.cos(a))
+    elif tier >= 2:
+        leather = PURPLE_LEATHER if tier == 5 else (PALE_WOOD if tier == 6 else LEATHER)
+        band(p, 0.0, g0 + 0.008, g1 - 0.004, r + 0.004, lambda i: leather if i % 2 == 0 else [c * 1.2 for c in leather],
+             steps=6, wobble=lambda i, a: 0.008 * math.cos(a))
+    cap = metal if tier <= 4 else GOLD
+    cpal = [cap[0], cap[1], cap[2]]
+    y = g0 - 0.016
+    if tier <= 2:
+        tube(p, [V((0, y - 0.016, 0)), V((0, y + 0.004, 0)), V((0, y + 0.016, 0))], [0.025, 0.034, 0.027], 8, cpal, squash=0.85)
+    else:
+        gem(p, V((0, y - 0.006, 0)), 0.03, 0.038, 0.034, cpal)
+        if tier >= 5:
+            for sx in (1, -1):
+                gem(p, V((sx * 0.028, y - 0.006, 0)), 0.006, 0.012, 0.012, GEM[tier], glow=True)
+
+
+def sword(tier, kind="sword"):
+    rng = random.Random(400 + tier + (50 if kind == "dagger" else 0))
+    bm = bmesh.new()
+    p = Paint(bm, rng)
+    metal = METAL[tier]
+    big = 1.0 + 0.025 * (tier - 1)
+    if kind == "sword":
+        g0, g1 = -0.082, 0.078
+        root = 0.104
+        w, t = 0.05 * big, 0.012
+        flare = 1.25 if tier == 6 else 1.0  # the mythril blade widens over the guard
+        secs = [(root, w * flare, t), (root + 0.08, w * (1 + (flare - 1) * 0.5), t), (root + 0.5, w * 0.93, t * 0.9),
+                (root + 0.62, w * 0.78, t * 0.85), (root + 0.70 * big, 0.003, 0.003)]
+        guard_half = 0.14 * big
+    else:
+        g0, g1 = -0.055, 0.055
+        root = 0.08
+        w, t = 0.044 * big, 0.013
+        secs = [(root, w, t), (root + 0.08, w * 1.15, t), (root + 0.19, w * 0.95, t * 0.9), (root + 0.30 * big, 0.003, 0.003)]
+        guard_half = 0.09 * big
+    hilt(p, tier, kind, g0, g1)
+    blade(p, secs, metal, metal[3])
+    guard(p, tier, (g1 + root) / 2, guard_half, metal, kind)
+    if tier == 5:  # sparkles on the flat
+        L = secs[-1][0] - root
+        for f, size in ((0.35, 0.02), (0.6, 0.014)):
+            y = root + L * f
+            for sx in (1, -1):
+                star(p, V((sx * t * 0.55, y, 0)), size * (0.8 if kind == "dagger" else 1.0), sx, GEM[5])
+    if tier == 6:  # gold inlay up the ridge
+        L = secs[-1][0] - root
+        for sx in (1, -1):
+            tube(p, [V((sx * (t + 0.0015), root + L * f, 0)) for f in (0.08, 0.3, 0.52)], [0.005] * 3, 4, GOLD, squash=0.5)
+    return bm
+
+
+def dagger(tier):
+    return sword(tier, "dagger")
+
+
+TOOLS = [("axe", axe), ("pickaxe", pickaxe), ("sickle", sickle), ("sword", sword), ("dagger", dagger)]
 
 
 def build():
@@ -496,12 +621,17 @@ def export(objs):
 
 
 def render(objs, path):
-    """Sheet: one row per tool kind, tiers left to right, seen from the flat side (+X), head up."""
+    """Sheet: one row per kind, tiers left to right, seen from the flat side (+X), head / tip up."""
+    kinds = [k for k, _ in TOOLS if not ONLY or k in ONLY]
     for o in objs:
         kind, tier = o.name.split("_t")
-        row = [k for k, _ in TOOLS].index(kind)
-        # stand the tool up in the picture: socket +Y (handle) -> world +Z, edge (-Z) -> world -Y... seen from +X
-        o.matrix_world = Matrix.Translation(V(((3.5 - int(tier)) * 0.36, 0, 0.32 - row * 0.6 + (0.12 if kind == "sickle" else 0.0)))) @ Matrix.Rotation(math.pi / 2, 4, "Z") @ Matrix.Rotation(math.pi / 2, 4, "X")
+        if kind not in kinds:
+            o.hide_render = True
+            continue
+        row = kinds.index(kind)
+        # stand the tool up in the picture: socket +Y (handle) -> world +Z, edge (-Z) -> world right, seen from +Y
+        o.matrix_world = (Matrix.Translation(V(((3.5 - int(tier)) * 0.36, 0, -row * 0.62)))
+                          @ Matrix.Rotation(math.pi / 2, 4, "Z") @ Matrix.Rotation(math.pi / 2, 4, "X"))
     for mat in bpy.data.materials:
         mat.use_nodes = True
         nt = mat.node_tree
@@ -520,13 +650,13 @@ def render(objs, path):
     scene.render.engine = "CYCLES"
     scene.cycles.samples = 24
     scene.cycles.use_denoising = False
-    scene.render.resolution_x, scene.render.resolution_y = 1500, 1250
+    scene.render.resolution_x, scene.render.resolution_y = 1500, int(180 + 470 * len(kinds))
     scene.world = bpy.data.worlds.new("w")
     scene.world.color = (0.18, 0.18, 0.2)
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
     cam.data.type = "ORTHO"
     cam.data.ortho_scale = 2.5
-    cam.location = (0, 3, -0.24)
+    cam.location = (0, 3, 0.22 - 0.31 * (len(kinds) - 1))
     cam.rotation_euler = (math.pi / 2, 0, math.pi)
     scene.collection.objects.link(cam)
     scene.camera = cam

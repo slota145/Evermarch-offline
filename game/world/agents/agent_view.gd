@@ -15,6 +15,8 @@ var _last: Vector3 = Vector3.INF
 var _speed: float = 0.0
 ## Set by the manager while the agent fights: swinging a weapon right now.
 var attacking: bool = false
+## Model of the agent's weapon (Outfit.weapon_node), set by the manager; drawn while fighting.
+var weapon: StringName = &""
 ## Where the agent is working (resource node), set by the manager.
 var target_position: Vector3 = Vector3.ZERO
 
@@ -109,6 +111,7 @@ func _animate() -> void:
 			&"fight":
 				clip = &"attack" if attacking else &"idle"
 	model.set_tool(tool)
+	model.set_weapon(weapon, agent.task == &"fight")
 	model.play(clip, 0.2, _speed)
 
 
