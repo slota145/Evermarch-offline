@@ -132,6 +132,10 @@ kawałki z mniejszych zaokrąglonych płytek z jasnymi żyłami w rowkach, krysz
 kryształy mają być **graniaste** (`prism`), nie płaskie płytki, nawet gdy referencja je tak pokazuje. Okrągłą
 bryłę z „kafli” rób jako poduszki dopasowane do krzywizny (`at(a, t, k)`: niskie rogi, wysoki środek) nad
 jaśniejszym rdzeniem, nie jako kulki. Skała raczej jaśniejsza niż na referencji.
+Lekcje z gwiezdnego żelaza (T5, D-272): gładka bryła z naklejonymi detalami wygląda „płasko”. Głębię dają:
+prawdziwe wgłębienia w siatce (krater = wgniecenie + rant + ciemne dno, `pock`), gradient jasności z wysokością
+(ciemniej przy ziemi), kryształy ciemne u nasady i jasne na czubkach, drugi rząd kamieni na pierścieniu.
+Ciemna skała z referencji w grze robi się czarna: środkowy ton ok. 0,42–0,48.
 Każdy tier ma inną sylwetkę i kształt metalu: miedź = okrągły kopiec + kuliste samorodki; żelazo = stożek
 kanciastych słupów (`pillar`) + kostki z fazą (`block`). Niebieskawa skała w grze wychodzi za niebieska:
 odbarwiaj ją. Metal odróżniaj od skały jasnością (ciemny metal, odblask tylko na górze, `top=0.75`).
