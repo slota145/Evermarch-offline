@@ -23,14 +23,21 @@ i obejrzałeś w grze na rendererze telefonu. Odpowiadaj po polsku.
 
 ## 1. Wybór metody
 
-| Obiekt | Metoda | Dlaczego |
-|---|---|---|
-| Kafelkujący się albo modułowy: ściany klifów, płoty, palisady, mostki, murki | **Blender z kodu** (`tools/models/gen_*.py`) | Końce muszą do siebie pasować co do centymetra, warianty z jednego ziarna |
-| Proste bryły: głazy, rudy, kryształy, menhiry, sople, grzyby, pniaki, skrzynie | **Blender z kodu** | Płaskie ścianki i kolory wierzchołków wychodzą czyściej i lżej niż z generatora |
-| Organiczne i jednorazowe: drzewa, krzewy, rośliny do zbierania, zwierzęta, wozy, ruiny z detalem | **Tripo** (`mcp__Tripo__*`) | Kodem wychodzi to sztywno i trwa wiele iteracji |
-| Liście / korony | Tripo dla pnia i bryły korony albo CC0 z MegaKit (`ASSETS.md`) | Karty liści z alfą to osobny temat, patrz pułapki |
+**Domyślnie wszystko robimy w Blenderze z kodu.** Kredyty Tripo autor trzyma na zwierzęta, kolejne zbroje
+i łodzie: do niczego innego Tripo nie używaj bez wyraźnej zgody autora w tej sesji (D-256).
 
-W razie wątpliwości: jeśli potrafisz opisać obiekt jako ≤ 10 brył, rób kodem.
+| Obiekt | Metoda | Uwagi |
+|---|---|---|
+| Modułowe: ściany klifów, płoty, palisady, mostki, murki | **Blender z kodu** | Końce muszą pasować co do centymetra, warianty z ziarna |
+| Bryły: głazy, rudy, kryształy, menhiry, sople, grzyby, pniaki, skrzynie, drogowskazy | **Blender z kodu** | Najłatwiejsze, od nich zaczynaj |
+| Rośliny do zbierania, krzewy, kwiaty, kaktusy | **Blender z kodu** | Łodygi z graniastosłupów, liście jako płaskie romby/kliny z grubością, bez kart z alfą |
+| Drzewa | **Blender z kodu** | Najtrudniejsze: pień i konary ze zwężanych graniastosłupów wzdłuż krzywej, korona z 3–7 zniekształconych ikosfer (liściaste) albo stożków piętrami (iglaste), kolor wierzchołków ciemniejszy od spodu. Bez tekstur i alfy = brak czarnych plam i tanio na telefonie |
+| Rekwizyty: wozy, namioty, ruiny, obóz | **Blender z kodu** | Składaj z desek/belek/kamieni jak w `gen_fences.py` |
+| Zwierzęta, zbroje, łodzie | **Tripo** (`mcp__Tripo__*`) | Tylko te; jedna generacja na obiekt |
+
+Gdy po dwóch uczciwych podejściach kodem obiekt nie przechodzi listy cech, nie brnij: pokaż autorowi najlepszą
+wersję obok referencji i zapytaj ankietą (uprościć referencję / zostawić / wydać kredyt Tripo).
+
 
 ## 2a. Ścieżka Blender z kodu
 
@@ -42,7 +49,7 @@ W razie wątpliwości: jeśli potrafisz opisać obiekt jako ≤ 10 brył, rób k
 - Wynik: `game/assets/models/<nazwa>.glb` albo `game/assets/nature/<grupa>/`. Skrypt jest źródłem, `.glb` commitujemy.
 - Uruchomienie: `blender -b -P tools/models/gen_x.py -- <wyjście> --render <arkusz.png>` (Blender 4.0).
 
-## 2b. Ścieżka Tripo
+## 2b. Ścieżka Tripo (tylko zwierzęta, zbroje, łodzie)
 
 Schematy narzędzi ładuj przez ToolSearch (`select:mcp__Tripo__tripo_image_to_model,...`). Kredyty są autora:
 jedna generacja na obiekt, kolejna tylko gdy podgląd nie przechodzi listy cech.
