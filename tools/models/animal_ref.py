@@ -7,13 +7,17 @@ shows the animal on a plain background in a row: left side, front, back, top (he
   (same length for the top view, same height for front and back) and maps world points to pixels.
 - first_exit: distance from a point inside the silhouette to its edge along a ray (the fitting probe).
 - raster: z-buffer of the model's triangles in a view (which face is seen in which pixel).
-- palette / labels: the sheet's colours reduced to a few flat ones, thin outlines removed.
+- roles: every pixel as a kind of fur (main, light, warm, shade, dark), thin outlines removed.
+- eye: an eye as an ellipse (side view), how far out it sits (front view), how wide its pale ring is.
+- compare / region / worst: overlap with the model per view, in a box (the head), and where it is worst.
+- game_view: the fifth view (game camera) takes no part in fitting, so its overlap is an honest check.
 
 World: Blender axes of the generators (x = the animal's left, -y = forward, z = up), metres.
 """
 import numpy as np
 
 VIEW_ORDER = ("side", "front", "back", "top", "game")
+ROLES = ("main", "light", "warm", "shade", "dark")
 
 
 def load_image(path):
@@ -50,14 +54,6 @@ def box_sum(a, r):
     c = p.cumsum(0).cumsum(1)
     n = 2 * r + 1
     return c[n:, n:] - c[:-n, n:] - c[n:, :-n] + c[:-n, :-n]
-
-
-def tone_gap(a, b):
-    """How different two colours are as fur: ratio of brightness (so lit and shaded fur are close, black and
-    dark brown are not) and difference of tint."""
-    la, lb = max(1e-3, float(a.mean())), max(1e-3, float(b.mean()))
-    tint = np.linalg.norm(a / (3 * la) - b / (3 * lb))
-    return float(np.hypot(np.log(la / lb), 6.0 * tint))
 
 
 def fill_holes(m):
@@ -148,7 +144,7 @@ class Ref:
         cy, tx0, y_nose = float(ys.mean()), top.x0, self.y_nose
         kw = top.mpp_side = (sum(widest) / 2.0) / float(self.mask[:, top.x0:top.x1].sum(axis=0).max())
         top.px = lambda p: (tx0 + (p[:, 1] - y_nose) / kt, cy + p[:, 0] / kw, p[:, 2])
-        self._labels = None
+        self._roles = None
 
     def at(self, view, point):
         x, y, _ = self.views[view].px(np.array([point], dtype=np.float64))
@@ -199,59 +195,49 @@ class Ref:
         return None
 
     # -- colours -------------------------------------------------------------------------------------------
-    def labels(self, k=9, merge=0.16):
-        """Sheet pixels -> index of one of k flat colours (self.palette); -1 outside the silhouettes.
-        Thin dark outlines disappear: every pixel takes the commonest colour around it."""
-        if self._labels is not None:
-            return self._labels
+    def roles(self):
+        """Sheet pixels -> index into ROLES (-1 outside the silhouettes): what kind of fur is painted there,
+        judged against the animal's commonest colour by brightness and by warmth ((red - blue) / brightness).
+        Only where the zones are comes from the sheet; their colours are the generator's clean palette.
+        Thin dark outlines disappear: every pixel takes the commonest role around it."""
+        if self._roles is not None:
+            return self._roles
+        r = max(2, self.img.shape[1] // 1000)
+        soft = np.stack([box_sum(self.img[:, :, i], r) for i in range(3)], axis=2) / float((2 * r + 1) ** 2)
         inner = self.mask & (box_sum(self.mask, 5) > 120.5)  # 11 x 11 window fully inside: skips the outline
-        px = self.img[inner]
-        sample = px[:: max(1, len(px) // 60000)]
-        centres = [sample[np.argmax(sample.sum(axis=1))]]
-        for _ in range(k - 1):  # farthest point start: always the same result
-            d = np.min([((sample - c) ** 2).sum(axis=1) for c in centres], axis=0)
-            centres.append(sample[np.argmax(d)])
-        centres = np.array(centres)
-        for _ in range(12):
-            near = np.argmin(((sample[:, None, :] - centres[None]) ** 2).sum(axis=2), axis=1)
-            for i in range(k):
-                if (near == i).any():
-                    centres[i] = sample[near == i].mean(axis=0)
-        # Shades of one fur colour (the sheet's painted light) become one colour: join the closest centres.
-        near = np.argmin(((sample[:, None, :] - centres[None]) ** 2).sum(axis=2), axis=1)
-        weight = np.array([(near == i).sum() for i in range(k)], dtype=np.float64)
-        centres = [c for c in centres]
-        while len(centres) > 2:
-            d = np.array([[tone_gap(a, b_) if i < j else 9.0 for j, b_ in enumerate(centres)] for i, a in enumerate(centres)])
-            i, j = np.unravel_index(d.argmin(), d.shape)
-            if d[i, j] > merge:
-                break
-            centres[i] = (centres[i] * weight[i] + centres[j] * weight[j]) / max(1.0, weight[i] + weight[j])
-            weight[i] += weight[j]
-            centres.pop(j)
-            weight = np.delete(weight, j)
-        centres = np.array(centres)
-        k = len(centres)
-        lab = np.full(self.mask.shape, -1, dtype=np.int32)
-        idx = np.argmin(((self.img[self.mask][:, None, :] - centres[None]) ** 2).sum(axis=2), axis=1)
-        lab[self.mask] = idx
-        r = max(4, self.img.shape[1] // 400)
-        votes = np.stack([box_sum(lab == i, r) for i in range(k)])
-        lab = np.where(inner, votes.argmax(axis=0), -1).astype(np.int32)
-        self.palette, self._labels = centres, lab
-        return lab
+        lum = soft.mean(axis=2)
+        warm = (soft[:, :, 0] - soft[:, :, 2]) / np.maximum(lum, 0.05)
+        ml, mw = float(np.median(lum[inner])), float(np.median(warm[inner]))
+        lab = np.zeros(self.mask.shape, dtype=np.int32)  # main
+        lab[lum < 0.86 * ml] = ROLES.index("shade")
+        lab[warm > mw + 0.11] = ROLES.index("warm")
+        lab[(warm < mw - 0.07) | (lum > 1.2 * ml)] = ROLES.index("light")
+        lab[lum < 0.45 * ml] = ROLES.index("dark")
+        # A light zone is big (belly, bib, muzzle); a small light patch is a painted highlight.
+        big = max(12, self.img.shape[1] // 85)
+        light = lab == ROLES.index("light")
+        core = box_sum(light & self.mask, big) > 0.45 * (2 * big + 1) ** 2
+        lab[light & ~(box_sum(core, big) > 0)] = 0
+        r = max(4, self.img.shape[1] // 300)
+        votes = np.stack([box_sum((lab == i) & self.mask, r) for i in range(len(ROLES))])
+        self._roles = np.where(inner, votes.argmax(axis=0), -1).astype(np.int32)
+        self.main = (ml, mw)
+        return self._roles
 
     def erase(self, view, centre, radius):
         """Take a detail that becomes its own geometry (an eye) out of the colour map. Pixels, sheet scale."""
-        lab = self.labels()
+        lab = self.roles()
         yy, xx = np.indices(lab.shape)
         lab[np.hypot(xx - centre[0], yy - centre[1]) < radius] = -1
 
-    def dark_blob(self, view, lo, hi, level=0.2):
-        """Centre and radius (world) of the largest patch of dark pixels in a box of a view given by two world
-        corners: an eye. None when there is none."""
-        v = self.views[view]
-        (xa, ya), (xb, yb) = self.at(view, lo), self.at(view, hi)
+    def eye(self, lo, hi, level=0.2):
+        """An eye in the side view inside a box given by two world corners: the largest patch of dark pixels
+        as an ellipse. Returns None or {"px": centre in sheet pixels, "a", "b": half axes in metres,
+        "tilt": angle of the long axis (radians, 0 = along the body, positive = its rear end lower),
+        "ring": outer radius of the pale fur around it (metres), "lat": how far from the middle line the
+        eye's outer edge is in the front view (metres) or None}."""
+        v = self.views["side"]
+        (xa, ya), (xb, yb) = self.at("side", lo), self.at("side", hi)
         xa, xb, ya, yb = int(min(xa, xb)), int(max(xa, xb)), int(min(ya, yb)), int(max(ya, yb))
         lum = self.img[ya:yb, xa:xb].mean(axis=2)
         dark = (lum < level) & self.mask[ya:yb, xa:xb]
@@ -261,9 +247,94 @@ class Ref:
             return None
         ys, xs = np.where(solid)
         cx, cy = xs.mean(), ys.mean()
-        near = dark & (np.hypot(*(np.indices(dark.shape)[::-1] - np.array([cx, cy])[:, None, None])) < 4 * r + 0.02 / v.mpp)
+        yy, xx = np.indices(dark.shape)
+        near = dark & (np.hypot(xx - cx, yy - cy) < 4 * r + 0.02 / v.mpp)
         ys, xs = np.where(near)
-        return (float(xa + xs.mean()), float(ya + ys.mean())), float(np.sqrt(near.sum() / np.pi)) * v.mpp
+        cx, cy = float(xs.mean()), float(ys.mean())
+        cov = np.cov(np.stack([xs - cx, ys - cy]))
+        val, vec = np.linalg.eigh(cov)
+        a, b = 2.0 * np.sqrt(val[1]) * v.mpp, 2.0 * np.sqrt(max(val[0], 1e-9)) * v.mpp  # uniform ellipse: var = axis^2 / 4
+        tilt = float(np.arctan2(vec[1, 1], vec[0, 1]))
+        tilt = (tilt + np.pi / 2) % np.pi - np.pi / 2
+        # Pale ring: pixels clearly lighter than the fur further out, counted as a disc around the eye.
+        dist = np.hypot(xx - cx, yy - cy) * v.mpp
+        fur = np.median(lum[(dist > 3.5 * a) & (dist < 6 * a) & self.mask[ya:yb, xa:xb]]) if ((dist > 3.5 * a) & (dist < 6 * a)).any() else 0.5
+        pale = (lum > fur * 1.12) & (dist < 3 * a) & ~near
+        ring = float(np.sqrt((pale.sum() + near.sum()) / np.pi)) * v.mpp
+        ring = min(max(ring, 1.2 * a), 1.5 * a)  # pale cheeks next to the eye are not its ring
+        # Front view: the dark pixels furthest from the middle at the eye's height.
+        z = (v.y1 - (ya + cy)) * v.mpp
+        f = self.views["front"]
+        x0, y0 = self.at("front", (0.0, 0.0, z))
+        band = slice(int(y0 - a / f.mpp), int(y0 + a / f.mpp) + 1)
+        fl = (self.img[band, f.x0:f.x1].mean(axis=2) < level * 1.4) & self.mask[band, f.x0:f.x1]
+        off = np.abs(np.where(fl)[1] + f.x0 - x0) * f.mpp
+        off = off[off > 0.02]  # not the nose
+        lat = float(np.percentile(off, 90)) if len(off) > 6 else None
+        return {"px": (xa + cx, ya + cy), "a": float(a), "b": float(b), "tilt": tilt, "ring": ring, "lat": lat}
+
+
+def region(ref, tris, lo, hi, view="side"):
+    """Overlap (IoU) of model and reference inside a box of a view given by two world corners."""
+    v = ref.views[view]
+    (xa, ya), (xb, yb) = ref.at(view, lo), ref.at(view, hi)
+    box = (slice(int(min(ya, yb)), int(max(ya, yb))), slice(int(min(xa, xb)), int(max(xa, xb))))
+    m, r = (raster(v, tris, ref.mask.shape) >= 0)[box], ref.mask[box]
+    return float((m & r).sum()) / max(1.0, float((m | r).sum()))
+
+
+def worst(ref, tris, count=5, views=("side", "front", "back", "top")):
+    """The places where model and reference differ most: [(view, "too small" | "too big", pixels, (px, py) on
+    the sheet scaled to 2000 px width)], largest first. Feed these back as new or corrected control rows."""
+    out = []
+    f = ref.img.shape[1] / 2000.0
+    r = max(6, int(ref.img.shape[1] / 250))
+    for name in views:
+        v = ref.views[name]
+        model = raster(v, tris, ref.mask.shape) >= 0
+        for kind, diff in (("too small", ref.mask & ~model), ("too big", model & ~ref.mask)):
+            diff = diff.copy()
+            diff[:, :max(0, v.x0 - 12)] = False
+            diff[:, v.x1 + 12:] = False
+            for _ in range(3):
+                dens = box_sum(diff, r)
+                y, x = np.unravel_index(dens.argmax(), dens.shape)
+                if dens[y, x] < 0.25 * (2 * r + 1) ** 2:
+                    break
+                out.append((name, kind, int(dens[y, x]), (int(x / f), int(y / f))))
+                diff[max(0, y - 2 * r):y + 2 * r, max(0, x - 2 * r):x + 2 * r] = False
+    return sorted(out, key=lambda o: -o[2])[:count]
+
+
+def game_view(ref, tris):
+    """Overlap with the sheet's game-camera view, which the fitting never looks at. The camera of that
+    drawing is unknown: turn and pitch are searched, the size is set by the silhouette's box.
+    Returns (IoU, turn in degrees, pitch in degrees)."""
+    v = ref.views["game"]
+    pad = 10
+    box = (slice(max(0, v.y0 - pad), v.y1 + pad), slice(max(0, v.x0 - pad), v.x1 + pad))
+    target = ref.mask[box]
+    pts = tris.reshape(-1, 3)
+
+    def score(turn, pitch):
+        t, p = np.radians(turn), np.radians(pitch)
+        x = pts[:, 0] * np.cos(t) - pts[:, 1] * np.sin(t)
+        y = pts[:, 0] * np.sin(t) + pts[:, 1] * np.cos(t)
+        up = pts[:, 2] * np.cos(p) + y * np.sin(p)
+        depth = pts[:, 2] * np.sin(p) - y * np.cos(p)
+        k = (v.y1 - v.y0) / (up.max() - up.min())
+        k = min(k, (v.x1 - v.x0) / (x.max() - x.min())) if (x.max() - x.min()) * k > 1.15 * (v.x1 - v.x0) else k
+        cam = View("game", (v.x0, v.y0, v.x1, v.y1))
+        cx, cy = (v.x0 + v.x1) / 2.0, (v.y0 + v.y1) / 2.0
+        mx, mu = (x.max() + x.min()) / 2.0, (up.max() + up.min()) / 2.0
+        sx, sy = cx + (x - mx) * k, cy - (up - mu) * k
+        cam.px = lambda _p: (sx, sy, depth)
+        m = (raster(cam, tris, ref.mask.shape) >= 0)[box]
+        return float((m & target).sum()) / max(1.0, float((m | target).sum()))
+
+    best = max(((score(t, p), t, p) for t in range(0, 360, 20) for p in (40, 55, 70)))
+    best = max([best] + [(score(t, p), t, p) for t in range(best[1] - 12, best[1] + 13, 6) for p in range(best[2] - 10, best[2] + 11, 5)])
+    return best
 
 
 def raster(view, tris, shape, pad=6):

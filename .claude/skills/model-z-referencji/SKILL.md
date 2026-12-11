@@ -236,23 +236,32 @@ Długie bronie renderuj w arkuszu po jednym typie (`--only spear`), bo wiersze n
 Ogień, dym, iskry: nie modeluj ich w siatce (bryłowy płomień wygląda źle), daj efekt w grze (jak `TorchFire`:
 cząsteczki w przestrzeni świata, emiter co klatkę obracany pionowo, bo kierunek cząsteczek jest lokalny).
 
-## 5e. Zwierzęta z kodu (`gen_animals.py` + `animal_ref.py`, D-299, D-307, zając T1)
+## 5e. Zwierzęta z kodu (`gen_animals.py` + `animal_ref.py`, D-299, D-307, D-308, zając T1)
 Autor na razie nie chce Tripo do zwierząt: robimy je kodem. Referencja to dwa arkusze (A: bok, przód, tył, góra,
-55°; B: zbliżenia), prompty w `concept-art/prompty_referencji.md` rozdz. 4d.
+55°; B: zbliżenia), prompty w `concept-art/prompty_referencji.md` rozdz. 4d. Wzorzec: funkcja `hare`.
 1. **Pierwsze przybliżenie** rysujesz po widoku z boku z arkusza A: `Sheet(x0, ziemia, metry_na_piksel)` zamienia
-   piksele (obrazek przeskalowany do szerokości 2000) na metry; część to lista wierszy `[px, py, bok, pół szerokości,
-   promień w górę, w dół, flagi]`, części parzyste przez `mirror`, każda z nazwą kości.
-2. **Dopasowanie robi narzędzie** (`fit`): flagi wiersza mówią, co wolno zmierzyć: `t`/`b` promienie z rzutu z boku,
-   `w` szerokość z `wview`, `c` nie szerzej niż obrys z tyłu, `o`/`i` pozycja nogi z obrysu zewnętrznego / z odstępu
-   między nogami, `g` stoi na ziemi. Nie flaguj miejsc zasłoniętych (szczyt szyi pod głową, grzbiet przy nasadzie uszu).
-3. **Pętla:** `--compare <katalog>` wypisuje pokrycie konturów na rzut i zapisuje obraz różnic (czerwone = brakuje
-   modelu, niebieskie = wystaje). Oglądasz obraz, poprawiasz przybliżenie lub flagi tam, gdzie jest kolor, powtarzasz.
-   Zając: 78% → 87%; reszta to sprzeczności między rzutami (Gemini nie trzyma skali ani pozy) i uszy.
-4. **Kolory** są rzutowane z arkusza (`paint=SIDE | TOP | ...` na część); `DARK` pozwala części wziąć czerń, `SHADE`
-   ciemniejsze futro na ściankach bocznych. Małe części (ogon, uszy, oczy, nos) zostaw z ręcznymi kolorami (`paint=0`).
+   piksele (obrazek przeskalowany do szerokości 2000) na metry. Tułów to jedna lista wierszy od zadu do nosa
+   `[px, py, pół szerokości, w górę, w dół, flagi, kość]`; nogi to segmenty `[px, py, bok, pół szerokości, promienie, flagi]`.
+2. **Jedna skóra, nie sklejone bryły** (autor widzi każdy szew): tułów–szyja–głowa to jedno `Builder.skin`, każda noga
+   też (od barku/biodra po palce). Osobno zostają tylko uszy, ogon, oczy, nos; ich nasady muszą siedzieć w tułowiu
+   (`attach`, `surface`). Stacje skanuje `fit_trunk`: flagi `t`/`b` = wolno czytać linię grzbietu/brzucha, `w` szerokość
+   z góry, `c` nie szerzej niż obrys z tyłu. Nie flaguj miejsc zasłoniętych (brzuch za udem, kark pod uszami): tam
+   poprawka przechodzi z sąsiadów. Gęstość i tolerancja na kość: głowa co 8 px / 1,5 px, tułów co 22 px / 3,5 px.
+3. **Pętla:** `--compare <katalog>` wypisuje pokrycie na rzut, osobno głowę, **najgorsze miejsca jako piksele arkusza**
+   i rzut 55° (niezależny sprawdzian), zapisuje obraz różnic (czerwone = brakuje modelu, niebieskie = wystaje) i mapę
+   stref `_roles.png`. Poprawiasz wiersze tam, gdzie raport pokazuje, powtarzasz. Zając: 78% → 87% → 90% (bok 93%);
+   reszta to sprzeczności między rzutami (Gemini nie trzyma skali ani pozy, zwłaszcza w rzucie z góry) i uszy.
+4. **Kolory strefami:** arkusz mówi tylko, gdzie jest jakie futro (`roles`: main, light, warm, shade, dark), kolory daje
+   paleta zwierzęcia (`b.zones`). Arkusz ma namalowane światło: odblaski na grzbiecie, cień z przodu/tyłu, jasne
+   plamki; reguły w `project_colors` i `roles` je odsiewają, ale **zawsze obejrzyj `_roles.png` i render**, zanim
+   uwierzysz. Spód (żaden rzut go nie widzi) bierze kolor z funkcji bazowej (`fur`). Stopy, ogon, uszy: ręcznie.
+5. **Oko** mierzy `ref.eye` (elipsa, nachylenie, obwódka, wysunięcie z rzutu z przodu); obwódkę przycinaj do 1,5 promienia,
+   bo jasny policzek obok oka zawyża pomiar.
 Kolory wierzchołków zapisuj **liniowo** (`linear`), w `monster_models` daj `"vertex_colors": true` (bez tego model
-jest biały). Zrzut z gry: `tpcamp hare;tpmob hare` (zwierzę stoi nad postacią). Autorowi pokazuj zestawienie
-referencja / model / różnice, jak `concept-art/models/zajac_stary_nowy.jpg`.
+jest biały). Zrzut z gry: `tpcamp hare;tpmob hare` (zwierzę ucieka: oglądaj wszystkie trzy klatki). Autorowi pokazuj
+zestawienie referencja / poprzednio / teraz / różnice, jak `concept-art/models/zajac_v2_v3.jpg`.
+Pułapki: pierścień `loft` ma wierzchołki pod kątem (k+0,5), więc nie sięga dokładnie w górę/dół; `skin` ma wierzchołek
+dokładnie na linii grzbietu i brzucha. Stopa z `loft` wychodziła jak romb: skanuj ją jako część nogi.
 
 ## 6. Po wszystkim
 

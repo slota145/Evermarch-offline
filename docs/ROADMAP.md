@@ -128,6 +128,7 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
   - [ ] Zwierzęta T1–T6 własne, z kodu w Blenderze (D-299): modele z referencji, potem kości i animacje, potem przemalowania na biomy i przypisanie do tierów
     - [x] Zając T1: model (`tools/models/gen_animals.py`), w grze na polanach i w lesie, na razie bez animacji
     - [x] Narzędzie dopasowania do referencji (D-307): kontury z rzutów, dogęszczanie pierścieni, rzutowanie kolorów, raport pokrycia; zając przerobiony jako próba
+    - [x] Narzędzie v2 (D-308): ciągła skóra tułów–szyja–głowa i nogi, gęsty skan głowy, elipsa oka, kolory strefami, sprawdzian w rzucie 55°; zając przerobiony ponownie
     - [ ] Jeleń T2, dzik T3, wilk T4, niedźwiedź T5, żubr T6: modele
     - [ ] Wspólny szkielet czworonoga i animacje (spoczynek, chód, bieg, atak, trafienie, śmierć)
 - [ ] Drzewa, skały, żyły rudy, budynki miasta i stanowiska
