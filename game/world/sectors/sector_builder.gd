@@ -907,6 +907,8 @@ static func _first_mesh(n: Node) -> MeshInstance3D:
 static func _model_material(src: Material, tint: Color, sway: float, linear_colors: bool) -> ShaderMaterial:
 	var sm := ShaderMaterial.new()
 	sm.shader = preload("res://world/environment/decor_model.gdshader")
+	if src != null:
+		sm.resource_name = src.resource_name # e.g. "Glow": surfaces a view lights up
 	var c := tint
 	if src is BaseMaterial3D:
 		var b := src as BaseMaterial3D

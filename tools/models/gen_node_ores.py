@@ -911,14 +911,161 @@ def stariron(seed):
     return stages
 
 
+# --- T6 mythril ---------------------------------------------------------------------------
+MY_ROCK = (V((0.53, 0.51, 0.47)), V((0.71, 0.69, 0.64)), V((0.89, 0.87, 0.82)))
+MY_FRESH = (V((0.66, 0.64, 0.60)), V((0.80, 0.78, 0.74)), V((0.93, 0.92, 0.88)))
+MY_METAL = (V((0.30, 0.50, 0.78)), V((0.52, 0.72, 0.93)), V((0.86, 0.95, 1.0)))
+
+
+def fang(bm, rng, angle, base_r, height, thick, cut=1.0, vein=False, wide=1.3, steps=6):
+    """A curved stone fang standing on the circle: bows outward, then bends in to a point.
+    cut < 1 breaks it off at that part of its height. Returns (stone faces, broken top faces, vein faces)."""
+    out = gt.polar(angle, 1.0, 0.0)
+    side = V((-out.y, out.x, 0.0))
+    bow = rng.uniform(0.08, 0.13) * min(1.0, height)
+    twist = rng.uniform(-0.12, 0.12)
+    spine, rings = [], []
+    for i in range(steps + 1):
+        t = i / steps
+        if t > cut + 1e-6:
+            t = cut
+        r = base_r + bow * math.sin(math.pi * t) - 0.17 * min(1.0, height) * t ** 3
+        c = out * r + side * twist * t + V((0, 0, height * t - 0.04))
+        # leaf profile: narrower at the root, widest at 40 %, then a point
+        k = thick * ((0.62 + 0.38 * t / 0.4) if t <= 0.4 else max(0.05, (1.0 - ((t - 0.4) / 0.6) ** 1.6) ** 0.9))
+        # diamond section: a ridge outside, a flatter back inside
+        ring = [c + out * k * 0.7, c + side * k * wide, c - out * k * 0.45, c - side * k * wide]
+        if t >= cut - 1e-6 and cut < 1.0:
+            ring = [q + V((0, 0, rng.uniform(-0.03, 0.03))) for q in ring]
+        spine.append((c + out * k * 0.7, t))
+        rings.append(ring)
+        if t >= cut - 1e-6 and cut < 1.0:
+            break
+    stone_, top, strip = [], [], []
+    for a, b in zip(rings, rings[1:]):
+        stone_ += go.hull(bm, a + b)
+    if cut < 1.0:
+        bm.normal_update()
+        zc = rings[-1][0].z - 0.06
+        top = [f for f in stone_ if f.is_valid and f.normal.z > 0.6 and f.calc_center_median().z > zc]
+    if vein:  # an inlaid ribbon of metal up the ridge
+        pts = [q for q, t in spine if 0.15 <= t <= min(0.82, cut - 0.05)]
+        for a, b in zip(pts, pts[1:]):
+            w = side * thick * 0.2
+            strip += go.hull(bm, [a - w - out * 0.02, a + w - out * 0.02, b - w - out * 0.02, b + w - out * 0.02,
+                                  a - w + out * 0.028, a + w + out * 0.028, b - w + out * 0.028, b + w + out * 0.028])
+    return stone_, top, strip
+
+
+def gem(bm, rng, base, r, h, rough=0.0):
+    """A big faceted gem standing on its tip: staggered rings of points, widest above the middle."""
+    pts = [base]
+    for z, k, n in ((0.28, 0.72, 6), (0.62, 1.0, 6), (0.88, 0.6, 5)):
+        rot = rng.uniform(0, math.tau)
+        for i in range(n):
+            a = rot + i * math.tau / n
+            q = gt.polar(a, r * k * rng.uniform(0.9 - rough, 1.06), h * z + rng.uniform(-0.03, 0.03) * (1 + rough * 6))
+            pts.append(base + q)
+    pts.append(base + V((rng.uniform(-0.04, 0.04), rng.uniform(-0.04, 0.04), h)))
+    return go.hull(bm, pts)
+
+
+def mythril(seed):
+    """Returns (full, half, empty) bmeshes of one mythril node: a crown of curved ivory fangs around
+    a big pale blue gem, on a ring of pale stones; ribbons and studs of metal on the fangs."""
+    stages = []
+    for stage in ("full", "half", "empty"):
+        rng = random.Random(seed)
+        bm = bmesh.new()
+        rock, fangs, fresh, metal = [], [], [], []
+        ring_rng = random.Random(seed * 7 + 8)
+        rock_, fresh_ = crater_ring(bm, ring_rng, 0.54, 0.25, 0.75)
+        if stage == "empty":
+            rock += rock_
+            fresh += fresh_
+            floor = []
+            for i in range(10):
+                a = i * math.tau / 10
+                floor.append(gt.polar(a, 0.54, 0.0))
+                floor.append(gt.polar(a, 0.4, 0.06 + rng.uniform(-0.015, 0.015)))
+            fresh += go.hull(bm, floor)
+            bits = random.Random(seed * 7 + 1)
+            for _ in range(5):
+                c = gt.polar(bits.uniform(0, math.tau), bits.uniform(0.05, 0.3), 0.06)
+                metal += nugget(bm, bits, c, bits.uniform(0.04, 0.06), 0.8, 8)
+        else:
+            rock += rock_ + fresh_
+            n = 5
+            rot = rng.uniform(0, math.tau)
+            grow = random.Random(seed * 7 + 1)
+            for i in range(n):  # inner row: tall slim fangs
+                a = rot + i * math.tau / n + rng.uniform(-0.1, 0.1)
+                height = rng.uniform(0.98, 1.22)
+                cut = grow.uniform(0.5, 0.68) if stage == "half" else 1.0
+                stone_, top, strip = fang(bm, rng, a, 0.4, height, rng.uniform(0.105, 0.125), cut, wide=1.15)
+                fangs += [f for f in stone_ if f not in top]
+                fresh += top
+            m = n + 1
+            for i in range(m):  # outer row: short broad petals with ribbons and studs of metal
+                a = rot + (i + 0.5) * math.tau / m + rng.uniform(-0.1, 0.1)
+                height = rng.uniform(0.56, 0.7)
+                broken = stage == "half" and grow.random() < 0.35
+                cut = grow.uniform(0.62, 0.85) if broken else 1.0
+                vein = i % 2 == 0
+                stone_, top, strip = fang(bm, rng, a, 0.5, height, rng.uniform(0.095, 0.115), cut, vein=vein,
+                                          wide=1.45, steps=5)
+                fangs += [f for f in stone_ if f not in top]
+                fresh += top
+                metal += strip
+                if not vein and not (stage == "half" and i % 4 == 1):  # a stud on the outside
+                    out = gt.polar(a, 1.0, 0.0)
+                    metal += nugget(bm, grow, out * 0.665 + V((0, 0, height * 0.45)), 0.045, 0.9, 8)
+            core = random.Random(seed * 7 + 2)
+            if stage == "full":
+                metal += gem(bm, core, V((0, 0, 0.12)), 0.34, 0.8)
+            else:
+                metal += gem(bm, core, V((0, 0, 0.14)), 0.3, 0.62, rough=0.12)
+        pebbles = random.Random(seed * 7 + 3)
+        for _ in range(6):
+            s_ = pebbles.uniform(0.035, 0.06)
+            rock += go.rock_block(bm, pebbles, gt.polar(pebbles.uniform(0, math.tau), pebbles.uniform(0.8, 0.94), 0.0),
+                                  (s_, s_ * 0.9, s_ * 0.8), pebbles.uniform(0, 3))
+        rng = random.Random(seed * 7 + 4)
+        bm.normal_update()
+
+        def clamp(c):
+            return V((min(1.0, c.x), min(1.0, c.y), min(1.0, c.z)))
+
+        for group, pal in ((rock, MY_ROCK), (fangs, MY_ROCK), (fresh, MY_FRESH)):
+            for f in group:
+                if f.is_valid:
+                    z = f.calc_center_median().z
+                    col = shade(pal, f.normal, 0.1, rng)
+                    if group is fangs:  # shaded at the root, bright at the tip
+                        col = col * (0.86 + 0.2 * min(1.0, z / 1.0))
+                    elif group is rock:
+                        col = col * 0.9
+                    if z < 0.05:
+                        col = col * 0.9
+                    gt.paint(bm, f, clamp(col))
+        for f in metal:
+            if f.is_valid:
+                z = f.calc_center_median().z
+                f.material_index = 1  # "Glow": lit from inside in the game
+                gt.paint(bm, f, clamp(shade(MY_METAL, f.normal, 0.1, rng, top=0.45) * (0.85 + 0.25 * min(1.0, z / 0.9))))
+        stages.append(bm)
+    return stages
+
+
 SPECIES = [("Copper", copper, 3, 101), ("Iron", iron, 3, 111), ("Cobalt", cobalt, 3, 121),
-           ("Silverite", silverite, 3, 131), ("StarIron", stariron, 3, 141)]
+           ("Silverite", silverite, 3, 131), ("StarIron", stariron, 3, 141), ("Mythril", mythril, 3, 151)]
 PARTS = ("", "_Half", "_Empty")
 
 
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     mat = bpy.data.materials.new("Ore")
+    glow = bpy.data.materials.new("Glow")  # faces with material index 1 (mythril metal)
     os.makedirs(os.path.abspath(OUT), exist_ok=True)
     for name, build, count, seed in SPECIES:
         if ONLY and ONLY.lower() != name.lower():
@@ -933,6 +1080,8 @@ def main():
                 mesh.color_attributes.active_color = mesh.color_attributes["Col"]
                 mesh.color_attributes.render_color_index = mesh.color_attributes.find("Col")
                 mesh.materials.append(mat)
+                if any(p.material_index == 1 for p in mesh.polygons):
+                    mesh.materials.append(glow)
                 obj = bpy.data.objects.new(mesh.name, mesh)
                 bpy.context.collection.objects.link(obj)
                 tris = sum(len(p.vertices) - 2 for p in mesh.polygons)

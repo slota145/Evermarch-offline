@@ -103,6 +103,8 @@ func _process(_delta: float) -> void:
 	var mat: StandardMaterial3D = _ore_mats.get(def.id)
 	if mat != null:
 		mat.emission_energy_multiplier = def.glow * (1.0 - def.glow_pulse * wave)
+	for glow_mat: ShaderMaterial in _glow_mats.get(def.id, []):
+		glow_mat.set_shader_parameter("glow", def.glow * (1.0 - def.glow_pulse * wave))
 
 
 func interaction_point() -> Vector3:
@@ -197,6 +199,16 @@ func _build_ore_model(def: NodeDef) -> Vector3:
 		inst.mesh = stages[i][pick]
 		inst.transform = Transform3D(basis, Vector3.ZERO)
 		parts.append(inst)
+	if def.glow > 0.0 and not _glow_mats.has(def.id): # surfaces named "Glow" shine (mythril)
+		var lit: Array[ShaderMaterial] = []
+		for stage: Array in stages:
+			for mesh: Mesh in stage:
+				for s in mesh.get_surface_count():
+					var mat := mesh.surface_get_material(s) as ShaderMaterial
+					if mat != null and mat.resource_name == "Glow" and not lit.has(mat):
+						mat.set_shader_parameter("glow", def.glow)
+						lit.append(mat)
+		_glow_mats[def.id] = lit
 	_full.add_child(parts[0])
 	_half = parts[1]
 	_stump = parts[2]
@@ -211,6 +223,7 @@ func _build_ore_model(def: NodeDef) -> Vector3:
 static var _ore_meshes: Dictionary = {}
 static var _rock_mat: StandardMaterial3D
 static var _ore_mats: Dictionary = {} # node id -> StandardMaterial3D
+static var _glow_mats: Dictionary = {} # node id -> Array[ShaderMaterial] of glowing model surfaces
 static var _pulse_frames: Dictionary = {} # node id -> last frame its glow was updated
 
 
