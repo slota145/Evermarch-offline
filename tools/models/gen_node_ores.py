@@ -649,10 +649,11 @@ def silverite(seed):
             grow = random.Random(seed * 7 + 1)
             spots = [(V((0, 0, height * 0.72)), 1.0)]
             for c in cuts:
-                for t in (0.35, 0.7):
-                    spots.append((gt.polar(c, radius * t, height * math.cos(t * math.pi / 2) * 0.85), 1.0 - t * 0.9))
+                for t in (0.22, 0.42, 0.62, 0.8, 0.96):  # the whole crack, down to the rim
+                    t += grow.uniform(-0.05, 0.05)
+                    spots.append((gt.polar(c, radius * t, height * math.cos(t * math.pi / 2) * 0.8), 1.0 - t * 0.75))
             for k, (base, size) in enumerate(spots):
-                count = 6 + grow.randrange(2) if k == 0 else 2 + grow.randrange(2)
+                count = 6 + grow.randrange(2) if k == 0 else 1 + grow.randrange(2)
                 for _ in range(count):
                     d = V((grow.uniform(-0.45, 0.45), grow.uniform(-0.45, 0.45), 1.0))
                     if k > 0:
