@@ -147,7 +147,7 @@
 	"_monster_models": "Animated CC0 animals (assets/animals, see ASSETS.md) per monster shape: models (one picked per monster), scale, vertex_colors (true for models painted in vertex colours, made by tools/models/gen_animals.py), anims (idle / walk / run / attack / hit / death clip names). Shapes without a model stay greybox.",
 	"monster_models": {
 		"wolf": {"models": ["wolf.glb"], "scale": 0.32, "anims": {"idle": "Idle", "walk": "Walk", "run": "Gallop", "attack": "Attack", "hit": "Idle_HitReact1"}},
-		"deer": {"models": ["deer.glb", "stag.glb"], "scale": 0.36, "anims": {"idle": "Idle", "walk": "Walk", "run": "Gallop", "attack": "Attack_Headbutt", "hit": "Idle_HitReact1"}},
+		"deer": {"models": ["deer.glb"], "scale": 1.1, "vertex_colors": true, "anims": {}},
 		"hare": {"models": ["hare.glb"], "scale": 1.4, "vertex_colors": true, "anims": {}}
 	}
 }

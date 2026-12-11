@@ -1,4 +1,4 @@
-"""Animals T1-T6 built from code (D-299): hare, later deer, boar, wolf, bear, wisent.
+"""Animals T1-T6 built from code (D-299): hare, deer, later boar, wolf, bear, wisent.
 
 blender -b -P tools/models/gen_animals.py -- game/assets/animals [--only hare] [--render sheet.png]
         [--plain] [--compare dir]
@@ -163,7 +163,7 @@ class Builder:
                 faces += [self.bm.faces.new((vt[0], vr[0][(k + 1) % n], vr[0][k])) for k in range(n)]
             if i == len(vr) - 2:
                 faces += [self.bm.faces.new((vt[1], vr[-1][k], vr[-1][(k + 1) % n])) for k in range(n)]
-            self._tag(faces, color, stations[i]["bone"] + suffix, paint if stations[i].get("paint", True) else 0)
+            self._tag(faces, color, stations[i]["bone"] + suffix, self._paint(stations[i], paint))
 
     def dome(self, centre, normal, radius, height, color, bone, n=6, mirror=False, squash=1.0, roll=0.0):
         """A small bump (eye, nose): ring of n points around `normal`, one point on top. squash / roll: the ring
@@ -221,6 +221,14 @@ class Builder:
             groups.setdefault("tip", []).append(self.bm.faces.new((ve[1], vr[-1][k], vr[-1][(k + 1) % 6])))
         for kind, faces in groups.items():
             self._tag(faces, lambda c, n, col=colors[kind]: col, bone)
+
+    @staticmethod
+    def _paint(station, paint):
+        """A station's "paint": False = hand colours only, an int = extra bits (SHADE, DARK) for its ring."""
+        own = station.get("paint", True)
+        if own is False or not paint:
+            return 0
+        return paint if own is True else paint | own
 
     def _tag(self, faces, color, bone, paint=0):
         for f in faces:
@@ -461,7 +469,8 @@ def fit_trunk(rows, ref, sheet, spacing, tolerance):
     resampled every `spacing[bone]` sheet pixels; each station cuts the silhouette at right angles to the path
     and takes its top and bottom points from it (flags t / b allow it; a cut that lands far from the guess is
     another body part in the way and is replaced by its neighbours' correction). Widths: w = from the top view,
-    c = no wider than the outline from behind. Stations that say nothing new within `tolerance[bone]` sheet
+    c = no wider than the outline from behind. f = the outline's width seen from the front at that height
+    (a neck), h = the hand width holds. Stations that say nothing new within `tolerance[bone]` sheet
     pixels are dropped, so detail stays where the outline has it. Returns (stations, report)."""
     k = sheet.k
     st = []
@@ -510,6 +519,7 @@ def fit_trunk(rows, ref, sheet, spacing, tolerance):
     up = corrected(up, [x["guess"][1] * k for x in st])
     down = corrected(down, [x["guess"][2] * k for x in st])
     wide = corrected(wide, [x["guess"][0] * k for x in st])
+    wide = [x["guess"][0] * k if "h" in x["flags"] else w for x, w in zip(st, wide)]  # h: the hand width holds
     for i, x in enumerate(st):
         x["T"], x["B"], x["hw"] = x["c"] + x["u"] * up[i], x["c"] - x["u"] * down[i], wide[i]
         x["T"].z, x["B"].z = max(0.0, x["T"].z), max(0.0, x["B"].z)  # nothing goes below the ground
@@ -517,6 +527,10 @@ def fit_trunk(rows, ref, sheet, spacing, tolerance):
             half = ref.half_width("back", x["c"].z)
             if half:
                 x["hw"] = min(x["hw"], half)
+        if "f" in x["flags"] and ref:  # the widest thing at its height seen from the front (a neck): that outline's width
+            half = ref.half_width("front", x["c"].z)
+            if half and 0.6 * x["hw"] <= half <= 1.7 * x["hw"]:
+                x["hw"] = half
 
     def crosses(p, q):
         """Do the cuts of two stations cross inside the body?"""
@@ -621,6 +635,53 @@ def material(name):
 
 # ---------------------------------------------------------------------------------------------------------
 # T1 hare (concept-art/referencje/ref_zwierze_t1_zajac_a.jpg / _b.jpg)
+
+def scan_legs(b, legs, trunk, ref, sheet, hand=("foot",)):
+    """Both pairs of legs as skins: {"front": stations, "hind": stations}. legs: the rough segments (see hare),
+    already through fit() when there is a sheet. Segments named in `hand` keep their hand colours."""
+    limbs = {}
+    for name in ("front", "hind"):
+        chain = [part for part in legs if part["name"].startswith(name)]
+        limb, _ = fit_trunk(leg_rows(chain), ref, sheet, {part["name"]: 10 for part in chain}, {part["name"]: 2.0 for part in chain})
+        b.notes += [n for n in (tidy_leg(limb, sheet, name), attach(limb, trunk, name)) if n]
+        for x in limb:
+            x["paint"] = not x["bone"].endswith(hand)
+        limbs[name] = limb
+    return limbs
+
+
+def measure_eye(b, ref, sheet, eye, lo, hi):
+    """The eye read from the sheet inside the side-view box lo..hi (sheet pixels), or the hand guess `eye`.
+    The eye leaves the colour map: it is its own geometry."""
+    if not ref:
+        return eye
+    k, f = sheet.k, ref.img.shape[1] / 2000.0
+    got = ref.eye(sheet.p(*lo), sheet.p(*hi))
+    if not got:
+        b.notes.append("eye: not found, hand guess used")
+        return eye
+    ref.erase("side", got["px"], 1.3 * max(got["ring"], 1.6 * got["a"]) / ref.views["side"].mpp)
+    eye = dict(got, px=(got["px"][0] / f, got["px"][1] / f))
+    b.notes.append("eye: %.0f x %.0f px, tilt %.0f deg, ring %.0f px, %s" % (
+        2 * eye["a"] / k, 2 * eye["b"] / k, math.degrees(eye["tilt"]), eye["ring"] / k,
+        "outer edge %.0f px from the middle" % (eye["lat"] / k) if eye["lat"] else "not found in the front view"))
+    return eye
+
+
+def place_eye(b, sheet, eye, trunk, profiles, colors, mirror, glint=4.5):
+    """Eye on the skin where the side view shows it, bulging as far as the front view shows, in a pale ring.
+    colors: (ring, eye, glint)."""
+    k = sheet.k
+    centre = sheet.p(eye["px"][0], eye["px"][1])
+    skin_at = surface(trunk, profiles, centre)[0]
+    reach = eye["lat"] if eye["lat"] and skin_at - 0.004 < eye["lat"] < skin_at + 0.02 else skin_at + 0.007
+    out = Vector((1, -0.22, 0.12))
+    seat = centre + Vector((skin_at - 0.006, 0, 0))
+    bulge = max(0.006, reach - skin_at + 0.004)
+    b.dome(seat, out, eye["ring"], 0.006, colors[0], "head", n=8, mirror=mirror, squash=max(0.75, eye["b"] / eye["a"]), roll=eye["tilt"])
+    b.dome(seat + Vector((0.003, 0, 0)), out, eye["a"], bulge, colors[1], "head", n=8, mirror=mirror, squash=eye["b"] / eye["a"], roll=eye["tilt"])
+    b.dome(seat + Vector((bulge * 0.75, -0.3 * eye["a"], 0.3 * eye["b"])), out, glint * k, glint * k * 0.67, colors[2], "head", n=4, mirror=mirror)
+
 
 HARE = {
     "back": rgb("a59078"), "back2": rgb("96816a"), "spine": rgb("6a5642"), "flank": rgb("b8a286"),
@@ -733,26 +794,13 @@ def hare(seed=1, ref=None):
         ws = [min(1.3, max(0.6, g / (wide["hw"] * cheeks(v)))) if g else 1.0 for g, v in zip(got, vs)]
         shape["v"], shape["w"] = vs, ws
         b.notes.append("head cross-section (front view / first guess, chin to crown): " + " ".join("%.2f" % w for w in ws))
-        got = ref.eye(P(60, 0) + Vector((0, 0, top - 0.11 - P(60, 0).z)), P(175, 0) + Vector((0, 0, top - P(175, 0).z)))
-        if got:
-            eye = dict(got, px=(got["px"][0] / f, got["px"][1] / f))
-            ref.erase("side", got["px"], 1.3 * max(got["ring"], 1.6 * got["a"]) / ref.views["side"].mpp)
-            b.notes.append("eye: %.0f x %.0f px, tilt %.0f deg, ring %.0f px, %s" % (
-                2 * eye["a"] / k, 2 * eye["b"] / k, math.degrees(eye["tilt"]), eye["ring"] / k,
-                "outer edge %.0f px from the middle" % (eye["lat"] / k) if eye["lat"] else "not found in the front view"))
+        eye = measure_eye(b, ref, s, eye, (60, s.ground - (top - 0.11) / k), (175, s.ground - top / k))
         # Ear tip: the highest point of the side and front silhouettes.
         side, front = ref.views["side"], ref.views["front"]
         tip = np.where(ref.mask[side.y0:side.y0 + 4, side.x0:side.x1])[1]
         spread = np.where(ref.mask[front.y0:front.y0 + 12, front.x0:front.x1])[1]
         ear_tip = [(side.x0 + tip.mean()) / f, side.y0 / f + 3, (spread.max() - spread.min()) / 2 * front.mpp / k - 6]
-    limbs = {}
-    for name in ("front", "hind"):
-        chain = [part for part in legs if part["name"].startswith(name)]
-        limb, _ = fit_trunk(leg_rows(chain), ref, s, {part["name"]: 10 for part in chain}, {part["name"]: 2.0 for part in chain})
-        b.notes += [n for n in (tidy_leg(limb, s, name), attach(limb, stations, name)) if n]
-        for x in limb:
-            x["paint"] = not x["bone"].endswith("foot")
-        limbs[name] = limb
+    limbs = scan_legs(b, legs, stations, ref, s)
 
     def leg_fur(c, n):
         if c.z < 0.045:
@@ -767,10 +815,6 @@ def hare(seed=1, ref=None):
     b.loft(path(tail["rows"]), lambda c, n: pal["black"] if n.z > 0.15 else pal["white"], "tail", n=6)
     nose = stations[-1]
     b.dome((nose["T"] + nose["B"]) / 2 + Vector((0, -5 * k, 2 * k)), Vector((0, -1, 0.25)), 9 * k, 5 * k, pal["nose"], "head", n=5)
-    # Eye: sits on the skin where the side view shows it, bulges as far as the front view shows.
-    centre = P(eye["px"][0], eye["px"][1])
-    skin_at = surface(stations, profiles, centre)[0]
-    reach = eye["lat"] if eye["lat"] and skin_at - 0.004 < eye["lat"] < skin_at + 0.02 else skin_at + 0.007
     ear_base = P(188, 342)
     ear_in = surface(stations, profiles, ear_base + Vector((0, 0, -10 * k)))[0]
     ear_lat = min(30 * k, 0.8 * ear_in) if ear_in else 30 * k
@@ -779,12 +823,7 @@ def hare(seed=1, ref=None):
     ear_tip[0], ear_tip[2] = ear_tip[0] - 4, ear_tip[2] + 14
     for mirror in (False, True):
         side = "r" if mirror else "l"
-        out = Vector((1, -0.22, 0.12))
-        seat = centre + Vector((skin_at - 0.006, 0, 0))
-        b.dome(seat, out, eye["ring"], 0.006, pal["foot"], "head", n=8, mirror=mirror, squash=max(0.75, eye["b"] / eye["a"]), roll=eye["tilt"])
-        b.dome(seat + Vector((0.003, 0, 0)), out, eye["a"], max(0.006, reach - skin_at + 0.004), pal["eye"], "head", n=8, mirror=mirror,
-               squash=eye["b"] / eye["a"], roll=eye["tilt"])
-        b.dome(seat + Vector((max(0.008, reach - skin_at + 0.004) * 0.75, -0.3 * eye["a"], 0.3 * eye["b"])), out, 4.5 * k, 3 * k, pal["white"], "head", n=4, mirror=mirror)
+        place_eye(b, s, eye, stations, profiles, (pal["foot"], pal["eye"], pal["white"]), mirror)
         b.ear(ear_base + Vector((ear_lat, 0, 0)), P(*ear_tip), Vector((0.8, -0.6, 0.1)), 50 * k, 20 * k,
               {"back": pal["back"], "rim": pal["rim"], "inside": pal["pink"], "tip": pal["black"]},
               "ear_" + side, mirror=mirror)
@@ -795,7 +834,122 @@ def hare(seed=1, ref=None):
     return b
 
 
-ANIMALS = {"hare": (hare, "concept-art/referencje/ref_zwierze_t1_zajac_a.jpg", 270, 0.00136)}
+DEER = {
+    "body": rgb("b28a66"), "body2": rgb("a67f5c"), "lit": rgb("be9a72"), "cream": rgb("e0d0b2"), "mane": rgb("6e4a34"),
+    "leg": rgb("93633f"), "hoof": rgb("3a302c"), "black": rgb("2a2320"), "eye": rgb("1a1210"), "white": rgb("f1ede6"),
+    "antler": rgb("c9b592"), "tine": rgb("e2d6ba"), "ear_in": rgb("c7a08f"), "rim": rgb("7a5238"),
+}
+
+
+def deer(seed=2, ref=None):
+    """Red deer stag, 1.14 m at the withers. ref: animal_ref.Ref of the sheet, or None for the hand numbers alone."""
+    b = Builder(seed)
+    s = Sheet(350, 747, 0.0031)
+    if ref:
+        s.ground = ref.views["side"].y1 * 2000.0 / ref.img.shape[1]
+    P, k, pal, rng = s.p, s.k, DEER, b.rng
+    b.notes = []
+
+    def fur(c, n):
+        """Base coat where the sheet shows nothing: cream underside and rump, dark mane under the neck."""
+        if n.z < -0.5 and c.y > -0.35:
+            return pal["cream"]
+        if c.y > 0.5 and n.y > 0.5 and 0.7 < c.z < 1.0:
+            return pal["cream"]
+        if c.y < -0.35 and c.z < 1.05 and n.z < 0.2:
+            return pal["mane"]
+        return pal["body"] if rng.random() < 0.6 else pal["body2"]
+
+    trunk = [
+        [532, 462, 28, 22, 24, "h", "spine"], [505, 465, 68, 52, 60, "th", "spine"], [450, 468, 79, 76, 68, "th", "spine"],
+        [400, 468, 77, 76, 66, "tbw", "spine"], [350, 472, 77, 78, 80, "tbw", "spine"], [300, 472, 79, 80, 80, "tbh", "spine"],
+        [258, 468, 81, 86, 82, "th", "chest"], [225, 455, 72, 78, 70, "bh", "chest"],
+        [205, 410, 56, 52, 62, "tbf", "neck"], [185, 365, 50, 40, 50, "tbf", "neck"], [170, 330, 42, 36, 44, "bf", "neck"],
+        [150, 322, 36, 40, 46, "b", "head"], [128, 325, 34, 36, 42, "tbw", "head"], [100, 335, 26, 24, 32, "tbw", "head"],
+        [78, 343, 20, 16, 22, "tbw", "head"], [63, 347, 13, 9, 11, "tb", "head"]]
+    # A leg runs downwards, so "left of the path" is the front of the leg, "right" its back.
+    legs = [
+        dict(name="front_upper", n=6, recentre=True, wview="front", rows=[
+            [262, 515, 38, 26, 34, 30, ""], [258, 570, 38, 18, 24, 20, "tb"], [255, 628, 38, 12, 15, 15, "tbi"]]),
+        dict(name="front_lower", n=6, recentre=True, wview="front", rows=[
+            [255, 665, 40, 8, 11, 11, "tbi"], [255, 703, 40, 8, 10, 10, "tbi"]]),
+        dict(name="front_foot", n=6, wview="front", rows=[
+            [248, 726, 38, 10, 14, 12, "tb"], [242, 744, 38, 12, 19, 14, "t"]]),
+        dict(name="hind_upper", n=8, wview="back", rows=[
+            [495, 460, 44, 28, 50, 45, ""], [480, 535, 46, 27, 66, 24, "o"], [484, 575, 46, 17, 36, 26, "tbo"]]),
+        dict(name="hind_lower", n=6, recentre=True, wview="back", rows=[
+            [505, 607, 46, 11, 17, 17, "tbo"], [500, 655, 46, 9, 11, 11, "tbo"], [493, 702, 46, 9, 11, 11, "tbo"]]),
+        dict(name="hind_foot", n=6, wview="back", rows=[
+            [486, 726, 46, 10, 14, 12, "tb"], [481, 744, 46, 12, 19, 14, "t"]]),
+    ]
+
+    def cheeks(v):
+        """Long narrow head: flat forehead, cheeks below the middle, narrow jaw."""
+        return (1 - abs(v) ** 3) ** 0.5 * (1.0 - 0.12 * max(0.0, v) - 0.3 * max(0.0, -v))
+
+    def barrel(v):
+        """Body seen from the front: widest low on the ribs, narrower along the back."""
+        return (1 - abs(v) ** 2.2) ** 0.5 * (1.0 - 0.14 * v) / 1.02
+
+    profiles = {"head": cheeks, "spine": barrel, "chest": barrel}
+    stations, report = fit_trunk(trunk, ref, s, {"spine": 26, "chest": 20, "neck": 14, "head": 9},
+                                 {"spine": 3.5, "chest": 3.0, "neck": 2.5, "head": 1.5})
+    b.notes.append(report)
+    b.added_rings = len(stations) - len(trunk)
+    for x in stations:  # the dark mane is fur, not shadow
+        if x["bone"] in ("neck", "chest"):
+            x["paint"] = SHADE
+    if ref:
+        # Faceted light on a plain coat: only clearly greyer fur is the cream, only really dark fur the mane.
+        ref.rules.update(light_lum=9.0, light_warm=0.13, warm=9.0, shade=0.62, dark=0.3)
+        fit(legs, ref, s)
+    eye = measure_eye(b, ref, s, {"px": (129, 313), "a": 7 * k, "b": 5 * k, "tilt": 0.0, "ring": 10 * k, "lat": None},
+                      (105, 332), (158, 296))
+    limbs = scan_legs(b, legs, stations, ref, s, hand=("foot", "lower"))
+
+    def leg_fur(c, n):
+        if c.z < 0.065:
+            return pal["hoof"]
+        return pal["leg"] if c.z < 0.5 else pal["body"]
+
+    b.skin(stations, fur, n=12, cap=0.25, paint=(SIDE | TOP | FRONT | BACK) if ref else 0, profiles=profiles)
+    b.loft([(P(520, 428), 12 * k, 8 * k, 8 * k), (P(532, 452), 15 * k, 10 * k, 10 * k), (P(533, 476), 9 * k, 6 * k, 6 * k),
+            (P(531, 488), 3 * k, 2 * k, 2 * k)], lambda c, n: pal["body2"] if n.y > 0.2 or n.z > 0.3 else pal["cream"], "tail", n=6)
+    nose = stations[-1]
+    b.dome((nose["T"] + nose["B"]) / 2 + Vector((0, -3 * k, 2 * k)), Vector((0, -1, 0.2)), 8 * k, 5 * k, pal["black"], "head", n=6)
+
+    # Antler: main beam and three tines, sheet pixels of the side view + how far out the front view shows them.
+    beam = [[152, 286, 17, 14], [157, 258, 36, 13], [180, 238, 78, 12], [206, 220, 108, 11], [236, 188, 124, 10],
+            [243, 150, 114, 8.5], [241, 112, 98, 2.5]]
+    tines = [[[156, 260, 34, 9], [132, 252, 38, 8.5], [117, 241, 41, 7], [109, 217, 43, 2.5]],
+             [[204, 224, 106, 9], [187, 205, 116, 7.5], [177, 180, 122, 2.5]],
+             [[238, 186, 124, 9], [263, 163, 122, 7.5], [276, 142, 116, 6], [280, 126, 112, 2.5]],
+             [[242, 158, 116, 8.5], [238, 138, 88, 7], [234, 116, 66, 2.5]],
+             [[236, 190, 122, 8], [232, 162, 98, 7], [227, 134, 84, 2.5]]]
+
+    def tube(points, color):
+        return [(P(x[0], x[1], x[2]), x[3] * k, x[3] * k, x[3] * k) for x in points], color
+
+    ear_base, ear_tip = P(178, 299), P(194, 270, 86)
+    ear_in = surface(stations, profiles, ear_base + Vector((0, 0, -8 * k)))[0]
+    for mirror in (False, True):
+        side = "r" if mirror else "l"
+        place_eye(b, s, eye, stations, profiles, (pal["cream"], pal["eye"], pal["white"]), mirror, glint=2.2)
+        b.ear(ear_base + Vector((min(26 * k, 0.8 * ear_in) if ear_in else 26 * k, 0, 0)), ear_tip, Vector((0.15, -1, 0.25)), 23 * k, 9 * k,
+              {"back": pal["body"], "rim": pal["rim"], "inside": pal["ear_in"], "tip": pal["rim"]}, "ear_" + side, mirror=mirror)
+        for points in [beam] + tines:
+            path, color = tube(points, lambda c, n: pal["antler"])
+            b.loft(path, lambda c, n: pal["tine"] if c.z > 1.72 or n.z > 0.6 else pal["antler"], "head", n=5, mirror=mirror, cap=0.5)
+        for name, view in (("front", FRONT), ("hind", BACK)):
+            b.skin(limbs[name], leg_fur, n=8, cap=0.3, paint=(SIDE | view) if ref else 0, mirror=mirror, suffix="_" + side)
+    b.zones = {"main": [pal["body"], pal["body"], pal["body2"]], "light": pal["cream"], "warm": pal["lit"],
+               "shade": pal["mane"], "dark": pal["black"]}
+    return b
+
+
+# name: (builder, reference sheet, x0 and metres per pixel of its side view, head box in sheet pixels for the report)
+ANIMALS = {"hare": (hare, "concept-art/referencje/ref_zwierze_t1_zajac_a.jpg", 270, 0.00136, ((63, 478), (210, 303))),
+           "deer": (deer, "concept-art/referencje/ref_zwierze_t2_jelen_a.jpg", 350, 0.0031, ((55, 385), (200, 268)))}
 
 
 def render(path, objects):
@@ -844,7 +998,7 @@ def render(path, objects):
 
 
 def build(name, mat, fitted, label=None):
-    make, sheet, x0, k = ANIMALS[name]
+    make, sheet, x0, k, _ = ANIMALS[name]
     ref = animal_ref.Ref(os.path.join(ROOT, sheet), x0, k) if fitted else None
     builder = make(ref=ref)
     o = builder.finish(label or name.capitalize(), mat, ref, getattr(builder, "zones", None))
@@ -854,7 +1008,7 @@ def build(name, mat, fitted, label=None):
     print("%-12s tris: %d  size (m): %.2f x %.2f x %.2f%s" % (
         o.name, len(tris), o.dimensions.x, o.dimensions.y, o.dimensions.z,
         "  rings added: %d" % builder.added_rings if fitted else ""))
-    return o, tris
+    return o, tris, ref
 
 
 def main():
@@ -865,7 +1019,7 @@ def main():
     for name in ANIMALS:
         if ONLY and name not in ONLY:
             continue
-        o, tris = build(name, mat, not PLAIN)
+        o, tris, fitted_ref = build(name, mat, not PLAIN)
         objects.append(o)
         bpy.ops.object.select_all(action="DESELECT")
         o.select_set(True)
@@ -873,8 +1027,10 @@ def main():
                                   export_yup=True, export_colors=True, export_normals=True, export_texcoords=False,
                                   export_apply=True)
         if COMPARE:  # first guess against the fitted model, both against the reference
-            make, sheet, x0, k = ANIMALS[name]
+            make, sheet, x0, k, head = ANIMALS[name]
             ref = animal_ref.Ref(os.path.join(ROOT, sheet), x0, k)
+            ground = ref.views["side"].y1 * 2000.0 / ref.img.shape[1]
+            lo, hi = ((0, (px - x0) * k, (ground - py) * k) for px, py in head)
             os.makedirs(COMPARE, exist_ok=True)
             old = os.path.join(COMPARE, name + "_old.glb")  # an earlier model to compare with, if put there
             if os.path.exists(old):
@@ -890,14 +1046,12 @@ def main():
                 plain_tris = np.array([[tuple(w @ plain.data.vertices[i].co) for i in p.vertices] for p in plain.data.polygons])
                 print("%-12s tris: %d" % (plain.name, len(plain_tris)))
             else:
-                plain, plain_tris = build(name, mat, False, name.capitalize() + "_plain")
+                plain, plain_tris, _ = build(name, mat, False, name.capitalize() + "_plain")
             objects.insert(len(objects) - 1, plain)
             tint = np.array([(0.64, 0.56, 0.47), (0.93, 0.9, 0.84), (0.8, 0.55, 0.25), (0.35, 0.28, 0.22), (0.05, 0.05, 0.05), (0.93, 0.93, 0.93)])
-            animal_ref.save_image(os.path.join(COMPARE, name + "_roles.png"), tint[ref.roles()])  # the zones as the tool sees them
+            animal_ref.save_image(os.path.join(COMPARE, name + "_roles.png"), tint[(fitted_ref or ref).roles()])  # the zones as the tool sees them
             for label, t in (("plain", plain_tris), ("fitted", tris)):
                 scores, picture = animal_ref.compare(ref, t)
-                side = ref.views["side"]
-                lo, hi = (0, ref.y_nose - 0.01, ref.height * 0.42), (0, ref.y_nose + 0.2, ref.height * 0.75)
                 turn = animal_ref.game_view(ref, t)
                 print("%-7s head (side view): %.1f%%   game camera view (not used for fitting): %.1f%% at turn %d, pitch %d" % (
                     label, 100 * animal_ref.region(ref, t, lo, hi), 100 * turn[0], turn[1], turn[2]))

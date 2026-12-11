@@ -260,6 +260,16 @@ Autor na razie nie chce Tripo do zwierząt: robimy je kodem. Referencja to dwa a
 Kolory wierzchołków zapisuj **liniowo** (`linear`), w `monster_models` daj `"vertex_colors": true` (bez tego model
 jest biały). Zrzut z gry: `tpcamp hare;tpmob hare` (zwierzę ucieka: oglądaj wszystkie trzy klatki). Autorowi pokazuj
 zestawienie referencja / poprzednio / teraz / różnice, jak `concept-art/models/zajac_v2_v3.jpg`.
+**Nowe zwierzę** (wzorzec `deer`, D-309) = tabela tułowia, segmenty nóg, paleta, części szczególne (poroże, uszy, ogon)
+i wpis w `ANIMALS` (arkusz, `x0`, metry na piksel, ramka głowy do raportu). Wspólne klocki: `scan_legs`, `measure_eye`,
+`place_eye`. Punkty czytaj z rzutu z boku **z siatką pikseli** (wytnij rzut, narysuj linie co 50 px): na oko myliłem się o 20 px.
+Lekcje z jelenia: (a) szerokości: gdy przód/tył i góra się kłócą, sprawdź skalę boczną rzutu z góry (liczona z tułowia,
+poroże ją psuło), dopiero potem trzymaj szerokość z ręki flagą `h`; niezmierzona szerokość dziedziczy poprawkę sąsiadów,
+także z głowy; (b) fasetowane światło na jednolitej sierści robi fałszywe strefy: ustaw `ref.rules` (u jelenia krem tylko
+po szarości, grzywa tylko naprawdę ciemna) i daj stacjom grzywy `paint = SHADE`; (c) noga biegnie w dół, więc „lewa strona
+ścieżki” to przód nogi; (d) poroże i inne cienkie rozgałęzienia prowadź ręcznie rurami (`loft`, n=5): pozycja z boku,
+wysunięcie z przodu; na referencji są grubsze, niż się wydaje (promień tyki ok. 14 px przy 2000 px arkusza);
+(e) kolory w grze nasycają się: sierść o ton bledsza niż na referencji.
 Pułapki: pierścień `loft` ma wierzchołki pod kątem (k+0,5), więc nie sięga dokładnie w górę/dół; `skin` ma wierzchołek
 dokładnie na linii grzbietu i brzucha. Stopa z `loft` wychodziła jak romb: skanuj ją jako część nogi.
 

@@ -109,6 +109,12 @@ class Ref:
                 elif x - start > w * 0.02:
                     runs.append([start, x])
                 start = None
+        while len(runs) < len(order):  # two views touch (antlers, a tail): cut the widest run at its thinnest column
+            a, b = max(runs, key=lambda r: r[1] - r[0])
+            lo, hi = a + (b - a) // 5, b - (b - a) // 5
+            cut = lo + int(np.argmin(raw[:, lo:hi].sum(axis=0)))
+            runs[runs.index([a, b]):runs.index([a, b]) + 1] = [[a, cut], [cut + 1, b]]
+            raw[:, cut] = False
         if len(runs) != len(order):
             raise RuntimeError("%s: found %d views, expected %d" % (path, len(runs), len(order)))
         self.mask = np.zeros_like(raw)
@@ -135,16 +141,20 @@ class Ref:
             xs = np.where(self.mask[:, v.x0:v.x1])[1]
             cx, gy = v.x0 + float(xs.mean()), v.y1
             v.px = (lambda p, kv=kv, cx=cx, gy=gy, sign=sign: (cx + sign * p[:, 0] / kv, gy - p[:, 2] / kv, -sign * p[:, 1]))
-            widest.append(self.mask[:, v.x0:v.x1].sum(axis=1).max() * kv)
+            body = slice(v.y0 + int(0.4 * (v.y1 - v.y0)), v.y1)  # the body, not ears or antlers above it
+            widest.append(self.mask[body, v.x0:v.x1].sum(axis=1).max() * kv)
         # Top view: as long as the side view, centred on the silhouette's own middle line. Generated sheets
         # rarely keep one scale between views: sideways the top view is stretched to be as wide as the
         # animal is in the front and back views, which share the side view's pose.
         kt = top.mpp = (self.y_tail - self.y_nose) / (top.x1 - top.x0)
         ys = np.where(self.mask[:, top.x0:top.x1])[0]
         cy, tx0, y_nose = float(ys.mean()), top.x0, self.y_nose
-        kw = top.mpp_side = (sum(widest) / 2.0) / float(self.mask[:, top.x0:top.x1].sum(axis=0).max())
+        rear = slice(top.x0 + int(0.5 * (top.x1 - top.x0)), top.x1)  # the body again: head and antlers are to the left
+        kw = top.mpp_side = (sum(widest) / 2.0) / float(self.mask[:, rear].sum(axis=0).max())
         top.px = lambda p: (tx0 + (p[:, 1] - y_nose) / kt, cy + p[:, 0] / kw, p[:, 2])
         self._roles = None
+        # What counts as which kind of fur, against the commonest colour (brightness ratio, warmth difference).
+        self.rules = {"light_lum": 1.2, "light_warm": 0.07, "warm": 0.11, "shade": 0.86, "dark": 0.45}
 
     def at(self, view, point):
         x, y, _ = self.views[view].px(np.array([point], dtype=np.float64))
@@ -209,10 +219,11 @@ class Ref:
         warm = (soft[:, :, 0] - soft[:, :, 2]) / np.maximum(lum, 0.05)
         ml, mw = float(np.median(lum[inner])), float(np.median(warm[inner]))
         lab = np.zeros(self.mask.shape, dtype=np.int32)  # main
-        lab[lum < 0.86 * ml] = ROLES.index("shade")
-        lab[warm > mw + 0.11] = ROLES.index("warm")
-        lab[(warm < mw - 0.07) | (lum > 1.2 * ml)] = ROLES.index("light")
-        lab[lum < 0.45 * ml] = ROLES.index("dark")
+        q = self.rules
+        lab[lum < q["shade"] * ml] = ROLES.index("shade")
+        lab[warm > mw + q["warm"]] = ROLES.index("warm")
+        lab[(warm < mw - q["light_warm"]) | (lum > q["light_lum"] * ml)] = ROLES.index("light")
+        lab[lum < q["dark"] * ml] = ROLES.index("dark")
         # A light zone is big (belly, bib, muzzle); a small light patch is a painted highlight.
         big = max(12, self.img.shape[1] // 85)
         light = lab == ROLES.index("light")
