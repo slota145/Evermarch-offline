@@ -844,6 +844,7 @@ static func _model_mesh(model: Dictionary, idx: int) -> Mesh:
 			(mesh.surface_get_material(i) as ShaderMaterial).set_shader_parameter("vertex_srgb", true)
 			(mesh.surface_get_material(i) as ShaderMaterial).set_shader_parameter("tint2",
 				Color.from_string(str(model.get("cap_tint", "ffffff")), Color.WHITE))
+			(mesh.surface_get_material(i) as ShaderMaterial).set_shader_parameter("hide_cap", not bool(model.get("cap", true)))
 			if model.has("cap_layer"): # the turf edge carries the ground texture
 				(mesh.surface_get_material(i) as ShaderMaterial).set_shader_parameter("use_cap_tex", true)
 				(mesh.surface_get_material(i) as ShaderMaterial).set_shader_parameter("cap_tex",

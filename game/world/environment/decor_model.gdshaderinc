@@ -7,6 +7,7 @@ uniform vec4 tint2 : source_color = vec4(1.0); // for faces with vertex alpha 0 
 uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D cap_tex : filter_linear_mipmap, repeat_enable; // ground detail for cap faces
 uniform bool use_cap_tex = false;
+uniform bool hide_cap = false;
 uniform bool use_tex = false;
 uniform bool use_vertex_color = false;
 uniform bool vertex_srgb = false; // colours painted as sRGB values (models from tools/models)
@@ -37,6 +38,9 @@ void fragment() {
 	if (use_vertex_color) {
 		c.rgb *= vertex_srgb ? pow(COLOR.rgb, vec3(2.2)) : COLOR.rgb;
 		if (COLOR.a < 0.5) {
+			if (hide_cap) {
+				discard; // bare rock: no turf lip on this wall
+			}
 			// Cap faces (the turf edge of a cliff): the biome's ground colour.
 			c.rgb = tint2.rgb * (vertex_srgb ? pow(COLOR.rgb, vec3(2.2)) : COLOR.rgb);
 			if (use_cap_tex) { // same tiling as terrain.gdshader (GROUND_TILE)
