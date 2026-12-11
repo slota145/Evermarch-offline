@@ -445,6 +445,7 @@ func _build() -> void:
 	_target_name.add_theme_color_override("font_color", Color("ffb0a0"))
 	tv.add_child(_target_name)
 	_target_bar = _make_bar(Color("d04030"))
+	_target_bar.show_percent = true
 	tv.add_child(_target_bar)
 	var tclose := Button.new()
 	tclose.text = "✕"
