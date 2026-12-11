@@ -37,10 +37,10 @@ void fragment() {
 	}
 	if (use_vertex_color) {
 		c.rgb *= vertex_srgb ? pow(COLOR.rgb, vec3(2.2)) : COLOR.rgb;
+		if (hide_cap && COLOR.a < 0.9) {
+			discard; // bare rock: no turf lip (alpha 0) and no earth under it (alpha 0.75)
+		}
 		if (COLOR.a < 0.5) {
-			if (hide_cap) {
-				discard; // bare rock: no turf lip on this wall
-			}
 			// Cap faces (the turf edge of a cliff): the biome's ground colour.
 			c.rgb = tint2.rgb * (vertex_srgb ? pow(COLOR.rgb, vec3(2.2)) : COLOR.rgb);
 			if (use_cap_tex) { // same tiling as terrain.gdshader (GROUND_TILE)

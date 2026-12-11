@@ -254,7 +254,7 @@ def cap(bm, rng, top_col, side_col, thickness=0.2, overhang=0.12, lumpy=0.0, sid
         front_low.append(bm.verts.new((x, y + 0.04, z - thickness)))
         back.append(bm.verts.new((x, EDGE + 0.3, H - 0.14)))
     for k in range(n - 1):
-        paint(bm, bm.faces.new((front_low[k], front_low[k + 1], front_top[k + 1], front_top[k])), side_col * rng.uniform(0.9, 1.1), side_alpha)
+        paint(bm, bm.faces.new((front_low[k], front_low[k + 1], front_top[k + 1], front_top[k])), side_col * rng.uniform(0.9, 1.1), side_alpha * 0.75)  # 0.75: earth under the turf, hidden with the cap (hide_cap)
         shade_k = rng.uniform(0.93, 1.0)
         paint(bm, bm.faces.new((front_top[k], front_top[k + 1], back[k + 1])), top_col() * shade_k, 0.0)
         paint(bm, bm.faces.new((front_top[k], back[k + 1], back[k])), top_col() * shade_k, 0.0)
