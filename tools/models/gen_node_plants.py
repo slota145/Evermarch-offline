@@ -1455,11 +1455,163 @@ def yarrow(seed):
     return stages
 
 
+
+DR_SCALE = (V((0.34, 0.12, 0.11)), V((0.50, 0.19, 0.15)), V((0.66, 0.29, 0.22)))
+DR_PETAL = (V((0.70, 0.15, 0.09)), V((0.95, 0.29, 0.11)), V((1.0, 0.64, 0.19)))
+DR_HEART = V((1.0, 0.74, 0.22))
+DR_LEAF = (V((0.13, 0.22, 0.15)), V((0.21, 0.33, 0.21)), V((0.33, 0.46, 0.29)))
+DR_EDGE = V((0.55, 0.16, 0.12))
+
+
+def scaly_stem(bm, pts, r0, r1, sides=6):
+    """A thick stem of staggered rings, so its facets read as overlapping scales.
+    Returns (scale faces pointing down, scale faces pointing up, end cap)."""
+    rings = []
+    for i, p in enumerate(pts):
+        d = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
+        u, v = frame(d)
+        r = (r0 + (r1 - r0) * i / (len(pts) - 1)) * (1.08 if i % 2 else 0.94)
+        rot = (i % 2) * math.pi / sides
+        rings.append([bm.verts.new(p + (u * math.cos(rot + j * math.tau / sides) + v * math.sin(rot + j * math.tau / sides)) * r)
+                      for j in range(sides)])
+    down, up = [], []
+    for i, (a, b) in enumerate(zip(rings, rings[1:])):
+        for j in range(sides):
+            if i % 2 == 0:
+                down.append(bm.faces.new((a[j], a[(j + 1) % sides], b[j])))
+                up.append(bm.faces.new((a[(j + 1) % sides], b[(j + 1) % sides], b[j])))
+            else:
+                down.append(bm.faces.new((a[j], a[(j + 1) % sides], b[(j + 1) % sides])))
+                up.append(bm.faces.new((a[j], b[(j + 1) % sides], b[j])))
+    return down, up, bm.faces.new(rings[-1])
+
+
+def flame_petal(bm, rng, base, out, length, width, lift, curl, k=1.0):
+    """A thick pointed petal that rises and curls back in at the tip; crimson at the base, orange
+    at the tip. Paints itself."""
+    layer = bm.loops.layers.float_color.get("Col") or bm.loops.layers.float_color.new("Col")
+    d = V((out.x, out.y, 0.0)).normalized()
+    side = V((-d.y, d.x, 0.0))
+    mid = base + d * length * 0.5 + UP * length * lift * 0.5
+    tip = base + d * length * (0.72 - curl) + UP * length * (lift + curl * 0.6) * rng.uniform(0.92, 1.1)
+    ridge = mid + (d * 0.5 - UP * 0.25).normalized() * width * 0.45
+    vb, vl, vr, vo, vt = (bm.verts.new(p) for p in (base, mid - side * width * 0.5, mid + side * width * 0.5, ridge, tip))
+    tone = {vb: DR_PETAL[0], vl: DR_PETAL[1], vr: DR_PETAL[1], vo: DR_PETAL[0].lerp(DR_PETAL[1], 0.6), vt: DR_PETAL[2]}
+    for tri in ((vb, vl, vo), (vb, vo, vr), (vl, vt, vo), (vo, vt, vr), (vb, vr, vl), (vl, vr, vt)):
+        f = bm.faces.new(tri)
+        f.normal_update()
+        lit = 0.9 + 0.25 * max(0.0, f.normal.dot(gt.SUN)) + rng.uniform(-0.05, 0.05)
+        for loop in f.loops:
+            c = tone[loop.vert] * lit * k
+            loop[layer] = (min(1, c.x), min(1, c.y), min(1, c.z), 1.0)
+
+
+def dragon_bud(bm, rng, base, facing, size):
+    """A closed bud like a scaly pointed egg. Returns (dark faces, light faces)."""
+    n = facing.normalized()
+    u, v = frame(n)
+    pts = [base, base + n * size * 2.3]
+    for k, (h, r) in enumerate(((0.5, 0.8), (1.1, 1.0), (1.7, 0.6))):
+        for j in range(5):
+            ang = j * math.tau / 5 + k * math.pi / 5
+            pts.append(base + n * size * h + (u * math.cos(ang) + v * math.sin(ang)) * size * r)
+    faces = go.hull(bm, pts)
+    bm.normal_update()
+    return [f for f in faces if f.normal.dot(n) < 0.15], [f for f in faces if f.normal.dot(n) >= 0.15]
+
+
+def dragon_flower(seed):
+    """Returns (full, half, empty) bmeshes of one dragon flower: a thick scaly stem like a dragon's
+    neck, a collar of dark pointed leaves, two scaly buds and one huge flame bloom round an ember heart."""
+    stages = []
+    for stage in ("full", "half", "empty"):
+        rng = random.Random(seed)
+        bm = bmesh.new()
+        paint_rng = random.Random(seed * 7 + 4)
+        paint_all(bm, soil_patch(bm, rng, 0.42), NS_SOIL, paint_rng, 0.12, 0.6)
+        cut_dir = rng.uniform(0, math.tau)
+        bend = rng.uniform(0, math.tau)
+        top = gt.polar(bend, rng.uniform(0.05, 0.09), rng.uniform(0.47, 0.53))
+        dark, light, cuts, leaves, hearts, twigs = [], [], [], [], [], []
+
+        def is_cut(a):
+            return stage == "empty" or (stage == "half" and math.cos(a - cut_dir) > 0.0)
+
+        def neck(t):
+            return V((0, 0, 0.04)).lerp(top, t) + gt.polar(bend + math.pi, 0.07 * math.sin(t * math.pi), 0.0)
+
+        t_end = 0.42 if stage == "empty" else 1.0
+        dn, up_, cap = scaly_stem(bm, [neck(t_end * k / 6) for k in range(7)], 0.115, 0.115 - 0.045 * t_end)
+        dark += dn
+        light += up_
+        (cuts if stage == "empty" else dark).append(cap)
+        for k in range(2):  # two side stems with scaly buds
+            a = cut_dir + k * math.pi + rng.uniform(-0.3, 0.3)
+            br = random.Random(seed * 131 + k)
+            p = neck(0.3 + 0.08 * k)
+            elbow = p + gt.polar(a, 0.24, 0.03)
+            if stage == "empty" or (stage == "half" and k == 0):
+                walls, capf = stem(bm, [p, p + (elbow - p) * 0.75 + UP * 0.03], 0.036, 0.032, 5, 0.3)
+                twigs += walls
+                cuts.append(capf)
+                continue
+            walls, capf = stem(bm, [p, elbow, elbow + gt.polar(a, 0.03, 0.09)], 0.034, 0.028, 5, 0.3)
+            twigs += walls + [capf]
+            d_, l_ = dragon_bud(bm, br, elbow + gt.polar(a, 0.03, 0.08), (UP + gt.polar(a, 0.25, 0.0)).normalized(), 0.095)
+            dark += d_
+            light += l_
+        collar = random.Random(seed * 7 + 2)
+        for k in range(8):  # stiff dark leaves round the foot, like claws
+            a = k * math.tau / 8 + collar.uniform(-0.2, 0.2)
+            ln = collar.uniform(0.3, 0.38) * (0.5 if is_cut(a) else 1.0)
+            leaves += oval_leaf(bm, collar, gt.polar(a, 0.08, 0.06), gt.polar(a, 1.0, 0.3), ln, ln * 0.36, ln * 0.2)
+        if stage != "empty":
+            centre = top + UP * 0.12
+            sep = random.Random(seed * 7 + 5)
+            for k in range(6):  # dark sepals under the bloom
+                a = k * math.tau / 6 + sep.uniform(-0.2, 0.2)
+                leaves += blade(bm, top + UP * 0.02, gt.polar(a, 1.0, -0.15), 0.24, 0.1, 0.05)
+            pts = [centre + V((0, 0, 0.15)), centre - V((0, 0, 0.1))]
+            for h, r, n in ((0.09, 0.105, 5), (0.0, 0.15, 7), (-0.07, 0.1, 5)):
+                pts += [centre + gt.polar(j * math.tau / n + h * 9, r, h) for j in range(n)]
+            hearts += go.hull(bm, pts)  # the ember
+            pet = random.Random(seed * 7 + 6)
+            for n, length, width, lift, curl, start_r, kk in ((9, 0.42, 0.25, 0.45, 0.06, 0.09, 0.92), (7, 0.36, 0.22, 0.95, 0.2, 0.07, 1.0)):
+                for j in range(n):
+                    a = j * math.tau / n + pet.uniform(-0.15, 0.15) + n
+                    ln = length * pet.uniform(0.9, 1.1)
+                    if is_cut(a):
+                        continue
+                    flame_petal(bm, pet, centre + gt.polar(a, start_r, -0.07), gt.polar(a, 1.0, 0.0), ln, width, lift, curl, kk)
+        else:  # two cut petals left lying on the soil
+            lie = random.Random(seed * 7 + 3)
+            a = lie.uniform(0, math.tau)
+            for k in range(2):
+                flame_petal(bm, lie, gt.polar(a + k * 0.6, 0.2 + 0.05 * k, 0.085), gt.polar(a + k * 0.6 + 0.8, 1.0, 0.0), 0.26, 0.13, 0.05, 0.0)
+        paint_all(bm, dark, DR_SCALE, paint_rng, 0.08, 0.3, 0.82)
+        paint_all(bm, light, DR_SCALE, paint_rng, 0.08, 0.3, 1.12)
+        paint_all(bm, twigs, DR_SCALE, paint_rng, 0.08, 0.3)
+        paint_all(bm, cuts, STRAW, paint_rng, 0.05, 0.9, 1.1)
+        for f in hearts:
+            f.material_index = 1
+            gt.paint(bm, f, DR_HEART * paint_rng.uniform(0.86, 1.0))
+        bm.normal_update()
+        for f in leaves:  # near-black green, red towards the tips
+            if f.is_valid:
+                nn = f.normal if f.normal.z >= 0 else -f.normal
+                c = shade(DR_LEAF, nn, paint_rng, 0.1, 0.45)
+                far = f.calc_center_median()
+                edge = max(0.0, min(1.0, (math.hypot(far.x - (top.x if far.z > 0.3 else 0.0), far.y - (top.y if far.z > 0.3 else 0.0)) - 0.2) / 0.2))
+                gt.paint(bm, f, c.lerp(DR_EDGE, 0.55 * edge))
+        stages.append(bm)
+    return stages
+
+
 SPECIES = [("Flax", flax, 3, 201), ("Hemp", hemp, 3, 211), ("Cotton", cotton, 3, 221), ("Nettle", nettle, 3, 231),
            ("Nightsilk", nightsilk, 3, 241), ("Starflax", starflax, 3, 251),
            ("Chamomile", chamomile, 3, 301), ("Sage", sage, 3, 311),
            ("Wort", wort, 3, 321), ("Arnica", arnica, 3, 331),
-           ("Yarrow", yarrow, 3, 341)]
+           ("Yarrow", yarrow, 3, 341), ("DragonFlower", dragon_flower, 3, 351)]
 PARTS = ("", "_Half", "_Empty")
 
 
