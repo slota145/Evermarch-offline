@@ -1139,6 +1139,236 @@ def crossbow(tier):
     return bm
 
 
+# --- staffs --------------------------------------------------------------------------------------
+# A long shaft held in the right hand (grip at 0) with a head at ST_HEAD: fire, frost, holy or nature.
+# T1-T2 are knotty branches, from T3 a dressed shaft with fittings. Crystals glow; the fire staff's flame is
+# a particle effect in the game (TorchFire at FIRE_STAFF_Y, like the torches).
+ST_BUTT, ST_TOP = -0.55, 0.78
+ST_HEAD = 0.9  # middle of the crystal / orb
+FIRE_STAFF_Y = 0.99  # top of the fire crystal (m), TorchFire's origin for the fire staff
+FIRE_GEM = hexc("ff5a1e")
+FROST_GEM = hexc("a8e4ff")
+HOLY_GEM = hexc("ffe6a0")
+NATURE_GEM = hexc("3ee07a")
+LEAF = [hexc(h) for h in ("2e6a24", "4a9636", "6ab84a")]
+SILVER = [c for c in METAL[4][:3]]
+STAFF_WOOD = {
+    "fire": {4: [hexc(h) for h in ("3a1a10", "5a2a18", "74402a")], 5: [hexc(h) for h in ("4a1410", "702418", "8e3420")],
+             6: [hexc(h) for h in ("5a1810", "8a2a18", "a83e24")]},
+    "frost": {4: [hexc(h) for h in ("2e2420", "4a3a32", "5e4c42")], 5: SILVER, 6: [hexc(h) for h in ("9aa8b8", "c4d0dc", "e0e8f0")]},
+    "holy": {4: PALE_WOOD, 5: PALE_WOOD, 6: [hexc(h) for h in ("b09a6a", "d8c494", "eee0b8")]},
+    "nature": {6: PALE_WOOD},
+}
+STAFF_TRIM = {"fire": GOLD, "frost": SILVER, "holy": GOLD, "nature": GOLD}
+
+
+def leaf(p, base, d, size, pal=LEAF):
+    """A flat pointed leaf from `base` along `d`."""
+    d = d.normalized()
+    side = d.cross(V((1, 0, 0)))
+    side = side.normalized() if side.length > 0.1 else d.cross(V((0, 1, 0))).normalized()
+    n = d.cross(side).normalized()
+    pts = [base, base + d * size, base + d * size * 0.45 + side * size * 0.28, base + d * size * 0.45 - side * size * 0.28,
+           base + d * size * 0.45 + n * 0.004]
+    hull(p, pts, pal)
+
+
+def flower(p, c, size, pal):
+    for k in range(5):
+        a = k * math.tau / 5
+        gem(p, c + V((math.cos(a) * size * 0.6, math.sin(a) * size * 0.6, 0.004)), size * 0.25, size * 0.4, size * 0.4, pal)
+    gem(p, c + V((0.006, 0, 0)), size * 0.3, size * 0.3, size * 0.3, GOLD)
+
+
+def staff_shaft(p, tier, kind, rng):
+    wood = STAFF_WOOD.get(kind, {}).get(tier, WOOD if tier >= 3 else [c * 0.9 for c in WOOD])
+    n = 12
+    if tier <= 2:  # knotty branch: wanders a little, thicker at the butt
+        bend = lambda y: V((0.008 * math.sin(1.7 * n * (y - ST_BUTT) / (ST_TOP - ST_BUTT)), y,
+                            0.014 * math.sin(1.1 * n * (y - ST_BUTT) / (ST_TOP - ST_BUTT) + 0.5)))
+        pts = [bend(ST_BUTT + (ST_TOP - ST_BUTT) * k / n) for k in range(n + 1)]
+        tube(p, pts, [0.027 - 0.008 * k / n for k in range(n + 1)], 7, wood, squash=0.9, phase=0.2)
+        for k in (4, 8):  # knots
+            gem(p, pts[k] + V((0, 0, 0.02)), 0.012, 0.016, 0.012, wood)
+        # cord wrap at the grip
+        tube(p, [bend(-0.08 + 0.02 * k) for k in range(9)], [0.028] * 9, 7, striped(CORD if tier == 1 else LEATHER),
+             wobble=lambda i, a: 0.006 * math.cos(a))
+        return pts[-1]
+    pts = [V((0, ST_BUTT + (ST_TOP - ST_BUTT) * k / n, 0)) for k in range(n + 1)]
+    tube(p, pts, [0.025 - 0.005 * k / n for k in range(n + 1)], 8, wood, squash=0.9, phase=0.2)
+    trim = STAFF_TRIM[kind] if kind != "nature" or tier >= 5 else [c * 0.8 for c in WOOD]
+    tube(p, [V((0, -0.1 + 0.025 * k, 0)) for k in range(9)], [0.028] * 9, 8, striped(LEATHER if kind != "frost" else [c * 0.8 for c in LEATHER]),
+         wobble=lambda i, a: 0.007 * math.cos(a))
+    for y in (-0.12, 0.11, ST_TOP - 0.05):
+        tube(p, [V((0, y, 0)), V((0, y + 0.02, 0))], [0.029, 0.029], 8, trim, squash=0.9)
+    c = V((0, ST_BUTT, 0))  # butt cap
+    tube(p, [c + V((0, -0.01, 0)), c + V((0, 0.03, 0))], [0.025, 0.029], 8, trim, squash=0.9)
+    gem(p, c + V((0, -0.035, 0)), 0.02, 0.035, 0.02, trim)
+    if kind == "nature":  # a vine winding up the shaft with a few leaves
+        vine = [V((0.03 * math.cos(k * 0.7), ST_BUTT + 0.15 + 0.07 * k, 0.03 * math.sin(k * 0.7))) for k in range(19)]
+        tube(p, vine, [0.006] * len(vine), 4, LEAF)
+        for k in range(2, 19, 4):
+            q = vine[k]
+            leaf(p, q, V((q.x, 0.4, q.z)) + V((0, 0, 0)), 0.045)
+    if kind == "frost" and tier >= 4:  # silver ribbons twisting up
+        for ph in (0.0, math.pi):
+            rib = [V((0.032 * math.cos(k * 0.6 + ph), 0.15 + 0.06 * k, 0.032 * math.sin(k * 0.6 + ph))) for k in range(11)]
+            tube(p, rib, [0.006] * len(rib), 4, SILVER if tier < 6 else [c * 1.1 for c in SILVER])
+    if kind == "fire" and tier >= 5:  # gold spiral
+        sp = [V((0.028 * math.cos(k * 0.7), 0.15 + 0.06 * k, 0.028 * math.sin(k * 0.7))) for k in range(11)]
+        tube(p, sp, [0.005] * len(sp), 4, GOLD)
+    return pts[-1]
+
+
+def prongs(p, top, count, r_out, height, pal, twist=0.0, curl=0.0):
+    """Claws rising from the shaft top round the crystal."""
+    for k in range(count):
+        a = k * math.tau / count + twist
+        d = V((math.cos(a), 0, math.sin(a)))
+        path = [top + d * 0.015, top + d * r_out + V((0, height * 0.45, 0)), top + d * r_out * 0.8 + V((0, height, 0))]
+        if curl:
+            path.append(top + d * (r_out * 0.8 + curl) + V((0, height * 1.12, 0)))
+        tube(p, path, [0.008, 0.007, 0.005] + ([0.004] if curl else []), 4, pal)
+
+
+def crystal(p, c, rx, ry, colour, spikes=1):
+    """Glowing crystal: one long octahedron, extra shards around it."""
+    gem(p, c, rx, ry, rx, colour, glow=True)
+    for k in range(spikes - 1):
+        a = k * math.tau / (spikes - 1) + 0.4
+        gem(p, c + V((math.cos(a) * rx * 0.9, -ry * 0.25, math.sin(a) * rx * 0.9)), rx * 0.45, ry * 0.55, rx * 0.45,
+            colour * 0.85, glow=True)
+
+
+def fire_staff(tier):
+    rng = random.Random(1300 + tier)
+    bm = bmesh.new()
+    p = Paint(bm, rng)
+    top = staff_shaft(p, tier, "fire", rng)
+    size = 1.0 + 0.1 * (tier - 1)
+    c = V((0, ST_HEAD, 0))
+    crystal(p, c, 0.03 * size, 0.075 * size, FIRE_GEM, spikes=1 if tier < 4 else 3)
+    if tier <= 2:  # the branch forks round the crystal
+        prongs(p, top, 3, 0.045, 0.15, WOOD, twist=0.3)
+        if tier == 2:
+            tube(p, [V((0, ST_TOP + 0.02 + 0.012 * k, 0)) for k in range(4)], [0.03] * 4, 6, striped(CORD))
+    elif tier <= 4:
+        prongs(p, top, 4, 0.05 * size, 0.15 * size, GOLD if tier == 3 else SILVER, twist=0.4, curl=0.01)
+        tube(p, [top + V((0, -0.01, 0)), top + V((0, 0.03, 0))], [0.03, 0.036], 8, GOLD if tier == 3 else SILVER)
+    else:  # gold cup, T6 with phoenix feathers
+        ring = [V((math.cos(a) * 0.055, ST_HEAD - 0.06, math.sin(a) * 0.055)) for a in (k * math.tau / 8 for k in range(8))]
+        hull(p, ring + [top + V((0, 0.0, 0))], GOLD)
+        prongs(p, top + V((0, 0.06, 0)), 6, 0.06 * size, 0.1 * size, GOLD, twist=0.2, curl=0.015)
+        if tier == 6:
+            for sz in (1, -1):
+                for k in range(4):
+                    a = 0.3 + k * 0.28
+                    base = V((0, ST_HEAD - 0.05, sz * 0.04))
+                    leaf(p, base, V((0, math.cos(a), sz * math.sin(a) * 1.4)), 0.12 - 0.015 * k, GOLD)
+    return bm
+
+
+def frost_staff(tier):
+    rng = random.Random(1400 + tier)
+    bm = bmesh.new()
+    p = Paint(bm, rng)
+    top = staff_shaft(p, tier, "frost", rng)
+    size = 1.0 + 0.1 * (tier - 1)
+    c = V((0, ST_HEAD + 0.01, 0))
+    if tier == 6:  # snowflake: a crystal star in the staff's plane
+        gem(p, c, 0.03, 0.06, 0.06, FROST_GEM, glow=True)
+        for k in range(6):
+            a = k * math.tau / 6
+            d = V((0, math.cos(a), math.sin(a)))
+            s2 = V((0, -d.z, d.y))
+            hull(p, [c + s2 * 0.012 + V((0.008, 0, 0)), c - s2 * 0.012 - V((0.008, 0, 0)), c + d * 0.15, c + d * 0.07 + s2 * 0.03,
+                     c + d * 0.07 - s2 * 0.03], FROST_GEM * 0.9, glow=True)
+        prongs(p, top, 3, 0.05, 0.08, SILVER, twist=0.5, curl=0.01)
+        return bm
+    crystal(p, c, 0.035 * size, 0.08 * size, FROST_GEM, spikes=1 if tier < 3 else 4)
+    if tier <= 2:
+        prongs(p, top, 3, 0.05, 0.16, WOOD, twist=0.2)
+        tube(p, [V((0, ST_TOP + 0.05 + 0.01 * k, 0)) for k in range(4)], [0.045] * 4, 6, striped(CORD))
+    else:
+        prongs(p, top, 4 if tier < 5 else 6, 0.055 * size, 0.16 * size, SILVER, twist=0.4, curl=0.012)
+        tube(p, [top + V((0, -0.01, 0)), top + V((0, 0.03, 0))], [0.03, 0.036], 8, SILVER)
+    return bm
+
+
+def holy_staff(tier):
+    rng = random.Random(1500 + tier)
+    bm = bmesh.new()
+    p = Paint(bm, rng)
+    top = staff_shaft(p, tier, "holy", rng)
+    size = 1.0 + 0.08 * (tier - 1)
+    c = V((0, ST_HEAD + 0.02, 0))
+    ring_pal = {1: WOOD, 2: METAL[1][:3]}.get(tier, GOLD)
+    r = 0.085 * size
+    loop = [c + V((0, math.cos(a) * r, math.sin(a) * r)) for a in (k * math.tau / 16 for k in range(17))]
+    tube(p, loop, [0.012] * len(loop), 5, ring_pal, caps=(False, False))
+    tube(p, [top, c + V((0, -r, 0))], [0.02, 0.016], 6, ring_pal)  # neck to the ring
+    rays = {1: 4, 2: 8, 3: 8, 4: 12, 5: 12, 6: 16}[tier]
+    for k in range(rays):
+        a = k * math.tau / rays
+        d = V((0, math.cos(a), math.sin(a)))
+        s2 = V((0, -d.z, d.y))
+        long = (0.06 if k % 2 == 0 else 0.035) * size * (1.0 if tier > 1 else 0.6)
+        hull(p, [c + d * r + s2 * 0.018 + V((0.008, 0, 0)), c + d * r - s2 * 0.018 + V((0.008, 0, 0)),
+                 c + d * r + s2 * 0.018 - V((0.008, 0, 0)), c + d * r - s2 * 0.018 - V((0.008, 0, 0)), c + d * (r + long)],
+             ring_pal)
+    orb = {1: HOLY_GEM * 0.9, 2: hexc("ffb060")}.get(tier, HOLY_GEM)
+    gem(p, c, 0.04 * size, 0.055 * size, 0.055 * size, orb, glow=True)
+    if tier == 2:  # copper ball instead of an open ring: a domed boss on both sides
+        for sx in (1, -1):
+            hull(p, [c + V((0, math.cos(a) * 0.06, math.sin(a) * 0.06)) for a in (k * math.tau / 8 for k in range(8))]
+                 + [c + V((sx * 0.05, 0, 0))], METAL[1][:3])
+    if tier >= 4:  # inner ring
+        inner = [c + V((0, math.cos(a) * r * 0.62, math.sin(a) * r * 0.62)) for a in (k * math.tau / 12 for k in range(13))]
+        tube(p, inner, [0.007] * len(inner), 4, GOLD, caps=(False, False))
+    if tier >= 5:  # wings at the neck
+        for sz in (1, -1):
+            for k in range(3):
+                a = 0.5 + k * 0.32
+                leaf(p, V((0, ST_TOP - 0.02, sz * 0.025)), V((0, math.cos(a), sz * math.sin(a) * 1.6)), 0.11 - 0.02 * k,
+                     [c * 1.05 for c in PALE_WOOD] if tier == 5 else GOLD)
+    return bm
+
+
+def nature_staff(tier):
+    rng = random.Random(1600 + tier)
+    bm = bmesh.new()
+    p = Paint(bm, rng)
+    top = staff_shaft(p, tier, "nature", rng)
+    size = 1.0 + 0.08 * (tier - 1)
+    c = V((0, ST_HEAD + 0.02, 0))
+    crystal(p, c, 0.03 * size, 0.06 * size, NATURE_GEM, spikes=1 if tier < 4 else 3)
+    wood = STAFF_WOOD["nature"].get(tier, WOOD)
+    # twisted branches rising round the crystal and closing over it
+    n_br = 3 if tier <= 2 else 4
+    for k in range(n_br):
+        ph = k * math.tau / n_br
+        pts = []
+        for i in range(8):
+            t = i / 7
+            rr = 0.06 * size * math.sin(math.pi * min(1.0, t * 1.1)) + 0.012
+            a = ph + t * 1.6
+            pts.append(top + V((math.cos(a) * rr, (c.y - top.y + 0.09 * size) * t, math.sin(a) * rr)))
+        tube(p, pts, [0.012 - 0.006 * i / 7 for i in range(8)], 4, wood)
+        if tier <= 2 and k == 0:  # T1-T2: the twig ends out in a sprig
+            leaf(p, pts[-1], V((0.0, 1, 0.5)), 0.06)
+    # leaves round the head, more with the tier
+    for k in range(3 + tier):
+        a = k * math.tau / (3 + tier) + 0.3
+        base = c + V((math.cos(a) * 0.05, -0.04 + 0.03 * (k % 3), math.sin(a) * 0.05))
+        leaf(p, base, V((math.cos(a), 0.6, math.sin(a))), 0.055 + 0.01 * (k % 2))
+    if tier >= 3:  # flowers
+        cols = {3: hexc("f4f0d8"), 4: hexc("f6d860"), 5: hexc("f0b040"), 6: hexc("c8a0f0")}
+        for k in range(tier - 1):
+            a = k * math.tau / (tier - 1) + 1.0
+            flower(p, c + V((math.cos(a) * 0.07, -0.03 + 0.04 * (k % 2), math.sin(a) * 0.07)), 0.022, cols[tier])
+    return bm
+
+
 # --- book ----------------------------------------------------------------------------------------
 COVER = {1: [hexc(h) for h in ("6a3e22", "8c5430", "a86c40")], 2: [hexc(h) for h in ("5c3020", "7a4028", "94543a")],
          3: [hexc(h) for h in ("4a1e1e", "6a2a28", "84403a")], 4: [hexc(h) for h in ("5c3020", "7a4028", "94543a")],
@@ -1188,7 +1418,8 @@ def book(tier):
 TOOLS = [("axe", axe), ("pickaxe", pickaxe), ("sickle", sickle), ("sword", sword), ("dagger", dagger),
          ("shield", shield), ("torch", torch), ("book", book),
          ("battleaxe", battleaxe), ("hammer", hammer), ("spear", spear),
-         ("bow", bow), ("crossbow", crossbow)]
+         ("bow", bow), ("crossbow", crossbow),
+         ("fire_staff", fire_staff), ("frost_staff", frost_staff), ("holy_staff", holy_staff), ("nature_staff", nature_staff)]
 
 
 def build():

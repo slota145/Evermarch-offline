@@ -7,6 +7,8 @@ extends Node3D
 ## Top of the fuel in the mesh's space: FIRE_Y (tools/models/gen_held_items.py) / body height, along -Z
 ## (the glTF export turned the handle's +Y into -Z).
 const ORIGIN := Vector3(0.0, 0.0, -0.40 / 1.8)
+## Above the crystal of the fire staff.
+const STAFF_ORIGIN := Vector3(0.0, 0.0, -0.99 / 1.8)
 ## Flame colours per tier: [core, body, tip].
 const COLOURS := {
 	5: [Color("fff0f8"), Color("ff5aa8"), Color("8a2aa0")],

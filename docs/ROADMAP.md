@@ -156,7 +156,7 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
   - [ ] **Narzędzia i bronie wg ikonek** (D-277, D-278), model z kodu (`gen_held_items.py`) → zrzut:
     - [x] Siekiera i kilof T1–T6 w dłoniach (gracz: najlepsze narzędzie z torby, agenci: ich tier)
     - [x] Sierp T1–T6 (przy zbieraniu włókien i ziół) · [x] miecz i sztylet w dłoni w walce, u pasa poza nią (lewe / prawe biodro) · [x] zaczepienie na plecach (z bronią dwuręczną, D-290) · [x] tarcza, pochodnia, księga (lewa ręka; tarcza na plecach, księga u pasa poza walką, D-284)
-    - [x] Topór bojowy, młot, włócznia (D-290) · [x] łuk i kusza (D-293) · [ ] 4 kostury (świecące kryształy)
+    - [x] Topór bojowy, młot, włócznia (D-290) · [x] łuk i kusza (D-293) · [x] 4 kostury ze świecącymi kryształami (D-297)
 - [x] Z kodu: shader terenu, woda, niebo i oświetlenie (pora dnia), trawa, mgła/klimat stref; tryb dev `gfx`
   - [ ] Później: latarnie i światła w mieście nocą, deszcz/śnieg, ustawienie jakości (trawa, cienie) w opcjach
 - [ ] Ikony przedmiotów (malowane w Gemini, D-194) i odświeżony styl UI; **każdy materiał T1–T6 ma własną ikonę** (D-175)

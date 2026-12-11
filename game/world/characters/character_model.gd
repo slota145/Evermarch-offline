@@ -140,10 +140,11 @@ func _update_held() -> void:
 			_set_fire(mi, shown[s])
 
 
-## Torch models are unlit: a TorchFire on the mesh while it shows a torch.
+## Torch models are unlit: a TorchFire on the mesh while it shows a torch, or a fire staff in the hand.
 func _set_fire(mi: MeshInstance3D, node: StringName) -> void:
 	var old := mi.get_node_or_null(^"Fire")
-	var want := String(node).begins_with("torch_")
+	var kind := String(node).get_slice("_t", 0)
+	var want := kind == "torch" or (kind == "fire_staff" and mi == _tool)
 	if old and (not want or old.get_meta(&"node", &"") != node):
 		mi.remove_child(old)
 		old.queue_free()
@@ -152,7 +153,11 @@ func _set_fire(mi: MeshInstance3D, node: StringName) -> void:
 		var f := TorchFire.new()
 		f.name = &"Fire"
 		f.set_meta(&"node", node)
-		f.setup(String(node).get_slice("_t", 1).to_int(), torch_light, _draw_distance)
+		if kind == "torch":
+			f.setup(String(node).get_slice("_t", 1).to_int(), torch_light, _draw_distance)
+		else:
+			f.setup(1, torch_light, _draw_distance, 0.75)
+			f.position = TorchFire.STAFF_ORIGIN
 		mi.add_child(f)
 
 
@@ -200,6 +205,7 @@ func _show_in_hand(node: StringName) -> void:
 		_apply_draw(_tool)
 	_tool.mesh = mesh
 	_tool.visible = true
+	_set_fire(_tool, node)
 
 
 ## Mesh of a held tool or weapon by name, with game materials (null when there is none).
