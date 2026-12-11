@@ -23,6 +23,9 @@ const ACTIONS := {
 	"mount": [KEY_R],
 	"potion_1": [KEY_7],
 	"potion_2": [KEY_8],
+	"world_map": [KEY_M],
+	"skills": [KEY_K],
+	"contracts": [KEY_J],
 }
 
 func _ready() -> void:

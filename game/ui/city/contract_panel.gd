@@ -4,6 +4,9 @@ extends WindowPanel
 ## this city), the city's offers, and what residents did lately.
 
 var world: WorldState
+## Opened from the HUD away from a notice board: only the player's own contracts,
+## nothing can be accepted or handed in.
+var remote := false
 var _list: VBoxContainer
 var _status: Label
 
@@ -25,8 +28,9 @@ func _ready() -> void:
 	_on_layout(ScreenLayout.is_portrait)
 
 
-func open_for(w: WorldState) -> void:
+func open_for(w: WorldState, from_hud: bool = false) -> void:
 	world = w
+	remote = from_hud
 	_status.text = ""
 	open()
 	refresh()
@@ -41,7 +45,11 @@ func refresh() -> void:
 		return
 	var board := world.contracts
 	var city := world.nearest_city(world.player_position)
-	set_title(tr("CONTRACT_TITLE") % tr(world.data.cities[city].name_key()))
+	if remote:
+		set_title(tr("HUD_CONTRACTS"))
+		city = &""
+	else:
+		set_title(tr("CONTRACT_TITLE") % tr(world.data.cities[city].name_key()))
 	for c in _list.get_children():
 		c.queue_free()
 	_list.add_child(_label(tr("CONTRACT_MINE") % [board.active.size(), board.max_accepted()], 22, Color("d9b25f")))
@@ -49,6 +57,9 @@ func refresh() -> void:
 		_list.add_child(_label(tr("CONTRACT_NONE_MINE"), 18, Color("a8a8a0")))
 	for c in board.active:
 		_list.add_child(_row(c, true, city))
+	if remote:
+		_list.add_child(_label(tr("CONTRACT_REMOTE_HINT"), 17, Color("a8a8a0")))
+		return
 	_list.add_child(_label(tr("CONTRACT_OFFERS"), 22, Color("d9b25f")))
 	var offers: Array = board.offers.get(city, [])
 	if offers.is_empty():

@@ -171,7 +171,9 @@ func _build_ui() -> void:
 	hud.minimap.yaw_of = func() -> float: return camera_rig.yaw
 	hud.minimap.facing_of = func() -> Vector3: return player.facing()
 	hud.minimap.agents_of = func() -> Array: return world.population.agents.filter(func(a: Agent) -> bool: return a.in_world)
-	hud.map_pressed.connect(_open_world_map)
+	hud.map_pressed.connect(_toggle_world_map)
+	hud.skills_pressed.connect(_toggle_skills)
+	hud.contracts_pressed.connect(_toggle_contracts)
 	hud.mount_pressed.connect(_toggle_mount)
 	hud.potion_pressed.connect(_drink_potion)
 	map_panel = WorldMapPanel.new()
@@ -749,6 +751,28 @@ func _open_pause() -> void:
 	pause_menu.open()
 
 
+func _toggle_world_map() -> void:
+	if map_panel.visible:
+		map_panel.close()
+	else:
+		_open_world_map()
+
+
+func _toggle_skills() -> void:
+	if skill_panel.visible:
+		skill_panel.close()
+	else:
+		skill_panel.open_for(world)
+
+
+## Own contracts from anywhere; at the notice board the full board opens instead.
+func _toggle_contracts() -> void:
+	if contract_panel.visible:
+		contract_panel.close()
+	else:
+		contract_panel.open_for(world, true)
+
+
 func _toggle_bag() -> void:
 	if bag_panel.visible:
 		bag_panel.close()
@@ -769,6 +793,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("mount"):
 		_toggle_mount()
+		return
+	if event.is_action_pressed("world_map"):
+		_toggle_world_map()
+		return
+	if event.is_action_pressed("skills"):
+		_toggle_skills()
+		return
+	if event.is_action_pressed("contracts"):
+		_toggle_contracts()
 		return
 	for i in 2:
 		if event.is_action_pressed("potion_%d" % (i + 1)):

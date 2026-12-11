@@ -17,8 +17,12 @@ signal party_member_pressed(id: StringName)
 signal map_pressed
 signal mount_pressed
 signal potion_pressed(index: int)
+signal skills_pressed
+signal contracts_pressed
 
 const PAD := 8.0
+## Side of the shortcut buttons under the minimap (px).
+const SHORTCUT_SIDE := 56.0
 const SKILL_SLOTS := 6
 ## Minimap ring texture: hole centre and radius in texture pixels (minimap_ring.png).
 const RING_HOLE_CENTER := Vector2(167, 172)
@@ -53,6 +57,8 @@ var _zone_sub: Label
 ## The minimap drawing (world, player, markers); configured by the world scene.
 var minimap: Minimap
 var _menu_button: Button
+## Row of shortcut buttons under the minimap (map, skills, contracts, menu).
+var _shortcuts: HBoxContainer
 var _skills: GridContainer
 var _skill_bar: PanelContainer
 var _action_button: Button
@@ -322,9 +328,15 @@ func _build() -> void:
 	zbox.add_child(_zone_sub)
 	_frame.add_child(_zone_banner)
 
-	_menu_button = _icon_button("icon_menu", 60, "HUD_MENU")
-	_menu_button.pressed.connect(func() -> void: menu_pressed.emit())
-	_frame.add_child(_menu_button)
+	_shortcuts = HBoxContainer.new()
+	_shortcuts.add_theme_constant_override("separation", 4)
+	_shortcuts.alignment = BoxContainer.ALIGNMENT_END
+	_shortcuts.add_child(_shortcut("icon_map", "HUD_MAP", map_pressed))
+	_shortcuts.add_child(_shortcut("icon_skills", "HUD_SKILLS", skills_pressed))
+	_shortcuts.add_child(_shortcut("icon_contracts", "HUD_CONTRACTS", contracts_pressed))
+	_menu_button = _shortcut("icon_menu", "HUD_MENU", menu_pressed)
+	_shortcuts.add_child(_menu_button)
+	_frame.add_child(_shortcuts)
 
 	_bag_button = _icon_button("icon_bag", 76, "HUD_BAG")
 	_bag_button.pressed.connect(func() -> void: bag_pressed.emit())
@@ -459,6 +471,13 @@ func _icon_button(icon_name: String, side: float, tooltip: String) -> Button:
 	return b
 
 
+## Small stone shortcut button that emits `sig` when pressed.
+func _shortcut(icon_name: String, tooltip: String, sig: Signal) -> Button:
+	var b := _icon_button(icon_name, SHORTCUT_SIDE, tooltip)
+	b.pressed.connect(func() -> void: sig.emit())
+	return b
+
+
 func _style_icon_button(b: Button, element: StringName) -> void:
 	var pad := 11.0
 	b.add_theme_stylebox_override("normal", UiSkin.style(element, pad, 0.3))
@@ -481,7 +500,7 @@ func _apply_layout(is_portrait: bool) -> void:
 		_skills.columns = 6
 		_set_anchor_rect(_joystick, Rect2(0, 0.45, 0.4, 0.55))
 	_place(_minimap, Vector2(1, 0), Vector2(1, 0), Vector2(-_minimap.custom_minimum_size.x, 0))
-	_place(_menu_button, Vector2(1, 0), Vector2(1, 0), Vector2(-60, _minimap.custom_minimum_size.y + PAD))
+	_place(_shortcuts, Vector2(1, 0), Vector2(1, 0), Vector2(-_shortcuts.get_combined_minimum_size().x, _minimap.custom_minimum_size.y + 2.0))
 	_place(_action_button, Vector2(1, 1), Vector2(1, 1), Vector2(-100, -100))
 	_place_zone_banner()
 	var skills_size := _skill_bar.get_combined_minimum_size()
@@ -528,7 +547,8 @@ func _place_zone_banner() -> void:
 	var w := _zone_banner.get_combined_minimum_size().x
 	var y := 0.0
 	if ScreenLayout.is_portrait:
-		y = maxf(_player_panel.get_combined_minimum_size().y, _minimap.custom_minimum_size.y) + PAD
+		var right_h := _minimap.custom_minimum_size.y + 2.0 + _shortcuts.get_combined_minimum_size().y
+		y = maxf(_player_panel.get_combined_minimum_size().y, right_h) + PAD
 	_place(_zone_banner, Vector2(0.5, 0), Vector2(0.5, 0), Vector2(-w / 2.0, y))
 	_place_target_panel()
 

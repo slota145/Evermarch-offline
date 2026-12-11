@@ -7,6 +7,7 @@ Najnowsze na górze.
 
 | # | Decyzja | Uzasadnienie | Źródło |
 |---|---|---|---|
+| D-244 | Pod minimapą **pasek skrótów**: mapa (M), umiejętności (K), moje zlecenia (J), menu. Zlecenia otwarte z paska pokazują tylko własne zlecenia (bez przyjmowania i oddawania). Rynek, warsztat i budowa **nie** dostają skrótów, bo działają tylko przy stanowiskach w mieście | Handel i rzemiosło mają być lokalne (styl Albionu); z dowolnego miejsca tylko podgląd tego, co nie łamie gospodarki | Claude |
 | D-243 | Animacja spoczynku (`idle`) to **Breathing Idle z Mixamo** zamiast klipu z Tripo: luźne ręce, lekko ugięte kolana, przenoszenie ciężaru. Wszędzie: na ekranie postaci, w świecie i u agentów. Animację przenosi na nasz szkielet `tools/models/retarget_mixamo.py` (ręce z pozy T wyrównane do naszej pozy A po kierunkach kości). Do repo trafia tylko gotowy klip, bez pliku FBX z Mixamo | Autor: dotychczasowa postać stała „na baczność” | Autor |
 
 ## 2026-12-10: Kształt ścian kanionu (G2, punkt 3, siódma poprawka)

@@ -58,6 +58,9 @@ BAG_SUMMARY,Miejsca: %d/%d · Waga: %.1f/%.0f kg,Slots: %d/%d · Weight: %.1f/%.
 BAG_HINT,"Dotknij przedmiotu, aby zobaczyć szczegóły.",Tap an item to see details.
 HUD_BAG,Torba,Bag
 HUD_MENU,Menu,Menu
+HUD_SKILLS,Umiejętności,Skills
+HUD_CONTRACTS,Moje zlecenia,My contracts
+CONTRACT_REMOTE_HINT,"Nowe zlecenia przyjmiesz, a gotowe oddasz przy tablicy ogłoszeń w mieście.","Take new contracts and hand in finished ones at a city notice board."
 HUD_GATHER,Zbieraj,Gather
 HUD_USE,Użyj,Use
 HUD_STOP,Przerwij,Stop

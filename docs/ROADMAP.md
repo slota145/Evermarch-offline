@@ -152,7 +152,8 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
     - [x] Portrety postaci: 12 do wyboru w kreatorze, na kartach i w HUD (D-214)
     - [x] Ikony umiejętności: 75 ikon z 13 arkuszy (kolejność w `tools/ui/skill_sheets.json`); każda umiejętność gracza ma ikonę, część czeka na swoje bronie (topór, sztylet, włócznia, kusza, mróz, natura, młot)
     - [ ] Ikony umiejętności potworów (do podglądu celu), jeśli będą potrzebne
-    - [ ] Wolne ikony HUD (rynek, drużyna, kontrakty, budowa, umiejętności, ustawienia, mapa, crafting) podpiąć pod przyciski, gdy powstanie pasek skrótów
+    - [x] Pasek skrótów pod minimapą: mapa (M), umiejętności (K), moje zlecenia (J), menu (D-244)
+    - [ ] Ikony rynku, drużyny, budowy, ustawień i craftingu czekają na swoje ekrany (rynek/warsztat/budowa celowo tylko przy stanowiskach)
 
 ## G2: Biomy jak na grafikach koncepcyjnych 🏞️
 Cel: każdy biom wygląda „z tej samej rodziny” co grafiki w `concept-art/biomy/` (10–15), w budżecie telefonu.
