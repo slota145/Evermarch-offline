@@ -143,7 +143,7 @@ def copper(seed):
             big = random.Random(seed * 7 + 1)
             if stage == "full":
                 rock += stone(bm, rng, V((0, 0, 0.62)), cap[0], cap[1])
-                n_big = 3 + (big.random() < 0.6)
+                n_big = 4 + (big.random() < 0.6)
                 for i in range(n_big):
                     a = rot + i * math.tau / n_big + big.uniform(-0.4, 0.4)
                     rr = 0.04 if i == 0 else big.uniform(0.2, 0.26)
@@ -212,7 +212,157 @@ def copper(seed):
     return stages
 
 
-SPECIES = [("Copper", copper, 3, 101)]
+# --- T2 iron -----------------------------------------------------------------------------
+FE_ROCK = (V((0.29, 0.31, 0.35)), V((0.46, 0.49, 0.54)), V((0.64, 0.67, 0.72)))
+FE_FRESH = (V((0.52, 0.51, 0.50)), V((0.68, 0.67, 0.65)), V((0.82, 0.80, 0.77)))
+FE_METAL = (V((0.13, 0.14, 0.16)), V((0.28, 0.29, 0.32)), V((0.74, 0.79, 0.86)))
+FE_RUST = (V((0.42, 0.24, 0.15)), V((0.60, 0.36, 0.22)), V((0.74, 0.48, 0.30)))
+
+
+def pillar(bm, rng, base, size, lean, yaw):
+    """An angular slab standing on end: a box leaning by `lean` (xy at the top), chamfered top edges."""
+    sx, sy, h = size
+    c, s = math.cos(yaw), math.sin(yaw)
+    pts = []
+    for x in (-1, 1):
+        for y in (-1, 1):
+            for z, k in ((0.0, rng.uniform(0.95, 1.05)), (h * rng.uniform(0.72, 0.82), rng.uniform(0.9, 1.0)),
+                         (h * rng.uniform(0.95, 1.05), rng.uniform(0.5, 0.7))):
+                lx, ly = x * sx * k, y * sy * k
+                p = V((lx * c - ly * s, lx * s + ly * c, z))
+                pts.append(base + p + lean * (z / h))
+    return go.hull(bm, pts)
+
+
+def block(bm, rng, centre, size, tilt=0.5):
+    """A chunky metal cube with bevelled corners, turned at random (magnetite-like)."""
+    axis = V((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1)))
+    axis = axis.normalized() if axis.length > 1e-3 else V((0, 0, 1))
+    from mathutils import Matrix
+    rot = Matrix.Rotation(rng.uniform(-tilt, tilt), 3, axis) @ Matrix.Rotation(rng.uniform(0, math.tau), 3, "Z")
+    a, b = size, size * 0.72
+    pts = []
+    for x in (-1, 1):
+        for y in (-1, 1):
+            for z in (-1, 1):
+                for q in ((a, b, b), (b, a, b), (b, b, a)):
+                    pts.append(centre + rot @ V((x * q[0], y * q[1], z * q[2] * rng.uniform(0.95, 1.1))))
+    return go.hull(bm, pts)
+
+
+def iron(seed):
+    """Returns (full, half, empty) bmeshes of one iron node: a cone of leaning angular slabs on a
+    dark metal core, rusty cracks, steel cubes crowning the top and poking from the sides."""
+    stages = []
+    for stage in ("full", "half", "empty"):
+        rng = random.Random(seed)
+        bm = bmesh.new()
+        rock, fresh, metal, rust, core = [], [], [], [], []
+        crack_pts = []
+        rot = rng.uniform(0, math.tau)
+        low = [(rot + i * math.tau / 7 + rng.uniform(-0.1, 0.1), rng.uniform(0.44, 0.5),
+                (rng.uniform(0.17, 0.21), rng.uniform(0.13, 0.16), rng.uniform(0.5, 0.66))) for i in range(7)]
+        mid = [(rot + 0.45 + i * math.tau / 4 + rng.uniform(-0.15, 0.15), rng.uniform(0.2, 0.25),
+                (rng.uniform(0.15, 0.18), rng.uniform(0.12, 0.15), rng.uniform(0.75, 0.88))) for i in range(4)]
+        top_h = rng.uniform(0.95, 1.05)
+        if stage == "empty":
+            for a, r, (sx, sy, h) in low:
+                fs = pillar(bm, rng, gt.polar(a, r + 0.06, 0.0), (sx * 0.85, sy * 1.35, h * 0.42),
+                            gt.polar(a, -0.03, 0.0), a + rng.uniform(-0.2, 0.2))
+                for f in fs:
+                    c = f.calc_center_median()
+                    inner = f.normal.dot(-V((c.x, c.y, 0)).normalized()) > 0.35 or f.normal.z > 0.75
+                    (fresh if inner else rock).append(f)
+            floor = []
+            for i in range(10):
+                a = i * math.tau / 10
+                floor.append(gt.polar(a, 0.44, 0.0))
+                floor.append(gt.polar(a, 0.32, 0.06 + rng.uniform(-0.015, 0.015)))
+            fresh += go.hull(bm, floor)
+            bits = random.Random(seed * 7 + 1)
+            for _ in range(5):
+                metal += block(bm, bits, gt.polar(bits.uniform(0, math.tau), bits.uniform(0.05, 0.28), 0.08),
+                               bits.uniform(0.022, 0.032))
+            stain = random.Random(seed * 7 + 6)
+            crack_pts = [gt.polar(stain.uniform(0, math.tau), stain.uniform(0.1, 0.3), 0.07) for _ in range(3)]
+        else:
+            core = nugget(bm, rng, V((0, 0, 0.3)), 0.44, 1.0, 16)
+            for a, r, (sx, sy, h) in low:
+                rock += pillar(bm, rng, gt.polar(a, r, 0.0), (sx, sy, h), gt.polar(a, -0.14, 0.0), a + rng.uniform(-0.2, 0.2))
+            for a, r, (sx, sy, h) in mid:
+                hh = h if stage == "full" else h * 0.82
+                fs = pillar(bm, rng, gt.polar(a, r, 0.0), (sx, sy, hh), gt.polar(a, -0.08, 0.0), a + rng.uniform(-0.3, 0.3))
+                if stage == "full":
+                    rock += fs
+                else:  # broken off: the top faces are fresh rock
+                    for f in fs:
+                        (fresh if f.normal.z > 0.55 else rock).append(f)
+            if stage == "half":
+                fresh += pillar(bm, random.Random(seed * 7 + 5), V((0, 0, 0)), (0.2, 0.18, 0.72), V((0, 0, 0)), rot)
+            crack = random.Random(seed * 7 + 6)
+            centres = []
+            for a, r, (sx, sy, h) in low:
+                if crack.random() < 0.75:
+                    d = (gt.polar(a, 1.0, 0.0) + V((0, 0, 0.3))).normalized()
+                    centres.append((gt.polar(a, r - 0.07, h * 0.45), d, h * 0.38))
+            got, crack_pts = seams(bm, crack, centres, width=0.03, rise=0.012)
+            rust += got
+            big = random.Random(seed * 7 + 1)
+            if stage == "full":
+                rock += pillar(bm, rng, V((0, 0, 0)), (0.18, 0.16, top_h), V((0, 0, 0)), rot)
+                n_big = 3 + (big.random() < 0.6)
+                for i in range(n_big):
+                    a = rot + i * math.tau / n_big + big.uniform(-0.4, 0.4)
+                    rr = 0.03 if i == 0 else big.uniform(0.16, 0.24)
+                    size = big.uniform(0.13, 0.15) if i == 0 else big.uniform(0.09, 0.115)
+                    z = top_h + 0.1 if i == 0 else top_h * big.uniform(0.82, 0.92)
+                    metal += block(bm, big, gt.polar(a, rr, z), size)
+            else:
+                for _ in range(3):  # small bits left in the broken top
+                    metal += block(bm, big, gt.polar(big.uniform(0, math.tau), big.uniform(0.0, 0.18), 0.74),
+                                   big.uniform(0.03, 0.045))
+            side = random.Random(seed * 7 + 2)
+            n_side = 5 + side.randrange(2)
+            for i in range(n_side):
+                a, r, (sx, sy, h) = low[(i * 3 + 1) % len(low)]
+                c = gt.polar(a + side.uniform(-0.3, 0.3), r + 0.05, h * side.uniform(0.55, 0.95))
+                faces = block(bm, side, c, side.uniform(0.045, 0.065))
+                if stage == "half" and i % 2 == 0:
+                    bmesh.ops.delete(bm, geom=faces, context="FACES")  # mined
+                    continue
+                metal += faces
+        pebbles = random.Random(seed * 7 + 3)
+        for _ in range(6):
+            s_ = pebbles.uniform(0.035, 0.06)
+            rock += go.rock_block(bm, pebbles, gt.polar(pebbles.uniform(0, math.tau), pebbles.uniform(0.66, 0.8), 0.0),
+                                  (s_, s_ * 0.8, s_ * 1.1), pebbles.uniform(0, 3))
+        rng = random.Random(seed * 7 + 4)
+        for group, pal in ((rock, FE_ROCK), (fresh, FE_FRESH)):
+            for f in group:
+                if not f.is_valid:
+                    continue
+                col = shade(pal, f.normal, 0.16, rng)
+                c = f.calc_center_median()
+                near = min(((c - p).length for p in crack_pts), default=9.0)
+                if near < 0.06 and rng.random() < 0.2:  # rust stains along the cracks
+                    col = col.lerp(FE_RUST[1], rng.uniform(0.18, 0.3))
+                if c.z < 0.05:
+                    col = col * 0.85
+                gt.paint(bm, f, col)
+        for f in metal:
+            if f.is_valid:
+                col = shade(FE_METAL, f.normal, 0.1, rng, top=0.75)
+                if f.normal.z < 0.0 and rng.random() < 0.3:
+                    col = col.lerp(FE_RUST[1], rng.uniform(0.4, 0.7))
+                gt.paint(bm, f, col)
+        for f in rust + core:
+            if f.is_valid:
+                gt.paint(bm, f, shade(FE_RUST, f.normal, 0.12, rng, top=0.6) * (0.85 if f in core else 1.0))
+        stages.append(bm)
+    return stages
+
+
+SPECIES = [("Copper", copper, 3, 101), ("Iron", iron, 3, 111)]
 PARTS = ("", "_Half", "_Empty")
 
 

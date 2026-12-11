@@ -365,6 +365,75 @@ Layout, five views of the SAME node in one wide row, same scale, whole object vi
    and fresh pale rock where the ore was.
 ```
 
+### ref_ruda_t2_zelazo: ruda żelaza, węzeł rudy T2
+Dołącz `biomy/12_biom_wyzyny.jpg`. Twardsza, surowsza od miedzi: kanciaste bloki, ciemny metal i rdza.
+Szósty widok: pusty krater z kamery gry (z góry pod 55°).
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE mineable ore
+node from that world: a stylized fantasy "iron ore" deposit for a cozy fantasy MMO seen from a top-down 3/4
+camera. It is the second-tier ore, a step up from a rounded copper node with orange nuggets, so it must look
+harder and rougher, and from above it must read instantly as "iron ore", clearly different from copper and
+from a plain boulder.
+
+The node: a jagged outcrop of dark blue-grey rock about 1.5 m wide and 1.1 m tall, made of 5-7 angular,
+slab-like stones with sharp edges, some standing on end and leaning together like broken pillars, with a few
+small angular pebbles around the base. Iron breaks out of the rock as chunky, blocky crystals of dark
+gunmetal-grey metal (cube-like and stepped, like magnetite) with bright steel-blue highlights on the top
+facets, and streaks of reddish-brown rust running down the stone from them. 3-4 big iron blocks stick out of
+the top at different angles, smaller ones from the cracks on the sides, and thin dark metal veins with rust
+edges follow the cracks between the stones. No glow, no gems, no copper, no tools, no ground, no grass, no
+moss, no snow.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes, flat-shaded facets, limited palette
+(3 blue-greys for the rock, 3 gunmetal-to-steel greys for the iron, 2 rust browns), warm sunlight from the
+upper left, soft shading. Plain light grey background, no scenery, no text, no labels, no watermark.
+
+Layout, six views of the SAME node in one wide row, same scale, whole object visible in each:
+1. front view (straight on, eye level),
+2. side view (rotated 90 degrees),
+3. view from above at 55 degrees, as the game camera sees it,
+4. the same node half mined: the big top blocks are gone, broken fresh pale rock faces, a few smaller iron
+   pieces and the rusty veins remain,
+5. the node fully mined out, front view: only a low ring of broken angular stones around a shallow crater,
+   fresh pale rock and rust stains where the ore was, a few tiny iron chips,
+6. the same mined-out node seen from above at 55 degrees, as the game camera sees it, so the crater floor
+   and the ring of stones are clearly visible.
+```
+
+### ref_ruda_t3_kobalt: ruda kobaltu, węzeł rudy T3
+Dołącz `biomy/15_biom_las.jpg`. Trzecia sylwetka: szeroka półka z warstw skały, metal jako sześciokątne kryształy.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE mineable ore
+node from that world: a stylized fantasy "cobalt ore" deposit for a cozy fantasy MMO seen from a top-down 3/4
+camera. It is the third-tier ore, after a rounded copper node with orange nuggets and a pointed iron node
+with steel cubes, so it must have its own shape and colour and from above it must read instantly as "cobalt
+ore", clearly different from both and from a plain boulder.
+
+The node: a wide, low shelf of layered dark charcoal-brown rock about 1.6 m wide and 0.9 m tall, made of 3-4
+thick, flat, stacked stone layers (like a broken ledge of slate), each layer slightly smaller and offset,
+with chipped stepped edges and a few flat chips around the base. Cobalt grows out of the cracks between the
+layers and from the top as clusters of chunky six-sided crystal prisms with flat or blunt-pointed tips, deep
+royal cobalt blue with bright light-blue highlights on the top facets. 2-3 big clusters stand on the top
+layer, leaning outwards in a fan, smaller single crystals poke out of the layer cracks on the sides, and
+thin pink-violet crusts (cobalt bloom) stain the rock around the crystal bases. No glow, no ice, no
+copper, no iron, no tools, no ground, no grass, no moss, no snow.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes, flat-shaded facets, limited palette
+(3 charcoal-browns for the rock, 3 cobalt blues from deep to bright, 1 pink-violet), warm sunlight from the
+upper left, soft shading. Plain light grey background, no scenery, no text, no labels, no watermark.
+
+Layout, six views of the SAME node in one wide row, same scale, whole object visible in each:
+1. front view (straight on, eye level),
+2. side view (rotated 90 degrees),
+3. view from above at 55 degrees, as the game camera sees it,
+4. the same node half mined: the big top clusters are broken off leaving blue stubs and fresh pale rock,
+   a few small side crystals remain,
+5. the node fully mined out, front view: only the lowest stone layer is left as a broken ring around a
+   shallow crater, fresh pale rock and faint pink stains where the ore was, a few tiny blue chips,
+6. the same mined-out node seen from above at 55 degrees, as the game camera sees it, so the crater floor
+   and the broken ring of layered stone are clearly visible.
+```
+
 ## 5. Tekstury terenu (widok prosto z góry)
 
 Dla tekstur użyj **innego bloku stylu** zamiast tego powyżej:
