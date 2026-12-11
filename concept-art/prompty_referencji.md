@@ -1001,6 +1001,50 @@ Layout, six views of the SAME plant in one wide row, same scale, whole object vi
 6. the same harvested patch seen from above at 55 degrees, as the game camera sees it.
 ```
 
+### ref_ziolo_t6_smoczy_kwiat: smoczy kwiat, węzeł ziół T6
+Dołącz `biomy/11_biom_pustynia.jpg`. Szósta sylwetka ziół: jeden wielki płomienisty kwiat na grubej łuskowatej łodydze, z kolczastymi liśćmi i żarzącym się sercem.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE harvestable
+plant node from that world: a stylized fantasy "dragon flower" (a legendary fire herb, the rarest
+ingredient for the most powerful potions) for a cozy fantasy MMO seen from a top-down 3/4 camera. It is
+the sixth and highest tier herb, cut with a sickle. The earlier herbs are a low green cushion with
+small white daisies, a grey-green rosette with violet spikes, a bush with a flat golden-yellow flower
+cap, a rosette with tall stalks carrying orange shaggy flowers and dark teal fronds with pale
+moon-white flower discs, so this one must have its own shape and colour and from above it must read
+instantly as the most precious herb of all, clearly different from all five.
+
+The node: about 0.8 m wide and 0.8 m tall, dominated by ONE huge flower. From the ground rises a
+short, very thick, slightly curved stem covered with overlapping dark crimson-brown scales, like a
+dragon's neck. Around its foot lies a collar of 6-8 stiff, thick, pointed leaves of very dark
+green-black with red edges and a row of small thorns, spreading out like claws or small wings. On top
+of the stem sits one giant open bloom about 45 cm across: two rings of thick, pointed, flame-shaped
+petals that curve upward and inward like tongues of fire or dragon horns, deep crimson at the base
+turning to bright scarlet and orange at the tips. In the middle of the bloom sits a big round heart
+like a glowing ember, golden-yellow and orange, which glows softly from inside. Two smaller closed
+buds, shaped like pointed crimson dragon eggs with scales, grow on short side stems beside the main
+stem. At the foot there is a small patch of bare dark, slightly scorched grey-brown soil. Only the
+ember heart glows softly; no fire, no flames, no smoke, no sparks, no light rays, no floating
+particles, no dragon, no tools, no ground, no grass around, no stones.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes (petals are thick faceted flame
+shapes, scales are a few big facets, leaves are thick faceted blades with a few big thorns),
+flat-shaded facets, limited palette (3 reds from deep crimson to bright scarlet, 1 orange for the petal
+tips, 2 golden yellows for the ember heart, 2 very dark greens for the leaves, 2 crimson-browns for
+the scaly stem, 1 pale straw for cut ends, 1 dark grey-brown for the soil), warm sunlight from the
+upper left, soft shading. Plain mid grey background, no scenery, no text, no labels, no watermark.
+
+Layout, six views of the SAME plant in one wide row, same scale, whole object visible in each:
+1. front view (straight on, eye level),
+2. side view (rotated 90 degrees),
+3. view from above at 55 degrees, as the game camera sees it,
+4. the same plant half harvested: about half of the petals of the big bloom are cut away so the ember
+   heart is exposed on one side, one of the two buds is cut off leaving a short stub with a pale cut
+   end, and the leaves on that side are trimmed,
+5. the plant fully harvested, front view: only the thick scaly stem cut off low with a pale cut end,
+   two short side stubs, the trimmed collar of dark leaves and two fallen red petals on the soil,
+6. the same harvested plant seen from above at 55 degrees, as the game camera sees it.
+```
+
 ## 4d. Zwierzęta T1–T6 (robione kodem w Blenderze, z kośćmi i animacjami, D-299)
 
 Drabinka: zając T1, jeleń T2, dzik T3, wilk T4, niedźwiedź T5, żubr T6. Każde zwierzę to **dwa obrazki**:
