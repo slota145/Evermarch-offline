@@ -1223,10 +1223,113 @@ def wort(seed):
     return stages
 
 
+
+AR_PETAL = (V((0.78, 0.33, 0.08)), V((0.93, 0.50, 0.13)), V((1.0, 0.68, 0.26)))
+AR_DISC = (V((0.50, 0.24, 0.10)), V((0.66, 0.36, 0.14)), V((0.80, 0.50, 0.22)))
+AR_LEAF = (V((0.30, 0.50, 0.20)), V((0.45, 0.66, 0.28)), V((0.64, 0.80, 0.42)))
+AR_STALK = (V((0.40, 0.52, 0.26)), V((0.55, 0.67, 0.36)), V((0.70, 0.80, 0.48)))
+
+
+def sun_flower(bm, rng, centre, facing, size, petals=13):
+    """An arnica head: a raised brown-orange disc in a shaggy ring of long narrow orange petals.
+    Paints itself."""
+    n = facing.normalized()
+    u, v = frame(n)
+    rot = rng.uniform(0, math.tau)
+
+    def ring(angle, r, lift):
+        return centre + (u * math.cos(angle) + v * math.sin(angle)) * r + n * lift
+
+    step = math.tau / petals
+    for i in range(petals):
+        a = rot + i * step + rng.uniform(-0.08, 0.08)
+        k = rng.uniform(0.82, 1.1)
+        sag = rng.uniform(-0.22, 0.0) * size
+        f = bm.faces.new((bm.verts.new(ring(a - step * 0.3, size * 0.3, 0.0)), bm.verts.new(ring(a - step * 0.46, size * k, sag)),
+                          bm.verts.new(ring(a + rng.uniform(-0.1, 0.1) * step, size * k * 0.9, sag)),
+                          bm.verts.new(ring(a + step * 0.46, size * k * rng.uniform(0.92, 1.05), sag)), bm.verts.new(ring(a + step * 0.3, size * 0.3, 0.0))))
+        f.normal_update()
+        nn = f.normal if f.normal.dot(n) > 0 else -f.normal
+        gt.paint(bm, f, shade(AR_PETAL, nn, rng, 0.12, 0.35))
+    pts = [centre + n * size * 0.3] + [ring(rot + i * math.tau / 7, size * 0.4, 0.03 * size) for i in range(7)]
+    faces = go.hull(bm, pts)
+    bm.normal_update()
+    for f in faces:
+        gt.paint(bm, f, shade(AR_DISC, f.normal, rng, 0.08, 0.5))
+
+
+def arnica(seed):
+    """Returns (full, half, empty) bmeshes of one arnica: a flat rosette of broad light-green leaves and
+    a few tall separate stalks, each carrying one big shaggy orange sun."""
+    stages = []
+    for stage in ("full", "half", "empty"):
+        rng = random.Random(seed)
+        bm = bmesh.new()
+        paint_rng = random.Random(seed * 7 + 4)
+        paint_all(bm, soil_patch(bm, rng, 0.4), SF_SOIL, paint_rng, 0.12, 0.6)
+        cut_dir = rng.uniform(0, math.tau)
+        stalks, cuts, leaves, buds = [], [], [], []
+        count = rng.choice((6, 7))
+        for i in range(count):
+            a = i * 2.39996 + rng.uniform(-0.3, 0.3)
+            rad = 0.03 + 0.1 * math.sqrt(i / count)
+            base = gt.polar(a, rad, 0.05)
+            st = random.Random(seed * 131 + i)
+            height = (0.98 - 0.09 * i) * st.uniform(0.92, 1.06) if i < 5 else st.uniform(0.45, 0.6)
+            lean = (0.05 + rad * 1.6) * st.uniform(0.8, 1.3)
+            top = base + gt.polar(a, lean, height)
+            mid = base + gt.polar(a, lean * 0.25, height * 0.55)
+            rot = st.uniform(0, 1)
+            is_cut = stage == "empty" or (stage == "half" and math.cos(a - cut_dir) > -0.1)
+            if is_cut:
+                h = st.uniform(0.14, 0.34)
+                walls, cap = stem(bm, [base, base + (mid - base).normalized() * h], 0.024, 0.021, 4, rot)
+                stalks += walls
+                cuts.append(cap)
+                continue
+            walls, cap = stem(bm, gt.bezier(base, mid, top, 3), 0.02, 0.013, 4, rot)
+            stalks += walls + [cap]
+            p = base.lerp(mid, 0.5).lerp(mid.lerp(top, 0.5), 0.5)
+            for half_turn in (0.0, math.pi):  # one pair of small leaves halfway up
+                la = a + 1.57 + half_turn + st.uniform(-0.4, 0.4)
+                leaves += blade(bm, p, gt.polar(la, 1.0, 0.7), st.uniform(0.14, 0.18), 0.06, 0.03)
+            facing = (UP + gt.polar(a, st.uniform(0.35, 0.75), 0.0) + gt.polar(st.uniform(0, math.tau), 0.2, 0.0)).normalized()
+            if i < 5 or st.random() < 0.4:
+                buds += pod(bm, st, top, 0.035)  # the green cup under the head
+                sun_flower(bm, st, top + facing * 0.03, facing, st.uniform(0.15, 0.175))
+            else:
+                u, v = frame(facing)
+                pts = [top + facing * 0.12, top - facing * 0.02]
+                pts += [top + facing * 0.04 + (u * math.cos(k * math.tau / 5) + v * math.sin(k * math.tau / 5)) * 0.042 for k in range(5)]
+                buds += go.hull(bm, pts)
+        leaf = random.Random(seed * 7 + 2)
+        shrink = 0.72 if stage == "empty" else 1.0
+        for n, length, rise, start_r in ((7, 0.34, 0.16, 0.06), (5, 0.24, 0.55, 0.04)):  # the rosette
+            for k in range(n):
+                a = k * math.tau / n + leaf.uniform(-0.2, 0.2) + n
+                ln = length * leaf.uniform(0.88, 1.1) * shrink
+                droop = ln * leaf.uniform(0.1, 0.2)
+                leaves += oval_leaf(bm, leaf, gt.polar(a, start_r, 0.06), gt.polar(a, 1.0, rise), ln, ln * 0.48, droop)
+        if stage == "empty":  # one cut head left lying by the rosette
+            lie = random.Random(seed * 7 + 3)
+            a = lie.uniform(0, math.tau)
+            sun_flower(bm, lie, gt.polar(a, 0.3, 0.12), (UP + gt.polar(a, 0.5, 0.0)).normalized(), 0.16)
+        paint_all(bm, stalks, AR_STALK, paint_rng, 0.1, 0.3)
+        paint_all(bm, cuts, STRAW, paint_rng, 0.05, 0.9, 1.1)
+        paint_all(bm, buds, AR_STALK, paint_rng, 0.08, 0.5, 0.9)
+        bm.normal_update()
+        for f in leaves:
+            if f.is_valid:
+                nn = f.normal if f.normal.z >= 0 else -f.normal
+                gt.paint(bm, f, shade(AR_LEAF, nn, paint_rng, 0.1, 0.5))
+        stages.append(bm)
+    return stages
+
+
 SPECIES = [("Flax", flax, 3, 201), ("Hemp", hemp, 3, 211), ("Cotton", cotton, 3, 221), ("Nettle", nettle, 3, 231),
            ("Nightsilk", nightsilk, 3, 241), ("Starflax", starflax, 3, 251),
            ("Chamomile", chamomile, 3, 301), ("Sage", sage, 3, 311),
-           ("Wort", wort, 3, 321)]
+           ("Wort", wort, 3, 321), ("Arnica", arnica, 3, 331)]
 PARTS = ("", "_Half", "_Empty")
 
 
