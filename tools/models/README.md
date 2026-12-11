@@ -187,3 +187,16 @@ zbroi (`Armor__<slot>-<typ>`, sloty jak w grze: head, chest, hands, feet). Ciał
 pod którymi częściami się chowają (`Body__chest-cloth__chest-leather__...`). Zmniejsza tekstury do 512 px
 i scala powtórzone. Po przebudowie usuń stare `human_*.jpg` i uruchom import Godota. Grę obsługują
 `game/world/characters/outfit.gd` (co widać, jaka animacja) i `character_model.gd` (model).
+
+### Animacje z Mixamo (`retarget_mixamo.py`)
+
+```
+blender -b -P tools/models/retarget_mixamo.py -- body.glb anim.fbx clips/idle.glb [--preview out.png]
+```
+
+Przenosi klip z Mixamo (FBX, szkielet `mixamorig`) na nasz szkielet Tripo i zapisuje go jako klip dla
+`add_animations.py`. Mixamo patrzy w −Y i stoi w pozie T, a nasza postać patrzy w +X i stoi w pozie A.
+Tułów, nogi i głowa dostają obrót względem pozy spoczynkowej. Ręce i palce są najpierw obracane, aż ich kości
+wskazują tam, gdzie nasze, więc opuszczone ręce źródła są opuszczone i u nas. Biodra przesuwają się
+proporcjonalnie do wysokości bioder. Tak powstał `clips/idle.glb` (Breathing Idle). Po podmianie klipu
+przebuduj komplety (`add_animations.py`) i model gry (`build_character_asset.py`).

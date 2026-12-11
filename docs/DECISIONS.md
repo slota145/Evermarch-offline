@@ -3,6 +3,12 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-11: Spokojniejszy idle postaci
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-243 | Animacja spoczynku (`idle`) to **Breathing Idle z Mixamo** zamiast klipu z Tripo: luźne ręce, lekko ugięte kolana, przenoszenie ciężaru. Wszędzie: na ekranie postaci, w świecie i u agentów. Animację przenosi na nasz szkielet `tools/models/retarget_mixamo.py` (ręce z pozy T wyrównane do naszej pozy A po kierunkach kości). Do repo trafia tylko gotowy klip, bez pliku FBX z Mixamo | Autor: dotychczasowa postać stała „na baczność” | Autor |
+
 ## 2026-12-10: Kształt ścian kanionu (G2, punkt 3, siódma poprawka)
 
 | # | Decyzja | Uzasadnienie | Źródło |

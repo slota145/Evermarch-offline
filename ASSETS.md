@@ -16,6 +16,8 @@ Własne modele (nie z paczek):
 - `assets/characters/human.glb`: postać gracza i agentów (ciało, zbroje płytowa, skórzana i materiałowa,
   siekiera, kilof, animacje). Siatki i tekstury wygenerowane w Tripo z naszych rysunków koncepcyjnych na koncie
   autora, dopasowane i zanimowane naszymi skryptami (`tools/models/`, opis w `tools/models/README.md`).
+  Animacja spoczynku to Breathing Idle z Mixamo (Adobe, darmowe do użycia w grach), przeniesiona na nasz
+  szkielet; w repo jest tylko wypieczony klip, nie plik z Mixamo.
 - Pałki wodne (trzcina na bagnach) budowane w kodzie: `SectorBuilder._cattail_mesh`.
 
 ## Tekstury gruntu (własne)
