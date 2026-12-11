@@ -701,24 +701,46 @@ def shield(tier):
 
 
 # --- torch ---------------------------------------------------------------------------------------
-FLAME = {1: [hexc("e86a1c"), hexc("ffb040")], 2: [hexc("e86a1c"), hexc("ffb040")], 3: [hexc("e8601c"), hexc("ffb040")],
-         4: [hexc("e86a1c"), hexc("ffc050")], 5: [hexc("c0306a"), hexc("ff9a50")], 6: [hexc("3a8cff"), hexc("bfe8ff")]}
+# Unlit: the fire is a particle effect in the game (CharacterModel / TorchFire), rising from FIRE_Y.
+TORCH_TOP = 0.19  # where the handle ends and the head starts
+FIRE_Y = 0.40  # top of the fuel, metres along the handle (TorchFire.ORIGIN = FIRE_Y / CHARACTER_HEIGHT)
+CHAR = [hexc(h) for h in ("1e1612", "34261c", "4a3626")]  # charred wood
+BILLETS = (WOOD, [hexc(h) for h in ("4a2c1a", "6a4228", "84583a")], [hexc(h) for h in ("5a2a16", "7a3a1e", "96502c")])
+LINEN = [hexc(h) for h in ("7a6a50", "a08c68", "baa680")]  # pitch-soaked rags
 
 
-def flame(p, base, tier, size=1.0):
-    """Two nested faceted tongues of fire (glowing)."""
-    outer, inner = FLAME[tier]
-    rng = p.rng
-    for colour, r, h, twist in ((outer, 0.07, 0.27, 0.0), (outer, 0.045, 0.2, 1.1), (inner, 0.042, 0.17, 0.5)):
-        pts = []
-        for k in range(6):
-            a = twist + k * math.tau / 6
-            rr = r * size * rng.uniform(0.8, 1.15)
-            pts.append(base + V((math.cos(a) * rr, 0.0, math.sin(a) * rr)))
-            pts.append(base + V((math.cos(a + 0.4) * rr * 0.75, h * size * 0.4, math.sin(a + 0.4) * rr * 0.75)))
-        lean = V((rng.uniform(-0.03, 0.03), 0, rng.uniform(-0.03, 0.03))) if colour is outer and r < 0.06 else V((0, 0, 0))
-        pts.append(base + lean * 2 + V((0, h * size, 0)))
-        hull(p, pts, colour, glow=True)
+def torch_handle(p, tier, wood):
+    butt = -0.2
+    n = 8
+    pts = [V((0, butt + (TORCH_TOP + 0.01 - butt) * k / n, 0)) for k in range(n + 1)]
+    if tier == 1:  # crooked branch
+        pts = [q + V((0, 0, 0.012 * math.sin(k * 0.9))) for k, q in enumerate(pts)]
+    radii = [0.028 + 0.01 * k / n for k in range(n + 1)]
+    tube(p, pts, radii, 8, wood, squash=0.92, phase=0.2)
+    if tier == 1:  # knot stub
+        tube(p, [pts[3], pts[3] + V((0.0, 0.03, -0.035))], [0.012, 0.007], 5, wood)
+    ring = {2: METAL[2][:3], 3: METAL[1][:3], 4: GOLD, 5: GOLD, 6: GOLD}.get(tier)
+    if ring:
+        for y in ((-0.17, 0.02) if tier >= 3 else (-0.17,)):
+            band(p, 0.0, y, y + 0.024, 0.034 + 0.01 * (y + 0.2) / 0.39 + 0.004, ring)
+    if tier == 5:  # leather wrap and a spike at the butt
+        band(p, 0.0, -0.13, 0.0, 0.036, lambda i: PURPLE_LEATHER if i % 2 else [c * 0.8 for c in PURPLE_LEATHER],
+             steps=6, wobble=lambda i, a: 0.01 * math.cos(a))
+        gem(p, V((0, butt - 0.035, 0)), 0.018, 0.04, 0.018, [c * 0.8 for c in METAL[2][:3]])
+    if tier == 6:
+        gem(p, V((0, butt - 0.03, 0)), 0.02, 0.035, 0.02, GEM[6])
+
+
+def fuel(p, rng, y0, y1, r, pal):
+    """Charred billets standing in the basket, poking out of the top."""
+    for k in range(7):
+        a = k * math.tau / 7 + rng.uniform(-0.2, 0.2)
+        rr = r * (0.55 if k else 0.0)
+        c = V((math.cos(a) * rr, 0, math.sin(a) * rr))
+        top = y1 + rng.uniform(-0.01, 0.03)
+        pk = pal[k % len(pal)] if isinstance(pal, tuple) else pal
+        tube(p, [c + V((0, y0, 0)), c * 1.15 + V((0, top, 0))], [r * 0.42, r * 0.4], 6, pk, phase=a)
+        gem(p, c * 1.15 + V((0, top, 0)), r * 0.36, r * 0.12, r * 0.36, CHAR)  # burnt end
 
 
 def torch(tier):
@@ -726,35 +748,53 @@ def torch(tier):
     bm = bmesh.new()
     p = Paint(bm, rng)
     wood = PURPLE_LEATHER if tier == 5 else (PALE_WOOD if tier == 6 else WOOD)
-    butt, top = -0.17, 0.27
-    pts = [V((0, butt + (top - butt) * k / 6, 0.012 * math.sin(k) if tier == 1 else 0.0)) for k in range(7)]
-    tube(p, pts, [0.022 + 0.004 * (1 - k / 6) for k in range(7)], 7, wood, squash=0.9, phase=0.3)
-    cage = {2: METAL[2][:3], 3: RIM[3], 4: RIM[3], 5: [c * 0.8 for c in METAL[2][:3]], 6: GOLD}.get(tier)
-    if tier == 1:  # cloth wrapped head
-        band(p, 0.0, top - 0.1, top + 0.01, 0.042, lambda i: CORD if i % 2 == 0 else [c * 0.8 for c in CORD], steps=5,
-             wobble=lambda i, a: 0.012 * math.cos(a))
-        flame(p, V((0, top + 0.0, 0)), tier)
+    torch_handle(p, tier, wood)
+    y0 = TORCH_TOP
+    if tier == 1:  # rags wound round the end, tied with twine, one loose strip
+        prof = [0.04, 0.066, 0.076, 0.074, 0.064, 0.05]
+        pts = [V((0, y0 - 0.03 + (FIRE_Y - 0.02 - y0 + 0.03) * k / 5, 0)) for k in range(6)]
+        tube(p, pts, prof, 10, LINEN, wobble=lambda i, a: 0.016 * math.cos(a * 2 + i))
+        for y in (y0 + 0.03, y0 + 0.12):
+            band(p, 0.0, y, y + 0.014, 0.078, CORD, sides=10, wobble=lambda i, a: 0.02 * math.cos(a))
+        hull(p, [V((math.cos(a) * 0.05, FIRE_Y - 0.025, math.sin(a) * 0.05)) for a in (k * math.tau / 8 for k in range(8))]
+             + [V((0, FIRE_Y + 0.005, 0))], CHAR)
+        box(p, V((-0.005, y0 - 0.12, -0.08)), V((0.005, y0 + 0.0, -0.055)), LINEN)
         return bm
-    if tier >= 2:
-        band(p, 0.0, -0.02, 0.0, 0.028, cage)  # ring on the handle
-        if tier >= 4:
-            band(p, 0.0, -0.13, -0.11, 0.029, cage)
-    if tier >= 5:
-        gem(p, V((0, butt - 0.02, 0)), 0.02, 0.035, 0.02, cage)
-    # cage basket: a collar and six bars flaring out, coals inside
-    base_y = top - 0.02
-    band(p, 0.0, base_y - 0.03, base_y, 0.032, cage)
-    coals = hexc("ff7a2a") if tier < 6 else hexc("8fd8ff")
-    hull(p, [V((math.cos(a) * 0.045, base_y + 0.02 + 0.02 * (k % 2), math.sin(a) * 0.045)) for k, a in
-             enumerate(i * math.tau / 7 for i in range(7))] + [V((0, base_y, 0))], coals, glow=True)
-    for k in range(6):
-        a = k * math.tau / 6
-        tube(p, [V((math.cos(a) * 0.03, base_y, math.sin(a) * 0.03)), V((math.cos(a) * 0.058, base_y + 0.06, math.sin(a) * 0.058)),
-                 V((math.cos(a) * 0.05, base_y + 0.11, math.sin(a) * 0.05))], [0.0065] * 3, 4, cage, caps=(False, False))
-    band(p, 0.0, base_y + 0.1, base_y + 0.115, 0.056, cage, sides=10)
-    if tier == 6:  # crystal in the basket
-        gem(p, V((0, base_y + 0.07, 0)), 0.03, 0.06, 0.03, GEM[6], glow=True)
-    flame(p, V((0, base_y + 0.06, 0)), tier, 1.15)
+    if tier == 2:  # bundle of sticks bound with two iron hoops
+        fuel(p, rng, y0 - 0.03, FIRE_Y - 0.01, 0.075, BILLETS)
+        for y in (y0 + 0.01, y0 + 0.11):
+            band(p, 0.0, y, y + 0.024, 0.08, METAL[2][:3], sides=10)
+        hull(p, [V((math.cos(a) * 0.065, FIRE_Y - 0.03, math.sin(a) * 0.065)) for a in (k * math.tau / 8 for k in range(8))]
+             + [V((0, FIRE_Y + 0.01, 0))], CHAR)
+        return bm
+    # metal basket: a collar, bars bowing out, a rim; charred billets (T6: an ice crystal) inside
+    cage = {3: METAL[1][:3], 4: [c * 0.75 for c in METAL[2][:3]], 5: [hexc(h) for h in ("3a2c5a", "5a4888", "7a68aa")], 6: GOLD}[tier]
+    band(p, 0.0, y0 - 0.01, y0 + 0.03, 0.044, cage, sides=10)
+    bars = 10 if tier >= 5 else 8
+    for k in range(bars):
+        a = k * math.tau / bars
+        d = V((math.cos(a), 0, math.sin(a)))
+        path = [d * 0.04 + V((0, y0 + 0.025, 0)), d * 0.088 + V((0, y0 + 0.09, 0)), d * 0.094 + V((0, y0 + 0.16, 0)),
+                d * 0.086 + V((0, FIRE_Y, 0))]
+        if tier == 5:  # spikes
+            path.append(d * 0.11 + V((0, FIRE_Y + 0.05, 0)))
+        if tier == 6 and k % 2 == 0:  # curled tips
+            path += [d * 0.12 + V((0, FIRE_Y + 0.04, 0)), d * 0.135 + V((0, FIRE_Y + 0.0, 0))]
+        tube(p, path, [0.009] * len(path), 4, cage, caps=(False, True))
+    band(p, 0.0, FIRE_Y - 0.014, FIRE_Y + 0.006, 0.09, cage, sides=12)
+    if tier >= 4:
+        band(p, 0.0, y0 + 0.11, y0 + 0.125, 0.097, GOLD if tier == 4 else cage, sides=12)
+    if tier == 6:
+        gem(p, V((0, y0 + 0.12, 0)), 0.06, 0.14, 0.06, GEM[6])
+        for k in range(3):
+            a = k * math.tau / 3 + 0.5
+            gem(p, V((math.cos(a) * 0.045, y0 + 0.14, math.sin(a) * 0.045)), 0.025, 0.07, 0.025, GEM[6] * 0.9)
+    else:
+        fuel(p, rng, y0 + 0.03, FIRE_Y + 0.01, 0.075, BILLETS)
+        if tier == 5:  # violet crystals among the coals
+            for k in range(3):
+                a = k * math.tau / 3
+                gem(p, V((math.cos(a) * 0.06, y0 + 0.15, math.sin(a) * 0.06)), 0.02, 0.045, 0.02, GEM[5])
     return bm
 
 
