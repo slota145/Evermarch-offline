@@ -20,6 +20,7 @@ const CARRY: Dictionary[StringName, StringName] = {
 	&"sword": &"belt_left", &"dagger": &"belt_right",
 	&"battleaxe": &"back_weapon", &"hammer": &"back_weapon", &"spear": &"back_spear",
 	&"bow": &"back_bow", &"crossbow": &"back_crossbow",
+	&"fire_staff": &"back_spear", &"frost_staff": &"back_spear", &"holy_staff": &"back_spear", &"nature_staff": &"back_spear",
 }
 ## Weapons held in a fight somewhere else than the right hand's tool grip (CharacterModel.PLACES).
 const DRAWN: Dictionary[StringName, StringName] = {&"bow": &"left_hand_bow", &"crossbow": &"right_hand_crossbow"}
