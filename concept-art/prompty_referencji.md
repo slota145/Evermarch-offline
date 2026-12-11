@@ -870,6 +870,45 @@ Layout, six views of the SAME plant in one wide row, same scale, whole object vi
 6. the same harvested patch seen from above at 55 degrees, as the game camera sees it.
 ```
 
+### ref_ziolo_t3_dziurawiec: dziurawiec, węzeł ziół T3
+Dołącz `biomy/15_biom_las.jpg`. Trzecia sylwetka ziół: krzaczek w kształcie kielicha z rudymi łodygami i płaską złotą czapą kwiatów.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE harvestable
+plant node from that world: a stylized fantasy St John's wort plant (a golden-flowered healing herb
+picked for stronger potions) for a cozy fantasy MMO seen from a top-down 3/4 camera. It is the
+third-tier herb, cut with a sickle. The earlier herbs are a low round green cushion dotted with
+white-and-yellow chamomile daisies and a flat rosette of grey-green leaves with upright violet sage
+spikes, so this one must have its own shape and colour and from above it must read instantly as a
+different, more valuable herb, clearly different from both and from ordinary green weeds.
+
+The node: a small upright bushy plant about 0.7 m wide and 0.7 m tall, shaped like a goblet or an
+upside-down cone: 8-10 stiff thin red-brown stems rise from one point on the ground, spread outward
+and branch near the top. Along the stems grow pairs of small oval dark green leaves. Every stem ends
+in a dense flat-topped cluster of small bright golden-yellow five-petal flowers with a tuft of tiny
+orange stamens in the middle, and the clusters touch each other, so the whole top of the plant is one
+wide, almost flat golden cap, clearly wider than the base. A few round red-orange buds sit between
+the flowers. Seen from above the plant is a bumpy golden-yellow disc with dark green leaves peeking
+out at the edge. At the foot there is a small patch of bare brown soil. No glow, no sparkles, no bees,
+no butterflies, no tools, no ground, no grass around, no stones.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes (each flower is a simple faceted
+five-point star with a small raised centre, leaves are simple flat faceted ovals, thick enough to read
+from far away), flat-shaded facets, limited palette (3 golden yellows for the petals, 1 orange for the
+stamens and buds, 2 dark greens for the leaves, 2 red-browns for the stems, 1 pale straw for cut
+ends, 1 brown for the soil), warm sunlight from the upper left, soft shading. Plain mid grey
+background, no scenery, no text, no labels, no watermark.
+
+Layout, six views of the SAME plant in one wide row, same scale, whole object visible in each:
+1. front view (straight on, eye level),
+2. side view (rotated 90 degrees),
+3. view from above at 55 degrees, as the game camera sees it,
+4. the same plant half harvested: about half of the stems are cut off low leaving short red-brown
+   stubs with pale cut ends, the other half still stands with its golden flower clusters,
+5. the plant fully harvested, front view: only a small ring of short red-brown stubs with pale cut
+   ends, a few small green leaves low on the soil and one fallen flower cluster lying beside,
+6. the same harvested patch seen from above at 55 degrees, as the game camera sees it.
+```
+
 ## 5. Tekstury terenu (widok prosto z góry)
 
 Dla tekstur użyj **innego bloku stylu** zamiast tego powyżej:
