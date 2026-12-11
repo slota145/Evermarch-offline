@@ -168,6 +168,35 @@ Object: a slender birch tree with a white trunk with black markings and a light 
 leaf clumps. About 8 m tall. Also show the bare trunk without leaves.
 ```
 
+### ref_drzewo_t1_brzoza: brzoza, węzeł drewna T1 (do ścinania)
+Dołącz `biomy/14_biom_polany.jpg`. Piąty widok to pniak po ścięciu (węzeł ma dwa stany).
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE tree from that
+world: a stylized young birch for a cozy fantasy MMO seen from a top-down 3/4 camera. It is the first,
+simplest tree the player learns to chop, so it must read instantly from above as "birch".
+
+The tree: about 6 m tall, crown about 4 m wide, slender and slightly leaning. Straight-ish white trunk
+(about 35 cm thick at the base) with bold black horizontal bark marks and a darker, rougher band near the
+ground, a small root flare of 3 short roots. At about 40% of its height the trunk splits into 2-3 thin rising
+branches. The crown is made of 4-5 SEPARATE small rounded leaf clumps at different heights, airy and loose,
+with clear gaps where the white branches show. Each clump is a solid chunky volume whose surface is built from
+large overlapping small-leaf facets with a scalloped silhouette - NOT thousands of tiny leaves, no thin twigs,
+no transparency. Leaves are fresh yellow-green: clump tops light, undersides a deeper green. No catkins, no
+moss, no birds, no ground, no grass.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes, flat-shaded facets, limited palette
+(3 greens, white, near-black, 1 warm grey-brown), warm sunlight from the upper left, soft shading. Plain light
+grey background, no scenery, no text, no labels, no watermark.
+
+Layout, five views of the SAME tree in one wide row, same scale, whole object visible in each:
+1. front view (straight on, eye level),
+2. side view (rotated 90 degrees),
+3. view from above at 55 degrees, as the game camera sees it,
+4. front view of the bare trunk and branches with all leaves removed,
+5. the stump left after the tree was chopped down: about 50 cm tall, flat pale cut on top with a few rings,
+   white bark with black marks around it, same roots.
+```
+
 ### ref_drzewo_sosna_snieg: sosna w śniegu
 ```
 Object: a snow-covered pine tree with layered branches, each branch tier topped with a thick rounded snow cap,
