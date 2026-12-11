@@ -587,7 +587,152 @@ def nettle(seed):
     return stages
 
 
-SPECIES = [("Flax", flax, 3, 201), ("Hemp", hemp, 3, 211), ("Cotton", cotton, 3, 221), ("Nettle", nettle, 3, 231)]
+
+NS_BARK = (V((0.27, 0.23, 0.28)), V((0.41, 0.36, 0.42)), V((0.56, 0.51, 0.56)))
+NS_LEAF = (V((0.24, 0.24, 0.37)), V((0.35, 0.36, 0.51)), V((0.51, 0.53, 0.68)))
+NS_SILK = (V((0.60, 0.56, 0.70)), V((0.78, 0.75, 0.85)), V((0.92, 0.91, 0.96)))
+NS_POD = (V((0.27, 0.21, 0.22)), V((0.40, 0.32, 0.32)), V((0.54, 0.45, 0.43)))
+NS_SOIL = (V((0.31, 0.28, 0.27)), V((0.44, 0.40, 0.38)), V((0.57, 0.53, 0.50)))
+
+
+def silk_tassel(bm, rng, top, length, r, picked=False):
+    """A split pod with a thick teardrop of silk pouring out of it. Returns (pod faces, silk faces)."""
+    rot = rng.uniform(0, math.tau)
+    pts = [top + UP * r * 0.9]
+    for i in range(5):
+        pts.append(top + gt.polar(rot + i * math.tau / 5, r * 0.95, -r * (0.9 if not picked else 0.5)))
+    pod_faces = go.hull(bm, pts)
+    if picked:
+        return pod_faces, []
+    sway = gt.polar(rng.uniform(0, math.tau), length * rng.uniform(0.0, 0.08), 0.0)
+    line = [top - UP * r * 0.6, top - UP * length * 0.35 + sway * 0.3, top - UP * length * 0.7 + sway * 0.7, top - UP * length + sway]
+    radii = [r * 0.75, r * 1.25, r * 0.95]
+    rings = [[bm.verts.new(line[k] + gt.polar(rot + j * math.tau / 5, radii[k], 0.0)) for j in range(5)] for k in range(3)]
+    tip = bm.verts.new(line[3])
+    faces = []
+    for ra, rb in zip(rings, rings[1:]):
+        for j in range(5):
+            faces.append(bm.faces.new((ra[j], rb[j], rb[(j + 1) % 5], ra[(j + 1) % 5])))
+    for j in range(5):
+        faces.append(bm.faces.new((rings[2][j], tip, rings[2][(j + 1) % 5])))
+    return pod_faces, faces
+
+
+def nightsilk(seed):
+    """Returns (full, half, empty) bmeshes of one nightsilk shrub: a twisted dark trunk, branches arching
+    over like a small weeping willow, midnight-blue blades and pale silk tassels hanging from the dome."""
+    stages = []
+    for stage in ("full", "half", "empty"):
+        rng = random.Random(seed)
+        bm = bmesh.new()
+        paint_rng = random.Random(seed * 7 + 4)
+        paint_all(bm, soil_patch(bm, rng, 0.46), NS_SOIL, paint_rng, 0.12, 0.6)
+        cut_dir = rng.uniform(0, math.tau)
+        bark, cuts, leaves, pods, silk = [], [], [], [], []
+        twist = rng.uniform(0, math.tau)
+        fork = V((rng.uniform(-0.04, 0.04), rng.uniform(-0.04, 0.04), rng.uniform(0.4, 0.46)))
+        bend = gt.polar(twist, 0.045, 0.0)
+        trunk = [V((0, 0, 0.03)) + (fork - V((0, 0, 0.03))) * t + bend * math.sin(t * math.tau) * (1.0 - 0.5 * t) for t in (0.0, 0.2, 0.4, 0.6, 0.8, 1.0)]
+        walls, cap = stem(bm, trunk, 0.07, 0.048, 6, rng.uniform(0, 1))
+        bark += walls + [cap]
+        for i in range(3):  # root flares
+            ra = twist + i * math.tau / 3 + rng.uniform(-0.3, 0.3)
+            walls, cap = stem(bm, [gt.polar(ra, 0.03, 0.14), gt.polar(ra, 0.13, 0.03)], 0.04, 0.02, 3, 0.0)
+            bark += walls + [cap]
+
+        count = rng.choice((7, 8))
+        for i in range(count):
+            a = i * math.tau / count + rng.uniform(-0.2, 0.2)
+            reach = rng.uniform(0.42, 0.52)
+            rise = rng.uniform(0.42, 0.54)
+            drop = rng.uniform(0.34, 0.46)
+            br = random.Random(seed * 131 + i)
+
+            def at(t, a=a, reach=reach, rise=rise, drop=drop):
+                if t <= 0.45:
+                    z = rise * (1.0 - ((t - 0.45) / 0.45) ** 2)
+                else:
+                    z = rise - drop * ((t - 0.45) / 0.55) ** 2
+                return fork + gt.polar(a, reach * t ** 0.85, z)
+
+            on_cut_side = math.cos(a - cut_dir) > 0.0
+            picked = stage == "half" and on_cut_side
+            shorten = stage == "empty" or (picked and br.random() < 0.45)
+            rot = br.uniform(0, math.tau)
+            if shorten:
+                t_end = br.uniform(0.18, 0.3) if stage == "empty" else br.uniform(0.25, 0.4)
+                walls, cap = stem(bm, [at(0.0), at(t_end * 0.5), at(t_end)], 0.036, 0.028, 4, rot)
+                bark += walls
+                cuts.append(cap)
+                if br.random() < 0.6:  # a twig with an empty pod and a leaf or two left on the stub
+                    p = at(t_end * 0.7)
+                    ta = a + br.choice((-1, 1)) * br.uniform(0.6, 1.2)
+                    tip = p + gt.polar(ta, 0.14, 0.08)
+                    walls, cap = stem(bm, [p, tip], 0.014, 0.01, 3, rot)
+                    bark += walls + [cap]
+                    pd, _ = silk_tassel(bm, br, tip - UP * 0.03, 0.0, 0.04, True)
+                    pods += pd
+                    leaves += blade(bm, p, gt.polar(ta + 1.2, 1.0, 0.5), 0.2, 0.07, 0.03)
+                continue
+            pts = [at(t) for t in (0.0, 0.2, 0.42, 0.62, 0.82, 1.0)]
+            walls, cap = stem(bm, pts, 0.034, 0.01, 4, rot)
+            bark += walls + [cap]
+            n_leaf = 18
+            for j in range(n_leaf):  # narrow blades: fanning up near the crown, hanging further out
+                t = 0.12 + 0.88 * j / (n_leaf - 1)
+                la = a + (1 if j % 2 else -1) * br.uniform(0.5, 1.3) * (1.0 - 0.4 * t)
+                dz = max(-1.1, 0.6 - 2.0 * t) + br.uniform(-0.15, 0.15)
+                length = br.uniform(0.17, 0.24)
+                leaves += blade(bm, at(t), gt.polar(la, 1.0, dz), length, 0.1, 0.04 + 0.03 * t)
+            for t in ((1.0, 0.66) if i % 2 == 0 else (0.92,)):  # silk tassels under the arch
+                p = at(t) + gt.polar(a, 0.05, -0.05)
+                if t < 0.9:
+                    p += gt.polar(a + br.choice((-1, 1)) * 1.57, 0.1, 0.0)
+                pd, sk = silk_tassel(bm, br, p, br.uniform(0.36, 0.46), br.uniform(0.058, 0.07), picked)
+                pods += pd
+                silk += sk
+        top = random.Random(seed * 7 + 5)
+        if stage != "empty":  # a tuft of upright blades closing the top of the dome
+            for j in range(14):
+                la = j * 2.39996 + top.uniform(-0.3, 0.3)
+                leaves += blade(bm, fork + UP * top.uniform(0.24, 0.38) + gt.polar(la, 0.03 + 0.01 * j, 0.0),
+                                gt.polar(la, 1.0, top.uniform(0.1, 0.7)), top.uniform(0.2, 0.27), 0.11, 0.05)
+        sprout = random.Random(seed * 7 + 2)
+        for _ in range(3):  # tiny indigo seedlings
+            c = gt.polar(sprout.uniform(0, math.tau), sprout.uniform(0.3, 0.4), 0.05)
+            turn = sprout.uniform(0, math.tau)
+            for k in range(3):
+                leaves += blade(bm, c, gt.polar(turn + k * math.tau / 3, 1.0, 0.9), sprout.uniform(0.09, 0.12), 0.04, 0.01)
+        if stage == "empty":  # silk wisps and leaves dropped on the soil
+            lie = random.Random(seed * 7 + 3)
+            for _ in range(2):
+                la = lie.uniform(0, math.tau)
+                c = gt.polar(la, lie.uniform(0.26, 0.36), 0.075)
+                d = gt.polar(la + 1.57 + lie.uniform(-0.4, 0.4), 1.0, 0.0)
+                side = V((-d.y, d.x, 0.0))
+                walls, cap = stem(bm, [c - d * 0.13 + side * 0.02, c - d * 0.04 - side * 0.01, c + d * 0.05 + side * 0.01, c + d * 0.14 - side * 0.02],
+                                  0.012, 0.034, 4, 0.0)
+                silk += walls + [cap]
+            for _ in range(3):
+                la = lie.uniform(0, math.tau)
+                leaves += blade(bm, gt.polar(la, lie.uniform(0.3, 0.46), 0.06), gt.polar(la + lie.uniform(-1.5, 1.5), 1.0, 0.0), 0.2, 0.07, 0.0)
+        paint_all(bm, bark, NS_BARK, paint_rng, 0.1, 0.3)
+        paint_all(bm, cuts, STRAW, paint_rng, 0.05, 0.9, 1.08)
+        paint_all(bm, pods, NS_POD, paint_rng, 0.1, 0.4)
+        paint_all(bm, silk, NS_SILK, paint_rng, 0.08, 0.3)
+        bm.normal_update()
+        for f in leaves:  # lighter indigo towards the top of the dome, deep in the skirt
+            if f.is_valid:
+                n = f.normal if f.normal.z >= 0 else -f.normal
+                c = shade(NS_LEAF, n, paint_rng, 0.15, 0.4)
+                k = max(0.0, min(1.0, (f.calc_center_median().z - 0.35) / 0.6))
+                gt.paint(bm, f, c * (0.82 + 0.26 * k))
+        stages.append(bm)
+    return stages
+
+
+SPECIES = [("Flax", flax, 3, 201), ("Hemp", hemp, 3, 211), ("Cotton", cotton, 3, 221), ("Nettle", nettle, 3, 231),
+           ("Nightsilk", nightsilk, 3, 241)]
 PARTS = ("", "_Half", "_Empty")
 
 
