@@ -507,6 +507,43 @@ Layout, six views of the SAME node in one wide row, same scale, whole object vis
    and the ring of stones are clearly visible.
 ```
 
+### ref_ruda_t6_mythril: ruda mythrilu, węzeł rudy T6
+Dołącz `biomy/12_biom_snieg.jpg`. Szósta sylwetka: korona z białych kłów skalnych trzymająca bladoniebieski rdzeń.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE mineable ore
+node from that world: a stylized fantasy "mythril ore" deposit, the rarest and most precious metal, for a
+cozy fantasy MMO seen from a top-down 3/4 camera. It is the sixth and highest ore tier, after a rounded
+copper mound, a pointed iron cone with steel cubes, a layered cobalt shelf with blue crystals, a cracked
+round silver boulder and a dark pitted meteorite with violet crystals, so it must have its own shape and
+colour and from above it must read instantly as "the legendary ore", clearly different from all of them.
+
+The node: a crown of 4-5 tall, smooth, curved fangs of pale ivory-white stone, about 1.5 m wide and 1.6 m
+tall, growing out of one low base and bending inward at the tips like an open claw or a lotus bud, each
+fang a different height and thickness. In the middle, held between the fangs, sits one big chunky faceted
+core of mythril: a solid 3D gem-like block of pale icy sky-blue metal with almost white top facets, softly
+luminous. Thin smooth ribbons of the same pale blue metal run up the inner side of each fang like inlaid
+veins, and a few small faceted mythril studs sit on the outside of the fangs. A few small white stones lie
+around the base. No strong glow halo, no light rays, no sparkles, no runes, no tools, no ground, no grass,
+no moss, no snow.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes, flat-shaded facets, limited palette
+(3 ivory whites to warm light grey for the stone, 3 icy blues from soft sky blue to near white for the
+metal), warm sunlight from the upper left, soft shading. Plain mid grey background so the white stone
+stays readable, no scenery, no text, no labels, no watermark.
+
+Layout, six views of the SAME node in one wide row, same scale, whole object visible in each:
+1. front view (straight on, eye level),
+2. side view (rotated 90 degrees),
+3. view from above at 55 degrees, as the game camera sees it,
+4. the same node half mined: the tips of the tallest fangs are broken off showing fresh lighter stone,
+   the mythril core is chipped down to half its size, most outside studs are gone, the blue ribbons remain,
+5. the node fully mined out, front view: the fangs are broken down to a closed ring of irregular pale
+   stone stumps of uneven height around a shallow crater, lighter fresh stone inside, a few tiny pale blue
+   chips,
+6. the same mined-out node seen from above at 55 degrees, as the game camera sees it, so the crater floor
+   and the ring of stumps are clearly visible.
+```
+
 ## 5. Tekstury terenu (widok prosto z góry)
 
 Dla tekstur użyj **innego bloku stylu** zamiast tego powyżej:
