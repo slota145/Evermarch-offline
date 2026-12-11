@@ -74,6 +74,10 @@ static var decor_models: Dictionary = {}
 static var fence_runs: Dictionary = {}
 ## Signposts at road junctions and where roads leave cities (data/visuals.json "signposts").
 static var signposts: Dictionary = {}
+## Props of monster camps (data/visuals.json "camp_looks") and the camps themselves:
+## [{monster, pos}], wild ones and those around cities. Set before the streamer starts.
+static var camp_looks: Dictionary = {}
+static var camps: Array[Dictionary] = []
 const MODEL_ROOT := "res://assets/nature/"
 
 
@@ -320,6 +324,8 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 	var fence_solids := PackedFloat32Array()
 	_fences(map, rect, seed_value, decor, fence_solids)
 	_signposts(map, rect, seed_value, decor, solids)
+	var fires := PackedVector3Array()
+	_camp_props(map, rect, seed_value, decor, solids, fence_solids, fires)
 	var water_types := PackedColorArray()
 	if water:
 		water_types.resize((WATER_GRID + 1) * (WATER_GRID + 1))
@@ -330,7 +336,7 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 				water_types[j * (WATER_GRID + 1) + i] = WATER_TYPES.get(str(wb.get("water_look", "")), Color(0, 0, 0))
 	var out := {"sector": s, "n": n, "water_types": water_types, "origin": rect.position, "heights": heights, "colors": colors,
 		"layers0": layers0, "layers1": layers1, "water": water, "decor": decor, "solids": solids, "wall_solids": wall_solids,
-		"fence_solids": fence_solids}
+		"fence_solids": fence_solids, "fires": fires}
 	_mesh_arrays(out)
 	# Decor as ready MultiMesh buffers: {part: PackedFloat32Array}.
 	var buffers := {}
@@ -539,6 +545,11 @@ static func build(data: Dictionary, world: WorldState, decor_colors: Dictionary)
 	var fence_solids: PackedFloat32Array = data.get("fence_solids", PackedFloat32Array())
 	if not solids.is_empty() or not wall_solids.is_empty() or not fence_solids.is_empty():
 		root.add_child(_solids(solids, wall_solids, fence_solids))
+	for p: Vector3 in data.get("fires", PackedVector3Array()):
+		var fire := TorchFire.new()
+		root.add_child(fire)
+		fire.setup(0, false, FIRE_DRAW_DISTANCE, FIRE_SIZE)
+		fire.position = p
 	return root
 
 
@@ -644,7 +655,7 @@ static func _fences(map: WorldMap, rect: Rect2, seed_value: int, decor: Dictiona
 					var q := a + dir * (start + k * pitch) + normal * off
 					var p := Vector3(q.x, 0, q.y)
 					if not map.is_walkable(p) or _near_water(map, q.x, q.y, 2.0) or map.city_distance(p) < city_clear \
-							or map.road_distance(q) < off - 0.6:
+							or map.road_distance(q) < off - 0.6 or _in_camp(q):
 						ok = false
 						break
 					p.y = map.height_at(q.x, q.y)
@@ -796,6 +807,140 @@ static func _junction_seen(roads: Array[PackedVector2Array], ri: int, e: Vector2
 		if line[0].distance_to(e) < 1.0 or line[line.size() - 1].distance_to(e) < 1.0:
 			return true
 	return false
+
+
+const FIRE_SIZE := 3.2
+const FIRE_DRAW_DISTANCE := 70.0
+
+
+## Props of the monster camps in `rect` (pure, worker thread). camp_looks.monsters names a
+## layout per monster; a layout has `pieces` ({kind, model, r: [min, max] m from the camp,
+## count: [min, max], face: "center" (model +Z towards the camp) / "out" / "random",
+## collide: radius, fire: [x, y, z] offset of a flame}) and an optional `wall` ring
+## ({kind, models, end, r, arc (degrees), banner}): palisade segments on a circle, open
+## on one side, an end piece at both ends and a banner by the opening. Seeded per camp,
+## so every sector agrees; pieces off walkable ground are left out. In snow the kind
+## "<kind>_snow" is used when it exists.
+const CAMP_ROAD_CLEAR := 2.6 # camp props and palisades keep off roads (m)
+
+
+static func _camp_props(map: WorldMap, rect: Rect2, seed_value: int, decor: Dictionary, solids: PackedFloat32Array,
+		box_solids: PackedFloat32Array, fires: PackedVector3Array) -> void:
+	if camp_looks.is_empty() or camps.is_empty():
+		return
+	var looks: Dictionary = camp_looks.get("monsters", {})
+	var layouts: Dictionary = camp_looks.get("layouts", {})
+	var area := rect.grow(20.0)
+	var rng := RandomNumberGenerator.new()
+	for camp: Dictionary in camps:
+		var c: Vector3 = camp["pos"]
+		if not area.has_point(Vector2(c.x, c.z)):
+			continue
+		var layout: Dictionary = layouts.get(str(looks.get(str(camp["monster"]), "")), {})
+		if layout.is_empty():
+			continue
+		rng.seed = hash([seed_value, "camp", roundi(c.x), roundi(c.z)])
+		var snow := str(map.biome_at(c).get("id", "")) == "snow"
+		var taken: Array[Vector3] = []
+		for piece: Dictionary in layout.get("pieces", []):
+			var counts: Array = piece.get("count", [1, 1])
+			var r: Array = piece.get("r", [0, 0])
+			for k in rng.randi_range(int(counts[0]), int(counts[1])):
+				# A few tries for a free, walkable spot not on top of another piece.
+				var spot := Vector3.INF
+				var room := float(piece.get("collide", 0.5)) + 0.8
+				for attempt in 8:
+					var a := rng.randf() * TAU
+					var d := rng.randf_range(float(r[0]), float(r[1]))
+					var q := c + Vector3(cos(a), 0, sin(a)) * d
+					var free := map.is_walkable(q) and map.road_distance(Vector2(q.x, q.z)) > CAMP_ROAD_CLEAR
+					for t in taken:
+						if Vector2(t.x - q.x, t.z - q.z).length() < room + t.y:
+							free = false
+							break
+					if free:
+						spot = q
+						break
+				var turn := rng.randf() * TAU
+				if spot == Vector3.INF:
+					continue
+				taken.append(Vector3(spot.x, room, spot.z))
+				var face := str(piece.get("face", "random"))
+				var to_c := Vector2(c.x - spot.x, c.z - spot.z)
+				if face != "random" and to_c.length() > 0.1:
+					# Model +Z towards the camp ("out": away), a little off.
+					var z := to_c.normalized() * (1.0 if face == "center" else -1.0)
+					turn = atan2(z.x, z.y) + rng.randf_range(-0.25, 0.25)
+				_camp_piece(map, rect, decor, solids, fires, piece, spot, turn, snow)
+		var wall: Dictionary = layout.get("wall", {})
+		if wall.is_empty():
+			continue
+		var wr := float(wall.get("r", 11.0))
+		var arc := deg_to_rad(float(wall.get("arc", 250.0)))
+		var pitch := float(wall.get("pitch", 3.0))
+		var steps := int(arc * wr / pitch)
+		var open_at := rng.randf() * TAU # middle of the opening
+		# A camp by a road opens towards it.
+		var best_road := INF
+		for k in 16:
+			var a := TAU * k / 16.0
+			var rd := map.road_distance(Vector2(c.x + cos(a) * wr, c.z + sin(a) * wr))
+			if rd < best_road and rd < wr:
+				best_road = rd
+				open_at = a
+		var models: Array = wall.get("models", [0])
+		var kind := str(wall.get("kind", "palisade"))
+		for k in steps + 1:
+			var a := open_at + (TAU - arc) * 0.5 + (k + 0.5) * pitch / wr
+			var q := c + Vector3(cos(a), 0, sin(a)) * wr
+			var pick := int(wall.get("end", 0)) if k == 0 or k == steps else int(models[rng.randi() % models.size()])
+			if not map.is_walkable(q) or map.road_distance(Vector2(q.x, q.z)) < CAMP_ROAD_CLEAR:
+				continue
+			# Segments run along the circle, braces (model -Z) inside.
+			var outward := Vector2(cos(a), sin(a))
+			var turn_w := atan2(outward.x, outward.y) # a box turned like the segment covers it
+			_camp_piece(map, rect, decor, solids, fires, {"kind": kind, "model": pick}, q, turn_w, snow)
+			if rect.has_point(Vector2(q.x, q.z)):
+				box_solids.append_array([q.x, map.height_at(q.x, q.z), q.z, turn_w, pitch if pick != int(wall.get("end", 0)) else pitch * 0.4])
+		if wall.has("banner"):
+			var b := c + Vector3(cos(open_at + (TAU - arc) * 0.5 - 0.12), 0, sin(open_at + (TAU - arc) * 0.5 - 0.12)) * (wr - 0.5)
+			if map.is_walkable(b):
+				_camp_piece(map, rect, decor, solids, fires, {"kind": kind, "model": int(wall["banner"]), "collide": 0.25}, b, rng.randf() * TAU, snow)
+
+
+## True when a point lies inside a walled camp (road fences keep out).
+static func _in_camp(q: Vector2) -> bool:
+	if camps.is_empty():
+		return false
+	var looks: Dictionary = camp_looks.get("monsters", {})
+	var layouts: Dictionary = camp_looks.get("layouts", {})
+	for camp: Dictionary in camps:
+		var c: Vector3 = camp["pos"]
+		if absf(c.x - q.x) > 30.0 or absf(c.z - q.y) > 30.0:
+			continue
+		var layout: Dictionary = layouts.get(str(looks.get(str(camp["monster"]), "")), {})
+		var reach := float(layout.get("wall", {}).get("r", 6.0)) + 3.0
+		if Vector2(c.x, c.z).distance_to(q) < reach:
+			return true
+	return false
+
+
+static func _camp_piece(map: WorldMap, rect: Rect2, decor: Dictionary, solids: PackedFloat32Array, fires: PackedVector3Array,
+		piece: Dictionary, q: Vector3, turn: float, snow: bool) -> void:
+	if not rect.has_point(Vector2(q.x, q.z)):
+		return
+	var kind := str(piece.get("kind", ""))
+	if snow and decor_models.has(kind + "_snow"):
+		kind += "_snow"
+	var p := Vector3(q.x, map.height_at(q.x, q.z) - 0.05, q.z)
+	var basis := Basis(Vector3.UP, turn)
+	_add_decor(decor, "%s#%d" % [kind, int(piece.get("model", 0))], Transform3D(basis.scaled(Vector3.ONE * float(piece.get("scale", 1.0))), p))
+	var radius := float(piece.get("collide", 0.0))
+	if radius > 0.0:
+		solids.append_array([p.x, p.y, p.z, radius])
+	if piece.has("fire"):
+		var f: Array = piece["fire"]
+		fires.append(p + basis * Vector3(float(f[0]), float(f[1]), float(f[2])))
 
 
 static func _add_decor(decor: Dictionary, key: String, tr: Transform3D) -> void:

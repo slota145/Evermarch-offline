@@ -148,7 +148,7 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
   - [x] **Rośliny włókniste wg tieru** (D-274), referencja → model z kodu (`gen_node_plants.py`, 3 stany) → zrzut:
     - [x] T1 len · [x] T2 konopie (D-275) · [x] T3 bawełna (D-276) · [x] T4 srebrna pokrzywa (D-281) · [x] T5 nocny jedwab (D-282) · [x] T6 gwiezdny len (D-285, serca kwiatów świecą)
   - [ ] **Zioła wg tieru** (`herb_t1..t6`), ten sam tok co włókna:
-    - [x] T1 rumianek (D-289) · [x] T2 szałwia (D-294) · [ ] T3 dziurawiec · [ ] T4 arnika · [ ] T5 krwawnik księżycowy · [ ] T6 smoczy kwiat
+    - [x] T1 rumianek (D-289) · [x] T2 szałwia (D-294) · [x] T3 dziurawiec (D-298) · [ ] T4 arnika · [ ] T5 krwawnik księżycowy · [ ] T6 smoczy kwiat
   - [ ] **Własny model dla każdego materiału** (D-175): 6 metali, 6 drzew, 6 skał, 6 roślin włóknistych, 6 ziół
 - [ ] Założony ekwipunek widoczny na postaci (broń i tarcza w dłoniach, części zbroi, rękawice, peleryna/plecak; kolor/zdobienia wg tieru) – też u agentów
   - [x] Zbroja płytowa, skórzana i materiałowa (tors, rękawice, buty; hełm płytowy), części z różnych kompletów da się mieszać; siekiera i kilof w dłoniach przy pracy; agenci też (D-191, D-192)
@@ -156,7 +156,7 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
   - [ ] **Narzędzia i bronie wg ikonek** (D-277, D-278), model z kodu (`gen_held_items.py`) → zrzut:
     - [x] Siekiera i kilof T1–T6 w dłoniach (gracz: najlepsze narzędzie z torby, agenci: ich tier)
     - [x] Sierp T1–T6 (przy zbieraniu włókien i ziół) · [x] miecz i sztylet w dłoni w walce, u pasa poza nią (lewe / prawe biodro) · [x] zaczepienie na plecach (z bronią dwuręczną, D-290) · [x] tarcza, pochodnia, księga (lewa ręka; tarcza na plecach, księga u pasa poza walką, D-284)
-    - [x] Topór bojowy, młot, włócznia (D-290) · [x] łuk i kusza (D-293) · [ ] 4 kostury (świecące kryształy)
+    - [x] Topór bojowy, młot, włócznia (D-290) · [x] łuk i kusza (D-293) · [x] 4 kostury ze świecącymi kryształami (D-297)
 - [x] Z kodu: shader terenu, woda, niebo i oświetlenie (pora dnia), trawa, mgła/klimat stref; tryb dev `gfx`
   - [ ] Później: latarnie i światła w mieście nocą, deszcz/śnieg, ustawienie jakości (trawa, cienie) w opcjach
 - [ ] Ikony przedmiotów (malowane w Gemini, D-194) i odświeżony styl UI; **każdy materiał T1–T6 ma własną ikonę** (D-175)
@@ -215,6 +215,8 @@ Analiza różnic: `concept-art/README.md` („Biomy: co dzieli grę od tych graf
   - [x] model: zestaw płotów (`game/assets/models/fences.glb`, `tools/models/gen_fences.py`)
   - [x] płoty rozstawione wzdłuż dróg: krótkie ciągi, częstość per biom, gracz na nie wpada (D-287, D-288)
   - [x] drogowskazy na rozstajach i przy wyjazdach z miast, latarnie nad drogą (D-291, D-292)
+  - [x] obozy bandytów (ognisko, namioty, skrzynie, palisada z wieżą i chorągwią) i legowiska wilków
+    i niedźwiedzi (jaskinia, gniazdo, kości) (D-295, D-296)
 - [ ] **6. Drzewa charakterystyczne dla biomu**: wierzby płaczące z korzeniami (bagna), brzozy (polany),
   grube dęby z korzeniami (las), palmy (oazy), sosny w śnieżnych czapach (góry); z paczek CC0, Tripo albo
   modele autora
