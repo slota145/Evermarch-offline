@@ -655,6 +655,44 @@ Layout, six views of the SAME plant in one wide row, same scale, whole object vi
 6. the same harvested bush seen from above at 55 degrees, as the game camera sees it.
 ```
 
+### ref_wlokno_t4_srebrna_pokrzywa: srebrna pokrzywa, węzeł włókna T4
+Dołącz `biomy/12_biom_wyzyny.jpg`. Czwarta sylwetka włókien: kępa łodyg z parami srebrzystych, ząbkowanych liści.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE harvestable
+plant node from that world: a stylized fantasy "silver nettle" patch (a rare nettle whose stems give a
+fine silvery fibre) for a cozy fantasy MMO seen from a top-down 3/4 camera. It is the fourth-tier fibre
+plant, cut with a sickle. The earlier tiers are a low clump of thin flax stalks with sky-blue flowers, a
+tall narrow stand of dark green hemp canes with palmate leaves and a low wide cotton bush with white fluff
+balls, so this one must have its own shape and colour and from above it must read instantly as a
+different, more precious fibre plant, clearly different from all three and from ordinary green weeds.
+
+The node: a clump about 1.0 m wide and 1.2 m tall of 7-9 upright square stems that arch gently outward
+at the top like a fountain. The stems are dark purple-grey. Along each stem grow opposite pairs of big
+heart-shaped leaves with coarse saw-toothed edges and a sharp tip, each pair turned 90 degrees to the
+one below, larger at the bottom and smaller towards the top. The leaves are pale silvery grey-green with
+an almost white, frosted upper side and a darker teal-grey underside, so the whole plant looks silver
+from above. From the upper leaf pairs hang long thin drooping tassels of tiny pale silver-white seed
+beads. At the foot there is a small patch of bare grey-brown soil with a few small silver seedlings. No
+glow, no sparkles, no butterflies, no tools, no ground, no grass around, no stones, no snow.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes (leaves are simple flat faceted
+shapes with a few big teeth, thick enough to read from far away), flat-shaded facets, limited palette (3
+silvery grey-greens from teal-grey shadow to frosted near-white for the leaves, 2 purple-greys for the
+stems, 1 silver-white for the tassels, 1 pale straw for cut ends, 1 grey-brown for the soil), warm
+sunlight from the upper left, soft shading. Plain mid grey background so the pale leaves stay readable,
+no scenery, no text, no labels, no watermark.
+
+Layout, six views of the SAME plant in one wide row, same scale, whole object visible in each:
+1. front view (straight on, eye level),
+2. side view (rotated 90 degrees),
+3. view from above at 55 degrees, as the game camera sees it,
+4. the same clump half harvested: about half of the stems are cut off low leaving short stubs with pale
+   cut ends, the other half still stands with its silver leaves and tassels,
+5. the clump fully harvested, front view: only a round patch of short purple-grey stubs with pale cut
+   ends of uneven height on the soil, the small silver seedlings and a couple of fallen leaves,
+6. the same harvested patch seen from above at 55 degrees, as the game camera sees it.
+```
+
 ## 5. Tekstury terenu (widok prosto z góry)
 
 Dla tekstur użyj **innego bloku stylu** zamiast tego powyżej:
