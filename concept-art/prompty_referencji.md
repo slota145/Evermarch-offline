@@ -69,10 +69,16 @@ low flame; (3) a wooden crate with iron corners; (4) a small barrel; (5) a log b
 spears and a shield. Chunky shapes that read well from above, warm brown wood, beige cloth, grey stones.
 ```
 
-### ref_woz: wozy
+### ref_woz: wozy przy drogach
 ```
-Object: a wooden two-wheeled hand cart with large spoked wheels, one version empty and one loaded with hay; plus a
-single loose wagon wheel lying on the ground. Cart about 2.5 m long.
+Object: a roadside wagon kit for a medieval fantasy countryside, each item shown separately in one row:
+(1) a four-wheeled merchant wagon with a curved canvas cover on wooden hoops, a driver's bench and a shaft for a
+horse, about 3.5 m long; (2) a two-wheeled farm cart with tall plank sides, loaded with a heap of hay, shafts
+resting on the ground; (3) a broken wagon tipped onto one side, one wheel missing and a cracked side board,
+a few planks fallen off; (4) a single loose spoked wagon wheel lying flat on the ground; (5) a small cargo pile:
+two burlap sacks, a wooden barrel and a rope-tied crate. Large chunky spoked wheels with iron rims, warm brown
+weathered wood, beige canvas with a few darker patches, golden hay, dark iron fittings. No horses, no people,
+no ground plane.
 ```
 
 ### ref_ruiny: ruiny i łuki
