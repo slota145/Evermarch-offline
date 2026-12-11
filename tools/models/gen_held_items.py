@@ -1022,7 +1022,6 @@ def bow(tier):
     p = Paint(bm, rng)
     wood = BOW_WOOD[tier]
     n = 10
-    nocks = []
     for sy in (1, -1):
         pts = [bow_limb_point(k / n, sy) for k in range(n + 1)]
         thick = [0.024 - 0.012 * k / n for k in range(n + 1)]  # radius along Z
@@ -1030,7 +1029,6 @@ def bow(tier):
             pts, thick = list(reversed(pts)), list(reversed(thick))
         tube(p, pts, thick, 6, wood, squash=1.3, phase=math.pi / 6)
         tip = bow_limb_point(1.0, sy)
-        nocks.append(tip + V((0, -sy * 0.012, 0.004)))
         trim = BOW_TIPS[tier]
         if trim:  # metal tips
             tube(p, [bow_limb_point(0.9, sy), tip + V((0, sy * 0.012, -0.004))], [0.011, 0.006], 6, trim, squash=1.4)
@@ -1058,7 +1056,14 @@ def bow(tier):
                 c = bow_limb_point(t, sy)
                 tube(p, [c, c + V((0, sy * 0.012, 0))], [0.016, 0.016], 6, GOLD, squash=1.5)
     # string, nock to nock
-    tube(p, [nocks[0], nocks[1]], [0.003, 0.003], 4, STRING, caps=(False, False))
+    # string: from each nock it lies along the belly of the recurve (the side facing the archer, +Z) and only
+    # leaves the limb where the recurve starts, then runs straight to the other limb
+    path = []
+    for sy in (1, -1):
+        ts = [1.0 - 0.18 * k / 6 for k in range(7)]  # nock -> start of the recurve
+        side = [bow_limb_point(t, sy) + V((0, 0, 0.024 - 0.012 * t + 0.003)) for t in ts]
+        path += side if sy > 0 else list(reversed(side))
+    tube(p, path, [0.003] * len(path), 4, STRING)
     return bm
 
 
