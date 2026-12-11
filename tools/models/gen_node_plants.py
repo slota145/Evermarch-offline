@@ -1090,9 +1090,143 @@ def sage(seed):
     return stages
 
 
+
+WO_GOLD = (V((0.80, 0.56, 0.09)), V((0.94, 0.76, 0.15)), V((1.0, 0.90, 0.36)))
+WO_HEART = V((0.93, 0.50, 0.10))
+WO_BUD = (V((0.62, 0.24, 0.13)), V((0.80, 0.36, 0.18)), V((0.93, 0.52, 0.28)))
+WO_STEM = (V((0.36, 0.17, 0.13)), V((0.52, 0.26, 0.19)), V((0.68, 0.39, 0.29)))
+WO_LEAF = (V((0.14, 0.33, 0.14)), V((0.22, 0.47, 0.19)), V((0.36, 0.61, 0.27)))
+
+
+def wort_flower(bm, rng, centre, facing, size):
+    """A golden five-point star with a small orange tuft in the middle. Paints itself."""
+    n = facing.normalized()
+    u, v = frame(n)
+    rot = rng.uniform(0, math.tau)
+
+    def ring(angle, r, lift):
+        return centre + (u * math.cos(angle) + v * math.sin(angle)) * r + n * lift
+
+    hub = [bm.verts.new(ring(rot + (i + 0.5) * math.tau / 5, size * 0.24, 0.0)) for i in range(5)]
+    for i in range(5):
+        a = rot + i * math.tau / 5
+        k = rng.uniform(0.9, 1.1)
+        f = bm.faces.new((hub[(i - 1) % 5], bm.verts.new(ring(a - 0.4, size * 0.62 * k, size * 0.08)), bm.verts.new(ring(a, size * k, size * 0.02)),
+                          bm.verts.new(ring(a + 0.4, size * 0.62 * k, size * 0.08)), hub[i]))
+        f.normal_update()
+        nn = f.normal if f.normal.dot(n) > 0 else -f.normal
+        gt.paint(bm, f, shade(WO_GOLD, nn, rng, 0.12, 0.4))
+    top = bm.verts.new(centre + n * size * 0.3)
+    for i in range(5):
+        gt.paint(bm, bm.faces.new((hub[i], hub[(i + 1) % 5], top)), WO_HEART * rng.uniform(0.9, 1.05))
+
+
+def wort(seed):
+    """Returns (full, half, empty) bmeshes of one St John's wort: red-brown stems spreading like a
+    goblet under one wide, almost flat cap of golden star flowers."""
+    stages = []
+    R = 0.36
+    for stage in ("full", "half", "empty"):
+        rng = random.Random(seed)
+        bm = bmesh.new()
+        paint_rng = random.Random(seed * 7 + 4)
+        paint_all(bm, soil_patch(bm, rng, 0.37), SOIL, paint_rng, 0.12, 0.6, 0.85)
+        cut_dir = rng.uniform(0, math.tau)
+        top_z = rng.uniform(0.6, 0.66)
+        stems, cuts, leaves, buds = [], [], [], []
+
+        def cap(a, t):
+            return gt.polar(a, R * t, top_z - 0.17 * t * t)
+
+        def is_cut(a, t):
+            return stage == "empty" or (stage == "half" and math.cos(a - cut_dir) * max(t, 0.15) > 0.03)
+
+        count = rng.choice((8, 9, 10))
+        for i in range(count):  # stems fanning out from one foot
+            t = math.sqrt(i / (count - 1)) * 0.82
+            a = i * 2.39996 + rng.uniform(-0.25, 0.25)
+            st = random.Random(seed * 131 + i)
+            base = gt.polar(a, 0.03 + 0.1 * t, 0.05)
+            end = cap(a, t) - UP * 0.05
+            mid = base.lerp(end, 0.5) - gt.polar(a, 0.07 * t, 0.0) + UP * 0.05
+            rot = st.uniform(0, 1)
+            if is_cut(a, t):
+                h = st.uniform(0.1, 0.22)
+                walls, capf = stem(bm, [base, base + (mid - base).normalized() * h], 0.024, 0.021, 4, rot)
+                stems += walls
+                cuts.append(capf)
+                continue
+            walls, capf = stem(bm, gt.bezier(base, mid, end, 3), 0.02, 0.012, 4, rot)
+            stems += walls + [capf]
+            for fork in (-1, 1):  # two short twigs holding up the cap
+                tip = cap(a + fork * 0.5, min(1.0, t + 0.22)) - UP * 0.04
+                p = mid.lerp(end, 0.55)
+                walls, capf = stem(bm, [p, tip], 0.011, 0.008, 3, rot)
+                stems += walls + [capf]
+            for j in range(3):  # pairs of small leaves
+                tt = 0.32 + 0.2 * j
+                p = base.lerp(mid, tt).lerp(mid.lerp(end, tt), tt)
+                for half_turn in (0.0, math.pi):
+                    la = a + 1.57 + half_turn + st.uniform(-0.4, 0.4)
+                    leaves += blade(bm, p, gt.polar(la, 1.0, 0.25), st.uniform(0.11, 0.14), 0.06, 0.02)
+        body_pts = []
+        ring_rng = random.Random(seed * 7 + 8)
+        for ring_t, n in ((0.0, 1), (0.5, 6), (1.0, 10)):  # the solid underside of the cap
+            for k in range(n):
+                a = k * math.tau / n + ring_rng.uniform(-0.15, 0.15)
+                if not is_cut(a, ring_t):
+                    body_pts += [cap(a, ring_t) - UP * 0.015, cap(a, ring_t * 0.8) - UP * 0.09]
+        body = go.hull(bm, body_pts) if len(body_pts) > 8 else []
+        fl = random.Random(seed * 7 + 2)
+        n_flowers = 30
+        for i in range(n_flowers):  # the golden cap
+            t = math.sqrt((i + 0.5) / n_flowers)
+            a = i * 2.39996 + fl.uniform(-0.2, 0.2)
+            size = fl.uniform(0.09, 0.105)
+            kind = fl.random()
+            if is_cut(a, t):
+                continue
+            facing = (UP + gt.polar(a, 0.9 * t * t, 0.0) + gt.polar(fl.uniform(0, math.tau), 0.15, 0.0)).normalized()
+            p = cap(a, t) + UP * fl.uniform(0.0, 0.03)
+            if kind < 0.1:
+                buds += pod(bm, fl, p + UP * 0.03, 0.03)
+            else:
+                wort_flower(bm, fl, p, facing, size)
+        edge = random.Random(seed * 7 + 5)
+        for k in range(12):  # dark leaves peeking out under the rim
+            a = k * math.tau / 12 + edge.uniform(-0.15, 0.15)
+            ln = edge.uniform(0.11, 0.14)
+            if not is_cut(a, 1.0):
+                leaves += blade(bm, cap(a, 0.9) - UP * 0.05, gt.polar(a, 1.0, -0.25), ln, 0.065, 0.02)
+        if stage != "full":  # a few leaves left low on the cut side
+            low = random.Random(seed * 7 + 6)
+            for i in range(5 if stage == "empty" else 3):
+                a = cut_dir + (i - 2) * (1.2 if stage == "empty" else 0.6) + low.uniform(-0.3, 0.3)
+                leaves += blade(bm, gt.polar(a, low.uniform(0.08, 0.2), 0.055), gt.polar(a, 1.0, 0.2), low.uniform(0.11, 0.14), 0.065, 0.02)
+        if stage == "empty":  # a fallen flower by the stubs
+            lie = random.Random(seed * 7 + 3)
+            a = lie.uniform(0, math.tau)
+            wort_flower(bm, lie, gt.polar(a, 0.28, 0.095), (UP + gt.polar(a, 0.3, 0.0)).normalized(), 0.095)
+        paint_all(bm, stems, WO_STEM, paint_rng, 0.1, 0.3)
+        paint_all(bm, cuts, STRAW, paint_rng, 0.05, 0.9, 1.1)
+        paint_all(bm, buds, WO_BUD, paint_rng, 0.08, 0.5)
+        bm.normal_update()
+        for f in body:  # gold between the flowers, leaf green underneath
+            if f.is_valid:
+                gt.paint(bm, f, shade(WO_GOLD, f.normal, paint_rng, 0.1, 0.5) * 0.8 if f.normal.z > 0.2 else shade(WO_LEAF, -f.normal, paint_rng, 0.1, 0.5) * 0.85)
+        bm.normal_update()
+        for f in leaves:
+            if f.is_valid:
+                nn = f.normal if f.normal.z >= 0 else -f.normal
+                gt.paint(bm, f, shade(WO_LEAF, nn, paint_rng, 0.12, 0.45))
+        stages.append(bm)
+    return stages
+
+
 SPECIES = [("Flax", flax, 3, 201), ("Hemp", hemp, 3, 211), ("Cotton", cotton, 3, 221), ("Nettle", nettle, 3, 231),
            ("Nightsilk", nightsilk, 3, 241), ("Starflax", starflax, 3, 251),
-           ("Chamomile", chamomile, 3, 301), ("Sage", sage, 3, 311)]
+           ("Chamomile", chamomile, 3, 301), ("Sage", sage, 3, 311),
+           ("Wort", wort, 3, 321)]
 PARTS = ("", "_Half", "_Empty")
 
 
