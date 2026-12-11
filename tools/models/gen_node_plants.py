@@ -239,18 +239,18 @@ HEMP_LEAF = (V((0.14, 0.34, 0.16)), V((0.22, 0.47, 0.21)), V((0.40, 0.62, 0.28))
 HEMP_SEED = (V((0.44, 0.50, 0.20)), V((0.60, 0.66, 0.30)), V((0.78, 0.82, 0.44)))
 
 
-def palm(bm, rng, root, out, size, fingers=5):
+def palm(bm, rng, root, out, size, fingers=5, width=0.2, spread=1.25):
     """A palmate leaf: pointed fingers fanning from one point, the middle one longest, tips drooping."""
     out = out.normalized()
     side = V((-out.y, out.x, 0.0)).normalized()
     faces = []
     for i in range(fingers):
         t = i / (fingers - 1) * 2.0 - 1.0  # -1 .. 1 across the hand
-        a = t * 1.25 + rng.uniform(-0.08, 0.08)
+        a = t * spread + rng.uniform(-0.08, 0.08)
         d = out * math.cos(a) + side * math.sin(a)
         long_ = size * (1.0 - 0.45 * abs(t)) * rng.uniform(0.92, 1.08)
         d = (d + UP * (0.1 - 0.25 * abs(t))).normalized()
-        faces += blade(bm, root, d, long_, size * 0.2, droop=long_ * 0.3, bend=1)
+        faces += blade(bm, root, d, long_, size * width, droop=long_ * 0.3, bend=1)
     return faces
 
 
@@ -342,7 +342,151 @@ def hemp(seed):
     return stages
 
 
-SPECIES = [("Flax", flax, 3, 201), ("Hemp", hemp, 3, 211)]
+# --- T3 cotton ----------------------------------------------------------------------------
+CO_BARK = (V((0.36, 0.22, 0.16)), V((0.52, 0.33, 0.23)), V((0.68, 0.47, 0.33)))
+CO_CUT = (V((0.74, 0.60, 0.42)), V((0.88, 0.76, 0.56)), V((0.96, 0.88, 0.70)))
+CO_LEAF = (V((0.16, 0.36, 0.16)), V((0.25, 0.50, 0.21)), V((0.42, 0.64, 0.28)))
+CO_HUSK = (V((0.46, 0.33, 0.20)), V((0.62, 0.46, 0.28)), V((0.78, 0.62, 0.40)))
+CO_FLUFF = (V((0.62, 0.60, 0.57)), V((0.80, 0.79, 0.76)), V((0.94, 0.94, 0.92)))
+CO_BUD = (V((0.30, 0.44, 0.18)), V((0.44, 0.60, 0.26)), V((0.60, 0.74, 0.36)))
+
+
+def husk(bm, rng, centre, facing, size):
+    """The dry star that holds a cotton boll: five pointed leaves opening away from `facing`."""
+    n = facing.normalized()
+    u, v = frame(n)
+    rot = rng.uniform(0, math.tau)
+    faces = []
+    for i in range(5):
+        a = rot + i * math.tau / 5
+        d = (u * math.cos(a) + v * math.sin(a)) * 0.95 + n * 0.3
+        faces += blade(bm, centre - n * size * 0.25, d, size * rng.uniform(0.9, 1.15), size * 0.5, 0.0, bend=0)
+    return faces
+
+
+def puff(bm, rng, centre, r):
+    """A soft round tuft: a ring of five points, a smaller ring above and a blunt underside."""
+    pts = [centre - V((0, 0, r * 0.75))]
+    rot = rng.uniform(0, math.tau)
+    for i in range(5):
+        pts.append(centre + gt.polar(rot + i * math.tau / 5, r * rng.uniform(0.9, 1.05), rng.uniform(-0.12, 0.12) * r))
+    for i in range(3):
+        pts.append(centre + gt.polar(rot + 0.5 + i * math.tau / 3, r * 0.55, r * rng.uniform(0.62, 0.78)))
+    return go.hull(bm, pts)
+
+
+def boll(bm, rng, centre, facing, size):
+    """An open cotton boll: four puffs of fluff side by side. Returns the fluff faces."""
+    n = facing.normalized()
+    u, v = frame(n)
+    rot = rng.uniform(0, math.tau)
+    faces = []
+    for i in range(4):
+        a = rot + i * math.tau / 4
+        c = centre + (u * math.cos(a) + v * math.sin(a)) * size * 0.42 + n * size * rng.uniform(0.25, 0.4)
+        faces += puff(bm, rng, c, size * rng.uniform(0.52, 0.62))
+    return faces
+
+
+def cotton(seed):
+    """Returns (full, half, empty) bmeshes of one cotton bush: a short woody stem forking into spreading
+    branches with three-lobed leaves, white bolls in brown husk stars all over the top."""
+    stages = []
+    for stage in ("full", "half", "empty"):
+        rng = random.Random(seed)
+        bm = bmesh.new()
+        paint_rng = random.Random(seed * 7 + 4)
+        paint_all(bm, soil_patch(bm, rng, 0.45), SOIL, paint_rng, 0.12, 0.6, 0.8)
+        cut_dir = rng.uniform(0, math.tau)
+        bark, cuts, leaves, husks, fluff, buds = [], [], [], [], [], []
+        fork = V((rng.uniform(-0.03, 0.03), rng.uniform(-0.03, 0.03), rng.uniform(0.2, 0.26)))
+        walls, cap = stem(bm, [V((0, 0, 0.03)), fork], 0.05, 0.04, 5, rng.uniform(0, 1))
+        bark += walls + [cap]
+
+        def head(point, facing, r_, picked):
+            """What sits on the end of a twig: a boll, a green bud or an empty husk."""
+            kind = r_.random()
+            size = r_.uniform(0.14, 0.165)
+            flat = V((facing.x, facing.y, 0.0))
+            if flat.length > 0.05:  # a leaf under the head, on the outer side
+                la = math.atan2(flat.y, flat.x) + r_.uniform(-0.8, 0.8)
+                leaves.extend(palm(bm, r_, point - UP * 0.05, gt.polar(la, 1.0, -0.1), r_.uniform(0.17, 0.22), 3, width=0.5, spread=0.75))
+            if kind < 0.12:
+                buds.extend(pod(bm, r_, point + facing * 0.03, 0.05))
+                return
+            husks.extend(husk(bm, r_, point, facing, size * 0.85))
+            if not picked:
+                fluff.extend(boll(bm, r_, point, facing, size))
+
+        count = rng.choice((7, 8))
+        for i in range(count):
+            a = i * math.tau / count + rng.uniform(-0.25, 0.25)
+            inner = i % 3 == 2  # every third branch goes up through the middle
+            reach = rng.uniform(0.12, 0.2) if inner else rng.uniform(0.36, 0.48)
+            end = gt.polar(a, reach, rng.uniform(0.72, 0.82) if inner else rng.uniform(0.5, 0.66))
+            mid = fork.lerp(end, 0.5) + gt.polar(a, reach * 0.22, -0.06)
+            br = random.Random(seed * 131 + i)
+            on_cut_side = math.cos(a - cut_dir) > 0.0
+            picked = stage == "half" and on_cut_side
+            shorten = stage == "empty" or (picked and br.random() < 0.5)
+            rot = br.uniform(0, math.tau)
+            if shorten:
+                t = br.uniform(0.3, 0.5) if stage == "empty" else br.uniform(0.5, 0.65)
+                pts = [fork, fork.lerp(mid, t), fork.lerp(mid, t).lerp(mid.lerp(end, t), t)]
+                walls, cap = stem(bm, pts, 0.032, 0.026, 4, rot)
+                bark += walls
+                cuts.append(cap)
+                if stage == "empty" and br.random() < 0.45:  # an empty husk left on a stub
+                    husks.extend(husk(bm, br, pts[-1] + UP * 0.02, (UP + gt.polar(a, 0.6, 0)).normalized(), 0.1))
+                continue
+            pts = gt.bezier(fork, mid, end, 3)
+            walls, cap = stem(bm, pts, 0.032, 0.016, 4, rot)
+            bark += walls + [cap]
+            facing = (UP + gt.polar(a, 0.25 if inner else 0.9, 0.0)).normalized()
+            head(end, facing, br, picked)
+            for j in range(1 if inner or i % 2 else 2):  # side twigs, each with its own head
+                t = 0.45 + 0.3 * j + br.uniform(-0.05, 0.05)
+                p = fork.lerp(mid, t).lerp(mid.lerp(end, t), t)
+                ta = a + (1 if j else -1) * br.uniform(0.7, 1.3)
+                tip = p + gt.polar(ta, br.uniform(0.14, 0.2), br.uniform(0.1, 0.2))
+                walls, cap = stem(bm, [p, tip], 0.016, 0.011, 3, rot)
+                bark += walls + [cap]
+                head(tip, (UP + gt.polar(ta, 0.8, 0.0)).normalized(), br, picked)
+            for j in range(3):  # three-lobed leaves along the branch, bigger below
+                t = 0.3 + 0.27 * j + br.uniform(-0.05, 0.05)
+                p = fork.lerp(mid, t).lerp(mid.lerp(end, t), t)
+                la = a + br.uniform(-1.4, 1.4)
+                leaves += palm(bm, br, p - UP * 0.02, gt.polar(la, 1.0, 0.1), (0.24 - 0.05 * j) * br.uniform(0.9, 1.1),
+                               3, width=0.5, spread=0.75)
+        low = random.Random(seed * 7 + 2)
+        n = 6 if stage != "empty" else 4
+        for i in range(n):  # big leaves low on the stem
+            a = i * math.tau / n + low.uniform(-0.3, 0.3)
+            leaves += palm(bm, low, fork * 0.75 + gt.polar(a, 0.05, 0.0), gt.polar(a, 1.0, 0.15), low.uniform(0.24, 0.3),
+                           3, width=0.5, spread=0.75)
+        if stage == "empty":  # tufts of fluff dropped on the soil
+            lie = random.Random(seed * 7 + 3)
+            for _ in range(3):
+                c = gt.polar(lie.uniform(0, math.tau), lie.uniform(0.25, 0.42), 0.06)
+                fluff += puff(bm, lie, c, lie.uniform(0.045, 0.06))
+        paint_all(bm, bark, CO_BARK, paint_rng, 0.1, 0.3)
+        paint_all(bm, cuts, CO_CUT, paint_rng, 0.05, 0.8)
+        paint_all(bm, fluff, CO_FLUFF, paint_rng, 0.1, 0.4)
+        paint_all(bm, buds, CO_BUD, paint_rng, 0.08, 0.5)
+        bm.normal_update()
+        for f in husks:
+            if f.is_valid:
+                gt.paint(bm, f, CO_HUSK[1].lerp(CO_HUSK[2] if paint_rng.random() < 0.5 else CO_HUSK[0], paint_rng.uniform(0.1, 0.8)))
+        for f in leaves:
+            if f.is_valid:
+                z = f.calc_center_median().z
+                k = max(0.0, min(1.0, z / 0.7)) * 0.5 + paint_rng.uniform(-0.2, 0.3)
+                gt.paint(bm, f, CO_LEAF[1].lerp(CO_LEAF[2], k) if k > 0 else CO_LEAF[1].lerp(CO_LEAF[0], -k * 2))
+        stages.append(bm)
+    return stages
+
+
+SPECIES = [("Flax", flax, 3, 201), ("Hemp", hemp, 3, 211), ("Cotton", cotton, 3, 221)]
 PARTS = ("", "_Half", "_Empty")
 
 
