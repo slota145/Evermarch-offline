@@ -92,6 +92,7 @@ func _ready() -> void:
 	_build_environment()
 	SectorBuilder.wind = world.data.visuals.get("wind", {})
 	SectorBuilder.decor_models = world.data.visuals.get("decor_models", {})
+	SectorBuilder.fence_runs = world.data.visuals.get("fence_runs", {})
 	MonsterView.models = world.data.visuals.get("monster_models", {})
 	ResourceNodeView.models = world.data.visuals.get("node_models", {})
 	MonsterView.preload_models()
@@ -1023,7 +1024,7 @@ func _register_dev_commands() -> void:
 	DevConsole.register("groundtile", _cmd_groundtile, "Size of the ground texture tile in metres (divides 96)", "[1|1.5|2|3|4|6|8|12]")
 	DevConsole.register("speed", _cmd_speed, "Get/set player move speed", "[value]")
 	DevConsole.register("pos", _cmd_pos, "Show player position and camera")
-	DevConsole.register("cam", _cmd_cam, "Set camera distance and yaw (close-ups of the character)", "<distance 4-22> [yaw degrees]")
+	DevConsole.register("cam", _cmd_cam, "Set camera distance and yaw (close-ups of the character)", "<distance 4-22> [yaw degrees] [pitch degrees]")
 	DevConsole.register("give", _cmd_give, "Add items to the bag", "<item_id|all_tN|tools_tN> [count]")
 	DevConsole.register("items", _cmd_items, "List item ids (optional filter)", "[filter]")
 	DevConsole.register("clearbag", _cmd_clearbag, "Empty the bag")
@@ -1129,6 +1130,8 @@ func _cmd_cam(args: PackedStringArray) -> String:
 		camera_rig.zoom_by(args[0].to_float() / camera_rig.distance)
 	if args.size() > 1 and args[1].is_valid_float():
 		camera_rig.yaw = deg_to_rad(args[1].to_float())
+	if args.size() > 2 and args[2].is_valid_float():
+		camera_rig.pitch_degrees = clampf(args[2].to_float(), 5.0, 85.0)
 	camera_rig.snap_to_target()
 	return _cmd_pos(PackedStringArray())
 

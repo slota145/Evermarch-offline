@@ -17,7 +17,22 @@ func test_decor_model_files_exist() -> void:
 		var files: Array = m.get("models", [])
 		assert_true(files.size() > 0, "%s has models" % kind)
 		for f: Variant in files:
-			assert_true(FileAccess.file_exists("res://assets/nature/" + str(f)), "%s: %s" % [kind, f])
+			var path := str(f).get_slice("#", 0) # "kit.glb#Object" picks one object of a kit
+			if not path.begins_with("res://"):
+				path = "res://assets/nature/" + path
+			assert_true(FileAccess.file_exists(path), "%s: %s" % [kind, f])
+
+
+func test_biome_fence_kinds_known() -> void:
+	var models: Dictionary = _visuals().get("decor_models", {})
+	var world: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/world.json"))
+	var biomes: Dictionary = (world as Dictionary).get("biomes", {})
+	assert_true(not biomes.is_empty(), "biomes read")
+	for b: String in biomes:
+		var fences: Dictionary = (biomes[b] as Dictionary).get("fences", {})
+		if not fences.is_empty():
+			assert_true(models.has(str(fences.get("kind", ""))), "%s fence kind" % b)
+			assert_eq((models[str(fences["kind"])]["models"] as Array).size(), 4, "%s fence: straight, crooked, broken, post" % b)
 
 
 func test_monster_model_files_and_clips() -> void:

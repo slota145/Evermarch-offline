@@ -18,7 +18,7 @@ const PLACES := {
 	&"belt_left": [&"Hip", Vector3(0.035, 0.585, -0.172), Vector3(-0.5, -0.85, -0.1), Vector3(0.0, 0.0, -1.0)],
 	&"belt_right": [&"Hip", Vector3(-0.05, 0.58, 0.17), Vector3(-0.2, -0.97, 0.08), Vector3(0.0, 0.0, 1.0)],
 	&"left_forearm": [&"L_Forearm", Vector3(-0.017, 0.644, -0.285), Vector3(-0.3, 0.65, 0.7), Vector3(0.0, 0.72, -0.69)],
-	&"left_hand": [&"L_Hand", Vector3(-0.022, 0.512, -0.333), Vector3(0.377, 0.923, 0.071), Vector3(-0.447, 0.509, -0.736)],
+	&"left_hand": [&"L_Hand", Vector3(-0.022, 0.512, -0.333), Vector3(0.109, 0.935, 0.336), Vector3(-0.447, 0.509, -0.736)],
 	&"left_hand_flat": [&"L_Hand", Vector3(-0.022, 0.512, -0.333), Vector3(0.891, 0.328, -0.314), Vector3(-0.447, 0.509, -0.736)],
 	&"back": [&"Spine02", Vector3(-0.1, 0.70, 0.0), Vector3(0.0, 1.0, 0.0), Vector3(-1.0, 0.0, 0.0)],
 	&"belt_back": [&"Spine02", Vector3(-0.115, 0.56, 0.07), Vector3(0.0, 1.0, 0.0), Vector3(-1.0, 0.0, 0.0)],
@@ -28,6 +28,8 @@ const HEIGHT := 1.8
 const CLIP_SPEED := {&"walk": 1.9, &"run": 5.0}
 
 var clip: StringName = &""
+## A lit torch also lights its surroundings (set for the player only: lights cost on phones).
+var torch_light: bool = false
 var _anim: AnimationPlayer
 var _meshes: Array[MeshInstance3D] = []
 var _skeleton: Skeleton3D
@@ -125,6 +127,23 @@ func _update_held() -> void:
 		if mi:
 			mi.mesh = item_mesh(shown[s])
 			mi.visible = mi.mesh != null
+			_set_fire(mi, shown[s])
+
+
+## Torch models are unlit: a TorchFire on the mesh while it shows a torch.
+func _set_fire(mi: MeshInstance3D, node: StringName) -> void:
+	var old := mi.get_node_or_null(^"Fire")
+	var want := String(node).begins_with("torch_")
+	if old and (not want or old.get_meta(&"node", &"") != node):
+		mi.remove_child(old)
+		old.queue_free()
+		old = null
+	if want and old == null:
+		var f := TorchFire.new()
+		f.name = &"Fire"
+		f.set_meta(&"node", node)
+		f.setup(String(node).get_slice("_t", 1).to_int(), torch_light, _draw_distance)
+		mi.add_child(f)
 
 
 func _carry_mesh(slot: StringName) -> MeshInstance3D:
@@ -239,4 +258,7 @@ func set_shadows(on: bool) -> void:
 
 func _apply_draw(m: MeshInstance3D) -> void:
 	m.visibility_range_end = _draw_distance
+	var fire := m.get_node_or_null(^"Fire") as TorchFire
+	if fire:
+		fire.set_draw_distance(_draw_distance)
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if _shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

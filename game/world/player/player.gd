@@ -144,6 +144,7 @@ func _build_greybox() -> void:
 	_rider = Node3D.new()
 	_body.add_child(_rider)
 	model = CharacterModel.new()
+	model.torch_light = true
 	_rider.add_child(model)
 
 
