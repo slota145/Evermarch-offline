@@ -63,6 +63,14 @@ func gather_tool_type() -> StringName:
 	return (_target as ResourceNodeView).state.def.tool_type
 
 
+## Tier of the tool the player gathers with (the best one in the bag; 1 without one).
+func gather_tool_tier() -> int:
+	if mode != Mode.GATHER or not (_target is ResourceNodeView):
+		return 1
+	var tool := Gathering.best_tool(world.player_inventory, (_target as ResourceNodeView).state.def)
+	return tool.tier if tool else 1
+
+
 func _approach(target: Node3D) -> void:
 	cancel()
 	_target = target

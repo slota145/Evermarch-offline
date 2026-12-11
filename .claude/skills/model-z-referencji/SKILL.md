@@ -202,6 +202,15 @@ ciemniej niż na arkuszu.
 **Co nie zadziałało po drodze:** same gładkie kępy (wyglądały jak kulki), kolory wprost z referencji (blado),
 cieniowanie liczone tylko z normalnej (płasko z góry), zmniejszanie drzewa zamiast okna.
 
+## 5d. Narzędzia i bronie w dłoniach (`gen_held_tools.py`, D-277, D-278)
+Referencją są ikonki przedmiotów (`game/assets/icons/items/<typ>_t<N>.png`): ten sam kształt typu, metal i
+zdobienia wg tieru. Modeluj w przestrzeni kości `Tool` (trzonek +Y, ostrze −Z, chwyt w 0, metry ÷ 1,8), wtedy
+pasują klipy pracy bez ruszania animacji. Klocki: `tube` (trzonek, owijki z `wobble` = skośne pasy), `loft`
+(ostrze z kolumn: grubość maleje do krawędzi, wypukła krawędź przez `dz`), `gem`, `box`, `star` (iskry T5).
+Zdobienia muszą wystawać ponad powierzchnię (sprawdź grubość ostrza w tym miejscu), inaczej znikają w środku.
+Na telefonie płaskie ostrze w słońcu bieleje: materiał matowy, blade metale ciemniej niż na ikonce, cienki
+pasek krawędzi ciemniej niż reszta. Oglądanie: `shot.sh` z `tpnode tree_t1;cam 4 200;pose woodcut 3`.
+
 ## 6. Po wszystkim
 
 `docs/ROADMAP.md` (odhacz), `docs/DECISIONS.md` (najwyższy numer `D-` czytaj z `origin/main` tuż przed wpisem,

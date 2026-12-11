@@ -357,7 +357,7 @@ func _update_player_action(u: Combatant, t: float) -> void:
 	elif interaction.mode == PlayerInteraction.Mode.GATHER:
 		var tool_type := interaction.gather_tool_type()
 		player.action_clip = Outfit.gather_clip(tool_type)
-		player.action_tool = Outfit.tool_node(tool_type)
+		player.action_tool = Outfit.tool_node(tool_type, interaction.gather_tool_tier())
 
 
 func _on_equipment_changed() -> void:
@@ -1008,10 +1008,11 @@ const DEV_COMMANDS: PackedStringArray = ["groundtile", "tp", "speed", "pos", "gi
 
 func _register_dev_commands() -> void:
 	DevConsole.register("tp", _cmd_tp, "Teleport player", "<x> <z>")
-	DevConsole.register("pose", _cmd_pose, "Play a character animation in a loop (no argument = normal)", "[idle|walk|run|attack|spell|gather|mine|woodcut|hit|death]")
+	DevConsole.register("pose", _cmd_pose, "Play a character animation in a loop (no argument = normal)", "[idle|walk|run|attack|spell|gather|mine|woodcut|hit|death] [tool tier 1-6]")
 	DevConsole.register("groundtile", _cmd_groundtile, "Size of the ground texture tile in metres (divides 96)", "[1|1.5|2|3|4|6|8|12]")
 	DevConsole.register("speed", _cmd_speed, "Get/set player move speed", "[value]")
 	DevConsole.register("pos", _cmd_pos, "Show player position and camera")
+	DevConsole.register("cam", _cmd_cam, "Set camera distance and yaw (close-ups of the character)", "<distance 4-22> [yaw degrees]")
 	DevConsole.register("give", _cmd_give, "Add items to the bag", "<item_id|all_tN|tools_tN> [count]")
 	DevConsole.register("items", _cmd_items, "List item ids (optional filter)", "[filter]")
 	DevConsole.register("clearbag", _cmd_clearbag, "Empty the bag")
@@ -1092,6 +1093,7 @@ func _cmd_tp(args: PackedStringArray) -> String:
 
 func _cmd_pose(args: PackedStringArray) -> String:
 	player.forced_clip = StringName(args[0]) if args.size() > 0 else &""
+	player.forced_tier = args[1].to_int() if args.size() > 1 else 1
 	return "pose = %s" % (player.forced_clip if player.forced_clip != &"" else "normal")
 
 
@@ -1109,6 +1111,15 @@ func _cmd_speed(args: PackedStringArray) -> String:
 	if args.size() > 0 and args[0].is_valid_float():
 		player.move_speed = clampf(args[0].to_float(), 0.5, 50.0)
 	return "speed = %.1f" % player.move_speed
+
+
+func _cmd_cam(args: PackedStringArray) -> String:
+	if args.size() > 0 and args[0].is_valid_float():
+		camera_rig.zoom_by(args[0].to_float() / camera_rig.distance)
+	if args.size() > 1 and args[1].is_valid_float():
+		camera_rig.yaw = deg_to_rad(args[1].to_float())
+	camera_rig.snap_to_target()
+	return _cmd_pos(PackedStringArray())
 
 
 func _cmd_pos(_args: PackedStringArray) -> String:

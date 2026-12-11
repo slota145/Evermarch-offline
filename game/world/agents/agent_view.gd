@@ -103,7 +103,7 @@ func _animate() -> void:
 		match agent.task:
 			&"gather":
 				clip = Outfit.gather_clip(agent.tool_type)
-				tool = Outfit.tool_node(agent.tool_type)
+				tool = Outfit.tool_node(agent.tool_type, agent.tier)
 			&"craft":
 				clip = &"gather"
 			&"fight":
