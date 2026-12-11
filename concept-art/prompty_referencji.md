@@ -291,6 +291,39 @@ Layout, five views of the SAME tree in one wide row, same scale, whole object vi
    it, same roots.
 ```
 
+### ref_drzewo_t6_srebrny_jesion: srebrny jesion, węzeł drewna T6 (do ścinania)
+Dołącz `biomy/10_biom_gory_snieg.jpg`. Najrzadsze drzewo: szlachetne, jasne, lekko baśniowe; z góry szeroki parasol.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE tree from that
+world: a stylized fantasy "silver ash" tree for a cozy fantasy MMO seen from a top-down 3/4 camera. It is the
+rarest, highest-tier tree in the game, so it must look noble, elegant and a little magical, and from above it
+must read instantly as "silver ash", clearly different from a white birch, a pointed pine, a broad dark yew
+and a narrow iron-grey ironwood.
+
+The tree: about 9 m tall, crown about 7 m wide - a graceful, wide umbrella or vase shape. A tall, straight,
+smooth trunk (about 70 cm across) with pale silver-grey bark with a soft pearly sheen and a few thin, pale
+blue-white vertical veins, a neat flare of 4 smooth roots. From about 4 m the trunk splits into 4-5 long
+limbs that rise and then arch gracefully outwards, like a fountain. The crown is made of 8-9 SEPARATE
+flattened, slightly drooping leaf clumps spread wide on the limb ends, with clear gaps where the silver limbs
+show. Each clump is a solid chunky volume whose surface is built from large overlapping leaf facets with a
+feathery, scalloped edge - NOT thousands of leaves, no thin twigs, no transparency. Leaves are pale sage
+green with silver-white tips on the top facets, soft blue-green undersides. A few small hanging bunches of
+pale gold seed keys (ash samaras) under the clumps. No snow, no moss, no birds, no ground, no grass, no
+strong glow.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes, flat-shaded facets, limited palette
+(2 sage greens, 1 silver-white, 3 silver-greys, 1 pale gold), warm sunlight from the upper left, soft
+shading. Plain light grey background, no scenery, no text, no labels, no watermark.
+
+Layout, five views of the SAME tree in one wide row, same scale, whole object visible in each:
+1. front view (straight on, eye level),
+2. side view (rotated 90 degrees),
+3. view from above at 55 degrees, as the game camera sees it,
+4. front view of the bare trunk and limbs with all leaves removed,
+5. the stump left after the tree was chopped down: about 60 cm tall, flat cut on top showing creamy white
+   wood with fine rings and a faint silvery ring near the bark, silver-grey bark around it, same roots.
+```
+
 ### ref_drzewo_sosna_snieg: sosna w śniegu
 ```
 Object: a snow-covered pine tree with layered branches, each branch tier topped with a thick rounded snow cap,

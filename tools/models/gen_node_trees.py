@@ -556,7 +556,97 @@ def ironwood(seed):
     return tree, stump
 
 
-SPECIES = [("Birch", birch, 3, 31), ("Pine", pine, 3, 41), ("Yew", yew, 3, 61), ("Ironwood", ironwood, 3, 71)]
+# --- T6 silver ash (ref_drzewo_t6_srebrny_jesion.jpg) -------------------------------------------
+ASH_LEAF = {"light": V((0.76, 0.84, 0.68)), "mid": V((0.52, 0.64, 0.52)), "dark": V((0.28, 0.40, 0.34))}
+ASH_BARK = {"light": V((0.86, 0.86, 0.87)), "mid": V((0.70, 0.71, 0.74)), "dark": V((0.48, 0.50, 0.54))}
+ASH_GOLD = V((0.78, 0.62, 0.30))
+ASH_CUT = (V((0.82, 0.75, 0.60)), V((0.70, 0.62, 0.48))) # creamy sapwood, slightly darker heart
+ASH_STUMP_H = 0.6
+
+
+def seed_keys(bm, rng, at, count=6):
+    """A hanging bunch of ash seed keys: thin gold diamonds, 2 triangles each."""
+    for _ in range(count):
+        a = rng.uniform(0.0, math.tau)
+        top = at + gt.polar(a, rng.uniform(0.0, 0.1), 0.0)
+        down = V((math.cos(a) * 0.05, math.sin(a) * 0.05, -1.0)).normalized()
+        length = rng.uniform(0.28, 0.36)
+        side = gt.polar(a + math.pi / 2, 0.065, 0.0)
+        mid = top + down * length * 0.45
+        tip = bm.verts.new(top + down * length)
+        t, l, r = bm.verts.new(top), bm.verts.new(mid - side), bm.verts.new(mid + side)
+        shade = rng.uniform(0.85, 1.08)
+        gt.paint(bm, bm.faces.new((t, l, tip)), ASH_GOLD * shade)
+        gt.paint(bm, bm.faces.new((t, tip, r)), ASH_GOLD * shade * 0.88)
+
+
+def silver_ash(seed):
+    """Noble silver ash, ~9 m: a thick pale silver trunk with grooves and a wide flare of angular roots,
+    limbs rising from the fork, ~10 domed clumps with a fringe of hanging leaves (the oak's recipe),
+    gold seed keys under a few of them."""
+    lay = random.Random(seed)
+    height = lay.uniform(8.8, 9.3)
+    fork = height * lay.uniform(0.44, 0.48)
+    lean = gt.polar(lay.uniform(0.0, math.tau), lay.uniform(0.05, 0.15), 0.0)
+    flat = (V((1.0, 0.0, 0.0)), V((0.0, 1.0, 0.0)))
+    zs = [-0.05, 0.3, ASH_STUMP_H, 1.5, 3.0, fork, height * 0.68, height - 1.0]
+    trunk = [lean * (z / height) + V((0.0, 0.0, z)) for z in zs]
+    trunk_r = [0.82, 0.6, 0.54, 0.5, 0.45, 0.37, 0.22, 0.1]
+
+    start = lay.uniform(0.0, math.tau)
+    clumps = [(trunk[-1] + V((0.0, 0.0, 0.5)), lay.uniform(1.15, 1.25))]
+    # (height share, count, reach, radius): three loose rings under the top
+    for row, (f, n, reach, r) in enumerate(((0.82, 3, 1.2, 0.98), (0.67, 4, 1.6, 1.0), (0.53, 3, 1.5, 0.95))):
+        a0 = start + row * 0.9 + lay.uniform(-0.3, 0.3)
+        for k in range(n):
+            a = a0 + math.tau * k / n + lay.uniform(-0.3, 0.3)
+            clumps.append((gt.polar(a, reach * lay.uniform(0.9, 1.1), height * f + lay.uniform(-0.25, 0.25)),
+                           r * lay.uniform(0.9, 1.1)))
+    roots = []
+    n_roots = lay.choice((5, 6))
+    for k in range(n_roots):
+        a = start + math.tau * k / n_roots + lay.uniform(-0.25, 0.25)
+        reach = lay.uniform(1.3, 1.6)
+        end = gt.polar(a + lay.uniform(-0.15, 0.15), reach, 0.0)
+        roots.append(([gt.polar(a, 0.45, 0.28), gt.polar(a, 0.9, 0.1), end + V((0.0, 0.0, 0.05)), end + gt.polar(a, 0.18, -0.04)],
+                      [0.26, 0.18, 0.08, 0.0]))
+
+    def build_roots(bm):
+        rr = random.Random(seed + 1000)
+        for pts, radii in roots:
+            gt.limb(bm, rr, pts, radii, 5, rough=0.05, pal=ASH_BARK)
+
+    tree = bmesh.new()
+    rng = random.Random(seed + 2000)
+    gt.limb(tree, rng, trunk + [clumps[0][0]], trunk_r + [0.0], 7, twist=0.15, rough=0.08, squash=flat, pal=ASH_BARK)
+    build_roots(tree)
+    for centre, r in clumps[1:]:
+        c, _ = trunk_at(trunk, trunk_r, max(fork - 0.6, min(centre.z - 1.5, height * 0.72)))
+        end = centre + V((0.0, 0.0, -r * 0.35))
+        knee = c.lerp(end, 0.5) + V((0.0, 0.0, 0.35))
+        gt.limb(tree, rng, gt.bezier(c, knee, end, 3) + [centre], [0.2, 0.16, 0.12, 0.08, 0.0], 5, twist=0.2,
+                rough=0.06, pal=ASH_BARK)
+    keyed = rng.sample(range(1, len(clumps)), 4)
+    for i, (centre, r) in enumerate(clumps):
+        gt.clump(tree, rng, centre, r * 0.86, pal=ASH_LEAF)
+        gt.leaves(tree, rng, centre, r * 0.9, int(84 * r), pal=ASH_LEAF)
+        if i in keyed:
+            d = V((centre.x, centre.y, 0.0)).normalized()
+            seed_keys(tree, rng, centre + d * r * 0.7 + V((0.0, 0.0, -r * 0.42)))
+
+    stump = bmesh.new()
+    rng = random.Random(seed + 3000)
+    c, r = trunk_at(trunk, trunk_r, ASH_STUMP_H)
+    low = [p for p in trunk if p.z < ASH_STUMP_H - 0.15]
+    gt.limb(stump, rng, low + [c - V((0.0, 0.0, 0.12)), c, c + V((0.0, 0.0, 0.001))],
+            trunk_r[:len(low)] + [r, r, r], 7, twist=0.15, rough=0.06, squash=flat, pal=ASH_BARK)
+    build_roots(stump)
+    cut_top(stump, rng, c + V((0.0, 0.0, 0.005)), r * 0.98, 7, ASH_CUT)
+    return tree, stump
+
+
+SPECIES = [("Birch", birch, 3, 31), ("Pine", pine, 3, 41), ("Yew", yew, 3, 61), ("Ironwood", ironwood, 3, 71),
+           ("SilverAsh", silver_ash, 3, 81)]
 
 
 def main():
