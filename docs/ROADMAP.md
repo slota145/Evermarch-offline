@@ -125,7 +125,10 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
 - [ ] Postacie gracza i agentów z animacjami (chód, bieg, atak, zbieranie, śmierć), potwory
   - [x] Wilk i jeleń/łania: animowane modele CC0 (spoczynek, chód, bieg, atak, reakcja na trafienie)
   - [x] Gracz i agenci: model człowieka z Tripo z animacjami (spoczynek, chód, bieg, cios, czar, zbieranie, kopanie, rąbanie, trafienie, śmierć), D-191
-  - [ ] Dzik i niedźwiedź (brak w stylu CC0; np. Tripo, D-188)
+  - [ ] Zwierzęta T1–T6 własne, z kodu w Blenderze (D-299): modele z referencji, potem kości i animacje, potem przemalowania na biomy i przypisanie do tierów
+    - [x] Zając T1: model (`tools/models/gen_animals.py`), w grze na polanach i w lesie, na razie bez animacji
+    - [ ] Jeleń T2, dzik T3, wilk T4, niedźwiedź T5, żubr T6: modele
+    - [ ] Wspólny szkielet czworonoga i animacje (spoczynek, chód, bieg, atak, trafienie, śmierć)
 - [ ] Drzewa, skały, żyły rudy, budynki miasta i stanowiska
   - [x] Ozdoby CC0: skały (zwykłe, z mchem, śnieżne, pustynne), kamyki, powalone kłody, pniaki, krzewy, kwiaty, paprocie, grzyby, kaktusy, lilie wodne; pałki wodne z kodu przy brzegu bagien
   - [x] Drzewa z modeli CC0 (liściaste, sosny, ośnieżone sosny, martwe drzewa) zamiast brył; kora odchudzona w Blenderze (D-189)
