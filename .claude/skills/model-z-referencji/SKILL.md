@@ -118,6 +118,9 @@ czym model różni się od referencji i dlaczego (budżet, czytelność z góry)
 - **Zrzut z `shot.sh`:** górę kadru zasłania HUD i tekst profilera. Stawiaj gracza ok. 3 m na południe od
   obiektu (`tp x z+3;cam 9 0`), wtedy obiekt jest nad postacią. Pozycje obiektów najpierw wypisz sondą
   (węzeł sondy dopnij do `get_tree().root`, jak w `tools/probe/shot_probe.gd`, inaczej znika ze zmianą sceny).
+- **Inny kolor dla biomu:** `tint` w `decor_models` tylko mnoży (przyciemnia); szary kamień nie zrobi się nim
+  jasnym piaskowcem. Jasny wariant generuj jako osobny plik z inną paletą (`ruins_sand.glb`, D-300). Gra nasyca
+  ciepłe kolory: piaskowiec dawaj odbarwiony, ok. (0,80, 0,74, 0,64).
 - **Decyzje autora, których nie ruszać:** klify bez rąbka darni (D-250), ściany śniegu z czapą.
 
 ## 5b. Rudy wg tieru: przepis (miedź T1, D-268)
