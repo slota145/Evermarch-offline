@@ -330,6 +330,41 @@ Object: a snow-covered pine tree with layered branches, each branch tier topped 
 dark green needles visible under the snow. About 8 m tall.
 ```
 
+## 4b. Rudy do wydobycia (robione kodem w Blenderze, D-256)
+
+Każdy tier rudy dostaje własny model, jak drzewa (T1 miedź, T2 żelazo, T3 kobalt, T4 srebrzyt,
+T5 gwiezdne żelazo, T6 mythril). Węzeł ma trzy stany: pełny, wpół wydobyty, pusty (zostaje skała z kraterem).
+
+### ref_ruda_t1_miedz: ruda miedzi, węzeł rudy T1
+Dołącz `biomy/14_biom_polany.jpg`. Najprostsza ruda: ciepła, przyjazna, „pierwszy kilof”.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE mineable ore
+node from that world: a stylized fantasy "copper ore" deposit for a cozy fantasy MMO seen from a top-down
+3/4 camera. It is the first, lowest-tier ore in the game, so it must look simple, warm and inviting, and from
+above it must read instantly as "copper ore you can mine with a pickaxe", clearly different from a plain
+boulder.
+
+The node: a low, chunky outcrop of grey-brown rock about 1.4 m wide and 0.9 m tall, made of 5-7 blocky,
+faceted stones leaning together, with a few small pebbles around the base. Thick veins and chunky nuggets of
+raw copper break out of the rock: warm orange-copper metal with bright pinkish-gold highlights on the top
+facets, and a few patches of turquoise-green patina (verdigris) in the cracks and on the older nuggets.
+3-4 big copper chunks stick out of the top, smaller ones on the sides. No glow, no crystals, no gems, no
+tools, no ground, no grass, no moss, no snow.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes, flat-shaded facets, limited palette
+(3 grey-browns for the rock, 3 coppers from dark to bright, 1 turquoise patina), warm sunlight from the
+upper left, soft shading. Plain light grey background, no scenery, no text, no labels, no watermark.
+
+Layout, five views of the SAME node in one wide row, same scale, whole object visible in each:
+1. front view (straight on, eye level),
+2. side view (rotated 90 degrees),
+3. view from above at 55 degrees, as the game camera sees it,
+4. the same node half mined: the big top chunks are gone, broken fresh rock faces and a few smaller copper
+   pieces remain,
+5. the node fully mined out: only the rock ring with a shallow crater in the middle, a few tiny copper chips
+   and fresh pale rock where the ore was.
+```
+
 ## 5. Tekstury terenu (widok prosto z góry)
 
 Dla tekstur użyj **innego bloku stylu** zamiast tego powyżej:

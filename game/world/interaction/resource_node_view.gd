@@ -1,8 +1,8 @@
 class_name ResourceNodeView
 extends StaticBody3D
-## Visual + collider for a ResourceNodeState. Ore uses the low-poly model
-## (assets/models/ore_node.glb, made by tools/models/gen_ore_node.py) with three
-## mining stages; trees use the models of their biome (data/visuals.json "node_models")
+## Visual + collider for a ResourceNodeState. Ore has three mining stages: its tier's
+## own models from data/visuals.json "node_models" (tools/models/gen_node_ores.py), else
+## the tinted assets/models/ore_node.glb (tools/models/gen_ore_node.py); trees use the models of their biome (data/visuals.json "node_models")
 ## and leave a stump; other shapes are still greybox and shrink to a stump when depleted.
 
 const ORE_MODEL := "res://assets/models/ore_node.glb"
@@ -19,6 +19,8 @@ var _full: Node3D
 var _stump: MeshInstance3D
 ## Ore only: crystals left after the first half of the charges is mined.
 var _half: Node3D
+## Ore with its own stage models: exactly one of full / half / mined out is shown.
+var _staged := false
 var _label: Label3D
 
 
@@ -44,7 +46,9 @@ func setup(node_state: ResourceNodeState) -> void:
 			_add_box(_full, Vector3(2.2, 1.6, 2.2) * s, Vector3(0, h, 0), color)
 			col_size = Vector3(0.9, h, 0.9) * Vector3(s, 1, s)
 		&"ore":
-			col_size = _build_ore(def)
+			col_size = _build_ore_model(def)
+			if col_size == Vector3.ZERO:
+				col_size = _build_ore(def)
 		&"fiber": # a tuft of tall stalks
 			for o: Vector3 in [Vector3(0, 0, 0), Vector3(0.35, 0, 0.2), Vector3(-0.3, 0, 0.25), Vector3(0.1, 0, -0.35), Vector3(-0.25, 0, -0.2)]:
 				var h := (1.3 + 0.3 * absf(o.x + o.z)) * s
@@ -107,7 +111,12 @@ func interaction_point() -> Vector3:
 
 func _refresh() -> void:
 	var depleted := state.is_depleted()
-	if _half != null: # ore: full > half mined > empty crater
+	if _staged: # ore of its own model: full, half mined or mined out
+		var full := state.charges * 2 > state.def.charges
+		_full.visible = full and not depleted
+		_half.visible = not full and not depleted
+		_stump.visible = depleted
+	elif _half != null: # ore: full > half mined > empty crater
 		_full.visible = state.charges * 2 > state.def.charges
 		_half.visible = not depleted
 	else:
@@ -163,6 +172,39 @@ func _build_tree(def: NodeDef) -> bool:
 		_stump.transform = Transform3D(basis, lift)
 		add_child(_stump)
 	return true
+
+
+## Ore of a tier with its own models (full / half mined / mined out); the collider
+## size, or zero when the data names no model for this node and biome.
+func _build_ore_model(def: NodeDef) -> Vector3:
+	var looks: Dictionary = models.get(String(def.id), {})
+	var kind := str(looks.get(biome, looks.get("default", "")))
+	if kind == "":
+		return Vector3.ZERO
+	var stages: Array = []
+	for list: String in ["models", "half", "stumps"]:
+		stages.append(SectorBuilder.model_meshes(kind, list))
+	var count := (stages[0] as Array).size()
+	if count == 0 or (stages[1] as Array).size() != count or (stages[2] as Array).size() != count:
+		return Vector3.ZERO
+	var model: Dictionary = SectorBuilder.decor_models.get(kind, {})
+	var pick := absi(hash(state.uid)) % count
+	var k := float(model.get("scale", 1.0))
+	var basis := Basis(Vector3.UP, float(absi(hash(state.uid)) / 7 % 360) * PI / 180.0).scaled(Vector3(k, k, k))
+	var parts: Array[MeshInstance3D] = []
+	for i in 3:
+		var inst := MeshInstance3D.new()
+		inst.mesh = stages[i][pick]
+		inst.transform = Transform3D(basis, Vector3.ZERO)
+		parts.append(inst)
+	_full.add_child(parts[0])
+	_half = parts[1]
+	_stump = parts[2]
+	_staged = true
+	add_child(_half)
+	add_child(_stump)
+	var aabb := parts[0].get_aabb()
+	return Vector3(aabb.size.x * 0.75, aabb.size.y, aabb.size.z * 0.75) * k
 
 
 ## Ore model parts by name ("Medium_OreA"...), loaded once and shared by all views.

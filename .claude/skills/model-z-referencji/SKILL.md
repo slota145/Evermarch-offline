@@ -114,6 +114,16 @@ czym model różni się od referencji i dlaczego (budżet, czytelność z góry)
   istniejących modeli w kadrze.
 - **Decyzje autora, których nie ruszać:** klify bez rąbka darni (D-250), ściany śniegu z czapą.
 
+## 5b. Rudy wg tieru: przepis (miedź T1, D-268)
+
+Źródło: `tools/models/gen_node_ores.py`. Referencja: 5 widoków (przód, bok, 55°, wpół wykopana, krater).
+Kopiec = 7 kamieni dookoła + 4 wyżej + czapa (`stone`: kadłub spłaszczonej kuli z 12–14 punktów) na
+**metalowym rdzeniu**, który prześwituje w szczelinach. **Pęknięcia** (`seams`): punkty Y rzucane promieniem
+(BVH) na kamienie i łączone wypukłymi paskami 3,6 cm; autor chciał je widzieć i widać je z kamery gry.
+Stany z tego samego ziarna: wpół wykopana = bez czapy i dużych samorodków, górne kamienie jasne („świeża
+skała”); krater = niższy pierścień, jasne wnętrze, okruchy. Gra pokazuje dokładnie jeden stan (`_staged`).
+Kolory w grze ciemnieją i się nasycają: skała jaśniej niż na referencji, metal mniej nasycony.
+
 ## 5a. Drzewa: przepis zatwierdzony przez autora (dąb, 2026-12-11, D-260)
 
 Autor: „naprawdę mi się to podoba”. Kolejne gatunki rób **tym samym sposobem**, żeby las był spójny.
