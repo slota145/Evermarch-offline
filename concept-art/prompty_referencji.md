@@ -953,6 +953,363 @@ Layout, six views of the SAME plant in one wide row, same scale, whole object vi
 6. the same harvested patch seen from above at 55 degrees, as the game camera sees it.
 ```
 
+## 4d. Zwierzęta T1–T6 (robione kodem w Blenderze, z kośćmi i animacjami, D-299)
+
+Drabinka: zając T1, jeleń T2, dzik T3, wilk T4, niedźwiedź T5, żubr T6. Każde zwierzę to **dwa obrazki**:
+arkusz A (całe zwierzę z pięciu stron, poza neutralna pod szkielet) i arkusz B (zbliżenia fragmentów).
+Do promptu A dołącz `biomy/15_biom_las.jpg` (styl). Do promptu B dołącz **gotowy arkusz A tego zwierzęcia**,
+żeby zbliżenia pokazywały to samo zwierzę. Prompty są samodzielne (nie wklejaj bloku stylu).
+Zapisuj jako `ref_zwierze_<nazwa>_a.jpg` i `ref_zwierze_<nazwa>_b.jpg`.
+
+### ref_zwierze_t1_zajac: zając, zwierzyna T1 (ucieka)
+Arkusz A (dołącz `biomy/15_biom_las.jpg`):
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE animal
+from that world: a stylized brown hare (wild game that never fights and bolts when attacked, the easiest
+animal to hunt) for a cozy fantasy MMO seen from a top-down 3/4 camera. The other animals of this world
+are a red deer stag, a wild boar, a grey wolf, a brown bear and a huge wisent (European bison), so this
+one must be recognisable at once by its silhouette alone, also when seen small from above.
+
+The animal: small, about 0.6 m long and 0.35 m high at the back, with ears 0.2 m long on top of that
+(slightly oversized so it is visible next to a 1.8 m tall human). Compact rounded body, arched back that is
+highest over the hips, big strong hind legs folded in a Z shape with long feet, short thin front legs, a
+small round head with a blunt muzzle, large dark eyes on the sides of the head, two very long upright
+ears set slightly apart, a short round tuft tail. Fur in clear colour zones: warm grey-brown back and
+flanks, darker brown stripe along the spine, cream-white belly, chin and inner legs, black tips on the
+ears, pale pinkish-cream inside the ears, tail black on top and white underneath.
+
+Pose, identical in every view: a neutral standing pose for 3D rigging. The animal stands still on all
+four legs on flat ground, legs straight down under the body and slightly apart so that all four legs are
+separately visible and do not overlap or touch, head and neck in the natural relaxed position looking
+straight ahead, mouth closed, tail hanging free and not touching the legs. Perfectly symmetrical left
+and right. No walking, no running, no turned head, no action.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes, slightly exaggerated proportions,
+big flat-shaded facets, fur shown only as a few large angular tufts and colour zones (no individual
+hairs, no fine texture, no gradients), limited palette (2 warm grey-browns and 1 dark brown for the
+back, 1 cream-white for the belly, 1 black for ear tips and eyes, 1 pale pink for the inner ears), warm
+sunlight from the upper left, soft shading. Plain mid grey background, no ground, no grass, no scenery,
+no shadows on the floor, no text, no labels, no watermark, no other animals, no humans.
+
+Layout, five views of the SAME animal in one wide row, same scale, whole animal visible in each, flat
+orthographic views without perspective distortion:
+1. left side view (exact profile, head to the left),
+2. front view (straight on, eye level),
+3. back view (straight from behind, eye level),
+4. top view (straight down from above, head to the left),
+5. view from above at 55 degrees, as the game camera sees it, the animal turned three-quarters.
+```
+Arkusz B (dołącz gotowy `ref_zwierze_t1_zajac_a.jpg`):
+```
+The attached image is a model reference sheet of a stylized low-poly animal. Create a second sheet with
+close-up detail views of EXACTLY the same animal: the same shapes, proportions, facets, colours and art
+style. Do not redesign anything, only show the parts larger and clearer so a 3D modeller can build them.
+
+Layout, six close-ups in a grid of 3 columns and 2 rows, each part large and fully visible, flat
+orthographic views:
+1. the head in exact side profile, mouth closed, ears up,
+2. the head from the front, showing how the ears attach and the split upper lip,
+3. one front leg and paw from the side,
+4. one hind leg from the side showing the Z-shaped fold and the long foot, plus the tuft tail,
+5. the ears alone: front and back side, showing the black tips,
+6. the head with ears laid flat back along the neck (the running pose).
+
+Same flat-shaded low-poly hand-painted look, warm sunlight from the upper left. Plain mid grey
+background, no ground, no scenery, no text, no labels, no numbers, no arrows, no watermark.
+```
+
+### ref_zwierze_t2_jelen: jeleń, zwierzyna T2 (ucieka)
+Arkusz A (dołącz `biomy/15_biom_las.jpg`):
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE animal
+from that world: a stylized red deer stag (wild game that does not attack and flees when hit) for a cozy
+fantasy MMO seen from a top-down 3/4 camera. The other animals of this world are a small brown hare, a
+wild boar, a grey wolf, a brown bear and a huge wisent (European bison), so this one must be
+recognisable at once by its silhouette alone, also when seen small from above.
+
+The animal: about 1.9 m long and 1.25 m high at the shoulder, antlers reach about 2.0 m. Elegant
+but chunky: deep chest, slim waist, straight back, long strong neck held up at 45 degrees with a shaggy
+darker mane on the throat, long slim legs with clear knee and hock joints and small dark cloven hooves,
+narrow wedge-shaped head with a dark nose, big ears pointing sideways, short tail. Two antlers, mirror
+images of each other, each a thick curved main beam with exactly 4 short thick points (thick enough to
+read from far away, not thin twigs). Fur in clear colour zones: warm red-brown body, darker brown neck
+mane and spine stripe, cream belly and inner legs, a big pale cream rump patch around the short tail,
+legs darker towards the hooves, antlers pale bone-beige with darker bases.
+
+Pose, identical in every view: a neutral standing pose for 3D rigging. The animal stands still on all
+four legs on flat ground, legs straight down under the body and slightly apart so that all four legs are
+separately visible and do not overlap or touch, head and neck in the natural relaxed position looking
+straight ahead, mouth closed, tail hanging free and not touching the legs. Perfectly symmetrical left
+and right. No walking, no running, no turned head, no action.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes, slightly exaggerated proportions,
+big flat-shaded facets, fur shown only as a few large angular tufts and colour zones (no individual
+hairs, no fine texture, no gradients), limited palette (2 red-browns and 1 dark brown for the coat, 1
+cream for belly and rump patch, 1 near-black for hooves, nose and eyes, 2 bone-beiges for the antlers),
+warm sunlight from the upper left, soft shading. Plain mid grey background, no ground, no grass, no
+scenery, no shadows on the floor, no text, no labels, no watermark, no other animals, no humans.
+
+Layout, five views of the SAME animal in one wide row, same scale, whole animal visible in each, flat
+orthographic views without perspective distortion:
+1. left side view (exact profile, head to the left),
+2. front view (straight on, eye level),
+3. back view (straight from behind, eye level),
+4. top view (straight down from above, head to the left),
+5. view from above at 55 degrees, as the game camera sees it, the animal turned three-quarters.
+```
+Arkusz B (dołącz gotowy `ref_zwierze_t2_jelen_a.jpg`):
+```
+The attached image is a model reference sheet of a stylized low-poly animal. Create a second sheet with
+close-up detail views of EXACTLY the same animal: the same shapes, proportions, facets, colours and art
+style. Do not redesign anything, only show the parts larger and clearer so a 3D modeller can build them.
+
+Layout, six close-ups in a grid of 3 columns and 2 rows, each part large and fully visible, flat
+orthographic views:
+1. the head in exact side profile, mouth closed,
+2. the head and antlers from the front, showing both antlers and the ears,
+3. one antler alone from the side and from above, showing all 4 points,
+4. one front leg from the side with knee and cloven hoof, plus the hoof from below,
+5. the hindquarters from behind: pale rump patch, short tail, hind legs with hocks,
+6. the neck and throat mane from the side.
+
+Same flat-shaded low-poly hand-painted look, warm sunlight from the upper left. Plain mid grey
+background, no ground, no scenery, no text, no labels, no numbers, no arrows, no watermark.
+```
+
+### ref_zwierze_t3_dzik: dzik, potwór T3
+Arkusz A (dołącz `biomy/15_biom_las.jpg`):
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE animal
+from that world: a stylized wild boar (an aggressive beast that charges the player head first) for a
+cozy fantasy MMO seen from a top-down 3/4 camera. The other animals of this world are a small brown
+hare, a red deer stag, a grey wolf, a brown bear and a huge wisent (European bison), so this one must be
+recognisable at once by its silhouette alone, also when seen small from above.
+
+The animal: about 1.5 m long and 0.9 m high at the shoulder. A heavy wedge: massive shoulders and
+a high hump over the front legs, the back slopes down to small narrow hips, almost no neck, a huge long
+cone-shaped head that takes one third of the body length and hangs low, ending in a flat round snout
+disc. Two thick curved ivory tusks rise from the lower jaw on each side of the snout, clearly visible
+from above. Small eyes, small upright pointed hairy ears. A crest of stiff upright bristles runs from
+the forehead along the spine to the middle of the back. Short sturdy legs with dark cloven hooves, a
+thin straight tail with a tuft. Fur in clear colour zones: dark chocolate-brown body, almost black
+legs and bristle crest, slightly lighter grey-brown cheeks and flanks, pinkish-grey snout disc, ivory tusks.
+
+Pose, identical in every view: a neutral standing pose for 3D rigging. The animal stands still on all
+four legs on flat ground, legs straight down under the body and slightly apart so that all four legs are
+separately visible and do not overlap or touch, head and neck in the natural relaxed position looking
+straight ahead, mouth closed, tail hanging free and not touching the legs. Perfectly symmetrical left
+and right. No walking, no running, no turned head, no action.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes, slightly exaggerated proportions,
+big flat-shaded facets, fur shown only as a few large angular tufts and colour zones (no individual
+hairs, no fine texture, no gradients), limited palette (2 dark browns and 1 grey-brown for the coat, 1
+near-black for legs, crest and hooves, 1 pinkish-grey for the snout, 1 ivory for the tusks), warm
+sunlight from the upper left, soft shading. Plain mid grey background, no ground, no grass, no scenery,
+no shadows on the floor, no text, no labels, no watermark, no other animals, no humans.
+
+Layout, five views of the SAME animal in one wide row, same scale, whole animal visible in each, flat
+orthographic views without perspective distortion:
+1. left side view (exact profile, head to the left),
+2. front view (straight on, eye level),
+3. back view (straight from behind, eye level),
+4. top view (straight down from above, head to the left),
+5. view from above at 55 degrees, as the game camera sees it, the animal turned three-quarters.
+```
+Arkusz B (dołącz gotowy `ref_zwierze_t3_dzik_a.jpg`):
+```
+The attached image is a model reference sheet of a stylized low-poly animal. Create a second sheet with
+close-up detail views of EXACTLY the same animal: the same shapes, proportions, facets, colours and art
+style. Do not redesign anything, only show the parts larger and clearer so a 3D modeller can build them.
+
+Layout, six close-ups in a grid of 3 columns and 2 rows, each part large and fully visible, flat
+orthographic views:
+1. the head in exact side profile, mouth closed, tusks visible,
+2. the head from the front: snout disc, both tusks, eyes and ears,
+3. the head from above, showing how far the tusks stick out,
+4. the head in side profile with the mouth open, showing the lower tusks and teeth,
+5. one front leg from the side with the cloven hoof,
+6. the bristle crest on the shoulder hump from the side, and the tail with its tuft.
+
+Same flat-shaded low-poly hand-painted look, warm sunlight from the upper left. Plain mid grey
+background, no ground, no scenery, no text, no labels, no numbers, no arrows, no watermark.
+```
+
+### ref_zwierze_t4_wilk: wilk, potwór T4
+Arkusz A (dołącz `biomy/15_biom_las.jpg`):
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE animal
+from that world: a stylized grey wolf (a fast pack predator that bites and pounces on the player) for a
+cozy fantasy MMO seen from a top-down 3/4 camera. The other animals of this world are a small brown
+hare, a red deer stag, a wild boar, a brown bear and a huge wisent (European bison), so this one must be
+recognisable at once by its silhouette alone, also when seen small from above.
+
+The animal: about 1.6 m long without the tail and 0.9 m high at the shoulder (a big, dangerous
+wolf, clearly larger than a dog). Lean and long-legged: deep narrow chest, tucked-up belly, straight
+back, thick neck with a shaggy ruff of fur around it and on the cheeks, long narrow head carried level
+with the back, long muzzle with a black nose, upright pointed triangular ears, slanted amber eyes.
+Long slim legs with big paws. A long bushy tail hanging down and slightly back, reaching the hocks.
+Fur in clear colour zones: medium grey flanks, a darker charcoal saddle along the back, the top of
+the neck and the top of the tail, light cream-grey muzzle, cheeks, chest, belly and inner legs, black
+tail tip, black nose.
+
+Pose, identical in every view: a neutral standing pose for 3D rigging. The animal stands still on all
+four legs on flat ground, legs straight down under the body and slightly apart so that all four legs are
+separately visible and do not overlap or touch, head and neck in the natural relaxed position looking
+straight ahead, mouth closed, tail hanging free and not touching the legs. Perfectly symmetrical left
+and right. No walking, no running, no turned head, no action.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes, slightly exaggerated proportions,
+big flat-shaded facets, fur shown only as a few large angular tufts and colour zones (no individual
+hairs, no fine texture, no gradients), limited palette (2 greys and 1 charcoal for the coat, 1 cream-
+grey for muzzle, chest and belly, 1 black for nose and tail tip, 1 amber for the eyes), warm sunlight
+from the upper left, soft shading. Plain mid grey background, no ground, no grass, no scenery, no
+shadows on the floor, no text, no labels, no watermark, no other animals, no humans.
+
+Layout, five views of the SAME animal in one wide row, same scale, whole animal visible in each, flat
+orthographic views without perspective distortion:
+1. left side view (exact profile, head to the left),
+2. front view (straight on, eye level),
+3. back view (straight from behind, eye level),
+4. top view (straight down from above, head to the left),
+5. view from above at 55 degrees, as the game camera sees it, the animal turned three-quarters.
+```
+Arkusz B (dołącz gotowy `ref_zwierze_t4_wilk_a.jpg`):
+```
+The attached image is a model reference sheet of a stylized low-poly animal. Create a second sheet with
+close-up detail views of EXACTLY the same animal: the same shapes, proportions, facets, colours and art
+style. Do not redesign anything, only show the parts larger and clearer so a 3D modeller can build them.
+
+Layout, six close-ups in a grid of 3 columns and 2 rows, each part large and fully visible, flat
+orthographic views:
+1. the head in exact side profile, mouth closed,
+2. the head from the front: ears, eyes, cheek ruff,
+3. the head in side profile with the jaws wide open (the bite): fangs, teeth, tongue,
+4. one front leg and paw from the side, plus the paw from below with pads and claws,
+5. one hind leg from the side showing the hock, and the bushy tail,
+6. the neck ruff and shoulder from the side, showing how the fur tufts are cut into facets.
+
+Same flat-shaded low-poly hand-painted look, warm sunlight from the upper left. Plain mid grey
+background, no ground, no scenery, no text, no labels, no numbers, no arrows, no watermark.
+```
+
+### ref_zwierze_t5_niedzwiedz: niedźwiedź, potwór T5
+Arkusz A (dołącz `biomy/15_biom_las.jpg`):
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE animal
+from that world: a stylized brown bear (a slow, very strong beast that swipes with its paws and mauls
+the player) for a cozy fantasy MMO seen from a top-down 3/4 camera. The other animals of this world are
+a small brown hare, a red deer stag, a wild boar, a grey wolf and a huge wisent (European bison), so
+this one must be recognisable at once by its silhouette alone, also when seen small from above.
+
+The animal: standing on all four legs, about 2.3 m long and 1.35 m high at the shoulder, very
+wide (0.95 m). Massive and round: a big muscular hump over the shoulders, broad heavy rump, thick
+barrel body with a hanging belly, short thick neck, large broad head carried low with a wide forehead,
+a short lighter muzzle with a black nose, small round ears set far apart, small dark eyes. Four thick
+column-like legs, slightly bowed, ending in very wide flat paws with 5 long pale claws each, clearly
+visible. A tiny stub tail. Fur in clear colour zones: deep warm brown body, darker brown legs and
+spine, lighter golden-brown hump top and shoulders, light tan muzzle, bone-grey claws.
+
+Pose, identical in every view: a neutral standing pose for 3D rigging. The animal stands still on all
+four legs on flat ground, legs straight down under the body and slightly apart so that all four legs are
+separately visible and do not overlap or touch, head and neck in the natural relaxed position looking
+straight ahead, mouth closed, tail hanging free and not touching the legs. Perfectly symmetrical left
+and right. No walking, no running, no turned head, no action.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes, slightly exaggerated proportions,
+big flat-shaded facets, fur shown only as a few large angular tufts and colour zones (no individual
+hairs, no fine texture, no gradients), limited palette (2 warm browns and 1 dark brown for the coat, 1
+golden-brown for the hump, 1 light tan for the muzzle, 1 black for nose and eyes, 1 bone-grey for the
+claws), warm sunlight from the upper left, soft shading. Plain mid grey background, no ground, no grass,
+no scenery, no shadows on the floor, no text, no labels, no watermark, no other animals, no humans.
+
+Layout, five views of the SAME animal in one wide row, same scale, whole animal visible in each, flat
+orthographic views without perspective distortion:
+1. left side view (exact profile, head to the left),
+2. front view (straight on, eye level),
+3. back view (straight from behind, eye level),
+4. top view (straight down from above, head to the left),
+5. view from above at 55 degrees, as the game camera sees it, the animal turned three-quarters.
+```
+Arkusz B (dołącz gotowy `ref_zwierze_t5_niedzwiedz_a.jpg`):
+```
+The attached image is a model reference sheet of a stylized low-poly animal. Create a second sheet with
+close-up detail views of EXACTLY the same animal: the same shapes, proportions, facets, colours and art
+style. Do not redesign anything, only show the parts larger and clearer so a 3D modeller can build them.
+
+Layout, six close-ups in a grid of 3 columns and 2 rows, each part large and fully visible, flat
+orthographic views:
+1. the head in exact side profile, mouth closed,
+2. the head from the front: wide forehead, round ears, muzzle,
+3. the head in side profile with the mouth open in a roar: teeth and tongue,
+4. one front paw from the side, from the front and from below: pads and 5 long claws,
+5. one hind leg from the side with its flat foot, and the stub tail,
+6. the shoulder hump from the side, showing how the shaggy fur is cut into facets.
+
+Same flat-shaded low-poly hand-painted look, warm sunlight from the upper left. Plain mid grey
+background, no ground, no scenery, no text, no labels, no numbers, no arrows, no watermark.
+```
+
+### ref_zwierze_t6_zubr: żubr, potwór T6
+Arkusz A (dołącz `biomy/15_biom_las.jpg`):
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE animal
+from that world: a stylized wisent, the European bison (the largest and strongest beast of the forest:
+it rams and tramples the player) for a cozy fantasy MMO seen from a top-down 3/4 camera. The other
+animals of this world are a small brown hare, a red deer stag, a wild boar, a grey wolf and a brown
+bear, so this one must be recognisable at once by its silhouette alone, also when seen small from above.
+
+The animal: enormous, about 3.0 m long and 1.9 m high at the top of the hump, taller than a
+1.8 m human. Front-heavy: a towering hump over the shoulders, the back falls steeply to much lower and
+narrower hindquarters, a deep chest that almost reaches the knees. A huge broad head carried low,
+below the hump, with a wide flat forehead covered by a shaggy cap of fur, a long shaggy beard under
+the chin, a broad dark muzzle, small eyes. Two short thick horns that grow sideways from the sides of
+the head and curve upward and slightly inward, dark with paler tips. Small ears hidden in the fur.
+Thick shaggy fur like a cape on the hump, neck, chest and upper front legs; short smooth fur on the
+rear half. Strong, rather short legs with big dark cloven hooves, a thin tail with a long dark tuft.
+Fur in clear colour zones: dark chocolate, almost black-brown shaggy cape, head and beard; lighter
+warm chestnut-brown rear half and flanks; near-black lower legs and muzzle; horns charcoal with bone tips.
+
+Pose, identical in every view: a neutral standing pose for 3D rigging. The animal stands still on all
+four legs on flat ground, legs straight down under the body and slightly apart so that all four legs are
+separately visible and do not overlap or touch, head and neck in the natural relaxed position looking
+straight ahead, mouth closed, tail hanging free and not touching the legs. Perfectly symmetrical left
+and right. No walking, no running, no turned head, no action.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes, slightly exaggerated proportions,
+big flat-shaded facets, fur shown only as a few large angular tufts and colour zones (no individual
+hairs, no fine texture, no gradients), limited palette (2 black-browns for the shaggy cape and head, 2
+chestnut-browns for the rear half, 1 near-black for muzzle, lower legs and hooves, 1 charcoal and 1 bone
+for the horns), warm sunlight from the upper left, soft shading. Plain mid grey background, no ground,
+no grass, no scenery, no shadows on the floor, no text, no labels, no watermark, no other animals, no
+humans.
+
+Layout, five views of the SAME animal in one wide row, same scale, whole animal visible in each, flat
+orthographic views without perspective distortion:
+1. left side view (exact profile, head to the left),
+2. front view (straight on, eye level),
+3. back view (straight from behind, eye level),
+4. top view (straight down from above, head to the left),
+5. view from above at 55 degrees, as the game camera sees it, the animal turned three-quarters.
+```
+Arkusz B (dołącz gotowy `ref_zwierze_t6_zubr_a.jpg`):
+```
+The attached image is a model reference sheet of a stylized low-poly animal. Create a second sheet with
+close-up detail views of EXACTLY the same animal: the same shapes, proportions, facets, colours and art
+style. Do not redesign anything, only show the parts larger and clearer so a 3D modeller can build them.
+
+Layout, six close-ups in a grid of 3 columns and 2 rows, each part large and fully visible, flat
+orthographic views:
+1. the head in exact side profile, mouth closed, with beard and horn,
+2. the head from the front: wide forehead, both horns, beard,
+3. the head from above, showing the horn curve and the width of the forehead,
+4. one horn alone from the front and from the side,
+5. one front leg from the side: shaggy upper part, bare lower part, cloven hoof; plus the hoof from below,
+6. the hump and shaggy cape from the side, showing how the long fur is cut into big facets, and the tail with its tuft.
+
+Same flat-shaded low-poly hand-painted look, warm sunlight from the upper left. Plain mid grey
+background, no ground, no scenery, no text, no labels, no numbers, no arrows, no watermark.
+```
+
 ## 5. Tekstury terenu (widok prosto z góry)
 
 Dla tekstur użyj **innego bloku stylu** zamiast tego powyżej:
