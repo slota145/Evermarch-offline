@@ -26,6 +26,7 @@ const ACTIONS := {
 	"world_map": [KEY_M],
 	"skills": [KEY_K],
 	"contracts": [KEY_J],
+	"party": [KEY_P],
 }
 
 func _ready() -> void:

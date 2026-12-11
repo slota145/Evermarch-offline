@@ -60,6 +60,13 @@ HUD_BAG,Torba,Bag
 HUD_MENU,Menu,Menu
 HUD_SKILLS,Umiejętności,Skills
 HUD_CONTRACTS,Moje zlecenia,My contracts
+HUD_PARTY,Drużyna,Party
+PARTY_TITLE,Drużyna (%d/%d),Party (%d/%d)
+PARTY_EMPTY,"Grasz w pojedynkę. Dotknij gracza w pobliżu, żeby zaprosić go do drużyny.","You play alone. Tap a player nearby to invite them to your party."
+PARTY_NEARBY,W pobliżu,Nearby
+PARTY_NEARBY_NONE,Nikogo w pobliżu.,Nobody nearby.
+PARTY_DISTANCE,%.0f m,%.0f m
+PARTY_BAG_SHORT,%.0f/%.0f kg,%.0f/%.0f kg
 CONTRACT_REMOTE_HINT,"Nowe zlecenia przyjmiesz, a gotowe oddasz przy tablicy ogłoszeń w mieście.","Take new contracts and hand in finished ones at a city notice board."
 HUD_GATHER,Zbieraj,Gather
 HUD_USE,Użyj,Use

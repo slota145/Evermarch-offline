@@ -19,6 +19,7 @@ signal mount_pressed
 signal potion_pressed(index: int)
 signal skills_pressed
 signal contracts_pressed
+signal party_pressed
 
 const PAD := 8.0
 ## Side of the shortcut buttons under the minimap (px).
@@ -107,12 +108,29 @@ func set_party(members: Array[Dictionary]) -> void:
 		c.queue_free()
 	for m in members:
 		var b := Button.new()
-		b.text = "● " + str(m["name"])
+		b.text = str(m["name"])
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.focus_mode = Control.FOCUS_NONE
-		b.custom_minimum_size = Vector2(220, 44)
+		b.custom_minimum_size = Vector2(200, 46)
+		b.clip_text = true
 		b.add_theme_font_size_override("font_size", 16)
 		b.add_theme_color_override("font_color", m.get("color", Color.WHITE))
+		b.add_theme_color_override("font_outline_color", TEXT_OUTLINE)
+		b.add_theme_constant_override("outline_size", 4)
+		if m.has("portrait"):
+			b.icon = m["portrait"]
+			b.expand_icon = true
+			b.add_theme_constant_override("icon_max_width", 36)
+		var plain := StyleBoxFlat.new()
+		plain.bg_color = Color(0.06, 0.04, 0.03, 0.55)
+		plain.set_corner_radius_all(23)
+		plain.content_margin_left = 5
+		plain.content_margin_right = 12
+		b.add_theme_stylebox_override("normal", plain)
+		var lit := plain.duplicate() as StyleBoxFlat
+		lit.bg_color = Color(0.2, 0.15, 0.08, 0.7)
+		b.add_theme_stylebox_override("hover", lit)
+		b.add_theme_stylebox_override("pressed", lit)
 		var id: StringName = m["id"]
 		b.pressed.connect(func() -> void: party_member_pressed.emit(id))
 		_party_box.add_child(b)
@@ -333,6 +351,7 @@ func _build() -> void:
 	_shortcuts.alignment = BoxContainer.ALIGNMENT_END
 	_shortcuts.add_child(_shortcut("icon_map", "HUD_MAP", map_pressed))
 	_shortcuts.add_child(_shortcut("icon_skills", "HUD_SKILLS", skills_pressed))
+	_shortcuts.add_child(_shortcut("icon_party", "HUD_PARTY", party_pressed))
 	_shortcuts.add_child(_shortcut("icon_contracts", "HUD_CONTRACTS", contracts_pressed))
 	_menu_button = _shortcut("icon_menu", "HUD_MENU", menu_pressed)
 	_shortcuts.add_child(_menu_button)

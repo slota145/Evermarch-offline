@@ -21,6 +21,7 @@ var market_panel: MarketPanel
 var agent_views: AgentViewManager
 var agent_panel: AgentPanel
 var member_card: MemberCard
+var party_panel: PartyPanel
 var combat_views: CombatViews
 var skill_fx: SkillFx
 var player_combat: PlayerCombat
@@ -174,6 +175,7 @@ func _build_ui() -> void:
 	hud.map_pressed.connect(_toggle_world_map)
 	hud.skills_pressed.connect(_toggle_skills)
 	hud.contracts_pressed.connect(_toggle_contracts)
+	hud.party_pressed.connect(_toggle_party)
 	hud.mount_pressed.connect(_toggle_mount)
 	hud.potion_pressed.connect(_drink_potion)
 	map_panel = WorldMapPanel.new()
@@ -239,8 +241,11 @@ func _build_ui() -> void:
 	ui.add_child(agent_panel)
 	agent_panel.teleport_requested.connect(func(id: StringName) -> void: _cmd_tpagent(PackedStringArray([String(id)])))
 
+	party_panel = PartyPanel.new()
+	ui.add_child(party_panel)
 	member_card = MemberCard.new()
 	ui.add_child(member_card)
+	party_panel.member_pressed.connect(func(id: StringName) -> void: member_card.open_for(world, id))
 	member_card.switch_requested.connect(Game.switch_character)
 	hud.party_member_pressed.connect(func(id: StringName) -> void: member_card.open_for(world, id))
 	world.population.party_changed.connect(_on_party_changed)
@@ -725,7 +730,8 @@ func _on_party_changed() -> void:
 		var a: Agent = world.population.by_id.get(id)
 		if a:
 			var ch := world.character(id)
-			rows.append({"id": id, "name": a.display_name, "color": ch.color.lightened(0.3) if ch else Color("ffd36a")})
+			rows.append({"id": id, "name": a.display_name, "color": ch.color.lightened(0.3) if ch else Color("ffd36a"),
+				"portrait": PartyPanel.portrait_of(world, id)})
 	hud.set_party(rows)
 
 
@@ -773,6 +779,13 @@ func _toggle_contracts() -> void:
 		contract_panel.open_for(world, true)
 
 
+func _toggle_party() -> void:
+	if party_panel.visible:
+		party_panel.close()
+	else:
+		party_panel.open_for(world)
+
+
 func _toggle_bag() -> void:
 	if bag_panel.visible:
 		bag_panel.close()
@@ -802,6 +815,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("contracts"):
 		_toggle_contracts()
+		return
+	if event.is_action_pressed("party"):
+		_toggle_party()
 		return
 	for i in 2:
 		if event.is_action_pressed("potion_%d" % (i + 1)):
