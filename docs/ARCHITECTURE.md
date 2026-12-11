@@ -176,6 +176,7 @@ torbie, specjalizacje w oknie umiejętności, naprawa w zbrojowni, PK w menu pau
   a `_cliff_feet` znajduje proste odcinki uskoku w siatce i dzieli je na segmenty (z szerokością); ozdoby z flagą `cliff` stają tam plecami do ściany,
   rozciągnięte w pionie do jej wysokości. Krótkie odcinki biorą wąskie modele (`cliff_small` ostatnich z listy);
   instancje ścian są dzielone na grupy 4×4 na sektor (klucz `rodzaj#wariant@grupa`), żeby działało odrzucanie poza kadrem.
+- Okno w drzewach: rodzaje z `see_through` w `visuals.json` przerzedzają (dithering w `decor_model.gdshaderinc`) piksele, które zasłaniają gracza; pozycję podaje `CameraRig` przez globalny parametr shadera `player_pos` (`project.godot` → `[shader_globals]`). Przebieg cieni (rzut prostokątny) jest pomijany
 - Kolizje dekoracji: `decor_models.<rodzaj>.collide` (promień w m) → jeden `StaticBody3D` „DecorSolids” na sektor
   z walcami oraz prostopadłościanem na każdy segment ściany klifu (kształty bez węzłów, warstwa `WORLD`); zatrzymuje tylko gracza (`move_and_slide`), agenci i potwory
   chodzą po symulacji. Shadery modeli: wspólna treść w `decor_model.gdshaderinc`, warianty `decor_model`

@@ -91,9 +91,33 @@ def clump(bm, rng, centre, radius, flat=0.74):
         n = f.normal if f.normal.dot(f.calc_center_median() - centre) >= 0.0 else -f.normal
         # painted light carries the shape: the game's midday sun lights every top face alike
         k = 0.5 * n.dot(SUN) + 0.35 * n.z + 0.35 * (f.calc_center_median().z - centre.z) / radius
-        k = max(-1.0, min(1.0, k - 0.15 + rng.uniform(-0.28, 0.28)))
+        k = max(-1.0, min(1.0, k - 0.5 + rng.uniform(-0.2, 0.2))) # the core is the shade between the leaves
         c = LEAF["mid"].lerp(LEAF["light"], k) if k > 0.0 else LEAF["mid"].lerp(LEAF["dark"], -k)
         paint(bm, f, c * shade)
+
+
+def leaves(bm, rng, centre, radius, count, flat=0.74):
+    """Flat leaves laid on a cushion like shingles, tips pointing out and down; their edges make the outline."""
+    spin = rng.uniform(0.0, math.tau)
+    for _ in range(count):
+        d = Vector((rng.gauss(0.0, 1.0), rng.gauss(0.0, 1.0), rng.gauss(0.35, 0.8))).normalized()
+        squash = flat if d.z > 0.0 else flat * 0.6
+        p = centre + Vector((d.x * radius, d.y * radius, d.z * radius * squash)) * rng.uniform(0.97, 1.08)
+        n = Vector((d.x, d.y, d.z / squash)).normalized() # the cushion's outward normal here
+        out = Vector((d.x, d.y, -0.45)) if abs(d.z) < 0.97 else polar(spin, 1.0, -0.2)
+        g = (out - n * out.dot(n)).normalized() # along the surface, outwards and down
+        side = n.cross(g)
+        size = radius * rng.uniform(0.33, 0.5)
+        width = size * rng.uniform(0.55, 0.75)
+        base = bm.verts.new(p - g * size * 0.45 + n * 0.02)
+        left = bm.verts.new(p - side * width * 0.5 + n * size * 0.14)
+        tip = bm.verts.new(p + g * size * 0.6 + n * size * rng.uniform(0.18, 0.36))
+        right = bm.verts.new(p + side * width * 0.5 + n * size * 0.14)
+        k = 0.45 * n.dot(SUN) + 0.3 * n.z + 0.4 * (p.z - centre.z) / radius + 0.1 + rng.uniform(-0.3, 0.3)
+        k = max(-1.0, min(1.0, k))
+        c = LEAF["mid"].lerp(LEAF["light"], k) if k > 0.0 else LEAF["mid"].lerp(LEAF["dark"], -k)
+        paint(bm, bm.faces.new((base, left, tip)), c)
+        paint(bm, bm.faces.new((base, tip, right)), c * 0.93)
 
 
 def polar(angle, r, z):
@@ -141,7 +165,8 @@ def oak(seed):
         clumps.append((low + Vector((0.0, 0.0, 0.2)), rng.uniform(1.0, 1.2)))
         clumps.append((high + Vector((0.0, 0.0, 0.2)), rng.uniform(0.95, 1.1)))
     for centre, radius in clumps:
-        clump(bm, rng, centre, radius)
+        clump(bm, rng, centre, radius * 0.86)
+        leaves(bm, rng, centre, radius * 0.9, int(100 * radius))
     return bm
 
 

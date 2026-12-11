@@ -54,6 +54,13 @@ pointing/emulate_touch_from_mouse=false
 locale/translations=PackedStringArray("res://i18n/strings.pl.translation", "res://i18n/strings.en.translation")
 locale/fallback="en"
 
+[shader_globals]
+
+player_pos={
+"type": "vec3",
+"value": Vector3(0, -1000, 0)
+}
+
 [rendering]
 
 renderer/rendering_method="mobile"

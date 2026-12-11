@@ -46,6 +46,8 @@ func _process(delta: float) -> void:
 		zoom_by(1.0 + zoom_axis * delta * 1.5)
 	if target:
 		global_position = global_position.lerp(target.global_position, 1.0 - exp(-FOLLOW_SHARPNESS * delta))
+		# Trees open a window where they would cover the player (decor_model.gdshaderinc).
+		RenderingServer.global_shader_parameter_set(&"player_pos", target.global_position)
 	distance = lerpf(distance, _target_distance, 1.0 - exp(-ZOOM_SHARPNESS * delta))
 	_update_camera_transform()
 

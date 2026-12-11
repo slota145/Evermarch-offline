@@ -860,6 +860,7 @@ static func _model_mesh(model: Dictionary, idx: int) -> Mesh:
 	for i in mesh.get_surface_count():
 		mesh.surface_set_material(i, _model_material(mesh.surface_get_material(i), tint, float(model.get("sway", 0.0)), linear_colors))
 		(mesh.surface_get_material(i) as ShaderMaterial).set_shader_parameter("snow", float(model.get("snow", 0.0)))
+		(mesh.surface_get_material(i) as ShaderMaterial).set_shader_parameter("see_through", bool(model.get("see_through", false)))
 		if bool(model.get("cliff", false)): # lit like the terrain it joins
 			(mesh.surface_get_material(i) as ShaderMaterial).shader = preload("res://world/environment/cliff_model.gdshader")
 		if bool(model.get("vertex_colors", false)): # painted models from tools/models

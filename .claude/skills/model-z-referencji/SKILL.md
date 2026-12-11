@@ -31,7 +31,7 @@ i łodzie: do niczego innego Tripo nie używaj bez wyraźnej zgody autora w tej 
 | Modułowe: ściany klifów, płoty, palisady, mostki, murki | **Blender z kodu** | Końce muszą pasować co do centymetra, warianty z ziarna |
 | Bryły: głazy, rudy, kryształy, menhiry, sople, grzyby, pniaki, skrzynie, drogowskazy | **Blender z kodu** | Najłatwiejsze, od nich zaczynaj |
 | Rośliny do zbierania, krzewy, kwiaty, kaktusy | **Blender z kodu** | Łodygi z graniastosłupów, liście jako płaskie romby/kliny z grubością, bez kart z alfą |
-| Drzewa | **Blender z kodu** | Najtrudniejsze: pień i konary ze zwężanych graniastosłupów wzdłuż krzywej, korona z 3–7 zniekształconych ikosfer (liściaste) albo stożków piętrami (iglaste), kolor wierzchołków ciemniejszy od spodu. Bez tekstur i alfy = brak czarnych plam i tanio na telefonie |
+| Drzewa | **Blender z kodu** | Najtrudniejsze: pień i wzorzec `gen_trees.py` (dąb zatwierdzany przez autora): pień i konary z `limb`, korona z kilku ciemnych kęp (`clump`) oblepionych płaskimi liśćmi z geometrii (`leaves`); iglaste piętrami. Drzewa dostają `see_through` (okno wokół gracza), więc mogą być duże. Bez tekstur i alfy = brak czarnych plam i tanio na telefonie |
 | Rekwizyty: wozy, namioty, ruiny, obóz | **Blender z kodu** | Składaj z desek/belek/kamieni jak w `gen_fences.py` |
 | Zwierzęta, zbroje, łodzie | **Tripo** (`mcp__Tripo__*`) | Tylko te; jedna generacja na obiekt |
 

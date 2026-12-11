@@ -15,6 +15,8 @@ uniform float alpha_cut = 0.0;
 uniform float sway = 0.0;
 uniform float snow = 0.0; // white cover on faces looking up (snowy pines)
 uniform vec2 wind_dir = vec2(0.8, 0.6);
+uniform bool see_through = false; // trees: open a dithered window where they cover the player
+global uniform vec3 player_pos;
 
 varying vec3 world_pos;
 
@@ -31,6 +33,19 @@ void vertex() {
 }
 
 void fragment() {
+	// Perspective only: the sun's shadow pass is orthographic, shadows stay whole.
+	if (see_through && PROJECTION_MATRIX[3][3] == 0.0) {
+		vec3 pv = (VIEW_MATRIX * vec4(player_pos + vec3(0.0, 1.0, 0.0), 1.0)).xyz;
+		if (VERTEX.z > pv.z + 0.6) { // this fragment is between the camera and the player
+			float off = length(VERTEX.xy / -VERTEX.z - pv.xy / -pv.z) * -pv.z; // metres from the player on screen
+			float keep = mix(0.12, 1.0, smoothstep(1.3, 3.0, off));
+			ivec2 px = ivec2(FRAGCOORD.xy) & ivec2(3);
+			int bayer = int[16](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5)[px.x + px.y * 4];
+			if (keep < (float(bayer) + 0.5) / 16.0) {
+				discard;
+			}
+		}
+	}
 	vec4 c = tint;
 	if (use_tex) {
 		c *= texture(albedo_tex, UV);
