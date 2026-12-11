@@ -227,6 +227,37 @@ Layout, five views of the SAME tree in one wide row, same scale, whole object vi
    and a darker resin-brown heart, orange-brown bark plates around it, same roots.
 ```
 
+### ref_drzewo_t4_cis: cis, węzeł drewna T4 (do ścinania)
+Dołącz `biomy/12_biom_wyzyny.jpg` (drewno T4 rośnie głównie na wyżynach). Ciemny, stary, szeroki; inny niż dąb.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE tree from that
+world: a stylized ancient yew for a cozy fantasy MMO seen from a top-down 3/4 camera. It is a rare,
+higher-tier tree, so it must look old and precious, and from above it must read instantly as "yew", clearly
+different from a light leafy oak and from a pointed pine.
+
+The tree: about 8 m tall, crown about 6.5 m wide - broad, low and heavy. A short, very thick trunk (about
+1 m across) that is fluted and twisted, made of 3 fused stems with deep vertical grooves, reddish-purple brown
+bark with a few lighter peeling strips, a wide flare of 5 gnarled roots. At about 2 m the trunk splits into
+3-4 thick, twisting limbs that spread outwards almost sideways. The crown is a wide dome made of 7-8 SEPARATE
+dense, flattened cushions of dark needle foliage, layered and overlapping like heavy shelves, the lowest ones
+hanging down past the forks, with small gaps where the red-brown limbs show. Each cushion is a solid chunky
+volume with a soft scalloped edge built from large flat facets - NOT thousands of needles, no thin twigs, no
+transparency. Foliage is very dark blue-green, almost black-green underneath, with slightly lighter tops.
+A few clusters of small bright red berries on the cushion edges. No moss, no birds, no ground, no grass.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes, flat-shaded facets, limited palette
+(3 dark greens, 3 red-browns, 1 red), warm sunlight from the upper left, soft shading. Plain light grey
+background, no scenery, no text, no labels, no watermark.
+
+Layout, five views of the SAME tree in one wide row, same scale, whole object visible in each:
+1. front view (straight on, eye level),
+2. side view (rotated 90 degrees),
+3. view from above at 55 degrees, as the game camera sees it,
+4. front view of the bare trunk and limbs with all foliage removed,
+5. the stump left after the tree was chopped down: about 60 cm tall, flat cut on top showing pale yellow
+   sapwood around a deep orange-red heart with rings, fluted red-brown bark around it, same roots.
+```
+
 ### ref_drzewo_sosna_snieg: sosna w śniegu
 ```
 Object: a snow-covered pine tree with layered branches, each branch tier topped with a thick rounded snow cap,

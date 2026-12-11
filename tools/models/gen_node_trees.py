@@ -302,7 +302,115 @@ def pine(seed):
     return tree, stump
 
 
-SPECIES = [("Birch", birch, 3, 31), ("Pine", pine, 3, 41)]
+# --- T4 yew (ref_drzewo_t4_cis.jpg) -----------------------------------------------------------
+YEW_LEAF = {"light": V((0.50, 0.62, 0.38)), "mid": V((0.31, 0.43, 0.28)), "dark": V((0.14, 0.22, 0.16))}
+YEW_BARK = {"light": V((0.64, 0.40, 0.33)), "mid": V((0.46, 0.27, 0.23)), "dark": V((0.29, 0.17, 0.16))}
+YEW_BERRY = V((0.66, 0.10, 0.09))
+YEW_CUT = (V((0.80, 0.68, 0.50)), V((0.62, 0.30, 0.18))) # pale sapwood, orange-red heart (darker: flat tops catch full sun)
+YEW_STUMP_H = 0.7
+
+
+def berries(bm, rng, at, count=3):
+    """A cluster of small red berries: tetrahedra, 4 triangles each."""
+    for _ in range(count):
+        c = at + V((rng.uniform(-0.08, 0.08), rng.uniform(-0.08, 0.08), rng.uniform(-0.06, 0.03)))
+        r = rng.uniform(0.05, 0.065)
+        pts = [bm.verts.new(c + V(d) * r) for d in ((1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1))]
+        for tri in ((0, 1, 2), (0, 3, 1), (0, 2, 3), (1, 3, 2)):
+            f = bm.faces.new([pts[i] for i in tri])
+            f.normal_update()
+            gt.paint(bm, f, YEW_BERRY * (0.75 + 0.35 * max(0.0, f.normal.dot(gt.SUN))))
+
+
+def yew(seed):
+    """Ancient yew, ~7.6 m and as wide: a short fluted trunk of 3 fused twisting stems that turn into
+    sideways limbs, a dome of 8-9 flat dark cushions in three rows, red berries on the hems."""
+    lay = random.Random(seed)
+    height = lay.uniform(7.3, 7.8)
+    fork = height * lay.uniform(0.4, 0.46)
+    start = lay.uniform(0.0, math.tau)
+    flat = (V((1.0, 0.0, 0.0)), V((0.0, 1.0, 0.0)))
+
+    # Pads: (centre, radius) in three rows, the top one biggest.
+    pads = [(V((lay.uniform(-0.2, 0.2), lay.uniform(-0.2, 0.2), height - 0.6)), lay.uniform(1.75, 1.95))]
+    rows = ((height * 0.74, 4, 1.35, 1.3), (height * 0.55, 5, 2.5, 1.3))
+    for row, (z, n, reach, r) in enumerate(rows):
+        a0 = start + row * 0.6 + lay.uniform(-0.3, 0.3)
+        for k in range(n):
+            a = a0 + math.tau * k / n + lay.uniform(-0.3, 0.3)
+            pads.append((gt.polar(a, reach * lay.uniform(0.9, 1.1), z + lay.uniform(-0.3, 0.3)), r * lay.uniform(0.9, 1.12)))
+    a = start + lay.uniform(0.0, math.tau) # one low pad hanging below the forks
+    pads.append((gt.polar(a, 2.7, height * 0.42), lay.uniform(1.0, 1.15)))
+
+    # Three stems: base points around the axis, twisting up to the fork.
+    stems = []
+    for k in range(3):
+        a = start + math.tau * k / 3
+        pts, radii = [], []
+        for i, z in enumerate((-0.05, 0.3, YEW_STUMP_H, 1.2, 2.0, fork)):
+            t = z / fork
+            off = 0.36 - 0.16 * t # stems lean together, then apart again at the fork
+            pts.append(gt.polar(a + 0.9 * t, off + 0.25 * t * t, z))
+            radii.append(0.5 - 0.18 * t + 0.12 * max(0.0, 1.0 - z / 0.6))
+        stems.append((a, pts, radii))
+    roots = []
+    n_roots = lay.choice((5, 6))
+    for k in range(n_roots):
+        a = start + math.tau * k / n_roots + lay.uniform(-0.25, 0.25)
+        reach = lay.uniform(1.35, 1.7)
+        end = gt.polar(a + lay.uniform(-0.3, 0.3), reach, 0.0)
+        pts = gt.bezier(gt.polar(a, 0.4, 0.32), gt.polar(a, 0.95, 0.06), end + V((0.0, 0.0, 0.07)), 3)
+        roots.append((pts + [end + gt.polar(a, 0.25, -0.04)], [0.3, 0.24, 0.16, 0.09, 0.0]))
+
+    def build_roots(bm):
+        rr = random.Random(seed + 1000)
+        for pts, radii in roots:
+            gt.limb(bm, rr, pts, radii, 6, rough=0.14, pal=YEW_BARK)
+
+    tree = bmesh.new()
+    rng = random.Random(seed + 2000)
+    build_roots(tree)
+    # Each pad is fed by the stem whose top is nearest; the top pad by all of them.
+    tops = [pts[-1] for _, pts, _ in stems]
+    for (a, pts, radii) in stems:
+        gt.limb(tree, rng, pts + [pts[-1] + V((0.0, 0.0, 0.3))], radii + [0.0], 6, twist=0.35, rough=0.1, squash=None,
+                pal=YEW_BARK)
+    for i, (centre, r) in enumerate(pads):
+        if i == 0:
+            src = tops[rng.randrange(3)]
+            rad = 0.26
+        else:
+            src = min(tops, key=lambda t: (V((t.x, t.y, 0.0)) - V((centre.x, centre.y, 0.0))).length)
+            rad = 0.22 if centre.z > fork else 0.17
+        end = centre + V((0.0, 0.0, -r * 0.15))
+        bend = src.lerp(end, 0.5) + V((0.0, 0.0, 0.5 if end.z > src.z else -0.2))
+        gt.limb(tree, rng, gt.bezier(src + V((0.0, 0.0, -0.3)), bend, end, 3) + [end + V((0.0, 0.0, 0.2))],
+                [rad, rad * 0.8, rad * 0.6, rad * 0.4, 0.0], 5, twist=0.3, rough=0.08, pal=YEW_BARK)
+    for i, (centre, r) in enumerate(pads):
+        gt.clump(tree, rng, centre, r * 0.9, flat=0.55, pal=YEW_LEAF)
+        round_leaves(tree, rng, centre, r * 0.93, int(40 * r), 0.55, YEW_LEAF)
+        if i > 0: # berries on the hem, towards the outside
+            for _ in range(2):
+                d = (V((centre.x, centre.y, 0.0)).normalized() + gt.polar(rng.uniform(0, math.tau), 0.8, 0.0)).normalized()
+                berries(tree, rng, centre + d * r * 0.88 + V((0.0, 0.0, -r * 0.3)))
+
+    stump = bmesh.new()
+    rng = random.Random(seed + 3000)
+    build_roots(stump)
+    for (a, pts, radii) in stems:
+        c, r = trunk_at(pts, radii, YEW_STUMP_H)
+        low = [p for p in pts if p.z < YEW_STUMP_H - 0.15]
+        # the last ring stands level (vertical tangent), so the cut stays flat
+        gt.limb(stump, rng, low + [c - V((0.0, 0.0, 0.12)), c, c + V((0.0, 0.0, 0.001))],
+                radii[:len(low)] + [r, r, r], 6, twist=0.35, rough=0.06, pal=YEW_BARK)
+    tops = [trunk_at(pts, radii, YEW_STUMP_H) for _, pts, radii in stems]
+    c = sum((t[0] for t in tops), V()) / 3.0
+    reach = max((V((t[0].x - c.x, t[0].y - c.y, 0.0))).length + t[1] for t in tops)
+    cut_top(stump, rng, c + V((0.0, 0.0, 0.01)), reach * 0.9, 9, YEW_CUT)
+    return tree, stump
+
+
+SPECIES = [("Birch", birch, 3, 31), ("Pine", pine, 3, 41), ("Yew", yew, 3, 61)]
 
 
 def main():

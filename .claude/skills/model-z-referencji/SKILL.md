@@ -155,6 +155,10 @@ Sosna (iglaste): piętra to `skirt` (wierzchołek przy pniu, pierścień w poło
 blisko siebie, ok. 0,86 promienia, inaczej wychodzi kolczasta gwiazda). Jasny brzeg, ciemna górna część (cień
 piętra wyżej), spód najciemniejszy. Autor pilnuje proporcji góry: czubek węższy od piętra pod nim, a to piętro
 nie za wąskie (promień ok. 0,55 m przy dolnym 1,85 m).
+Cis: pień z kilku zrośniętych `limb` spiralą (żłobienia za darmo); kępy-talerze `clump` flat 0,55 + `round_leaves`.
+Pniak z kilku pni: ostatni pierścień pionowo (punkt 12 cm pod cięciem), inaczej przechylone pierścienie przebijają
+czoło; korzenie zaczynaj poniżej cięcia. Płaskie czoła i drobne jaskrawe detale (owoce) w grze świecą w słońcu:
+dawaj im kolory ciemniejsze niż na referencji i sprawdź zrzut.
 
 **Co nie zadziałało po drodze:** same gładkie kępy (wyglądały jak kulki), kolory wprost z referencji (blado),
 cieniowanie liczone tylko z normalnej (płasko z góry), zmniejszanie drzewa zamiast okna.
