@@ -1,15 +1,21 @@
 class_name CharacterModel
 extends Node3D
-## Animated human from assets/characters/human.glb: shows the worn armor (Outfit), the tool in hand
-## and plays one clip at a time. The model faces +X and is 1 unit tall; this node turns it to face
+## Animated human from assets/characters/human.glb: shows the worn armor (Outfit), the tool or weapon
+## in hand, the weapon carried at the belt, and plays one clip at a time. The model faces +X and is 1 unit tall; this node turns it to face
 ## -Z (Godot forward) and scales it to HEIGHT metres.
 
 const SCENE := preload("res://assets/characters/human.glb")
-## Hand tools per tier, one mesh each ("axe_t1" ...), modelled in the space of the "Tool" bone
-## (tools/models/gen_held_tools.py); the glTF export turned its Z-up into Y-up, this turns it back.
-const HELD_TOOLS := preload("res://assets/models/held_tools.glb")
+## Tools and weapons per tier, one mesh each ("axe_t1", "sword_t3" ...), modelled in the space of the
+## "Tool" bone (tools/models/gen_held_items.py); the glTF export turned its Z-up into Y-up, this turns it back.
+const HELD_ITEMS := preload("res://assets/models/held_items.glb")
 const TOOL_BONE := "Tool"
 const TOOL_SOCKET := Basis(Vector3.RIGHT, PI / 2.0)
+## Weapons carried outside a fight, in the skeleton's space at rest (model units, 1 = body height; +X is
+## forward, +Y up, -Z the character's left): [bone, grip centre, towards the tip, out of the flat side].
+const CARRY := {
+	&"belt_left": [&"Hip", Vector3(0.035, 0.585, -0.172), Vector3(-0.5, -0.85, -0.1), Vector3(0.0, 0.0, -1.0)],
+	&"belt_right": [&"Hip", Vector3(-0.05, 0.58, 0.17), Vector3(-0.2, -0.97, 0.08), Vector3(0.0, 0.0, 1.0)],
+}
 const HEIGHT := 1.8
 ## Locomotion clips are played faster or slower to match the speed (m/s at speed_scale 1).
 const CLIP_SPEED := {&"walk": 1.9, &"run": 5.0}
@@ -20,6 +26,10 @@ var _meshes: Array[MeshInstance3D] = []
 var _skeleton: Skeleton3D
 var _tool: MeshInstance3D
 var _tool_name: StringName = &""
+var _weapon: StringName = &""
+var _drawn: bool = false
+var _hand_name: StringName = &""
+var _carried: Dictionary[StringName, MeshInstance3D] = {}
 var _outfit: Dictionary = {}
 var _draw_distance: float = 0.0
 var _shadows: bool = true
@@ -64,12 +74,61 @@ func set_outfit(outfit: Dictionary) -> void:
 			m.visible = s
 
 
-## Shows one tool in the right hand (Outfit.tool_node, e.g. "axe_t3") or none (&"").
+## Shows one tool in the right hand (Outfit.tool_node, e.g. "axe_t3") or none (&""); the tool takes the
+## hand from a drawn weapon.
 func set_tool(node: StringName) -> void:
-	if node == _tool_name:
-		return
 	_tool_name = node
-	var mesh := tool_mesh(node)
+	_update_held()
+
+
+## The weapon the character owns (Outfit.weapon_node, e.g. "sword_t3"; &"" = none or no model) and whether
+## it is drawn (in hand) or carried at its place (Outfit.carry_slot).
+func set_weapon(node: StringName, drawn: bool) -> void:
+	_weapon = node
+	_drawn = drawn
+	_update_held()
+
+
+func _update_held() -> void:
+	var hand := _tool_name if _tool_name != &"" else (_weapon if _drawn else &"")
+	_show_in_hand(hand)
+	var carried := _weapon if hand != _weapon else &""
+	var slot := Outfit.carry_slot(carried) if carried != &"" else &""
+	for s: StringName in _carried:
+		_carried[s].visible = s == slot
+	if slot != &"":
+		var mi := _carry_mesh(slot)
+		if mi:
+			mi.mesh = item_mesh(carried)
+			mi.visible = mi.mesh != null
+
+
+func _carry_mesh(slot: StringName) -> MeshInstance3D:
+	if _carried.has(slot):
+		return _carried[slot]
+	var d: Array = CARRY[slot]
+	var bi := _skeleton.find_bone(String(d[0])) if _skeleton else -1
+	if bi < 0:
+		return null
+	var tip := (d[2] as Vector3).normalized()
+	var side := ((d[3] as Vector3) - tip * (d[3] as Vector3).dot(tip)).normalized()
+	var want := Transform3D(Basis(side, tip, side.cross(tip)), d[1]) * Transform3D(TOOL_SOCKET, Vector3.ZERO)
+	var socket := BoneAttachment3D.new()
+	socket.bone_name = String(d[0])
+	_skeleton.add_child(socket)
+	var mi := MeshInstance3D.new()
+	mi.transform = _skeleton.get_bone_global_rest(bi).affine_inverse() * want
+	socket.add_child(mi)
+	_apply_draw(mi)
+	_carried[slot] = mi
+	return mi
+
+
+func _show_in_hand(node: StringName) -> void:
+	if node == _hand_name:
+		return
+	_hand_name = node
+	var mesh := item_mesh(node)
 	if mesh == null:
 		if _tool:
 			_tool.visible = false
@@ -88,12 +147,12 @@ func set_tool(node: StringName) -> void:
 	_tool.visible = true
 
 
-## Mesh of a held tool by name, with game materials (null when there is none).
-static func tool_mesh(node: StringName) -> Mesh:
+## Mesh of a held tool or weapon by name, with game materials (null when there is none).
+static func item_mesh(node: StringName) -> Mesh:
 	if node == &"":
 		return null
 	if _tool_meshes.is_empty():
-		var root := HELD_TOOLS.instantiate()
+		var root := HELD_ITEMS.instantiate()
 		for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 			var mesh := mi.mesh.duplicate() as Mesh
 			for i in mesh.get_surface_count():
@@ -138,16 +197,18 @@ func set_draw_distance(metres: float) -> void:
 	_draw_distance = metres
 	for m: MeshInstance3D in _meshes:
 		_apply_draw(m)
-	if _tool:
-		_apply_draw(_tool)
+	for m: MeshInstance3D in [_tool] + _carried.values():
+		if m:
+			_apply_draw(m)
 
 
 func set_shadows(on: bool) -> void:
 	_shadows = on
 	for m: MeshInstance3D in _meshes:
 		_apply_draw(m)
-	if _tool:
-		_apply_draw(_tool)
+	for m: MeshInstance3D in [_tool] + _carried.values():
+		if m:
+			_apply_draw(m)
 
 
 func _apply_draw(m: MeshInstance3D) -> void:

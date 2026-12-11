@@ -64,13 +64,24 @@ func _scan() -> void:
 			created += 1
 			var v := AgentView.new()
 			var ag: Agent = world.population.by_id[id]
-			v.setup(ag, world.character(id) if ag.owned else null, world.population.is_bandit(ag))
+			var look := world.character(id) if ag.owned else null
+			v.setup(ag, look, world.population.is_bandit(ag))
+			v.weapon = _weapon_of(ag, look)
 			add_child(v)
 			_views[id] = v
 		var a := _views[id].agent
 		_views[id].set_in_party(world.population.party.has(id))
 		if a.task == &"gather" and world.nodes.has(a.task_info):
 			_views[id].target_position = world.nodes[a.task_info].position
+
+
+## Weapon model of an agent: the real equipment of the player's own characters, else the sim's choice.
+func _weapon_of(a: Agent, look: PlayerCharacter) -> StringName:
+	if look and look.equipment:
+		var id := look.equipment.item_in(&"weapon")
+		var def := world.data.item(id) if id != &"" else null
+		return Outfit.weapon_node(def.weapon_type, def.tier) if def else &""
+	return Outfit.weapon_node(world.fighters.weapon_type_for(a), a.tier)
 
 
 func visible_count() -> int:

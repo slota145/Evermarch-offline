@@ -36,6 +36,9 @@ var model: CharacterModel
 ## Set by the world each frame: work / skill clip and tool (&"" = none), dead.
 var action_clip: StringName = &""
 var action_tool: StringName = &""
+## Set by the world: model of the equipped weapon (Outfit.weapon_node) and whether it is drawn (fighting).
+var weapon: StringName = &""
+var weapon_drawn: bool = false
 var dead: bool = false
 var _flinch: float = 0.0
 ## Dev mode: clip played instead of everything else (&"" = off).
@@ -166,11 +169,14 @@ func _process(delta: float) -> void:
 		tool = action_tool
 	elif clip == &"idle" and _flinch > 0.0:
 		clip = &"hit"
+	var drawn := weapon_drawn
 	if forced_clip != &"":
 		clip = forced_clip
 		var kinds := {&"woodcut": &"axe", &"mine": &"pickaxe", &"gather": &"sickle"}
 		tool = Outfit.tool_node(kinds.get(clip, &""), forced_tier)
+		drawn = clip in [&"attack", &"spell"]
 	model.set_tool(tool)
+	model.set_weapon(weapon, drawn)
 	model.play(clip, 0.15, speed)
 
 

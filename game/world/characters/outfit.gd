@@ -12,9 +12,11 @@ const TYPES: Array[StringName] = [&"plate", &"leather", &"cloth"]
 ## Clips that repeat (the rest play once).
 const LOOPED: Array[StringName] = [&"idle", &"walk", &"run", &"gather", &"mine", &"woodcut"]
 const STAFFS: Array[StringName] = [&"fire_staff", &"frost_staff", &"holy_staff", &"nature_staff"]
-## Tools with a model in hand (assets/models/held_tools.glb, tools/models/gen_held_tools.py).
+## Tools with a model in hand (assets/models/held_items.glb, tools/models/gen_held_items.py).
 const HELD_TOOLS: Array[StringName] = [&"axe", &"pickaxe", &"sickle"]
 const MAX_TOOL_TIER := 6
+## Weapons with a model, and where each is carried outside a fight (CharacterModel.CARRY).
+const CARRY: Dictionary[StringName, StringName] = {&"sword": &"belt_left", &"dagger": &"belt_right"}
 
 
 ## Armor worn in `eq` (broken pieces still show).
@@ -81,6 +83,19 @@ static func tool_node(tool_type: StringName, tier: int = 1) -> StringName:
 	if tool_type in HELD_TOOLS:
 		return StringName("%s_t%d" % [tool_type, clampi(tier, 1, MAX_TOOL_TIER)])
 	return &""
+
+
+## Model of a weapon of `weapon_type` and `tier` ("sword_t3"; &"" = no model yet).
+static func weapon_node(weapon_type: StringName, tier: int = 1) -> StringName:
+	if CARRY.has(weapon_type):
+		return StringName("%s_t%d" % [weapon_type, clampi(tier, 1, MAX_TOOL_TIER)])
+	return &""
+
+
+## Where the weapon model `node` ("sword_t3") is carried when not in hand (&"" = nowhere).
+static func carry_slot(node: StringName) -> StringName:
+	var kind := StringName(String(node).get_slice("_t", 0))
+	return CARRY.get(kind, &"")
 
 
 ## Clip for using a skill with `weapon_type` (staffs cast, everything else swings).

@@ -351,13 +351,21 @@ func _update_player_action(u: Combatant, t: float) -> void:
 	player.dead = not u.alive
 	player.action_clip = &""
 	player.action_tool = &""
+	var wid := world.active_character().equipment.item_in(&"weapon")
+	var wdef := Data.gd.item(wid) if wid != &"" else null
+	player.weapon = Outfit.weapon_node(wdef.weapon_type, wdef.tier) if wdef else &""
+	player.weapon_drawn = u.alive and (u.casting_until > t or u.in_combat(t, _ooc_seconds()))
 	if u.casting_until > t:
-		var w := world.active_character().equipment.item_in(&"weapon")
-		player.action_clip = Outfit.attack_clip(Data.gd.item(w).weapon_type if w != &"" else &"")
+		player.action_clip = Outfit.attack_clip(wdef.weapon_type if wdef else &"")
 	elif interaction.mode == PlayerInteraction.Mode.GATHER:
 		var tool_type := interaction.gather_tool_type()
 		player.action_clip = Outfit.gather_clip(tool_type)
 		player.action_tool = Outfit.tool_node(tool_type, interaction.gather_tool_tier())
+
+
+## Seconds after the last hit the player still counts as fighting (combat.json player.ooc_seconds).
+func _ooc_seconds() -> float:
+	return float(Data.gd.combat.get("player", {}).get("ooc_seconds", 6.0))
 
 
 func _on_equipment_changed() -> void:

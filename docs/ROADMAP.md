@@ -146,14 +146,14 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
     - [x] Kratery wszystkich rud: nieregularne kamienie różnej wysokości bez szczelin (`crater_ring`)
     - [x] T4 srebrzyt · [x] T5 gwiezdne żelazo (D-272) · [x] T6 mythril (D-273, świeci i pulsuje)
   - [ ] **Rośliny włókniste wg tieru** (D-274), referencja → model z kodu (`gen_node_plants.py`, 3 stany) → zrzut:
-    - [x] T1 len · [x] T2 konopie (D-275) · [x] T3 bawełna (D-276) · [x] T4 srebrna pokrzywa (D-277) · [x] T5 nocny jedwab (D-278) · [ ] T6 gwiezdny len
+    - [x] T1 len · [x] T2 konopie (D-275) · [x] T3 bawełna (D-276) · [x] T4 srebrna pokrzywa (D-281) · [x] T5 nocny jedwab (D-282) · [ ] T6 gwiezdny len
   - [ ] **Własny model dla każdego materiału** (D-175): 6 metali, 6 drzew, 6 skał, 6 roślin włóknistych, 6 ziół
 - [ ] Założony ekwipunek widoczny na postaci (broń i tarcza w dłoniach, części zbroi, rękawice, peleryna/plecak; kolor/zdobienia wg tieru) – też u agentów
   - [x] Zbroja płytowa, skórzana i materiałowa (tors, rękawice, buty; hełm płytowy), części z różnych kompletów da się mieszać; siekiera i kilof w dłoniach przy pracy; agenci też (D-191, D-192)
   - [ ] Hełmy skórzany i materiałowy, broń i tarcza w dłoniach, peleryna/plecak, kolor/zdobienia wg tieru (D-193)
-  - [ ] **Narzędzia i bronie wg ikonek** (D-277, D-278), model z kodu (`gen_held_tools.py`) → zrzut:
+  - [ ] **Narzędzia i bronie wg ikonek** (D-277, D-278), model z kodu (`gen_held_items.py`) → zrzut:
     - [x] Siekiera i kilof T1–T6 w dłoniach (gracz: najlepsze narzędzie z torby, agenci: ich tier)
-    - [x] Sierp T1–T6 (przy zbieraniu włókien i ziół) · [ ] miecz i sztylet + punkty zaczepienia na plecach i u pasa · [ ] tarcza, pochodnia, księga (lewa ręka)
+    - [x] Sierp T1–T6 (przy zbieraniu włókien i ziół) · [x] miecz i sztylet w dłoni w walce, u pasa poza nią (lewe / prawe biodro) · [ ] zaczepienie na plecach (z bronią dwuręczną) · [ ] tarcza, pochodnia, księga (lewa ręka)
     - [ ] Topór bojowy, młot, włócznia · [ ] łuk i kusza · [ ] 4 kostury (świecące kryształy)
 - [x] Z kodu: shader terenu, woda, niebo i oświetlenie (pora dnia), trawa, mgła/klimat stref; tryb dev `gfx`
   - [ ] Później: latarnie i światła w mieście nocą, deszcz/śnieg, ustawienie jakości (trawa, cienie) w opcjach
