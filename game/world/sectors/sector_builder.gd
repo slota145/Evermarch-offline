@@ -79,6 +79,7 @@ static var signposts: Dictionary = {}
 static var camp_looks: Dictionary = {}
 static var camps: Array[Dictionary] = []
 static var ruin_sites: Dictionary = {} # visuals.json ruin_sites
+static var road_wagons: Dictionary = {} # visuals.json road_wagons
 const MODEL_ROOT := "res://assets/nature/"
 
 
@@ -328,6 +329,7 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 	var fires := PackedVector3Array()
 	_camp_props(map, rect, seed_value, decor, solids, fence_solids, fires)
 	_ruins(map, s, rect, seed_value, decor, solids)
+	_wagons(map, rect, seed_value, decor, solids)
 	var water_types := PackedColorArray()
 	if water:
 		water_types.resize((WATER_GRID + 1) * (WATER_GRID + 1))
@@ -921,6 +923,92 @@ static func _scatter_pieces(map: WorldMap, rect: Rect2, rng: RandomNumberGenerat
 				p = piece.duplicate()
 				p["kind"] = kind
 			_camp_piece(map, rect, decor, solids, fires, p, spot, turn, snow)
+
+
+## Wagons left on the roadside (visuals.json road_wagons; chance per biome in world.json "wagons"): one
+## seeded roll per `block` m of road; a wagon along the road `offset` m off it, sometimes with extras by it.
+static func _wagons(map: WorldMap, rect: Rect2, seed_value: int, decor: Dictionary, solids: PackedFloat32Array) -> void:
+	for spot: Dictionary in wagon_spots(map, rect, seed_value):
+		_camp_piece(map, rect, decor, solids, PackedVector3Array(), spot["piece"], spot["pos"], spot["turn"], spot["snow"])
+
+
+## Pure: the roadside wagons and their extras whose rolls fall near rect ({piece, pos, turn, snow};
+## the dev command tpwagon finds wagons with it).
+static func wagon_spots(map: WorldMap, rect: Rect2, seed_value: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if road_wagons.is_empty():
+		return out
+	var block := float(road_wagons.get("block", 90.0))
+	var offset := float(road_wagons.get("offset", 5.6))
+	var city_clear := float(road_wagons.get("city_clear", 50.0))
+	var looks: Array = road_wagons.get("wagons", [])
+	var extras: Array = road_wagons.get("extras", [])
+	if looks.is_empty():
+		return out
+	# Candidates from a wider area, so a wagon near the edge sees the same neighbours in both sectors.
+	var area := rect.grow(10.0)
+	var wide := rect.grow(30.0)
+	var placed: Array[Vector2] = []
+	var rng := RandomNumberGenerator.new()
+	var roads := map.roads()
+	for ri in roads.size():
+		var line := roads[ri]
+		for si in line.size() - 1:
+			var a := line[si]
+			var b := line[si + 1]
+			if not Rect2(a, Vector2.ZERO).expand(b).intersects(wide):
+				continue
+			var length := a.distance_to(b)
+			var dir := (b - a) / length
+			for bi in int(length / block):
+				rng.seed = hash([seed_value, "wagon", ri, si, bi])
+				var along := (bi + rng.randf_range(0.2, 0.8)) * block
+				var side := 1.0 if rng.randf() < 0.5 else -1.0
+				var normal := Vector2(-dir.y, dir.x) * side
+				var q := a + dir * along + normal * (offset + rng.randf_range(-0.2, 0.5))
+				var p := Vector3(q.x, 0, q.y)
+				var cfg: Dictionary = map.biome_at(p).get("wagons", {})
+				if rng.randf() >= float(cfg.get("chance", 0.0)) or not wide.has_point(q):
+					continue
+				if not map.is_walkable(p) or _near_water(map, q.x, q.y, 3.0) or map.city_distance(p) < city_clear \
+						or map.road_distance(q) < offset - 1.0 or _in_camp(q, 6.0) or _near_road_bend(roads, q, 14.0):
+					continue
+				var crowded := false
+				for o in placed: # roads sharing a track would stack wagons
+					if o.distance_squared_to(q) < 144.0:
+						crowded = true
+				if crowded:
+					continue
+				placed.append(q)
+				if not area.has_point(q):
+					continue
+				var snow := str(map.biome_at(p).get("id", "")) == "snow"
+				var kind := str(cfg.get("kind", "wagon"))
+				var look: Dictionary = looks[rng.randi() % looks.size()].duplicate()
+				look["kind"] = kind
+				# Along the road (model +Z is its length), either way round, a little askew.
+				var turn := atan2(dir.x, dir.y) + (PI if rng.randf() < 0.5 else 0.0) + rng.randf_range(-0.15, 0.15)
+				out.append({"piece": look, "pos": p, "turn": turn, "snow": snow})
+				for extra: Dictionary in extras:
+					if rng.randf() >= float(extra.get("chance", 0.0)):
+						continue
+					var e := extra.duplicate()
+					e["kind"] = kind
+					var at := q + dir * rng.randf_range(2.4, 3.2) * (1.0 if rng.randf() < 0.5 else -1.0) \
+							+ normal * rng.randf_range(0.3, 1.2)
+					var ep := Vector3(at.x, 0, at.y)
+					if map.is_walkable(ep) and map.road_distance(at) > offset - 1.0:
+						out.append({"piece": e, "pos": ep, "turn": rng.randf() * TAU, "snow": snow})
+	return out
+
+
+## True near a road's corner or end (junctions too): wagons of two stretches could meet there.
+static func _near_road_bend(roads: Array[PackedVector2Array], q: Vector2, r: float) -> bool:
+	for line in roads:
+		for v in line:
+			if v.distance_squared_to(q) < r * r:
+				return true
+	return false
 
 
 ## Centre of the ruin site of sector s, or Vector3.INF (pure: the dev command finds sites with it).
