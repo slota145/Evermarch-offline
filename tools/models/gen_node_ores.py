@@ -362,7 +362,156 @@ def iron(seed):
     return stages
 
 
-SPECIES = [("Copper", copper, 3, 101), ("Iron", iron, 3, 111)]
+# --- T3 cobalt ----------------------------------------------------------------------------
+CO_ROCK = (V((0.27, 0.26, 0.26)), V((0.43, 0.41, 0.41)), V((0.60, 0.57, 0.56)))
+CO_FRESH = (V((0.50, 0.45, 0.44)), V((0.64, 0.58, 0.56)), V((0.78, 0.72, 0.69)))
+CO_METAL = (V((0.10, 0.14, 0.42)), V((0.22, 0.35, 0.80)), V((0.60, 0.74, 1.0)))
+CO_BLOOM = V((0.62, 0.36, 0.60))
+
+
+def layer(bm, rng, centre, radius, thick, sides=10):
+    """A flat slab of layered rock with a chipped, irregular edge."""
+    pts = []
+    rot = rng.uniform(0, math.tau)
+    for i in range(sides):
+        a = rot + i * math.tau / sides + rng.uniform(-0.12, 0.12)
+        r = radius * rng.uniform(0.86, 1.04)
+        pts.append(centre + gt.polar(a, r * rng.uniform(0.94, 1.0), 0.0))
+        pts.append(centre + gt.polar(a, r, thick * rng.uniform(0.6, 0.75)))
+        pts.append(centre + gt.polar(a + 0.5 * math.tau / sides, r * rng.uniform(0.9, 0.96), thick * rng.uniform(0.92, 1.05)))
+    return go.hull(bm, pts)
+
+
+def prism(bm, rng, base, direction, r, length, tip=1.3):
+    """A six-sided crystal prism from base along direction, with a pointed (tip>0) or flat (tip=0) end."""
+    d = direction.normalized()
+    u = d.cross(V((0, 0, 1)) if abs(d.z) < 0.95 else V((1, 0, 0))).normalized()
+    v = d.cross(u)
+    rot = rng.uniform(0, math.tau)
+    pts = []
+    for i in range(6):
+        a = rot + i * math.tau / 6
+        off = (u * math.cos(a) + v * math.sin(a)) * r
+        pts.append(base - d * r * 0.5 + off)
+        pts.append(base + d * length + off * rng.uniform(0.95, 1.05))
+    pts.append(base + d * (length + r * tip) if tip > 0 else base + d * length)
+    return go.hull(bm, pts)
+
+
+def cobalt(seed):
+    """Returns (full, half, empty) bmeshes of one cobalt node: a stack of flat rock layers with pink
+    cobalt bloom in the seams, a fan of blue hexagonal crystals on top, small crystals in the seams."""
+    stages = []
+    for stage in ("full", "half", "empty"):
+        rng = random.Random(seed)
+        bm = bmesh.new()
+        rock, fresh, metal, bloom = [], [], [], []
+        crack_pts = []
+        n_layers = 3 + (rng.random() < 0.6)
+        radii = [0.7 - i * rng.uniform(0.1, 0.13) for i in range(n_layers)]
+        thick = [rng.uniform(0.17, 0.2) for _ in range(n_layers)]
+        shift = [gt.polar(rng.uniform(0, math.tau), rng.uniform(0.0, 0.05), 0.0) for _ in range(n_layers)]
+        rot = rng.uniform(0, math.tau)
+        if stage == "empty":
+            for i in range(8):  # what is left of the bottom layer: a broken ring of slabs
+                a = rot + i * math.tau / 8 + rng.uniform(-0.1, 0.1)
+                fs = pillar(bm, rng, gt.polar(a, 0.52, 0.0), (0.13, 0.2, rng.uniform(0.2, 0.27)),
+                            gt.polar(a, -0.02, 0.0), a + rng.uniform(-0.15, 0.15))
+                if rng.random() < 0.5:  # a thinner second layer on some
+                    fs += pillar(bm, rng, gt.polar(a + 0.05, 0.55, 0.2), (0.1, 0.15, 0.1), V((0, 0, 0)), a)
+                for f in fs:
+                    c = f.calc_center_median()
+                    inner = f.normal.dot(-V((c.x, c.y, 0)).normalized()) > 0.35 or f.normal.z > 0.75
+                    (fresh if inner else rock).append(f)
+            floor = []
+            for i in range(10):
+                a = i * math.tau / 10
+                floor.append(gt.polar(a, 0.48, 0.0))
+                floor.append(gt.polar(a, 0.36, 0.06 + rng.uniform(-0.015, 0.015)))
+            fresh += go.hull(bm, floor)
+            bits = random.Random(seed * 7 + 1)
+            for _ in range(5):
+                c = gt.polar(bits.uniform(0, math.tau), bits.uniform(0.05, 0.3), 0.075)
+                metal += nugget(bm, bits, c, bits.uniform(0.025, 0.035), 0.8, 8)
+                crack_pts.append(c)
+        else:
+            z = 0.0
+            tops = []
+            for i in range(n_layers):
+                fs = layer(bm, rng, shift[i] + V((0, 0, z)), radii[i], thick[i])
+                top_z = z + thick[i]
+                if stage == "half" and i == n_layers - 1:
+                    for f in fs:
+                        (fresh if f.normal.z > 0.8 and rng.random() < 0.6 else rock).append(f)
+                else:
+                    rock += fs
+                if i + 1 < n_layers:  # pink cobalt bloom in the seam under the next layer
+                    bloom += layer(bm, rng, shift[i + 1] + V((0, 0, top_z - 0.02)), radii[i + 1] * 1.035, 0.045, 12)
+                tops.append(top_z)
+                z = top_z - 0.015
+            top = tops[-1]
+            centre = shift[-1]
+            big = random.Random(seed * 7 + 1)
+            n_fan = 5 + big.randrange(2)
+            for i in range(n_fan + 1):
+                if i == 0:
+                    base, d, r, length = centre + V((0, 0, top - 0.05)), V((0, 0, 1)), 0.1, 0.42
+                else:
+                    a = rot + i * math.tau / n_fan + big.uniform(-0.3, 0.3)
+                    out = big.uniform(0.09, 0.2)
+                    base = centre + gt.polar(a, out, top - 0.05)
+                    d = gt.polar(a, big.uniform(0.35, 0.7), 1.0)
+                    r, length = big.uniform(0.055, 0.08), big.uniform(0.2, 0.36)
+                crack_pts.append(base)
+                if stage == "full":
+                    metal += prism(bm, big, base, d, r, length)
+                elif i % 2 == 0:  # broken off: a stub
+                    metal += prism(bm, big, base, d, r, big.uniform(0.04, 0.08), tip=0.0)
+            beads = random.Random(seed * 7 + 5)
+            for _ in range(4 if stage == "full" else 2):
+                c = centre + gt.polar(beads.uniform(0, math.tau), beads.uniform(0.18, 0.28), top + 0.02)
+                metal += nugget(bm, beads, c, beads.uniform(0.03, 0.045), 0.9, 10)
+            side = random.Random(seed * 7 + 2)
+            for i in range(6):
+                k = side.randrange(n_layers - 1) if n_layers > 1 else 0
+                a = side.uniform(0, math.tau)
+                base = shift[k] + gt.polar(a, radii[k] * 0.82, tops[k] + 0.01)
+                faces = prism(bm, side, base, gt.polar(a, 1.0, side.uniform(0.5, 1.0)), side.uniform(0.045, 0.06),
+                              side.uniform(0.14, 0.22))
+                crack_pts.append(base)
+                if stage == "half" and i % 2 == 0:
+                    bmesh.ops.delete(bm, geom=faces, context="FACES")  # mined
+                    continue
+                metal += faces
+        pebbles = random.Random(seed * 7 + 3)
+        for _ in range(6):
+            s_ = pebbles.uniform(0.035, 0.06)
+            rock += go.rock_block(bm, pebbles, gt.polar(pebbles.uniform(0, math.tau), pebbles.uniform(0.72, 0.86), 0.0),
+                                  (s_, s_ * 0.9, s_ * 0.6), pebbles.uniform(0, 3))
+        rng = random.Random(seed * 7 + 4)
+        for group, pal in ((rock, CO_ROCK), (fresh, CO_FRESH)):
+            for f in group:
+                if not f.is_valid:
+                    continue
+                col = shade(pal, f.normal, 0.14, rng)
+                c = f.calc_center_median()
+                near = min(((c - p).length for p in crack_pts), default=9.0)
+                if near < 0.08 and f.calc_area() < 0.015 and rng.random() < 0.3:  # bloom around the crystal bases
+                    col = col.lerp(CO_BLOOM, rng.uniform(0.2, 0.35))
+                if c.z < 0.05:
+                    col = col * 0.85
+                gt.paint(bm, f, col)
+        for f in bloom:
+            if f.is_valid:
+                gt.paint(bm, f, CO_BLOOM * rng.uniform(0.8, 1.0))
+        for f in metal:
+            if f.is_valid:
+                gt.paint(bm, f, shade(CO_METAL, f.normal, 0.12, rng, top=0.45))
+        stages.append(bm)
+    return stages
+
+
+SPECIES = [("Copper", copper, 3, 101), ("Iron", iron, 3, 111), ("Cobalt", cobalt, 3, 121)]
 PARTS = ("", "_Half", "_Empty")
 
 
