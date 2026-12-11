@@ -182,6 +182,9 @@ Analiza różnic: `concept-art/README.md` („Biomy: co dzieli grę od tych graf
   referencji `ref_pustynia.jpg` (D-229…D-232).
   Kanion z warstw zaokrąglonych bloków piaskowca wg referencji (D-241).
   Do poprawy później: referencja śniegu, większe formacje
+  **Kolizje**: ściana stoi dokładnie tam, gdzie symulacja blokuje przejście (uskok środkiem pasa klifu);
+  pnie drzew, głazy, kaktusy i pniaki zatrzymują gracza. Liście bez cieni własnych (czarne plamy na telefonie)
+  (D-246…D-248).
 - [ ] **4. Gęstość i układ ozdób**: kępy zamiast losowego rozrzutu; „magnesy” – brzeg drogi, stopa klifu,
   brzeg wody; więcej drobnicy (kamyczki, liście na ziemi, krzewy z jagodami, kępy kwiatów)
 - [ ] **5. Rzeczy zrobione przez ludzi**: płoty, mostki i kładki tam, gdzie droga przecina wodę, drogowskazy

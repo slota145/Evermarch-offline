@@ -170,11 +170,16 @@ torbie, specjalizacje w oknie umiejętności, naprawa w zbrojowni, PK w menu pau
 - Woda per biom (G2): `SectorBuilder._water` buduje siatkę 8×8 z kolorem wierzchołka = waga wyglądu
   (r lód, g bagno, b oaza; z `water_look` biomu). `water.gdshader` miesza wyglądy; maski w `assets/terrain/water_detail.png`.
 - Klify (G2): `assets/nature/rocks/*.glb` (`tools/models/gen_rocks.py`): segmenty ściany, kolory w wierzchołkach
-  (`vertex_colors`), rąbek darni z alfą 0 barwiony `cap_tint` × tekstura gruntu `cap_layer`. `SectorBuilder.compute` podnosi strome stoki do
-  wysokości płaskowyżu (tylko siatka terenu, nie symulacja), `_mesh_arrays` dosuwa górną krawędź do spadku,
+  (`vertex_colors`), rąbek darni z alfą 0 barwiony `cap_tint` × tekstura gruntu `cap_layer`. `SectorBuilder.compute` rysuje punkty zablokowane w symulacji (`sample().y ≥ 0,5`) jako pionowy uskok:
+  w pasie klifu górna połowa dołącza do płaskowyżu, dolna do gruntu niżej, zbocze góry rośnie od podnóża
+  (tylko siatka terenu, nie symulacja; ściana = bariera, ścian na przechodnim stoku nie stawiamy), `_mesh_arrays` dosuwa górną krawędź do spadku,
   a `_cliff_feet` znajduje proste odcinki uskoku w siatce i dzieli je na segmenty (z szerokością); ozdoby z flagą `cliff` stają tam plecami do ściany,
   rozciągnięte w pionie do jej wysokości. Krótkie odcinki biorą wąskie modele (`cliff_small` ostatnich z listy);
   instancje ścian są dzielone na grupy 4×4 na sektor (klucz `rodzaj#wariant@grupa`), żeby działało odrzucanie poza kadrem.
+- Kolizje dekoracji: `decor_models.<rodzaj>.collide` (promień w m) → jeden `StaticBody3D` „DecorSolids” na sektor
+  z walcami (kształty bez węzłów, warstwa `WORLD`); zatrzymuje tylko gracza (`move_and_slide`), agenci i potwory
+  chodzą po symulacji. Shadery modeli: wspólna treść w `decor_model.gdshaderinc`, warianty `decor_model`
+  (miękkie światło), `leaf_model` (liście: bez przyjmowania cieni), `cliff_model` (światło jak teren).
 - Shadery: `terrain.gdshader` (kolory wierzchołków × tekstury gruntu + szczegół proceduralny), `water.gdshader` (głębia z
   `hint_depth_texture`, osobny wzór dla renderera Compatibility), `grass.gdshader`, `decor.gdshader` (wiatr).
   `SectorBuilder` używa ich dla terenu, wody i dekoracji.

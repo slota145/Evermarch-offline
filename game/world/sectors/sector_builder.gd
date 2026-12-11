@@ -27,8 +27,11 @@ const CLIFF_MODEL_HEIGHT := 3.0
 ## Grid cells a blocked cliff slope looks around for the plateau it is lifted to
 ## (cliffs are 3.5 m wide).
 const CLIFF_LIFT := 3
-## Slopes steeper than this are cliff faces (walkable ramps are gentler).
-const CLIFF_SLOPE := 0.6
+## A blocked point with walkable ground this much (m) above and below it lies in a
+## cliff band between two levels.
+const CLIFF_BAND_MARGIN := 0.3
+## Height (m) of the collision cylinders of solid decor (trees, boulders).
+const SOLID_HEIGHT := 3.0
 ## Wall segments: the length of cliff (m) a model covers unscaled, the longest it may
 ## be stretched to, and the smallest drop that gets one.
 const CLIFF_PITCH := 3.75
@@ -81,18 +84,18 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 	wet.resize(n * n)
 	var rocky := PackedFloat32Array()
 	rocky.resize(n * n)
-	# Sampled with a margin: cliff slopes are lifted from their neighbourhood below,
-	# and neighbouring sectors must agree on the shared edge.
+	# Sampled with a margin: cliffs are shaped from their neighbourhood below, and
+	# neighbouring sectors must agree on the shared edge.
 	var m := n + 2 * CLIFF_LIFT
 	var ext := PackedFloat32Array()
-	var ext_blocked := PackedByteArray()
+	var ext_kind := PackedByteArray() # 0 = walkable ground, 1 = blocked (cliff, mountain), 2 = water
 	ext.resize(m * m)
-	ext_blocked.resize(m * m)
+	ext_kind.resize(m * m)
 	for j in m:
 		for i in m:
 			var smp := map.sample(rect.position.x + (i - CLIFF_LIFT) * STEP, rect.position.y + (j - CLIFF_LIFT) * STEP)
 			ext[j * m + i] = smp.x
-			ext_blocked[j * m + i] = 1 if smp.z > 0.15 else 0 # water: never lifted
+			ext_kind[j * m + i] = 2 if smp.z > 0.15 else (1 if smp.y >= 0.5 else 0)
 			if i < CLIFF_LIFT or j < CLIFF_LIFT or i >= n + CLIFF_LIFT or j >= n + CLIFF_LIFT:
 				continue
 			var k := (j - CLIFF_LIFT) * n + i - CLIFF_LIFT
@@ -101,23 +104,33 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 				water = true
 			wet[k] = 1 if smp.z > 0.15 else 0
 			rocky[k] = smp.y
-	# Cliffs as walls: a steep slope takes the height of the plateau above it, so the
-	# grassy top reaches the edge and the drop is one steep face (hidden by the cliff
-	# wall models). Only looks: slopes this steep cannot be walked on.
+	# Cliffs as walls, exactly where the simulation blocks the way (so every wall is a
+	# real barrier): ground the player cannot stand on is drawn as a vertical step.
+	# Between two walkable levels the step runs down the middle of the blocked band
+	# (upper half joins the plateau above, lower half the ground below); a mountain's
+	# flank rises as a wall at its foot. Only looks: the simulation keeps its slopes.
 	for j in n:
 		for i in n:
-			var e := (j + CLIFF_LIFT) * m + i + CLIFF_LIFT
-			if ext_blocked[e] != 0:
+			if ext_kind[(j + CLIFF_LIFT) * m + i + CLIFF_LIFT] != 1:
 				continue
-			var slope := Vector2(ext[e + 1] - ext[e - 1], ext[e + m] - ext[e - m]).length() / (2.0 * STEP)
-			if slope < CLIFF_SLOPE:
-				continue
-			var top := heights[j * n + i]
+			var h := heights[j * n + i]
+			var top := h
+			var low := INF
+			var high := -INF
 			for dj in range(0, 2 * CLIFF_LIFT + 1):
 				for di in range(0, 2 * CLIFF_LIFT + 1):
-					top = maxf(top, ext[(j + dj) * m + i + di])
-			heights[j * n + i] = top
-			rocky[j * n + i] = 0.0 # the plateau's turf, not a rock face
+					var e := (j + dj) * m + i + di
+					if ext_kind[e] == 2:
+						continue
+					top = maxf(top, ext[e])
+					if ext_kind[e] == 0:
+						low = minf(low, ext[e])
+						high = maxf(high, ext[e])
+			if high > h + CLIFF_BAND_MARGIN and low < h - CLIFF_BAND_MARGIN:
+				heights[j * n + i] = high if h >= (low + high) * 0.5 else low
+				rocky[j * n + i] = 0.0 # the ground of the level it joined, not a rock face
+			else:
+				heights[j * n + i] = top
 	var cn := int(map.sector_size / COLOR_STEP) + 1
 	var coarse := PackedColorArray()
 	coarse.resize(cn * cn)
@@ -182,6 +195,7 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([seed_value, "decor", s.x, s.y])
 	var wanted: Dictionary = biome.get("decor", {})
+	var solids := PackedFloat32Array() # decor the player bumps into: x, y, z, radius
 	var feet: Array[PackedFloat32Array] = []
 	var feet_done := false
 	for kind: String in wanted:
@@ -190,6 +204,7 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 		var on_water := bool(model.get("water", false))
 		var on_shore := bool(model.get("shore", false))
 		var model_scale := float(model.get("scale", 1.0))
+		var solid_radius := float(model.get("collide", 0.0))
 		var lists: Array = []
 		for v in variants:
 			lists.append([] as Array[Transform3D])
@@ -214,6 +229,16 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 				var p := Vector3(f.x, 0, f.y)
 				# Every cliff of the sector gets a wall, also where another biome reaches in.
 				if map.road_distance(Vector2(f.x, f.y)) < 4.0 or map.city_distance(p) < 30.0:
+					continue
+				# A wall is a barrier: none on steep ground the player can still walk
+				# (ramps), where it would be walked through.
+				var back := Vector3(-sin(f.z), 0, -cos(f.z))
+				var passable := true
+				for q in range(-1, 5):
+					if not map.is_walkable(p + back * q * 0.6):
+						passable = false
+						break
+				if passable:
 					continue
 				# Short runs (corners, steps of diagonal edges) take the narrow, cheap models:
 				# the last `cliff_small` of the kind's list.
@@ -260,6 +285,8 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 			var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sc, sc * sy, sc))
 			var v := rng.randi() % variants if variants > 1 else 0
 			lists[v].append(Transform3D(basis, Vector3(x, y, z)))
+			if solid_radius > 0.0:
+				solids.append_array([x, y, z, solid_radius * sc / model_scale])
 			placed += 1
 		if bool(model.get("cliff", false)):
 			continue # stored per chunk above
@@ -277,7 +304,7 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 				var wb := map.biome_at(Vector3(rect.position.x + i * cell, 0, rect.position.y + j * cell))
 				water_types[j * (WATER_GRID + 1) + i] = WATER_TYPES.get(str(wb.get("water_look", "")), Color(0, 0, 0))
 	var out := {"sector": s, "n": n, "water_types": water_types, "origin": rect.position, "heights": heights, "colors": colors,
-		"layers0": layers0, "layers1": layers1, "water": water, "decor": decor}
+		"layers0": layers0, "layers1": layers1, "water": water, "decor": decor, "solids": solids}
 	_mesh_arrays(out)
 	# Decor as ready MultiMesh buffers: {part: PackedFloat32Array}.
 	var buffers := {}
@@ -477,7 +504,31 @@ static func build(data: Dictionary, world: WorldState, decor_colors: Dictionary)
 	var buffers: Dictionary = data.get("decor_buffers", {})
 	for part: String in buffers:
 		root.add_child(_multimesh(part.get_slice("@", 0), buffers[part], decor_colors)) # "kind#variant@chunk"
+	var solids: PackedFloat32Array = data.get("solids", PackedFloat32Array())
+	if not solids.is_empty():
+		root.add_child(_solids(solids))
 	return root
+
+
+## One static body for all solid decor of a sector (tree trunks, boulders, cacti):
+## upright cylinders the player slides around. Shapes without nodes: there are hundreds.
+static func _solids(solids: PackedFloat32Array) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = "DecorSolids"
+	body.collision_layer = PhysicsLayers.WORLD
+	body.collision_mask = 0
+	var shapes := {} # radius (cm) -> CylinderShape3D
+	for i in range(0, solids.size(), 4):
+		var key := maxi(5, roundi(solids[i + 3] * 20.0) * 5)
+		if not shapes.has(key):
+			var shape := CylinderShape3D.new()
+			shape.radius = key * 0.01
+			shape.height = SOLID_HEIGHT
+			shapes[key] = shape
+		var owner := body.create_shape_owner(body)
+		body.shape_owner_add_shape(owner, shapes[key])
+		body.shape_owner_set_transform(owner, Transform3D(Basis.IDENTITY, Vector3(solids[i], solids[i + 1] + SOLID_HEIGHT * 0.5 - 0.5, solids[i + 2])))
+	return body
 
 
 ## Adds views for up to `limit` of `uids` starting at `from`; returns the next index.
@@ -763,6 +814,8 @@ static func _model_mesh(model: Dictionary, idx: int) -> Mesh:
 	for i in mesh.get_surface_count():
 		mesh.surface_set_material(i, _model_material(mesh.surface_get_material(i), tint, float(model.get("sway", 0.0)), linear_colors))
 		(mesh.surface_get_material(i) as ShaderMaterial).set_shader_parameter("snow", float(model.get("snow", 0.0)))
+		if bool(model.get("cliff", false)): # lit like the terrain it joins
+			(mesh.surface_get_material(i) as ShaderMaterial).shader = preload("res://world/environment/cliff_model.gdshader")
 		if bool(model.get("vertex_colors", false)): # painted models from tools/models
 			(mesh.surface_get_material(i) as ShaderMaterial).set_shader_parameter("use_vertex_color", true)
 			(mesh.surface_get_material(i) as ShaderMaterial).set_shader_parameter("vertex_srgb", true)
@@ -801,6 +854,9 @@ static func _model_material(src: Material, tint: Color, sway: float, linear_colo
 			# dark blotches on phones.
 			var cut := b.alpha_scissor_threshold if b.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR else 0.5
 			sm.set_shader_parameter("alpha_cut", maxf(cut, 0.45))
+			# Leaves take no shadows: on phones (coarse shadow maps) a crown shading
+			# itself showed as black blotches. Trees still cast shadows.
+			sm.shader = preload("res://world/environment/leaf_model.gdshader")
 	sm.set_shader_parameter("tint", c)
 	sm.set_shader_parameter("sway", sway)
 	return sm

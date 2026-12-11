@@ -3,6 +3,14 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-11: Kolizje klifów i drzew, liście bez czarnych plam
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-248 | **Liście nie przyjmują cieni** (`leaf_model.gdshader`, `shadows_disabled`); kształt korony daje odcień zależny od tego, czy kępka patrzy w górę czy w dół, a liście widziane od tyłu są oświetlone jak od przodu. Drzewa dalej rzucają cień na ziemię. Ściany klifów mają to samo światło co teren (`cliff_model.gdshader`, bez „miękkiego” światła dekoracji), więc rąbek darni nie odcina się od gruntu rano i wieczorem | Na telefonie mapy cieni są zgrubne (widać ząbki cienia na głazach) i korona cieniująca samą siebie dawała czarne plamy; na PC tego nie widać, więc usuwamy przyczynę zamiast stroić parametry. Poprawka z D-190 (tekstury liści) zostaje | Zrzuty autora z telefonu / Claude |
+| D-247 | **Pnie drzew, głazy, kaktusy i pniaki zatrzymują gracza**: `collide` (promień) w `visuals.json`, jeden statyczny obiekt z walcami na sektor. Krzewy, kłody, kwiaty i kamyki zostają przechodnie. Agenci i potwory dalej chodzą po symulacji (bez omijania drzew) | Gracz ślizga się wokół pnia sam (`move_and_slide`); omijanie setek drzew przez agentów kosztowałoby wyszukiwanie ścieżek bez widocznej korzyści | Autor (uwaga z testu) / Claude |
+| D-246 | **Ściana klifu stoi tam, gdzie symulacja blokuje przejście.** Teren rysuje zablokowane punkty jako pionowy uskok biegnący środkiem pasa klifu (wcześniej: każdy stromy stok podnoszony w górę, więc ściana stała u dołu pasa, a strome, ale przechodnie zbocza gór dostawały ściany bez bariery). Na stromym gruncie, po którym da się chodzić (rampy), ścian nie stawiamy. Limit ścian na sektor 1600 | Autor przechodził przez ściany i stawał na nich; bariera i wygląd muszą wynikać z tego samego źródła | Autor (uwaga z testu) / Claude |
+
 ## 2026-12-11: Spokojniejszy idle postaci
 
 | # | Decyzja | Uzasadnienie | Źródło |
