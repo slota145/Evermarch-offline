@@ -123,6 +123,8 @@ def material(name):
 H = 3.0       # wall height: one plateau level (instances are stretched to the real rise)
 HALF_W = 2.1  # a segment is 3.75 m of cliff plus overlap with its neighbours
 SMALL = False  # building a narrow piece (short runs of cliff): fewer stones
+END_TUCK = 0.4  # how far (m) a canyon layer rolls back at the segment's ends
+END_OUT = 0.45  # ...and how far it reaches sideways past the segment
 EDGE = 0.75  # where the terrain's own top begins behind the face (the game shifts it there)
 
 STONE = {"light": Vector((0.68, 0.64, 0.57)), "mid": Vector((0.51, 0.49, 0.47)), "dark": Vector((0.33, 0.32, 0.37)),
@@ -330,22 +332,29 @@ def shelf(bm, rng, x0, x1, y, z0, z1, back, color, top_color, bulge=0.16, joint=
     swell = bulge * rng.uniform(0.7, 1.2)
     skew = rng.uniform(-0.06, 0.06)
     rows = []
+    at_end = (abs(x0 + HALF_W) < 0.01, abs(x1 - HALF_W) < 0.01)
     round_top = min(0.12, (z1 - z0) * 0.3)
     for z, tuck in ((z0, 0.07), ((z0 + z1) * 0.5 + rng.uniform(-0.05, 0.05), 0.0), (z1 - round_top, 0.03), (z1, 0.05 + round_top)):
         row = []
         for t in ts:
             round_ = math.sin(math.pi * t) ** 0.6
             yy = y + joint * (1.0 - round_) - swell * round_ + tuck + skew * (t - 0.5) + rng.uniform(-0.015, 0.015)
-            row.append(bm.verts.new((x0 + (x1 - x0) * t, yy, z)))
+            if (t == 0.0 and at_end[0]) or (t == 1.0 and at_end[1]):
+                yy += END_TUCK  # the segment's end rolls back: neighbours meet in a groove
+            xx = x0 + (x1 - x0) * t
+            if t == 0.0 and at_end[0]:  # ...and reaches past it, filling the wedge at an outer corner
+                xx -= END_OUT
+            elif t == 1.0 and at_end[1]:
+                xx += END_OUT
+            row.append(bm.verts.new((xx, yy, z)))
         rows.append(row)
     ledge = [bm.verts.new((x0 + (x1 - x0) * t, back, z1)) for t in ts]
     faces = []
     for a, b in zip(rows, rows[1:]):
         faces += [bm.faces.new((a[k], a[k + 1], b[k + 1], b[k])) for k in range(len(ts) - 1)]
     tops = [bm.faces.new((rows[-1][k], rows[-1][k + 1], ledge[k + 1], ledge[k])) for k in range(len(ts) - 1)]
-    for k, x in ((0, x0), (-1, x1)):  # the segment's ends are closed: a corner shows rock, not a hole
-        if abs(abs(x) - HALF_W) < 0.01:
-            faces.append(bm.faces.new([r[k] for r in rows] + [ledge[k], bm.verts.new((x, back, z0))]))
+    for k, x in ((0, x0), (-1, x1)):  # every block is closed at both ends: no hollow shows between blocks
+        faces.append(bm.faces.new([r[k] for r in rows] + [ledge[k], bm.verts.new((x, back, z0))]))
     bm.normal_update()
     tone = rng.uniform(0.94, 1.06)
     for f in faces:
@@ -387,7 +396,7 @@ def canyon_wall(seed):
             if HALF_W - x - w < 0.7:
                 w = HALF_W - x
             if last:  # the rim: slabs of uneven reach and height, so the outline is not a ruler line
-                shelf(bm, rng, x, x + w, y + rng.uniform(-0.1, 0.12), z0, z1 - rng.uniform(0.0, 0.1), back, color,
+                shelf(bm, rng, x, x + w, y + rng.uniform(-0.1, 0.12), z0, H + rng.uniform(0.02, 0.14), back, color,
                       pale * rng.uniform(0.9, 1.04), 0.22, 0.16)
             else:
                 shelf(bm, rng, x, x + w, y, z0, z1, back, color, color.lerp(pale, 0.45),
