@@ -114,6 +114,37 @@ czym model różni się od referencji i dlaczego (budżet, czytelność z góry)
   istniejących modeli w kadrze.
 - **Decyzje autora, których nie ruszać:** klify bez rąbka darni (D-250), ściany śniegu z czapą.
 
+## 5a. Drzewa: przepis zatwierdzony przez autora (dąb, 2026-12-11, D-260)
+
+Autor: „naprawdę mi się to podoba”. Kolejne gatunki rób **tym samym sposobem**, żeby las był spójny.
+Źródło: `tools/models/gen_trees.py` (`oak`), referencja `concept-art/referencje/ref_drzewo_dab.jpg`.
+
+**Referencja** (prompt w `concept-art/prompty_referencji.md`, rozdz. 4): cztery widoki w rzędzie – przód, bok,
+kamera gry 55°, **goły pień z konarami**. Kępy korony mają być osobne i policzalne; do Gemini dołącz koncept biomu.
+
+**Budowa (ok. 2550 trójkątów, zero tekstur i alfy):**
+1. Pień + przewodnik: `limb` po krzywej `bezier`, 7 boków, skręt (`twist` 0,42), promień 0,74 → 0,39 m,
+   lekkie pochylenie i „brzuch” w przeciwną stronę. Rozwidlenie na 36–40% wysokości.
+2. Korzenie: 4–5 × `limb` (6 boków) od pnia łukiem po ziemi, końcówka schowana 4 cm pod ziemię.
+3. 3 konary co ~120°; każdy niesie kępę niską (r ≈ 1,9 m od osi, 47–54% wysokości) i wysoką (r ≈ 1,4 m,
+   63–70%); przewodnik niesie największą kępę na czubku. Razem 7 kęp o promieniu 1,0–1,5 m.
+4. Kępa = **ciemny rdzeń** (`clump`: ikosfera 80 ścian, spłaszczona 0,74 u góry i 0,44 od spodu, wyboje ±20%,
+   kolor przesunięty w cień) + **płaskie liście z geometrii** (`leaves`: romb z 2 trójkątów, ok. 100 × promień
+   sztuk, długość 0,33–0,5 promienia, ułożone jak gonty czubkiem na zewnątrz i w dół, czubek odstaje od kępy).
+   To liście robią sylwetkę, rdzeń tylko wypełnia prześwity.
+5. Kolory z referencji, ale **głębsze** (jasna zieleń z obrazka wychodzi w grze blado). Światło jest
+   namalowane w wierzchołkach (słońce z lewej-góry + wysokość w kępie + losowo ±0,3 na liść, każda kępa ×0,9–1,06),
+   bo południowe słońce w grze oświetla wszystkie górne ścianki jednakowo.
+6. 3 warianty z ziarna. W `visuals.json`: `scale` 1,0 (~7 m), `collide` 0,45, `sway`, `shadow`, `vertex_colors`,
+   **`see_through`: true**.
+
+**Duże drzewa a widoczność:** `see_through` otwiera wokół gracza okno z ditheringu (shader
+`decor_model.gdshaderinc`, D-258), więc korony mogą być szerokie jak na konceptach. Nie zmniejszaj drzew,
+żeby nie zasłaniały – autor woli duże.
+
+**Co nie zadziałało po drodze:** same gładkie kępy (wyglądały jak kulki), kolory wprost z referencji (blado),
+cieniowanie liczone tylko z normalnej (płasko z góry), zmniejszanie drzewa zamiast okna.
+
 ## 6. Po wszystkim
 
 `docs/ROADMAP.md` (odhacz), `docs/DECISIONS.md` (najwyższy numer `D-` czytaj z `origin/main` tuż przed wpisem,
