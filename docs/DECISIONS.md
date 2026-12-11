@@ -3,6 +3,13 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-11: Drogowskazy i latarnie przy drogach
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-292 | **Rozstawienie drogowskazów** (`SectorBuilder._signposts`, liczone z samych linii dróg, więc sektory się zgadzają): na każdych rozstajach (koniec drogi leżący na innej drodze) drogowskaz z trzema strzałkami 4,6 m od środka, w najszerszej luce między drogami; tam, gdzie droga wychodzi z miasta (44 m od środka), drogowskaz z jedną deską 3,7 m z boku drogi, strzałką od miasta, a naprzeciw latarnia z ramieniem nad drogą. **Deski najwyżej 45° od linii wschód–zachód** (kamera patrzy na północ, deski widziane bokiem to kreska); strzałka zachowuje kierunek wschód/zachód. Gracz wpada na słupek (promień 0,22 m). W górach wersja ośnieżona (`world.json` → biom `signs`). Parametry: `visuals.json` → `signposts`. Szkło latarni świeci stale (`glow` 2,0 w `decor_models`, powierzchnia „Glow”, bez węzła światła) | Rozstaje i wyjazdy z miast to miejsca, gdzie gracz szuka kierunku; czytelność z kamery ważniejsza niż realizm ustawienia | Autor (kolejność) / Claude |
+| D-291 | **Zestaw drogowskazów z kodu** (`tools/models/gen_signposts.py` → `game/assets/models/signposts.glb`, referencja `ref_drogowskaz.jpg`): `Sign_Single`, `Sign_Single_Tilted` (deska z dwóch desek ze strzałką), `Sign_Cross` (trzy strzałki: prawo / lewo / prawo, lekko krzywe), `Sign_Lantern` (ramię z zastrzałem, żelazna latarnia na haku, szkło jako materiał „Glow”). Słupki i belki z helperów płotów (`gen_fences.py`), więc drewno pasuje do płotów; u stóp 7–8 kamieni. Tył desek tylko trochę ciemniejszy, bo z kamery często widać tył. 286 / 286 / 346 / 468 trójkątów. Latarnia większa niż w pierwszej wersji (szkło 0,38 m, jak na referencji) | Wierne referencji, tanie na telefonie | Claude |
+
 ## 2026-12-11: Płoty wzdłuż dróg
 
 | # | Decyzja | Uzasadnienie | Źródło |

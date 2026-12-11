@@ -45,8 +45,12 @@ sides, slight moss on the edges. About 6 m long, 2.5 m wide.
 
 ### ref_drogowskaz: drogowskazy
 ```
-Object: three wooden signposts: (1) a single post with one arrow board, (2) a crossroads signpost with three arrow
-boards pointing different ways, (3) a small hanging lantern post. About 2 m tall. Blank boards with no letters.
+Object: three wooden signposts for a cozy fantasy countryside: (1) a single sturdy post with one pointed arrow
+board, (2) a crossroads signpost with three arrow boards at different heights pointing different ways, slightly
+crooked, (3) a small lantern post with a hanging iron lantern on a short arm. Posts about 2 m tall, thick and
+chunky so they read well from above; boards wide and thick with chamfered edges, nailed to the post.
+Warm brown weathered wood like a rustic fence, dark iron nails, a few stones piled around the base of each post.
+Blank boards with no letters or symbols.
 ```
 
 ### ref_oboz: obóz

@@ -112,6 +112,12 @@ czym model różni się od referencji i dlaczego (budżet, czytelność z góry)
 - **Styl:** płaskie ścianki, grube czytelne bryły, lekko przerysowane proporcje, ciepłe światło. Model
   fotorealistyczny albo gładko cieniowany odstaje od reszty: przy Tripo wymuś low-poly i sprawdź obok
   istniejących modeli w kadrze.
+- **Płaskie rzeczy (deski, tabliczki) widziane bokiem:** kamera gry patrzy na północ, więc deska ustawiona
+  północ–południe to z góry kreska. Obracaj je przy rozstawianiu do ±45° od linii wschód–zachód (D-292),
+  a tył maluj prawie jak przód – często widać właśnie tył.
+- **Zrzut z `shot.sh`:** górę kadru zasłania HUD i tekst profilera. Stawiaj gracza ok. 3 m na południe od
+  obiektu (`tp x z+3;cam 9 0`), wtedy obiekt jest nad postacią. Pozycje obiektów najpierw wypisz sondą
+  (węzeł sondy dopnij do `get_tree().root`, jak w `tools/probe/shot_probe.gd`, inaczej znika ze zmianą sceny).
 - **Decyzje autora, których nie ruszać:** klify bez rąbka darni (D-250), ściany śniegu z czapą.
 
 ## 5b. Rudy wg tieru: przepis (miedź T1, D-268)
