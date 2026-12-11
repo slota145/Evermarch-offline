@@ -821,6 +821,45 @@ Layout, six views of the SAME plant in one wide row, same scale, whole object vi
 6. the same harvested patch seen from above at 55 degrees, as the game camera sees it.
 ```
 
+### ref_ziolo_t2_szalwia: szałwia, węzeł ziół T2
+Dołącz `biomy/12_biom_wyzyny.jpg`. Druga sylwetka ziół: rozeta szarozielonych liści z pionowymi fioletowymi kłosami.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE harvestable
+plant node from that world: a stylized fantasy sage plant (a healing and cooking herb picked for
+potions) for a cozy fantasy MMO seen from a top-down 3/4 camera. It is the second-tier herb, cut with a
+sickle. The first-tier herb is a low round green cushion dotted with white-and-yellow chamomile
+daisies, and the fibre plants of this world are tall clumps and bushes, so this herb must have its own
+shape and colour and from above it must read instantly as a different, slightly more valuable herb:
+not a daisy cushion, not a fibre plant and not ordinary green weeds.
+
+The node: a compact plant about 0.8 m wide and 0.6 m tall. At the bottom a wide rosette of big oval,
+slightly wrinkled, soft grey-green leaves with a pale silvery-green upper side, lying outward in two
+or three overlapping layers like a low bowl. From the middle of the rosette rise 7-9 stiff upright
+flower spikes of different heights, each a short dark stem carrying a thick column of small violet-
+purple flowers arranged in 4-5 stacked whorls, getting smaller towards a pointed tip, like little
+purple candles. The spikes stand close together in the centre and lean slightly outward. Seen from
+above the plant looks like a grey-green star of leaves with a cluster of purple points in the middle.
+At the foot there is a small patch of bare brown soil. No glow, no sparkles, no bees, no butterflies,
+no tools, no ground, no grass around, no stones.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes (leaves are simple thick faceted
+ovals with one fold along the midrib; each flower whorl is a simple faceted ring or chunk, not single
+tiny flowers), flat-shaded facets, limited palette (3 grey-greens from dull shadow green to pale
+silvery green for the leaves, 3 violet-purples for the flowers, 1 dark green-brown for the stems, 1
+pale straw for cut ends, 1 brown for the soil), warm sunlight from the upper left, soft shading. Plain
+light grey background, no scenery, no text, no labels, no watermark.
+
+Layout, six views of the SAME plant in one wide row, same scale, whole object visible in each:
+1. front view (straight on, eye level),
+2. side view (rotated 90 degrees),
+3. view from above at 55 degrees, as the game camera sees it,
+4. the same plant half harvested: about half of the flower spikes and the leaves on one side are cut
+   away leaving short stubs with pale cut ends, the other half is untouched,
+5. the plant fully harvested, front view: only a small ring of short stubs with pale cut ends and
+   three or four small grey-green leaves left low on the soil, one fallen purple spike lying beside,
+6. the same harvested patch seen from above at 55 degrees, as the game camera sees it.
+```
+
 ## 5. Tekstury terenu (widok prosto z góry)
 
 Dla tekstur użyj **innego bloku stylu** zamiast tego powyżej:

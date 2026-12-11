@@ -798,6 +798,200 @@ def torch(tier):
     return bm
 
 
+# --- two-handed weapons --------------------------------------------------------------------------
+# Same space as the tools (shaft along +Y, working side -Z, grip of the right hand at 0), longer shafts.
+SHAFT_WOOD = {1: WOOD, 2: WOOD, 3: [c * 0.8 for c in WOOD], 4: WOOD, 5: PURPLE_LEATHER, 6: PALE_WOOD}
+
+
+def striped(pal):
+    return lambda i: pal if i % 2 == 0 else [c * 0.82 for c in pal]
+
+
+def shaft(p, tier, butt, top, r=0.026):
+    """Long handle with a wrapped grip, rings and a butt cap by tier."""
+    n = 12
+    pts = [V((0, butt + (top - butt) * k / n, 0)) for k in range(n + 1)]
+    tube(p, pts, [r * (1.12 - 0.12 * k / n) for k in range(n + 1)], 7, SHAFT_WOOD[tier], squash=0.9, phase=0.2)
+    ring = lambda y0, y1, rr, pal: tube(p, [V((0, y0, 0)), V((0, y1, 0))], [rr, rr], 8, pal, squash=0.9)
+    wrap = {1: CORD, 2: LEATHER, 3: [c * 0.7 for c in LEATHER], 4: LEATHER, 5: [c * 1.3 for c in PURPLE_LEATHER],
+            6: PALE_WOOD}[tier]
+    g0, g1 = (butt + 0.1, butt + 0.2) if tier == 1 else (butt + 0.05, 0.06)
+    wp = [V((0, g0 + (g1 - g0) * k / 8, 0)) for k in range(9)]
+    tube(p, wp, [r * 1.18] * 9, 8, striped(wrap), squash=0.9, wobble=lambda i, a: 0.008 * math.cos(a))
+    trim = TRIM[tier]
+    if trim:
+        ring(g1, g1 + 0.022, r * 1.3, trim)
+        ring(butt + 0.03, butt + 0.05, r * 1.3, trim)
+    c = V((0, butt, 0))
+    if tier in (2, 3, 4):  # metal butt cap
+        tube(p, [c + V((0, -0.015, 0)), c + V((0, 0.02, 0))], [r * 1.05, r * 1.25], 8,
+             GOLD if tier == 3 else METAL[tier][:3], squash=0.9)
+    elif tier >= 5:  # cap with a point
+        tube(p, [c + V((0, -0.01, 0)), c + V((0, 0.025, 0))], [r * 1.2, r * 1.35], 8, GOLD, squash=0.9)
+        gem(p, c + V((0, -0.04, 0)), r * 0.9, 0.04, r * 0.9, GOLD if tier == 6 else METAL[5][:3])
+    if tier == 6:  # gold filigree rings up the pale shaft
+        for k in range(4):
+            y = 0.12 + (top - 0.2 - 0.12) * k / 3
+            ring(y, y + 0.012, r * 1.12, GOLD)
+
+
+def rounded_box(p, centre, half, bevel, pal):
+    """Box with bevelled edges (a hammer head)."""
+    hx, hy, hz = half
+    pts = []
+    for sx in (1, -1):
+        for sy in (1, -1):
+            for sz in (1, -1):
+                pts += [centre + V((sx * hx, sy * (hy - bevel), sz * (hz - bevel))),
+                        centre + V((sx * (hx - bevel), sy * hy, sz * (hz - bevel))),
+                        centre + V((sx * (hx - bevel), sy * (hy - bevel), sz * hz))]
+    return hull(p, pts, pal)
+
+
+BA_BUTT, BA_TOP, BA_HEAD = -0.3, 0.86, 0.74  # battleaxe: shaft ends and the middle of the head (m)
+
+
+def battleaxe(tier):
+    rng = random.Random(800 + tier)
+    bm = bmesh.new()
+    p = Paint(bm, rng)
+    metal = METAL[tier]
+    shaft(p, tier, BA_BUTT, BA_TOP, 0.027)
+    big = 1.0 + 0.04 * (tier - 1)
+    # double bit, columns from the +Z edge over the collar to the -Z edge: (|z|, bottom, top, half thickness)
+    half_spec = [(0.035, -0.07, 0.07, 0.034), (0.07, -0.06, 0.06, 0.02), (0.12, -0.1 * big, 0.09 * big, 0.013),
+                 (0.17, -0.155 * big, 0.145 * big, 0.009), (0.205, -0.19 * big, 0.18 * big, 0.006),
+                 (0.218, -0.2 * big, 0.19 * big, 0.002)]
+    spec = [(z, lo, hi, t) for z, lo, hi, t in reversed(half_spec)] + [(-z, lo, hi, t) for z, lo, hi, t in half_spec]
+    cols = []
+    for z, lo, hi, t in spec:
+        zz = z * (big if abs(z) > 0.05 else 1.0)
+        ys = [BA_HEAD + lo + (hi - lo) * r / 6 for r in range(7)]
+        edge_col = abs(z) > 0.2
+        # crescent edge: the middle bows out, the corners sweep back
+        dz = [math.copysign(0.03 * math.sin(math.pi * r / 6), zz) if edge_col else 0.0 for r in range(7)]
+        cols.append((zz, ys, t, dz))
+    edge = metal[3]
+    shade = [metal[0], metal[1], metal[2]]
+    n = len(cols)
+    loft(p, cols, lambda i: [edge * 0.7, edge * 0.85, edge * 0.95] if i in (0, n - 2) else shade)
+    trim = TRIM[tier] or METAL[2]
+    # collar round the shaft with rivets, a spike on top from T2
+    tube(p, [V((0, BA_HEAD - 0.085, 0)), V((0, BA_HEAD + 0.085, 0))], [0.038, 0.038], 8, trim if tier > 1 else shade,
+         squash=1.1)
+    for sx in (1, -1):
+        for y in (BA_HEAD - 0.045, BA_HEAD + 0.045):
+            gem(p, V((sx * 0.043, y, 0)), 0.006, 0.009, 0.009, trim)
+    if tier >= 2:
+        hull(p, [V((math.cos(a) * 0.022, BA_TOP - 0.01, math.sin(a) * 0.022)) for a in (k * math.tau / 6 for k in range(6))]
+             + [V((0, BA_TOP + 0.09 + 0.01 * tier, 0))], shade)
+    else:
+        tube(p, [V((0, BA_HEAD + 0.08, 0)), V((0, BA_TOP + 0.02, 0))], [0.026, 0.024], 7, WOOD)
+    if tier == 3:  # gold diamonds on the cheeks
+        for sx in (1, -1):
+            gem(p, V((sx * 0.04, BA_HEAD, 0)), 0.006, 0.05, 0.035, GOLD)
+    if tier == 4:  # engraved scrolls
+        for sx in (1, -1):
+            for sz in (1, -1):
+                tube(p, [V((sx * 0.012, BA_HEAD + 0.06 * k - 0.06, sz * (0.11 + 0.025 * math.cos(k * 1.4)) * big))
+                         for k in range(3)], [0.006] * 3, 4, [metal[1], metal[2], metal[3]], squash=0.6)
+    if tier == 5:
+        for sx in (1, -1):
+            for sz in (1, -1):
+                star(p, V((sx * 0.0115, BA_HEAD + 0.02, sz * 0.14 * big)), 0.03, sx, GEM[5])
+    if tier == 6:  # gold wings over the cheeks and a gem
+        for sx in (1, -1):
+            for sz in (1, -1):
+                hull(p, [V((sx * 0.011, BA_HEAD + 0.03, sz * 0.05)), V((sx * 0.011, BA_HEAD + 0.12, sz * 0.17 * big)),
+                         V((sx * 0.011, BA_HEAD + 0.06, sz * 0.15 * big)), V((sx * 0.02, BA_HEAD + 0.05, sz * 0.09))], GOLD)
+            gem(p, V((sx * 0.042, BA_HEAD, 0)), 0.01, 0.03, 0.022, GEM[6], glow=True)
+    return bm
+
+
+HM_BUTT, HM_TOP, HM_HEAD = -0.3, 0.72, 0.64
+
+
+def hammer(tier):
+    rng = random.Random(900 + tier)
+    bm = bmesh.new()
+    p = Paint(bm, rng)
+    metal = METAL[tier]
+    shaft(p, tier, HM_BUTT, HM_TOP - 0.05, 0.027)
+    big = 1.0 + 0.03 * (tier - 1)
+    shade = [metal[0], metal[1], metal[2]]
+    hx, hy, hz = 0.08 * big, 0.1 * big, 0.145 * big
+    rounded_box(p, V((0, HM_HEAD, 0)), (hx, hy, hz), 0.022, shade)
+    trim = TRIM[tier] or [c * 0.8 for c in METAL[1]]
+    for sz in (1, -1):  # straps near both faces, the striking faces a bit brighter
+        rounded_box(p, V((0, HM_HEAD, sz * (hz - 0.035))), (hx + 0.006, hy + 0.006, 0.016), 0.01, trim)
+        rounded_box(p, V((0, HM_HEAD, sz * (hz - 0.004))), (hx * 0.9, hy * 0.9, 0.012), 0.012,
+                    [metal[1], metal[2], metal[3]])
+    if tier == 1:  # rivets
+        for sx in (1, -1):
+            for y in (-0.04, 0.04):
+                gem(p, V((sx * (hx + 0.004), HM_HEAD + y, 0)), 0.006, 0.01, 0.01, METAL[2])
+    if tier >= 2:  # spike on top of the back
+        hull(p, [V((math.cos(a) * 0.022, HM_HEAD + hy - 0.01, 0.09 * big + math.sin(a) * 0.022))
+                 for a in (k * math.tau / 6 for k in range(6))] + [V((0, HM_HEAD + hy + 0.07, 0.12 * big))], shade)
+    if tier >= 4:  # side spikes on the cheeks
+        for sx in (1, -1):
+            hull(p, [V((sx * hx, HM_HEAD + math.cos(a) * 0.02, math.sin(a) * 0.02)) for a in (k * math.tau / 6 for k in range(6))]
+                 + [V((sx * (hx + 0.045), HM_HEAD, 0))], trim)
+    if tier == 3:  # rune cross on the cheeks
+        for sx in (1, -1):
+            box(p, V((sx * hx - 0.004, HM_HEAD - 0.05, -0.008)), V((sx * hx + 0.004, HM_HEAD + 0.05, 0.008)), GOLD)
+            box(p, V((sx * hx - 0.004, HM_HEAD - 0.008, -0.05)), V((sx * hx + 0.004, HM_HEAD + 0.008, 0.05)), GOLD)
+    if tier == 5:
+        for sx in (1, -1):
+            star(p, V((sx * (hx + 0.001), HM_HEAD, -0.05)), 0.035, sx, GEM[5])
+            star(p, V((sx * (hx + 0.001), HM_HEAD + 0.04, 0.05)), 0.018, sx, GEM[5])
+    if tier == 6:
+        for sx in (1, -1):
+            gem(p, V((sx * (hx + 0.006), HM_HEAD, 0)), 0.012, 0.035, 0.03, GOLD)
+            gem(p, V((sx * (hx + 0.014), HM_HEAD, 0)), 0.008, 0.02, 0.016, GEM[6], glow=True)
+    tube(p, [V((0, HM_HEAD - hy - 0.04, 0)), V((0, HM_HEAD - hy + 0.005, 0))], [0.031, 0.036], 8, trim)  # collar
+    return bm
+
+
+SP_BUTT, SP_TOP = -0.5, 0.9  # spear shaft (m); the head goes on above
+
+
+def spear(tier):
+    rng = random.Random(1000 + tier)
+    bm = bmesh.new()
+    p = Paint(bm, rng)
+    metal = METAL[tier]
+    shaft(p, tier, SP_BUTT, SP_TOP, 0.022)
+    trim = TRIM[tier] or METAL[1]
+    # socket: a cone of metal round the shaft end
+    tube(p, [V((0, SP_TOP - 0.08, 0)), V((0, SP_TOP + 0.02, 0)), V((0, SP_TOP + 0.05, 0))], [0.026, 0.022, 0.018], 8,
+         [metal[0], metal[1], metal[2]], squash=0.95)
+    if tier == 1:  # cord binding
+        tube(p, [V((0, SP_TOP - 0.12 + 0.012 * k, 0)) for k in range(6)], [0.026] * 6, 7, striped(CORD),
+             wobble=lambda i, a: 0.006 * math.cos(a))
+    else:
+        tube(p, [V((0, SP_TOP - 0.09, 0)), V((0, SP_TOP - 0.07, 0))], [0.029, 0.029], 8, trim)
+    big = 1.0 + 0.04 * (tier - 1)
+    y0 = SP_TOP + 0.05
+    secs = [(y0, 0.018, 0.014), (y0 + 0.08 * big, 0.064 * big, 0.014), (y0 + 0.2 * big, 0.056 * big, 0.012),
+            (y0 + 0.36 * big, 0.003, 0.003)]
+    blade(p, secs, metal, metal[3])
+    if tier >= 3:  # side lugs / wings at the base of the blade
+        lug_pal = GOLD if tier in (3, 5, 6) else [metal[1], metal[2], metal[3]]
+        for sz in (1, -1):
+            lug = 0.06 + 0.012 * (tier - 3)
+            hull(p, [V((s1 * 0.008, y0 + 0.005, sz * 0.015)) for s1 in (1, -1)]
+                 + [V((s1 * 0.008, y0 + 0.03, sz * 0.02)) for s1 in (1, -1)]
+                 + [V((0, y0 - 0.02 + (0.03 if tier == 6 else 0.0), sz * lug))], lug_pal)
+    if tier == 5:
+        for sx in (1, -1):
+            star(p, V((sx * 0.0125, y0 + 0.13, 0)), 0.035, sx, GEM[5])
+    if tier == 6:
+        for sx in (1, -1):
+            gem(p, V((sx * 0.014, y0 + 0.1, 0)), 0.006, 0.04, 0.024, GEM[6], glow=True)
+    return bm
+
+
 # --- book ----------------------------------------------------------------------------------------
 COVER = {1: [hexc(h) for h in ("6a3e22", "8c5430", "a86c40")], 2: [hexc(h) for h in ("5c3020", "7a4028", "94543a")],
          3: [hexc(h) for h in ("4a1e1e", "6a2a28", "84403a")], 4: [hexc(h) for h in ("5c3020", "7a4028", "94543a")],
@@ -845,7 +1039,8 @@ def book(tier):
 
 
 TOOLS = [("axe", axe), ("pickaxe", pickaxe), ("sickle", sickle), ("sword", sword), ("dagger", dagger),
-         ("shield", shield), ("torch", torch), ("book", book)]
+         ("shield", shield), ("torch", torch), ("book", book),
+         ("battleaxe", battleaxe), ("hammer", hammer), ("spear", spear)]
 
 
 def build():
