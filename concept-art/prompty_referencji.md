@@ -508,7 +508,7 @@ Layout, six views of the SAME node in one wide row, same scale, whole object vis
 ```
 
 ### ref_ruda_t6_mythril: ruda mythrilu, węzeł rudy T6
-Dołącz `biomy/12_biom_snieg.jpg`. Szósta sylwetka: korona z białych kłów skalnych trzymająca bladoniebieski rdzeń.
+Dołącz `biomy/10_biom_gory_snieg.jpg`. Szósta sylwetka: korona z białych kłów skalnych trzymająca bladoniebieski rdzeń.
 ```
 Use the attached image only as the art style reference. Create a model reference sheet of ONE mineable ore
 node from that world: a stylized fantasy "mythril ore" deposit, the rarest and most precious metal, for a
