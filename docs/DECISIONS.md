@@ -3,6 +3,12 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-11: Pochodnie bez ognia w modelu, płomień jako efekt
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-286 | **Pochodnie T1–T6 przemodelowane bez ognia** (`gen_held_items.py`): grubszy trzonek, duża głowica jak na ikonkach (T1 szmaty z dratwą, T2 wiązka polan w żelaznych obręczach, T3 miedziany kosz, T4 żelazny kosz ze złotym pierścieniem, T5 fioletowy kosz z kolcami i kryształami, T6 złoty kosz z kryształem lodu), 330–910 trójkątów. **Płomień to efekt w grze** (`TorchFire`: `CPUParticles3D`, 24 cząsteczki addytywne, zawsze pionowo w świecie, więc ciągnie się za biegnącą postacią; kolory wg tieru: T1–T4 pomarańcz, T5 róż, T6 błękit) od wierzchu wkładu (`FIRE_Y`). **Światło** (migające `OmniLight3D`, zasięg 5 m, bez cieni) tylko przy pochodni gracza, bo światła kosztują na telefonie. Pochodnia w spoczynku trzymana pionowo przed sobą (kierunek liczony odwrotnym obrotem dłoni z klipu idle). Dev: `cam <dystans> [yaw] [pitch]` | Autor: model płonący wyglądał źle, ogień ma być efektem | Autor / Claude |
+
 ## 2026-12-11: Tarcza, pochodnia i księga w lewej ręce
 
 | # | Decyzja | Uzasadnienie | Źródło |

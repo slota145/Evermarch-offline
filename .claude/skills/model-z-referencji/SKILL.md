@@ -218,7 +218,9 @@ Blender renderuje obie strony, a Godot ukrywa tylne ściany, więc odwrócona ta
 lica (sprawdzaj normalne: środek ściany minus środek siatki · normalna > 0 dla większości ścian).
 Lewa ręka (`PLACES`: `left_forearm`, `left_hand`, `left_hand_flat`, `back`, `belt_back`): kierunki dla dłoni licz
 odwrotnym obrotem kości z klatki idle (poza spoczynkowa to A-poza), sprawdzaj w Blenderze na idle/attack/run,
-potem `wear shield_t5;pose attack 3;cam 2.5 270`. Kamera z góry skraca pion: pochodnia 50° w górę wygląda na poziomą.
+potem `wear shield_t5;pose attack 3;cam 2.5 270`. Kamera z góry skraca pion: pochodnia 50° w górę wygląda na poziomą (oglądaj z boku: `cam 2.5 270 10`).
+Ogień, dym, iskry: nie modeluj ich w siatce (bryłowy płomień wygląda źle), daj efekt w grze (jak `TorchFire`:
+cząsteczki w przestrzeni świata, emiter co klatkę obracany pionowo, bo kierunek cząsteczek jest lokalny).
 
 ## 6. Po wszystkim
 
