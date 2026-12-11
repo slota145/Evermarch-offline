@@ -151,6 +151,10 @@ to jeden stożek. Podłączenie: rodzaj w `decor_models` (`models` + `stumps`) i
 Oglądanie w grze: `tpnode tree_tN;deplete 4;tpnode tree_tN` w `shot.sh`. Brzoza (okrągłe kępy z referencji):
 liście `round_leaves` leżą płasko (czubek odstaje 6–14%), bo „spódnica” z dębu robiła z kul postrzępione grzyby;
 kreski kory to osobne paski 2-trójkątne 1 cm nad korą, malowanie pojedynczych ścian pnia było za grube.
+Sosna (iglaste): piętra to `skirt` (wierzchołek przy pniu, pierścień w połowie, brzeg z ząbkami: szpice i wcięcia
+blisko siebie, ok. 0,86 promienia, inaczej wychodzi kolczasta gwiazda). Jasny brzeg, ciemna górna część (cień
+piętra wyżej), spód najciemniejszy. Autor pilnuje proporcji góry: czubek węższy od piętra pod nim, a to piętro
+nie za wąskie (promień ok. 0,55 m przy dolnym 1,85 m).
 
 **Co nie zadziałało po drodze:** same gładkie kępy (wyglądały jak kulki), kolory wprost z referencji (blado),
 cieniowanie liczone tylko z normalnej (płasko z góry), zmniejszanie drzewa zamiast okna.
