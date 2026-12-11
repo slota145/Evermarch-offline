@@ -72,6 +72,8 @@ static var decor_models: Dictionary = {}
 ## Fence runs along roads (data/visuals.json "fence_runs"); each biome's "fences" in
 ## world.json says which decor kind and how often. Set before the streamer starts.
 static var fence_runs: Dictionary = {}
+## Signposts at road junctions and where roads leave cities (data/visuals.json "signposts").
+static var signposts: Dictionary = {}
 const MODEL_ROOT := "res://assets/nature/"
 
 
@@ -317,6 +319,7 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 				decor["%s#%d" % [kind, v]] = lists[v]
 	var fence_solids := PackedFloat32Array()
 	_fences(map, rect, seed_value, decor, fence_solids)
+	_signposts(map, rect, seed_value, decor, solids)
 	var water_types := PackedColorArray()
 	if water:
 		water_types.resize((WATER_GRID + 1) * (WATER_GRID + 1))
@@ -588,6 +591,7 @@ static func _solids(solids: PackedFloat32Array, wall_solids: PackedFloat32Array,
 
 
 const FENCE_SOLID_HEIGHT := 1.6
+const SIGN_MAX_TURN := PI * 0.25
 const FENCE_SOLID_DEPTH := 0.35
 
 
@@ -675,6 +679,123 @@ static func _fences(map: WorldMap, rect: Rect2, seed_value: int, decor: Dictiona
 				var last := posts[pieces]
 				if rect.has_point(Vector2(last.x, last.z)):
 					_add_decor(decor, "%s#3" % kind, Transform3D(Basis(Vector3.UP, rng.randf() * 0.3), last - Vector3(0, 0.05, 0)))
+
+
+## Signposts (pure, worker thread), from the road lines alone so every sector agrees:
+## a crossroads sign (three arrows) beside each junction, in the widest gap between the
+## roads, boards facing the junction; where a road leaves a city (`city_out` m from its
+## centre) a one-board sign on one side, arrow pointing away from the city, and a lantern
+## post on the other side, its arm over the road. The kind's models: single, single
+## tilted, crossroads, lantern. Each biome may name its own kind (world.json "signs").
+static func _signposts(map: WorldMap, rect: Rect2, seed_value: int, decor: Dictionary, solids: PackedFloat32Array) -> void:
+	if signposts.is_empty():
+		return
+	var roads := map.roads()
+	var offset := float(signposts.get("offset", 3.7))
+	var gap := float(signposts.get("junction_offset", 4.6))
+	var city_out := float(signposts.get("city_out", 44.0))
+	var radius := float(signposts.get("collide", 0.22))
+	var rng := RandomNumberGenerator.new()
+	for ri in roads.size():
+		var line := roads[ri]
+		for end in [0, line.size() - 1]:
+			var e: Vector2 = line[end]
+			var next: Vector2 = line[1] if end == 0 else line[line.size() - 2]
+			var forward := (next - e).normalized()
+			rng.seed = hash([seed_value, "sign", ri, end])
+			# A junction: the end lies on another road.
+			var dirs: Array[Vector2] = [forward]
+			for rj in roads.size():
+				if rj == ri:
+					continue
+				var other := roads[rj]
+				for k in other.size() - 1:
+					var c := Geometry2D.get_closest_point_to_segment(e, other[k], other[k + 1])
+					if c.distance_to(e) > 1.0:
+						continue
+					for v: Vector2 in [other[k], other[k + 1]]:
+						if v.distance_to(e) > 1.0:
+							dirs.append((v - e).normalized())
+			if dirs.size() > 1:
+				if ri > 0 and _junction_seen(roads, ri, e):
+					continue # one sign per junction: the first road ending there places it
+				var angles: Array[float] = []
+				for d in dirs:
+					angles.append(atan2(d.y, d.x))
+				angles.sort()
+				var best := 0.0
+				var at := 0.0
+				for k in angles.size():
+					var a0 := angles[k]
+					var a1 := angles[(k + 1) % angles.size()] + (TAU if k == angles.size() - 1 else 0.0)
+					if a1 - a0 > best:
+						best = a1 - a0
+						at = (a0 + a1) * 0.5
+				var out := Vector2(cos(at), sin(at))
+				_place_sign(map, rect, decor, solids, radius, e + out * gap, Vector2(-out.y, out.x), 2) # boards face the junction
+				continue
+			# A city exit: walk out along the road to `city_out` from the city.
+			if map.city_distance(Vector3(e.x, 0, e.y)) > city_out:
+				continue
+			var pts := line if end == 0 else _reversed(line)
+			var q := Vector2.INF
+			for k in pts.size() - 1:
+				var dir := (pts[k + 1] - pts[k]).normalized()
+				var t := 0.0
+				while t < pts[k].distance_to(pts[k + 1]) and q == Vector2.INF:
+					var c := pts[k] + dir * t
+					if map.city_distance(Vector3(c.x, 0, c.y)) >= city_out:
+						q = c
+						forward = dir
+					t += 1.0
+				if q != Vector2.INF:
+					break
+			if q == Vector2.INF:
+				continue
+			# The boards' front (left of `forward`) looks at the road, the arrow away from the
+			# city; the lantern opposite, its arm reaching over the road.
+			var left := Vector2(-forward.y, forward.x)
+			_place_sign(map, rect, decor, solids, radius, q - left * offset, forward, rng.randi() % 2)
+			_place_sign(map, rect, decor, solids, radius, q + left * offset, -left, 3)
+
+
+## One signpost of model `pick` at `q`: model X (the arrow) along `forward`, so the front
+## of the boards (model +Z) looks to the left of `forward`.
+static func _place_sign(map: WorldMap, rect: Rect2, decor: Dictionary, solids: PackedFloat32Array, radius: float,
+		q: Vector2, forward: Vector2, pick: int) -> void:
+	if not rect.has_point(q):
+		return
+	var p := Vector3(q.x, 0, q.y)
+	if not map.is_walkable(p):
+		return
+	p.y = map.height_at(q.x, q.y) - 0.04
+	if pick <= 2:
+		# Boards read only face-on and the camera looks north: keep them within
+		# SIGN_MAX_TURN of east-west, arrows still pointing east or west as asked.
+		var a := atan2(forward.y, forward.x)
+		var base := 0.0 if absf(a) <= PI * 0.5 else PI
+		a = base + clampf(wrapf(a - base, -PI, PI), -SIGN_MAX_TURN, SIGN_MAX_TURN)
+		forward = Vector2(cos(a), sin(a))
+	var x := Vector3(forward.x, 0, forward.y).normalized()
+	var z := x.cross(Vector3.UP)
+	var kind := str(map.biome_at(p).get("signs", "signpost"))
+	_add_decor(decor, "%s#%d" % [kind, pick], Transform3D(Basis(x, Vector3.UP, z), p))
+	solids.append_array([p.x, p.y, p.z, radius])
+
+
+static func _reversed(line: PackedVector2Array) -> PackedVector2Array:
+	var out := line.duplicate()
+	out.reverse()
+	return out
+
+
+## True when road `ri`'s junction at `e` is also an end of an earlier road.
+static func _junction_seen(roads: Array[PackedVector2Array], ri: int, e: Vector2) -> bool:
+	for rj in ri:
+		var line := roads[rj]
+		if line[0].distance_to(e) < 1.0 or line[line.size() - 1].distance_to(e) < 1.0:
+			return true
+	return false
 
 
 static func _add_decor(decor: Dictionary, key: String, tr: Transform3D) -> void:
@@ -981,6 +1102,8 @@ static func _model_mesh(model: Dictionary, idx: int) -> Mesh:
 	for i in mesh.get_surface_count():
 		mesh.surface_set_material(i, _model_material(mesh.surface_get_material(i), tint, float(model.get("sway", 0.0)), linear_colors))
 		(mesh.surface_get_material(i) as ShaderMaterial).set_shader_parameter("snow", float(model.get("snow", 0.0)))
+		if mesh.surface_get_material(i).resource_name == "Glow": # lit from inside (lantern glass)
+			(mesh.surface_get_material(i) as ShaderMaterial).set_shader_parameter("glow", float(model.get("glow", 0.0)))
 		(mesh.surface_get_material(i) as ShaderMaterial).set_shader_parameter("see_through", bool(model.get("see_through", false)))
 		if bool(model.get("cliff", false)): # lit like the terrain it joins
 			(mesh.surface_get_material(i) as ShaderMaterial).shader = preload("res://world/environment/cliff_model.gdshader")

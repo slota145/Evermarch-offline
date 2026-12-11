@@ -16,7 +16,13 @@ const STAFFS: Array[StringName] = [&"fire_staff", &"frost_staff", &"holy_staff",
 const HELD_TOOLS: Array[StringName] = [&"axe", &"pickaxe", &"sickle"]
 const MAX_TOOL_TIER := 6
 ## Weapons with a model, and where each is carried outside a fight (CharacterModel.PLACES).
-const CARRY: Dictionary[StringName, StringName] = {&"sword": &"belt_left", &"dagger": &"belt_right"}
+const CARRY: Dictionary[StringName, StringName] = {
+	&"sword": &"belt_left", &"dagger": &"belt_right",
+	&"battleaxe": &"back_weapon", &"hammer": &"back_weapon", &"spear": &"back_spear",
+	&"bow": &"back_bow", &"crossbow": &"back_crossbow",
+}
+## Weapons held in a fight somewhere else than the right hand's tool grip (CharacterModel.PLACES).
+const DRAWN: Dictionary[StringName, StringName] = {&"bow": &"left_hand_bow", &"crossbow": &"right_hand_crossbow"}
 ## Off-hand items with a model (gear_type): [place in a fight, outside it, while a tool is used]
 ## (CharacterModel.PLACES; &"" = not shown). The torch stays lit in the hand, put away only for work.
 const OFFHAND: Dictionary[StringName, Array] = {
@@ -119,6 +125,11 @@ static func offhand_place(node: StringName, fighting: bool, working: bool = fals
 	if places.is_empty():
 		return &""
 	return places[2] if working else (places[0] if fighting else places[1])
+
+
+## Where the weapon model `node` ("bow_t2") is held in a fight, or &"" for the right hand's tool grip.
+static func drawn_place(node: StringName) -> StringName:
+	return DRAWN.get(StringName(String(node).get_slice("_t", 0)), &"")
 
 
 ## Clip for using a skill with `weapon_type` (staffs cast, everything else swings).

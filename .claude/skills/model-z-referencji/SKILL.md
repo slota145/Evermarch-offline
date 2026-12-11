@@ -112,6 +112,12 @@ czym model różni się od referencji i dlaczego (budżet, czytelność z góry)
 - **Styl:** płaskie ścianki, grube czytelne bryły, lekko przerysowane proporcje, ciepłe światło. Model
   fotorealistyczny albo gładko cieniowany odstaje od reszty: przy Tripo wymuś low-poly i sprawdź obok
   istniejących modeli w kadrze.
+- **Płaskie rzeczy (deski, tabliczki) widziane bokiem:** kamera gry patrzy na północ, więc deska ustawiona
+  północ–południe to z góry kreska. Obracaj je przy rozstawianiu do ±45° od linii wschód–zachód (D-292),
+  a tył maluj prawie jak przód – często widać właśnie tył.
+- **Zrzut z `shot.sh`:** górę kadru zasłania HUD i tekst profilera. Stawiaj gracza ok. 3 m na południe od
+  obiektu (`tp x z+3;cam 9 0`), wtedy obiekt jest nad postacią. Pozycje obiektów najpierw wypisz sondą
+  (węzeł sondy dopnij do `get_tree().root`, jak w `tools/probe/shot_probe.gd`, inaczej znika ze zmianą sceny).
 - **Decyzje autora, których nie ruszać:** klify bez rąbka darni (D-250), ściany śniegu z czapą.
 
 ## 5b. Rudy wg tieru: przepis (miedź T1, D-268)
@@ -219,6 +225,8 @@ lica (sprawdzaj normalne: środek ściany minus środek siatki · normalna > 0 d
 Lewa ręka (`PLACES`: `left_forearm`, `left_hand`, `left_hand_flat`, `back`, `belt_back`): kierunki dla dłoni licz
 odwrotnym obrotem kości z klatki idle (poza spoczynkowa to A-poza), sprawdzaj w Blenderze na idle/attack/run,
 potem `wear shield_t5;pose attack 3;cam 2.5 270`. Kamera z góry skraca pion: pochodnia 50° w górę wygląda na poziomą (oglądaj z boku: `cam 2.5 270 10`).
+Pręt biegnący wzdłuż X (łęczysko kuszy, cięciwa) buduj `rod`, nie `tube` (ta trzyma X jako oś boczną).
+Długie bronie renderuj w arkuszu po jednym typie (`--only spear`), bo wiersze nachodzą na siebie.
 Ogień, dym, iskry: nie modeluj ich w siatce (bryłowy płomień wygląda źle), daj efekt w grze (jak `TorchFire`:
 cząsteczki w przestrzeni świata, emiter co klatkę obracany pionowo, bo kierunek cząsteczek jest lokalny).
 

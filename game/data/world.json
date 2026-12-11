@@ -86,7 +86,7 @@
   "_max_tier": "Highest monster tier (monsters with min_tier above a camp's tier are skipped).",
   "max_tier": 6
  },
- "_biomes": "terraces: how many plateau levels pile up; hills: small bumps (m); mountains/water: share of impassable rock/water; density: resource nodes per sector. fences: {kind, chance} of a fence run per stretch of road (visuals.json fence_runs).",
+ "_biomes": "terraces: how many plateau levels pile up; hills: small bumps (m); mountains/water: share of impassable rock/water; density: resource nodes per sector. fences: {kind, chance} of a fence run per stretch of road (visuals.json fence_runs); signs: decor kind of signposts (default signpost).",
  "biomes": {
   "G": {
    "id": "glade",
@@ -220,6 +220,7 @@
     "bear": 1
    },
    "fences": {"kind": "fence_snow", "chance": 0.3},
+   "signs": "signpost_snow",
    "decor": {
     "snow_wall": 1600,
     "pebble": 120,

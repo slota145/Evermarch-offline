@@ -25,9 +25,17 @@ horizontal rails, (2) the same fence slightly crooked and weathered, (3) a broke
 
 ### ref_palisada: palisada i wieża strażnicza
 ```
-Object: a bandit camp palisade wall segment made of vertical sharpened logs tied with rope (3 m wide, 2.5 m high),
-plus a small wooden watchtower on four legs with cross braces and a plank platform with railing (5 m high).
-Rough dark wood, a few logs uneven in height.
+Object: a bandit camp wall kit, each item shown separately: (1) a straight palisade segment of vertical sharpened
+logs tied with rope, about 3 m wide and 2.5 m high, logs uneven in height; (2) the same segment with a gap of two
+missing logs (an entrance); (3) a small wooden watchtower on four log legs with cross braces, a plank platform with a
+railing and a ladder, about 5 m high; (4) a pole with a torn red cloth banner. Rough dark brown wood, beige rope.
+```
+
+### ref_legowisko: legowisko wilków
+```
+Object: a wolf den set, each item shown separately: (1) a low rocky cave mouth half sunk into the ground, mossy grey
+boulders, about 3 m wide; (2) a scattered pile of animal bones and a ribcage; (3) a flattened nest of dry grass and
+twigs. Grey stone, bleached bones, straw colours.
 ```
 
 ### ref_mostek: mostki i kładki
@@ -45,14 +53,20 @@ sides, slight moss on the edges. About 6 m long, 2.5 m wide.
 
 ### ref_drogowskaz: drogowskazy
 ```
-Object: three wooden signposts: (1) a single post with one arrow board, (2) a crossroads signpost with three arrow
-boards pointing different ways, (3) a small hanging lantern post. About 2 m tall. Blank boards with no letters.
+Object: three wooden signposts for a cozy fantasy countryside: (1) a single sturdy post with one pointed arrow
+board, (2) a crossroads signpost with three arrow boards at different heights pointing different ways, slightly
+crooked, (3) a small lantern post with a hanging iron lantern on a short arm. Posts about 2 m tall, thick and
+chunky so they read well from above; boards wide and thick with chamfered edges, nailed to the post.
+Warm brown weathered wood like a rustic fence, dark iron nails, a few stones piled around the base of each post.
+Blank boards with no letters or symbols.
 ```
 
 ### ref_oboz: obóz
 ```
-Object: a small camp set: a canvas A-frame tent with wooden poles and ropes, a campfire inside a ring of stones with
-burnt logs, a wooden crate, a small barrel, a simple log bench. Show each item separately in the three views.
+Object: a small bandit camp set, each item shown separately: (1) a canvas A-frame tent with wooden poles, ropes and
+pegs, patched dirty beige cloth, about 2.5 m long; (2) a campfire in a ring of stones with crossed burnt logs and a
+low flame; (3) a wooden crate with iron corners; (4) a small barrel; (5) a log bench; (6) a weapon rack with two
+spears and a shield. Chunky shapes that read well from above, warm brown wood, beige cloth, grey stones.
 ```
 
 ### ref_woz: wozy

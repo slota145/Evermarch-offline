@@ -21,6 +21,12 @@ const PLACES := {
 	&"left_hand": [&"L_Hand", Vector3(-0.022, 0.512, -0.333), Vector3(0.109, 0.935, 0.336), Vector3(-0.447, 0.509, -0.736)],
 	&"left_hand_flat": [&"L_Hand", Vector3(-0.022, 0.512, -0.333), Vector3(0.891, 0.328, -0.314), Vector3(-0.447, 0.509, -0.736)],
 	&"back": [&"Spine02", Vector3(-0.1, 0.70, 0.0), Vector3(0.0, 1.0, 0.0), Vector3(-1.0, 0.0, 0.0)],
+	&"back_weapon": [&"Spine02", Vector3(-0.13, 0.5, 0.12), Vector3(0.0, 0.85, -0.53), Vector3(-1.0, 0.0, 0.0)],
+	&"back_spear": [&"Spine02", Vector3(-0.13, 0.42, 0.1), Vector3(0.0, 0.94, -0.34), Vector3(-1.0, 0.0, 0.0)],
+	&"back_bow": [&"Spine02", Vector3(-0.13, 0.72, 0.0), Vector3(0.0, 0.9, -0.43), Vector3(-1.0, 0.0, 0.0)],
+	&"back_crossbow": [&"Spine02", Vector3(-0.15, 0.6, 0.0), Vector3(-1.0, 0.0, 0.0), Vector3(0.0, 0.0, 1.0)],
+	&"left_hand_bow": [&"L_Hand", Vector3(-0.022, 0.512, -0.333), Vector3(0.104, 0.84, 0.533), Vector3(0.485, -0.51, 0.71)],
+	&"right_hand_crossbow": [&"R_Hand", Vector3(-0.022, 0.512, 0.333), Vector3(0.004, 0.874, -0.486), Vector3(-0.351, 0.456, 0.818)],
 	&"belt_back": [&"Spine02", Vector3(-0.115, 0.56, 0.07), Vector3(0.0, 1.0, 0.0), Vector3(-1.0, 0.0, 0.0)],
 }
 const HEIGHT := 1.8
@@ -110,9 +116,13 @@ func set_offhand(node: StringName, drawn: bool) -> void:
 
 func _update_held() -> void:
 	var hand := _tool_name if _tool_name != &"" else (_weapon if _drawn else &"")
-	_show_in_hand(hand)
-	var carried := _weapon if hand != _weapon else &""
 	var shown: Dictionary[StringName, StringName] = {}
+	var held_at := Outfit.drawn_place(hand) if hand == _weapon else &""
+	if held_at != &"": # bows are held in their own way, not in the tool grip
+		shown[held_at] = hand
+		hand = &""
+	_show_in_hand(hand)
+	var carried := _weapon if _weapon != &"" and held_at == &"" and hand != _weapon else &""
 	if carried != &"":
 		shown[Outfit.carry_slot(carried)] = carried
 	if _offhand != &"":

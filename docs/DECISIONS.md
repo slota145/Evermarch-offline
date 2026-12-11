@@ -3,6 +3,26 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-11: Łuki i kusze
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-293 | **Łuk i kusza T1–T6** w `gen_held_items.py`. Łuk refleksyjny ~1,2 m (drewno wg ikonek: T1 jasna brzoza, T2 złote, T3 brązowe, T4 czerwone ze srebrnymi końcówkami, T5 szarobrązowe z fioletowym uchwytem i gwiazdkami, T6 białe ze złotem), owinięty uchwyt, cięciwa. Kusza ~0,8 m: łoże z kolbą w kolorze drewna wg tieru, metalowe łęczysko wg tieru (miedź, żelazo, kobalt, srebro, fiolet, mithril), strzemię, napięta cięciwa i bełt (T5–T6 ze świecącym grotem). **W walce**: łuk pionowo w lewej dłoni (`left_hand_bow`), kusza w prawej skierowana do przodu (`right_hand_crossbow`); kierunki liczone odwrotnym obrotem dłoni z klipu idle. Takie bronie trzymane są poza chwytem narzędzia (`Outfit.DRAWN`). **Poza walką na plecach**: łuk po skosie (`back_bow`), kusza płasko, łożem w górę (`back_crossbow`). Animacja ataku jest wciąż zamachem jednoręcznym | D-277 (ankieta autora) | Claude |
+
+## 2026-12-11: Drogowskazy i latarnie przy drogach
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-294 | **Szałwia T2** (`gen_node_plants.py`, referencja `ref_ziolo_t2_szalwia.jpg`): rozeta owalnych szarozielonych liści w trzech warstwach (`oval_leaf`: liść złamany wzdłuż nerwu), pośrodku 8–10 pionowych fioletowych kłosów (`sage_spike`: 4–5 okółków zwężających się ku szpicowi). Wpół zebrana: jedna strona liści i część kłosów ścięta do pieńków; po zbiorze: pieńki, kilka małych liści, jeden leżący kłos. Skala 1,5 (przy 1,3 ginęła w trawie), fiolet przesunięty w stronę purpury, bo w grze wychodził niebieski. ~680–810 / ~420–490 / ~200 trójkątów | Autor zaakceptował | Autor / Claude |
+| D-292 | **Rozstawienie drogowskazów** (`SectorBuilder._signposts`, liczone z samych linii dróg, więc sektory się zgadzają): na każdych rozstajach (koniec drogi leżący na innej drodze) drogowskaz z trzema strzałkami 4,6 m od środka, w najszerszej luce między drogami; tam, gdzie droga wychodzi z miasta (44 m od środka), drogowskaz z jedną deską 3,7 m z boku drogi, strzałką od miasta, a naprzeciw latarnia z ramieniem nad drogą. **Deski najwyżej 45° od linii wschód–zachód** (kamera patrzy na północ, deski widziane bokiem to kreska); strzałka zachowuje kierunek wschód/zachód. Gracz wpada na słupek (promień 0,22 m). W górach wersja ośnieżona (`world.json` → biom `signs`). Parametry: `visuals.json` → `signposts`. Szkło latarni świeci stale (`glow` 2,0 w `decor_models`, powierzchnia „Glow”, bez węzła światła) | Rozstaje i wyjazdy z miast to miejsca, gdzie gracz szuka kierunku; czytelność z kamery ważniejsza niż realizm ustawienia | Autor (kolejność) / Claude |
+| D-291 | **Zestaw drogowskazów z kodu** (`tools/models/gen_signposts.py` → `game/assets/models/signposts.glb`, referencja `ref_drogowskaz.jpg`): `Sign_Single`, `Sign_Single_Tilted` (deska z dwóch desek ze strzałką), `Sign_Cross` (trzy strzałki: prawo / lewo / prawo, lekko krzywe), `Sign_Lantern` (ramię z zastrzałem, żelazna latarnia na haku, szkło jako materiał „Glow”). Słupki i belki z helperów płotów (`gen_fences.py`), więc drewno pasuje do płotów; u stóp 7–8 kamieni. Tył desek tylko trochę ciemniejszy, bo z kamery często widać tył. 286 / 286 / 346 / 468 trójkątów. Latarnia większa niż w pierwszej wersji (szkło 0,38 m, jak na referencji) | Wierne referencji, tanie na telefonie | Claude |
+
+## 2026-12-11: Bronie dwuręczne na plecach
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-290 | **Topór bojowy, młot i włócznia T1–T6** w `gen_held_items.py` (wspólne drzewce `shaft`: owijka, pierścienie i okucie wg tieru; T5 fioletowe, T6 jasne ze złotem). Topór: dwustronne ostrze z półksiężycowymi krawędziami, kolec na górze od T2 (T3 złote romby, T4 zawijasy, T5 gwiazdki, T6 złote skrzydła i klejnot), ~1,2–1,4 m, 730–960 trójkątów. Młot: fazowany obuch z obręczami przy obu obuchach, kolec na grzbiecie od T2, boczne kolce od T4, ~1,0–1,2 m, 570–800 trójkątów. Włócznia: ~1,75 m, liściasty grot z graniem, wąsy przy tulei od T3, 500–680 trójkątów. **W walce w prawej dłoni** (jak miecz, D-280; animacja ataku jest na razie jednoręczna), **poza walką na plecach po skosie**: topór i młot obuchem nad lewym ramieniem (`back_weapon`), włócznia prawie pionowo (`back_spear`), przypięte do `Spine02` (`CharacterModel.PLACES`, `Outfit.CARRY`) | D-277 (ankieta autora: broń na plecach/pasie) | Claude |
+
 ## 2026-12-11: Płoty wzdłuż dróg
 
 | # | Decyzja | Uzasadnienie | Źródło |
