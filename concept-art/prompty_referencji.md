@@ -619,6 +619,42 @@ Layout, six views of the SAME plant in one wide row, same scale, whole object vi
 6. the same harvested patch seen from above at 55 degrees, as the game camera sees it.
 ```
 
+### ref_wlokno_t3_bawelna: bawełna, węzeł włókna T3
+Dołącz `biomy/14_biom_polany.jpg`. Trzecia sylwetka włókien: niski, szeroki krzak z białymi puszystymi kulami.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE harvestable
+plant node from that world: a stylized fantasy "cotton" bush for a cozy fantasy MMO seen from a top-down
+3/4 camera. It is the third-tier fibre plant, cut with a sickle. The first tier is a low round clump of
+thin flax stalks covered in sky-blue flowers and the second is a tall narrow stand of straight hemp canes
+with palmate leaves, so this one must have its own shape and colour and from above it must read instantly
+as "a cotton bush full of white fluff", clearly different from both, from a flowering bush and from a
+snow-covered shrub.
+
+The node: one low, wide, rounded bush about 1.2 m wide and 0.9 m tall, growing from one short woody stem
+that forks into 6-8 spreading reddish-brown branches. The branches carry broad, three-lobed, dark green
+leaves, larger near the bottom. All over the top and the sides of the bush sit 12-16 open cotton bolls:
+big, puffy, round tufts of pure white fluff, each made of 4 soft lobes like a small popcorn cloud, held
+in a star of dry brown pointed husk leaves. A few bolls are still closed green buds. The white bolls are
+the main thing you see from above. At the foot there is a small patch of bare warm brown soil. No
+butterflies, no sparkles, no tools, no ground, no grass around, no stones, no snow.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes (bolls are simple faceted puffs, big
+enough to read from far away), flat-shaded facets, limited palette (3 dark greens for the leaves, 2
+reddish browns for branches and husks, 3 whites from warm cream shadow to pure white for the fluff, 1 warm
+brown for the soil), warm sunlight from the upper left, soft shading. Plain mid grey background so the
+white fluff stays readable, no scenery, no text, no labels, no watermark.
+
+Layout, six views of the SAME plant in one wide row, same scale, whole object visible in each:
+1. front view (straight on, eye level),
+2. side view (rotated 90 degrees),
+3. view from above at 55 degrees, as the game camera sees it,
+4. the same bush half harvested: about half of the bolls are picked, leaving empty brown husk stars, and
+   some branches on one side are cut short with pale cut ends; the rest still carries white fluff,
+5. the bush fully harvested, front view: only the short woody stem with a few cut branch stubs with pale
+   ends, a few low leaves, empty husks and one or two small white tufts dropped on the brown soil,
+6. the same harvested bush seen from above at 55 degrees, as the game camera sees it.
+```
+
 ## 5. Tekstury terenu (widok prosto z góry)
 
 Dla tekstur użyj **innego bloku stylu** zamiast tego powyżej:

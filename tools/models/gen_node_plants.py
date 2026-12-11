@@ -233,7 +233,116 @@ def flax(seed):
     return stages
 
 
-SPECIES = [("Flax", flax, 3, 201)]
+# --- T2 hemp ------------------------------------------------------------------------------
+HEMP_STEM = (V((0.34, 0.44, 0.17)), V((0.50, 0.60, 0.25)), V((0.68, 0.76, 0.38)))
+HEMP_LEAF = (V((0.14, 0.34, 0.16)), V((0.22, 0.47, 0.21)), V((0.40, 0.62, 0.28)))
+HEMP_SEED = (V((0.44, 0.50, 0.20)), V((0.60, 0.66, 0.30)), V((0.78, 0.82, 0.44)))
+
+
+def palm(bm, rng, root, out, size, fingers=5):
+    """A palmate leaf: pointed fingers fanning from one point, the middle one longest, tips drooping."""
+    out = out.normalized()
+    side = V((-out.y, out.x, 0.0)).normalized()
+    faces = []
+    for i in range(fingers):
+        t = i / (fingers - 1) * 2.0 - 1.0  # -1 .. 1 across the hand
+        a = t * 1.25 + rng.uniform(-0.08, 0.08)
+        d = out * math.cos(a) + side * math.sin(a)
+        long_ = size * (1.0 - 0.45 * abs(t)) * rng.uniform(0.92, 1.08)
+        d = (d + UP * (0.1 - 0.25 * abs(t))).normalized()
+        faces += blade(bm, root, d, long_, size * 0.2, droop=long_ * 0.3, bend=1)
+    return faces
+
+
+def seed_spike(bm, rng, base, r, h):
+    """An upright lumpy spike of seed clusters: a few stacked knobbly rings."""
+    pts = [base]
+    for z, k, n in ((0.18, 0.85, 5), (0.45, 1.0, 5), (0.72, 0.72, 4)):
+        rot = rng.uniform(0, math.tau)
+        for i in range(n):
+            pts.append(base + gt.polar(rot + i * math.tau / n, r * k * rng.uniform(0.6, 1.3), h * z + rng.uniform(-0.035, 0.035)))
+    pts.append(base + V((rng.uniform(-0.01, 0.01), rng.uniform(-0.01, 0.01), h)))
+    return go.hull(bm, pts)
+
+
+def hemp(seed):
+    """Returns (full, half, empty) bmeshes of one hemp stand: tall straight canes with layered palmate
+    leaves and olive seed spikes on top, on a patch of soil with a few weeds."""
+    stages = []
+    for stage in ("full", "half", "empty"):
+        rng = random.Random(seed)
+        bm = bmesh.new()
+        paint_rng = random.Random(seed * 7 + 4)
+        paint_all(bm, soil_patch(bm, rng, 0.44), SOIL, paint_rng, 0.12, 0.6, 0.9)
+        cut_dir = rng.uniform(0, math.tau)
+        count = rng.choice((8, 9))
+        canes, straw, straw_tops, leaves, seeds = [], [], [], [], []
+        for i in range(count):
+            a = i * 2.39996 + rng.uniform(-0.3, 0.3)
+            rad = 0.24 * math.sqrt((i + 0.5) / count)
+            base = gt.polar(a, rad, 0.05)
+            out = gt.polar(a, 1.0, 0.0)
+            height = rng.uniform(1.0, 1.4) * (1.0 - 0.12 * rad / 0.24)
+            top = base + out * rad * rng.uniform(0.25, 0.5) + V((rng.uniform(-0.04, 0.04), rng.uniform(-0.04, 0.04), height))
+            rot = rng.uniform(0, math.tau)
+            cane_rng = random.Random(seed * 131 + i)
+            is_cut = stage == "empty" or (stage == "half" and math.cos(a - cut_dir) > -0.1)
+            if is_cut:
+                h = cane_rng.uniform(0.12, 0.3)
+                walls, cap = stem(bm, [base, base + (top - base).normalized() * h], 0.03, 0.027, 4, rot)
+                straw += walls
+                straw_tops.append(cap)
+                continue
+            walls, cap = stem(bm, [base, base.lerp(top, 0.5), top], 0.028, 0.016, 4, rot)
+            canes += walls + [cap]
+            layers = cane_rng.choice((4, 5))
+            turn = cane_rng.uniform(0, math.tau)
+            for j in range(layers):  # leaves in layers up the cane, big below and small above
+                t = 0.2 + 0.68 * j / (layers - 1)
+                p = base.lerp(top, t)
+                size = (0.48 - 0.23 * t) * cane_rng.uniform(0.9, 1.1)
+                for half_turn in (0.0, math.pi):
+                    if half_turn and cane_rng.random() < 0.25:
+                        continue
+                    la = turn + j * 1.9 + half_turn + cane_rng.uniform(-0.3, 0.3)
+                    d = gt.polar(la, 1.0, 0.25)
+                    leaves += palm(bm, cane_rng, p, d, size, 5)
+            seeds += seed_spike(bm, cane_rng, top - UP * 0.02, cane_rng.uniform(0.042, 0.05), cane_rng.uniform(0.17, 0.22))
+            if cane_rng.random() < 0.5:  # a smaller side spike
+                p = base.lerp(top, 0.93)
+                d = gt.polar(cane_rng.uniform(0, math.tau), 0.07, 0.0)
+                seeds += seed_spike(bm, cane_rng, p + d, 0.032, 0.14)
+        weeds = random.Random(seed * 7 + 2)
+        n = 12
+        low = []
+        for i in range(n):  # short weeds around the foot
+            a = i * math.tau / n + weeds.uniform(-0.25, 0.25)
+            root = gt.polar(a, weeds.uniform(0.22, 0.36), 0.04)
+            low += blade(bm, root, gt.polar(a + weeds.uniform(-0.4, 0.4), 1.0, weeds.uniform(1.0, 2.2)),
+                         weeds.uniform(0.13, 0.22), weeds.uniform(0.05, 0.07), weeds.uniform(0.02, 0.06))
+        if stage == "empty":  # a couple of leaves left lying by the patch
+            lie = random.Random(seed * 7 + 3)
+            for _ in range(2):
+                a = lie.uniform(0, math.tau)
+                leaves += palm(bm, lie, gt.polar(a, lie.uniform(0.42, 0.5), 0.025), gt.polar(a + lie.uniform(-1, 1), 1.0, 0.0), 0.2, 5)
+        paint_all(bm, canes, HEMP_STEM, paint_rng, 0.1, 0.3)
+        paint_all(bm, straw, STRAW, paint_rng, 0.1, 0.3, 0.9)
+        paint_all(bm, straw_tops, STRAW, paint_rng, 0.05, 0.9, 1.08)
+        paint_all(bm, seeds, HEMP_SEED, paint_rng, 0.1, 0.5)
+        bm.normal_update()
+        for f in leaves:  # lighter near the top of the stand, a little variety per finger
+            if f.is_valid:
+                z = f.calc_center_median().z
+                k = max(0.0, min(1.0, z / 1.2)) * 0.6 + paint_rng.uniform(-0.15, 0.3)
+                gt.paint(bm, f, HEMP_LEAF[1].lerp(HEMP_LEAF[2], k) if k > 0 else HEMP_LEAF[1].lerp(HEMP_LEAF[0], -k * 2))
+        for f in low:
+            if f.is_valid:
+                gt.paint(bm, f, LEAF[1].lerp(LEAF[2] if paint_rng.random() < 0.5 else LEAF[0], paint_rng.uniform(0.1, 0.7)))
+        stages.append(bm)
+    return stages
+
+
+SPECIES = [("Flax", flax, 3, 201), ("Hemp", hemp, 3, 211)]
 PARTS = ("", "_Half", "_Empty")
 
 
