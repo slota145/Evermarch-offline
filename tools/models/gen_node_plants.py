@@ -486,7 +486,108 @@ def cotton(seed):
     return stages
 
 
-SPECIES = [("Flax", flax, 3, 201), ("Hemp", hemp, 3, 211), ("Cotton", cotton, 3, 221)]
+# --- T4 silver nettle ---------------------------------------------------------------------
+NE_STEM = (V((0.24, 0.16, 0.24)), V((0.37, 0.26, 0.36)), V((0.52, 0.39, 0.50)))
+NE_LEAF = (V((0.35, 0.42, 0.44)), V((0.57, 0.63, 0.63)), V((0.80, 0.84, 0.83)))
+NE_TASSEL = (V((0.60, 0.66, 0.62)), V((0.78, 0.83, 0.79)), V((0.92, 0.95, 0.92)))
+NE_SOIL = (V((0.38, 0.31, 0.26)), V((0.53, 0.44, 0.37)), V((0.66, 0.57, 0.48)))
+
+
+def nettle_leaf(bm, rng, root, out, size):
+    """A heart-shaped saw-toothed leaf: two halves folded down from the midrib, big teeth on the edge.
+    Returns its faces (a fan around a point on the midrib)."""
+    d = out.normalized()
+    side = V((-d.y, d.x, 0.0)).normalized()
+    droop = size * rng.uniform(0.45, 0.7)
+
+    def at(t, w):
+        return root + d * size * 1.3 * t + side * size * w - UP * (droop * t * t + abs(w) * size * 0.3)
+
+    hub = bm.verts.new(at(0.45, 0.0) + UP * size * 0.03)
+    start = bm.verts.new(at(0.0, 0.0))
+    tip = bm.verts.new(at(1.0, 0.0))
+    faces = []
+    for sign in (1, -1):
+        rim = [start]
+        for t, w in ((0.06, 0.36), (0.34, 0.43), (0.45, 0.28), (0.66, 0.31), (0.76, 0.15)):
+            rim.append(bm.verts.new(at(t + rng.uniform(-0.02, 0.02), sign * w * rng.uniform(0.9, 1.1))))
+        rim.append(tip)
+        for a, b in zip(rim, rim[1:]):
+            faces.append(bm.faces.new((hub, b, a) if sign > 0 else (hub, a, b)))
+    return faces
+
+
+def nettle(seed):
+    """Returns (full, half, empty) bmeshes of one silver nettle clump: dark purple stems arching out
+    like a fountain, crossed pairs of frosted saw-toothed leaves, drooping silver tassels."""
+    stages = []
+    for stage in ("full", "half", "empty"):
+        rng = random.Random(seed)
+        bm = bmesh.new()
+        paint_rng = random.Random(seed * 7 + 4)
+        paint_all(bm, soil_patch(bm, rng, 0.45), NE_SOIL, paint_rng, 0.12, 0.6)
+        cut_dir = rng.uniform(0, math.tau)
+        count = rng.choice((7, 8))
+        stems, cuts, leaves, tassels = [], [], [], []
+        for i in range(count):
+            a = i * 2.39996 + rng.uniform(-0.3, 0.3)
+            rad = 0.22 * math.sqrt((i + 0.5) / count)
+            base = gt.polar(a, rad, 0.05)
+            out = gt.polar(a, 1.0, 0.0)
+            height = rng.uniform(0.85, 1.12) * (1.0 - 0.15 * rad / 0.22)
+            lean = rad * rng.uniform(1.3, 2.0) + 0.03
+            top = base + out * lean + UP * height
+            mid = base + out * lean * 0.15 + UP * height * 0.55
+            rot = rng.uniform(0, math.tau)
+            st = random.Random(seed * 131 + i)
+            is_cut = stage == "empty" or (stage == "half" and math.cos(a - cut_dir) > -0.1)
+            if is_cut:
+                h = st.uniform(0.14, 0.32)
+                walls, cap = stem(bm, [base, base + (mid - base).normalized() * h], 0.03, 0.026, 4, rot)
+                stems += walls
+                cuts.append(cap)
+                continue
+            walls, cap = stem(bm, gt.bezier(base, mid, top, 3), 0.023, 0.012, 4, rot)
+            stems += walls + [cap]
+            levels = 5
+            turn = st.uniform(0, math.tau)
+            for j in range(levels):  # crossed pairs of leaves, big below and small above
+                t = 0.2 + 0.78 * j / (levels - 1)
+                p = base.lerp(mid, t).lerp(mid.lerp(top, t), t)
+                size = (0.40 - 0.2 * t) * st.uniform(0.9, 1.1)
+                for half_turn in (0.0, math.pi):
+                    la = turn + j * math.pi / 2 + half_turn + st.uniform(-0.25, 0.25)
+                    leaves += nettle_leaf(bm, st, p, gt.polar(la, 1.0, 0.35), size)
+                    if j >= 2 and st.random() < 0.55:  # a tassel of seed beads hanging from the upper pairs
+                        d = gt.polar(la + st.uniform(-0.5, 0.5), 1.0, 0.0)
+                        p1 = p + d * 0.07 - UP * 0.04
+                        p2 = p1 + d * 0.04 - UP * st.uniform(0.2, 0.32)
+                        walls, cap = stem(bm, [p, p1, p2], 0.02, 0.011, 3, 0.0)
+                        tassels += walls + [cap]
+        sprout = random.Random(seed * 7 + 2)
+        for _ in range(4):  # small silver seedlings on the soil
+            c = gt.polar(sprout.uniform(0, math.tau), sprout.uniform(0.28, 0.4), 0.05)
+            turn = sprout.uniform(0, math.tau)
+            for k in range(4):
+                leaves += nettle_leaf(bm, sprout, c, gt.polar(turn + k * math.pi / 2, 1.0, 0.5), sprout.uniform(0.08, 0.11))
+        if stage == "empty":  # a couple of leaves left lying by the patch
+            lie = random.Random(seed * 7 + 3)
+            for _ in range(2):
+                a = lie.uniform(0, math.tau)
+                leaves += nettle_leaf(bm, lie, gt.polar(a, lie.uniform(0.42, 0.5), 0.04), gt.polar(a + lie.uniform(-1, 1), 1.0, 0.0), 0.2)
+        paint_all(bm, stems, NE_STEM, paint_rng, 0.1, 0.3)
+        paint_all(bm, cuts, STRAW, paint_rng, 0.05, 0.9, 1.08)
+        paint_all(bm, tassels, NE_TASSEL, paint_rng, 0.08, 0.4)
+        bm.normal_update()
+        for f in leaves:  # frosted where they face the sky or the sun, teal-grey in the folds
+            if f.is_valid:
+                n = f.normal if f.normal.z >= 0 else -f.normal
+                gt.paint(bm, f, shade(NE_LEAF, n, paint_rng, 0.12, 0.45))
+        stages.append(bm)
+    return stages
+
+
+SPECIES = [("Flax", flax, 3, 201), ("Hemp", hemp, 3, 211), ("Cotton", cotton, 3, 221), ("Nettle", nettle, 3, 231)]
 PARTS = ("", "_Half", "_Empty")
 
 
