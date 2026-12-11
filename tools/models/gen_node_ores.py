@@ -602,7 +602,7 @@ def silverite(seed):
                 metal += prism(bm, bits, c, V((bits.uniform(-0.6, 0.6), bits.uniform(-0.6, 0.6), 1)),
                                bits.uniform(0.018, 0.026), bits.uniform(0.03, 0.05))
         else:
-            gap = 0.085
+            gap = 0.07
             for i in range(n):
                 a0 = cuts[i]
                 a1 = cuts[(i + 1) % n] + (math.tau if i == n - 1 else 0.0)
@@ -610,7 +610,7 @@ def silverite(seed):
                 out = gt.polar(mid, 1.0, 0.0)
                 h = height * rng.uniform(0.92, 1.0)
                 # Light vein rock under the cobbles: shows as pale silver seams between them.
-                core = split_piece(bm, rng, a0, a1, radius * 0.95, h * 0.95)
+                core = split_piece(bm, rng, a0, a1, radius * 0.89, h * 0.89)
                 cobbles = []
 
                 def at(a, t, k):
@@ -629,14 +629,17 @@ def silverite(seed):
                         ta = t0 + (0.03 + rng.uniform(-0.035, 0.035) if row else 0.0)  # uneven rows
                         tb = t1 - 0.03 + rng.uniform(-0.035, 0.035)
                         am, tm = (lo + hi) / 2, (ta + tb) / 2
-                        pts = [at(a, t, rng.uniform(0.975, 1.0)) for a in (lo, hi) for t in (ta, tb)]
-                        pts += [at(a, t, rng.uniform(1.0, 1.03)) for a, t in ((am, ta), (am, tb), (lo, tm), (hi, tm))]
-                        pts.append(at(am + rng.uniform(-0.05, 0.05), tm, rng.uniform(1.04, 1.08)))
-                        pts += [at(a, t, 0.86) for a in (lo, hi) for t in (ta, tb)]
+                        # A pillow: low corners and edges curving down into the grooves, a high middle.
+                        pts = [at(a, t, rng.uniform(0.9, 0.925)) for a in (lo, hi) for t in (ta, tb)]
+                        pts += [at(a, t, rng.uniform(0.95, 0.97)) for a, t in ((am, ta), (am, tb), (lo, tm), (hi, tm))]
+                        pts += [at(am + (a - am) * 0.55, tm + (t - tm) * 0.55, rng.uniform(1.03, 1.05))
+                                for a in (lo, hi) for t in (ta, tb)]
+                        pts.append(at(am + rng.uniform(-0.04, 0.04), tm, rng.uniform(1.07, 1.1)))
+                        pts += [at(a, t, 0.82) for a in (lo, hi) for t in (ta, tb)]
                         cobbles += go.hull(bm, pts)
                 verts = list({v for f in core + cobbles for v in f.verts})
                 for v in verts:  # pieces lean apart: pushed out, more at the top
-                    v.co += out * (gap + v.co.z * 0.09)
+                    v.co += out * (gap + v.co.z * 0.21)
                 bm.normal_update()
                 for f in core:
                     broken = f.normal.dot(out) < -0.2 and f.normal.z < 0.8
