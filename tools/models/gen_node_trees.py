@@ -410,7 +410,153 @@ def yew(seed):
     return tree, stump
 
 
-SPECIES = [("Birch", birch, 3, 31), ("Pine", pine, 3, 41), ("Yew", yew, 3, 61)]
+# --- T5 ironwood (ref_drzewo_t5_zelazodrzew.jpg) ------------------------------------------------
+IRON_POD = {"light": V((0.74, 0.50, 0.33)), "mid": V((0.39, 0.44, 0.27)), "dark": V((0.21, 0.24, 0.16))}
+IRON_BARK = {"light": V((0.44, 0.47, 0.53)), "mid": V((0.30, 0.33, 0.38)), "dark": V((0.18, 0.20, 0.24))}
+IRON_RUST = V((0.50, 0.29, 0.17))
+IRON_CUT = (V((0.70, 0.47, 0.32)), V((0.50, 0.30, 0.20))) # copper sapwood, darker heart
+IRON_STUMP_H = 0.6
+
+
+def pod(bm, rng, centre, radius, pal, tilt):
+    """A faceted leaf pod shaped like a drop: round below, pointed on top, coppery where the light falls."""
+    made = bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
+    spin = rng.uniform(0.0, math.tau)
+    cs, sn = math.cos(spin), math.sin(spin)
+    for v in made["verts"]:
+        d = v.co.normalized()
+        bump = 1.0 + rng.uniform(-0.07, 0.07)
+        if d.z > 0.0:
+            w, z = 1.0 - 0.7 * d.z ** 1.3, d.z * radius * 2.0 # tapering to a point
+        else:
+            w, z = 1.0, d.z * radius * 1.1
+        x, y = d.x * radius * w * bump, d.y * radius * w * bump
+        v.co = centre + V((x * cs - y * sn, x * sn + y * cs, z * bump)) + tilt * max(0.0, z)
+    bm.normal_update()
+    shade = rng.uniform(0.92, 1.06)
+    for f in {f for v in made["verts"] for f in v.link_faces}:
+        n = f.normal if f.normal.dot(f.calc_center_median() - centre) >= 0.0 else -f.normal
+        k = 0.6 * n.dot(gt.SUN) + 0.3 * n.z + 0.25 * (f.calc_center_median().z - centre.z) / radius - 0.55 # the core is the shade between the leaves
+        k = max(-1.0, min(1.0, k + rng.uniform(-0.12, 0.12)))
+        c = pal["mid"].lerp(pal["light"], k) if k > 0.0 else pal["mid"].lerp(pal["dark"], -k)
+        gt.paint(bm, f, c * shade)
+
+
+def pod_surface(d, radius):
+    """Point and outward normal of the drop shape (pod) in direction d, relative to its centre."""
+    if d.z > 0.0:
+        w, zs = 1.0 - 0.7 * d.z ** 1.3, radius * 2.0
+    else:
+        w, zs = 1.0, radius * 1.1
+    a = radius * max(w, 0.08)
+    p = V((d.x * a, d.y * a, d.z * zs))
+    n = V((p.x / (a * a), p.y / (a * a), p.z / (zs * zs))).normalized()
+    return p, n
+
+
+def pod_leaves(bm, rng, centre, radius, count, tilt, pal):
+    """Flat leaves laid on a pod like on the other crowns (tips out and down), coppery in the light."""
+    for _ in range(count):
+        d = V((rng.gauss(0.0, 1.0), rng.gauss(0.0, 1.0), rng.gauss(0.2, 0.8))).normalized()
+        q, n = pod_surface(d, radius)
+        p = centre + q * rng.uniform(1.0, 1.05) + tilt * max(0.0, q.z)
+        g = V((rng.gauss(0.0, 0.6), rng.gauss(0.0, 0.6), -1.0))
+        g = (g - n * g.dot(n)).normalized()
+        side = n.cross(g)
+        size = radius * rng.uniform(0.32, 0.44) * (0.75 if d.z > 0.6 else 1.0)
+        width = size * rng.uniform(0.55, 0.75)
+        base = bm.verts.new(p - g * size * 0.5 - n * 0.02)
+        left = bm.verts.new(p - side * width * 0.5 + n * size * 0.08)
+        tip = bm.verts.new(p + g * size * 0.55 + n * size * rng.uniform(0.08, 0.18))
+        right = bm.verts.new(p + side * width * 0.5 + n * size * 0.08)
+        k = 0.6 * n.dot(gt.SUN) + 0.3 * n.z + 0.3 * q.z / radius - 0.02 + rng.uniform(-0.25, 0.25)
+        k = max(-1.0, min(1.0, k))
+        c = pal["mid"].lerp(pal["light"], k) if k > 0.0 else pal["mid"].lerp(pal["dark"], -k)
+        gt.paint(bm, bm.faces.new((base, left, tip)), c)
+        gt.paint(bm, bm.faces.new((base, tip, right)), c * 0.93)
+
+
+def cracks(bm, rng, pts, radii, z0, z1, count, color, top=1e9):
+    """Thin rusty cracks between the bark plates: tall zigzag strips just off the bark."""
+    for _ in range(count):
+        z = rng.uniform(z0, z1)
+        a = rng.uniform(0.0, math.tau)
+        h = min(rng.uniform(0.35, 0.7), top - z)
+        prev = None
+        for i in range(3):
+            zz = z + h * i / 2.0
+            c, r = trunk_at(pts, radii, zz)
+            aa = a + rng.uniform(-0.12, 0.12)
+            d = gt.polar(aa, r * 1.05 + 0.01, 0.0)
+            side = gt.polar(aa + math.pi / 2, 0.025, 0.0)
+            pair = (bm.verts.new(c + d - side), bm.verts.new(c + d + side))
+            if prev:
+                for tri in ((prev[0], prev[1], pair[1]), (prev[0], pair[1], pair[0])):
+                    gt.paint(bm, bm.faces.new(tri), color * rng.uniform(0.85, 1.05))
+            prev = pair
+
+
+def ironwood(seed):
+    """Stern ironwood, ~9 m, narrow: a massive slate-blue trunk of angular plates with rusty cracks, wedge
+    roots, stiff limbs rising in a V to 7 faceted drop-shaped pods (olive, copper on top)."""
+    lay = random.Random(seed)
+    height = lay.uniform(8.6, 9.2)
+    fork = height * lay.uniform(0.44, 0.5)
+    lean = gt.polar(lay.uniform(0.0, math.tau), lay.uniform(0.05, 0.15), 0.0)
+    flat = (V((1.0, 0.0, 0.0)), V((0.0, 1.0, 0.0)))
+    zs = [-0.05, 0.3, IRON_STUMP_H, 1.3, 2.6, fork, height * 0.72]
+    trunk = [lean * (z / height) + V((0.0, 0.0, z)) for z in zs]
+    trunk_r = [0.85, 0.6, 0.52, 0.45, 0.39, 0.32, 0.17]
+
+    start = lay.uniform(0.0, math.tau)
+    pr = lay.uniform(0.82, 0.9)
+    pods = [(trunk[-1] + V((0.0, 0.0, height - 2.0 * pr - trunk[-1].z)), pr)] # the top pod, biggest
+    for row, (z, n, reach) in enumerate(((height * 0.69, 3, 1.1), (height * 0.54, 3, 1.7))):
+        a0 = start + row * math.pi / 3 + lay.uniform(-0.2, 0.2)
+        for k in range(n):
+            a = a0 + math.tau * k / n + lay.uniform(-0.25, 0.25)
+            pods.append((gt.polar(a, reach * lay.uniform(0.92, 1.08), z + lay.uniform(-0.25, 0.25)),
+                         lay.uniform(0.7, 0.78)))
+    roots = []
+    for k in range(lay.choice((4, 5))):
+        a = start + math.tau * k / 4.5 + lay.uniform(-0.25, 0.25)
+        reach = lay.uniform(1.3, 1.6)
+        end = gt.polar(a, reach, 0.0)
+        roots.append(([gt.polar(a, 0.45, 0.24), gt.polar(a, 0.9, 0.08), end + V((0.0, 0.0, 0.05)), end + gt.polar(a, 0.18, -0.04)],
+                      [0.3, 0.2, 0.09, 0.0]))
+
+    def build_roots(bm):
+        rr = random.Random(seed + 1000)
+        for pts, radii in roots:
+            gt.limb(bm, rr, pts, radii, 4, rough=0.04, pal=IRON_BARK) # square wedges
+
+    tree = bmesh.new()
+    rng = random.Random(seed + 2000)
+    gt.limb(tree, rng, trunk + [pods[0][0]], trunk_r + [0.0], 7, twist=0.1, rough=0.06, squash=flat, pal=IRON_BARK)
+    build_roots(tree)
+    cracks(tree, rng, trunk, trunk_r, 0.25, fork - 0.6, 16, IRON_RUST)
+    for centre, r in pods[1:]:
+        c, _ = trunk_at(trunk, trunk_r, min(fork, centre.z - 1.6))
+        end = centre + V((0.0, 0.0, -r * 0.6))
+        knee = c.lerp(end, 0.55) + V((0.0, 0.0, -0.15)) # stiff: almost straight
+        gt.limb(tree, rng, [c, knee, end, centre], [0.2, 0.14, 0.08, 0.0], 5, rough=0.05, pal=IRON_BARK)
+    for centre, r in pods:
+        tilt = V((rng.uniform(-0.12, 0.12), rng.uniform(-0.12, 0.12), 0.0)) # pods lean a little
+        pod(tree, rng, centre, r * 0.94, IRON_POD, tilt)
+        pod_leaves(tree, rng, centre, r * 0.97, int(75 * r), tilt, IRON_POD)
+
+    stump = bmesh.new()
+    rng = random.Random(seed + 3000)
+    c, r = trunk_at(trunk, trunk_r, IRON_STUMP_H)
+    low = [p for p in trunk if p.z < IRON_STUMP_H - 0.15]
+    gt.limb(stump, rng, low + [c - V((0.0, 0.0, 0.12)), c, c + V((0.0, 0.0, 0.001))],
+            trunk_r[:len(low)] + [r, r, r], 7, twist=0.1, rough=0.04, squash=flat, pal=IRON_BARK)
+    build_roots(stump)
+    cut_top(stump, rng, c + V((0.0, 0.0, 0.005)), r * 0.98, 7, IRON_CUT)
+    return tree, stump
+
+
+SPECIES = [("Birch", birch, 3, 31), ("Pine", pine, 3, 41), ("Yew", yew, 3, 61), ("Ironwood", ironwood, 3, 71)]
 
 
 def main():
