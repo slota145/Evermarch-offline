@@ -581,7 +581,7 @@ def silverite(seed):
     for stage in ("full", "half", "empty"):
         rng = random.Random(seed)
         bm = bmesh.new()
-        rock, fresh, metal = [], [], []
+        rock, fresh, metal, veins = [], [], [], []
         rot = rng.uniform(0, math.tau)
         n = 2 if rng.random() < 0.5 else 3
         cuts = [rot + i * math.tau / n + rng.uniform(-0.12, 0.12) for i in range(n)]
@@ -606,16 +606,42 @@ def silverite(seed):
             for i in range(n):
                 a0 = cuts[i]
                 a1 = cuts[(i + 1) % n] + (math.tau if i == n - 1 else 0.0)
-                mid = (a0 + a1) / 2
-                faces = split_piece(bm, rng, a0, a1, radius, height * rng.uniform(0.92, 1.0))
-                verts = list({v for f in faces for v in f.verts})
+                mid, span = (a0 + a1) / 2, a1 - a0
                 out = gt.polar(mid, 1.0, 0.0)
+                h = height * rng.uniform(0.92, 1.0)
+                # Light vein rock under the cobbles: shows as pale silver seams between them.
+                core = split_piece(bm, rng, a0, a1, radius * 0.95, h * 0.95)
+                cobbles = []
+
+                def at(a, t, k):
+                    return gt.polar(a, radius * math.cos(t * math.pi / 2) * k, h * math.sin(t * math.pi / 2) * k)
+
+                # Rounded tiles following the dome, row by row; the grooves between them show the vein rock.
+                rows = [(0.0, 0.36, 0.8), (0.36, 0.7, 1.1), (0.7, 0.96, 2.2)]
+                for row, (t0, t1, per) in enumerate(rows):
+                    count = max(1, round(span / per))
+                    edges = [a0 + span * k / count + (rng.uniform(-0.07, 0.07) if 0 < k < count else 0.0)
+                             for k in range(count + 1)]
+                    for k in range(count):
+                        ring_r = radius * math.cos((t0 + t1) / 2 * math.pi / 2)
+                        ma = 0.035 / max(ring_r, 0.15)  # groove: about 3.5 cm each side
+                        lo, hi = edges[k] + ma, edges[k + 1] - ma
+                        ta = t0 + (0.03 + rng.uniform(-0.035, 0.035) if row else 0.0)  # uneven rows
+                        tb = t1 - 0.03 + rng.uniform(-0.035, 0.035)
+                        am, tm = (lo + hi) / 2, (ta + tb) / 2
+                        pts = [at(a, t, rng.uniform(0.975, 1.0)) for a in (lo, hi) for t in (ta, tb)]
+                        pts += [at(a, t, rng.uniform(1.0, 1.03)) for a, t in ((am, ta), (am, tb), (lo, tm), (hi, tm))]
+                        pts.append(at(am + rng.uniform(-0.05, 0.05), tm, rng.uniform(1.04, 1.08)))
+                        pts += [at(a, t, 0.86) for a in (lo, hi) for t in (ta, tb)]
+                        cobbles += go.hull(bm, pts)
+                verts = list({v for f in core + cobbles for v in f.verts})
                 for v in verts:  # pieces lean apart: pushed out, more at the top
                     v.co += out * (gap + v.co.z * 0.09)
                 bm.normal_update()
-                for f in faces:
+                for f in core:
                     broken = f.normal.dot(out) < -0.2 and f.normal.z < 0.8
-                    (fresh if broken else rock).append(f)
+                    (fresh if broken else veins).append(f)
+                rock += cobbles
             # Crystals growing out of the cracks, tallest in the middle, shorter towards the rim.
             grow = random.Random(seed * 7 + 1)
             spots = [(V((0, 0, height * 0.72)), 1.0)]
@@ -654,6 +680,9 @@ def silverite(seed):
                 if rng.random() < 0.2:
                     col = col.lerp(AG_LAVENDER, 0.45)
                 gt.paint(bm, f, col)
+        for f in veins:
+            if f.is_valid:
+                gt.paint(bm, f, shade(AG_METAL, f.normal, 0.06, rng, top=0.5) * 0.93)
         stages.append(bm)
     return stages
 
