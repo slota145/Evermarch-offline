@@ -86,10 +86,11 @@
   "_max_tier": "Highest monster tier (monsters with min_tier above a camp's tier are skipped).",
   "max_tier": 6
  },
- "_biomes": "terraces: how many plateau levels pile up; hills: small bumps (m); mountains/water: share of impassable rock/water; density: resource nodes per sector. fences: {kind, chance} of a fence run per stretch of road (visuals.json fence_runs); signs: decor kind of signposts (default signpost).",
+ "_biomes": "terraces: how many plateau levels pile up; hills: small bumps (m); mountains/water: share of impassable rock/water; density: resource nodes per sector. ruins: {kind, chance} of a ruin site per sector (visuals.json ruin_sites); fences: {kind, chance} of a fence run per stretch of road (visuals.json fence_runs); signs: decor kind of signposts (default signpost).",
  "biomes": {
   "G": {
    "id": "glade",
+   "ruins": {"kind": "ruin", "chance": 0.3},
    "ground": "5f9039",
    "ground2": "77a243",
    "layers": ["grass", "grass"],
@@ -109,7 +110,8 @@
    "monsters": {
     "wolf": 1,
     "boar": 2,
-    "deer": 2
+    "deer": 2,
+    "hare": 2
    },
    "fences": {"kind": "fence", "chance": 0.5},
    "decor": {
@@ -126,6 +128,7 @@
   },
   "F": {
    "id": "forest",
+   "ruins": {"kind": "ruin", "chance": 0.25},
    "ground": "4a7a34",
    "ground2": "3c6a2e",
    "layers": ["moss", "grass"],
@@ -147,6 +150,7 @@
     "boar": 1,
     "bandit": 1,
     "deer": 2,
+    "hare": 1,
     "bear": 1
    },
    "fences": {"kind": "fence", "chance": 0.2},
@@ -164,6 +168,7 @@
   },
   "H": {
    "id": "highlands",
+   "ruins": {"kind": "ruin", "chance": 0.4},
    "ground": "7a7650",
    "ground2": "6c6646",
    "layers": ["grass", "rock"],
@@ -199,6 +204,7 @@
   },
   "S": {
    "id": "snow",
+   "ruins": {"kind": "ruin_snow", "chance": 0.2},
    "water_look": "ice",
    "ground": "b4bec8",
    "ground2": "a2adb8",
@@ -231,6 +237,7 @@
   },
   "W": {
    "id": "swamp",
+   "ruins": {"kind": "ruin", "chance": 0.15},
    "water_look": "swamp",
    "ground": "4c5c34",
    "ground2": "58673a",
@@ -267,6 +274,7 @@
   },
   "D": {
    "id": "desert",
+   "ruins": {"kind": "ruin_sand", "chance": 0.35},
    "water_look": "oasis",
    "ground": "beaaa2",
    "map_color": "d8b98c",

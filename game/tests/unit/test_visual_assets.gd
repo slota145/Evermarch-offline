@@ -43,6 +43,8 @@ func test_monster_model_files_and_clips() -> void:
 		for f: Variant in m.get("models", []):
 			assert_true(FileAccess.file_exists("res://assets/animals/" + str(f)), "%s: %s" % [shape, f])
 		var anims: Dictionary = m.get("anims", {})
+		if anims.is_empty():
+			continue # modelled, not animated yet (animals from tools/models/gen_animals.py)
 		for k: String in ["idle", "walk", "run", "attack"]:
 			assert_true(anims.has(k), "%s anim %s" % [shape, k])
 

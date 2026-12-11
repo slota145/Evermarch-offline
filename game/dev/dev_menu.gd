@@ -85,6 +85,7 @@ const SECTIONS := [
 		["Do dzików T2", "tpcamp boar 2"],
 		["Do bandytów T3", "tpcamp bandit 3"],
 		["Do jeleni", "tpcamp deer"],
+		["Do zajęcy", "tpcamp hare"],
 		["Do niedźwiedzi T4", "tpcamp bear 4"],
 		["Do hersztów T5", "tpcamp bandit_warrior 5"],
 		["Zabij potwory obok", "killnear"],
@@ -99,6 +100,7 @@ const SECTIONS := [
 		["Pustynia (A5)", "tpsector A5"],
 		["Wyżyny (B4)", "tpsector B4"],
 		["Dzikie obozy obok", "camps"],
+		["Do ruin (najbliższe)", "tpruin"],
 	]],
 	["Miasta, wierzchowce, karawany", [
 		["Do Świtogrodu", "tpcity dawnhold"],

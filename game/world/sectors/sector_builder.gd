@@ -78,6 +78,7 @@ static var signposts: Dictionary = {}
 ## [{monster, pos}], wild ones and those around cities. Set before the streamer starts.
 static var camp_looks: Dictionary = {}
 static var camps: Array[Dictionary] = []
+static var ruin_sites: Dictionary = {} # visuals.json ruin_sites
 const MODEL_ROOT := "res://assets/nature/"
 
 
@@ -326,6 +327,7 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 	_signposts(map, rect, seed_value, decor, solids)
 	var fires := PackedVector3Array()
 	_camp_props(map, rect, seed_value, decor, solids, fence_solids, fires)
+	_ruins(map, s, rect, seed_value, decor, solids)
 	var water_types := PackedColorArray()
 	if water:
 		water_types.resize((WATER_GRID + 1) * (WATER_GRID + 1))
@@ -841,37 +843,7 @@ static func _camp_props(map: WorldMap, rect: Rect2, seed_value: int, decor: Dict
 			continue
 		rng.seed = hash([seed_value, "camp", roundi(c.x), roundi(c.z)])
 		var snow := str(map.biome_at(c).get("id", "")) == "snow"
-		var taken: Array[Vector3] = []
-		for piece: Dictionary in layout.get("pieces", []):
-			var counts: Array = piece.get("count", [1, 1])
-			var r: Array = piece.get("r", [0, 0])
-			for k in rng.randi_range(int(counts[0]), int(counts[1])):
-				# A few tries for a free, walkable spot not on top of another piece.
-				var spot := Vector3.INF
-				var room := float(piece.get("collide", 0.5)) + 0.8
-				for attempt in 8:
-					var a := rng.randf() * TAU
-					var d := rng.randf_range(float(r[0]), float(r[1]))
-					var q := c + Vector3(cos(a), 0, sin(a)) * d
-					var free := map.is_walkable(q) and map.road_distance(Vector2(q.x, q.z)) > CAMP_ROAD_CLEAR
-					for t in taken:
-						if Vector2(t.x - q.x, t.z - q.z).length() < room + t.y:
-							free = false
-							break
-					if free:
-						spot = q
-						break
-				var turn := rng.randf() * TAU
-				if spot == Vector3.INF:
-					continue
-				taken.append(Vector3(spot.x, room, spot.z))
-				var face := str(piece.get("face", "random"))
-				var to_c := Vector2(c.x - spot.x, c.z - spot.z)
-				if face != "random" and to_c.length() > 0.1:
-					# Model +Z towards the camp ("out": away), a little off.
-					var z := to_c.normalized() * (1.0 if face == "center" else -1.0)
-					turn = atan2(z.x, z.y) + rng.randf_range(-0.25, 0.25)
-				_camp_piece(map, rect, decor, solids, fires, piece, spot, turn, snow)
+		_scatter_pieces(map, rect, rng, c, layout.get("pieces", []), "", decor, solids, fires, snow)
 		var wall: Dictionary = layout.get("wall", {})
 		if wall.is_empty():
 			continue
@@ -908,8 +880,92 @@ static func _camp_props(map: WorldMap, rect: Rect2, seed_value: int, decor: Dict
 				_camp_piece(map, rect, decor, solids, fires, {"kind": kind, "model": int(wall["banner"]), "collide": 0.25}, b, rng.randf() * TAU, snow)
 
 
+## Pieces of a camp or ruin site round c (see visuals.json camp_looks / ruin_sites): a few tries
+## each for a free walkable spot off roads, not on top of another piece. `kind` fills pieces without one.
+static func _scatter_pieces(map: WorldMap, rect: Rect2, rng: RandomNumberGenerator, c: Vector3, pieces: Array,
+		kind: String, decor: Dictionary, solids: PackedFloat32Array, fires: PackedVector3Array, snow: bool) -> void:
+	var taken: Array[Vector3] = []
+	for piece: Dictionary in pieces:
+		var counts: Array = piece.get("count", [1, 1])
+		var r: Array = piece.get("r", [0, 0])
+		var room := float(piece.get("room", float(piece.get("collide", 0.5)) + 0.8))
+		for k in rng.randi_range(int(counts[0]), int(counts[1])):
+			var spot := Vector3.INF
+			for attempt in 8:
+				var a := rng.randf() * TAU
+				var d := rng.randf_range(float(r[0]), float(r[1]))
+				var q := c + Vector3(cos(a), 0, sin(a)) * d
+				var free := map.is_walkable(q) and map.road_distance(Vector2(q.x, q.z)) > CAMP_ROAD_CLEAR
+				for t in taken:
+					if Vector2(t.x - q.x, t.z - q.z).length() < room + t.y:
+						free = false
+						break
+				if free:
+					spot = q
+					break
+			var turn := rng.randf() * TAU
+			if spot == Vector3.INF:
+				continue
+			taken.append(Vector3(spot.x, room, spot.z))
+			var face := str(piece.get("face", "random"))
+			var to_c := Vector2(c.x - spot.x, c.z - spot.z)
+			if face == "view":
+				# Front (+Z) towards the camera, at most 45 degrees off: walls seen edge-on are lines.
+				turn = rng.randf_range(-PI * 0.25, PI * 0.25)
+			elif face != "random" and to_c.length() > 0.1:
+				# Model +Z towards the centre ("out": away), a little off.
+				var z := to_c.normalized() * (1.0 if face == "center" else -1.0)
+				turn = atan2(z.x, z.y) + rng.randf_range(-0.25, 0.25)
+			var p := piece
+			if not piece.has("kind"):
+				p = piece.duplicate()
+				p["kind"] = kind
+			_camp_piece(map, rect, decor, solids, fires, p, spot, turn, snow)
+
+
+## Centre of the ruin site of sector s, or Vector3.INF (pure: the dev command finds sites with it).
+## Sites stay inside their sector, so neighbouring sectors need not know about them.
+static func ruin_site(map: WorldMap, s: Vector2i, seed_value: int) -> Vector3:
+	if ruin_sites.is_empty():
+		return Vector3.INF
+	var rect := map.sector_rect(s)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([seed_value, "ruins", s.x, s.y])
+	var centre := rect.get_center()
+	var ruins: Dictionary = map.biome_at(Vector3(centre.x, 0, centre.y)).get("ruins", {})
+	if ruins.is_empty() or rng.randf() >= float(ruins.get("chance", 0.0)):
+		return Vector3.INF
+	var inset := float(ruin_sites.get("inset", 20.0))
+	for attempt in 12:
+		var q := Vector3(rng.randf_range(rect.position.x + inset, rect.end.x - inset), 0,
+				rng.randf_range(rect.position.y + inset, rect.end.y - inset))
+		if not map.is_walkable(q) or map.road_distance(Vector2(q.x, q.z)) < float(ruin_sites.get("road_clear", 12.0)) \
+				or map.city_distance(q) < float(ruin_sites.get("city_clear", 70.0)) or _in_camp(Vector2(q.x, q.z), 14.0) \
+				or _near_water(map, q.x, q.z, 6.0):
+			continue
+		q.y = map.height_at(q.x, q.z)
+		return q
+	return Vector3.INF
+
+
+static func _ruins(map: WorldMap, s: Vector2i, rect: Rect2, seed_value: int, decor: Dictionary,
+		solids: PackedFloat32Array) -> void:
+	var c := ruin_site(map, s, seed_value)
+	if c == Vector3.INF:
+		return
+	var layouts: Array = ruin_sites.get("layouts", [])
+	if layouts.is_empty():
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([seed_value, "ruin_layout", s.x, s.y])
+	var layout: Dictionary = layouts[rng.randi() % layouts.size()]
+	var biome := map.biome_at(c)
+	var kind := str(biome.get("ruins", {}).get("kind", "ruin"))
+	_scatter_pieces(map, rect, rng, c, layout.get("pieces", []), kind, decor, solids, PackedVector3Array(), false)
+
+
 ## True when a point lies inside a walled camp (road fences keep out).
-static func _in_camp(q: Vector2) -> bool:
+static func _in_camp(q: Vector2, margin: float = 3.0) -> bool:
 	if camps.is_empty():
 		return false
 	var looks: Dictionary = camp_looks.get("monsters", {})
@@ -919,7 +975,7 @@ static func _in_camp(q: Vector2) -> bool:
 		if absf(c.x - q.x) > 30.0 or absf(c.z - q.y) > 30.0:
 			continue
 		var layout: Dictionary = layouts.get(str(looks.get(str(camp["monster"]), "")), {})
-		var reach := float(layout.get("wall", {}).get("r", 6.0)) + 3.0
+		var reach := float(layout.get("wall", {}).get("r", 6.0)) + margin
 		if Vector2(c.x, c.z).distance_to(q) < reach:
 			return true
 	return false
@@ -935,9 +991,13 @@ static func _camp_piece(map: WorldMap, rect: Rect2, decor: Dictionary, solids: P
 	var p := Vector3(q.x, map.height_at(q.x, q.z) - 0.05, q.z)
 	var basis := Basis(Vector3.UP, turn)
 	_add_decor(decor, "%s#%d" % [kind, int(piece.get("model", 0))], Transform3D(basis.scaled(Vector3.ONE * float(piece.get("scale", 1.0))), p))
+	var scale := float(piece.get("scale", 1.0))
 	var radius := float(piece.get("collide", 0.0))
 	if radius > 0.0:
-		solids.append_array([p.x, p.y, p.z, radius])
+		solids.append_array([p.x, p.y, p.z, radius * scale])
+	for o: Array in piece.get("solids", []): # [x, z, radius] in the model's own space (walls, arches)
+		var w := p + basis * (Vector3(float(o[0]), 0, float(o[1])) * scale)
+		solids.append_array([w.x, p.y, w.z, float(o[2]) * scale])
 	if piece.has("fire"):
 		var f: Array = piece["fire"]
 		fires.append(p + basis * Vector3(float(f[0]), float(f[1]), float(f[2])))

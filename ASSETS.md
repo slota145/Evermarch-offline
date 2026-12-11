@@ -11,6 +11,7 @@ zmieniać i rozpowszechniać, także komercyjnie, bez podawania autora. Mimo to 
 | `assets/animals/` | Ultimate Animated Animal Pack | Quaternius | CC0 1.0 | https://quaternius.com/packs/ultimateanimatedanimals.html | Wilk, łania, jeleń; glTF z osadzonymi danymi przepakowany do `.glb` (bez zmian w siatkach i animacjach) |
 
 Własne modele (nie z paczek):
+- `assets/animals/hare.glb`: zając, generator `tools/models/gen_animals.py` (referencja autora `concept-art/referencje/ref_zwierze_t1_zajac_a.jpg`, `_b.jpg`).
 - `assets/models/ore_node.glb`: żyła rudy, generator `tools/models/gen_ore_node.py`.
 - `assets/models/held_items.glb`: siekiery, kilofy, sierpy, miecze, sztylety, tarcze, pochodnie, księgi, topory bojowe, młoty, włócznie, łuki i kusze T1–T6 w dłoniach postaci, generator `tools/models/gen_held_items.py`
   (praca własna projektu, wzorowana na naszych ikonkach przedmiotów). Zastępują siekierę i kilof z Tripo w `human.glb`.

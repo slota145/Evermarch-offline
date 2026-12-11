@@ -125,7 +125,10 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
 - [ ] Postacie gracza i agentów z animacjami (chód, bieg, atak, zbieranie, śmierć), potwory
   - [x] Wilk i jeleń/łania: animowane modele CC0 (spoczynek, chód, bieg, atak, reakcja na trafienie)
   - [x] Gracz i agenci: model człowieka z Tripo z animacjami (spoczynek, chód, bieg, cios, czar, zbieranie, kopanie, rąbanie, trafienie, śmierć), D-191
-  - [ ] Dzik i niedźwiedź (brak w stylu CC0; np. Tripo, D-188)
+  - [ ] Zwierzęta T1–T6 własne, z kodu w Blenderze (D-299): modele z referencji, potem kości i animacje, potem przemalowania na biomy i przypisanie do tierów
+    - [x] Zając T1: model (`tools/models/gen_animals.py`), w grze na polanach i w lesie, na razie bez animacji
+    - [ ] Jeleń T2, dzik T3, wilk T4, niedźwiedź T5, żubr T6: modele
+    - [ ] Wspólny szkielet czworonoga i animacje (spoczynek, chód, bieg, atak, trafienie, śmierć)
 - [ ] Drzewa, skały, żyły rudy, budynki miasta i stanowiska
   - [x] Ozdoby CC0: skały (zwykłe, z mchem, śnieżne, pustynne), kamyki, powalone kłody, pniaki, krzewy, kwiaty, paprocie, grzyby, kaktusy, lilie wodne; pałki wodne z kodu przy brzegu bagien
   - [x] Drzewa z modeli CC0 (liściaste, sosny, ośnieżone sosny, martwe drzewa) zamiast brył; kora odchudzona w Blenderze (D-189)
@@ -148,7 +151,7 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
   - [x] **Rośliny włókniste wg tieru** (D-274), referencja → model z kodu (`gen_node_plants.py`, 3 stany) → zrzut:
     - [x] T1 len · [x] T2 konopie (D-275) · [x] T3 bawełna (D-276) · [x] T4 srebrna pokrzywa (D-281) · [x] T5 nocny jedwab (D-282) · [x] T6 gwiezdny len (D-285, serca kwiatów świecą)
   - [ ] **Zioła wg tieru** (`herb_t1..t6`), ten sam tok co włókna:
-    - [x] T1 rumianek (D-289) · [x] T2 szałwia (D-294) · [x] T3 dziurawiec (D-298) · [x] T4 arnika (D-300) · [ ] T5 krwawnik księżycowy · [ ] T6 smoczy kwiat
+    - [x] T1 rumianek (D-289) · [x] T2 szałwia (D-294) · [x] T3 dziurawiec (D-298) · [x] T4 arnika (D-300) · [x] T5 krwawnik księżycowy (D-303) · [ ] T6 smoczy kwiat
   - [ ] **Własny model dla każdego materiału** (D-175): 6 metali, 6 drzew, 6 skał, 6 roślin włóknistych, 6 ziół
 - [ ] Założony ekwipunek widoczny na postaci (broń i tarcza w dłoniach, części zbroi, rękawice, peleryna/plecak; kolor/zdobienia wg tieru) – też u agentów
   - [x] Zbroja płytowa, skórzana i materiałowa (tors, rękawice, buty; hełm płytowy), części z różnych kompletów da się mieszać; siekiera i kilof w dłoniach przy pracy; agenci też (D-191, D-192)
@@ -217,6 +220,8 @@ Analiza różnic: `concept-art/README.md` („Biomy: co dzieli grę od tych graf
   - [x] drogowskazy na rozstajach i przy wyjazdach z miast, latarnie nad drogą (D-291, D-292)
   - [x] obozy bandytów (ognisko, namioty, skrzynie, palisada z wieżą i chorągwią) i legowiska wilków
     i niedźwiedzi (jaskinia, gniazdo, kości) (D-295, D-296)
+  - [x] ruiny i łuki: rzadkie skupiska (brama, świątynia, dom) we wszystkich biomach, wersje ze śniegiem
+    i z piaskowca (D-300, D-301)
 - [ ] **6. Drzewa charakterystyczne dla biomu**: wierzby płaczące z korzeniami (bagna), brzozy (polany),
   grube dęby z korzeniami (las), palmy (oazy), sosny w śnieżnych czapach (góry); z paczek CC0, Tripo albo
   modele autora
