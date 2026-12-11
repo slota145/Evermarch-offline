@@ -9,6 +9,10 @@ blender -b -P tools/models/gen_ore_node.py -- game/assets/models/ore_node.glb
 blender -b -P tools/models/gen_ore_node.py -- game/assets/models/ore_node.glb --render /tmp/ore_sheet.png
 ```
 
+Podgląd dowolnego modelu (przód, bok, kamera gry; trójkąty i wymiary):
+`blender -b -P tools/models/preview_glb.py -- <model.glb> <out.png> [filtr nazwy]`.
+Cała procedura „model z referencji”: `.claude/skills/model-z-referencji/SKILL.md`.
+
 Po zmianie `.glb` uruchom `godot --headless --path game --import`.
 
 | Plik | Części | Trójkąty |
