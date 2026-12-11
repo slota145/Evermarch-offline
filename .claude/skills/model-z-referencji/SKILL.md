@@ -230,6 +230,17 @@ Długie bronie renderuj w arkuszu po jednym typie (`--only spear`), bo wiersze n
 Ogień, dym, iskry: nie modeluj ich w siatce (bryłowy płomień wygląda źle), daj efekt w grze (jak `TorchFire`:
 cząsteczki w przestrzeni świata, emiter co klatkę obracany pionowo, bo kierunek cząsteczek jest lokalny).
 
+## 5e. Zwierzęta z kodu (`gen_animals.py`, D-299, zając T1)
+Autor na razie nie chce Tripo do zwierząt: robimy je kodem. Referencja to dwa arkusze (A: bok, przód, tył, góra,
+55°; B: zbliżenia), prompty w `concept-art/prompty_referencji.md` rozdz. 4d. Zwierzę rysujesz **po widoku z boku
+z arkusza A**: `Sheet(x0, ziemia, metry_na_piksel)` zamienia piksele (liczone na obrazku przeskalowanym do
+szerokości 2000) na metry, a każda część to `loft` pierścieni wzdłuż ścieżki w płaszczyźnie boku (środek, pół
+szerokości, promień w górę, w dół); części parzyste przez `mirror`. Każda bryła dostaje nazwę kości (pod szkielet).
+Pierwsza wersja zawsze wychodzi **za chuda**: głowa, uszy i nogi rób od razu ok. 1,2–1,4× grubsze niż wynika z
+pomiaru, tułów szerszy, kolory jaśniejsze niż z próbnika. Porównuj arkusz z referencją w tej samej skali (sklej
+oba PIL-em), nie na oko. Kolory wierzchołków zapisuj **liniowo** (`linear`), w `monster_models` daj
+`"vertex_colors": true` (bez tego model jest biały). Zrzut z gry: `tpcamp hare;tpmob hare` (zwierzę stoi nad postacią).
+
 ## 6. Po wszystkim
 
 `docs/ROADMAP.md` (odhacz), `docs/DECISIONS.md` (najwyższy numer `D-` czytaj z `origin/main` tuż przed wpisem,

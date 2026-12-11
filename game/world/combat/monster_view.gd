@@ -250,6 +250,9 @@ func _add_model(m: Dictionary, u: Combatant) -> float:
 	model.rotation.y = PI # models look along +Z, views along -Z
 	_body.add_child(model)
 	_find(model)
+	if bool(m.get("vertex_colors", false)):
+		for mi in _model_meshes:
+			mi.material_override = _painted()
 	_anims = m.get("anims", {})
 	_last_pos = u.position
 	_play("idle")
@@ -257,6 +260,16 @@ func _add_model(m: Dictionary, u: Combatant) -> float:
 	for mi in _model_meshes:
 		aabb = aabb.merge(mi.get_aabb())
 	return clampf(aabb.size.y * float(m.get("scale", 1.0)), 0.6, 2.5)
+
+
+## One material for all models painted in vertex colours (tools/models/gen_animals.py).
+static func _painted() -> Material:
+	if not _keep.has("painted"):
+		var m := StandardMaterial3D.new()
+		m.vertex_color_use_as_albedo = true
+		m.roughness = 0.95
+		_keep["painted"] = m
+	return _keep["painted"]
 
 
 ## Loads every animal model once at the start (loading one when the first

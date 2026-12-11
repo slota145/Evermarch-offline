@@ -2343,6 +2343,34 @@
    "wander": 6.0,
    "fame": 8,
    "flee": true
+  },
+  {
+   "id": "hare",
+   "hp": 120,
+   "armor": 5,
+   "resist": 5,
+   "speed": 6.4,
+   "aggro": 0.0,
+   "leash": 22.0,
+   "auto": "",
+   "special": "",
+   "respawn": 50,
+   "shape": "hare",
+   "color": "a59078",
+   "loot": [
+    {
+     "item": "hide",
+     "min": 1,
+     "max": 1
+    }
+   ],
+   "silver": [
+    0,
+    0
+   ],
+   "wander": 5.0,
+   "fame": 4,
+   "flee": true
   }
  ],
  "monster_tier": {

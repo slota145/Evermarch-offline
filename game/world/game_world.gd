@@ -1020,7 +1020,7 @@ const DEV_COMMANDS: PackedStringArray = ["groundtile", "tp", "speed", "pos", "gi
 	"silver", "market", "book", "skiptime", "traders", "marketreset",
 	"agents", "agent", "tpagent", "econ", "agentsim", "agentviews", "agentpanel",
 	"chars", "newchar", "switchchar", "activity", "invite", "dismiss", "party",
-	"god", "heal", "gear", "tpcamp", "killnear", "monsters",
+	"god", "heal", "gear", "tpcamp", "tpmob", "killnear", "monsters",
 	"zone", "tpzone", "pk", "mastery", "durability", "sack", "fighters", "bandit",
 	"sector", "tpsector", "worldmap", "camps", "tpcity", "mount", "caravans", "wear", "potion", "goto", "town", "growth", "build", "upgrade", "gfx", "contracts", "contractsrefresh", "contractdone"]
 
@@ -1064,6 +1064,7 @@ func _register_dev_commands() -> void:
 	DevConsole.register("heal", _cmd_heal, "Full health and energy, no cooldowns")
 	DevConsole.register("gear", _cmd_gear, "Wear a weapon + armor set", "<weapon type> <plate|leather|cloth> [tier]")
 	DevConsole.register("tpcamp", _cmd_tpcamp, "Teleport next to a monster camp", "<wolf|boar|bandit> [tier]")
+	DevConsole.register("tpmob", _cmd_tpmob, "Teleport next to the nearest living monster of a kind", "<hare|deer|wolf|...>")
 	DevConsole.register("killnear", _cmd_killnear, "Kill monsters within 15 m (loot included)")
 	DevConsole.register("monsters", _cmd_monsters, "Monster camps and their state")
 	DevConsole.register("zone", _cmd_zone, "Zone at the player's position and its rules")
@@ -1470,6 +1471,19 @@ func _cmd_tpcamp(args: PackedStringArray) -> String:
 		return "No camp %s" % kind
 	var h: Vector3 = best["home"]
 	return _cmd_tp(PackedStringArray([str(h.x + 12.0), str(h.z)])) + " (%s T%d)" % [kind, best["tier"]]
+
+
+## Next to the nearest living monster of a kind (3 m south of it, so it shows above the player).
+func _cmd_tpmob(args: PackedStringArray) -> String:
+	var kind := StringName(args[0]) if not args.is_empty() else &"wolf"
+	var best: Combatant = null
+	for m in world.monsters.monsters:
+		var u: Combatant = m["unit"]
+		if m["def"].id == kind and u.alive and (best == null or u.position.distance_to(world.player_position) < best.position.distance_to(world.player_position)):
+			best = u
+	if best == null:
+		return "No living %s" % kind
+	return _cmd_tp(PackedStringArray([str(best.position.x), str(best.position.z + 3.0)])) + " (%s)" % kind
 
 
 func _cmd_killnear(_args: PackedStringArray) -> String:

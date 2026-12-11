@@ -109,7 +109,8 @@
    "monsters": {
     "wolf": 1,
     "boar": 2,
-    "deer": 2
+    "deer": 2,
+    "hare": 2
    },
    "fences": {"kind": "fence", "chance": 0.5},
    "decor": {
@@ -147,6 +148,7 @@
     "boar": 1,
     "bandit": 1,
     "deer": 2,
+    "hare": 1,
     "bear": 1
    },
    "fences": {"kind": "fence", "chance": 0.2},
