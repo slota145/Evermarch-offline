@@ -142,7 +142,9 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
   - [ ] **Rudy wg tieru** (D-268), referencja → model z kodu (`gen_node_ores.py`, 3 stany) → zrzut:
     - [x] T1 miedź
     - [x] T2 żelazo
-    - [ ] T3 kobalt · [ ] T4 srebrzyt · [ ] T5 gwiezdne żelazo · [ ] T6 mythril
+    - [x] T3 kobalt
+    - [x] Kratery wszystkich rud: nieregularne kamienie różnej wysokości bez szczelin (`crater_ring`)
+    - [ ] T4 srebrzyt · [ ] T5 gwiezdne żelazo · [ ] T6 mythril
   - [ ] **Własny model dla każdego materiału** (D-175): 6 metali, 6 drzew, 6 skał, 6 roślin włóknistych, 6 ziół
 - [ ] Założony ekwipunek widoczny na postaci (broń i tarcza w dłoniach, części zbroi, rękawice, peleryna/plecak; kolor/zdobienia wg tieru) – też u agentów
   - [x] Zbroja płytowa, skórzana i materiałowa (tors, rękawice, buty; hełm płytowy), części z różnych kompletów da się mieszać; siekiera i kilof w dłoniach przy pracy; agenci też (D-191, D-192)

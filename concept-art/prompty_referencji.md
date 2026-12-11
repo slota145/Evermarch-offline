@@ -434,6 +434,40 @@ Layout, six views of the SAME node in one wide row, same scale, whole object vis
    and the broken ring of layered stone are clearly visible.
 ```
 
+### ref_ruda_t4_srebrzyt: ruda srebrzytu, węzeł rudy T4
+Dołącz `biomy/10_biom_gory_snieg.jpg`. Czwarta sylwetka: rozłupany głaz-geoda, w środku srebrne płytki.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE mineable ore
+node from that world: a stylized fantasy "silverite ore" deposit for a cozy fantasy MMO seen from a top-down
+3/4 camera. It is the fourth-tier ore, after a rounded copper mound with orange nuggets, a pointed iron cone
+with steel cubes and a layered cobalt shelf with blue crystals, so it must have its own shape and colour
+and from above it must read instantly as "precious silver ore", clearly different from all of them and
+from a plain boulder.
+
+The node: one big rounded boulder of dark green-grey serpentine rock about 1.5 m wide and 1.0 m tall that
+has cracked and split open into 3 thick chunks leaning slightly apart, like a broken geode. The open
+inside is packed with clusters of thin, flat, blade-like plates of silverite standing on edge in fans and
+rosettes, bright mirror-like silver-white with a faint cool lavender sheen and crisp white highlights on
+the top edges. The biggest fan rises out of the central split, smaller rosettes peek from the side cracks,
+and a few thin silver veins run over the outer rock. A few small flat green-grey chips lie around the base.
+No glow, no sparkles, no gems, no blue crystals, no tools, no ground, no grass, no moss, no snow.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes, flat-shaded facets, limited palette
+(3 green-greys for the rock, 3 silvers from grey to white, 1 pale lavender), warm sunlight from the upper
+left, soft shading. Plain light grey background, no scenery, no text, no labels, no watermark.
+
+Layout, six views of the SAME node in one wide row, same scale, whole object visible in each:
+1. front view (straight on, eye level),
+2. side view (rotated 90 degrees),
+3. view from above at 55 degrees, as the game camera sees it,
+4. the same node half mined: the big central fan is broken off leaving short silver stubs and fresh pale
+   rock inside the split, a few small side rosettes remain,
+5. the node fully mined out, front view: a closed ring of irregular broken green-grey rocks of uneven
+   height around a shallow crater, fresh pale rock inside, a few tiny silver flakes,
+6. the same mined-out node seen from above at 55 degrees, as the game camera sees it, so the crater floor
+   and the ring of rocks are clearly visible.
+```
+
 ## 5. Tekstury terenu (widok prosto z góry)
 
 Dla tekstur użyj **innego bloku stylu** zamiast tego powyżej:
