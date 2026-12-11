@@ -96,7 +96,7 @@ func _add_mastery(m: Mastery) -> void:
 		grid.add_child(l)
 		var bar := ProgressBar.new()
 		bar.show_percentage = false
-		bar.custom_minimum_size = Vector2(0, 14)
+		bar.custom_minimum_size = Vector2(0, 24)
 		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		bar.max_value = 1.0

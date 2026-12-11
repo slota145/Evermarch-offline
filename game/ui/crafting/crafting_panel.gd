@@ -52,7 +52,7 @@ func _ready() -> void:
 	_bar = ProgressBar.new()
 	_bar.max_value = 1.0
 	_bar.show_percentage = false
-	_bar.custom_minimum_size = Vector2(0, 22)
+	_bar.custom_minimum_size = Vector2(0, 24)
 	bar_stack.add_child(_bar)
 	var stop := Button.new()
 	stop.text = "CRAFT_CANCEL"

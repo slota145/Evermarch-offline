@@ -67,6 +67,14 @@ func _init() -> void:
 	th.set_stylebox("read_only", "LineEdit", edit)
 	th.set_color("font_color", "LineEdit", TEXT)
 
+	# Progress bars: the painted iron frame with a gold fill inside the rim.
+	th.set_stylebox("background", "ProgressBar", UiSkin.bar_background())
+	th.set_stylebox("fill", "ProgressBar", UiSkin.bar_fill(Color("d9a93c")))
+	th.set_color("font_color", "ProgressBar", Color("f4ead2"))
+	th.set_color("font_outline_color", "ProgressBar", OUTLINE)
+	th.set_constant("outline_size", "ProgressBar", 4)
+	th.set_font_size("font_size", "ProgressBar", 14)
+
 	# Window and section titles: gold with a dark outline.
 	th.set_type_variation("HeaderLabel", "Label")
 	th.set_color("font_color", "HeaderLabel", GOLD)

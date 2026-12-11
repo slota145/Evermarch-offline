@@ -5,7 +5,7 @@ extends Control
 
 ## Frame thickness in texture pixels (the fill starts inside it).
 const INSET := Vector2(22, 19)
-const FRAME_SCALE := 0.26
+const FRAME_SCALE := UiSkin.BAR_SCALE
 
 var color := Color("c0392b"):
 	set(v):

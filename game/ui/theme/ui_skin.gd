@@ -47,3 +47,29 @@ static func style(element: StringName, content: float = -1.0, scale: float = SCA
 		content = minf(sb.margins.x, sb.margins.y) * scale * 0.8
 	sb.set_content_margin_all(content)
 	return sb
+
+
+## On-screen scale of the iron bar frame (progress bars, HudBar).
+const BAR_SCALE := 0.26
+## Iron rim thickness of bar_frame.png in texture px: the fill starts inside it.
+const BAR_INSET := 21.0
+
+
+## ProgressBar background: the iron bar frame with its dark slot.
+static func bar_background() -> NinePatchStyle:
+	var sb := style(&"bar_frame", 0.0, BAR_SCALE)
+	return sb
+
+
+## ProgressBar fill drawn inside the iron rim. ProgressBar stretches the fill from
+## x = 0 to ratio * (width - min width) + min width, so the content margins equal
+## the inset: the visible part then grows from the rim's inner edge.
+static func bar_fill(color: Color) -> NinePatchStyle:
+	var sb := NinePatchStyle.new()
+	var inset := BAR_INSET * BAR_SCALE
+	sb.fill_color = color
+	sb.fill_inset = inset
+	sb.fill_highlight = 0.16
+	sb.set_content_margin_all(inset)
+	return sb
+

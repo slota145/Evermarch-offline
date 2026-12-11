@@ -16,6 +16,8 @@ extends StyleBox
 ## Flat colour drawn under the frame (alpha 0 = none), inset by `fill_inset` px.
 @export var fill_color := Color(0, 0, 0, 0)
 @export var fill_inset := 0.0
+## Soft light band over the upper part of the fill (alpha, 0 = none).
+@export var fill_highlight := 0.0
 ## Width (texture px) of a centre column kept at its size, e.g. a gold diamond on top
 ## of a banner: the parts left and right of it stretch evenly instead (0 = off).
 @export var center_width := 0.0
@@ -32,7 +34,11 @@ extends StyleBox
 
 func _draw(to_canvas_item: RID, rect: Rect2) -> void:
 	if fill_color.a > 0.0:
-		RenderingServer.canvas_item_add_rect(to_canvas_item, rect.grow(-fill_inset), fill_color)
+		var f := rect.grow(-fill_inset)
+		if f.size.x > 0.0 and f.size.y > 0.0:
+			RenderingServer.canvas_item_add_rect(to_canvas_item, f, fill_color)
+			if fill_highlight > 0.0:
+				RenderingServer.canvas_item_add_rect(to_canvas_item, Rect2(f.position, Vector2(f.size.x, f.size.y * 0.4)), Color(1, 1, 1, fill_highlight))
 	if texture == null:
 		return
 	var n := maxi(rows, 1)

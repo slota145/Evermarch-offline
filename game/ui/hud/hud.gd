@@ -381,20 +381,16 @@ func _build() -> void:
 
 	_progress = ProgressBar.new()
 	_progress.show_percentage = false
-	_progress.custom_minimum_size = Vector2(280, 22)
-	var pfill := StyleBoxFlat.new()
-	pfill.bg_color = Color("e0b84a")
-	_progress.add_theme_stylebox_override("fill", pfill)
+	_progress.custom_minimum_size = Vector2(280, 24)
+	_progress.add_theme_stylebox_override("fill", UiSkin.bar_fill(Color("e0b84a")))
 	_progress.visible = false
 	_progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_frame.add_child(_progress)
 
 	_cast_bar = ProgressBar.new()
 	_cast_bar.show_percentage = false
-	_cast_bar.custom_minimum_size = Vector2(280, 26)
-	var cfill := StyleBoxFlat.new()
-	cfill.bg_color = Color("8fb4e0")
-	_cast_bar.add_theme_stylebox_override("fill", cfill)
+	_cast_bar.custom_minimum_size = Vector2(280, 30)
+	_cast_bar.add_theme_stylebox_override("fill", UiSkin.bar_fill(Color("5b93d0")))
 	_cast_bar.visible = false
 	_cast_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var clabel := Label.new()
