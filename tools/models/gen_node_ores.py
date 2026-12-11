@@ -691,8 +691,198 @@ def silverite(seed):
     return stages
 
 
+# --- T5 star-iron -------------------------------------------------------------------------
+ST_ROCK = (V((0.27, 0.27, 0.32)), V((0.42, 0.42, 0.48)), V((0.61, 0.61, 0.68)))
+ST_RING = (V((0.34, 0.32, 0.31)), V((0.49, 0.46, 0.45)), V((0.66, 0.62, 0.60)))
+ST_FRESH = (V((0.50, 0.48, 0.48)), V((0.65, 0.63, 0.62)), V((0.80, 0.78, 0.76)))
+ST_METAL = (V((0.24, 0.14, 0.52)), V((0.49, 0.35, 0.88)), V((0.82, 0.72, 1.0)))
+
+
+def meteorite(bm, rng, centre, size, axis, chip=None):
+    """A lumpy egg of rock: an icosphere stretched along `axis`.
+    chip: height along the axis above which the top is broken off (squashed to a low rough cap). Returns (faces, chipped faces)."""
+    made = bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1.0)
+    verts = made["verts"]
+    lumps = [(V((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, 1))).normalized(), rng.uniform(-0.07, 0.07)) for _ in range(7)]
+    rot = V((0, 0, 1)).rotation_difference(axis.normalized()).to_matrix()
+    chipped = set()
+    for v in verts:
+        d = v.co.normalized()
+        k = 1.0 + sum(a * max(0.0, d.dot(l)) ** 2 for l, a in lumps) + rng.uniform(-0.015, 0.015)
+        q = V((d.x * size[0], d.y * size[0], d.z * size[1])) * k
+        if chip is not None and q.z > chip:
+            q.z = chip + (q.z - chip) * 0.3 + rng.uniform(-0.025, 0.025)
+            chipped.add(v)
+        v.co = centre + rot @ q
+    faces = list({f for v in verts for f in v.link_faces})
+    broken = {f for f in faces if all(v in chipped for v in f.verts)}
+    return faces, broken
+
+
+def pock(bm, tree, rng, point, normal, r):
+    """An impact pit lying on a surface: a raised rim around a darker sunken floor.
+    Returns (rim faces, pit faces)."""
+    n = normal.normalized()
+    u = n.cross(V((0, 0, 1)) if abs(n.z) < 0.9 else V((1, 0, 0))).normalized()
+    v = n.cross(u)
+    sides = 6
+    start = rng.uniform(0, math.tau)
+    outer, crest, floor = [], [], []
+    for i in range(sides):
+        a = start + i * math.tau / sides
+        d = u * math.cos(a) + v * math.sin(a)
+        k = rng.uniform(0.9, 1.1)
+        hit = tree.ray_cast(point + d * r * k + n * 0.25, -n, 0.5)
+        o = hit[0] if hit[0] is not None else point + d * r * k
+        outer.append(bm.verts.new(o - n * 0.012))
+        crest.append(bm.verts.new(point + d * r * k * 0.74 + n * r * 0.2))
+        floor.append(bm.verts.new(point + d * r * k * 0.5 + n * r * 0.03))
+    rim, pit = [], []
+    for i in range(sides):
+        j = (i + 1) % sides
+        rim.append(bm.faces.new((outer[i], outer[j], crest[j], crest[i])))
+        pit.append(bm.faces.new((crest[i], crest[j], floor[j], floor[i])))
+    pit.append(bm.faces.new(floor))
+    return rim, pit
+
+
+def burst(bm, rng, base, direction, count, r, length, spread=0.75, stub=False):
+    """A starburst of crystal prisms around `direction`."""
+    d0 = direction.normalized()
+    u = d0.cross(V((0, 0, 1)) if abs(d0.z) < 0.95 else V((1, 0, 0))).normalized()
+    v = d0.cross(u)
+    faces = []
+    for i in range(count):
+        if i == 0:
+            d, k = d0, 1.0
+        else:
+            a = i * math.tau / max(1, count - 1) + rng.uniform(-0.3, 0.3)
+            d = (d0 + (u * math.cos(a) + v * math.sin(a)) * math.tan(spread) * rng.uniform(0.7, 1.0)).normalized()
+            k = rng.uniform(0.6, 0.85)
+        if stub:
+            faces += prism(bm, rng, base, d, r * k, length * 0.22, tip=0.0)
+        else:
+            faces += prism(bm, rng, base, d, r * k, length * k, tip=1.7)
+    return faces
+
+
+def stariron(seed):
+    """Returns (full, half, empty) bmeshes of one star-iron node: a pitted, slanted meteorite in a ring
+    of scorched stones, violet veins in its cracks and starbursts of violet crystal prisms."""
+    stages = []
+    for stage in ("full", "half", "empty"):
+        rng = random.Random(seed)
+        bm = bmesh.new()
+        rock, pits, ring, fresh, metal = [], [], [], [], []
+        ring_rng = random.Random(seed * 7 + 8)
+        rock_, fresh_ = crater_ring(bm, ring_rng, 0.47, 0.38, 0.65)
+        if stage == "empty":
+            ring += rock_
+            fresh += fresh_
+            floor = []
+            for i in range(10):
+                a = i * math.tau / 10
+                floor.append(gt.polar(a, 0.5, 0.0))
+                floor.append(gt.polar(a, 0.38, 0.06 + rng.uniform(-0.015, 0.015)))
+            fresh += go.hull(bm, floor)
+            bits = random.Random(seed * 7 + 1)
+            for _ in range(5):
+                c = gt.polar(bits.uniform(0, math.tau), bits.uniform(0.05, 0.3), 0.06)
+                metal += prism(bm, bits, c, V((bits.uniform(-0.6, 0.6), bits.uniform(-0.6, 0.6), 1)),
+                               bits.uniform(0.018, 0.026), bits.uniform(0.03, 0.05))
+        else:
+            ring += rock_ + fresh_
+            lean = rng.uniform(0, math.tau)
+            axis = gt.polar(lean, rng.uniform(0.35, 0.5), 1.0)
+            centre = V((0, 0, 0.47)) + gt.polar(lean, 0.06, 0.0)
+            size = (rng.uniform(0.42, 0.46), rng.uniform(0.56, 0.62))
+            chip = size[1] * 0.45 if stage == "half" else None
+            faces, broken = meteorite(bm, rng, centre, size, axis, chip=chip)
+            for f in faces:
+                (fresh if f in broken else rock).append(f)
+            bm.normal_update()
+            tree = BVHTree.FromBMesh(bm)
+
+            def surface(d):
+                hit = tree.ray_cast(centre + d * 1.5, -d, 2.0)
+                return hit[0] if hit[0] is not None else centre + d * 0.5
+
+            rot = V((0, 0, 1)).rotation_difference(axis.normalized()).to_matrix()
+            # Impact pits all over the meteorite (same spots in both stages; the chipped top has none).
+            dent = random.Random(seed * 7 + 5)
+            spots = []
+            for _ in range(200):
+                if len(spots) >= 15:
+                    break
+                d = V((dent.gauss(0, 1), dent.gauss(0, 1), dent.gauss(0, 1))).normalized()
+                r = dent.uniform(0.085, 0.13)
+                if d.z < -0.35 or any(d.angle(o) < 0.52 for o in spots):
+                    continue
+                spots.append(d)
+                hit = tree.ray_cast(centre + (rot @ d) * 1.5, -(rot @ d), 2.0)
+                if hit[0] is None or hit[0].z < 0.3:
+                    continue
+                if chip is not None and (rot.inverted() @ (hit[0] - centre)).z > chip - r:
+                    continue
+                rim_, pit_ = pock(bm, tree, dent, hit[0], hit[1], r)
+                rock += rim_
+                pits += pit_
+            bm.normal_update()
+            grow = random.Random(seed * 7 + 1)
+            top_dir = (axis.normalized() + gt.polar(lean + grow.uniform(1.5, 2.5), 0.6, 0.2)).normalized()
+            # Long cracks running down the meteorite from its tip, filled with violet metal.
+            vein = random.Random(seed * 7 + 6)
+            cracks = 4
+            for c in range(cracks):
+                phi = c * math.tau / cracks + vein.uniform(-0.4, 0.4)
+                line = []
+                for step in range(7):
+                    theta = 0.25 + step * 0.3
+                    phi += vein.uniform(-0.3, 0.3)
+                    d = rot @ V((math.sin(theta) * math.cos(phi), math.sin(theta) * math.sin(phi), math.cos(theta)))
+                    hit = tree.ray_cast(centre + d * 1.5, -d, 2.0)
+                    if hit[0] is None or hit[0].z < 0.12:
+                        break
+                    line.append((hit[0], hit[1]))
+                for (a0, n0), (a1, n1) in zip(line, line[1:]):
+                    run = a1 - a0
+                    w0 = run.cross(n0).normalized() * 0.017
+                    w1 = run.cross(n1).normalized() * 0.017
+                    metal += go.hull(bm, [a0 - w0 - n0 * 0.03, a0 + w0 - n0 * 0.03, a1 - w1 - n1 * 0.03, a1 + w1 - n1 * 0.03,
+                                          a0 - w0 + n0 * 0.012, a0 + w0 + n0 * 0.012, a1 - w1 + n1 * 0.012, a1 + w1 + n1 * 0.012])
+            metal += burst(bm, grow, surface(top_dir) - top_dir * 0.05, top_dir, 5 + grow.randrange(2), 0.075,
+                           0.55, stub=stage == "half")
+            side = random.Random(seed * 7 + 2)
+            for i in range(5):
+                a = lean + i * math.tau / 5 + side.uniform(-0.4, 0.4)
+                d = gt.polar(a, 1.0, side.uniform(-0.1, 0.7)).normalized()
+                faces = burst(bm, side, surface(d) - d * 0.04, d, 3, 0.05, side.uniform(0.22, 0.32), 0.6)
+                if stage == "half" and i % 2 == 0:
+                    bmesh.ops.delete(bm, geom=faces, context="FACES")
+                    continue
+                metal += faces
+        pebbles = random.Random(seed * 7 + 3)
+        for _ in range(6):
+            s_ = pebbles.uniform(0.035, 0.06)
+            ring += go.rock_block(bm, pebbles, gt.polar(pebbles.uniform(0, math.tau), pebbles.uniform(0.8, 0.94), 0.0),
+                                  (s_, s_ * 0.9, s_ * 0.8), pebbles.uniform(0, 3))
+        rng = random.Random(seed * 7 + 4)
+        for group, pal, k in ((rock, ST_ROCK, 1.0), (pits, ST_ROCK, 0.45), (ring, ST_RING, 1.0), (fresh, ST_FRESH, 1.0)):
+            for f in group:
+                if f.is_valid:
+                    col = shade(pal, f.normal, 0.12, rng) * k
+                    if f.calc_center_median().z < 0.05:
+                        col = col * 0.88
+                    gt.paint(bm, f, col)
+        for f in metal:
+            if f.is_valid:
+                gt.paint(bm, f, shade(ST_METAL, f.normal, 0.12, rng, top=0.4))
+        stages.append(bm)
+    return stages
+
+
 SPECIES = [("Copper", copper, 3, 101), ("Iron", iron, 3, 111), ("Cobalt", cobalt, 3, 121),
-           ("Silverite", silverite, 3, 131)]
+           ("Silverite", silverite, 3, 131), ("StarIron", stariron, 3, 141)]
 PARTS = ("", "_Half", "_Empty")
 
 
