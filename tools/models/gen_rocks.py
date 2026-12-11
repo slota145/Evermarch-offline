@@ -125,6 +125,7 @@ HALF_W = 2.1  # a segment is 3.75 m of cliff plus overlap with its neighbours
 SMALL = False  # building a narrow piece (short runs of cliff): fewer stones
 END_TUCK = 0.4  # how far (m) a canyon layer rolls back at the segment's ends
 END_OUT = 0.45  # ...and how far it reaches sideways past the segment
+RIM_BACK = 1.7  # how far (m) behind the wall line the canyon's top slabs reach
 EDGE = 0.75  # where the terrain's own top begins behind the face (the game shifts it there)
 
 STONE = {"light": Vector((0.68, 0.64, 0.57)), "mid": Vector((0.51, 0.49, 0.47)), "dark": Vector((0.33, 0.32, 0.37)),
@@ -389,7 +390,9 @@ def canyon_wall(seed):
         lean = max(0.0, z0) / H
         y = -0.42 + 0.5 * lean + (0.14 if recessed else 0.0) - (0.12 if last else 0.0) + rng.uniform(-0.03, 0.03)
         color = STRATA[0] * 0.88 if recessed else STRATA[(first + k) % len(STRATA)]
-        back = EDGE + 0.35 if last else y + 0.75
+        # The rim's slabs lie well onto the plateau: a thin ridge or a lone peak of terrain
+        # is roofed over from both sides, so no hollow shows between its walls.
+        back = RIM_BACK if last else y + 0.75
         x = -HALF_W
         while x < HALF_W - 0.01:  # blocks of the layer, joints never line up
             w = HALF_W - x if (SMALL or recessed) else min(rng.uniform(0.8, 1.4) if last else rng.uniform(1.1, 2.1), HALF_W - x)
