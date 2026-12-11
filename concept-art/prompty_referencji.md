@@ -583,6 +583,42 @@ Layout, six views of the SAME plant in one wide row, same scale, whole object vi
 6. the same harvested patch seen from above at 55 degrees, as the game camera sees it.
 ```
 
+### ref_wlokno_t2_konopie: konopie, węzeł włókna T2
+Dołącz `biomy/15_biom_las.jpg`. Druga sylwetka włókien: wysokie, proste łodygi z palczastymi liśćmi, bez kwiatów.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE harvestable
+plant node from that world: a stylized fantasy "hemp" patch (a tall plant grown for strong rope fibre) for
+a cozy fantasy MMO seen from a top-down 3/4 camera. It is the second-tier fibre plant, cut with a sickle.
+The first tier is a low round clump of thin flax stalks covered in sky-blue flowers, so this one must have
+its own shape and colour and from above it must read instantly as a different, taller and tougher fibre
+plant, clearly different from flax, from plain grass and from a bush.
+
+The node: a tight stand about 0.9 m wide and 1.5 m tall of 7-9 straight, sturdy, cane-like stalks growing
+close together from one spot, almost vertical, only slightly spreading at the top. The stalks are thick,
+ribbed, deep green with a slightly paler olive lower part. Each stalk carries several big palmate leaves
+(5-7 long narrow pointed fingers spreading from one point like an open hand, with toothed edges), larger
+in the lower half and smaller towards the top, held out sideways in layers. Each stalk ends in an upright
+tufted spike of small olive-green seed clusters, no colourful flowers. Stalks have different heights so
+the top is uneven. At the foot there is a small patch of bare dark brown soil with a few short weeds.
+No butterflies, no sparkles, no smoke, no tools, no ground, no grass around, no stones, no snow.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes (leaf fingers are simple flat pointed
+blades, thick enough to read from far away), flat-shaded facets, limited palette (3 deep greens for the
+leaves, 2 olive greens for stalks and seed spikes, 1 pale straw yellow for cut ends, 1 dark brown for the
+soil), warm sunlight from the upper left, soft shading. Plain light grey background, no scenery, no text,
+no labels, no watermark.
+
+Layout, six views of the SAME plant in one wide row, same scale, whole object visible in each:
+1. front view (straight on, eye level),
+2. side view (rotated 90 degrees),
+3. view from above at 55 degrees, as the game camera sees it,
+4. the same stand half harvested: about half of the stalks are cut off low leaving thick pale straw
+   stubs, the other half still stands with its leaves and seed spikes,
+5. the stand fully harvested, front view: only a round patch of thick pale straw stubs of uneven height
+   on the dark soil, a few short weeds and a couple of fallen leaves,
+6. the same harvested patch seen from above at 55 degrees, as the game camera sees it.
+```
+
 ## 5. Tekstury terenu (widok prosto z góry)
 
 Dla tekstur użyj **innego bloku stylu** zamiast tego powyżej:

@@ -138,6 +138,13 @@ prawdziwe wgłębienia w siatce (krater = wgniecenie + rant + ciemne dno, `pock`
 Ciemna skała z referencji w grze robi się czarna: środkowy ton ok. 0,42–0,48.
 Świecenie (mythril T6, D-273): ścianom daj `material_index = 1` – generator dopina materiał „Glow”, a gra
 świeci tymi powierzchniami wg `glow`/`glow_pulse` węzła. Biały kamień na śniegu znika: przyciemnij do beżu.
+
+### 5c. Rośliny do zbierania wg tieru (`gen_node_plants.py`, D-274)
+Te same trzy etapy i listy co rudy (`models` / `half` / `stumps`), klucz `fiber_t<N>` / `herb_t<N>` w
+`node_models`, `sway` ok. 0,05. Klocki: `stem` (cienki graniastosłup po krzywej), `blade` (liść = pojedyncza
+ściana), `flower` (5 płatków, jasny środek), `pod`, `soil_patch`. Etap połowy = ścięta jedna strona kępy
+(pieńki słomkowe), pusty = same pieńki + liście u podstawy + leżące łodygi. Kępa musi być gęsta (18–20 łodyg,
+kwiaty ok. 0,1 m), inaczej z kamery gry wygląda biednie; skala w grze 1,5, bo przy 1 m ginie obok postaci.
 Każdy tier ma inną sylwetkę i kształt metalu: miedź = okrągły kopiec + kuliste samorodki; żelazo = stożek
 kanciastych słupów (`pillar`) + kostki z fazą (`block`). Niebieskawa skała w grze wychodzi za niebieska:
 odbarwiaj ją. Metal odróżniaj od skały jasnością (ciemny metal, odblask tylko na górze, `top=0.75`).
