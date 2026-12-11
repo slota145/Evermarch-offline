@@ -2,13 +2,19 @@ class_name ResourceNodeView
 extends StaticBody3D
 ## Visual + collider for a ResourceNodeState. Ore uses the low-poly model
 ## (assets/models/ore_node.glb, made by tools/models/gen_ore_node.py) with three
-## mining stages; other shapes are still greybox and shrink to a stump when depleted.
+## mining stages; trees use the models of their biome (data/visuals.json "node_models")
+## and leave a stump; other shapes are still greybox and shrink to a stump when depleted.
 
 const ORE_MODEL := "res://assets/models/ore_node.glb"
 ## Seconds for one breath of a pulsing vein glow (mythril).
 const GLOW_PULSE_PERIOD := 2.6
 
+## data/visuals.json "node_models": shape -> {biome id or "default" -> decor_models kind}.
+static var models: Dictionary = {}
+
 var state: ResourceNodeState
+## Biome id where the node stands (picks the look); set before setup().
+var biome: String = ""
 var _full: Node3D
 var _stump: MeshInstance3D
 ## Ore only: crystals left after the first half of the charges is mined.
@@ -30,6 +36,8 @@ func setup(node_state: ResourceNodeState) -> void:
 	add_child(_full)
 	var col_size: Vector3
 	match def.shape:
+		&"tree" when _build_tree(def):
+			col_size = Vector3(0.9, 3.0, 0.9) * (0.8 + 0.07 * def.tier)
 		&"tree":
 			var h := 3.0 + 0.7 * def.tier
 			_add_box(_full, Vector3(0.7, h, 0.7) * Vector3(s, 1, s), Vector3(0, h / 2, 0), color.darkened(0.3))
@@ -58,7 +66,7 @@ func setup(node_state: ResourceNodeState) -> void:
 	col.position.y = col_size.y / 2
 	add_child(col)
 
-	if _half == null:
+	if _half == null and _stump == null:
 		_stump = _add_box(self, Vector3(0.9, 0.3, 0.9) * s, Vector3(0, 0.15, 0), color.darkened(0.5))
 	_label = Label3D.new()
 	_label.text = "T%d" % def.tier
@@ -68,6 +76,9 @@ func setup(node_state: ResourceNodeState) -> void:
 	_label.position.y = col_size.y + 0.9
 	_label.pixel_size = 0.008
 	_label.visibility_range_end = 40.0
+	if def.shape == &"tree" and _stump is MeshInstance3D and _stump.mesh is not BoxMesh:
+		_label.position.y = 2.6 # by the trunk, readable through the crown
+		_label.no_depth_test = true
 	add_child(_label)
 	state.changed.connect(_refresh)
 	_refresh()
@@ -125,6 +136,33 @@ func _add_box(parent: Node3D, size: Vector3, pos: Vector3, color: Color) -> Mesh
 	inst.position = pos
 	parent.add_child(inst)
 	return inst
+
+
+## A tree of this biome (bigger with the tier) and its stump; false when the data names no model.
+func _build_tree(def: NodeDef) -> bool:
+	var looks: Dictionary = models.get("tree", {})
+	var kind := str(looks.get(biome, looks.get("default", "")))
+	if kind == "":
+		return false
+	var trees := SectorBuilder.model_meshes(kind)
+	if trees.is_empty():
+		return false
+	var stumps := SectorBuilder.model_meshes(kind, "stumps")
+	var model: Dictionary = SectorBuilder.decor_models.get(kind, {})
+	var pick := absi(hash(state.uid)) % trees.size()
+	var k := float(model.get("scale", 1.0)) * (0.8 + 0.07 * def.tier)
+	var basis := Basis(Vector3.UP, float(absi(hash(state.uid)) / 7 % 360) * PI / 180.0).scaled(Vector3(k, k, k))
+	var lift := Vector3(0, float(model.get("lift", 0.0)), 0)
+	var tree := MeshInstance3D.new()
+	tree.mesh = trees[pick]
+	tree.transform = Transform3D(basis, lift)
+	_full.add_child(tree)
+	if pick < stumps.size():
+		_stump = MeshInstance3D.new()
+		_stump.mesh = stumps[pick]
+		_stump.transform = Transform3D(basis, lift)
+		add_child(_stump)
+	return true
 
 
 ## Ore model parts by name ("Medium_OreA"...), loaded once and shared by all views.

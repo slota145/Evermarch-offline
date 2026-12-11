@@ -198,7 +198,8 @@ func test_world_gen_places_nodes_by_biome_and_distance() -> void:
 			if n.def.shape == &"tree":
 				trees[b] += 1
 	assert_true(float(trees["forest"]) / total["forest"] > 0.5)
-	assert_true(float(trees["snow"]) / total["snow"] < 0.25)
+	# Every tree in the world is a node (no decorative ones), so snow has some too.
+	assert_true(float(trees["snow"]) / total["snow"] < 0.35)
 	# Same seed, same nodes (saves rely on stable ids).
 	var w2 := _generated()
 	assert_eq(w2.nodes.keys(), w.nodes.keys())

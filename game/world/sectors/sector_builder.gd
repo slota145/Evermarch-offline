@@ -577,6 +577,7 @@ static func add_node_views(root: Node3D, world: WorldState, uids: PackedStringAr
 		if st == null:
 			continue
 		var view := ResourceNodeView.new()
+		view.biome = world.map.biome_id_at(st.position) if world.map != null else ""
 		view.setup(st)
 		root.add_child(view)
 	return i
@@ -874,6 +875,23 @@ static func _model_mesh(model: Dictionary, idx: int) -> Mesh:
 				(mesh.surface_get_material(i) as ShaderMaterial).set_shader_parameter("cap_tex",
 					load("res://assets/terrain/%s.png" % str(model["cap_layer"])))
 	return mesh
+
+
+## Meshes of a decor_models kind for single views (resource nodes): one per file in
+## `list` ("models" or "stumps"), with the kind's materials. Cached.
+static func model_meshes(kind: String, list: String = "models") -> Array[Mesh]:
+	var key := "%s@%s" % [kind, list]
+	if not _model_sets.has(key):
+		var meshes: Array[Mesh] = []
+		var model: Dictionary = (decor_models.get(kind, {}) as Dictionary).duplicate()
+		model["models"] = model.get(list, [])
+		for i in (model["models"] as Array).size():
+			meshes.append(_model_mesh(model, i))
+		_model_sets[key] = meshes
+	return _model_sets[key]
+
+
+static var _model_sets: Dictionary = {}
 
 
 static func _first_mesh(n: Node) -> MeshInstance3D:

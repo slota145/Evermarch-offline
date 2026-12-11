@@ -97,14 +97,14 @@
    "hills": 0.5,
    "mountains": 0.0,
    "water": 0.3,
-   "density": 100,
+   "density": 120,
    "tier_bonus": -0.3,
    "nodes": {
-    "tree": 0.32,
-    "rock": 0.24,
-    "ore": 0.2,
-    "fiber": 0.14,
-    "herb": 0.1
+    "tree": 0.433,
+    "rock": 0.2,
+    "ore": 0.167,
+    "fiber": 0.117,
+    "herb": 0.083
    },
    "monsters": {
     "wolf": 1,
@@ -117,7 +117,6 @@
     "grass": 280,
     "bush": 32,
     "flower": 88,
-    "oak": 20,
     "rock": 10,
     "stump": 4,
     "log": 4,
@@ -133,14 +132,14 @@
    "hills": 0.6,
    "mountains": 0.0,
    "water": 0.22,
-   "density": 130,
+   "density": 208,
    "tier_bonus": 0.0,
    "nodes": {
-    "tree": 0.6,
-    "rock": 0.12,
-    "ore": 0.12,
-    "fiber": 0.04,
-    "herb": 0.12
+    "tree": 0.75,
+    "rock": 0.075,
+    "ore": 0.075,
+    "fiber": 0.025,
+    "herb": 0.075
    },
    "monsters": {
     "wolf": 2,
@@ -155,12 +154,10 @@
     "grass": 160,
     "bush": 104,
     "fern": 120,
-    "oak": 65,
     "mossy_rock": 24,
     "log": 18,
     "stump": 12,
-    "mushroom": 40,
-    "pine": 24
+    "mushroom": 40
    }
   },
   "H": {
@@ -194,8 +191,7 @@
     "pebble": 96,
     "bush": 24,
     "rock": 40,
-    "stump": 6,
-    "pine": 14
+    "stump": 6
    }
   },
   "S": {
@@ -208,13 +204,13 @@
    "hills": 0.6,
    "mountains": 0.4,
    "water": 0.21,
-   "density": 90,
+   "density": 111,
    "tier_bonus": 0.8,
    "nodes": {
-    "tree": 0.1,
-    "rock": 0.36,
-    "ore": 0.48,
-    "herb": 0.06
+    "tree": 0.27,
+    "rock": 0.292,
+    "ore": 0.389,
+    "herb": 0.049
    },
    "monsters": {
     "wolf": 3,
@@ -223,7 +219,6 @@
    "decor": {
     "snow_wall": 1600,
     "pebble": 120,
-    "snow_pine": 48,
     "snow_rock": 36,
     "snow_log": 8,
     "snow_stump": 6
@@ -239,14 +234,14 @@
    "hills": 0.3,
    "mountains": 0.0,
    "water": 0.5,
-   "density": 90,
+   "density": 111,
    "tier_bonus": 0.4,
    "nodes": {
-    "tree": 0.32,
-    "rock": 0.14,
-    "ore": 0.14,
-    "fiber": 0.22,
-    "herb": 0.18
+    "tree": 0.45,
+    "rock": 0.1135,
+    "ore": 0.1135,
+    "fiber": 0.178,
+    "herb": 0.146
    },
    "monsters": {
     "boar": 2,
@@ -258,7 +253,6 @@
     "reed": 240,
     "grass": 120,
     "bush": 40,
-    "dead_tree": 32,
     "lilypad": 70,
     "log": 12,
     "stump": 8,

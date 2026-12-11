@@ -138,6 +138,8 @@ kamera gry 55°, **goły pień z konarami**. Kępy korony mają być osobne i po
 6. 3 warianty z ziarna. W `visuals.json`: `scale` 1,0 (~7 m), `collide` 0,45, `sway`, `shadow`, `vertex_colors`,
    **`see_through`: true**.
 
+**Drzewo = węzeł surowca (D-261):** w świecie nie ma drzew-dekoracji. Nowy gatunek to: model + pniak (`stump=True` w generatorze, te same korzenie), rodzaj w `decor_models` z listami `models` i `stumps`, wpis biomu w `node_models.tree`. Nie dodawaj drzew do `decor` w `world.json`.
+
 **Duże drzewa a widoczność:** `see_through` otwiera wokół gracza okno z ditheringu (shader
 `decor_model.gdshaderinc`, D-258), więc korony mogą być szerokie jak na konceptach. Nie zmniejszaj drzew,
 żeby nie zasłaniały – autor woli duże.

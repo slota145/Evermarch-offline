@@ -19,6 +19,7 @@ ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 OUT = ARGS[0] if ARGS else "game/assets/nature/trees"
 
 BARK = {"light": Vector((0.60, 0.41, 0.27)), "mid": Vector((0.45, 0.30, 0.20)), "dark": Vector((0.31, 0.21, 0.15))}
+WOOD = Vector((0.80, 0.64, 0.42)) # fresh cut on a stump
 LEAF = {"light": Vector((0.58, 0.72, 0.28)), "mid": Vector((0.38, 0.56, 0.22)), "dark": Vector((0.19, 0.33, 0.15))}
 SUN = Vector((-0.45, -0.62, 0.64)).normalized()
 
@@ -124,7 +125,8 @@ def polar(angle, r, z):
     return Vector((math.cos(angle) * r, math.sin(angle) * r, z))
 
 
-def oak(seed):
+def oak(seed, stump=False):
+    """stump=True: what is left after felling, the same roots as the tree of that seed."""
     rng = random.Random(seed)
     bm = bmesh.new()
     height = rng.uniform(6.6, 7.2)
@@ -137,7 +139,17 @@ def oak(seed):
     trunk_r = [0.74, 0.58, 0.51, 0.46, 0.43, 0.39]
     top_at = fork + Vector((lean.x * 0.6, lean.y * 0.6, height * 0.41))
     leader = bezier(fork, fork + Vector((-lean.x, -lean.y, height * 0.18)), top_at, 3)
-    limb(bm, rng, trunk + leader[1:], trunk_r + [0.29, 0.2, 0.0], 7, twist=0.42, squash=flat)
+    whole = bmesh.new() if stump else bm # the stump still spends the trunk's random numbers
+    limb(whole, rng, trunk + leader[1:], trunk_r + [0.29, 0.2, 0.0], 7, twist=0.42, squash=flat)
+    if stump:
+        whole.free()
+        cut = trunk[1].lerp(trunk[2], 0.7) # above where the roots leave the trunk
+        limb(bm, random.Random(seed + 500), [trunk[0], trunk[1], cut, cut + Vector((0.0, 0.0, 0.03))],
+             [0.74, 0.58, 0.53, 0.0], 7, twist=0.42, squash=flat)
+        bm.normal_update()
+        for f in bm.faces:
+            if f.calc_center_median().z > cut.z - 0.02:
+                paint(bm, f, WOOD * random.Random(seed + f.index).uniform(0.9, 1.05))
 
     roots = rng.choice((4, 5))
     start = rng.uniform(0.0, math.tau)
@@ -148,6 +160,8 @@ def oak(seed):
         pts = bezier(polar(a, 0.28, 0.6), polar(a, 0.72, 0.1), end + Vector((0.0, 0.0, 0.07)), 3)
         limb(bm, rng, pts + [end + polar(a, 0.22, -0.04)], [0.4, 0.3, 0.2, 0.11, 0.0], 6, rough=0.1)
 
+    if stump:
+        return bm
     clumps = [(top_at + Vector((0.0, 0.0, 0.25)), rng.uniform(1.35, 1.5))]
     arms = 3
     start = rng.uniform(0.0, math.tau)
@@ -170,7 +184,7 @@ def oak(seed):
     return bm
 
 
-MODELS = [("Oak", oak, 3, 11)]
+MODELS = [("Oak", oak, 3, 11), ("Oak_Stump", lambda seed: oak(seed, True), 3, 11)]
 
 
 def main():

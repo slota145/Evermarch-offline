@@ -20,25 +20,10 @@ Po zmianie `.glb` uruchom `godot --headless --path game --import`.
 | `ore_node.glb` | `{Small,Medium,Large}_{Base,OreA,OreB,Chips}` | ~480 / ~670 / ~840 |
 | `fences.glb` (`gen_fences.py`, referencja `concept-art/referencje/ref_plot.jpg`) | `Fence_{Straight,Crooked,Broken,Corner,Post}` | ~320 / ~320 / ~500 / ~250 / ~70 |
 | `game/assets/nature/rocks/*.glb` (`gen_rocks.py`, referencja `concept-art/referencje/ref_klif_wyzyny_*.jpg`, podgląd `concept-art/models/cliff_rocks_sheet.png`) | `Cliff_Wall_1-3`, `Canyon_Wall_1-3`, `Snow_Wall_1-3` (segment ściany 4,2 × 3 m) | 210–340 |
-| `game/assets/nature/trees/Oak_1-3.glb` (`gen_trees.py`, referencja `concept-art/referencje/ref_drzewo_dab.jpg`, podgląd `concept-art/models/dab_arkusz.png`) | pień z korzeniami, konary, 7 kęp oblepionych płaskimi liśćmi | ~2550 |
+| `game/assets/nature/trees/Oak_1-3.glb`, `Oak_Stump_1-3.glb` (pniak po ścięciu, ~110) (`gen_trees.py`, referencja `concept-art/referencje/ref_drzewo_dab.jpg`, podgląd `concept-art/models/dab_arkusz.png`) | pień z korzeniami, konary, 7 kęp oblepionych płaskimi liśćmi | ~2550 |
 
 Konwencje: płaskie cieniowanie, kolory w kolorach wierzchołków (atrybut `Col`, bez UV i tekstur),
 jeden materiał na obiekt (`Rock` / `Ore`) – w grze materiały i tak podmienia kod.
-
-## Drzewa CC0 odchudzone na telefon
-
-Drzewa z Quaternius Stylized Nature MegaKit (CC0, `ASSETS.md`): kora ma większość trójkątów, a kamera z góry
-prawie jej nie widzi. Skrypt upraszcza tylko korę (Decimate do podanej liczby trójkątów) i usuwa normal mapy:
-
-```
-blender -b -P tools/models/slim_trees.py -- <MegaKit>/glTF game/assets/nature/trees \
-  CommonTree_2:1800 CommonTree_3:2000 CommonTree_4:1600 CommonTree_5:2000 \
-  Pine_1:1300 Pine_2:1300 Pine_4:1300 Pine_5:600 DeadTree_1:2400 DeadTree_2:2400 DeadTree_3:2400
-```
-
-Potem zmniejsz tekstury do 512 px i wypełnij przezroczyste piksele liści ich kolorem (alpha bleeding), inaczej
-na telefonie w koronach pojawiają się czarne plamy. Trójkąty: drzewa liściaste ~2400–3500, sosny ~1600–2500,
-martwe ~2400 (wcześniej 3200–6600). Mocniejsze upraszczanie szarpało pnie.
 
 ## Eksperyment: postać modułowa (poza grą)
 

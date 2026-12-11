@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cqj4ynhq46go4"
-path="res://.godot/imported/Pine_2.gltf-044b956fa05f9c3a6beec6663ea01e16.scn"
+uid="uid://bpqe2qetvdqf"
+path="res://.godot/imported/Oak_Stump_3.glb-41f6be5085d20c3fdea90b3cb03c90f5.scn"
 
 [deps]
 
-source_file="res://assets/nature/trees/Pine_2.gltf"
-dest_files=["res://.godot/imported/Pine_2.gltf-044b956fa05f9c3a6beec6663ea01e16.scn"]
+source_file="res://assets/nature/trees/Oak_Stump_3.glb"
+dest_files=["res://.godot/imported/Oak_Stump_3.glb-41f6be5085d20c3fdea90b3cb03c90f5.scn"]
 
 [params]
 

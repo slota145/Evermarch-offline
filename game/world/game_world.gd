@@ -93,6 +93,7 @@ func _ready() -> void:
 	SectorBuilder.wind = world.data.visuals.get("wind", {})
 	SectorBuilder.decor_models = world.data.visuals.get("decor_models", {})
 	MonsterView.models = world.data.visuals.get("monster_models", {})
+	ResourceNodeView.models = world.data.visuals.get("node_models", {})
 	MonsterView.preload_models()
 	streamer = SectorStreamer.new()
 	streamer.name = "Sectors"
