@@ -214,6 +214,9 @@ Analiza różnic: `concept-art/README.md` („Biomy: co dzieli grę od tych graf
 - [ ] **6. Drzewa charakterystyczne dla biomu**: wierzby płaczące z korzeniami (bagna), brzozy (polany),
   grube dęby z korzeniami (las), palmy (oazy), sosny w śnieżnych czapach (góry); z paczek CC0, Tripo albo
   modele autora
+  - Plan (D-283): wszystkie drzewa biomów to warianty **drewna T1** (ten sam `log_t1`, wygląd per biom w
+    `node_models.tree_t1`, każdy z pniakami). Przy wdrożeniu: nazwy kłody i deski T1 niezależne od gatunku
+    i nowe ikonki `log_t1` / `plank_t1`
 - [ ] **7. Światło i postprocess**: ciepłe słońce, miękkie cienie, AO w zagłębieniach, tonemapping i korekcja
   kolorów per biom, promienie światła w lesie, kolorowa mgła w głębi; ostrożnie z kosztem na telefonie
   (opcje jakości)

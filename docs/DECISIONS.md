@@ -3,6 +3,12 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-11: Drzewa biomów jako warianty drewna T1 (plan na później)
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-283 | **Wszystkie drzewa charakterystyczne dla biomów to warianty drewna T1** (plan, jeszcze niewdrożony). Każde drzewo w świecie zostaje zbieralne; na bagnach T1 rośnie jako wierzba płacząca, w oazach jako palma, w innych biomach jako ich drzewa (np. ośnieżona sosna w czapach, wielki dąb z korzeniami, uschnięte drzewo bagienne). Gospodarka bez zmian: każdy wariant daje ten sam `log_t1`, tylko wygląd zależy od biomu (`visuals.json` → `node_models.tree_t1` per biom, każdy wariant z własnymi pniakami). **Zmienia się tylko T1**: kłoda i deska T1 dostają nazwę niezależną od gatunku (dziś „Kłoda brzozowa T1”, „Deska brzozowa T1”) i **nowe ikonki**; T2–T6 zostają gatunkami jak dziś. Wiąże się z Q-018 (drzewa na pustyni) | Daje dużą swobodę dekorowania biomów drzewami bez łamania zasady, że każde drzewo da się ściąć, i bez nowych przedmiotów ani zmian balansu | Autor |
+
 ## 2026-12-11: Narzędzia i bronie w dłoniach według ikonek
 
 | # | Decyzja | Uzasadnienie | Źródło |
