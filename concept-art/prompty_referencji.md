@@ -123,13 +123,36 @@ Object: (1) a row of hanging icicles of different lengths (for cliff edges), (2)
 flat mossy stones, 1 m tall.
 ```
 
-## 4. Drzewa (trudniejsze, na później)
+## 4. Drzewa (robione kodem w Blenderze, D-256)
 
-### ref_drzewo_dab: wielki dąb
+Drzewa na konceptach (`biomy/14_biom_polany.jpg`, `biomy/15_biom_las.jpg`): gruby, ciepłobrązowy pień z rozlanymi
+korzeniami, 2–3 widoczne konary i korona z **kilku osobnych, spłaszczonych kęp** z dużych liści, jasnych z góry
+i ciemnych od spodu, z prześwitami na konary. Prompt drzewa jest **samodzielny** (nie wklejaj bloku stylu);
+do Gemini dołącz też koncept biomu jako wzór stylu.
+
+### ref_drzewo_dab: dąb polan (pierwsza próba)
 ```
-Object: a large old oak tree with a thick trunk, big roots spreading over the ground, and a broad crown made of
-a few large leaf clumps (not individual leaves). About 10 m tall. Also show the bare trunk and branches without
-leaves.
+Use the attached image only as the art style reference for the trees. Create a model reference sheet of ONE tree
+from that world: a stylized oak for a cozy fantasy MMO seen from a top-down 3/4 camera.
+
+The tree: about 7 m tall, crown about 6 m wide. Thick warm-brown trunk, slightly leaning and gently twisted,
+with a wide root flare of 4-5 chunky roots gripping the ground. The trunk forks at one third of its height into
+3 thick main branches, each ending in leaf clumps. The crown is made of 6 SEPARATE flattened leaf clumps
+(like thick cushions or pads) at different heights, with clear gaps between them where the branches show.
+Each clump is a solid chunky volume whose surface is built from large overlapping leaf-shaped facets with a
+scalloped silhouette - NOT thousands of small leaves, no thin twigs, no transparency. Clump tops are light
+warm green, undersides dark green. Bark has a few broad carved grooves, not fine texture. No moss, no fruit,
+no birds, no ground, no grass.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes, flat-shaded facets, limited palette
+(3 greens, 3 browns), warm sunlight from the upper left, soft shading. Plain light grey background, no
+scenery, no text, no labels, no watermark.
+
+Layout, four views of the SAME tree in one row, same scale, whole tree visible in each:
+1. front view (straight on, eye level),
+2. side view (rotated 90 degrees),
+3. view from above at 55 degrees, as the game camera sees it,
+4. front view of the bare trunk and branches with all leaves removed.
 ```
 
 ### ref_drzewo_wierzba: wierzba płacząca
