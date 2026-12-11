@@ -909,6 +909,46 @@ Layout, six views of the SAME plant in one wide row, same scale, whole object vi
 6. the same harvested patch seen from above at 55 degrees, as the game camera sees it.
 ```
 
+### ref_ziolo_t4_arnika: arnika, węzeł ziół T4
+Dołącz `biomy/10_biom_gory_snieg.jpg`. Czwarta sylwetka ziół: kilka wysokich pojedynczych łodyg z dużymi pomarańczowymi „słońcami” nad niską rozetą.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE harvestable
+plant node from that world: a stylized fantasy mountain arnica plant (a rare alpine healing herb picked
+for strong potions) for a cozy fantasy MMO seen from a top-down 3/4 camera. It is the fourth-tier herb,
+cut with a sickle. The earlier herbs are a low round green cushion dotted with small white-and-yellow
+chamomile daisies, a rosette of grey-green leaves with upright violet sage spikes and a goblet-shaped
+bush with one flat cap of many small golden-yellow star flowers, so this one must have its own shape
+and colour and from above it must read instantly as a different, clearly more precious herb.
+
+The node: about 0.7 m wide and 0.8 m tall. At the bottom a small flat rosette of 6-8 broad pointed
+oval leaves of fresh light green with pale ribs, lying on the ground. From the rosette rise 5-7 tall,
+straight, slightly hairy pale green stalks of clearly different heights, well apart from each other,
+each with one pair of small leaves halfway up. Every stalk carries ONE large single flower head about
+16 cm across, facing up and slightly outward: a big raised dark orange-brown centre disc surrounded
+by 12-14 long narrow deep orange petals with ragged notched tips, slightly drooping and uneven, like a
+small shaggy sun. The flowers are few, big and separate, each clearly readable on its own, and their
+deep fiery orange is much darker and redder than yellow. One or two stalks carry a closed green-orange
+bud instead. At the foot there is a small patch of bare grey-brown stony soil. No glow, no sparkles,
+no bees, no butterflies, no tools, no ground, no grass around, no snow, no big rocks.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes (petals are simple flat faceted
+strips, thick enough to read from far away; leaves are simple faceted ovals with one fold), flat-shaded
+facets, limited palette (3 deep oranges from red-orange shadow to bright orange for the petals, 2
+orange-browns for the centre discs, 3 light greens for leaves and stalks, 1 pale straw for cut ends, 1
+grey-brown for the soil), warm sunlight from the upper left, soft shading. Plain mid grey background,
+no scenery, no text, no labels, no watermark.
+
+Layout, six views of the SAME plant in one wide row, same scale, whole object visible in each:
+1. front view (straight on, eye level),
+2. side view (rotated 90 degrees),
+3. view from above at 55 degrees, as the game camera sees it,
+4. the same plant half harvested: about half of the stalks are cut off low leaving short green stubs
+   with pale cut ends, the other half still stands with its orange flowers; the rosette stays,
+5. the plant fully harvested, front view: only short green stubs with pale cut ends of uneven height
+   in the middle of a smaller trimmed rosette, and one fallen orange flower head lying beside,
+6. the same harvested patch seen from above at 55 degrees, as the game camera sees it.
+```
+
 ## 5. Tekstury terenu (widok prosto z góry)
 
 Dla tekstur użyj **innego bloku stylu** zamiast tego powyżej:
