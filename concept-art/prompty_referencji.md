@@ -544,6 +544,45 @@ Layout, six views of the SAME node in one wide row, same scale, whole object vis
    and the ring of stumps are clearly visible.
 ```
 
+## 4c. Rośliny do zbierania (robione kodem w Blenderze, D-256)
+
+Węzły sierpa: włókna (`fiber_t1..t6`: len, konopie, bawełna, srebrna pokrzywa, nocny jedwab, gwiezdny len) i
+zioła (`herb_t1..t6`). Każdy ma trzy etapy: pełna kępa, w połowie ścięta, ściernisko. Sześć widoków jak przy rudach.
+
+### ref_wlokno_t1_len: len, węzeł włókna T1
+Dołącz `biomy/14_biom_polany.jpg`. Pierwsza sylwetka włókien: okrągła kępa cienkich łodyg z niebieskimi kwiatkami.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE harvestable
+plant node from that world: a stylized fantasy "flax" patch (the plant linen fibre is made from) for a cozy
+fantasy MMO seen from a top-down 3/4 camera. It is the first and most common fibre plant, cut with a sickle,
+so from above it must read instantly as "a clump of fibre plants you can harvest", clearly different from
+plain grass, from a bush and from a flower bed.
+
+The node: one dense round clump about 1.0 m wide and 0.9 m tall of 12-16 thin, straight, upright flax
+stalks growing close together from one spot, fanning out slightly at the top like a sheaf. The stalks are
+fresh yellow-green with a few short narrow leaves along them; the tops carry small five-petal sky-blue
+flowers and a few round golden-tan seed pods. Stalks have different heights and lean a little in different
+directions so the clump has an uneven, lively top. At the foot there is a low tuft of darker green leaves
+and a small patch of bare brown soil. No butterflies, no sparkles, no tools, no ground, no grass around,
+no stones, no snow.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes (stalks are thick enough to read from
+far away, flowers are simple faceted shapes), flat-shaded facets, limited palette (3 yellow-greens for the
+stalks, 2 sky blues for the flowers, 1 golden tan for pods and cut ends, 1 brown for the soil), warm
+sunlight from the upper left, soft shading. Plain light grey background, no scenery, no text, no labels,
+no watermark.
+
+Layout, six views of the SAME plant in one wide row, same scale, whole object visible in each:
+1. front view (straight on, eye level),
+2. side view (rotated 90 degrees),
+3. view from above at 55 degrees, as the game camera sees it,
+4. the same clump half harvested: about half of the stalks are cut off low leaving short pale golden
+   stubs, the other half still stands with its blue flowers,
+5. the clump fully harvested, front view: only a round patch of short pale golden stubble of uneven
+   height on the brown soil, with the low tuft of dark green leaves and a couple of fallen stalks,
+6. the same harvested patch seen from above at 55 degrees, as the game camera sees it.
+```
+
 ## 5. Tekstury terenu (widok prosto z góry)
 
 Dla tekstur użyj **innego bloku stylu** zamiast tego powyżej:
