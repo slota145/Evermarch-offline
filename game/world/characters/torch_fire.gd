@@ -21,20 +21,21 @@ var _t: float = 0.0
 
 
 ## `tier` picks the colours; `with_light` adds a small light (costly on phones: only the player's torch).
-func setup(tier: int, with_light: bool, draw_distance: float) -> void:
+## `size` scales the flame (campfires: about 3); the caller sets the position afterwards.
+func setup(tier: int, with_light: bool, draw_distance: float, size: float = 1.0) -> void:
 	position = ORIGIN
 	var cols: Array = COLOURS.get(tier, DEFAULT_COLOURS)
 	var p := CPUParticles3D.new()
-	p.amount = 24
+	p.amount = 24 if size <= 1.0 else 32
 	p.lifetime = 0.6
 	p.local_coords = false
 	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	p.emission_sphere_radius = 0.035
+	p.emission_sphere_radius = 0.035 * size
 	p.direction = Vector3.UP
 	p.spread = 25.0
 	p.gravity = Vector3(0.0, 1.2, 0.0)
-	p.initial_velocity_min = 0.3
-	p.initial_velocity_max = 0.6
+	p.initial_velocity_min = 0.3 * sqrt(size)
+	p.initial_velocity_max = 0.6 * sqrt(size)
 	p.scale_amount_min = 0.7
 	p.scale_amount_max = 1.2
 	var shrink := Curve.new()
@@ -47,7 +48,7 @@ func setup(tier: int, with_light: bool, draw_distance: float) -> void:
 	ramp.colors = PackedColorArray([Color(cols[0], 0.55), Color(cols[1], 0.65), Color(cols[2], 0.4), Color(cols[2], 0.0)])
 	p.color_ramp = ramp
 	var quad := QuadMesh.new()
-	quad.size = Vector2(0.17, 0.17)
+	quad.size = Vector2(0.17, 0.17) * size
 	quad.material = _material()
 	p.mesh = quad
 	p.visibility_range_end = draw_distance

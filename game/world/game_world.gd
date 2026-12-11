@@ -94,6 +94,12 @@ func _ready() -> void:
 	SectorBuilder.decor_models = world.data.visuals.get("decor_models", {})
 	SectorBuilder.fence_runs = world.data.visuals.get("fence_runs", {})
 	SectorBuilder.signposts = world.data.visuals.get("signposts", {})
+	SectorBuilder.camp_looks = world.data.visuals.get("camp_looks", {})
+	var camps: Array[Dictionary] = []
+	camps.append_array(world.wild_camps)
+	for id: StringName in world.data.cities:
+		camps.append_array(world.data.cities[id].camps)
+	SectorBuilder.camps = camps
 	MonsterView.models = world.data.visuals.get("monster_models", {})
 	ResourceNodeView.models = world.data.visuals.get("node_models", {})
 	MonsterView.preload_models()

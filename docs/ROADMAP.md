@@ -215,6 +215,8 @@ Analiza różnic: `concept-art/README.md` („Biomy: co dzieli grę od tych graf
   - [x] model: zestaw płotów (`game/assets/models/fences.glb`, `tools/models/gen_fences.py`)
   - [x] płoty rozstawione wzdłuż dróg: krótkie ciągi, częstość per biom, gracz na nie wpada (D-287, D-288)
   - [x] drogowskazy na rozstajach i przy wyjazdach z miast, latarnie nad drogą (D-291, D-292)
+  - [x] obozy bandytów (ognisko, namioty, skrzynie, palisada z wieżą i chorągwią) i legowiska wilków
+    i niedźwiedzi (jaskinia, gniazdo, kości) (D-295, D-296)
 - [ ] **6. Drzewa charakterystyczne dla biomu**: wierzby płaczące z korzeniami (bagna), brzozy (polany),
   grube dęby z korzeniami (las), palmy (oazy), sosny w śnieżnych czapach (góry); z paczek CC0, Tripo albo
   modele autora

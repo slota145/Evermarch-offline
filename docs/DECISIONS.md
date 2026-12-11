@@ -3,6 +3,13 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-11: Obozy bandytów i legowiska wilków
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-296 | **Wystrój obozów potworów** (`SectorBuilder._camp_props`, dane `visuals.json` → `camp_looks`): bandyci i herszt → obóz (ognisko w środku z prawdziwym płomieniem `TorchFire` ×3,2, ławki twarzą do ognia, 1–3 namioty wejściem do środka, skrzynie, beczki, stojak z bronią, czasem wieża strażnicza; dookoła **palisada na łuku 250°** o promieniu 11,5 m, z chorągwią przy wejściu). **Wejście obraca się w stronę drogi**, jeśli ta biegnie obok; elementy i palisada nie stają na drodze (2,6 m), a płoty przydrożne omijają obozy. Wilki i niedźwiedzie → legowisko (jaskinia ×1,45 wejściem do środka, gniazdo, kości). Losowanie z ziarna obozu, więc sąsiednie sektory się zgadzają. Gracz wpada na namioty, skrzynie, ognisko, palisadę i jaskinię; potwory nie (kolizje tylko gracza, jak przy płotach). W śniegu wersje ośnieżone (`*_snow`) | Obozy z gry to dotąd same potwory na trawie; ref. autora (`ref_oboz`, `ref_palisada`, `ref_legowisko`) | Autor (ankieta: „Obozy bandytów”) / Claude |
+| D-295 | **Trzy zestawy z kodu** (`tools/models/gen_camp.py`): `camp.glb` (`Camp_Tent`, `Camp_Fire` – płomień i żar jako „Glow”, `Camp_Crate`, `Camp_Barrel`, `Camp_Bench`, `Camp_Rack`), `palisade.glb` (`Pal_Wall_1/2` – odcinek 3 m z zaostrzonymi palami i zastrzałami od środka, `Pal_Short` na końce, `Pal_Tower`, `Pal_Banner`), `den.glb` (`Den_Cave` – podkowa głazów z płytą dachu, mech, ciemne wnętrze; `Den_Bones`, `Den_Nest`). 100–1050 trójkątów na obiekt. Arkusz: `concept-art/models/oboz_arkusz.jpg` | Wierne referencjom, tanie na telefonie | Claude |
+
 ## 2026-12-11: Drogowskazy i latarnie przy drogach
 
 | # | Decyzja | Uzasadnienie | Źródło |
