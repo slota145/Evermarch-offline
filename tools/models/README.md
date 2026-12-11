@@ -25,6 +25,7 @@ Po zmianie `.glb` uruchom `godot --headless --path game --import`.
 | `game/assets/nature/trees/Pine_1-3.glb`, `Pine_Stump_1-3.glb` (`gen_node_trees.py`, drewno T2, referencja `concept-art/referencje/ref_drzewo_t2_sosna.jpg`, podgląd `concept-art/models/sosna_arkusz.png`) | pień z korzeniami i sękami, 7 pięter-„sukienek” z ząbkami (`skirt`), czubek, szyszki; pniak | ~950 / ~250 |
 | `game/assets/nature/trees/Yew_1-3.glb`, `Yew_Stump_1-3.glb` (`gen_node_trees.py`, drewno T4, referencja `concept-art/referencje/ref_drzewo_t4_cis.jpg`, podgląd `concept-art/models/cis_arkusz.png`) | pień z 3 skręconych pni, konary, 10 płaskich kęp, owoce; pniak | ~3100 / ~360 |
 | `game/assets/nature/trees/Ironwood_1-3.glb`, `Ironwood_Stump_1-3.glb` (`gen_node_trees.py`, drewno T5, referencja `concept-art/referencje/ref_drzewo_t5_zelazodrzew.jpg`, podgląd `concept-art/models/zelazodrzew_arkusz.png`) | pień z płyt i rdzawych pęknięć, korzenie-kliny, konary w V, 7 kęp-kropli z liśćmi; pniak | ~1750 / ~170 |
+| `game/assets/nature/trees/SilverAsh_1-3.glb`, `SilverAsh_Stump_1-3.glb` (`gen_node_trees.py`, drewno T6, referencja `concept-art/referencje/ref_drzewo_t6_srebrny_jesion.jpg`, podgląd `concept-art/models/srebrny_jesion_arkusz.png`) | srebrny pień z rozwidleniem, piętrowa korona z kęp z liśćmi, złote nasiona; pniak | ~3300 / ~200 |
 
 Konwencje: płaskie cieniowanie, kolory w kolorach wierzchołków (atrybut `Col`, bez UV i tekstur),
 jeden materiał na obiekt (`Rock` / `Ore`) – w grze materiały i tak podmienia kod.

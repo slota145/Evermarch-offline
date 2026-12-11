@@ -133,10 +133,10 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
   - [ ] **Drzewa do ścinania wg tieru** (D-263), referencja → model z kodu → zrzut z telefonu:
     - [x] T1 brzoza (`gen_node_trees.py`)
     - [x] T2 sosna (`gen_node_trees.py`)
-    - [ ] T3 dąb (dzisiejszy dąb z `gen_trees.py`?)
+    - [x] T3 dąb (zostaje dzisiejszy dąb z `gen_trees.py`, decyzja autora)
     - [x] T4 cis (`gen_node_trees.py`)
     - [x] T5 żelazodrzew (`gen_node_trees.py`)
-    - [ ] T6 srebrny jesion
+    - [x] T6 srebrny jesion (`gen_node_trees.py`)
   - [x] Żyła rudy żelaza: model low-poly z Blendera (3 rozmiary wg tieru, 3 stany wydobycia), generator `tools/models/gen_ore_node.py`
   - [x] Nazwane materiały T1–T6 (miedź…mythril, brzoza…srebrny jesion itd.), żyła barwiona kolorem metalu (D-173); żyła mythrilu świeci i pulsuje (D-190)
   - [ ] **Własny model dla każdego materiału** (D-175): 6 metali, 6 drzew, 6 skał, 6 roślin włóknistych, 6 ziół
