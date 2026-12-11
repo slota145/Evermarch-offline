@@ -32,6 +32,11 @@ const CLIFF_LIFT := 3
 const CLIFF_BAND_MARGIN := 0.3
 ## Height (m) of the collision cylinders of solid decor (trees, boulders).
 const SOLID_HEIGHT := 3.0
+## Collision box of a cliff wall segment: how far (m) it reaches in front of the
+## wall line (the stones) and behind it, and its height.
+const WALL_SOLID_FRONT := 0.9
+const WALL_SOLID_BACK := 0.6
+const WALL_SOLID_HEIGHT := 9.0
 ## Wall segments: the length of cliff (m) a model covers unscaled, the longest it may
 ## be stretched to, and the smallest drop that gets one.
 const CLIFF_PITCH := 3.75
@@ -196,6 +201,7 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 	rng.seed = hash([seed_value, "decor", s.x, s.y])
 	var wanted: Dictionary = biome.get("decor", {})
 	var solids := PackedFloat32Array() # decor the player bumps into: x, y, z, radius
+	var wall_solids := PackedFloat32Array() # cliff wall segments: x, y, z, yaw, length
 	var feet: Array[PackedFloat32Array] = []
 	var feet_done := false
 	for kind: String in wanted:
@@ -258,6 +264,7 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 				if not decor.has(key):
 					decor[key] = [] as Array[Transform3D]
 				(decor[key] as Array).append(Transform3D(basis, Vector3(f.x, map.height_at(f.x, f.y) - 0.05, f.y)))
+				wall_solids.append_array([f.x, map.height_at(f.x, f.y), f.y, f.z, pitch])
 				placed += 1
 			count = 0
 		for k in count * (12 if on_water else 6 if on_shore else 1):
@@ -304,7 +311,7 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 				var wb := map.biome_at(Vector3(rect.position.x + i * cell, 0, rect.position.y + j * cell))
 				water_types[j * (WATER_GRID + 1) + i] = WATER_TYPES.get(str(wb.get("water_look", "")), Color(0, 0, 0))
 	var out := {"sector": s, "n": n, "water_types": water_types, "origin": rect.position, "heights": heights, "colors": colors,
-		"layers0": layers0, "layers1": layers1, "water": water, "decor": decor, "solids": solids}
+		"layers0": layers0, "layers1": layers1, "water": water, "decor": decor, "solids": solids, "wall_solids": wall_solids}
 	_mesh_arrays(out)
 	# Decor as ready MultiMesh buffers: {part: PackedFloat32Array}.
 	var buffers := {}
@@ -505,19 +512,22 @@ static func build(data: Dictionary, world: WorldState, decor_colors: Dictionary)
 	for part: String in buffers:
 		root.add_child(_multimesh(part.get_slice("@", 0), buffers[part], decor_colors)) # "kind#variant@chunk"
 	var solids: PackedFloat32Array = data.get("solids", PackedFloat32Array())
-	if not solids.is_empty():
-		root.add_child(_solids(solids))
+	var wall_solids: PackedFloat32Array = data.get("wall_solids", PackedFloat32Array())
+	if not solids.is_empty() or not wall_solids.is_empty():
+		root.add_child(_solids(solids, wall_solids))
 	return root
 
 
-## One static body for all solid decor of a sector (tree trunks, boulders, cacti):
-## upright cylinders the player slides around. Shapes without nodes: there are hundreds.
-static func _solids(solids: PackedFloat32Array) -> StaticBody3D:
+## One static body for all solid things of a sector the player bumps into: upright
+## cylinders for decor (tree trunks, boulders, cacti) and a box per cliff wall segment
+## (the stones of a wall stand in front of the ground the simulation blocks).
+## Shapes without nodes: there are hundreds.
+static func _solids(solids: PackedFloat32Array, wall_solids: PackedFloat32Array) -> StaticBody3D:
 	var body := StaticBody3D.new()
 	body.name = "DecorSolids"
 	body.collision_layer = PhysicsLayers.WORLD
 	body.collision_mask = 0
-	var shapes := {} # radius (cm) -> CylinderShape3D
+	var shapes := {} # radius (cm) -> CylinderShape3D, -length (cm) -> BoxShape3D
 	for i in range(0, solids.size(), 4):
 		var key := maxi(5, roundi(solids[i + 3] * 20.0) * 5)
 		if not shapes.has(key):
@@ -528,6 +538,19 @@ static func _solids(solids: PackedFloat32Array) -> StaticBody3D:
 		var owner := body.create_shape_owner(body)
 		body.shape_owner_add_shape(owner, shapes[key])
 		body.shape_owner_set_transform(owner, Transform3D(Basis.IDENTITY, Vector3(solids[i], solids[i + 1] + SOLID_HEIGHT * 0.5 - 0.5, solids[i + 2])))
+	var depth := WALL_SOLID_FRONT + WALL_SOLID_BACK
+	for i in range(0, wall_solids.size(), 5):
+		var key := -maxi(25, ceili(wall_solids[i + 4] * 4.0) * 25)
+		if not shapes.has(key):
+			var box := BoxShape3D.new()
+			box.size = Vector3(-key * 0.01 + 0.3, WALL_SOLID_HEIGHT, depth)
+			shapes[key] = box
+		var basis := Basis(Vector3.UP, wall_solids[i + 3])
+		var centre := Vector3(wall_solids[i], wall_solids[i + 1] + WALL_SOLID_HEIGHT * 0.5 - 1.0, wall_solids[i + 2]) \
+			+ basis.z * (WALL_SOLID_FRONT - depth * 0.5)
+		var owner := body.create_shape_owner(body)
+		body.shape_owner_add_shape(owner, shapes[key])
+		body.shape_owner_set_transform(owner, Transform3D(basis, centre))
 	return body
 
 

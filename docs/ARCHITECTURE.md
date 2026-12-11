@@ -177,7 +177,7 @@ torbie, specjalizacje w oknie umiejętności, naprawa w zbrojowni, PK w menu pau
   rozciągnięte w pionie do jej wysokości. Krótkie odcinki biorą wąskie modele (`cliff_small` ostatnich z listy);
   instancje ścian są dzielone na grupy 4×4 na sektor (klucz `rodzaj#wariant@grupa`), żeby działało odrzucanie poza kadrem.
 - Kolizje dekoracji: `decor_models.<rodzaj>.collide` (promień w m) → jeden `StaticBody3D` „DecorSolids” na sektor
-  z walcami (kształty bez węzłów, warstwa `WORLD`); zatrzymuje tylko gracza (`move_and_slide`), agenci i potwory
+  z walcami oraz prostopadłościanem na każdy segment ściany klifu (kształty bez węzłów, warstwa `WORLD`); zatrzymuje tylko gracza (`move_and_slide`), agenci i potwory
   chodzą po symulacji. Shadery modeli: wspólna treść w `decor_model.gdshaderinc`, warianty `decor_model`
   (miękkie światło), `leaf_model` (liście: bez przyjmowania cieni), `cliff_model` (światło jak teren).
 - Shadery: `terrain.gdshader` (kolory wierzchołków × tekstury gruntu + szczegół proceduralny), `water.gdshader` (głębia z
