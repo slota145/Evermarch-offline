@@ -233,16 +233,23 @@ Długie bronie renderuj w arkuszu po jednym typie (`--only spear`), bo wiersze n
 Ogień, dym, iskry: nie modeluj ich w siatce (bryłowy płomień wygląda źle), daj efekt w grze (jak `TorchFire`:
 cząsteczki w przestrzeni świata, emiter co klatkę obracany pionowo, bo kierunek cząsteczek jest lokalny).
 
-## 5e. Zwierzęta z kodu (`gen_animals.py`, D-299, zając T1)
+## 5e. Zwierzęta z kodu (`gen_animals.py` + `animal_ref.py`, D-299, D-307, zając T1)
 Autor na razie nie chce Tripo do zwierząt: robimy je kodem. Referencja to dwa arkusze (A: bok, przód, tył, góra,
-55°; B: zbliżenia), prompty w `concept-art/prompty_referencji.md` rozdz. 4d. Zwierzę rysujesz **po widoku z boku
-z arkusza A**: `Sheet(x0, ziemia, metry_na_piksel)` zamienia piksele (liczone na obrazku przeskalowanym do
-szerokości 2000) na metry, a każda część to `loft` pierścieni wzdłuż ścieżki w płaszczyźnie boku (środek, pół
-szerokości, promień w górę, w dół); części parzyste przez `mirror`. Każda bryła dostaje nazwę kości (pod szkielet).
-Pierwsza wersja zawsze wychodzi **za chuda**: głowa, uszy i nogi rób od razu ok. 1,2–1,4× grubsze niż wynika z
-pomiaru, tułów szerszy, kolory jaśniejsze niż z próbnika. Porównuj arkusz z referencją w tej samej skali (sklej
-oba PIL-em), nie na oko. Kolory wierzchołków zapisuj **liniowo** (`linear`), w `monster_models` daj
-`"vertex_colors": true` (bez tego model jest biały). Zrzut z gry: `tpcamp hare;tpmob hare` (zwierzę stoi nad postacią).
+55°; B: zbliżenia), prompty w `concept-art/prompty_referencji.md` rozdz. 4d.
+1. **Pierwsze przybliżenie** rysujesz po widoku z boku z arkusza A: `Sheet(x0, ziemia, metry_na_piksel)` zamienia
+   piksele (obrazek przeskalowany do szerokości 2000) na metry; część to lista wierszy `[px, py, bok, pół szerokości,
+   promień w górę, w dół, flagi]`, części parzyste przez `mirror`, każda z nazwą kości.
+2. **Dopasowanie robi narzędzie** (`fit`): flagi wiersza mówią, co wolno zmierzyć: `t`/`b` promienie z rzutu z boku,
+   `w` szerokość z `wview`, `c` nie szerzej niż obrys z tyłu, `o`/`i` pozycja nogi z obrysu zewnętrznego / z odstępu
+   między nogami, `g` stoi na ziemi. Nie flaguj miejsc zasłoniętych (szczyt szyi pod głową, grzbiet przy nasadzie uszu).
+3. **Pętla:** `--compare <katalog>` wypisuje pokrycie konturów na rzut i zapisuje obraz różnic (czerwone = brakuje
+   modelu, niebieskie = wystaje). Oglądasz obraz, poprawiasz przybliżenie lub flagi tam, gdzie jest kolor, powtarzasz.
+   Zając: 78% → 87%; reszta to sprzeczności między rzutami (Gemini nie trzyma skali ani pozy) i uszy.
+4. **Kolory** są rzutowane z arkusza (`paint=SIDE | TOP | ...` na część); `DARK` pozwala części wziąć czerń, `SHADE`
+   ciemniejsze futro na ściankach bocznych. Małe części (ogon, uszy, oczy, nos) zostaw z ręcznymi kolorami (`paint=0`).
+Kolory wierzchołków zapisuj **liniowo** (`linear`), w `monster_models` daj `"vertex_colors": true` (bez tego model
+jest biały). Zrzut z gry: `tpcamp hare;tpmob hare` (zwierzę stoi nad postacią). Autorowi pokazuj zestawienie
+referencja / model / różnice, jak `concept-art/models/zajac_stary_nowy.jpg`.
 
 ## 6. Po wszystkim
 
