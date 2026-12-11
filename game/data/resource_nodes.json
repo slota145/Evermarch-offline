@@ -349,7 +349,9 @@
   "yield": 1,
   "gather_time": 4.0,
   "respawn_time": 390,
-  "color": "6fae5a"
+  "color": "6fae5a",
+  "glow": 0.35,
+  "glow_pulse": 0.3
  },
  {
   "id": "herb_t6",

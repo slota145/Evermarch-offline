@@ -1326,10 +1326,140 @@ def arnica(seed):
     return stages
 
 
+
+YA_FROND = (V((0.20, 0.42, 0.43)), V((0.30, 0.56, 0.55)), V((0.46, 0.72, 0.69)))
+YA_STALK = (V((0.24, 0.30, 0.38)), V((0.35, 0.42, 0.51)), V((0.50, 0.57, 0.66)))
+YA_DISC = (V((0.48, 0.56, 0.72)), V((0.66, 0.73, 0.85)), V((0.82, 0.87, 0.94)))
+YA_MOON = V((0.70, 0.84, 0.98))
+
+
+def frond(bm, rng, root, out, length, width):
+    """A fern-like leaf: an arching midrib with pairs of pointed lobes shrinking to the tip.
+    Returns its faces."""
+    d = V((out.x, out.y, 0.0)).normalized()
+    side = V((-d.y, d.x, 0.0))
+    rise = out.z
+    n = 4
+    spine = []
+    for k in range(n + 1):
+        t = k / n
+        spine.append(root + d * length * t + UP * (length * (rise * t - (0.55 + rise * 0.6) * t * t)))
+    verts = [bm.verts.new(p) for p in spine]
+    faces = []
+    for k in range(n):
+        w = width * (1.0 - 0.75 * k / n) * rng.uniform(0.85, 1.15)
+        along = (spine[k + 1] - spine[k])
+        for sign in (1, -1):
+            tip = bm.verts.new(spine[k] + along * 0.75 + side * sign * w - UP * w * 0.2)
+            faces.append(bm.faces.new((verts[k], tip, verts[k + 1]) if sign > 0 else (verts[k], verts[k + 1], tip)))
+    return faces
+
+
+def moon_disc(bm, rng, centre, facing, r):
+    """A flat flower plate with a bumpy top. Returns (plate faces, glowing centre faces)."""
+    n = facing.normalized()
+    u, v = frame(n)
+    rot = rng.uniform(0, math.tau)
+
+    def ring(k, count, rad, lift):
+        ang = rot + k * math.tau / count
+        return centre + (u * math.cos(ang) + v * math.sin(ang)) * rad + n * lift
+
+    pts = [ring(k, 8, r * rng.uniform(0.92, 1.08), rng.uniform(-0.04, 0.04) * r) for k in range(8)]
+    pts += [ring(k + 0.5, 6, r * 0.72, -0.3 * r) for k in range(6)]
+    pts += [ring(k + 0.3, 5, r * 0.5, r * rng.uniform(0.2, 0.3)) for k in range(5)]
+    pts.append(centre + n * r * 0.36)
+    faces = go.hull(bm, pts)
+    bm.normal_update()
+    heart = [f for f in faces if f.normal.dot(n) > 0.5 and (f.calc_center_median() - centre).length < r * 0.5]
+    for f in heart:
+        f.material_index = 1
+    return [f for f in faces if f not in heart], heart
+
+
+def yarrow(seed):
+    """Returns (full, half, empty) bmeshes of one moon yarrow: dark teal fronds and a few stalks of
+    different heights, each carrying one pale flat flower plate with a softly glowing centre."""
+    stages = []
+    for stage in ("full", "half", "empty"):
+        rng = random.Random(seed)
+        bm = bmesh.new()
+        paint_rng = random.Random(seed * 7 + 4)
+        paint_all(bm, soil_patch(bm, rng, 0.4), NS_SOIL, paint_rng, 0.12, 0.6)
+        cut_dir = rng.uniform(0, math.tau)
+        stalks, cuts, fronds, plates, moons = [], [], [], [], []
+
+        def is_cut(a):
+            return stage == "empty" or (stage == "half" and math.cos(a - cut_dir) > -0.1)
+
+        count = rng.choice((6, 7, 8))
+        for i in range(count):
+            a = i * 2.39996 + rng.uniform(-0.3, 0.3)
+            rad = 0.03 + 0.09 * math.sqrt(i / count)
+            base = gt.polar(a, rad, 0.05)
+            st = random.Random(seed * 131 + i)
+            height = (0.95 - 0.075 * i) * st.uniform(0.93, 1.06)
+            lean = (0.03 + rad * 1.3) * st.uniform(0.8, 1.3)
+            top = base + gt.polar(a, lean, height)
+            mid = base + gt.polar(a, lean * 0.3, height * 0.55)
+            rot = st.uniform(0, 1)
+            if is_cut(a):
+                h = st.uniform(0.14, 0.34)
+                walls, cap = stem(bm, [base, base + (mid - base).normalized() * h], 0.024, 0.021, 4, rot)
+                stalks += walls
+                cuts.append(cap)
+                continue
+            walls, cap = stem(bm, gt.bezier(base, mid, top, 3), 0.019, 0.012, 4, rot)
+            stalks += walls + [cap]
+            p = base.lerp(mid, 0.45).lerp(mid.lerp(top, 0.45), 0.45)
+            fronds += frond(bm, st, p, gt.polar(a + st.uniform(-1.2, 1.2), 1.0, 0.5), st.uniform(0.15, 0.2), 0.05)
+            if i == count - 1 and count > 6:  # the shortest stalk still holds a closed bud
+                stalks += pod(bm, st, top + UP * 0.02, 0.04)
+                continue
+            r = st.uniform(0.125, 0.15) * (1.08 - 0.03 * i)
+            facing = (UP + gt.polar(a, st.uniform(0.05, 0.25), 0.0)).normalized()
+            for k in range(3):  # the little branches holding the plate
+                ra = st.uniform(0, math.tau) if k == 0 else ra + math.tau / 3
+                walls, cap = stem(bm, [top - UP * 0.075, top + gt.polar(ra, r * 0.6, -0.012)], 0.009, 0.007, 3, 0.0)
+                stalks += walls + [cap]
+            pl, mo = moon_disc(bm, st, top + facing * r * 0.3, facing, r)
+            plates += pl
+            moons += mo
+        leaf = random.Random(seed * 7 + 2)
+        for n, length, rise, start_r in ((9, 0.5, 0.8, 0.07), (7, 0.4, 1.6, 0.04)):  # the mound of fronds
+            for k in range(n):
+                a = k * math.tau / n + leaf.uniform(-0.2, 0.2) + n
+                ln = length * leaf.uniform(0.88, 1.1) * (0.5 if is_cut(a) else 1.0)
+                fronds += frond(bm, leaf, gt.polar(a, start_r, 0.06), gt.polar(a, 1.0, rise), ln, ln * 0.36)
+        if stage == "empty":  # one cut plate left lying on the soil
+            lie = random.Random(seed * 7 + 3)
+            a = lie.uniform(0, math.tau)
+            c = gt.polar(a, 0.29, 0.13)
+            tilt = (UP + gt.polar(a, 0.9, 0.0)).normalized()
+            walls, cap = stem(bm, [c - tilt * 0.02, c - tilt * 0.02 - gt.polar(a + 2.2, 0.16, 0.05)], 0.012, 0.01, 3, 0.0)
+            stalks += walls + [cap]
+            pl, mo = moon_disc(bm, lie, c, tilt, 0.115)
+            plates += pl
+            moons += mo
+        paint_all(bm, stalks, YA_STALK, paint_rng, 0.1, 0.3)
+        paint_all(bm, cuts, STRAW, paint_rng, 0.05, 0.9, 1.1)
+        paint_all(bm, plates, YA_DISC, paint_rng, 0.1, 0.5)
+        for f in moons:
+            gt.paint(bm, f, YA_MOON * paint_rng.uniform(0.94, 1.0))
+        bm.normal_update()
+        for f in fronds:
+            if f.is_valid:
+                nn = f.normal if f.normal.z >= 0 else -f.normal
+                gt.paint(bm, f, shade(YA_FROND, nn, paint_rng, 0.14, 0.45))
+        stages.append(bm)
+    return stages
+
+
 SPECIES = [("Flax", flax, 3, 201), ("Hemp", hemp, 3, 211), ("Cotton", cotton, 3, 221), ("Nettle", nettle, 3, 231),
            ("Nightsilk", nightsilk, 3, 241), ("Starflax", starflax, 3, 251),
            ("Chamomile", chamomile, 3, 301), ("Sage", sage, 3, 311),
-           ("Wort", wort, 3, 321), ("Arnica", arnica, 3, 331)]
+           ("Wort", wort, 3, 321), ("Arnica", arnica, 3, 331),
+           ("Yarrow", yarrow, 3, 341)]
 PARTS = ("", "_Half", "_Empty")
 
 
