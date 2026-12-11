@@ -120,7 +120,8 @@ def crater_ring(bm, rng, radius, height, roundness, flat=0.0):
     def add(faces):
         for f in faces:
             c = f.calc_center_median()
-            inner = f.normal.dot(-V((c.x, c.y, 0)).normalized()) > 0.35 or f.normal.z > 0.7
+            flat_r = V((c.x, c.y, 0)).length
+            inner = f.normal.dot(-V((c.x, c.y, 0)).normalized()) > 0.35 or (f.normal.z > 0.7 and flat_r < radius * 0.95)
             (fresh if inner else rock).append(f)
 
     n = rng.choice((8, 9, 10))
@@ -547,7 +548,151 @@ def cobalt(seed):
     return stages
 
 
-SPECIES = [("Copper", copper, 3, 101), ("Iron", iron, 3, 111), ("Cobalt", cobalt, 3, 121)]
+# --- T4 silverite -------------------------------------------------------------------------
+AG_ROCK = (V((0.42, 0.47, 0.43)), V((0.59, 0.65, 0.59)), V((0.75, 0.80, 0.74)))
+AG_FRESH = (V((0.62, 0.59, 0.52)), V((0.76, 0.73, 0.65)), V((0.88, 0.85, 0.78)))
+AG_METAL = (V((0.60, 0.60, 0.70)), V((0.84, 0.84, 0.92)), V((1.0, 1.0, 1.0)))
+AG_LAVENDER = V((0.76, 0.72, 0.92))
+
+
+def split_piece(bm, rng, a0, a1, radius, height, rings=5, steps=4):
+    """One piece of a round boulder cracked along the angles a0 and a1 (a1 - a0 <= pi): faceted dome surface
+    between them, flat broken faces on the two cut planes."""
+    pts = []
+    for k in range(rings + 1):
+        t = k / rings
+        z = height * math.sin(t * math.pi / 2) * rng.uniform(0.97, 1.02)
+        r = radius * math.cos(t * math.pi / 2) if k < rings else radius * 0.08
+        stagger = 0.5 * (k % 2) / steps
+        for i in range(steps + 1):
+            f = min(1.0, i / steps + (stagger if 0 < i < steps else 0.0))
+            pts.append(gt.polar(a0 + (a1 - a0) * f, r * rng.uniform(0.86, 1.08), z * rng.uniform(0.94, 1.04)))
+        for a in (a0, a1):  # the broken faces: points on the cut planes
+            pts.append(gt.polar(a, r * rng.uniform(0.35, 0.6), z * rng.uniform(0.9, 1.0)))
+    pts.append(V((0, 0, 0)))
+    pts.append(V((0, 0, height * 0.9)))
+    return go.hull(bm, pts)
+
+
+def silverite(seed):
+    """Returns (full, half, empty) bmeshes of one silverite node: a round green-grey boulder cracked into
+    2-3 pieces leaning apart, silver-white crystal prisms growing out of the cracks (tallest in the middle)."""
+    stages = []
+    for stage in ("full", "half", "empty"):
+        rng = random.Random(seed)
+        bm = bmesh.new()
+        rock, fresh, metal, veins = [], [], [], []
+        rot = rng.uniform(0, math.tau)
+        n = 2 if rng.random() < 0.5 else 3
+        cuts = [rot + i * math.tau / n + rng.uniform(-0.12, 0.12) for i in range(n)]
+        radius, height = rng.uniform(0.66, 0.72), rng.uniform(0.8, 0.9)
+        if stage == "empty":
+            rock_, fresh_ = crater_ring(bm, rng, 0.5, 0.26, 0.75)
+            rock += rock_
+            fresh += fresh_
+            floor = []
+            for i in range(10):
+                a = i * math.tau / 10
+                floor.append(gt.polar(a, 0.46, 0.0))
+                floor.append(gt.polar(a, 0.34, 0.06 + rng.uniform(-0.015, 0.015)))
+            fresh += go.hull(bm, floor)
+            bits = random.Random(seed * 7 + 1)
+            for _ in range(5):
+                c = gt.polar(bits.uniform(0, math.tau), bits.uniform(0.05, 0.28), 0.06)
+                metal += prism(bm, bits, c, V((bits.uniform(-0.6, 0.6), bits.uniform(-0.6, 0.6), 1)),
+                               bits.uniform(0.018, 0.026), bits.uniform(0.03, 0.05))
+        else:
+            gap = 0.07
+            for i in range(n):
+                a0 = cuts[i]
+                a1 = cuts[(i + 1) % n] + (math.tau if i == n - 1 else 0.0)
+                mid, span = (a0 + a1) / 2, a1 - a0
+                out = gt.polar(mid, 1.0, 0.0)
+                h = height * rng.uniform(0.92, 1.0)
+                # Light vein rock under the cobbles: shows as pale silver seams between them.
+                core = split_piece(bm, rng, a0, a1, radius * 0.89, h * 0.89)
+                cobbles = []
+
+                def at(a, t, k):
+                    return gt.polar(a, radius * math.cos(t * math.pi / 2) * k, h * math.sin(t * math.pi / 2) * k)
+
+                # Rounded tiles following the dome, row by row; the grooves between them show the vein rock.
+                rows = [(0.0, 0.36, 0.8), (0.36, 0.7, 1.1), (0.7, 0.96, 2.2)]
+                for row, (t0, t1, per) in enumerate(rows):
+                    count = max(1, round(span / per))
+                    edges = [a0 + span * k / count + (rng.uniform(-0.07, 0.07) if 0 < k < count else 0.0)
+                             for k in range(count + 1)]
+                    for k in range(count):
+                        ring_r = radius * math.cos((t0 + t1) / 2 * math.pi / 2)
+                        ma = 0.035 / max(ring_r, 0.15)  # groove: about 3.5 cm each side
+                        lo, hi = edges[k] + ma, edges[k + 1] - ma
+                        ta = t0 + (0.03 + rng.uniform(-0.035, 0.035) if row else 0.0)  # uneven rows
+                        tb = t1 - 0.03 + rng.uniform(-0.035, 0.035)
+                        am, tm = (lo + hi) / 2, (ta + tb) / 2
+                        # A pillow: low corners and edges curving down into the grooves, a high middle.
+                        pts = [at(a, t, rng.uniform(0.9, 0.925)) for a in (lo, hi) for t in (ta, tb)]
+                        pts += [at(a, t, rng.uniform(0.95, 0.97)) for a, t in ((am, ta), (am, tb), (lo, tm), (hi, tm))]
+                        pts += [at(am + (a - am) * 0.55, tm + (t - tm) * 0.55, rng.uniform(1.03, 1.05))
+                                for a in (lo, hi) for t in (ta, tb)]
+                        pts.append(at(am + rng.uniform(-0.04, 0.04), tm, rng.uniform(1.07, 1.1)))
+                        pts += [at(a, t, 0.82) for a in (lo, hi) for t in (ta, tb)]
+                        cobbles += go.hull(bm, pts)
+                verts = list({v for f in core + cobbles for v in f.verts})
+                for v in verts:  # pieces lean apart: pushed out, more at the top
+                    v.co += out * (gap + v.co.z * 0.21)
+                bm.normal_update()
+                for f in core:
+                    broken = f.normal.dot(out) < -0.2 and f.normal.z < 0.8
+                    (fresh if broken else veins).append(f)
+                rock += cobbles
+            # Crystals growing out of the cracks, tallest in the middle, shorter towards the rim.
+            grow = random.Random(seed * 7 + 1)
+            spots = [(V((0, 0, height * 0.72)), 1.0)]
+            for c in cuts:
+                for t in (0.22, 0.42, 0.62, 0.8, 0.96):  # the whole crack, down to the rim
+                    t += grow.uniform(-0.05, 0.05)
+                    spots.append((gt.polar(c, radius * t, height * math.cos(t * math.pi / 2) * 0.8), 1.0 - t * 0.75))
+            for k, (base, size) in enumerate(spots):
+                count = 6 + grow.randrange(2) if k == 0 else 1 + grow.randrange(2)
+                for _ in range(count):
+                    d = V((grow.uniform(-0.45, 0.45), grow.uniform(-0.45, 0.45), 1.0))
+                    if k > 0:
+                        d += V((base.x, base.y, 0)).normalized() * 0.5
+                    r = grow.uniform(0.06, 0.09) * (0.6 + 0.4 * size)
+                    length = grow.uniform(0.4, 0.68) * size if k == 0 else grow.uniform(0.18, 0.32) * (0.5 + size)
+                    b = base + V((grow.uniform(-0.05, 0.05), grow.uniform(-0.05, 0.05), -0.05))
+                    if stage == "full":
+                        metal += prism(bm, grow, b, d, r, length, tip=1.6)
+                    elif grow.random() < 0.6:  # broken off: a stub
+                        metal += prism(bm, grow, b, d, r, length * 0.25, tip=0.0)
+        pebbles = random.Random(seed * 7 + 3)
+        for _ in range(6):
+            s_ = pebbles.uniform(0.035, 0.06)
+            rock += go.rock_block(bm, pebbles, gt.polar(pebbles.uniform(0, math.tau), pebbles.uniform(0.78, 0.9), 0.0),
+                                  (s_, s_ * 0.9, s_ * 0.7), pebbles.uniform(0, 3))
+        rng = random.Random(seed * 7 + 4)
+        for group, pal in ((rock, AG_ROCK), (fresh, AG_FRESH)):
+            for f in group:
+                if f.is_valid:
+                    col = shade(pal, f.normal, 0.14, rng)
+                    if f.calc_center_median().z < 0.05:
+                        col = col * 0.88
+                    gt.paint(bm, f, col)
+        for f in metal:
+            if f.is_valid:
+                col = shade(AG_METAL, f.normal, 0.1, rng, top=0.4)
+                if rng.random() < 0.2:
+                    col = col.lerp(AG_LAVENDER, 0.45)
+                gt.paint(bm, f, col)
+        for f in veins:
+            if f.is_valid:
+                gt.paint(bm, f, shade(AG_METAL, f.normal, 0.06, rng, top=0.5) * 0.93)
+        stages.append(bm)
+    return stages
+
+
+SPECIES = [("Copper", copper, 3, 101), ("Iron", iron, 3, 111), ("Cobalt", cobalt, 3, 121),
+           ("Silverite", silverite, 3, 131)]
 PARTS = ("", "_Half", "_Empty")
 
 

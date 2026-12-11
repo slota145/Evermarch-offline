@@ -468,6 +468,45 @@ Layout, six views of the SAME node in one wide row, same scale, whole object vis
    and the ring of rocks are clearly visible.
 ```
 
+### ref_ruda_t5_gwiezdne_zelazo: ruda gwiezdnego żelaza, węzeł rudy T5
+Dołącz `biomy/11_biom_pustynia.jpg`. Piąta sylwetka: meteoryt wbity skosem w ziemię, fioletowe graniaste kryształy.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE mineable ore
+node from that world: a stylized fantasy "star-iron ore" deposit (metal that fell from the sky) for a cozy
+fantasy MMO seen from a top-down 3/4 camera. It is the fifth-tier ore, after a rounded copper mound, a
+pointed iron cone with steel cubes, a layered cobalt shelf with blue crystals and a cracked round silver
+boulder, so it must have its own shape and colour and from above it must read instantly as "a fallen
+star you can mine", clearly different from all of them and from a plain boulder.
+
+The node: one big meteorite about 1.4 m wide and 1.2 m tall, an irregular, lumpy, slightly elongated
+chunk of very dark charcoal-black rock with a pitted, scooped surface (shallow round dents like thumbprints),
+stuck into the ground at a slant, leaning to one side. Around its foot is a low raised rim of pushed-up
+dark scorched stones, like a small impact ring, with a few black pebbles thrown around. Star-iron breaks
+out of the meteorite as chunky, thick, faceted crystal spikes (solid 3D prisms with pointed tips, NOT flat
+blades), deep violet-indigo metal with bright lilac highlights on the top facets. One big cluster of 4-5
+spikes bursts from the upper side like a starburst, smaller spikes push out of deep cracks all along the
+body, and the cracks themselves are filled with the same bright violet metal as thin veins. No glow, no
+flames, no smoke, no sparkles, no tools, no ground, no grass, no moss, no snow.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes, flat-shaded facets, limited palette
+(3 charcoal blacks for the rock, 3 violets from deep indigo to lilac, 1 warm dark brown for the scorched
+rim), warm sunlight from the upper left, soft shading. Plain light grey background, no scenery, no text,
+no labels, no watermark.
+
+Layout, six views of the SAME node in one wide row, same scale, whole object visible in each:
+1. front view (straight on, eye level),
+2. side view (rotated 90 degrees),
+3. view from above at 55 degrees, as the game camera sees it,
+4. the same node half mined: the big starburst cluster is broken off leaving short violet stubs and fresh
+   lighter grey rock, the upper part of the meteorite is chipped away, a few small side spikes and the
+   violet veins remain,
+5. the node fully mined out, front view: only the impact ring is left, a closed ring of irregular dark
+   scorched stones of uneven height around a shallow crater, lighter grey rock inside, a few tiny violet
+   chips,
+6. the same mined-out node seen from above at 55 degrees, as the game camera sees it, so the crater floor
+   and the ring of stones are clearly visible.
+```
+
 ## 5. Tekstury terenu (widok prosto z góry)
 
 Dla tekstur użyj **innego bloku stylu** zamiast tego powyżej:
