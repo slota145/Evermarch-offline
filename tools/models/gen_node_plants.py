@@ -731,14 +731,132 @@ def nightsilk(seed):
     return stages
 
 
+
+SF_GOLD = (V((0.55, 0.43, 0.20)), V((0.77, 0.66, 0.34)), V((0.92, 0.84, 0.54)))
+SF_LEAF = (V((0.56, 0.56, 0.26)), V((0.72, 0.72, 0.36)), V((0.88, 0.87, 0.52)))
+SF_PETAL = (V((0.54, 0.65, 0.84)), V((0.71, 0.80, 0.93)), V((0.88, 0.93, 0.99)))
+SF_HEART = V((0.35, 0.86, 1.0))
+SF_CUT = (V((0.78, 0.70, 0.50)), V((0.90, 0.84, 0.64)), V((0.98, 0.94, 0.78)))
+SF_SOIL = (V((0.33, 0.30, 0.29)), V((0.46, 0.42, 0.40)), V((0.59, 0.55, 0.52)))
+
+
+def star_flower(bm, rng, centre, facing, size):
+    """A five-pointed star: long sharp folded petals and a small heart that glows in the game
+    (material index 1). Paints itself."""
+    n = facing.normalized()
+    u, v = frame(n)
+    rot = rng.uniform(0, math.tau)
+
+    def ring(angle, r, lift):
+        return centre + (u * math.cos(angle) + v * math.sin(angle)) * r + n * lift
+
+    hub = [bm.verts.new(ring(rot + (i + 0.5) * math.tau / 5, size * 0.2, 0.0)) for i in range(5)]
+    for i in range(5):
+        a = rot + i * math.tau / 5
+        k = rng.uniform(0.92, 1.08)
+        tip = bm.verts.new(ring(a, size * k, size * 0.12))
+        rib = bm.verts.new(ring(a, size * 0.42, size * 0.16))
+        left = bm.verts.new(ring(a - 0.52, size * 0.5, size * 0.02))
+        right = bm.verts.new(ring(a + 0.52, size * 0.5, size * 0.02))
+        for quad in ((hub[(i - 1) % 5], left, tip, rib), (rib, tip, right, hub[i])):
+            f = bm.faces.new(quad)
+            f.normal_update()
+            nn = f.normal if f.normal.dot(n) > 0 else -f.normal
+            gt.paint(bm, f, shade(SF_PETAL, nn, rng, 0.08, 0.3))
+        f = bm.faces.new((hub[(i - 1) % 5], rib, hub[i]))
+        gt.paint(bm, f, SF_PETAL[1].lerp(SF_PETAL[2], 0.5))
+    top = bm.verts.new(centre + n * size * 0.2)
+    for i in range(5):
+        f = bm.faces.new((hub[i], hub[(i + 1) % 5], top))
+        f.material_index = 1
+        gt.paint(bm, f, SF_HEART * rng.uniform(0.92, 1.0))
+
+
+def starflax(seed):
+    """Returns (full, half, empty) bmeshes of one starflax sheaf: tall golden stalks standing close
+    together, each ending at its own height in an icy star with a glowing heart or in a gold bud."""
+    stages = []
+    for stage in ("full", "half", "empty"):
+        rng = random.Random(seed)
+        bm = bmesh.new()
+        paint_rng = random.Random(seed * 7 + 4)
+        paint_all(bm, soil_patch(bm, rng, 0.42), SF_SOIL, paint_rng, 0.12, 0.6)
+        cut_dir = rng.uniform(0, math.tau)
+        count = rng.choice((13, 14, 15))
+        gold, cuts, leaves = [], [], []
+        for i in range(count):
+            a = i * 2.39996 + rng.uniform(-0.3, 0.3)
+            rad = 0.17 * math.sqrt((i + 0.5) / count)
+            base = gt.polar(a, rad, 0.05)
+            out = gt.polar(a, 1.0, 0.0)
+            height = rng.uniform(0.85, 1.3)
+            lean = rad * rng.uniform(0.7, 1.3) + 0.02
+            top = base + out * lean + UP * height
+            mid = base + out * lean * 0.25 + UP * height * 0.55
+            rot = rng.uniform(0, math.tau)
+            st = random.Random(seed * 131 + i)
+            is_cut = stage == "empty" or (stage == "half" and math.cos(a - cut_dir) > -0.1)
+            if is_cut:
+                h = st.uniform(0.15, 0.34)
+                walls, cap = stem(bm, [base, base + (mid - base).normalized() * h], 0.026, 0.023, 4, rot)
+                gold += walls
+                cuts.append(cap)
+                continue
+            walls, cap = stem(bm, gt.bezier(base, mid, top, 3), 0.022, 0.013, 4, rot)
+            gold += walls + [cap]
+            for j in range(st.choice((3, 4))):  # short narrow leaves hugging the stalk
+                t = 0.25 + 0.17 * j + st.uniform(-0.04, 0.04)
+                p = base.lerp(mid, t).lerp(mid.lerp(top, t), t)
+                la = a + st.uniform(-1.3, 1.3)
+                leaves += blade(bm, p, gt.polar(la, 1.0, 1.3), st.uniform(0.16, 0.22), 0.05, 0.02)
+            facing = (UP + out * st.uniform(0.8, 1.3) + gt.polar(st.uniform(0, math.tau), 0.25, 0.0)).normalized()
+            if st.random() < 0.82:
+                star_flower(bm, st, top + facing * 0.015, facing, st.uniform(0.165, 0.195))
+            else:  # a closed pointed bud
+                u, v = frame(facing)
+                pts = [top + facing * 0.13, top - facing * 0.01]
+                pts += [top + facing * 0.045 + (u * math.cos(k * math.tau / 4) + v * math.sin(k * math.tau / 4)) * 0.034 for k in range(4)]
+                gold += go.hull(bm, pts)
+        tuft = random.Random(seed * 7 + 2)
+        n = 11
+        for i in range(n):  # short golden shoots around the foot
+            a = i * math.tau / n + tuft.uniform(-0.25, 0.25)
+            root = gt.polar(a, tuft.uniform(0.2, 0.3), 0.045)
+            leaves += blade(bm, root, gt.polar(a + tuft.uniform(-0.4, 0.4), 1.0, tuft.uniform(1.2, 2.2)),
+                            tuft.uniform(0.16, 0.26), 0.055, tuft.uniform(0.02, 0.06))
+        if stage == "empty":  # two cut stalks and a star left lying by the patch
+            lie = random.Random(seed * 7 + 3)
+            a = lie.uniform(0, math.tau)
+            for k in range(2):
+                p0 = gt.polar(a + k * 0.5, 0.3 + 0.05 * k, 0.075)
+                d = gt.polar(a + 1.45 + k * 0.3, 1.0, 0.0)
+                p1 = p0 + d * lie.uniform(0.26, 0.32) - gt.polar(a, 0.08, 0.0)
+                walls, cap = stem(bm, [p0, p1], 0.02, 0.013, 4, 0.3)
+                gold += walls + [cap]
+            star_flower(bm, lie, gt.polar(a + math.pi + lie.uniform(-0.6, 0.6), 0.34, 0.085), (UP + gt.polar(a, 0.25, 0.0)).normalized(), 0.16)
+        bm.normal_update()
+        for f in gold:  # dark amber at the ground, pale gold at the top
+            if f.is_valid:
+                k = max(0.0, min(1.0, f.calc_center_median().z / 0.9))
+                gt.paint(bm, f, shade(SF_GOLD, f.normal, paint_rng, 0.1, 0.3) * (0.74 + 0.32 * k))
+        paint_all(bm, cuts, SF_CUT, paint_rng, 0.05, 0.9)
+        for f in leaves:
+            if f.is_valid:
+                nn = f.normal if f.normal.z >= 0 else -f.normal
+                gt.paint(bm, f, shade(SF_LEAF, nn, paint_rng, 0.12, 0.4))
+        stages.append(bm)
+    return stages
+
+
 SPECIES = [("Flax", flax, 3, 201), ("Hemp", hemp, 3, 211), ("Cotton", cotton, 3, 221), ("Nettle", nettle, 3, 231),
-           ("Nightsilk", nightsilk, 3, 241)]
+           ("Nightsilk", nightsilk, 3, 241), ("Starflax", starflax, 3, 251)]
 PARTS = ("", "_Half", "_Empty")
 
 
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     mat = bpy.data.materials.new("Plant")
+    glow = bpy.data.materials.new("Glow")  # faces with material index 1 (starflax hearts)
     os.makedirs(os.path.abspath(OUT), exist_ok=True)
     for name, build, count, seed in SPECIES:
         if ONLY and ONLY.lower() != name.lower():
@@ -753,6 +871,8 @@ def main():
                 mesh.color_attributes.active_color = mesh.color_attributes["Col"]
                 mesh.color_attributes.render_color_index = mesh.color_attributes.find("Col")
                 mesh.materials.append(mat)
+                if any(p.material_index == 1 for p in mesh.polygons):
+                    mesh.materials.append(glow)
                 obj = bpy.data.objects.new(mesh.name, mesh)
                 bpy.context.collection.objects.link(obj)
                 tris = sum(len(p.vertices) - 2 for p in mesh.polygons)
