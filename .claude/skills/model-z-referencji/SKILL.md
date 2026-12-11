@@ -127,6 +127,11 @@ Kolory w grze ciemnieją i się nasycają: skała jaśniej niż na referencji, m
 (kadłub z ustalonych kierunków: osie + narożniki, `roundness` 0 kanciaste .. 1 okrągłe, `flat` płyty) o
 różnej wysokości (×0,55–1,35), wzdłuż pierścienia zachodzą na siebie, luki od zewnątrz zatkane mniejszym
 kamieniem, czasem kamyk na wierzchu. Żadnych pudełek w kółko ani trójkątnych wcięć.
+Lekcje ze srebrzytu (T4, D-271): autor czyta referencję dosłownie co do **budowy** (pęknięty okrągły głaz,
+kawałki z mniejszych zaokrąglonych płytek z jasnymi żyłami w rowkach, kryształy z całej szczeliny), ale
+kryształy mają być **graniaste** (`prism`), nie płaskie płytki, nawet gdy referencja je tak pokazuje. Okrągłą
+bryłę z „kafli” rób jako poduszki dopasowane do krzywizny (`at(a, t, k)`: niskie rogi, wysoki środek) nad
+jaśniejszym rdzeniem, nie jako kulki. Skała raczej jaśniejsza niż na referencji.
 Każdy tier ma inną sylwetkę i kształt metalu: miedź = okrągły kopiec + kuliste samorodki; żelazo = stożek
 kanciastych słupów (`pillar`) + kostki z fazą (`block`). Niebieskawa skała w grze wychodzi za niebieska:
 odbarwiaj ją. Metal odróżniaj od skały jasnością (ciemny metal, odblask tylko na górze, `top=0.75`).
