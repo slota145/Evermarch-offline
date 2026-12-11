@@ -992,6 +992,153 @@ def spear(tier):
     return bm
 
 
+# --- bow and crossbow ----------------------------------------------------------------------------
+# Both in the same frame: up +Y, shooting towards -Z, grip of the hand at 0. The bow stands along Y with
+# the string on the +Z side (towards the archer); the crossbow lies along Z with the prod across X.
+BOW_WOOD = {1: ("a89c84", "cfc4ac", "e4dccb"), 2: ("8a5a1e", "c08a3a", "dcae5c"), 3: ("5a2c14", "84461e", "a2622e"),
+            4: ("6a2414", "9a3e22", "b85a34"), 5: ("3e342a", "62564a", "7c7064"), 6: ("a8a49c", "d6d2ca", "ecebe6")}
+BOW_WOOD = {t: [hexc(h) for h in c] for t, c in BOW_WOOD.items()}
+STRING = [hexc(h) for h in ("8a7c64", "b8a888", "d8ccb0")]
+BOW_TIPS = {1: None, 2: None, 3: GOLD, 4: METAL[4][:3], 5: METAL[5][:3], 6: GOLD}
+BOW_GRIP = {1: LEATHER, 2: LEATHER, 3: [c * 0.75 for c in LEATHER], 4: LEATHER, 5: [c * 1.3 for c in PURPLE_LEATHER], 6: PALE_WOOD}
+BOW_HALF = 0.62  # half the length tip to tip (m)
+
+
+def bow_limb_point(t, sy):
+    """Centre line of one limb, t = 0 at the grip to 1 at the nock; sy = +1 upper, -1 lower limb."""
+    if t <= 0.82:
+        z = 0.2 * t ** 1.7
+        y = t * BOW_HALF
+    else:  # recurve: the tip turns away from the archer again
+        u = (t - 0.82) / 0.18
+        z = 0.2 * 0.82 ** 1.7 - 0.07 * u ** 1.3
+        y = (0.82 + 0.16 * u - 0.02 * u * u) * BOW_HALF
+    return V((0, sy * y, z))
+
+
+def bow(tier):
+    rng = random.Random(1100 + tier)
+    bm = bmesh.new()
+    p = Paint(bm, rng)
+    wood = BOW_WOOD[tier]
+    n = 10
+    for sy in (1, -1):
+        pts = [bow_limb_point(k / n, sy) for k in range(n + 1)]
+        thick = [0.024 - 0.012 * k / n for k in range(n + 1)]  # radius along Z
+        if sy < 0:
+            pts, thick = list(reversed(pts)), list(reversed(thick))
+        tube(p, pts, thick, 6, wood, squash=1.3, phase=math.pi / 6)
+        tip = bow_limb_point(1.0, sy)
+        trim = BOW_TIPS[tier]
+        if trim:  # metal tips
+            tube(p, [bow_limb_point(0.9, sy), tip + V((0, sy * 0.012, -0.004))], [0.011, 0.006], 6, trim, squash=1.4)
+        if tier == 6:  # gold curl past the tip
+            hull(p, [tip + V((sx * 0.008, sy * 0.005, 0)) for sx in (1, -1)] + [tip + V((0, sy * 0.05, -0.03)),
+                                                                                tip + V((0, sy * 0.02, -0.015))], GOLD)
+    # grip: thicker wrapped middle, rings above and below
+    grip_pts = [V((0, -0.08 + 0.16 * k / 6, 0.004)) for k in range(7)]
+    tube(p, grip_pts, [0.028] * 7, 7, striped(BOW_GRIP[tier]), squash=1.2, wobble=lambda i, a: 0.006 * math.cos(a))
+    if tier >= 3:
+        ring_pal = GOLD if tier in (3, 6) else (METAL[4][:3] if tier == 4 else GOLD)
+        for y in (0.08, -0.095):
+            tube(p, [V((0, y, 0.004)), V((0, y + 0.015, 0.004))], [0.029, 0.029], 7, ring_pal, squash=1.3)
+    if tier == 4:  # silver inlays on the limbs
+        for sy in (1, -1):
+            c = bow_limb_point(0.35, sy)
+            gem(p, c + V((0, 0, -0.012)), 0.016, 0.05, 0.006, METAL[4][:3])
+    if tier == 5:
+        for sy in (1, -1):
+            star(p, bow_limb_point(0.45, sy) + V((0.026, 0, 0)), 0.022, 1, GEM[5])
+            star(p, bow_limb_point(0.45, sy) + V((-0.026, 0, 0)), 0.022, -1, GEM[5])
+    if tier == 6:
+        for sy in (1, -1):
+            for t in (0.3, 0.55):
+                c = bow_limb_point(t, sy)
+                tube(p, [c, c + V((0, sy * 0.012, 0))], [0.016, 0.016], 6, GOLD, squash=1.5)
+    # string, nock to nock
+    # string: from each nock it lies along the belly of the recurve (the side facing the archer, +Z) and only
+    # leaves the limb where the recurve starts, then runs straight to the other limb
+    path = []
+    for sy in (1, -1):
+        ts = [1.0 - 0.18 * k / 6 for k in range(7)]  # nock -> start of the recurve
+        side = [bow_limb_point(t, sy) + V((0, 0, 0.024 - 0.012 * t + 0.003)) for t in ts]
+        path += side if sy > 0 else list(reversed(side))
+    tube(p, path, [0.003] * len(path), 4, STRING)
+    return bm
+
+
+def rod(p, pts, radii, pal, sides=6):
+    """Faceted rod along any direction (tube() keeps X as a side axis, so it cannot run along X)."""
+    bm = p.bm
+    rings = []
+    for i, c in enumerate(pts):
+        d = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
+        ref = V((0, 1, 0)) if abs(d.y) < 0.9 else V((1, 0, 0))
+        e1 = d.cross(ref).normalized()
+        e2 = d.cross(e1).normalized()
+        rings.append([bm.verts.new(c + (e1 * math.cos(a) + e2 * math.sin(a)) * radii[i])
+                      for a in (k * math.tau / sides for k in range(sides))])
+    for a, b in zip(rings, rings[1:]):
+        for k in range(sides):
+            p.face(bm.faces.new((a[k], a[(k + 1) % sides], b[(k + 1) % sides], b[k])), pal)
+    p.face(bm.faces.new(list(reversed(rings[0]))), pal)
+    p.face(bm.faces.new(rings[-1]), pal)
+
+
+XB_PROD_Z = -0.3  # crossbow prod (bow) position along the stock
+
+
+def crossbow(tier):
+    rng = random.Random(1200 + tier)
+    bm = bmesh.new()
+    p = Paint(bm, rng)
+    wood = BOW_WOOD[tier]
+    metal = METAL[tier]
+    trim = TRIM[tier] or METAL[1]
+    # stock: tall butt at the back (+Z), slim tiller to the front
+    secs = [(0.34, 0.042, -0.08, 0.055), (0.2, 0.036, -0.05, 0.05), (0.06, 0.032, -0.022, 0.05), (-0.1, 0.028, 0.0, 0.047),
+            (-0.34, 0.024, 0.01, 0.042)]  # (z, half width, bottom y, top y)
+    for a, b in zip(secs, secs[1:]):
+        hull(p, [V((sx * s[1], y, s[0])) for s in (a, b) for sx in (1, -1) for y in (s[2], s[3])], wood)
+    # trigger lever under the stock, the hand grips here (origin)
+    tube(p, [V((0, -0.01, 0.0)), V((0, -0.06, 0.03)), V((0, -0.1, 0.09))], [0.007, 0.006, 0.006], 4, metal[:3])
+    # prod across X, tips swept back towards the shooter
+    pts = [V((x, 0.035, XB_PROD_Z + 0.13 * abs(x / 0.33) ** 1.6)) for x in (0.33 * (k - 6) / 6 for k in range(13))]
+    rod(p, pts, [0.012 + 0.006 * (1 - abs(k - 6) / 6) for k in range(13)], [metal[0], metal[1], metal[2]])
+    tips = [pts[0], pts[-1]]
+    for q in tips:
+        gem(p, q, 0.016, 0.016, 0.016, trim)
+    box(p, V((-0.035, 0.0, XB_PROD_Z - 0.025)), V((0.035, 0.065, XB_PROD_Z + 0.025)), trim)  # lashing block
+    # stirrup in front
+    loop = [V((0.045 * math.cos(a), 0.02, XB_PROD_Z - 0.04 - 0.06 * math.sin(a))) for a in (k * math.pi / 6 for k in range(7))]
+    rod(p, loop, [0.006] * 7, trim, sides=4)
+    # string drawn back to the nut, and a bolt in the groove
+    nut = V((0, 0.06, 0.02))
+    for q in tips:
+        rod(p, [q + V((0, 0.0, 0.01)), nut], [0.003, 0.003], STRING, sides=4)
+    gem(p, nut, 0.02, 0.014, 0.014, trim)
+    bolt_pal = {5: [c * 1.2 for c in PURPLE_LEATHER], 6: GEM[6]}.get(tier, WOOD)
+    tube(p, [V((0, 0.068, 0.01)), V((0, 0.068, -0.42))], [0.006, 0.006], 5, bolt_pal)
+    head_pal = metal[:3] if tier < 5 else GEM[tier]
+    hull(p, [V((sx * 0.012, 0.068, -0.42)) for sx in (1, -1)] + [V((0, 0.068 + sy * 0.012, -0.42)) for sy in (1, -1)]
+         + [V((0, 0.068, -0.49))], head_pal, glow=tier >= 5)
+    for sx in (1, -1):  # fletching
+        hull(p, [V((sx * 0.004, 0.068, 0.0)), V((sx * 0.02, 0.07, -0.01)), V((sx * 0.004, 0.068, -0.06))], [c * 1.2 for c in STRING])
+    # fittings: metal bands round the stock, butt plate
+    for z in (0.12, -0.18):
+        s = 0.04 if z > 0 else 0.031
+        box(p, V((-s, -0.035 if z > 0 else -0.005, z - 0.012)), V((s, 0.058 if z > 0 else 0.05, z + 0.012)), trim)
+    box(p, V((-0.044, -0.085, 0.33)), V((0.044, 0.06, 0.35)), trim if tier > 1 else wood)
+    if tier == 6:  # gold scrollwork on the prod
+        for sx in (1, -1):
+            rod(p, [V((sx * 0.06, 0.055, XB_PROD_Z + 0.005)), V((sx * 0.14, 0.06, XB_PROD_Z + 0.03)),
+                    V((sx * 0.2, 0.05, XB_PROD_Z + 0.07))], [0.006] * 3, GOLD, sides=4)
+    if tier == 5:
+        for sx in (1, -1):
+            star(p, V((sx * 0.026, 0.02, 0.15)), 0.022, sx, GEM[5])
+    return bm
+
+
 # --- book ----------------------------------------------------------------------------------------
 COVER = {1: [hexc(h) for h in ("6a3e22", "8c5430", "a86c40")], 2: [hexc(h) for h in ("5c3020", "7a4028", "94543a")],
          3: [hexc(h) for h in ("4a1e1e", "6a2a28", "84403a")], 4: [hexc(h) for h in ("5c3020", "7a4028", "94543a")],
@@ -1040,7 +1187,8 @@ def book(tier):
 
 TOOLS = [("axe", axe), ("pickaxe", pickaxe), ("sickle", sickle), ("sword", sword), ("dagger", dagger),
          ("shield", shield), ("torch", torch), ("book", book),
-         ("battleaxe", battleaxe), ("hammer", hammer), ("spear", spear)]
+         ("battleaxe", battleaxe), ("hammer", hammer), ("spear", spear),
+         ("bow", bow), ("crossbow", crossbow)]
 
 
 def build():

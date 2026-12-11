@@ -12,7 +12,7 @@ zmieniać i rozpowszechniać, także komercyjnie, bez podawania autora. Mimo to 
 
 Własne modele (nie z paczek):
 - `assets/models/ore_node.glb`: żyła rudy, generator `tools/models/gen_ore_node.py`.
-- `assets/models/held_items.glb`: siekiery, kilofy, sierpy, miecze, sztylety, tarcze, pochodnie, księgi, topory bojowe, młoty i włócznie T1–T6 w dłoniach postaci, generator `tools/models/gen_held_items.py`
+- `assets/models/held_items.glb`: siekiery, kilofy, sierpy, miecze, sztylety, tarcze, pochodnie, księgi, topory bojowe, młoty, włócznie, łuki i kusze T1–T6 w dłoniach postaci, generator `tools/models/gen_held_items.py`
   (praca własna projektu, wzorowana na naszych ikonkach przedmiotów). Zastępują siekierę i kilof z Tripo w `human.glb`.
 - `assets/characters/human.glb`: postać gracza i agentów (ciało, zbroje płytowa, skórzana i materiałowa,
   siekiera, kilof, animacje). Siatki i tekstury wygenerowane w Tripo z naszych rysunków koncepcyjnych na koncie
