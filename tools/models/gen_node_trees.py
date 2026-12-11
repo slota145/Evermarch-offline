@@ -176,7 +176,133 @@ def birch(seed):
     return tree, stump
 
 
-SPECIES = [("Birch", birch, 3, 31)]
+# --- T2 pine (ref_drzewo_t2_sosna.jpg) --------------------------------------------------------
+PINE_NEEDLE = {"light": V((0.48, 0.61, 0.34)), "mid": V((0.29, 0.42, 0.25)), "dark": V((0.15, 0.25, 0.16))}
+PINE_BARK = {"light": V((0.70, 0.42, 0.25)), "mid": V((0.52, 0.30, 0.19)), "dark": V((0.34, 0.20, 0.14))}
+PINE_BASE = {"light": V((0.44, 0.36, 0.30)), "mid": V((0.33, 0.27, 0.23)), "dark": V((0.22, 0.19, 0.17))}
+PINE_CONE = V((0.42, 0.28, 0.18))
+PINE_CUT = (V((0.90, 0.80, 0.63)), V((0.66, 0.45, 0.27))) # sapwood, resin heart
+
+
+def _face(bm, verts, outward, color):
+    """A triangle turned to face `outward`, painted."""
+    f = bm.faces.new(verts)
+    f.normal_update()
+    if f.normal.dot(outward) < 0.0:
+        f.normal_flip()
+    gt.paint(bm, f, color)
+    return f
+
+
+def skirt(bm, rng, axis, top, radius, height, teeth, pal, shade=1.0):
+    """One tier of a conifer: a drooping faceted skirt with a saw-tooth hem and a dark underside."""
+    spin = rng.uniform(0.0, math.tau)
+    step = math.tau / teeth
+    apex = bm.verts.new(axis + V((0.0, 0.0, top)))
+    mids, tips, notches = [], [], []
+    for k in range(teeth):
+        a = spin + step * k + rng.uniform(-0.12, 0.12)
+        mids.append(bm.verts.new(axis + gt.polar(a, radius * rng.uniform(0.5, 0.56), top - height * rng.uniform(0.4, 0.46))))
+        tips.append(bm.verts.new(axis + gt.polar(a, radius * rng.uniform(0.97, 1.05), top - height * rng.uniform(0.97, 1.04))))
+        notches.append(bm.verts.new(axis + gt.polar(a + step * 0.5, radius * rng.uniform(0.84, 0.88), top - height * rng.uniform(0.84, 0.88))))
+    under = bm.verts.new(axis + V((0.0, 0.0, top - height * 0.62)))
+
+    def col(p, n, lift):
+        k = 0.45 * n.dot(gt.SUN) + 0.35 * n.z + lift + rng.uniform(-0.15, 0.15)
+        k = max(-1.0, min(1.0, k))
+        c = pal["mid"].lerp(pal["light"], k) if k > 0.0 else pal["mid"].lerp(pal["dark"], -k)
+        return c * shade
+
+    for k in range(teeth):
+        n = (k + 1) % teeth
+        m0, m1, t0, t1, nt = mids[k], mids[n], tips[k], tips[n], notches[k]
+        for vs, lift in (((apex, m0, m1), -0.85), ((m0, t0, nt), 0.25), ((m0, nt, m1), 0.15), ((m1, nt, t1), 0.25)):
+            c = sum((v.co for v in vs), V()) / 3.0
+            out = (c - axis - V((0.0, 0.0, top - height))).normalized()
+            f = _face(bm, vs, out, V())
+            gt.paint(bm, f, col(c, f.normal, lift))
+        for vs in ((t0, nt, under), (nt, t1, under)):
+            _face(bm, vs, V((0.0, 0.0, -1.0)), pal["dark"] * rng.uniform(0.85, 1.05) * shade)
+
+
+def pine_cone(bm, rng, at):
+    made = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=1.0)
+    for v in made["verts"]:
+        v.co = at + V((v.co.x * 0.07, v.co.y * 0.07, v.co.z * 0.11 - 0.08))
+    for f in {f for v in made["verts"] for f in v.link_faces}:
+        f.normal_update()
+        gt.paint(bm, f, PINE_CONE * (0.75 + 0.35 * max(0.0, f.normal.dot(gt.SUN))))
+
+
+def pine(seed):
+    """Sturdy orange-brown pine, ~7.5 m: bare trunk with a dark foot, crown of 7 stacked saw-tooth skirts
+    narrowing to a spike, a few cones on the hems."""
+    lay = random.Random(seed)
+    height = lay.uniform(7.3, 7.8)
+    lean = gt.polar(lay.uniform(0.0, math.tau), lay.uniform(0.05, 0.15), 0.0)
+    crown_base = height * lay.uniform(0.26, 0.3)
+    zs = [-0.05, 0.25, STUMP_H, 1.2, crown_base, height * 0.55, height * 0.8, height - 0.4]
+    trunk = [lean * (z / height) + V((0.0, 0.0, z)) for z in zs]
+    trunk_r = [0.46, 0.38, 0.35, 0.32, 0.28, 0.19, 0.11, 0.05]
+    flat = (V((1.0, 0.0, 0.0)), V((0.0, 1.0, 0.0)))
+    roots = []
+    n_roots = lay.choice((4, 5))
+    start = lay.uniform(0.0, math.tau)
+    for k in range(n_roots):
+        a = start + math.tau * k / n_roots + lay.uniform(-0.3, 0.3)
+        reach = lay.uniform(0.75, 0.95)
+        end = gt.polar(a + lay.uniform(-0.25, 0.25), reach, 0.0)
+        pts = gt.bezier(gt.polar(a, 0.16, 0.3), gt.polar(a, 0.46, 0.05), end + V((0.0, 0.0, 0.06)), 3)
+        roots.append((pts + [end + gt.polar(a, 0.18, -0.04)], [0.22, 0.17, 0.12, 0.07, 0.0]))
+
+    def build_roots(bm):
+        rr = random.Random(seed + 1000)
+        for pts, radii in roots:
+            gt.limb(bm, rr, pts, radii, 6, rough=0.1, pal=PINE_BASE)
+
+    tree = bmesh.new()
+    rng = random.Random(seed + 2000)
+    gt.limb(tree, rng, trunk + [lean + V((0.0, 0.0, height - 0.2))], trunk_r + [0.0], 7, twist=0.2, rough=0.1,
+            squash=flat, pal=PINE_BARK, base=(0.5, PINE_BASE))
+    build_roots(tree)
+    # Branch stubs under the lowest tier (the bare-trunk view shows them).
+    for k in range(4):
+        a = rng.uniform(0.0, math.tau)
+        z = crown_base + rng.uniform(-0.1, 0.35)
+        c, r = trunk_at(trunk, trunk_r, z)
+        tip = c + gt.polar(a, rng.uniform(0.7, 0.95), rng.uniform(-0.05, 0.2))
+        gt.limb(tree, rng, [c, c.lerp(tip, 0.5), tip], [0.08, 0.05, 0.0], 4, rough=0.05, pal=PINE_BARK)
+    tiers = 7
+    hems = []
+    for k in range(tiers):
+        f = k / (tiers - 1) # 0 = lowest
+        top = crown_base + 0.75 + (height - 0.9 - crown_base - 0.75) * (k + 1) / tiers
+        radius = 1.85 * (1.0 - 0.8 * f) + 0.2 * f ** 3 + rng.uniform(-0.06, 0.06) # the top tier a little wider
+        h = 1.0 + 0.3 * (1.0 - f)
+        c, _ = trunk_at(trunk, trunk_r, top)
+        axis = V((c.x, c.y, 0.0))
+        shade = 0.92 + 0.12 * f # the top catches more light
+        skirt(tree, rng, axis, top, radius, h, 14 if f < 0.5 else 10, PINE_NEEDLE, shade)
+        hems.append((axis, top - h * 0.8, radius * 0.85))
+    c, _ = trunk_at(trunk, trunk_r, height - 0.6)
+    skirt(tree, rng, V((c.x, c.y, 0.0)), height, 0.3, 1.15, 6, PINE_NEEDLE, 1.08) # the spike: narrower than the tier below
+    for axis, z, r in rng.sample(hems[:-2], 4):
+        a = rng.uniform(0.0, math.tau)
+        pine_cone(tree, rng, axis + gt.polar(a, r, z))
+
+    stump = bmesh.new()
+    rng = random.Random(seed + 3000)
+    c, r = trunk_at(trunk, trunk_r, STUMP_H)
+    pts = [p for p in trunk if p.z < STUMP_H - 0.02] + [c]
+    radii = trunk_r[:len(pts) - 1] + [r]
+    gt.limb(stump, rng, pts + [c + V((0.0, 0.0, 0.001))], radii + [r], 7, twist=0.2, rough=0.1,
+            squash=flat, pal=PINE_BARK, base=(0.22, PINE_BASE))
+    build_roots(stump)
+    cut_top(stump, rng, c, r, 7, PINE_CUT)
+    return tree, stump
+
+
+SPECIES = [("Birch", birch, 3, 31), ("Pine", pine, 3, 41)]
 
 
 def main():

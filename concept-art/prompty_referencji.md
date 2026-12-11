@@ -197,6 +197,36 @@ Layout, five views of the SAME tree in one wide row, same scale, whole object vi
    white bark with black marks around it, same roots.
 ```
 
+### ref_drzewo_t2_sosna: sosna, węzeł drewna T2 (do ścinania)
+Dołącz `biomy/15_biom_las.jpg`. Iglaste piętrami (skill, p. 1), wyraźnie inna sylwetka niż brzoza i dąb.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE tree from that
+world: a stylized pine for a cozy fantasy MMO seen from a top-down 3/4 camera. It is the second tree the
+player learns to chop, so from above it must read instantly as "pine", clearly different from a round
+leafy tree.
+
+The tree: about 7.5 m tall, crown about 4 m wide at its widest. Straight, sturdy trunk (about 45 cm thick at
+the base) with warm orange-brown bark broken into a few large flat plates, darker grey-brown near the ground,
+a root flare of 4 short thick roots. The bare trunk shows for the lowest 1.5 m. Above that the crown is a
+stack of 5 SEPARATE layered tiers of needle foliage, widest at the bottom and smaller towards a pointed top,
+with small gaps between tiers where the trunk and short branches show. Each tier is a chunky drooping skirt
+of thick needle clumps with a jagged, saw-tooth outline seen from above (like a star of 6-7 points) - NOT
+thousands of thin needles, no thin twigs, no transparency. Needles are deep blue-green: tier tops lighter,
+undersides dark. A few small brown cones are optional. No snow, no moss, no birds, no ground, no grass.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes, flat-shaded facets, limited palette
+(3 greens, 3 browns), warm sunlight from the upper left, soft shading. Plain light grey background, no
+scenery, no text, no labels, no watermark.
+
+Layout, five views of the SAME tree in one wide row, same scale, whole object visible in each:
+1. front view (straight on, eye level),
+2. side view (rotated 90 degrees),
+3. view from above at 55 degrees, as the game camera sees it,
+4. front view of the bare trunk with its short branches, all needles removed,
+5. the stump left after the tree was chopped down: about 50 cm tall, flat pale cut on top with a few rings
+   and a darker resin-brown heart, orange-brown bark plates around it, same roots.
+```
+
 ### ref_drzewo_sosna_snieg: sosna w śniegu
 ```
 Object: a snow-covered pine tree with layered branches, each branch tier topped with a thick rounded snow cap,
