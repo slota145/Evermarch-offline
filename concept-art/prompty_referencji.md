@@ -75,11 +75,15 @@ Object: a wooden two-wheeled hand cart with large spoked wheels, one version emp
 single loose wagon wheel lying on the ground. Cart about 2.5 m long.
 ```
 
-### ref_ruiny: ruiny
+### ref_ruiny: ruiny i łuki
 ```
-Object: ancient stone ruins kit: (1) a ruined stone arch with some blocks missing, (2) a broken wall segment with
-fallen blocks at its base, (3) a single standing pillar, (4) a pile of loose stone blocks. Grey cut stone, rounded
-worn edges, slight moss on top surfaces. Arch about 4 m tall.
+Object: an ancient stone ruins kit for a fantasy countryside, each item shown separately in one row: (1) a tall
+ruined stone arch, about 4 m high, with a few blocks missing from one side and a keystone still in place;
+(2) a broken wall segment about 4 m long, jagged top, two or three fallen blocks at its base; (3) a single round
+pillar with a carved base, its top snapped off at an angle; (4) a fallen pillar lying on the ground in two pieces;
+(5) a low corner of a ruined building with a few stone steps; (6) a small pile of loose cut blocks and rubble.
+Weathered grey cut stone, rounded worn edges, visible block joints, patches of moss and a little ivy on top
+surfaces and in cracks. No people, no ground plane.
 ```
 
 ### ref_menhir: menhiry z runami
