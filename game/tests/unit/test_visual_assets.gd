@@ -45,7 +45,11 @@ func test_monster_model_files_and_clips() -> void:
 		var anims: Dictionary = m.get("anims", {})
 		if anims.is_empty():
 			continue # modelled, not animated yet (animals from tools/models/gen_animals.py)
-		for k: String in ["idle", "walk", "run", "attack"]:
+		var fights := false # game animals that only flee need no attack clip
+		for d: Dictionary in GameData.load_from_dir().combat.get("monsters", []):
+			if str(d.get("shape", "")) == shape and str(d.get("auto", "")) != "":
+				fights = true
+		for k: String in ["idle", "walk", "run"] + (["attack"] if fights else []):
 			assert_true(anims.has(k), "%s anim %s" % [shape, k])
 
 
