@@ -26,6 +26,7 @@ CONTACT = 0.02      # a foot this close to the ground (m) stands on it
 STRETCH = (1.6, 2.1)  # an edge this many times its rest length: warning / error (the skin tears)
 TURN = 1500.0       # degrees a second: faster than any limb of an animal this size
 BUMP = (0.035, 0.07)  # the body's height may bend this much between frames (m): warning / error
+TEMPO = 900.0      # ...or this many degrees per cycle-second in a quick gait (0.4 s bound: 2250 deg/s)
 JOLT = 420.0        # change of turning speed between two frames (deg/s): a visible jerk
 LEG_NAMES = {"front_l": "przednia L", "front_r": "przednia P", "hind_l": "tylna L", "hind_r": "tylna P"}
 COLORS = {"front_l": (230, 140, 40), "front_r": (240, 200, 90), "hind_l": (60, 120, 220), "hind_r": (120, 190, 240)}
@@ -69,9 +70,10 @@ def judge(name, clip_name, clip, rest, body, expect):
         label = "kolano / łokieć" if joint == "knee" else "staw skokowy / nadgarstek"
         out.append((2, "%s zgina się w złą stronę: %s" % (label, ", ".join(bad[:4]))) if bad else (0, "%s: zgięcia w naturalną stronę" % label))
     fast = sorted(clip["turn"].items(), key=lambda x: -x[1])[0]
-    out.append((1 if fast[1] > TURN else 0, "najszybszy obrót: %s %.0f°/s" % fast))
+    quick = max(TURN, TEMPO / (n / fps))  # a short cycle swings its limbs faster
+    out.append((1 if fast[1] > expect.get("turn", quick) else 0, "najszybszy obrót: %s %.0f°/s" % fast))
     jolt = sorted(clip["jolt"].items(), key=lambda x: -x[1])[0]
-    out.append((1 if jolt[1] > JOLT else 0, "największe szarpnięcie: %s %.0f°/s między klatkami" % jolt))
+    out.append((1 if jolt[1] > expect.get("jolt", max(JOLT, 0.8 * quick)) else 0, "największe szarpnięcie: %s %.0f°/s między klatkami" % jolt))
     z = clip["root_z"]  # the body's height: a kink in it is a jerk of the whole model
     kinks = [(abs(z[(i + 1) % n] - 2 * z[i] + z[i - 1]), i) for i in (range(n) if loop else range(1, n - 1))]
     kink, at = max(kinks) if kinks else (0.0, 0)
@@ -99,10 +101,16 @@ def judge(name, clip_name, clip, rest, body, expect):
         if len(runs) > 1:
             out.append((1, "%s: dotyka ziemi %d razy w cyklu (klatki %s)" % (LEG_NAMES[leg], len(runs), ", ".join("%d–%d" % r for r in runs))))
         back = []  # how fast the standing foot moves back under the body: the ground does `speed`
+        pairs = []
         for a, b in runs:
             frames = [(a + k) % n for k in range((b - a) % n + 1)]
             for i, j in zip(frames, frames[1:]):  # between frames that both stand
                 back.append((d["toe_y"][j] - d["toe_y"][i]) * fps)
+                pairs.append((i, j))
+        drag = [x for x, v in zip(pairs, back) if v < 0 and d["low"][x[0]] < 0.006 and d["low"][x[1]] < 0.006]
+        back = [v for v in back if v >= 0]
+        if drag:  # on the ground yet moving FORWARD: the foot is dragged through the grass
+            out.append((1, "%s: sunie po ziemi w przód (klatki %s)" % (LEG_NAMES[leg], ", ".join("%d→%d" % x for x in drag))))
         if not back:
             out.append((-1, "%s: na ziemi kl. %s (jedna klatka, poślizgu nie da się zmierzyć)" % (LEG_NAMES[leg], ", ".join("%d–%d" % r for r in runs))))
             continue
@@ -124,9 +132,10 @@ def judge(name, clip_name, clip, rest, body, expect):
         out.append((0 if d["reach"][i] >= want else 1, "wyprost tylnych nóg: %.0f%% długości (klatka %d), cel %.0f%%" % (100 * d["reach"][i], i, 100 * want)))
     lag = [abs(intervals(contact[p + "_l"], loop)[0][0] - intervals(contact[p + "_r"], loop)[0][0]) if intervals(contact[p + "_l"], loop) and intervals(contact[p + "_r"], loop) else 0 for p in ("front", "hind")]
     out.append((-1, "lewa i prawa noga lądują w odstępie: przednie %d kl., tylne %d kl." % tuple(lag)))
-    head, root = max(clip["head_z"]) - min(clip["head_z"]), max(clip["root_z"]) - min(clip["root_z"])
-    out.append((1 if head > 1.6 * root + 0.02 else 0, "głowa chodzi w pionie %.1f cm, zad %.1f cm; pochylenie głowy %.0f°…%.0f°" % (
-        100 * head, 100 * root, min(clip["head_pitch"]), max(clip["head_pitch"]))))
+    head, shoulder = max(clip["head_z"]) - min(clip["head_z"]), max(clip["shoulder_z"]) - min(clip["shoulder_z"])
+    # the neck steadies the head: it must not swing more than the shoulders that carry it
+    out.append((1 if head > 1.15 * shoulder + 0.01 else 0, "głowa chodzi w pionie %.1f cm, łopatki %.1f cm; pochylenie głowy %.0f°…%.0f°" % (
+        100 * head, 100 * shoulder, min(clip["head_pitch"]), max(clip["head_pitch"]))))
     return out
 
 
@@ -184,7 +193,7 @@ def picture(path, travel, name, clip_name, clip, lines, expect):
     y += 160
     half = (w - 48) // 2
     plot(draw, (16, y, 16 + half, y + 230), [(LEG_NAMES[leg], COLORS[leg], [100 * v for v in d["low"]]) for leg, d in legs.items()], "Wysokość stóp", "cm")
-    plot(draw, (32 + half, y, 32 + 2 * half, y + 230), [("zad", (90, 90, 90), [100 * v for v in clip["root_z"]]), ("głowa", (200, 60, 160), [100 * v for v in clip["head_z"]])], "Wysokość zadu i głowy", "cm")
+    plot(draw, (32 + half, y, 32 + 2 * half, y + 230), [("zad", (90, 90, 90), [100 * v for v in clip["root_z"]]), ("łopatki", (60, 150, 90), [100 * v for v in clip["shoulder_z"]]), ("głowa", (200, 60, 160), [100 * v for v in clip["head_z"]])], "Wysokość zadu, łopatek i głowy", "cm")
     y += 250
     marks = [(expect["hind_lean"], "cel tył")] if "hind_lean" in expect else []
     marks += [(-expect["front_lean"], "cel przód")] if "front_lean" in expect else []
