@@ -181,6 +181,17 @@ class Ref:
         # What counts as which kind of fur, against the commonest colour (brightness ratio, warmth difference).
         self.rules = {"light_lum": 1.2, "light_warm": 0.07, "warm": 0.11, "shade": 0.86, "dark": 0.45}
 
+    def colour(self, box):
+        """A part's own colour: the median of the silhouette's pixels inside a box (x0, y0, x1, y1; pixels of
+        the 2000 px wide sheet) without the darkest third (outlines, painted shadow). None when empty."""
+        f = self.img.shape[1] / 2000.0
+        x0, y0, x1, y1 = (int(v * f) for v in box)
+        pix = self.img[y0:y1, x0:x1][self.mask[y0:y1, x0:x1]]
+        if len(pix) < 8:
+            return None
+        lum = pix.mean(axis=1)
+        return tuple(float(v) for v in np.median(pix[lum >= np.percentile(lum, 35)], axis=0))
+
     def at(self, view, point):
         x, y, _ = self.views[view].px(np.array([point], dtype=np.float64))
         return float(x[0]), float(y[0])
@@ -308,6 +319,31 @@ class Ref:
         off = off[off > 0.02]  # not the nose
         lat = float(np.percentile(off, 90)) if len(off) > 6 else None
         return {"px": (xa + cx, ya + cy), "a": float(a), "b": float(b), "tilt": tilt, "ring": ring, "lat": lat}
+
+
+def blobs(img, box, target, tol, least=6):
+    """Patches of one colour (an eye, a tusk, a nose) inside a box (x0, y0, x1, y1; pixels of a 2000 px wide
+    sheet): pixels within `tol` of `target` on every channel, grouped when they touch. Largest first, each
+    {"x", "y": centre, "x0", "y0", "x1", "y1", "area"} in pixels of the 2000 px wide sheet."""
+    f = img.shape[1] / 2000.0
+    bx0, by0, bx1, by1 = (int(v * f) for v in box)
+    hit = np.abs(img[by0:by1, bx0:bx1, :3] - np.array(target)).max(axis=2) < tol
+    left = {(int(y), int(x)) for y, x in zip(*np.where(hit))}
+    out = []
+    while left:
+        stack, group = [left.pop()], []
+        while stack:
+            y, x = stack.pop()
+            group.append((y, x))
+            for q in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1), (y + 1, x + 1), (y - 1, x - 1), (y + 1, x - 1), (y - 1, x + 1)):
+                if q in left:
+                    left.remove(q)
+                    stack.append(q)
+        if len(group) >= least:
+            ys, xs = np.array(group).T
+            out.append({"x": (bx0 + xs.mean()) / f, "y": (by0 + ys.mean()) / f, "x0": (bx0 + xs.min()) / f, "x1": (bx0 + xs.max() + 1) / f,
+                        "y0": (by0 + ys.min()) / f, "y1": (by0 + ys.max() + 1) / f, "area": len(group) / f / f})
+    return sorted(out, key=lambda g: -g["area"])
 
 
 def top_point(ref, view, lo, hi):
