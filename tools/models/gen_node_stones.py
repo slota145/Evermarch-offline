@@ -331,9 +331,109 @@ def nug(bm, rng, centre, r):
     return go.hull(bm, pts)
 
 
+# --- T3 granite ------------------------------------------------------------------------
+GR_ROCK = (V((0.47, 0.38, 0.37)), V((0.71, 0.60, 0.58)), V((0.81, 0.72, 0.69)))
+GR_FRESH = (V((0.53, 0.47, 0.46)), V((0.74, 0.67, 0.65)), V((0.82, 0.77, 0.74)))
+GR_DARK = V((0.47, 0.42, 0.43))
+GR_PALE = V((0.90, 0.85, 0.81))
+
+
+def cham(bm, rng, centre, half, yaw, cut):
+    """A block with every edge and corner cut off: eight-sided faces, between a box and a boulder."""
+    hx, hy, hz = half
+    c, s_ = math.cos(yaw), math.sin(yaw)
+    pts = []
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            for sz in (-1, 1):
+                c1, c2, c3 = (cut * rng.uniform(0.78, 1.2) for _ in range(3))
+                for x, y, z in ((hx - c1, hy - c1, hz), (hx - c2, hy, hz - c2), (hx, hy - c3, hz - c3)):
+                    x, y = sx * x, sy * y
+                    pts.append(centre + V((x * c - y * s_, x * s_ + y * c, sz * z)))
+    return go.hull(bm, pts)
+
+
+def speckle(bm, rng, faces, dark, pale, density=1.0):
+    """Mineral grains: small dark and pale flecks lying on the big faces."""
+    for f in list(faces):
+        area = f.calc_area()
+        if area < 0.02:
+            continue
+        o, n = f.calc_center_median(), f.normal.copy()
+        u = n.orthogonal().normalized()
+        v = n.cross(u)
+        reach = math.sqrt(area) * 0.36
+        for _ in range(max(1, int(area * 24 * density + rng.random()))):
+            q = o + u * rng.uniform(-reach, reach) + v * rng.uniform(-reach, reach) + n * 0.003
+            r = rng.uniform(0.02, 0.038)
+            turn = rng.uniform(0, math.tau)
+            k = rng.choice((4, 5))
+            ring = [q + (u * math.cos(turn + i * math.tau / k) + v * math.sin(turn + i * math.tau / k)) * r * rng.uniform(0.7, 1.2)
+                    for i in range(k)]
+            gt.paint(bm, bm.faces.new([bm.verts.new(x) for x in ring]), dark if rng.random() < 0.6 else pale)
+
+
+def granite(seed):
+    """A cube of eight big blocks with cut-off edges, pink-grey with dark and pale grains."""
+    rng = random.Random(seed)
+    spin = rng.uniform(0, math.tau)
+    cs, sn = math.cos(spin), math.sin(spin)
+    blocks = []  # (centre local, half sizes, yaw, layer)
+    for layer in (0, 1):
+        px, py = rng.uniform(-0.06, 0.06), rng.uniform(-0.06, 0.06)
+        z0 = 0.0 if layer == 0 else 0.55
+        for qx in (-1, 1):
+            for qy in (-1, 1):
+                ex = rng.uniform(0.54, 0.6) - (0.03 if layer else 0.0)  # outer extent
+                ey = rng.uniform(0.54, 0.6) - (0.03 if layer else 0.0)
+                hx, hy = (ex - qx * px) / 2, (ey - qy * py) / 2
+                hz = rng.uniform(0.28, 0.305) if layer == 0 else rng.uniform(0.26, 0.29)
+                x, y = px + qx * hx, py + qy * hy
+                blocks.append(((x * cs - y * sn, x * sn + y * cs, z0 + hz), (hx + 0.012, hy + 0.012, hz),
+                               spin + rng.uniform(-0.07, 0.07), layer, rng.random()))
+    keep_top = rng.randrange(4)  # the upper block still standing when half quarried
+    rubble = [(rng.uniform(0, math.tau), rng.uniform(0.72, 0.9), rng.uniform(0.06, 0.11), rng.uniform(0, math.tau))
+              for _ in range(8)]
+
+    out = []
+    for stage in range(3):
+        bm = bmesh.new()
+        r2 = random.Random(seed * 7 + stage)
+        r3 = random.Random(seed * 7 + 5)
+        for idx, (c, half, yaw, layer, _) in enumerate(blocks):
+            fresh_all = False
+            if layer == 1:
+                if stage == 2 or (stage == 1 and idx - 4 != keep_top):
+                    continue
+                if stage == 1:  # what is left of the top: a smaller, freshly split block
+                    half = (half[0] * 0.8, half[1] * 0.8, half[2] * 0.85)
+                    c = (c[0] * 0.9, c[1] * 0.9, 0.55 + half[2])
+                    fresh_all = True
+            elif stage == 2:  # the base split down to low stumps
+                k = r3.uniform(0.45, 0.68)
+                half = (half[0], half[1], half[2] * k)
+                c = (c[0], c[1], half[2])
+            cut = min(half) * 0.56 if stage == 2 and layer == 0 else min(half[0], half[1], half[2]) * 0.44
+            faces = cham(bm, r2, V(c), half, yaw, cut)
+            tint = r2.uniform(0.95, 1.05)
+            top_z = c[2] + half[2]
+            for f in faces:
+                fresh = fresh_all or (stage > 0 and layer == 0 and f.normal.z > 0.3 and f.calc_center_median().z > top_z - half[2] * 0.7)
+                gt.paint(bm, f, shade(GR_FRESH if fresh else GR_ROCK, f.normal, 0.05, r2, 0.55) * tint)
+            speckle(bm, r2, faces, GR_DARK, GR_PALE)
+        for a, d, size, yaw in rubble[:(2, 5, 8)[stage]]:
+            size *= (1.0, 1.15, 1.2)[stage]
+            faces = cham(bm, r2, gt.polar(a, d, size * 0.8), (size, size * 0.85, size * 0.8), yaw, size * 0.4)
+            for f in faces:
+                gt.paint(bm, f, shade(GR_FRESH if stage else GR_ROCK, f.normal, 0.05, r2, 0.55))
+        out.append(bm)
+    return out
+
+
 SPECIES = (
     ("Limestone", limestone, 3, 401),
     ("Sandstone", sandstone, 3, 411),
+    ("Granite", granite, 3, 421),
 )
 
 
