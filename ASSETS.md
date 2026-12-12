@@ -11,7 +11,7 @@ zmieniać i rozpowszechniać, także komercyjnie, bez podawania autora. Mimo to 
 
 Własne modele (nie z paczek):
 - `assets/animals/hare.glb`: zając, generator `tools/models/gen_animals.py` (referencja autora `concept-art/referencje/ref_zwierze_t1_zajac_a.jpg`, `_b.jpg`); szkielet i animacje z kodu: `animal_rig.py`, `animal_clips.py` (D-314).
-- `assets/animals/boar.glb`, `wolf.glb`, `bear.glb`, `wisent.glb`: dzik, wilk, niedźwiedź, żubr, generator `tools/models/gen_animals.py` (referencje autora `concept-art/referencje/ref_zwierze_t3..t6_*_a.jpg`, `_b.jpg`; D-312). Wilk z paczki Quaternius (Ultimate Animated Animal Pack) został usunięty: w `assets/animals/` nie ma już cudzych modeli.
+- `assets/animals/boar.glb`, `wolf.glb`, `bear.glb`, `wisent.glb`: dzik, wilk, niedźwiedź, żubr, generator `tools/models/gen_animals.py` (referencje autora `concept-art/referencje/ref_zwierze_t3..t6_*_a.jpg`, `_b.jpg`; D-312). Wilk z paczki Quaternius (Ultimate Animated Animal Pack) został usunięty: w `assets/animals/` nie ma już cudzych modeli. Dzik ma szkielet i animacje z kodu (D-325).
 - `assets/animals/goblin.glb`: goblin z częściami ubioru i broniami jako osobne węzły, generator `tools/models/gen_humanoids.py --game`, szkielet i animacje z kodu: `humanoid_rig.py`, `humanoid_clips.py` (D-322) (referencje autora `concept-art/referencje/ref_humanoid_goblin_a.jpg`, `_b.jpg`, `_c.jpg`; warianty ubioru i bronie bez referencji, D-320, D-321).
 - `assets/animals/deer.glb`: jeleń, generator `tools/models/gen_animals.py` (referencja autora `concept-art/referencje/ref_zwierze_t2_jelen_a.jpg`, `_b.jpg`); szkielet i animacje z kodu jak u zająca (D-323).
 - `assets/models/ore_node.glb`: żyła rudy, generator `tools/models/gen_ore_node.py`.

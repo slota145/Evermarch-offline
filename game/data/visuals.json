@@ -149,7 +149,7 @@
 	"_monster_models": "Animal models (assets/animals, see ASSETS.md; made by tools/models/gen_animals.py, the goblin by gen_humanoids.py; clips from tools/models/animal_clips.py and humanoid_clips.py, so far the hare's and the goblin's) per monster shape: models (one picked per monster), tint (optional colour the painted model is multiplied by), outfit (for a model made of named pieces, the goblin from tools/models/gen_humanoids.py: always = pieces every monster shows, slots = {slot: [choices]}, a choice is the pieces worn together; every monster draws one choice per slot from its own id), scale, vertex_colors (true for models painted in vertex colours, made by tools/models/gen_animals.py), anims (idle / walk / run / attack / hit / death clip names). Shapes without a model stay greybox.",
 	"monster_models": {
 		"wolf": {"models": ["wolf.glb"], "scale": 1.15, "vertex_colors": true, "anims": {}},
-		"boar": {"models": ["boar.glb"], "scale": 1.1, "vertex_colors": true, "anims": {}},
+		"boar": {"models": ["boar.glb"], "scale": 1.1, "vertex_colors": true, "anims": {"idle": "idle", "walk": "walk", "run": "run", "attack": "attack", "hit": "hit", "death": "death"}},
 		"bear": {"models": ["bear.glb"], "scale": 0.8, "vertex_colors": true, "anims": {}},
 		"wisent": {"models": ["wisent.glb"], "scale": 0.72, "vertex_colors": true, "anims": {}},
 		"deer": {"models": ["deer.glb"], "scale": 1.1, "vertex_colors": true, "anims": {"idle": "idle", "walk": "walk", "run": "run", "hit": "hit", "death": "death"}},

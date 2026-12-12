@@ -94,6 +94,35 @@ def weights(bm, bone_layer, names, joints, passes=4):
     return acc
 
 
+def soften(mesh, vertex_weights, bones, passes):
+    """Blur the weights of `bones` only, along the edges of the finished mesh: a short thick neck (boar) packs
+    its rings so close that the usual blur leaves a crease which tears when the head lifts."""
+    near = [[] for _ in mesh.vertices]
+    for e in mesh.edges:
+        a, b = e.vertices
+        near[a].append(b)
+        near[b].append(a)
+    acc = [dict(w) for w in vertex_weights]
+    for _ in range(passes):
+        new = []
+        for i, w in enumerate(acc):
+            share = sum(w.get(b, 0.0) for b in bones)
+            around = [acc[k] for k in near[i]]
+            if not around or share <= 0.0:
+                new.append(w)
+                continue
+            mix = {b: 0.5 * w.get(b, 0.0) + 0.5 * sum(o.get(b, 0.0) for o in around) / len(around) for b in bones}
+            total = sum(mix.values())
+            out = {b: x for b, x in w.items() if b not in bones}
+            if total > 0.0:
+                out.update({b: x * share / total for b, x in mix.items() if x > 0.0})
+            else:
+                out.update({b: w[b] for b in bones if b in w})
+            new.append(out)
+        acc = new
+    return acc
+
+
 def rig(obj, joints, vertex_weights):
     """Armature for obj (bones from joints), vertex groups from vertex_weights. Returns the armature object."""
     pts = skeleton_points(joints)
@@ -269,6 +298,8 @@ def _join_swing(poses, swings, frames):
             left, landed = (start - 1) % frames, f % frames
             for part in ("upper", "lower", "foot"):
                 bone = leg.replace("_", "_%s_" % part)
+                if bone not in poses[left]:  # a leg of two parts: no foot bone
+                    continue
                 off_left = poses[left][bone][0] @ swings[left][0][bone].inverted()
                 off_land = poses[landed][bone][0] @ swings[landed][0][bone].inverted()
                 for j, k in enumerate(air):
@@ -308,13 +339,17 @@ def _stance(arm, clip, t, speed, root_rest):
             u = ((t - lag - t0) % 1.0) / (t1 - t0)
             if u >= 1.0:
                 continue
-            up, lo, ft = (bones["%s_%s_%s" % (pair, part, side)] for part in ("upper", "lower", "foot"))
-            a, b, c = (Vector((0, x.bone.tail_local.y - x.bone.head_local.y, x.bone.tail_local.z - x.bone.head_local.z)).length for x in (up, lo, ft))
-            lift = spec["foot"][0] + (spec["foot"][1] - spec["foot"][0]) * u * u
-            toe = Vector((0, up.bone.head_local.y + spec.get("mid", 0.0) + speed * clip["length"] * (t1 - t0) * (u - 0.5), ft.bone.tail_local.z))
-            lift += _flat(ft.bone.tail_local - ft.bone.head_local) + 90.0  # 0 = the foot as it stands in the model
-            heel = math.radians(lift - 90.0)
-            hock = toe - c * Vector((0, math.sin(heel), -math.cos(heel)))
+            up, lo, ft = (bones.get("%s_%s_%s" % (pair, part, side)) for part in ("upper", "lower", "foot"))
+            a, b = (Vector((0, x.bone.tail_local.y - x.bone.head_local.y, x.bone.tail_local.z - x.bone.head_local.z)).length for x in (up, lo))
+            end = ft or lo  # a leg of two parts (boar) stands on the end of its lower bone
+            toe = Vector((0, up.bone.head_local.y + spec.get("mid", 0.0) + speed * clip["length"] * (t1 - t0) * (u - 0.5), end.bone.tail_local.z))
+            hock, lift = toe, 90.0
+            if ft:
+                c = Vector((0, ft.bone.tail_local.y - ft.bone.head_local.y, ft.bone.tail_local.z - ft.bone.head_local.z)).length
+                lift = spec["foot"][0] + (spec["foot"][1] - spec["foot"][0]) * u * u
+                lift += _flat(ft.bone.tail_local - ft.bone.head_local) + 90.0  # 0 = the foot as it stands in the model
+                heel = math.radians(lift - 90.0)
+                hock = toe - c * Vector((0, math.sin(heel), -math.cos(heel)))
             knee_front = BEND[pair + "_lower"] < 0  # the lower leg folds back: the joint above it goes forward
             jobs.append((up, lo, ft, a, b, hock, lift - 90.0, knee_front, min(1.0, (u + 0.08) / 0.2, (1.08 - u) / 0.2)))
     if not jobs:
@@ -336,7 +371,8 @@ def _stance(arm, clip, t, speed, root_rest):
         bend = math.degrees(math.acos(max(-1.0, min(1.0, (a * a + reach * reach - b * b) / (2 * a * reach)))))
         _aim(up, _flat(d) - bend if knee_front else _flat(d) + bend)
         _aim(lo, _flat(Vector((0, hock.y - lo.head.y, hock.z - lo.head.z))))
-        _aim(ft, foot_angle)
+        if ft:
+            _aim(ft, foot_angle)
     return [up.name.replace("_upper", "") for up, *_ in jobs]
 
 
@@ -544,7 +580,8 @@ def measure(obj, arm, actions, clips):
     edges, rest_len = edges[rest_len > 0.01], rest_len[rest_len > 0.01]  # tiny edges say nothing
     main = [max(v.groups, key=lambda g: g.weight) for v in obj.data.vertices]
     main = [names[g.group] for g in main]
-    feet = {leg: [i for i, n in enumerate(main) if n == leg.replace("_", "_foot_")] for leg in LEGS}
+    feet = {leg: [i for i, n in enumerate(main) if n == leg.replace("_", "_foot_")] or
+            [i for i, n in enumerate(main) if n == leg.replace("_", "_lower_")] for leg in LEGS}
     bones = arm.pose.bones
 
     def angle(a, b):
@@ -574,18 +611,18 @@ def measure(obj, arm, actions, clips):
             co = co.reshape(-1, 3)
             for leg in LEGS:
                 pair, side = leg.split("_")
-                up, lo, ft = (bones["%s_%s_%s" % (pair, part, side)] for part in ("upper", "lower", "foot"))
-                hip, knee, hock, toe = up.head.copy(), lo.head.copy(), ft.head.copy(), ft.tail.copy()
+                up, lo, ft = (bones.get("%s_%s_%s" % (pair, part, side)) for part in ("upper", "lower", "foot"))
+                hip, knee, hock, toe = up.head.copy(), lo.head.copy(), (ft.head if ft else lo.tail).copy(), (ft or lo).tail.copy()
                 d = clip["legs"][leg]
                 d["low"].append(float(co[feet[leg], 2].min()))
                 d["toe_y"].append(toe.y)
                 d["toe_z"].append(toe.z)
-                d["reach"].append((toe - hip).length / (up.length + lo.length + ft.length))
+                d["reach"].append((toe - hip).length / (up.length + lo.length + (ft.length if ft else 0.0)))
                 d["lean"].append(math.degrees(math.atan2(toe.y - hip.y, hip.z - toe.z)))
                 # signed: a joint that bends the wrong way changes sign against the rest pose
                 side_axis = up.parent.matrix.to_3x3() @ up.parent.bone.matrix_local.to_3x3().inverted() @ Vector((1, 0, 0))
                 d["knee"].append(math.copysign(angle(hip - knee, hock - knee), (hip - knee).cross(hock - knee).dot(side_axis) or 1.0))
-                d["hock"].append(math.copysign(angle(knee - hock, toe - hock), (knee - hock).cross(toe - hock).dot(side_axis) or 1.0))
+                d["hock"].append(math.copysign(angle(knee - hock, toe - hock), (knee - hock).cross(toe - hock).dot(side_axis) or 1.0) if ft else 180.0)
             clip["root_z"].append(bones["root"].head.z)
             clip["head_z"].append(bones["head"].head.z)
             clip["shoulder_z"].append(bones["front_upper_l"].head.z)
