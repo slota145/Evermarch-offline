@@ -268,6 +268,8 @@ C = zbliżenia. W T-pozie dłonie sąsiednich widoków zachodzą na siebie, wię
   `ragged`, `wave`, `lean`, `flare`), `plate`, `pauldron`, `rod`. Każda ma `name` = osobny węzeł w `.glb`; zestawy w `sets`.
   Klapę wiszącą na spódnicy zaczynaj niżej i dalej od ciała niż spódnica, inaczej chowa się pod nią.
 - Dłoń to rękawiczka (kość `fingers`) i kciuk (`thumb`); przy każdej zmianie kości `joints` dodaje pierścienie pod zgięcie.
+Trójkąty (D-326): `trim` łączy płaskie sąsiednie ściany tej samej części, kości i koloru po pomalowaniu (10° = ok. 20% mniej bez
+zmiany sylwetki i ocen); podgląd głów (`--heads`) po cięciu pokazuje fałszywe kolce przy szyi, bo ucina duże trójkąty po środku.
 Ostrze w dłoni (D-324, uwaga autora): w pozie T ma leżeć płasko, krawędzią od barku, wtedy przy opuszczonej ręce patrzy w dół
 i od ciała; pionowe w pozie T kładzie się po opuszczeniu ręki bokiem. Film z klipów: `--movie <kat>` + ffmpeg. Jasny model w grze:
 `tint` w `visuals.json` zamiast zmiany palety.
