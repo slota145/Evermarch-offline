@@ -109,6 +109,7 @@ Wcześnie, bo ułatwia testowanie każdego następnego etapu na telefonie.
 ## M8b: Tiery T1–T6 i nowe surowce ✅
 - [x] Nowe surowce: **włókno** (sierp → tkalnia → tkanina), **skóry surowe** z potworów i zwierzyny łownej (garbarnia → skóra garbowana, z niej zbroje skórzane), **zioła** (sierp; na razie na sprzedaż, pod alchemię)
 - [x] Skórowanie: zabite zwierzę leży jako truchło, skóry zdejmuje nóż do skórowania T1–T6 (nowe narzędzie, także dla symulowanych myśliwych) (D-345)
+- [x] Model noża do skórowania T1–T6 w dłoni, z arkusza ikon (D-350)
 - [x] Biomy dostają nowe surowce i zwierzynę: polany i bagna → włókno, zioła, jelenie; lasy → zioła, jelenie, niedźwiedzie; góry/śnieg → niedźwiedzie; pustynia → rzadkie zioła, hersztowie bandytów
 - [x] **Tiery T1–T6**: surowce, półprodukty, narzędzia (z nowym sierpem), bronie i zbroje z generatora `tools/gen_items.py`; potwory T4–T6 (obozy do T6), niedźwiedź od T4, herszt bandytów od T5, uciekający jeleń; wymagania specjalizacji rozłożone na 6 tierów (poziomy 0/10/30/50/70/90)
 - [x] Agenci: zbieracze włókna, zielarze, tkacze, garbarze; część agentów od razu na T4–T6; miasto kupuje półprodukty T1–T6 i zioła
@@ -184,8 +185,8 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
     - [x] T1 rumianek (D-289) · [x] T2 szałwia (D-294) · [x] T3 dziurawiec (D-298) · [x] T4 arnika (D-306) · [x] T5 krwawnik księżycowy (D-303) · [x] T6 smoczy kwiat (D-310, serce świeci)
   - [x] **Kamień wg tieru** (`rock_t1..t6`), ten sam tok: referencja → model z kodu (3 stany) → zrzut:
     - [x] T1 wapień · [x] T2 piaskowiec · [x] T3 granit · [x] T4 bazalt · [x] T5 marmur · [x] T6 obsydian (D-327, pęknięcia obsydianu świecą)
-  - [ ] **Detale dekoracyjne biomów** (D-340), arkusz z pięcioma detalami na biom → modele z kodu (`gen_biome_details.py`) → zrzut:
-    - [x] polany · [x] las (D-343) · [x] bagna · [x] śnieg (D-349) · [ ] wyżyny · [ ] pustynia
+  - [x] **Detale dekoracyjne biomów** (D-340), arkusz z pięcioma detalami na biom → modele z kodu (`gen_biome_details.py`) → zrzut:
+    - [x] polany · [x] las (D-343) · [x] bagna · [x] śnieg (D-349) · [x] wyżyny · [x] pustynia (D-351)
   - [ ] **Własny model dla każdego materiału** (D-175): 6 metali, 6 drzew, 6 skał, 6 roślin włóknistych, 6 ziół
 - [ ] Założony ekwipunek widoczny na postaci (broń i tarcza w dłoniach, części zbroi, rękawice, peleryna/plecak; kolor/zdobienia wg tieru) – też u agentów
   - [x] Zbroja płytowa, skórzana i materiałowa (tors, rękawice, buty; hełm płytowy), części z różnych kompletów da się mieszać; siekiera i kilof w dłoniach przy pracy; agenci też (D-191, D-192)

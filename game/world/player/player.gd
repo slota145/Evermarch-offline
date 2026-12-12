@@ -174,9 +174,9 @@ func _process(delta: float) -> void:
 		clip = &"hit"
 	var drawn := weapon_drawn
 	if forced_clip != &"":
-		clip = forced_clip
-		var kinds := {&"woodcut": &"axe", &"mine": &"pickaxe", &"gather": &"sickle"}
-		tool = Outfit.tool_node(kinds.get(clip, &""), forced_tier)
+		var kinds := {&"woodcut": &"axe", &"mine": &"pickaxe", &"gather": &"sickle", &"skin": &"skinning_knife"}
+		tool = Outfit.tool_node(kinds.get(forced_clip, &""), forced_tier)
+		clip = &"gather" if forced_clip == &"skin" else forced_clip
 		drawn = clip in [&"attack", &"spell"]
 	model.set_tool(tool)
 	model.set_weapon(weapon, drawn)
