@@ -298,6 +298,8 @@ Części narysowane osobno (D-336): `--posed` porównuje też hełm, rękawicę 
 
 Kształty zbroi do ponownego użycia (D-338): `visor`, `neck_guard`, `ear_flaps` w `gen_humanoids.py` zwracają części do `pieces`. Nowy kształt głowy oglądaj na `--heads` w osobnym przebiegu (razem z `--posed` render głów się nie robi). Płyta odsunięta od głowy wygląda jak osobna deseczka: nauszniki trzymaj 3–4 px od powierzchni głowy.
 
+Zwarta część z rysunkiem przodu i boku (hełm, kaptur, but; D-339): użyj `carved` zamiast składać ją z poziomów `cowl` – autor widzi stożki i doklejone płytki. Pilnuj `clear` (poniżej tej wysokości skorupa nie ustępuje ciału, inaczej wyciągnięte ręce i barki ją rozdmuchują) i tego, że nos nie jest powodem do poszerzenia. Liczbę trójkątów reguluje `tol` (px) i `cols`.
+
 ## 6. Po wszystkim
 
 `docs/ROADMAP.md` (odhacz), `docs/DECISIONS.md` (najwyższy numer `D-` czytaj z `origin/main` tuż przed wpisem,

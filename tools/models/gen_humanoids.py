@@ -444,6 +444,113 @@ def shell(b, levels, arc, cols, thick, color, bone, mirror=False):
     b._tag(faces, color, bone)
 
 
+def carved(b, front, side, z_top, z_low, y_back, colors, bones, tree, cols=12, power=2.3, tol=0.004, margin=0.012,
+           opening=None, split=None, thick=0.008, dense=64, clear=-1.0):
+    """A piece taken from its two drawings: front and side are masks of the piece drawn alone (each at its own
+    scale, the side one looking left). For every height the front drawing gives the width and the side one the
+    reach to the front and to the back, pixel by pixel; of the dense rings only those stay that the outline
+    needs (the rest lie within `tol` metres of a straight line between their neighbours). The piece stands
+    between z_top and z_low with its rearmost point at y_back, and never comes nearer than `margin` to what
+    `tree` holds (the head). opening: (z from, z to, half width) cut out of the front (a face looks out);
+    there the shell gets an inside. clear: only above this z does the piece make room (below a hood lies on the
+    shoulders, and outstretched arms are no reason to widen it). colors: (outside, edge, inside); bones: (upper, lower), split at z `split`."""
+    height = z_top - z_low
+
+    def spans(mask):
+        any_ = mask.any(axis=1)
+        first = np.where(any_, mask.argmax(axis=1), np.nan).astype(float)
+        last = np.where(any_, mask.shape[1] - 1 - mask[:, ::-1].argmax(axis=1), np.nan).astype(float)
+        rows = np.arange(len(first))
+        ok = np.isfinite(first)
+        return np.interp(rows, rows[ok], first[ok]), np.interp(rows, rows[ok], last[ok])
+
+    (ff, fl), (sf, sl) = spans(front), spans(side)
+    kf, ks = height / front.shape[0], height / side.shape[0]
+    levels = []
+    for i in range(dense + 1):
+        t = i / dense
+        rf, rs = min(front.shape[0] - 1, int(t * front.shape[0])), min(side.shape[0] - 1, int(t * side.shape[0]))
+        levels.append((t, (fl[rf] - ff[rf] + 1) / 2 * kf, y_back - (side.shape[1] - 1 - sf[rs]) * ks, y_back - (side.shape[1] - 1 - sl[rs]) * ks))
+    keep = [0, dense]
+
+    def worst(i0, i1):  # the level between two kept ones that a straight line misses most
+        out = (0.0, None)
+        for i in range(i0 + 1, i1):
+            u = (levels[i][0] - levels[i0][0]) / (levels[i1][0] - levels[i0][0])
+            miss = max(abs(levels[i][c] - (levels[i0][c] + (levels[i1][c] - levels[i0][c]) * u)) for c in (1, 2, 3))
+            out = max(out, (miss, i), key=lambda q: q[0])
+        return out
+    while True:
+        keep.sort()
+        miss, i = max((worst(a, c) for a, c in zip(keep, keep[1:])), key=lambda q: q[0])
+        if i is None or miss < tol:
+            break
+        keep.append(i)
+    rings, mids = [], []
+    for i in keep:
+        t, a, yf, yb = levels[i]
+        zz, cy, d = z_top - t * height, (yf + yb) / 2, (yb - yf) / 2
+        ring = []
+        axis = Vector((0, cy, zz))
+
+        def at(ang):
+            cx, sy = math.cos(ang), math.sin(ang)
+            return Vector((a * math.copysign(abs(cx) ** (2 / power), cx), cy + d * math.copysign(abs(sy) ** (2 / power), sy), zz))
+        for j in range(cols):
+            ang = -math.pi / 2 + 2 * math.pi * j / cols
+            p = at(ang)
+            grow = 1.0
+            for part in (-0.5, -0.25, 0.0, 0.25, 0.5):  # the head keeps its room, an ear between two corners too
+                out = at(ang + part * 2 * math.pi / cols) - axis
+                faces_out = opening and opening[1] <= zz <= opening[0] and out.y < 0 and abs(out.x) < 1.6 * opening[2]  # the nose is no reason
+                if tree and out.length > 1e-6 and zz > clear and not faces_out:
+                    hit = tree.ray_cast(axis + out.normalized() * 1.5, -out.normalized())[0]
+                    if hit:
+                        grow = max(grow, min(1.35, ((hit - axis).length + margin) / out.length))
+            ring.append(axis + (p - axis) * grow)
+        rings.append(ring)
+        mids.append((cy, zz))
+    verts = [[b.bm.verts.new(p) for p in ring] for ring in rings]
+    inner = [[b.bm.verts.new(p - (p - Vector((0, cy, zz))).normalized() * thick) for p in ring] for ring, (cy, zz) in zip(rings, mids)]
+    cut = set()
+    if opening:
+        for i in range(len(rings) - 1):
+            for j in range(cols):
+                c = (rings[i][j] + rings[i][(j + 1) % cols] + rings[i + 1][j] + rings[i + 1][(j + 1) % cols]) / 4
+                if opening[1] <= c.z <= opening[0] and abs(c.x) < opening[2] and c.y < (mids[i][0] + mids[i + 1][0]) / 2:
+                    cut.add((i, j))
+    groups = {}
+
+    def add(quad, color, bone, toward):  # a quad as two triangles that face `toward`
+        normal = (quad[1].co - quad[0].co).cross(quad[2].co - quad[0].co) + (quad[2].co - quad[0].co).cross(quad[3].co - quad[0].co)
+        if normal.dot(toward) < 0:
+            quad = quad[::-1]
+        groups.setdefault((colors.index(color), bone), []).extend([b.bm.faces.new((quad[0], quad[1], quad[2])), b.bm.faces.new((quad[0], quad[2], quad[3]))])
+    n = len(rings)
+    for i in range(n - 1):
+        bone = bones[0] if split is None or (mids[i][1] + mids[i + 1][1]) / 2 > split else bones[1]
+        axis = Vector((0, (mids[i][0] + mids[i + 1][0]) / 2, (mids[i][1] + mids[i + 1][1]) / 2))
+        for j in range(cols):
+            if (i, j) in cut:
+                continue
+            j1 = (j + 1) % cols
+            mid_q = (rings[i][j] + rings[i][j1] + rings[i + 1][j1] + rings[i + 1][j]) / 4
+            sides = (((i, j), (i, j1), (i - 1, j)), ((i + 1, j), (i + 1, j1), (i + 1, j)), ((i, j1), (i + 1, j1), (i, j1)), ((i, j), (i + 1, j), (i, (j - 1) % cols)))
+            edge = i == n - 2 or any(other in cut for _, _, other in sides)
+            add((verts[i][j], verts[i][j1], verts[i + 1][j1], verts[i + 1][j]), colors[1] if edge else colors[0], bone, mid_q - axis)
+            if opening and mids[i + 1][1] <= opening[0]:  # seen from inside through the opening and from below
+                add((inner[i][j], inner[i][j1], inner[i + 1][j1], inner[i + 1][j]), colors[2], bone, axis - mid_q)
+                for (ia, ja), (ib, jb), other in sides:  # the shell's thickness where it ends
+                    if other in cut or (other[0] == i + 1 and i + 1 == n - 1):
+                        add((verts[ia][ja], verts[ib][jb], inner[ib][jb], inner[ia][ja]), colors[1], bone, (rings[ia][ja] + rings[ib][jb]) / 2 - mid_q)
+    top = b.bm.verts.new(Vector((0, mids[0][0], rings[0][0].z)))
+    cap = [b.bm.faces.new((top, verts[0][j], verts[0][(j + 1) % cols])) for j in range(cols)]
+    groups.setdefault((0, bones[0]), []).extend(cap)
+    for (ci, bone), faces in groups.items():
+        b._tag(faces, colors[ci], bone)
+    return len(keep)
+
+
 # ---------------------------------------------------------------------------------------------------------
 # Measuring the sheets
 
@@ -1186,6 +1293,16 @@ def humanoid(spec, refs=None, images=None, adjust=None):
                 shell(b, [(P(piece["px"], py, lat), ru * k, rf * k) for lat, py, ru, rf in piece["levels"]], piece.get("arc", (-30, 210)), piece.get("cols", 7),
                       piece.get("thick", 3) * k, col(piece["color"]), piece["bone"] + s, mirror=mirror)
             b.ride_now = 0.0
+        elif kind == "carved":  # the piece's own two drawings give its shape (see carved)
+            where = os.path.join(ROOT, piece["sheet"])
+            lo_open = piece.get("opening")
+            kept = carved(b, humanoid_pose.drawing(where, piece["front"]), humanoid_pose.drawing(where, piece["side"]), z(piece["py"][0]), z(piece["py"][1]),
+                          (piece["back"] - x0) * k, [col(c) for c in piece["colors"]], piece["bones"], tree, cols=piece.get("cols", 12),
+                          power=piece.get("power", 2.3), tol=piece.get("tol", 1.5) * k, margin=piece.get("margin", 4) * k,
+                          opening=(z(lo_open[0]), z(lo_open[1]), lo_open[2] * k) if lo_open else None,
+                          split=z(piece["split"]) if "split" in piece else None, thick=piece.get("thick", 3) * k,
+                          clear=z(piece["clear"]) if "clear" in piece else -1.0)
+            b.notes.append("%s: carved from its drawings, %d rings kept" % (piece["name"], kept))
         elif kind == "cowl":  # levels: [(py, half arc in degrees, thickness px)] from the lowest up
             levels = [(z(py), half, grow * k) for py, half, grow in piece["levels"]]
             cowl(b, skins[piece["on"]], levels, piece.get("cols", 12), col(piece["color"]), shapes if piece["on"] == "trunk" else None,
@@ -2104,11 +2221,10 @@ def player_spec():
             {"name": "feet_leather", "kind": "layer", "on": "leg", "py": (634, 606), "grow": 0.031, "color": "leather_light", "mirror": True},
             {"name": "feet_leather", "kind": "layer", "on": "foot", "py": (782, 730), "grow": 0.010, "color": "leather_dark", "mirror": True, "cap": 0.6},
             # --- plate
-            {"name": "head_plate", "kind": "cowl", "on": "trunk", "cols": 11, "tip": 10, "color": "steel",
-             "levels": [(194, 70, 15), (184, 112, 10), (150, 112, 9.5), (136, 110, 9.5), (133, 180, 10), (112, 180, 9.5), (99, 180, 8)]},
-            {"name": "head_plate", "kind": "layer", "on": "trunk", "py": (128, 95), "grow": 0.032, "lift": 0.006, "hw": 4, "color": "steel_light", "cap": 0.4},
-            *visor("head_plate", "steel_light", 113, 134, 147, 31, (707, 700, 716)),
-            *neck_guard("head_plate", "steel", 182, 203, (797, 813), (30, 38), thick=3),
+            {"name": "head_plate", "kind": "carved", "sheet": "concept-art/referencje/ref_humanoid_gracz_d_plyty.jpg", "front": ("top", 0), "side": ("top", 1),
+             "py": (84, 200), "back": 816, "colors": ("steel", "steel_light", "steel_dark"), "bones": ("head", "head"),
+             "opening": (140, 205, 23), "cols": 10, "tol": 3.0, "margin": 7, "clear": 196},
+            *visor("head_plate", "steel_light", 116, 136, 147, 33, (699, 692, 712)),
             {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (392, 224), "grow": 0.032, "color": "steel", "cap": 0.12},
             {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (224, 203), "grow": 0.018, "color": "steel_dark"},
             {"name": "chest_plate", "kind": "rod", "pts": [(0, 252, 14, 3.5), (0, 305, 17, 5.5), (0, 380, 15, 3.5)], "color": "steel_light", "bone": "chest"},
@@ -2138,10 +2254,9 @@ def player_spec():
             {"name": "feet_plate", "kind": "layer", "on": "leg", "py": (618, 556), "grow": 0.026, "color": "steel_light", "mirror": True, "cap": 0.25},
             {"name": "feet_plate", "kind": "layer", "on": "foot", "py": (782, 730), "grow": 0.011, "color": "steel_dark", "mirror": True, "cap": 0.6},
             # --- robe
-            {"name": "head_robe", "kind": "cowl", "on": "trunk", "cols": 13, "tip": 20, "color": "robe_light",
-             "levels": [(200, 134, 21), (186, 140, 21), (150, 143, 20), (131, 147, 20), (123, 180, 20), (106, 180, 18), (97, 180, 13)]},
-            {"name": "head_robe", "kind": "drape", "py": 207, "grow": 0.016, "cols": 12, "length": 62, "flare": 0.22, "bow": 1.2, "oval": 0.45, "rows": 3,
-             "color": "robe_light", "fold": "robe", "hem": "sand", "hem_size": 0.22, "bone": "chest"},
+            {"name": "head_robe", "kind": "carved", "sheet": "concept-art/referencje/ref_humanoid_gracz_d_szata.jpg", "front": ("top", 0), "side": ("top", 1),
+             "py": (80, 266), "back": 824, "colors": ("robe_light", "sand", "robe_dark"), "bones": ("head", "chest"), "split": 205,
+             "opening": (124, 205, 25), "cols": 12, "tol": 3.0, "margin": 6, "clear": 196},
             {"name": "chest_robe", "kind": "layer", "on": "trunk", "py": (480, 214), "grow": 0.019, "color": "robe", "cap": 0.1},
             {"name": "chest_robe", "kind": "band", "lat": (62, 222), "grow": (4.0, 15.0), "hang": 1.6, "color": "robe", "mirror": True},
             {"name": "chest_robe", "kind": "band", "lat": (203, 224), "grow": (15.5, 17.0), "hang": 1.55, "color": "sand", "mirror": True},

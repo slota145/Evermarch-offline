@@ -248,13 +248,23 @@ def piece(tris, look, drawn, pad=30):
     return score, drawn.shape[1] / h, (cols[-1] - cols[0] + 1) / h, quarters, tile
 
 
+_SHEETS = {}
+
+
+def drawing(path, where):
+    """One drawing of a sheet of pieces: where = (row "top"/"bottom", index in it from the left, or negative from
+    the right). Returns its mask."""
+    if path not in _SHEETS:
+        found, (w, h) = blobs(path)
+        _SHEETS[path] = {"top": sorted((b for b in found if (b[0][1] + b[0][3]) / 2 < h / 2), key=lambda b: b[0][0]),
+                         "bottom": sorted((b for b in found if (b[0][1] + b[0][3]) / 2 >= h / 2), key=lambda b: b[0][0])}
+    return _SHEETS[path][where[0]][where[1]][1]
+
+
 def pieces(path, table, tris_of):
     """Compares the pieces of `table` [(label, (row "top"/"bottom", index in the row, from the left or negative
     from the right), look, piece's name, left side only)] with the sheet's drawings; tris_of(name) gives the
     model's triangles. Returns ([(label, overlap, drawn ratio, model ratio, quarters)], picture)."""
-    found, (w, h) = blobs(path)
-    rows = {"top": sorted((b for b in found if (b[0][1] + b[0][3]) / 2 < h / 2), key=lambda b: b[0][0]),
-            "bottom": sorted((b for b in found if (b[0][1] + b[0][3]) / 2 >= h / 2), key=lambda b: b[0][0])}
     out, tiles = [], []
     for label, (row, index), look, name, left in table:
         tris = tris_of(name)
@@ -262,7 +272,7 @@ def pieces(path, table, tris_of):
             continue
         if left:
             tris = tris[tris[:, :, 0].mean(axis=1) > 0]
-        drawn = rows[row][index][1]
+        drawn = drawing(path, (row, index))
         if drawn.shape[0] > 360:  # every piece is judged at the same fineness
             step = drawn.shape[0] / 360.0
             ys = (np.arange(360) * step).astype(int)
