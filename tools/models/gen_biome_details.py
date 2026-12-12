@@ -380,12 +380,226 @@ def moss_boulder(seed):
     return bm
 
 
+# --- forest ----------------------------------------------------------------------------
+BARK_F = (V((0.30, 0.20, 0.12)), V((0.47, 0.33, 0.20)), V((0.60, 0.44, 0.28)))
+HEART = (V((0.42, 0.30, 0.17)), V((0.66, 0.52, 0.32)), V((0.80, 0.67, 0.45)))
+HOLLOW = (V((0.07, 0.045, 0.03)), V((0.13, 0.085, 0.055)), V((0.19, 0.13, 0.085)))
+MOSS_F = (V((0.20, 0.36, 0.10)), V((0.34, 0.52, 0.15)), V((0.48, 0.66, 0.23)))
+FUNGUS = (V((0.52, 0.38, 0.24)), V((0.76, 0.63, 0.45)), V((0.89, 0.80, 0.63)))
+CAP = (V((0.52, 0.09, 0.06)), V((0.78, 0.17, 0.10)), V((0.92, 0.32, 0.18)))
+STALK = (V((0.60, 0.56, 0.46)), V((0.80, 0.76, 0.66)), V((0.90, 0.87, 0.78)))
+DOT = V((0.88, 0.86, 0.80))
+EARTH = (V((0.16, 0.11, 0.06)), V((0.28, 0.20, 0.11)), V((0.38, 0.28, 0.16)))
+MOUND = (V((0.32, 0.20, 0.10)), V((0.48, 0.31, 0.15)), V((0.58, 0.39, 0.20)))
+NEEDLE = (V((0.44, 0.26, 0.10)), V((0.64, 0.41, 0.17)), V((0.78, 0.54, 0.26)))
+CANE = (V((0.30, 0.17, 0.13)), V((0.46, 0.28, 0.20)), V((0.58, 0.38, 0.27)))
+BRAMBLE = (V((0.14, 0.32, 0.12)), V((0.26, 0.50, 0.19)), V((0.42, 0.66, 0.28)))
+BLACKBERRY = (V((0.12, 0.07, 0.22)), V((0.24, 0.14, 0.38)), V((0.38, 0.26, 0.54)))
+
+
+def hollow_log(seed):
+    """A fallen hollow trunk: open at both ends, one end splintered, a branch stub, moss on top, shelf fungi."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    length, radius, sides = rng.uniform(1.25, 1.45), rng.uniform(0.27, 0.31), 9
+    cz = radius * 0.86
+    rim = [rng.uniform(0.86, 1.14) for _ in range(sides)]
+    bow = rng.uniform(-0.09, 0.09)
+
+    def ring(x, r, jag=0.0):
+        sway = bow * (1.0 - (2.0 * x / length) ** 2)  # the trunk is a little bowed
+        return [bm.verts.new(V((x + rng.uniform(-jag, jag), sway + math.cos(i * math.tau / sides) * r * rim[i] * rng.uniform(0.96, 1.04),
+                                cz + math.sin(i * math.tau / sides) * r * rim[i] * 0.92))) for i in range(sides)]
+
+    def band(a, b):
+        return [bm.faces.new((a[i], a[(i + 1) % sides], b[(i + 1) % sides], b[i])) for i in range(sides)]
+
+    xs = [-length / 2 + length * k / 4 for k in range(5)]
+    outer = [ring(x, radius * (1.08 - 0.05 * k) * rng.uniform(0.94, 1.06), 0.12 if k == 4 else 0.0) for k, x in enumerate(xs)]
+    bark, heart, dark = [], [], []
+    for a, b in zip(outer, outer[1:]):
+        bark += band(a, b)
+    for end, sign in ((outer[0], 1.0), (outer[-1], -1.0)):
+        x = sum(v.co.x for v in end) / sides
+        mouth = ring(x, radius * 0.7, 0.03 if sign < 0 else 0.0)
+        deep = ring(x + sign * 0.42, radius * 0.6)
+        heart += band(end, mouth)
+        dark += band(mouth, deep)
+        dark.append(bm.faces.new(deep))
+    bmesh.ops.recalc_face_normals(bm, faces=bark + heart + dark)
+    paint_all(bm, bark, BARK_F, rng, 0.12, 0.4)
+    paint_all(bm, heart, HEART, rng, 0.06, 0.3)
+    paint_all(bm, dark, HOLLOW, rng, 0.05, 0.3)
+    at = V((length * rng.uniform(0.1, 0.25), rng.uniform(-0.05, 0.05), cz + radius * 0.8))  # a broken branch stub
+    paint_all(bm, stem(bm, [at, at + V((rng.uniform(0.02, 0.1), rng.uniform(-0.06, 0.06), rng.uniform(0.2, 0.27)))], 0.065, 0.045, 5), BARK_F, rng, 0.1, 0.4)
+    for k in range(4):  # moss cushions sunk into the top of the trunk
+        x = -length * 0.38 + k * length * 0.24 + rng.uniform(-0.06, 0.06)
+        paint_all(bm, lump(bm, rng, V((x, rng.uniform(-0.1, 0.1), cz + radius * 0.84)), rng.uniform(0.14, 0.2), 0.45, 9, 0.16), MOSS_F, rng, 0.12, 0.6,
+                  rng.uniform(0.9, 1.08))
+    for side in (-1.0, 1.0):  # shelf fungi growing out of both flanks
+        x0 = rng.uniform(-length * 0.25, length * 0.05)
+        for k in range(rng.choice((2, 3))):
+            x = x0 + k * rng.uniform(0.13, 0.19)
+            z = cz + radius * rng.uniform(-0.3, 0.35)
+            y = side * math.sqrt(max(0.0, radius * radius - (z - cz) ** 2)) * 0.86
+            w = rng.uniform(0.1, 0.15)
+            pts = [V((x, y, z + 0.035))]
+            for t in range(6):
+                a = t * math.pi / 5
+                pts.append(V((x + math.cos(a) * w, y + side * math.sin(a) * w * 0.9, z + 0.012)))
+                pts.append(V((x + math.cos(a) * w * 0.7, y + side * math.sin(a) * w * 0.6, z - 0.03)))
+            paint_all(bm, go.hull(bm, pts), FUNGUS, rng, 0.07, 0.75, rng.uniform(0.92, 1.05))
+    return bm
+
+
+def toadstools(seed):
+    """A fairy ring: red white-dotted toadstools of mixed sizes standing in a ring on a patch of moss and earth."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    radius = rng.uniform(0.46, 0.54)
+    for f in lathe(bm, rng, V((0, 0, -0.01)), [(radius, 0.0), (radius * 0.88, 0.03), (radius * 0.35, 0.045)], 11, 0.22, rng.uniform(0, 1)):
+        earth = rng.random() < 0.3
+        gt.paint(bm, f, shade(EARTH if earth else MOSS_F, f.normal, rng, 0.12, 0.5))
+    count = rng.choice((7, 8))
+    for i in range(count):
+        a = i * math.tau / count + rng.uniform(-0.2, 0.2)
+        s = rng.uniform(0.95, 1.2) if i % 2 == 0 else rng.uniform(0.5, 0.75)
+        foot = gt.polar(a, radius * rng.uniform(0.6, 0.78), 0.02)
+        h, cr, turn = 0.2 * s, 0.115 * s, rng.uniform(0, 1)
+        paint_all(bm, lathe(bm, rng, foot, [(0.044 * s, 0.0), (0.047 * s, 0.03 * s), (0.03 * s, h)], 5, 0.05, turn), STALK, rng, 0.05, 0.4)
+        cap = [(cr * 0.5, h - 0.012 * s), (cr, h + 0.005 * s), (cr * 0.8, h + 0.075 * s), (cr * 0.36, h + 0.128 * s)]
+        paint_all(bm, lathe(bm, rng, foot, cap, 8, 0.04, turn), CAP, rng, 0.07, 0.6)
+        spots = [(0.0, 0.0, 0.128)] + [(k * math.tau / 4 + rng.uniform(-0.4, 0.4), 0.62, 0.092) for k in range(4)]
+        for b, k, z in spots:
+            for f in lump(bm, rng, foot + gt.polar(b, cr * k, h + z * s), 0.024 * s, 0.6, 5, 0.1):
+                gt.paint(bm, f, DOT * rng.uniform(0.93, 1.0))
+    for _ in range(4):
+        tuft(bm, rng, gt.polar(rng.uniform(0, math.tau), radius * rng.uniform(0.3, 0.95), 0.02), 0.04, 4, 0.11)
+    return bm
+
+
+def roots(seed):
+    """Gnarled roots: thick limbs arching out of a hump and diving into the ground, forked at the ends, moss on top."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    hub = V((0, 0, rng.uniform(0.3, 0.36)))
+    paint_all(bm, lump(bm, rng, hub - UP * 0.08, 0.26, 0.8, 11, 0.14), BARK_F, rng, 0.12, 0.4)
+    count = rng.choice((4, 5))
+    for i in range(count):
+        a = i * math.tau / count + rng.uniform(-0.25, 0.25)
+        reach, bend = rng.uniform(0.6, 0.82), rng.uniform(-0.45, 0.45)
+        crest = hub.z + rng.uniform(-0.04, 0.08)
+        pts = [hub - UP * 0.08, gt.polar(a, reach * 0.3, crest), gt.polar(a + bend * 0.5, reach * 0.62, crest * 0.8),
+               gt.polar(a + bend, reach * 0.9, crest * 0.34), gt.polar(a + bend * 1.2, reach * 1.05, -0.04)]
+        thick = rng.uniform(0.125, 0.155)
+        paint_all(bm, stem(bm, pts, thick, 0.045, 6), BARK_F, rng, 0.12, 0.4, rng.uniform(0.9, 1.08))
+        first = rng.choice((-1, 1))
+        for sgn in (first, -first)[:rng.choice((1, 2, 2))]:  # the end splits into rootlets
+            fork = a + bend + sgn * rng.uniform(0.45, 0.8)
+            paint_all(bm, stem(bm, [pts[3], gt.polar((a + bend + fork) / 2, reach * 1.02, crest * 0.2), gt.polar(fork, reach * rng.uniform(1.08, 1.2), -0.04)],
+                               0.06, 0.025, 4), BARK_F, rng, 0.12, 0.4, rng.uniform(0.9, 1.05))
+        if rng.random() < 0.75:  # moss sunk into the crest of the arch
+            paint_all(bm, lump(bm, rng, pts[1].lerp(pts[2], rng.uniform(0.0, 0.6)) + UP * thick * 0.45, thick * rng.uniform(0.95, 1.15), 0.5, 8, 0.16),
+                      MOSS_F, rng, 0.12, 0.6, rng.uniform(0.9, 1.08))
+    paint_all(bm, lump(bm, rng, hub + UP * 0.09, 0.2, 0.5, 9, 0.16), MOSS_F, rng, 0.12, 0.6)
+    return bm
+
+
+def anthill(seed):
+    """A forest anthill: a cone of earth thatched with pine needles, dark entrance holes, a skirt of needles."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    radius, height = rng.uniform(0.5, 0.58), rng.uniform(0.5, 0.58)
+    profile = [(radius, 0.0), (radius * 0.86, height * 0.3), (radius * 0.62, height * 0.66), (radius * 0.34, height * 0.92), (radius * 0.1, height)]
+    paint_all(bm, lathe(bm, rng, V((0, 0, -0.01)), profile, 12, 0.07, rng.uniform(0, 1)), MOUND, rng, 0.07, 0.45)
+
+    def surface(a, t):
+        z = t * height
+        for (r0, z0), (r1, z1) in zip(profile, profile[1:]):
+            if z <= z1:
+                r = r0 + (r1 - r0) * (z - z0) / (z1 - z0)
+                n = (gt.polar(a, z1 - z0, r0 - r1)).normalized()
+                return gt.polar(a, r, z), n
+        return gt.polar(a, profile[-1][0], height), UP
+
+    for _ in range(170):  # needles lying on the slope every which way
+        a = rng.uniform(0, math.tau)
+        p, n = surface(a, rng.uniform(0.0, 1.0) ** 1.4)
+        side = gt.polar(a + math.pi / 2, 1.0, 0.0)
+        down = n.cross(side).normalized()
+        d = (side * rng.uniform(-1, 1) + down * rng.uniform(-1, 1) + n * rng.uniform(0.0, 0.25)).normalized()
+        size = rng.uniform(0.12, 0.2)
+        pal = NEEDLE if rng.random() < 0.7 else MOUND
+        for f in blade(bm, p + n * 0.012 - d * size * 0.5, d, size, 0.028):
+            two_sided(bm, f, pal, rng, n, 0.14, 0.5)
+    for _ in range(26):  # the skirt on the ground
+        a = rng.uniform(0, math.tau)
+        p = gt.polar(a, radius * rng.uniform(0.95, 1.28), 0.012)
+        d = gt.polar(a + rng.uniform(-1.3, 1.3), 1.0, 0.0)
+        for f in blade(bm, p, d, rng.uniform(0.1, 0.18), 0.022):
+            two_sided(bm, f, NEEDLE, rng, UP, 0.14, 0.5)
+    spin = rng.uniform(0, math.tau)
+    for i in range(rng.choice((5, 6))):  # entrance holes
+        a = spin + i * 2.39996
+        p, n = surface(a, rng.uniform(0.22, 0.72))
+        u, v = frame(n)
+        r = rng.uniform(0.04, 0.052)
+        f = bm.faces.new([bm.verts.new(p + n * 0.02 + (u * math.cos(k * math.tau / 6) + v * math.sin(k * math.tau / 6)) * r) for k in range(6)])
+        f.normal_update()
+        if f.normal.dot(n) < 0:
+            f.normal_flip()
+        gt.paint(bm, f, HOLE)
+    return bm
+
+
+def bramble(seed):
+    """A bramble bush: thin arching canes with big leaves along them and clusters of blackberries at the tips."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    count = rng.choice((6, 7))
+    for i in range(count):
+        a = i * math.tau / count + rng.uniform(-0.3, 0.3)
+        h, reach = rng.uniform(0.5, 0.78), rng.uniform(0.34, 0.6)
+        pts = [gt.polar(a, 0.04, 0.0), gt.polar(a, reach * 0.3, h * 0.65), gt.polar(a, reach * 0.68, h), gt.polar(a, reach, h * 0.86),
+               gt.polar(a, reach * 1.18, h * 0.62)]
+        paint_all(bm, stem(bm, pts, 0.022, 0.009, 4), CANE, rng, 0.1, 0.4)
+        side = gt.polar(a + math.pi / 2, 1.0, 0.0)
+        out = gt.polar(a, 1.0, 0.0)
+        for k in range(6):  # leaves in pairs along the cane, one at its tip on the berryless ones
+            t = 0.25 + k * 0.145
+            j = min(3, int(t * 4))
+            p = pts[j].lerp(pts[j + 1], t * 4 - j)
+            for sgn in (-1.0, 1.0):
+                if rng.random() < 0.15:
+                    continue
+                d = (side * sgn * rng.uniform(0.7, 1.0) + out * rng.uniform(-0.2, 0.5) + UP * rng.uniform(-0.1, 0.35)).normalized()
+                size = rng.uniform(0.2, 0.28)
+                for f in blade(bm, p, d, size, size * 0.7, 0.04):
+                    two_sided(bm, f, BRAMBLE, rng, UP, 0.12, 0.5)
+        if i % 2 == 0:  # blackberries hanging from the tip
+            tip = pts[-1]
+            for k in range(rng.choice((3, 4))):
+                p = tip + V((rng.uniform(-0.05, 0.05), rng.uniform(-0.05, 0.05), -rng.uniform(0.0, 0.08)))
+                paint_all(bm, lump(bm, rng, p, rng.uniform(0.045, 0.056), 1.0, 7, 0.08), BLACKBERRY, rng, 0.06, 0.5)
+    for i in range(9):  # low leaves round the foot
+        a = i * math.tau / 9 + rng.uniform(-0.3, 0.3)
+        size = rng.uniform(0.2, 0.27)
+        for f in blade(bm, gt.polar(a, rng.uniform(0.05, 0.14), rng.uniform(0.05, 0.2)), gt.polar(a, 1.0, rng.uniform(0.0, 0.4)), size, size * 0.62, 0.04):
+            two_sided(bm, f, BRAMBLE, rng, UP, 0.12, 0.5)
+    return bm
+
+
 PROPS = (
     ("Wildflowers", wildflowers, 2, 501),
     ("BerryBush", berry_bush, 2, 511),
     ("Beehive", beehive, 2, 521),
     ("HaySheaf", hay_sheaf, 2, 531),
     ("MossBoulder", moss_boulder, 2, 541),
+    ("HollowLog", hollow_log, 2, 601),
+    ("Toadstools", toadstools, 2, 611),
+    ("Roots", roots, 2, 621),
+    ("Anthill", anthill, 2, 631),
+    ("Bramble", bramble, 2, 641),
 )
 
 

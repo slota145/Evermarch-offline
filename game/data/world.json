@@ -162,12 +162,12 @@
     "cliff_wall_forest": 1600,
     "water_rock": 12,
     "grass": 160,
-    "bush": 104,
+    "bush": 80,
     "fern": 120,
     "mossy_rock": 24,
-    "log": 18,
+    "log": 8,
     "stump": 12,
-    "mushroom": 40
+    "mushroom": 20, "hollow_log": 14, "toadstools": 30, "roots": 16, "anthill": 8, "bramble": 40
    }
   },
   "H": {
