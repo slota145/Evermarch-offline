@@ -40,6 +40,7 @@ import animal_ref  # noqa: E402
 import gen_animals as ga  # noqa: E402
 import animal_rig  # noqa: E402
 import humanoid_clips  # noqa: E402
+import humanoid_check  # noqa: E402
 import humanoid_pose  # noqa: E402
 import humanoid_rig  # noqa: E402
 
@@ -48,6 +49,7 @@ OUT = ARGS[0] if ARGS and not ARGS[0].startswith("--") else "build/humanoids"
 RENDER = ARGS[ARGS.index("--render") + 1] if "--render" in ARGS else ""
 HEADS = ARGS[ARGS.index("--heads") + 1] if "--heads" in ARGS else ""
 COMPARE = ARGS[ARGS.index("--compare") + 1] if "--compare" in ARGS else ""
+CHECK = "--check" in ARGS  # the clips in numbers (humanoid_check): limbs cutting into the figure, sliding feet, the hands' grip
 POSED = ARGS[ARGS.index("--posed") + 1] if "--posed" in ARGS else ""  # folder: the sets laid over their own sheets, posed like them
 ONLY = ARGS[ARGS.index("--only") + 1].split(",") if "--only" in ARGS else []
 PLAIN = "--plain" in ARGS
@@ -2601,6 +2603,17 @@ def main():
                 if piece != "body":
                     humanoid_rig.attach(arm, o, ga.BONES, pts, loose=loose.get("share", 0.0) if piece in loose.get("pieces", []) else 0.0,
                                         cloth=piece in spec.get("cloth", []))
+            if CHECK:
+                for label, (_, names) in spec["sets"].items():
+                    group = [parts[n] for n in names if n in parts]
+                    numbers = humanoid_check.measure(arm, group, actions, clips)
+                    wrong = humanoid_check.verdict(numbers, clips)
+                    print("%-10s %-8s clips: %d of %d pass" % (name, label, sum(1 for w in wrong.values() if not w), len(wrong)))
+                    for line in humanoid_check.report(numbers, wrong):
+                        print("  CHECK " + line)
+            if os.environ.get("RIG_INFO"):
+                for bn in arm.data.bones:
+                    print("BONE %-14s head (%.3f %.3f %.3f) tail (%.3f %.3f %.3f) len %.3f" % ((bn.name,) + tuple(bn.head_local) + tuple(bn.tail_local) + (bn.length,)))
             print("%-10s bones: %d  clips: %s" % (name, len(arm.data.bones), ", ".join(
                 "%s %.2fs" % (n, a.frame_range[1] / animal_rig.FPS) for n, a in actions.items())))
             if painting:  # the sets' colours from the sheets of the dressed figure, drawn in another pose

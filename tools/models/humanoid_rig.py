@@ -6,9 +6,11 @@ first station of the next bone). Clips are baked by animal_rig (same table forma
 pitch + = head back / a leg or a lowered arm swings forward, yaw + = turns to its left, roll + = leans to
 its left / the left arm goes DOWN from the T-pose (a pair's roll is mirrored on the right).
 """
+import math
+
 import bmesh
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 import animal_rig
 
@@ -207,3 +209,90 @@ def slip(arm, actions, clips, speeds):
     animal_rig.reset(arm)
     scene.frame_set(0)
     return out
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Feet that stay where they stand and hands led to points in space (clips that work on the spot)
+
+def _base(pb):
+    """The bone's orientation in the model's space if its own pose were none."""
+    return (pb.parent.matrix @ pb.parent.bone.matrix_local.inverted() @ pb.bone.matrix_local).to_3x3().normalized()
+
+
+def _point(pb, direction):
+    """Turns a pose bone the shortest way until it points along `direction` (model space)."""
+    base = _base(pb)
+    turn = (base @ Vector((0, 1, 0))).rotation_difference(direction).to_matrix()
+    pb.rotation_quaternion = (base.inverted() @ turn @ base).to_quaternion()
+    bpy.context.view_layer.update()
+
+
+def _two_bones(up, lo, target, pole):
+    """Upper and lower bone of a limb so that the lower one ends at `target`; the joint between them goes to
+    the side of `pole`. Returns by how much the target is out of reach (0 = reached)."""
+    start, a, b = up.head.copy(), up.bone.length, lo.bone.length
+    d = target - start
+    dist = max(min(d.length, 0.999 * (a + b)), 1.001 * abs(a - b) + 1e-4)
+    n = d.normalized() if d.length > 1e-6 else Vector((0, 0, -1))
+    along = (a * a + dist * dist - b * b) / (2 * dist)
+    side = pole - n * pole.dot(n)
+    if side.length < 1e-6:
+        side = n.orthogonal()
+    joint = start + n * along + side.normalized() * math.sqrt(max(0.0, a * a - along * along))
+    _point(up, joint - start)
+    _point(lo, start + n * dist - lo.head)
+    return max(0.0, d.length - (a + b))
+
+
+def hold(arm, clip, t, reach, root_rest):
+    """clip["pin"] = {"leg_l": (to its left, back) or dict(at=(..), toe=degrees out, lift=metres, span=(from, to))}:
+    the ankle stays at that offset from where it is in the model (the foot flat, toes forward), whatever the
+    body does above it; the body comes down as far as the legs need. Outside `span` the keys hold, with a
+    short fade. reach = {"hand_l" / "hand_r": point}: the wrist is led there, the elbow going to the side of
+    clip["elbow"][side] (default: down, out and back). Every miss (a point out of the arm's reach) is kept in
+    clip["_missed"] for the check."""
+    bones = arm.pose.bones
+    bpy.context.view_layer.update()
+    jobs = []
+    for leg, spec in clip.get("pin", {}).items():
+        spec = spec if isinstance(spec, dict) else {"at": spec}
+        side = leg[-1]
+        weight = 1.0
+        if "span" in spec:
+            t0, t1 = spec["span"]
+            weight = max(0.0, min(1.0, (t - t0) / 0.08 + 1.0, (t1 - t) / 0.08 + 1.0)) if not (t0 <= t <= t1) else 1.0
+        if weight <= 0.0:
+            continue
+        up, lo, ft = (bones["leg_%s_%s" % (part, side)] for part in ("upper", "lower", "foot"))
+        at = spec.get("at", (0.0, 0.0))
+        jobs.append((up, lo, ft, Vector(ft.bone.head_local) + Vector((at[0], at[1], spec.get("lift", 0.0))), 1.0 if side == "l" else -1.0,
+                     spec.get("toe", 0.0), weight))
+    drop = 0.0
+    for up, lo, ft, target, sign, toe, weight in jobs:
+        d, far = target - up.head, 0.985 * (up.bone.length + lo.bone.length)
+        flat = math.hypot(d.x, d.y)
+        if d.length > far and flat < far:
+            drop = min(drop, weight * (target.z + math.sqrt(far * far - flat * flat) - up.head.z))
+    if drop < 0.0:
+        bones["root"].location = bones["root"].location + root_rest.inverted() @ Vector((0, 0, drop))
+        bpy.context.view_layer.update()
+    missed = clip.setdefault("_missed", [])  # (share of the clip, bone, metres out of reach)
+    for up, lo, ft, target, sign, toe, weight in jobs:
+        keyed = [pb.rotation_quaternion.copy() for pb in (up, lo, ft)]
+        _two_bones(up, lo, target, Vector((0.3 * sign, -1.0, 0.1)))
+        want = Matrix.Rotation(math.radians(toe * sign), 3, "Z") @ ft.bone.matrix_local.to_3x3()
+        ft.rotation_quaternion = (_base(ft).inverted() @ want).to_quaternion()
+        if weight < 1.0:
+            for pb, q in zip((up, lo, ft), keyed):
+                pb.rotation_quaternion = q.slerp(pb.rotation_quaternion, weight)
+        bpy.context.view_layer.update()
+    for bone, target in reach.items():
+        side = bone[-1]
+        sign = 1.0 if side == "l" else -1.0
+        pole = Vector(clip.get("elbow", {}).get(side, (0.6 * sign, 0.5, -1.0)))
+        short = _two_bones(bones["arm_upper_" + side], bones["arm_lower_" + side], target, pole)
+        if short > 0.005:
+            missed.append((t, bone, short))
+
+
+animal_rig.HOLD = hold
