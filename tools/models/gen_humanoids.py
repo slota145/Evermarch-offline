@@ -498,6 +498,10 @@ def measure_face(spec, refs, sheet, images):
     if "pupil" in face:
         out["pupil"] = tuple(v * k for v in face["pupil"])
     if face.get("by_hand"):  # features too small to find by colour (a human's eyes): only the side outline is read
+        big = images.get("c")
+        if big is not None and "c_eyes" in face:  # where the close-up's eyes are: the face is painted from it
+            (ax, ay), (bx, by) = face["c_eyes"]
+            out["judge"] = {"img": big, "origin": ((ax + bx) / 2, (ay + by) / 2), "s": 2 * out["eye"][0] / (bx - ax), "zero": out["eye"][1]}
         return out, "face: hand numbers, %s read from sheet B" % ", ".join(outline_of(spec, ref, sheet, out, z))
     found = []
     view = ref.views["front"]
@@ -794,7 +798,9 @@ def face_patch(b, tree, feat, style, pal, skin, k, x0):
             ax_ = abs(c.x)
             # the skin keeps one colour; the close-up paints only the shadows that make the face: around the eyes
             # and under the brows, and around the mouth
-            wanted = c.z > ez - 2.2 * bh or (abs(c.z - mouth + feat["mouth_drop"] * min(ax_, 1.15 * m_half) ** 2) < 5 * k and ax_ < 1.3 * m_half)
+            wanted = style.get("paint_all") or c.z > ez - 2.2 * bh or (abs(c.z - mouth + feat["mouth_drop"] * min(ax_, 1.15 * m_half) ** 2) < 5 * k and ax_ < 1.3 * m_half)
+            if "paint_below" in style and c.z < mouth - style["paint_below"] * k:  # the chin: the close-up's outline would land on it
+                wanted = False
             got = paint_at(c.x, c.z) if paint_at and wanted and n.y < -0.3 else None  # only what looks to the front is on the close-up
             other = paint_at(-c.x, c.z) if got is not None else None
             if got is None:
@@ -804,7 +810,9 @@ def face_patch(b, tree, feat, style, pal, skin, k, x0):
             rim = min(half - abs(c.x), c.z - z_low, z_top - c.z) / (6 * k)
             # a real shadow or light is taken over, a brush stroke's small change of tone is not (it would chequer the cells)
             strong = (max(abs(v) for v in got - own) - style.get("paint_from", 0.08)) / 0.10
-            return own.lerp(got, max(0.0, min(1.0, rim, strong)))
+            if "paint_light" in style:  # a painted highlight is a stripe on flat cells: shadows only, lights capped
+                got = Vector([min(g, o + style["paint_light"]) for g, o in zip(got, own)])
+            return own.lerp(got, max(0.0, min(style.get("paint_gain", 1.0), rim, strong)))
         return colour
 
     def relief(x, height, zone, w=None, mid=True, above=0.0, at=None):
@@ -1002,7 +1010,7 @@ def humanoid(spec, refs=None, images=None, adjust=None):
     def col(name):
         return pal[name] if isinstance(name, str) else name
 
-    skin = spec["skin"](pal, z, k)
+    skin = spec["skin"](pal, z, k, body_ref) if spec.get("skin_from_sheet") else spec["skin"](pal, z, k)
     shapes = spec["shapes"]
     gap = spec.get("joint", 5) * k
 
@@ -1887,12 +1895,39 @@ def player_spec():
     """The player's hero (ref_humanoid_gracz_b / _c.jpg) and three sets of armour, a piece for each of the game's
     slots (head, chest, hands, feet). The dressed sheets (ref_humanoid_gracz_a_*.jpg, _d_*.jpg) stand with
     lowered arms, so nothing is measured on them: the pieces are set by eye on the body's own numbers."""
-    def skin(pal, z, k):
-        return lambda c, n: pal["skin_light"] if n.z > 0.55 else pal["skin_dark"] if n.z < -0.45 else pal["skin"]
+    def skin(pal, z, k, ref=None):
+        """The sheet's own painting (muscles, shadows) where a face looks at the front or the back view; both
+        halves of the body take the mean of the two sides, so the sheet's light from one side does not show.
+        A reading far from skin (an outline, the shorts, hair, the background) is not taken."""
+        def plain(c, n):
+            return pal["skin_light"] if n.z > 0.55 else pal["skin_dark"] if n.z < -0.45 else pal["skin"]
+        if ref is None:
+            return plain
+        f = ref.img.shape[1] / 2000.0
+        r = max(1, int(round(2.5 * f)))
+
+        def read(view, c):
+            x, y, _ = ref.views[view].px(np.array([tuple(c)], dtype=np.float64))
+            xi, yi = int(round(float(x[0]))), int(round(float(y[0])))
+            if not (r <= xi < ref.img.shape[1] - r and r <= yi < ref.img.shape[0] - r) or not ref.mask[yi - r:yi + r + 1, xi - r:xi + r + 1].all():
+                return None
+            got = Vector(np.median(ref.img[yi - r:yi + r + 1, xi - r:xi + r + 1, :3].reshape(-1, 3), axis=0))
+            return got if max(abs(v) for v in got - pal["skin"]) < 0.2 else None
+
+        def colour(c, n):
+            own = plain(c, n)
+            view = "front" if n.y < -0.4 else "back" if n.y > 0.4 else None
+            if view is None or c.z > z(200):  # the head has its own painting
+                return own
+            got = [v for v in (read(view, c), read(view, Vector((-c.x, c.y, c.z)))) if v is not None]
+            if not got:
+                return own
+            return own.lerp(sum(got, Vector((0, 0, 0))) / len(got), min(1.0, (abs(n.y) - 0.4) / 0.25))
+        return colour
 
     def strap(py, bone):
-        return [{"name": "chest_leather", "kind": "rod", "pts": [(-21, py, 7, 3.2), (21, py, 7, 3.2)], "color": "leather_dark", "bone": bone},
-                {"name": "chest_leather", "kind": "plate", "face": "front", "pts": [(-7, py - 7), (7, py - 7), (7, py + 7), (-7, py + 7)], "out": 9, "thick": 3,
+        return [{"name": "chest_leather", "kind": "rod", "pts": [(-21, py, 10, 3.2), (21, py, 10, 3.2)], "color": "leather_dark", "bone": bone},
+                {"name": "chest_leather", "kind": "plate", "face": "front", "pts": [(-7, py - 7), (7, py - 7), (7, py + 7), (-7, py + 7)], "out": 12, "thick": 3,
                  "color": "iron", "bone": bone}]
 
     thumb = [(742, 247, 245), (728, 252, 258), (718, 257, 268)]
@@ -1911,7 +1946,7 @@ def player_spec():
             "steel": "98a0a4", "steel_light": "bcc3c6", "steel_dark": "6f767b", "strap": "785845",
             "robe": "3f547a", "robe_light": "4c648c", "robe_dark": "344566", "sand": "c3ad89", "sand_dark": "a18e6d", "bronze": "b08a45",
         },
-        "skin": skin,
+        "skin": skin, "skin_from_sheet": True,
         "shapes": {"head": boxy(2.05), "chest": boxy(2.6), "spine": boxy(2.4), "hips": boxy(2.4)},
         "spacing": {"hips": 17, "spine": 17, "chest": 17, "neck": 10, "head": 9, "leg_upper": 18, "leg_lower": 15, "foot": 14},
         "tolerance": {"hips": 3.0, "spine": 3.0, "chest": 3.0, "neck": 2.5, "head": 2.0, "leg_upper": 3.0, "leg_lower": 2.5, "foot": 2.5},
@@ -1932,15 +1967,15 @@ def player_spec():
             [759, 212, 30, 29, 28, "", "neck"],
             [757, 200, 27, 27, 27, "tb", "neck"],
             [744, 193, 11, 30, 33, "", "head"],
-            [742, 186, 18, 35, 36, "", "head"],
-            [741, 176, 25.5, 36, 38, "", "head"],
-            [740, 164, 31, 37, 39, "", "head"],
-            [741.5, 152, 32.5, 41, 40.5, "", "head"],
-            [744.5, 140, 33, 42, 42.5, "", "head"],
-            [745, 128, 33, 40.5, 41, "", "head"],
-            [745, 116, 31, 38.5, 39, "", "head"],
-            [744.5, 108, 27, 33, 33.5, "", "head"],
-            [745.5, 100, 19, 24, 23.5, "", "head"],
+            [742, 186, 19, 35, 36, "", "head"],
+            [741, 176, 26, 36, 38, "", "head"],
+            [740, 164, 29, 37, 39, "", "head"],
+            [741.5, 152, 30, 41, 40.5, "", "head"],
+            [744.5, 140, 30.5, 42, 42.5, "", "head"],
+            [745, 128, 30.5, 40.5, 41, "", "head"],
+            [745, 116, 28.5, 38.5, 39, "", "head"],
+            [744.5, 108, 25, 33, 33.5, "", "head"],
+            [745.5, 100, 17.5, 24, 23.5, "", "head"],
             [746, 95.5, 9, 11, 11, "", "head"],
         ],
         # Hip to ankle: [px, py, half width, front, back, flags, bone, sideways]
@@ -1979,16 +2014,17 @@ def player_spec():
             [311, 247, 752, 4, 4, 12, "", "fingers"],
         ],
         "hand": {"thumb": [q + (r,) for q, r in zip(thumb, (7.0, 6.0, 4.5))]},
-        "ear": {"base": (753, 168, 30), "tip": (757, 141, 37), "facing": (1.0, -0.45, 0.0), "width": 13, "depth": 5,
+        "ear": {"base": (753, 168, 28), "tip": (757, 141, 35), "facing": (1.0, -0.45, 0.0), "width": 13, "depth": 5,
                 "colors": {"back": "skin", "rim": "skin", "inside": "ear_in", "tip": "skin"},
                 "shape": [(0.0, 0.45), (0.2, 0.7), (0.5, 0.95), (0.8, 1.0), (1.0, 0.55)]},
         "face": {
-            "by_hand": True, "tusks": False, "paint": False,
+            "by_hand": True, "tusks": False, "paint": True, "paint_all": True, "paint_from": 0.03, "brush": 2.5, "paint_below": 7, "paint_light": 0.03, "paint_gain": 0.8,
+            "c_eyes": ((192.5, 276.0), (305.0, 276.0)),  # the eyes' middles on the close-up (px of the 2000 px wide sheet C)
             # pixels of the side sheet: eye (sideways, py, half width, half height), "tusk" places the mouth (its half width / 1.75,
             # py of the line + 1.5), nose (half width, py of the bridge, py of its underside), its tip, the iris
-            "eye": (14.7, 147, 6.2, 3.0), "tusk": (7.2, 174.5, 172, 1.0), "nose": (7.5, 150, 167), "tip": (695, 165), "pupil": (0.0, 0.0, 2.7),
+            "eye": (14.7, 147, 7.2, 2.7), "tusk": (6.9, 176.7, 174, 1.0), "nose": (7.2, 149, 167), "tip": (695, 165), "pupil": (0.0, 0.0, 2.5),
             "slant": 0.0, "eye_size": 1.0, "lash": 0.7,
-            "half": 27, "rows": (126, 196), "step": 4.5, "brow": 2.0, "brow_at": 3.3, "brow_t": 4.6, "brow_fill": True, "cheek": 1.5, "merge": 10,
+            "half": 27, "rows": (126, 196), "step": 4.0, "brow": 2.0, "brow_at": 4.1, "brow_t": 4.7, "brow_fill": True, "cheek": 1.5, "merge": 10,
             "profile": [(126, 704), (136, 701), (144, 703), (152, 700), (160, 696), (164, 694), (168, 697), (172, 702), (180, 704), (188, 705), (196, 708)],
         },
         "under": {"name": "skin", "bones": ["hips", "spine", "chest", "arm_upper", "arm_lower", "leg_upper", "leg_lower"]},
@@ -2005,20 +2041,20 @@ def player_spec():
             {"name": "undercloth", "kind": "layer", "on": "leg", "py": (746, 466), "grow": 0.005, "color": "cloth", "mirror": True},
             # --- leather
             {"name": "head_leather", "kind": "cowl", "on": "trunk", "cols": 13, "tip": 10, "color": "leather",
-             "levels": [(188, 100, 5.5), (150, 104, 6), (134, 108, 6.5), (131, 180, 6.5), (112, 180, 6.5), (99, 180, 6)]},
-            {"name": "head_leather", "kind": "cowl", "on": "trunk", "cols": 13, "color": "leather_light", "levels": [(135, 180, 9.5), (124, 180, 9.5)]},
-            {"name": "head_leather", "kind": "layer", "on": "trunk", "py": (124, 95), "grow": 0.021, "lift": 0.006, "hw": 4, "color": "leather_dark", "cap": 0.4},
-            {"name": "chest_leather", "kind": "layer", "on": "trunk", "py": (410, 218), "grow": 0.013, "color": "leather", "cap": 0.12},
-            {"name": "chest_leather", "kind": "layer", "on": "trunk", "py": (218, 201), "grow": 0.012, "color": "leather_dark"},
-            {"name": "chest_leather", "kind": "drape", "py": 404, "grow": 0.016, "arc": (90, 168), "cols": 12, "length": 98, "flare": 0.035, "wave": 0.004,
+             "levels": [(188, 100, 6.5), (150, 104, 7.5), (134, 108, 8), (131, 180, 8), (112, 180, 8), (99, 180, 7)]},
+            {"name": "head_leather", "kind": "cowl", "on": "trunk", "cols": 13, "color": "leather_light", "levels": [(135, 180, 11), (124, 180, 11)]},
+            {"name": "head_leather", "kind": "layer", "on": "trunk", "py": (124, 95), "grow": 0.025, "lift": 0.006, "hw": 4, "color": "leather_dark", "cap": 0.4},
+            {"name": "chest_leather", "kind": "layer", "on": "trunk", "py": (410, 218), "grow": 0.020, "color": "leather", "cap": 0.12},
+            {"name": "chest_leather", "kind": "layer", "on": "trunk", "py": (218, 201), "grow": 0.016, "color": "leather_dark"},
+            {"name": "chest_leather", "kind": "drape", "py": 404, "grow": 0.023, "arc": (90, 168), "cols": 12, "length": 98, "flare": 0.035, "wave": 0.004,
              "rows": 3, "color": "leather", "fold": "leather_dark"},
-            {"name": "chest_leather", "kind": "layer", "on": "trunk", "py": (412, 394), "grow": 0.020, "color": "leather_dark"},
-            {"name": "chest_leather", "kind": "plate", "face": "front", "pts": [(-10, 392), (10, 392), (10, 414), (-10, 414)], "out": 10, "thick": 3,
+            {"name": "chest_leather", "kind": "layer", "on": "trunk", "py": (412, 394), "grow": 0.027, "color": "leather_dark"},
+            {"name": "chest_leather", "kind": "plate", "face": "front", "pts": [(-10, 392), (10, 392), (10, 414), (-10, 414)], "out": 13, "thick": 3,
              "color": "iron", "bone": "spine"},
             # shoulder caps: a stiff flap over the shoulder with a darker rolled edge
-            {"name": "chest_leather", "kind": "shell", "px": 757, "levels": [(58, 238, 27, 35), (74, 232, 35, 41), (100, 233, 36, 42), (124, 242, 31, 38)],
+            {"name": "chest_leather", "kind": "shell", "px": 757, "levels": [(54, 240, 30, 38), (72, 231, 41, 47), (100, 232, 42, 48), (126, 242, 35, 42)],
              "arc": (-12, 192), "thick": 4, "color": "leather_light", "bone": "arm_upper", "mirror": True},
-            {"name": "chest_leather", "kind": "shell", "px": 757, "levels": [(119, 240, 34, 41), (130, 245, 32, 39)],
+            {"name": "chest_leather", "kind": "shell", "px": 757, "levels": [(121, 240, 38, 45), (132, 245, 36, 43)],
              "arc": (-14, 194), "thick": 4, "color": "leather_dark", "bone": "arm_upper", "mirror": True},
             {"name": "chest_leather", "kind": "band", "lat": (62, 128), "grow": 4.5, "color": "leather", "mirror": True},
             {"name": "chest_leather", "kind": "band", "lat": (112, 130), "grow": 6.0, "color": "leather_dark", "mirror": True},
@@ -2032,31 +2068,30 @@ def player_spec():
             {"name": "feet_leather", "kind": "layer", "on": "foot", "py": (782, 730), "grow": 0.010, "color": "leather_dark", "mirror": True, "cap": 0.6},
             # --- plate
             {"name": "head_plate", "kind": "cowl", "on": "trunk", "cols": 13, "tip": 10, "color": "steel",
-             "levels": [(194, 70, 12), (184, 112, 7), (150, 112, 6.5), (136, 110, 6.5), (133, 180, 7), (112, 180, 6.5), (99, 180, 6)]},
-            {"name": "head_plate", "kind": "layer", "on": "trunk", "py": (128, 95), "grow": 0.024, "lift": 0.006, "hw": 4, "color": "steel_light", "cap": 0.4},
-            {"name": "head_plate", "kind": "slab", "pts": [(704, 125, -15), (689, 133, 0), (704, 125, 15), (714, 118, 0)], "thick": 4, "color": "steel_dark", "bone": "head"},
-            {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (392, 224), "grow": 0.020, "color": "steel", "cap": 0.12},
-            {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (224, 203), "grow": 0.013, "color": "steel_dark"},
-            {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (396, 384), "grow": 0.025, "color": "steel_dark"},
-            {"name": "chest_plate", "kind": "rod", "pts": [(0, 252, 10, 3.5), (0, 305, 12, 5.0), (0, 380, 10, 3.5)], "color": "steel_light", "bone": "chest"},
-            {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (414, 396), "grow": 0.024, "color": "strap"},
-            {"name": "chest_plate", "kind": "plate", "face": "front", "pts": [(-9, 395), (9, 395), (9, 415), (-9, 415)], "out": 12, "thick": 3,
+             "levels": [(194, 70, 15), (184, 112, 10), (150, 112, 9.5), (136, 110, 9.5), (133, 180, 10), (112, 180, 9.5), (99, 180, 8)]},
+            {"name": "head_plate", "kind": "layer", "on": "trunk", "py": (128, 95), "grow": 0.032, "lift": 0.006, "hw": 4, "color": "steel_light", "cap": 0.4},
+            {"name": "head_plate", "kind": "slab", "pts": [(700, 125, -17), (684, 134, 0), (700, 125, 17), (712, 118, 0)], "thick": 4, "color": "steel_dark", "bone": "head"},
+            {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (392, 224), "grow": 0.032, "color": "steel", "cap": 0.12},
+            {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (224, 203), "grow": 0.018, "color": "steel_dark"},
+            {"name": "chest_plate", "kind": "rod", "pts": [(0, 252, 14, 3.5), (0, 305, 17, 5.5), (0, 380, 15, 3.5)], "color": "steel_light", "bone": "chest"},
+            {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (414, 396), "grow": 0.036, "color": "strap"},
+            {"name": "chest_plate", "kind": "plate", "face": "front", "pts": [(-9, 395), (9, 395), (9, 415), (-9, 415)], "out": 16, "thick": 3,
              "color": "iron", "bone": "spine"},
-            {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (436, 412), "grow": 0.027, "color": "steel"},
-            {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (458, 432), "grow": 0.032, "color": "steel_dark"},
-            {"name": "chest_plate", "kind": "drape", "py": 452, "grow": 0.036, "arc": (90, 164), "cols": 13, "length": 46, "flare": 0.010, "rows": 1,
+            {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (436, 412), "grow": 0.038, "color": "steel"},
+            {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (458, 432), "grow": 0.043, "color": "steel_dark"},
+            {"name": "chest_plate", "kind": "drape", "py": 452, "grow": 0.047, "arc": (90, 164), "cols": 13, "length": 46, "flare": 0.010, "rows": 1,
              "color": "steel", "fold": "steel_dark"},
-            {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (392, 340), "grow": 0.024, "color": "steel_light"},
+            {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (392, 340), "grow": 0.036, "color": "steel_light"},
             # shoulder plates: a big dome from the neck over the shoulder, a dark rim and two lames down the arm
-            {"name": "chest_plate", "kind": "shell", "px": 757, "levels": [(50, 240, 27, 33), (64, 231, 40, 43), (88, 230, 44, 47), (110, 236, 40, 44), (128, 246, 31, 37)],
+            {"name": "chest_plate", "kind": "shell", "px": 757, "levels": [(46, 242, 30, 38), (62, 230, 46, 52), (88, 228, 52, 57), (112, 235, 46, 52), (132, 246, 35, 42)],
              "arc": (-28, 208), "thick": 4, "color": "steel_light", "bone": "arm_upper", "mirror": True},
-            {"name": "chest_plate", "kind": "shell", "px": 757, "levels": [(122, 243, 36, 41), (133, 249, 33, 39)],
-             "arc": (-30, 210), "thick": 4, "color": "steel_dark", "bone": "arm_upper", "mirror": True},
-            {"name": "chest_plate", "kind": "shell", "px": 757, "levels": [(128, 246, 31, 34), (146, 246, 28, 31)],
+            {"name": "chest_plate", "kind": "shell", "px": 757, "levels": [(125, 242, 41, 47), (137, 249, 37, 44)],
+             "arc": (-30, 210), "thick": 4, "cols": 5, "color": "steel_dark", "bone": "arm_upper", "mirror": True},
+            {"name": "chest_plate", "kind": "shell", "px": 757, "levels": [(132, 246, 34, 38), (150, 246, 30, 34)],
              "arc": (-34, 214), "thick": 3, "cols": 5, "color": "steel", "bone": "arm_upper", "mirror": True},
-            {"name": "chest_plate", "kind": "shell", "px": 757, "levels": [(142, 245, 28, 31), (158, 245, 26, 29)],
+            {"name": "chest_plate", "kind": "shell", "px": 757, "levels": [(146, 245, 30, 34), (162, 245, 27, 30)],
              "arc": (-34, 214), "thick": 3, "cols": 5, "color": "steel_light", "bone": "arm_upper", "mirror": True},
-            {"name": "chest_plate", "kind": "band", "lat": (146, 170), "grow": 7.5, "color": "steel_dark", "mirror": True},
+            {"name": "chest_plate", "kind": "band", "lat": (158, 176), "grow": 7.5, "color": "steel_dark", "mirror": True},
             {"name": "hands_plate", "kind": "band", "lat": (184, 234), "grow": 6.0, "color": "steel", "mirror": True},
             {"name": "hands_plate", "kind": "band", "lat": (184, 204), "grow": 9.5, "color": "steel_dark", "mirror": True},
             {"name": "hands_plate", "kind": "band", "lat": (230, 313), "grow": 3.2, "color": "steel_light", "mirror": True, "cap": 0.6},
@@ -2069,15 +2104,15 @@ def player_spec():
              "levels": [(200, 134, 15), (186, 140, 14), (150, 143, 13), (131, 147, 13), (123, 180, 14), (106, 180, 13), (97, 180, 11)]},
             {"name": "head_robe", "kind": "drape", "py": 207, "grow": 0.016, "cols": 12, "length": 62, "flare": 0.22, "bow": 1.2, "oval": 0.45, "rows": 3,
              "color": "robe_light", "fold": "robe", "hem": "sand", "hem_size": 0.22, "bone": "chest"},
-            {"name": "chest_robe", "kind": "layer", "on": "trunk", "py": (480, 214), "grow": 0.013, "color": "robe", "cap": 0.1},
+            {"name": "chest_robe", "kind": "layer", "on": "trunk", "py": (480, 214), "grow": 0.019, "color": "robe", "cap": 0.1},
             {"name": "chest_robe", "kind": "band", "lat": (62, 222), "grow": (4.0, 15.0), "hang": 1.6, "color": "robe", "mirror": True},
             {"name": "chest_robe", "kind": "band", "lat": (203, 224), "grow": (15.5, 17.0), "hang": 1.55, "color": "sand", "mirror": True},
-            {"name": "chest_robe", "kind": "drape", "py": 406, "grow": 0.016, "arc": (90, 166), "cols": 18, "length": 250, "flare": 0.06, "wave": 0.006,
+            {"name": "chest_robe", "kind": "drape", "py": 406, "grow": 0.022, "arc": (90, 166), "cols": 18, "length": 250, "flare": 0.06, "wave": 0.006,
              "rows": 5, "color": "robe", "fold": "robe_dark", "hem": "sand", "hem_size": 0.09, "edge": "sand"},
-            {"name": "chest_robe", "kind": "layer", "on": "trunk", "py": (416, 386), "grow": 0.021, "color": "sand"},
-            {"name": "chest_robe", "kind": "plate", "face": "front", "pts": [(-8, 394), (0, 389), (8, 394), (8, 406), (0, 411), (-8, 406)], "out": 11, "thick": 3,
+            {"name": "chest_robe", "kind": "layer", "on": "trunk", "py": (416, 386), "grow": 0.027, "color": "sand"},
+            {"name": "chest_robe", "kind": "plate", "face": "front", "pts": [(-8, 394), (0, 389), (8, 394), (8, 406), (0, 411), (-8, 406)], "out": 13, "thick": 3,
              "color": "bronze", "bone": "spine"},
-            {"name": "chest_robe", "kind": "plate", "face": "front", "pts": [(11, 410), (24, 410), (22, 474), (13, 474)], "out": 10, "thick": 2.5,
+            {"name": "chest_robe", "kind": "plate", "face": "front", "pts": [(11, 410), (24, 410), (22, 474), (13, 474)], "out": 12, "thick": 2.5,
              "color": "sand_dark", "bone": "hips"},
             {"name": "hands_robe", "kind": "band", "lat": (198, 264), "grow": 2.2, "color": "sand", "mirror": True},
             {"name": "feet_robe", "kind": "layer", "on": "leg", "py": (756, 706), "grow": 0.012, "color": "robe", "mirror": True},

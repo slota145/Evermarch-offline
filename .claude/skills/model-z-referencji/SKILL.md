@@ -290,6 +290,8 @@ Hełm, kaptur, włosy: `cowl` z poziomami `(py, pół łuku, grubość)`; 180 = 
 Arkusz `--render` rób osobnym uruchomieniem, nie razem z `--anims`/`--movie` (zostaje po nich płaszczyzna w kadrze).
 Głowa człowieka (uwaga autora, D-332): szerokości bierz z łysej głowy na zbliżeniach jako udział wysokości głowy; stała szerokość do żuchwy daje „kwadratową” głowę. Naramienniki rób `shell` (kopuła nad barkiem, wyraźnie większa niż bark), nie płaskim `pauldron`.
 
+Twarz człowieka malowana ze zbliżenia (D-333): pełne rzutowanie kolorów psuje twarz (kontur szczęki ląduje na brodzie jako ciemne pasy, światło na czole robi biały pas). Maluj tylko cienie od brwi do ust (`paint_below`, `paint_light`, `paint_gain`) i zawsze porównaj głowę przed i po w powiększeniu. Grubość zbroi nad ciałem bierz z pomiaru istniejącego modelu (płyta 6–7 cm, skóra ok. 5 cm, naramiennik 8–12 cm nad barkiem), nie na oko.
+
 ## 6. Po wszystkim
 
 `docs/ROADMAP.md` (odhacz), `docs/DECISIONS.md` (najwyższy numer `D-` czytaj z `origin/main` tuż przed wpisem,
