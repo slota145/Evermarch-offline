@@ -2351,7 +2351,7 @@
    "hp": 380,
    "armor": 12,
    "resist": 12,
-   "speed": 5.0,
+   "speed": 4.6,
    "aggro": 8.0,
    "leash": 22.0,
    "auto": "goblin_hit",
