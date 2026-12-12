@@ -223,7 +223,7 @@ WOOD = (V((0.48, 0.34, 0.20)), V((0.68, 0.52, 0.32)), V((0.80, 0.65, 0.43)))
 HOLE = V((0.10, 0.07, 0.05))
 
 
-def stump(bm, rng, radius, height, sides=9):
+def stump(bm, rng, radius, height, sides=9, bark=BARK, wood=WOOD):
     """A short tree stump with flaring roots and a pale cut top; returns the height of the cut."""
     turn = rng.uniform(0, math.tau)
     rings = []
@@ -236,13 +236,13 @@ def stump(bm, rng, radius, height, sides=9):
         w, reach, up = rng.uniform(0.3, 0.4), rng.uniform(1.6, 1.95), height * rng.uniform(0.45, 0.65)
         pts = [gt.polar(a - w, radius * 0.9, -0.01), gt.polar(a + w, radius * 0.9, -0.01), gt.polar(a, radius * 0.92, up),
                gt.polar(a + rng.uniform(-0.12, 0.12), radius * reach, -0.01), gt.polar(a, radius * (1.0 + (reach - 1.0) * 0.55), up * 0.3)]
-        paint_all(bm, go.hull(bm, pts), BARK, rng, 0.1, 0.35, rng.uniform(0.9, 1.05))
+        paint_all(bm, go.hull(bm, pts), bark, rng, 0.1, 0.35, rng.uniform(0.9, 1.05))
     faces = []
     for a, b in zip(rings, rings[1:]):
         for i in range(sides):
             faces.append(bm.faces.new((a[i], a[(i + 1) % sides], b[(i + 1) % sides], b[i])))
-    paint_all(bm, faces, BARK, rng, 0.1, 0.35)
-    paint_all(bm, [bm.faces.new(rings[-1])], WOOD, rng, 0.03)
+    paint_all(bm, faces, bark, rng, 0.1, 0.35)
+    paint_all(bm, [bm.faces.new(rings[-1])], wood, rng, 0.03)
     return height
 
 
@@ -589,6 +589,379 @@ def bramble(seed):
     return bm
 
 
+def mound(bm, rng, centre, rx, ry, h, points=14, rough=0.1, yaw=0.0, lean=0.0):
+    """A low heap (snow, mud, earth): half an ellipsoid with a flat foot; lean pushes its top to one side."""
+    c, sn = math.cos(yaw), math.sin(yaw)
+    pts = []
+    for i in range(points):
+        z = 1.0 - (i + 0.5) / points
+        a = i * 2.39996
+        q = math.sqrt(max(0.0, 1.0 - z * z)) * rng.uniform(1.0 - rough, 1.0 + rough)
+        x, y = math.cos(a) * q * rx + lean * z * rx, math.sin(a) * q * ry
+        pts.append(centre + V((x * c - y * sn, x * sn + y * c, z * h * rng.uniform(1.0 - rough, 1.0 + rough))))
+    for i in range(8):
+        a = i * math.tau / 8
+        x, y = math.cos(a) * rx * rng.uniform(0.92, 1.08), math.sin(a) * ry * rng.uniform(0.92, 1.08)
+        pts.append(centre + V((x * c - y * sn, x * sn + y * c, -0.01)))
+    return go.hull(bm, pts)
+
+
+# --- swamp -----------------------------------------------------------------------------
+MUD = (V((0.20, 0.17, 0.10)), V((0.33, 0.29, 0.17)), V((0.44, 0.40, 0.24)))
+REED = (V((0.24, 0.40, 0.14)), V((0.40, 0.58, 0.20)), V((0.58, 0.74, 0.30)))
+CATTAIL = (V((0.32, 0.17, 0.08)), V((0.50, 0.28, 0.13)), V((0.63, 0.38, 0.19)))
+SNAG = (V((0.30, 0.26, 0.21)), V((0.47, 0.41, 0.33)), V((0.60, 0.54, 0.44)))
+HANGING = (V((0.34, 0.42, 0.30)), V((0.50, 0.59, 0.43)), V((0.64, 0.72, 0.55)))
+ROTTEN = (V((0.22, 0.18, 0.13)), V((0.36, 0.30, 0.22)), V((0.47, 0.40, 0.30)))
+ROTTEN_WOOD = (V((0.36, 0.31, 0.22)), V((0.52, 0.46, 0.34)), V((0.63, 0.57, 0.44)))
+GLOWCAP = (V((0.30, 0.66, 0.62)), V((0.48, 0.84, 0.78)), V((0.70, 0.95, 0.90)))
+GLOWSTALK = (V((0.50, 0.72, 0.68)), V((0.68, 0.86, 0.82)), V((0.82, 0.94, 0.90)))
+SEDGE = (V((0.36, 0.38, 0.10)), V((0.56, 0.58, 0.17)), V((0.74, 0.74, 0.28)))
+MARIGOLD = (V((0.74, 0.50, 0.05)), V((0.93, 0.70, 0.10)), V((0.98, 0.84, 0.24)))
+MARIGOLD_HEART = (V((0.60, 0.34, 0.04)), V((0.80, 0.48, 0.08)), V((0.90, 0.60, 0.14)))
+ARUM = (V((0.08, 0.24, 0.12)), V((0.17, 0.40, 0.20)), V((0.30, 0.56, 0.30)))
+SPATHE = (V((0.26, 0.10, 0.36)), V((0.44, 0.20, 0.58)), V((0.62, 0.36, 0.76)))
+SPADIX = (V((0.62, 0.50, 0.20)), V((0.82, 0.70, 0.32)), V((0.92, 0.84, 0.46)))
+
+
+def cattails(seed):
+    """A clump of cattails: long reed leaves and stiff stalks with brown seed heads on a patch of mud."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    paint_all(bm, mound(bm, rng, V((0, 0, 0)), 0.3, 0.26, 0.045, 10, 0.12, rng.uniform(0, 3)), MUD, rng, 0.1, 0.5)
+    for i in range(20):  # leaves fanning out, the outer ones bending over
+        a = i * math.tau / 20 + rng.uniform(-0.25, 0.25)
+        out = rng.uniform(0.1, 0.55)
+        size = rng.uniform(0.7, 1.05) * (1.0 - out * 0.3)
+        d = gt.polar(a, out, 1.0).normalized()
+        for f in blade(bm, gt.polar(a, rng.uniform(0.02, 0.12), 0.02), d, size, 0.095, size * out * 0.5):
+            two_sided(bm, f, REED, rng, gt.polar(a, 1.0, 0.3), 0.1, 0.4)
+    count = rng.choice((5, 6))
+    for i in range(count):
+        a = i * math.tau / count + rng.uniform(-0.4, 0.4)
+        root = gt.polar(a, rng.uniform(0.02, 0.1), 0.02)
+        h = rng.uniform(0.7, 1.05)
+        top = root + gt.polar(a, rng.uniform(0.03, 0.14), h)
+        paint_all(bm, stem(bm, [root, top], 0.013, 0.01, 3), REED, rng, 0.08, 0.4)
+        up = (top - root).normalized()
+        paint_all(bm, stem(bm, [top - up * 0.02, top + up * 0.03, top + up * 0.17, top + up * 0.2], 0.03, 0.03, 5)[:-1], CATTAIL, rng, 0.08, 0.4)
+        ends = stem(bm, [top + up * 0.2, top + up * 0.3], 0.008, 0.004, 3)
+        paint_all(bm, ends, REED, rng, 0.08, 0.4)
+    return bm
+
+
+def snag(seed):
+    """A dead swamp tree: a short twisted trunk on spread roots, bare broken branches hung with moss."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    paint_all(bm, mound(bm, rng, V((0, 0, 0)), 0.36, 0.32, 0.04, 10, 0.12, rng.uniform(0, 3)), MUD, rng, 0.1, 0.5)
+    lean = rng.uniform(0, math.tau)
+    h = rng.uniform(0.62, 0.74)
+    trunk = [V((0, 0, 0.0)), gt.polar(lean, 0.05, h * 0.35), gt.polar(lean + 1.5, 0.06, h * 0.7), gt.polar(lean + 2.5, 0.03, h)]
+    paint_all(bm, stem(bm, trunk, 0.15, 0.1, 7), SNAG, rng, 0.12, 0.4)
+    for i in range(5):  # roots gripping the mud
+        a = i * math.tau / 5 + rng.uniform(-0.3, 0.3)
+        paint_all(bm, stem(bm, [V((0, 0, 0.2)), gt.polar(a, 0.2, 0.09), gt.polar(a + rng.uniform(-0.3, 0.3), rng.uniform(0.32, 0.4), -0.02)], 0.075, 0.03, 4),
+                  SNAG, rng, 0.12, 0.4, 0.93)
+    hole = lean + math.pi  # a dark hollow in the trunk
+    n = gt.polar(hole, 1.0, 0.0)
+    u, v = frame(n)
+    f = bm.faces.new([bm.verts.new(V((0, 0, h * 0.42)) + gt.polar(lean, 0.05, 0.0) + n * 0.135 + u * math.cos(k * math.tau / 6) * 0.045
+                                   + v * math.sin(k * math.tau / 6) * 0.075) for k in range(6)])
+    f.normal_update()
+    if f.normal.dot(n) < 0:
+        f.normal_flip()
+    gt.paint(bm, f, HOLE)
+    count = 3
+    spin = rng.uniform(0, math.tau)
+    for i in range(count):  # bare branches, each ending in broken twigs
+        a = spin + i * math.tau / count + rng.uniform(-0.3, 0.3)
+        reach, rise = rng.uniform(0.36, 0.5), rng.uniform(0.38, 0.62)
+        base = trunk[-1] - UP * 0.05
+        elbow = base + gt.polar(a, reach * 0.55, rise * 0.3)
+        tip = base + gt.polar(a + rng.uniform(-0.3, 0.3), reach, rise)
+        paint_all(bm, stem(bm, [base, elbow, tip], 0.085, 0.03, 5), SNAG, rng, 0.12, 0.4)
+        for sgn in (-1.0, 1.0):
+            end = tip.lerp(elbow, 0.35) + gt.polar(a + sgn * rng.uniform(0.7, 1.2), rng.uniform(0.14, 0.22), rng.uniform(0.02, 0.14))
+            paint_all(bm, stem(bm, [tip.lerp(elbow, 0.4), end], 0.03, 0.012, 3), SNAG, rng, 0.12, 0.4)
+        side = gt.polar(a + math.pi / 2, 1.0, 0.0)
+        for k in range(rng.choice((3, 4))):  # strands of moss hanging from the branch
+            p = elbow.lerp(tip, rng.uniform(0.1, 0.95)) - UP * 0.02
+            w, drop = rng.uniform(0.07, 0.11), rng.uniform(0.24, 0.4)
+            d = (side * rng.uniform(-0.6, 0.6) + gt.polar(a, 1.0, 0.0)).normalized()
+            vs = [bm.verts.new(q) for q in (p - d * w, p + d * w, p + d * w * 0.7 - UP * drop * 0.6, p + d * rng.uniform(-0.3, 0.3) * w - UP * drop,
+                                            p - d * w * 0.7 - UP * drop * 0.55)]
+            two_sided(bm, bm.faces.new(vs), HANGING, rng, gt.polar(a + math.pi / 2, 1.0, 0.3), 0.12, 0.3)
+    return bm
+
+
+def toadstool(bm, rng, foot, s, cap_pal, stalk_pal, lean=None):
+    """One small mushroom: a stalk and a domed cap; lean tilts the whole thing (growing out of a trunk)."""
+    h, cr, turn = 0.2 * s, 0.115 * s, rng.uniform(0, 1)
+    off = (lean or V((0, 0, 0))) * h * 0.6
+    paint_all(bm, stem(bm, [foot, foot + off * 0.6 + UP * h * 0.5, foot + off + UP * h], 0.04 * s, 0.028 * s, 5), stalk_pal, rng, 0.05, 0.4)
+    cap = [(cr * 0.5, h - 0.012 * s), (cr, h + 0.005 * s), (cr * 0.8, h + 0.075 * s), (cr * 0.36, h + 0.128 * s)]
+    paint_all(bm, lathe(bm, rng, foot + off, cap, 7, 0.05, turn), cap_pal, rng, 0.07, 0.6, rng.uniform(0.92, 1.06))
+
+
+def glow_stump(seed):
+    """A rotting stump with a splintered rim, overgrown with pale blue-green glowing mushrooms."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    radius = rng.uniform(0.24, 0.28)
+    h = stump(bm, rng, radius, rng.uniform(0.36, 0.44), 9, ROTTEN, ROTTEN_WOOD)
+    a = rng.uniform(0, math.tau)  # the splinter left standing where the trunk broke
+    pts = [gt.polar(a - 0.5, radius * 0.95, h - 0.02), gt.polar(a + 0.5, radius * 0.95, h - 0.02), gt.polar(a, radius * 0.5, h - 0.02),
+           gt.polar(a - 0.15, radius * 0.9, h + rng.uniform(0.12, 0.18)), gt.polar(a + 0.3, radius * 0.88, h + rng.uniform(0.05, 0.09))]
+    paint_all(bm, go.hull(bm, pts), ROTTEN, rng, 0.1, 0.35)
+    paint_all(bm, lump(bm, rng, gt.polar(a + 2.6, radius * 0.5, h), radius * 0.45, 0.3, 8, 0.16), MOSS_F, rng, 0.12, 0.6)
+    for i in range(rng.choice((9, 10))):  # mushrooms climbing the bark
+        b = i * 2.39996 + rng.uniform(-0.3, 0.3)
+        z = rng.uniform(0.06, h * 0.85)
+        out = gt.polar(b, 1.0, 0.0)
+        toadstool(bm, rng, out * radius * 1.0 + UP * z, rng.uniform(0.45, 0.85), GLOWCAP, GLOWSTALK, out * 0.9)
+    for i in range(rng.choice((4, 5))):  # and a few on the ground round it
+        b = rng.uniform(0, math.tau)
+        toadstool(bm, rng, gt.polar(b, radius * rng.uniform(1.5, 2.0), 0.0), rng.uniform(0.4, 0.75), GLOWCAP, GLOWSTALK)
+    return bm
+
+
+def tussock(seed):
+    """A sedge tussock: a mound of long drooping yellow-green grass with marsh marigolds on it."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    paint_all(bm, mound(bm, rng, V((0, 0, 0)), 0.42, 0.38, 0.07, 10, 0.12, rng.uniform(0, 3)), MUD, rng, 0.1, 0.5)
+    paint_all(bm, mound(bm, rng, V((0, 0, 0.02)), 0.27, 0.25, 0.3, 12, 0.12), SEDGE, rng, 0.1, 0.5, 0.82)
+    for i in range(84):  # blades springing from the crown and falling outwards
+        a = i * 2.39996 + rng.uniform(-0.3, 0.3)
+        t = rng.uniform(0.0, 1.0)
+        root = gt.polar(a, 0.04 + t * 0.2, 0.3 - t * 0.17)
+        size = rng.uniform(0.38, 0.56)
+        d = gt.polar(a, 0.35 + t * 0.9, 1.0).normalized()
+        for f in blade(bm, root, d, size, 0.07, size * (0.45 + t * 0.4)):
+            two_sided(bm, f, SEDGE, rng, gt.polar(a, 1.0, 0.6), 0.12, 0.4)
+    for i in range(rng.choice((4, 5))):  # marigolds: some held above the grass, some low at the foot
+        a = i * 2.39996 + rng.uniform(-0.4, 0.4)
+        high = i % 2 == 0
+        root = gt.polar(a, 0.14 if high else 0.38, 0.26 if high else 0.03)
+        top = root + gt.polar(a, 0.08, rng.uniform(0.2, 0.28) if high else 0.07)
+        paint_all(bm, stem(bm, [root, top], 0.012, 0.009), STEM, rng)
+        rosette(bm, rng, top, (UP + gt.polar(a, 0.4, 0.0)).normalized(), rng.uniform(0.08, 0.1), 5, MARIGOLD, 0.3, 1.2, MARIGOLD_HEART, 0.3)
+        if not high:
+            for f in blade(bm, root, gt.polar(a + 1.2, 1.0, 0.3), 0.11, 0.1, 0.02):
+                two_sided(bm, f, ARUM, rng, UP, 0.1, 0.5)
+    return bm
+
+
+def heart_leaf(bm, rng, root, direction, length, width, pal):
+    """A big heart-shaped leaf folded along its midrib, growing from root along direction."""
+    d = direction.normalized()
+    u, w = frame(d)
+    if w.z < 0:
+        w = -w
+    if abs(u.z) > abs(w.z):
+        u, w = w, u
+        if w.z < 0:
+            w = -w
+
+    def at(x, y, lift=0.0):
+        return root + d * x * length + u * y * width + w * (abs(y) * width * 0.32 + lift * length)
+
+    tip = at(1.0, 0.0, -0.1)
+    for sgn in (1.0, -1.0):
+        vs = [bm.verts.new(q) for q in (at(0.06, 0.0), at(-0.12, 0.3 * sgn), at(0.12, 0.52 * sgn), at(0.56, 0.4 * sgn), tip, at(0.5, 0.0, -0.02))]
+        two_sided(bm, bm.faces.new(vs if sgn > 0 else list(reversed(vs))), pal, rng, w, 0.1, 0.5)
+
+
+def marsh_plant(seed):
+    """A marsh arum: big glossy heart-shaped leaves on arching stalks round one hooded purple flower."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    paint_all(bm, mound(bm, rng, V((0, 0, 0)), 0.2, 0.18, 0.04, 9, 0.12, rng.uniform(0, 3)), MUD, rng, 0.1, 0.5)
+    count = rng.choice((5, 6))
+    for i in range(count):
+        a = i * math.tau / count + rng.uniform(-0.25, 0.25)
+        h, reach = rng.uniform(0.2, 0.38), rng.uniform(0.14, 0.22)
+        top = gt.polar(a, reach, h)
+        paint_all(bm, stem(bm, [gt.polar(a, 0.03, 0.02), gt.polar(a, reach * 0.4, h * 0.7), top], 0.016, 0.012, 3), STEM, rng)
+        size = rng.uniform(0.36, 0.46)
+        heart_leaf(bm, rng, top, gt.polar(a, 1.0, rng.uniform(-0.3, 0.0)), size, size * 0.95, ARUM)
+    lean = rng.uniform(0, math.tau)
+    h = rng.uniform(0.42, 0.5)
+    top = gt.polar(lean, 0.05, h)
+    paint_all(bm, stem(bm, [V((0, 0, 0.02)), gt.polar(lean, 0.01, h * 0.6), top], 0.018, 0.014, 4), STEM, rng)
+    back = gt.polar(lean + math.pi, 1.0, 0.0)
+    side = gt.polar(lean + math.pi / 2, 1.0, 0.0)
+    r = rng.uniform(0.09, 0.105)  # the hood: a funnel open to the front, its back drawn up into a point
+    pts = [top - UP * 0.03, top + back * r * 0.9 + UP * 0.16, top + back * r * 0.5 + UP * 0.3, top - back * r * 0.2 + UP * 0.34,
+           top + side * r + UP * 0.12, top - side * r + UP * 0.12, top - back * r * 0.9 + UP * 0.07, top + side * r * 0.7 + back * r * 0.7 + UP * 0.2,
+           top - side * r * 0.7 + back * r * 0.7 + UP * 0.2]
+    paint_all(bm, go.hull(bm, pts), SPATHE, rng, 0.08, 0.4)
+    paint_all(bm, stem(bm, [top + UP * 0.08 - back * r * 0.5, top + UP * 0.2 - back * r * 0.75], 0.016, 0.01, 4), SPADIX, rng, 0.05, 0.4)
+    return bm
+
+
+# --- snow ------------------------------------------------------------------------------
+SNOW = (V((0.60, 0.67, 0.78)), V((0.78, 0.82, 0.88)), V((0.88, 0.90, 0.93)))
+ICE = (V((0.42, 0.62, 0.78)), V((0.60, 0.78, 0.90)), V((0.80, 0.91, 0.97)))
+COLD_ROCK = (V((0.26, 0.28, 0.31)), V((0.42, 0.44, 0.47)), V((0.56, 0.58, 0.61)))
+TWIG = (V((0.24, 0.16, 0.12)), V((0.40, 0.28, 0.21)), V((0.52, 0.39, 0.30)))
+ROWAN = (V((0.52, 0.07, 0.06)), V((0.80, 0.14, 0.10)), V((0.94, 0.32, 0.22)))
+DRY = (V((0.48, 0.40, 0.20)), V((0.68, 0.58, 0.32)), V((0.82, 0.72, 0.44)))
+
+
+def snow_boulder(seed):
+    """A grey boulder under a thick overhanging cap of snow with icicles along the edge, snow heaped at its foot."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    rx, ry, h = rng.uniform(0.42, 0.48), rng.uniform(0.34, 0.39), rng.uniform(0.5, 0.58)
+    yaw = rng.uniform(0, math.tau)
+    c, sn = math.cos(yaw), math.sin(yaw)
+
+    def place(x, y, z):
+        return V((x * c - y * sn, x * sn + y * c, z))
+
+    pts, cap, rim = [], [], []
+    for i in range(16):
+        z = 1.0 - (i + 0.5) / 16 * 1.1
+        a = i * 2.39996
+        q = math.sqrt(max(0.0, 1.0 - z * z)) * rng.uniform(0.85, 1.12)
+        p = place(math.cos(a) * q * rx, math.sin(a) * q * ry, max(0.0, z * h * rng.uniform(0.92, 1.08)))
+        pts.append(p)
+        if z > 0.5:
+            cap.append(V((p.x * 0.9, p.y * 0.9, p.z + rng.uniform(0.09, 0.14))))
+    for i in range(9):  # the cap's edge hangs out over the stone
+        a = i * math.tau / 9 + rng.uniform(-0.15, 0.15)
+        k = rng.uniform(0.74, 0.9)
+        z = h * rng.uniform(0.52, 0.68)
+        edge = place(math.cos(a) * rx * k, math.sin(a) * ry * k, z)
+        rim.append(edge)
+        cap += [edge, edge * 0.97 + UP * rng.uniform(0.1, 0.16)]
+    for i in range(6):
+        a = i * math.tau / 6
+        pts.append(place(math.cos(a) * rx * rng.uniform(0.85, 1.0), math.sin(a) * ry * rng.uniform(0.85, 1.0), -0.01))
+    paint_all(bm, go.hull(bm, pts), COLD_ROCK, rng, 0.08, 0.55)
+    paint_all(bm, go.hull(bm, cap), SNOW, rng, 0.05, 0.6)
+    for edge in rim:  # icicles
+        for _ in range(rng.choice((0, 1, 1, 2))):
+            p = edge * rng.uniform(0.9, 0.98)
+            p.z = edge.z + 0.02
+            paint_all(bm, stem(bm, [p, p - UP * rng.uniform(0.1, 0.22)], 0.028, 0.004, 4), ICE, rng, 0.06, 0.3)
+    paint_all(bm, mound(bm, rng, place(rx * 0.9, ry * rng.uniform(-0.5, 0.5), 0.0), 0.22, 0.17, 0.09, 10, 0.12, rng.uniform(0, 3)), SNOW, rng, 0.05, 0.6)
+    small = place(-rx * 0.95, ry * rng.uniform(-0.6, 0.6), 0.0)
+    paint_all(bm, lump(bm, rng, small + UP * 0.06, 0.12, 0.8, 9, 0.16), COLD_ROCK, rng, 0.08, 0.55, 0.94)
+    paint_all(bm, mound(bm, rng, small + UP * 0.1, 0.1, 0.09, 0.06, 8, 0.12), SNOW, rng, 0.05, 0.6)
+    return bm
+
+
+def frozen_bush(seed):
+    """A bare winter bush: dark forked twigs with snow lying on them and bunches of red rowan berries."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    paint_all(bm, mound(bm, rng, V((0, 0, 0)), 0.26, 0.22, 0.06, 10, 0.12, rng.uniform(0, 3)), SNOW, rng, 0.05, 0.6)
+    count = rng.choice((5, 6))
+    hung = 0
+    for i in range(count):
+        a = i * math.tau / count + rng.uniform(-0.3, 0.3)
+        h, reach = rng.uniform(0.55, 0.85), rng.uniform(0.18, 0.4)
+        knee = gt.polar(a, reach * 0.45, h * 0.5)
+        tip = gt.polar(a + rng.uniform(-0.3, 0.3), reach, h)
+        paint_all(bm, stem(bm, [gt.polar(a, 0.03, 0.02), knee, tip], 0.03, 0.01, 4), TWIG, rng, 0.1, 0.4)
+        ends = [tip]
+        for sgn in (-1.0, 1.0):
+            t = rng.uniform(0.2, 0.75)
+            p = knee.lerp(tip, t)
+            end = p + gt.polar(a + sgn * rng.uniform(0.6, 1.3), rng.uniform(0.14, 0.26), rng.uniform(0.08, 0.2))
+            paint_all(bm, stem(bm, [p, end], 0.016, 0.007, 3), TWIG, rng, 0.1, 0.4)
+            ends.append(end)
+            if rng.random() < 0.6:  # snow caught in the fork
+                paint_all(bm, mound(bm, rng, p.lerp(end, 0.4) + UP * 0.005, 0.075, 0.045, 0.04, 7, 0.14, a + sgn), SNOW, rng, 0.05, 0.6)
+        if rng.random() < 0.7:
+            paint_all(bm, mound(bm, rng, knee.lerp(tip, 0.5) + UP * 0.01, 0.08, 0.05, 0.045, 7, 0.14, a), SNOW, rng, 0.05, 0.6)
+        if i % 2 == 0 and hung < 3:  # rowan berries hanging from a twig end
+            hung += 1
+            at = ends[rng.randrange(1, 3)]
+            for k in range(rng.choice((4, 5))):
+                p = at + V((rng.uniform(-0.045, 0.045), rng.uniform(-0.045, 0.045), -rng.uniform(0.02, 0.09)))
+                paint_all(bm, lump(bm, rng, p, rng.uniform(0.026, 0.033), 1.0, 6, 0.06), ROWAN, rng, 0.05, 0.45)
+    return bm
+
+
+def ice_shards(seed):
+    """A cluster of pale blue ice spikes of mixed heights leaning out of a heap of snow."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    paint_all(bm, mound(bm, rng, V((0, 0, 0)), 0.36, 0.3, 0.12, 12, 0.14, rng.uniform(0, 3)), SNOW, rng, 0.05, 0.6)
+    count = rng.choice((6, 7))
+    for i in range(count):
+        main = i == 0
+        a = i * math.tau / (count - 1) + rng.uniform(-0.3, 0.3)
+        foot = V((0, 0, 0.03)) if main else gt.polar(a, rng.uniform(0.12, 0.2), 0.03)
+        h = rng.uniform(0.62, 0.74) if main else rng.uniform(0.22, 0.48)
+        r = h * rng.uniform(0.15, 0.19)
+        axis = (UP + (V((0, 0, 0)) if main else gt.polar(a, rng.uniform(0.25, 0.55), 0.0))).normalized()
+        u, v = frame(axis)
+        sides = rng.choice((5, 6))
+        turn = rng.uniform(0, 1)
+        pts = [foot + axis * h + (u * rng.uniform(-0.3, 0.3) + v * rng.uniform(-0.3, 0.3)) * r]  # an off-centre point
+        for k in range(sides):
+            ring = u * math.cos(turn + k * math.tau / sides) + v * math.sin(turn + k * math.tau / sides)
+            pts.append(foot + ring * r * 0.8)
+            pts.append(foot + axis * h * rng.uniform(0.62, 0.78) + ring * r * rng.uniform(0.95, 1.1))
+        paint_all(bm, go.hull(bm, pts), ICE, rng, 0.1, 0.35, rng.uniform(0.93, 1.05))
+    for _ in range(3):
+        paint_all(bm, mound(bm, rng, gt.polar(rng.uniform(0, math.tau), rng.uniform(0.2, 0.3), 0.02), 0.11, 0.09, 0.07, 8, 0.14), SNOW, rng, 0.05, 0.6)
+    return bm
+
+
+def snowdrift(seed):
+    """A wind-shaped drift of snow, steeper on one side, with tufts of dry grass poking through."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    yaw = rng.uniform(0, math.tau)
+    paint_all(bm, mound(bm, rng, V((0, 0, 0)), 0.52, 0.34, 0.26, 18, 0.1, yaw, 0.35), SNOW, rng, 0.05, 0.6)
+    paint_all(bm, mound(bm, rng, gt.polar(yaw + math.pi, 0.36, 0.0) + gt.polar(yaw + 1.57, rng.uniform(-0.12, 0.12), 0.0), 0.32, 0.24, 0.1, 10, 0.12, yaw),
+              SNOW, rng, 0.05, 0.6, 0.97)
+    for i in range(rng.choice((3, 4))):
+        a = yaw + i * math.tau / 4 + rng.uniform(0.3, 1.0)
+        tuft(bm, rng, gt.polar(a, rng.uniform(0.3, 0.46), 0.04), 0.04, 7, 0.32, DRY)
+    return bm
+
+
+def cairn(seed):
+    """A trail cairn: flat stones stacked into a small leaning tower, snow on the top stone and the ledges."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    paint_all(bm, mound(bm, rng, gt.polar(rng.uniform(0, 6), 0.1, 0.0), 0.36, 0.3, 0.05, 10, 0.12, rng.uniform(0, 3)), SNOW, rng, 0.05, 0.6)
+    z, r = 0.0, rng.uniform(0.26, 0.3)
+    at = V((0, 0, 0))
+    count = 6
+    for i in range(count):
+        th = rng.uniform(0.11, 0.15) * (1.0 - i * 0.05)
+        centre = V((at.x, at.y, z + th * 0.5))
+        yaw = rng.uniform(0, math.tau)
+        c, sn = math.cos(yaw), math.sin(yaw)
+        rx, ry = r * rng.uniform(1.0, 1.15), r * rng.uniform(0.8, 0.95)
+        pts = []
+        sides = rng.choice((5, 6))
+        for k in range(sides):  # a slab: two uneven rings, the edges knocked off
+            a = k * math.tau / sides + rng.uniform(-0.2, 0.2)
+            x, y = math.cos(a) * rx * rng.uniform(0.9, 1.08), math.sin(a) * ry * rng.uniform(0.9, 1.08)
+            for q, dz in ((0.86, -0.5), (1.0, -0.12), (0.95, 0.2), (0.78, 0.5)):
+                pts.append(centre + V(((x * c - y * sn) * q, (x * sn + y * c) * q, dz * th + rng.uniform(-0.008, 0.008))))
+        paint_all(bm, go.hull(bm, pts), COLD_ROCK, rng, 0.08, 0.55, rng.uniform(0.9, 1.08))
+        z += th * 0.96
+        if i == count - 1:
+            paint_all(bm, mound(bm, rng, V((at.x, at.y, z - 0.01)), rx * 0.8, ry * 0.8, 0.07, 9, 0.12, yaw), SNOW, rng, 0.05, 0.6)
+        elif rng.random() < 0.9:  # snow on the ledge the next stone leaves free
+            b = rng.uniform(0, math.tau)
+            paint_all(bm, mound(bm, rng, V((at.x, at.y, z - 0.015)) + gt.polar(b, r * 0.66, 0.0), r * 0.5, r * 0.32, 0.055, 8, 0.14, b + 1.57), SNOW, rng, 0.05, 0.6)
+        at = at + gt.polar(rng.uniform(0, math.tau), r * 0.12, 0.0)
+        r *= rng.uniform(0.8, 0.9)
+    paint_all(bm, lump(bm, rng, gt.polar(rng.uniform(0, 6), 0.4, 0.04), 0.07, 0.7, 8, 0.16), COLD_ROCK, rng, 0.08, 0.55)
+    return bm
+
+
 PROPS = (
     ("Wildflowers", wildflowers, 2, 501),
     ("BerryBush", berry_bush, 2, 511),
@@ -600,6 +973,16 @@ PROPS = (
     ("Roots", roots, 2, 621),
     ("Anthill", anthill, 2, 631),
     ("Bramble", bramble, 2, 641),
+    ("Cattails", cattails, 2, 701),
+    ("Snag", snag, 2, 711),
+    ("GlowStump", glow_stump, 2, 721),
+    ("Tussock", tussock, 2, 731),
+    ("MarshPlant", marsh_plant, 2, 741),
+    ("SnowBoulder", snow_boulder, 2, 801),
+    ("FrozenBush", frozen_bush, 2, 811),
+    ("IceShards", ice_shards, 2, 821),
+    ("Snowdrift", snowdrift, 2, 831),
+    ("Cairn", cairn, 2, 841),
 )
 
 
