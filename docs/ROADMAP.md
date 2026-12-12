@@ -283,7 +283,7 @@ Ustalenia autora z 2026-12-12 (D-356…D-358, D-360…D-362). Kroki, każdy osob
   i trzy skróty przez niebezpieczne serce świata (T5–T6); ścisła tabela surowców i zwierzyny na biom; dwa nowe miasta
 - [x] **2. Złoża przy skale** (D-363): rudy i kamień przy klifach (góra i stopa), duże formacje skalne stawiane przez
   symulację w obszarach dalekich od klifów; skaliste podłoże pod głazami i złożami
-- [ ] **3. Las ze skupisk**: gęste kępy drzew, między nimi polany i ścieżki
+- [x] **3. Las ze skupisk** (D-364): gęste kępy drzew, między nimi polany i ścieżki
 
 ## M9a: Nowe bronie ✅
 - [x] 7 nowych typów broni (topór bojowy, sztylet, włócznia, kusza, kostur mrozu, kostur natury, młot) z własnymi umiejętnościami i specjalizacjami, T1–T6

@@ -55,7 +55,7 @@ static func _place_nodes(world: WorldState, s: Vector2i, rng: RandomNumberGenera
 	var others := want - deposits
 	var attempts := 0
 	var placed := 0
-	while placed < others and attempts < others * 12:
+	while placed < others and attempts < others * 30:
 		attempts += 1
 		var pos := Vector3(rng.randf_range(rect.position.x + 1.5, rect.end.x - 1.5), 0, rng.randf_range(rect.position.y + 1.5, rect.end.y - 1.5))
 		if _add_node(world, rng, ncfg, st, pos, rocky, false):
@@ -107,6 +107,14 @@ static func _add_node(world: WorldState, rng: RandomNumberGenerator, ncfg: Dicti
 	if kinds.is_empty():
 		return false
 	var kind := _pick(kinds, rng)
+	# Clumped kinds (forest trees) grow in dense groups; glades and winding paths stay open.
+	var clumps: Dictionary = b.get("node_clumps", {})
+	if clumps.has(kind):
+		var cl: Dictionary = clumps[kind]
+		if map.clump_noise(pos.x, pos.z, float(cl.get("size", 30.0))) < float(cl.get("open", 0.0)):
+			return false
+		if absf(map.clump_noise(pos.x, pos.z, float(cl.get("path_size", 60.0)), 1)) < float(cl.get("path", 0.0)):
+			return false
 	var tier := map.tier_at(pos)
 	if rng.randf() < float(ncfg.get("tier_variety", 0.2)):
 		tier += 1 if rng.randf() < 0.5 else -1
@@ -123,7 +131,9 @@ static func _add_node(world: WorldState, rng: RandomNumberGenerator, ncfg: Dicti
 	var s: Vector2i = st["sector"]
 	var uid := "s%d_%d_%d" % [s.x, s.y, taken.size()]
 	world.add_node(uid, def, pos)
-	(st["uids"] as PackedStringArray).append(uid)
+	var uids: PackedStringArray = st["uids"] # packed arrays are copied out of a Dictionary
+	uids.append(uid)
+	st["uids"] = uids
 	var chunk := map.chunk_at(pos)
 	var in_chunk: PackedStringArray = world.chunk_nodes.get(chunk, PackedStringArray())
 	in_chunk.append(uid)

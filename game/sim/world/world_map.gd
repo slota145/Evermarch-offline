@@ -368,6 +368,13 @@ func patch_noise(x: float, z: float) -> float:
 	return _detail.get_noise_2d(x * 0.6, z * 0.6)
 
 
+## Clump field (-1..1) with features about `size` metres across (where trees gather);
+## `layer` picks an independent field.
+func clump_noise(x: float, z: float, size: float, layer: int = 0) -> float:
+	var k := 20.0 / maxf(size, 1.0)
+	return _detail.get_noise_2d(x * k + 913.0 + layer * 5471.0, z * k - 377.0 - layer * 2909.0)
+
+
 func height_at(x: float, z: float) -> float:
 	return sample(x, z).x
 

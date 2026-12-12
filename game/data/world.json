@@ -134,9 +134,11 @@
    "hills": 0.6,
    "mountains": 0.0,
    "water": 0.22,
-   "density": 400,
+   "density": 900,
    "tier_bonus": 0.0,
-   "nodes": {"tree": 0.85, "herb": 0.15},
+   "_node_clumps": "Kinds that grow in clumps: trees only where the clump field (features about `size` m) is above `open`; a second field leaves winding paths (`path` = half width in field units, `path_size` m). Fewer free spots, so min_spacing packs the clumps.",
+   "node_clumps": {"tree": {"size": 38, "open": 0.12, "path_size": 70, "path": 0.07}},
+   "nodes": {"tree": 0.92, "herb": 0.08},
    "monsters": {"wolf": 2, "boar": 1, "deer": 2, "hare": 1, "bear": 1, "wisent": 1, "goblin": 2, "bandit": 1},
    "fences": {"kind": "fence", "chance": 0.2},
    "decor": {

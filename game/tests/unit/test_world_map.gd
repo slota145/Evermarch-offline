@@ -217,6 +217,10 @@ func test_world_gen_places_nodes_by_biome_and_distance() -> void:
 	var w := _generated()
 	assert_true(w.nodes.size() > 1200, "nodes: %d" % w.nodes.size())
 	assert_eq(w.sector_nodes.size(), 64)
+	var listed := 0
+	for uids: PackedStringArray in w.sector_nodes.values():
+		listed += uids.size()
+	assert_eq(listed, w.nodes.size(), "every node is listed with its sector")
 	assert_true(w.chunk_nodes.size() >= 250, "chunks list their nodes: %d" % w.chunk_nodes.size())
 	var near_tiers := 0.0
 	var near := 0
