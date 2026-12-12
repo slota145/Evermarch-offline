@@ -510,6 +510,190 @@ Object: a snow-covered pine tree with layered branches, each branch tier topped 
 dark green needles visible under the snow. About 8 m tall.
 ```
 
+## 4c. Drzewa wyłączne dla biomów (robione kodem w Blenderze, D-256)
+
+Każdy biom dostaje własne drzewo, którego nie ma nigdzie indziej. Tak jak inne drzewa są węzłem drewna
+do ścinania (D-261), więc piąty widok to pniak. Prompt jest samodzielny (bez bloku stylu); do Gemini dołącz
+koncept biomu podany przy prompcie. Odmianę w śniegu robimy sami z modelu (czapa śniegu), nie trzeba jej
+rysować.
+
+### ref_drzewo_palma: palma daktylowa (pustynia)
+Dołącz `biomy/11_biom_pustynia.jpg`.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE tree from that
+world: a stylized date palm for a cozy fantasy MMO seen from a top-down 3/4 camera. It grows only in the
+desert, by oases and canyon floors, and from above it must read instantly as "palm".
+
+The tree: about 8 m tall, crown about 6 m wide. A slender trunk (about 35 cm thick, a little wider at the
+base) that leans and curves gently to one side, built from stacked rough rings of old leaf bases like a
+pineapple skin: chunky diamond-shaped scales, sandy brown with darker grooves, greyer near the ground, a
+small swollen base with a few short exposed roots. At the top a crown of 9-10 SEPARATE big feather-shaped
+fronds radiating out like a star and arching down, each frond a thick central rib with a row of wide
+leaflet blades on both sides cut into a few chunky zig-zag facets - NOT thousands of thin leaflets, no
+transparency. Fronds are bright warm green on top, deeper olive green underneath, the oldest lowest 2 fronds
+hang down and turn dry yellow-brown. A cluster of orange-brown dates hangs under the crown. No coconuts, no
+birds, no sand, no ground.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes, flat-shaded facets, limited palette
+(3 greens, 3 sandy browns, 1 orange), warm sunlight from the upper left, soft shading. Plain light grey
+background, no scenery, no text, no labels, no watermark.
+
+Layout, five views of the SAME tree in one wide row, same scale, whole object visible in each:
+1. front view (straight on, eye level),
+2. side view (rotated 90 degrees),
+3. view from above at 55 degrees, as the game camera sees it,
+4. front view of the bare trunk with all fronds removed, showing the frond stubs at the top,
+5. the stump left after the tree was chopped down: about 50 cm tall, flat cut on top showing a fibrous
+   pale core with dotted fibres (no growth rings), scaly ringed bark around it, same base and roots.
+```
+
+### ref_drzewo_wierzba: wierzba płacząca (bagna)
+Dołącz `biomy/13_biom_bagna.jpg`.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE tree from that
+world: a stylized weeping willow for a cozy fantasy MMO seen from a top-down 3/4 camera. It grows only in
+the swamp, and from above it must read instantly as "willow": a dome with curtains falling to the ground.
+
+The tree: about 8 m tall, crown about 7 m wide. A short, thick, gnarled trunk (about 70 cm at the base),
+twisted and leaning, dark grey-brown bark with deep vertical furrows and a few knots, a wide flare of 5-6
+thick roots arching above the ground like stilts before they dive into the mud. At about 2.5 m the trunk
+splits into 4 thick crooked limbs that rise and then arch outward and down. The crown is a broad rounded
+dome made of 5-6 SEPARATE chunky leaf masses; from the edge of each one hang long curtains of foliage
+almost to the ground, built from 25-30 thick tapering hanging strands (like long flat tongues or ribbons
+of leaves with a slightly ragged outline), with clear gaps between strands where the trunk shows - NOT
+thousands of thin whips, no transparency. Leaves are soft yellow-green on top and outer strands, dull
+olive green inside and underneath. A few tufts of grey-green hanging moss on the limbs. No flowers, no
+birds, no water, no ground.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes, flat-shaded facets, limited palette
+(3 greens, 2 grey-browns, 1 grey-green moss), warm sunlight from the upper left, soft shading. Plain light
+grey background, no scenery, no text, no labels, no watermark.
+
+Layout, five views of the SAME tree in one wide row, same scale, whole object visible in each:
+1. front view (straight on, eye level),
+2. side view (rotated 90 degrees),
+3. view from above at 55 degrees, as the game camera sees it,
+4. front view of the bare trunk, stilt roots and crooked limbs with all leaves removed,
+5. the stump left after the tree was chopped down: about 60 cm tall, flat pale cut on top with a few rings
+   and a soft rotten dark heart, furrowed grey-brown bark around it, the same stilt roots.
+```
+
+### ref_drzewo_sosna_wichrowa: sosna wichrowa (wyżyny)
+Dołącz `biomy/12_biom_wyzyny.jpg`.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE tree from that
+world: a stylized windswept mountain pine for a cozy fantasy MMO seen from a top-down 3/4 camera. It grows
+only on rocky windy highlands, and from above it must read as a tree bent by the wind, clearly different
+from a straight forest pine.
+
+The tree: about 5 m tall, crown about 6 m wide, much wider than tall. A short, very thick, twisted trunk
+(about 60 cm at the base) that grows bent strongly to one side, with silvery grey weathered bark split by
+long spiral cracks and a few bare dead branch stubs on the windward side. Thick knotted roots grip and wrap
+around a flat rock at its base. The trunk ends in 3 long horizontal limbs all reaching the same way (with
+the wind). The crown is 4-5 SEPARATE flat, wide, table-like cushions of needle foliage sitting on top of the
+limbs, stacked like steps and all swept to one side, with jagged edges and clear gaps where the grey limbs
+show - NOT thousands of thin needles, no thin twigs, no transparency. Needles are dark blue-green, tops
+lighter, undersides almost black-green. No snow, no cones, no birds, no ground except the rock under the
+roots.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes, flat-shaded facets, limited palette
+(3 blue-greens, 2 silver greys, 1 warm brown, 1 rock grey), warm sunlight from the upper left, soft shading.
+Plain light grey background, no scenery, no text, no labels, no watermark.
+
+Layout, five views of the SAME tree in one wide row, same scale, whole object visible in each:
+1. front view (straight on, eye level, the wind blowing from left to right),
+2. side view (rotated 90 degrees),
+3. view from above at 55 degrees, as the game camera sees it,
+4. front view of the bare twisted trunk and limbs with all needles removed,
+5. the stump left after the tree was chopped down: about 50 cm tall, flat cut on top with tight rings and
+   an off-centre heart (it grew bent), silvery cracked bark around it, the same roots on the rock.
+```
+
+### ref_drzewo_swierk: świerk w śniegu (góry śnieżne)
+Dołącz `biomy/10_biom_gory_snieg.jpg`.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE tree from that
+world: a stylized snowy spruce for a cozy fantasy MMO seen from a top-down 3/4 camera. It grows only in the
+snowy mountains and must read as a tall narrow spruce, clearly slimmer and darker than a pine.
+
+The tree: about 10 m tall, crown about 4 m wide at the bottom, a tall narrow cone with a sharp pointed top.
+Straight trunk (about 45 cm at the base), dark red-brown scaly bark, a small flare of 4 roots, the trunk
+visible only for the lowest 1 m. The crown is a stack of 7 SEPARATE drooping tiers of needle foliage, each
+smaller than the one below, branch tips hanging down at the ends like a skirt, jagged saw-tooth outline seen
+from above - NOT thousands of thin needles, no thin twigs, no transparency. Needles are very dark green with
+a cool blue tint; every tier carries a thick soft cap of white snow on its upper side (snow on top only,
+undersides stay dark). A few small icicles hang from the lowest tiers. No birds, no ground, no snowdrift.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes, flat-shaded facets, limited palette
+(3 dark blue-greens, 2 browns, 2 snow whites with a pale blue shadow), warm sunlight from the upper left,
+soft shading. Plain light grey background, no scenery, no text, no labels, no watermark.
+
+Layout, five views of the SAME tree in one wide row, same scale, whole object visible in each:
+1. front view (straight on, eye level),
+2. side view (rotated 90 degrees),
+3. view from above at 55 degrees, as the game camera sees it,
+4. front view of the bare trunk with its short drooping branches, all needles and snow removed,
+5. the stump left after the tree was chopped down: about 50 cm tall, flat pale cut on top with tight rings
+   and a cap of snow on one side, red-brown bark around it, same roots.
+```
+
+### ref_drzewo_baobab: baobab (pustynia, opcjonalnie)
+Dołącz `biomy/11_biom_pustynia.jpg`. Drugie drzewo pustyni, na suchy step z dala od oaz.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE tree from that
+world: a stylized baobab for a cozy fantasy MMO seen from a top-down 3/4 camera. It grows only in the dry
+desert steppe, and from above it must read as a huge fat trunk with a small crown.
+
+The tree: about 7 m tall, crown about 6 m wide. An enormous bottle-shaped trunk (about 2 m wide at the
+base, fattest a little above the ground, narrowing towards the top), smooth pinkish grey-tan bark with a
+few broad vertical folds and creases, a flared base sitting firmly on the ground. At the top 6-7 short,
+thick, crooked branches spread out flat like roots of an upside-down tree. On their tips sit 5-6 SEPARATE
+small, flat clumps of leaves, olive green tops and dark undersides, with large gaps where the bare branches
+show - NOT thousands of small leaves, no thin twigs, no transparency. Two or three large pale hanging
+seed pods. No birds, no sand, no ground.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes, flat-shaded facets, limited palette
+(3 olive greens, 3 grey-tans, 1 pale cream), warm sunlight from the upper left, soft shading. Plain light
+grey background, no scenery, no text, no labels, no watermark.
+
+Layout, five views of the SAME tree in one wide row, same scale, whole object visible in each:
+1. front view (straight on, eye level),
+2. side view (rotated 90 degrees),
+3. view from above at 55 degrees, as the game camera sees it,
+4. front view of the bare trunk and crooked branches with all leaves removed,
+5. the stump left after the tree was chopped down: about 60 cm tall and very wide, flat cut on top showing
+   soft spongy pale fibrous wood with faint rings, folded grey-tan bark around it.
+```
+
+### ref_drzewo_cyprys: cypryś błotny (bagna, opcjonalnie)
+Dołącz `biomy/13_biom_bagna.jpg`. Drugie drzewo bagien, smukłe, stoi w wodzie.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE tree from that
+world: a stylized bald cypress for a cozy fantasy MMO seen from a top-down 3/4 camera. It grows only in the
+swamp, standing in shallow water, and must look clearly different from a weeping willow: tall and narrow.
+
+The tree: about 9 m tall, crown about 4 m wide. A trunk with a hugely swollen, buttressed base (about 1.6 m
+wide at the ground, with 5 deep vertical flutes) that narrows quickly into a straight slender trunk, reddish
+grey-brown stringy bark. Around the base 5-6 "knees": chunky knobbly cone-shaped root stumps sticking up
+from the ground 30-60 cm. The crown is narrow and flat-topped, made of 5 SEPARATE flat horizontal cushions
+of feathery foliage stacked along the upper half of the trunk on short branches, with gaps between them -
+NOT thousands of thin needles, no transparency. Foliage is rusty orange-green (autumn turning), lighter on
+top, dark olive underneath. Long grey-green hanging moss drapes from 3 of the branches. No birds, no water,
+no ground.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes, flat-shaded facets, limited palette
+(2 greens, 2 rusty oranges, 2 grey-browns, 1 grey-green moss), warm sunlight from the upper left, soft
+shading. Plain light grey background, no scenery, no text, no labels, no watermark.
+
+Layout, five views of the SAME tree in one wide row, same scale, whole object visible in each:
+1. front view (straight on, eye level),
+2. side view (rotated 90 degrees),
+3. view from above at 55 degrees, as the game camera sees it,
+4. front view of the bare trunk, buttressed base and knees with all foliage removed,
+5. the stump left after the tree was chopped down: about 50 cm tall, the wide fluted base cut flat with
+   pale rings on top, the same knees around it.
+```
+
 ## 4b. Rudy do wydobycia (robione kodem w Blenderze, D-256)
 
 Każdy tier rudy dostaje własny model, jak drzewa (T1 miedź, T2 żelazo, T3 kobalt, T4 srebrzyt,
