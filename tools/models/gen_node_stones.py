@@ -334,7 +334,8 @@ def nug(bm, rng, centre, r):
 # --- T3 granite ------------------------------------------------------------------------
 GR_ROCK = (V((0.47, 0.38, 0.37)), V((0.71, 0.60, 0.58)), V((0.81, 0.72, 0.69)))
 GR_FRESH = (V((0.53, 0.47, 0.46)), V((0.74, 0.67, 0.65)), V((0.82, 0.77, 0.74)))
-GR_DARK = V((0.47, 0.42, 0.43))
+GR_DARK = V((0.56, 0.50, 0.51))
+GR_CRACK = V((0.60, 0.52, 0.51))
 GR_PALE = V((0.90, 0.85, 0.81))
 
 
@@ -362,15 +363,40 @@ def speckle(bm, rng, faces, dark, pale, density=1.0):
         o, n = f.calc_center_median(), f.normal.copy()
         u = n.orthogonal().normalized()
         v = n.cross(u)
-        reach = math.sqrt(area) * 0.36
-        for _ in range(max(1, int(area * 24 * density + rng.random()))):
+        reach = math.sqrt(area) * 0.32
+        for _ in range(max(1, int(area * 17 * density + rng.random()))):
             q = o + u * rng.uniform(-reach, reach) + v * rng.uniform(-reach, reach) + n * 0.003
-            r = rng.uniform(0.02, 0.038)
+            r = rng.uniform(0.028, 0.05)
             turn = rng.uniform(0, math.tau)
             k = rng.choice((4, 5))
             ring = [q + (u * math.cos(turn + i * math.tau / k) + v * math.sin(turn + i * math.tau / k)) * r * rng.uniform(0.7, 1.2)
                     for i in range(k)]
             gt.paint(bm, bm.faces.new([bm.verts.new(x) for x in ring]), dark if rng.random() < 0.6 else pale)
+
+
+def crack(bm, rng, face, color, width=0.009):
+    """A thin broken line across a freshly split face, edge to edge through the middle."""
+    o, n = face.calc_center_median(), face.normal.copy()
+    edges = list(face.edges)
+    i = rng.randrange(len(edges))
+    j = (i + len(edges) // 2 + rng.choice((0, 1))) % len(edges)
+    ends = [(e.verts[0].co + e.verts[1].co) / 2 for e in (edges[i], edges[j])]
+    u = n.orthogonal().normalized()
+    mid = o + (u * rng.uniform(-1, 1) + n.cross(u) * rng.uniform(-1, 1)) * math.sqrt(face.calc_area()) * 0.12
+    line = [o + (ends[0] - o) * 0.9, mid, o + (ends[1] - o) * 0.9]
+    for a, b in zip(line, line[1:]):
+        side = n.cross(b - a).normalized() * width
+        lift = n * 0.004
+        gt.paint(bm, bm.faces.new([bm.verts.new(q + lift) for q in (a - side, a + side, b + side * 0.5, b - side * 0.5)]), color)
+
+
+def shard(bm, rng, centre, size):
+    """A small angular splinter of rock."""
+    from mathutils import Euler
+    rot = Euler((rng.uniform(-0.6, 0.6), rng.uniform(-0.6, 0.6), rng.uniform(0, math.tau))).to_matrix()
+    pts = [centre + rot @ V((x * size * rng.uniform(0.6, 1.2), y * size * rng.uniform(0.5, 1.0), z * size * rng.uniform(0.45, 0.9)))
+           for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]
+    return go.hull(bm, pts)
 
 
 def granite(seed):
@@ -391,6 +417,17 @@ def granite(seed):
                 x, y = px + qx * hx, py + qy * hy
                 blocks.append(((x * cs - y * sn, x * sn + y * cs, z0 + hz), (hx + 0.012, hy + 0.012, hz),
                                spin + rng.uniform(-0.07, 0.07), layer, rng.random()))
+    chips = []  # many small splinters hugging the foot of the cube
+    for i in range(38):
+        t = (i + rng.uniform(0.0, 1.0)) / 38 * 4.0
+        edge, along = int(t), (t % 1.0) * 2.0 - 1.0
+        size = rng.uniform(0.026, 0.066)
+        out_ = 0.57 + size * rng.uniform(0.0, 2.2)
+        x, y = ((out_, along * 0.6), (-along * 0.6, out_), (-out_, -along * 0.6), (along * 0.6, -out_))[edge]
+        chips.append((V((x * cs - y * sn, x * sn + y * cs, size * 0.45)), size))
+        if rng.random() < 0.3:  # one resting on another
+            chips.append((V((x * cs - y * sn, x * sn + y * cs, size * 1.3)) + V((rng.uniform(-0.02, 0.02), rng.uniform(-0.02, 0.02), 0)),
+                          size * 0.7))
     keep_top = rng.randrange(4)  # the upper block still standing when half quarried
     rubble = [(rng.uniform(0, math.tau), rng.uniform(0.72, 0.9), rng.uniform(0.06, 0.11), rng.uniform(0, math.tau))
               for _ in range(8)]
@@ -410,22 +447,29 @@ def granite(seed):
                     c = (c[0] * 0.9, c[1] * 0.9, 0.55 + half[2])
                     fresh_all = True
             elif stage == 2:  # the base split down to low stumps
-                k = r3.uniform(0.45, 0.68)
-                half = (half[0], half[1], half[2] * k)
+                k = r3.uniform(0.6, 0.95)
+                half = (half[0] * r3.uniform(0.9, 1.0), half[1] * r3.uniform(0.9, 1.0), half[2] * k)
                 c = (c[0], c[1], half[2])
-            cut = min(half) * 0.56 if stage == 2 and layer == 0 else min(half[0], half[1], half[2]) * 0.44
+                yaw += r3.uniform(-0.12, 0.12)
+            cut = min(half) * 0.52 if stage == 2 and layer == 0 else min(half[0], half[1], half[2]) * 0.44
             faces = cham(bm, r2, V(c), half, yaw, cut)
             tint = r2.uniform(0.95, 1.05)
             top_z = c[2] + half[2]
             for f in faces:
                 fresh = fresh_all or (stage > 0 and layer == 0 and f.normal.z > 0.3 and f.calc_center_median().z > top_z - half[2] * 0.7)
                 gt.paint(bm, f, shade(GR_FRESH if fresh else GR_ROCK, f.normal, 0.05, r2, 0.55) * tint)
+                if fresh and f.calc_area() > 0.05 and r2.random() < 0.8:
+                    crack(bm, r2, f, GR_CRACK)
             speckle(bm, r2, faces, GR_DARK, GR_PALE)
         for a, d, size, yaw in rubble[:(2, 5, 8)[stage]]:
             size *= (1.0, 1.15, 1.2)[stage]
             faces = cham(bm, r2, gt.polar(a, d, size * 0.8), (size, size * 0.85, size * 0.8), yaw, size * 0.4)
             for f in faces:
                 gt.paint(bm, f, shade(GR_FRESH if stage else GR_ROCK, f.normal, 0.05, r2, 0.55))
+        for centre, size in chips:
+            tint = r2.uniform(0.9, 1.06)
+            for f in shard(bm, r2, centre, size):
+                gt.paint(bm, f, shade(GR_FRESH if r2.random() < 0.3 else GR_ROCK, f.normal, 0.06, r2, 0.55) * tint)
         out.append(bm)
     return out
 
