@@ -87,6 +87,9 @@ func _handle(e: Dictionary) -> void:
 			_float(e["id"], text, color, 1.8)
 			if views.has(e["id"]):
 				views[e["id"]].flash()
+		"cast":
+			if views.has(e["id"]):
+				views[e["id"]].swing()
 		"heal":
 			if int(e["amount"]) > 0:
 				_float(e["id"], "+%d" % e["amount"], Color("7dff8a"), 2.0)

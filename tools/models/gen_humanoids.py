@@ -38,6 +38,9 @@ from mathutils.bvhtree import BVHTree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import animal_ref  # noqa: E402
 import gen_animals as ga  # noqa: E402
+import animal_rig  # noqa: E402
+import humanoid_clips  # noqa: E402
+import humanoid_rig  # noqa: E402
 
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 OUT = ARGS[0] if ARGS and not ARGS[0].startswith("--") else "build/humanoids"
@@ -46,7 +49,8 @@ HEADS = ARGS[ARGS.index("--heads") + 1] if "--heads" in ARGS else ""
 COMPARE = ARGS[ARGS.index("--compare") + 1] if "--compare" in ARGS else ""
 ONLY = ARGS[ARGS.index("--only") + 1].split(",") if "--only" in ARGS else []
 PLAIN = "--plain" in ARGS
-GAME = ARGS[ARGS.index("--game") + 1] if "--game" in ARGS else ""  # also a copy standing at ease, for the game
+GAME = ARGS[ARGS.index("--game") + 1] if "--game" in ARGS else ""  # also the game's copy: with a skeleton and clips
+ANIMS = ARGS[ARGS.index("--anims") + 1] if "--anims" in ARGS else ""  # with --game: contact sheets of the clips
 ROOT = ga.ROOT
 
 for _side in ("_l", "_r"):
@@ -1748,8 +1752,9 @@ def goblin_spec():
                  "ragged": (None, ["body", "loincloth", "hood", "tunic", "pads", "rope", "armwraps", "furboots", "club"]),
                  "iron": (None, ["body", "pot", "breastplate", "spike", "kilt", "vambraces", "greaves", "spear"]),
                  "mixed": (None, ["body", "cap", "tunic", "spike", "belt", "skirt", "vambraces", "furboots", "cleaver"])},
-        # Standing at ease (the game's copy, until there is a skeleton): arms down, elbows a little bent
-        "ease": {"shoulder": (50, 372, 657), "elbow": (114, 378, 655), "down": 60, "bend": 22, "loose": ["pauldrons", "pads", "spike"], "share": 0.3},
+        # Shoulder plates ride the shoulder: they follow only this share of the upper arm's turn
+        "loose": {"pieces": ["pauldrons", "pads", "spike"], "share": 0.35},
+        "anim_set": "mixed",
         # What a goblin may wear: one choice per slot (a choice is the pieces worn together), then one weapon
         "slots": {"head": [["cap"], ["hood"], ["pot"]], "torso": [["jerkin"], ["tunic"], ["breastplate"]],
                   "shoulders": [["pauldrons"], ["pads"], ["spike"]], "waist": [["belt", "skirt"], ["rope"], ["kilt"]],
@@ -1784,44 +1789,6 @@ def split(o, pieces, material):
         out[name] = bpy.data.objects.new(name.capitalize(), mesh)
         bpy.context.collection.objects.link(out[name])
     bpy.data.objects.remove(o)
-    return out
-
-
-def at_ease(parts, spec, ground):
-    """Copies of the pieces with the arms let down (the game shows the figure before it has a skeleton):
-    spec["ease"] = {"shoulder": (sideways px, py, side px), "elbow": ..., "down": degrees, "bend": degrees,
-    "loose": pieces that follow the arm only partly (shoulder plates), "share": how much}."""
-    ease = spec["ease"]
-    x0, k = spec["sheet"]
-    point = lambda q: Vector((q[0] * k, (q[2] - x0) * k, (ground - q[1]) * k))
-    shoulder, elbow = point(ease["shoulder"]), point(ease["elbow"])
-    arm = {ga.BONES.index(n + s): (1 if s == "_l" else -1) for n in ("arm_upper", "arm_lower", "hand", "fingers", "thumb") for s in ("_l", "_r")}
-    out = {}
-    for name, o in parts.items():
-        bm = bmesh.new()
-        bm.from_mesh(o.data)
-        bone = bm.faces.layers.int["bone"]
-        share = ease["share"] if name in ease["loose"] else 1.0
-        side = {}
-        for f in bm.faces:
-            if f[bone] in arm:
-                for v in f.verts:
-                    side[v] = arm[f[bone]]
-        for v, sign in side.items():
-            p = v.co.copy()
-            if abs(p.x) > elbow.x and share == 1.0:
-                pivot = Vector((sign * elbow.x, elbow.y, elbow.z))
-                p = pivot + Matrix.Rotation(math.radians(-sign * ease["bend"]), 3, "Z") @ (p - pivot)
-            pivot = Vector((sign * shoulder.x, shoulder.y, shoulder.z))
-            v.co = pivot + Matrix.Rotation(math.radians(sign * ease["down"] * share), 3, "Y") @ (p - pivot)
-        mesh = bpy.data.meshes.new(o.data.name)
-        bm.to_mesh(mesh)
-        bm.free()
-        mesh.color_attributes.active_color = mesh.color_attributes["Col"]
-        mesh.color_attributes.render_color_index = mesh.color_attributes.find("Col")
-        mesh.materials.append(o.data.materials[0])
-        out[name] = bpy.data.objects.new(o.name, mesh)
-        bpy.context.collection.objects.link(out[name])
     return out
 
 
@@ -1926,21 +1893,37 @@ def main():
             o.select_set(True)
         bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, name + ".glb"), export_format="GLB", use_selection=True,
                                   export_yup=True, export_colors=True, export_normals=True, export_texcoords=False, export_apply=True)
-        shown = parts
-        if GAME and spec.get("ease"):
-            shown = at_ease(parts, spec, ground)
-            for o in parts.values():
-                o.name = "T_" + o.name
-            for n, o in shown.items():
-                o.name = n.capitalize()
+        if GAME and name in humanoid_clips.CLIPS:  # the game's copy: skeleton, clips, every piece on the same armature
+            clips = humanoid_clips.CLIPS[name]
+            pts = humanoid_rig.joints_of(spec, ground)
+            arm = humanoid_rig.rig(name.capitalize(), pts)
+            loose = spec.get("loose", {})
+            humanoid_rig.attach(arm, parts["body"], ga.BONES, pts)  # alone at first: the feet are set on the ground by the body
+            actions = animal_rig.animate(arm, clips)
+            for piece, o in parts.items():
+                if piece != "body":
+                    humanoid_rig.attach(arm, o, ga.BONES, pts, loose=loose.get("share", 0.0) if piece in loose.get("pieces", []) else 0.0)
+            print("%-10s bones: %d  clips: %s" % (name, len(arm.data.bones), ", ".join(
+                "%s %.2fs" % (n, a.frame_range[1] / animal_rig.FPS) for n, a in actions.items())))
             bpy.ops.object.select_all(action="DESELECT")
-            for o in shown.values():
+            for o in list(parts.values()) + [arm]:
                 o.select_set(True)
             os.makedirs(os.path.abspath(GAME), exist_ok=True)
             bpy.ops.export_scene.gltf(filepath=os.path.join(GAME, name + ".glb"), export_format="GLB", use_selection=True,
-                                      export_yup=True, export_colors=True, export_normals=True, export_texcoords=False, export_apply=True)
+                                      export_yup=True, export_colors=True, export_normals=True, export_texcoords=False,
+                                      export_apply=False, export_animation_mode="NLA_TRACKS", export_force_sampling=True,
+                                      export_animations=True, export_optimize_animation_size=True)
+            if ANIMS:
+                shown = spec["sets"][spec.get("anim_set", "dressed")][1]
+                whole = humanoid_rig.joined([parts[n] for n in shown if n in parts], name + "_anim")
+                for o in parts.values():
+                    o.hide_render = True
+                animal_rig.render_sheet(ANIMS, whole, arm, actions, clips)
+                animal_rig.render_sheet(ANIMS.replace(".png", "_front.png"), whole, arm, actions, clips,
+                                        view=Matrix.Rotation(math.radians(-35), 4, "Z"))
+                bpy.data.objects.remove(whole)
         for label, (key, names) in spec["sets"].items():
-            group = [(parts if key else shown)[n] for n in names if n in parts]
+            group = [parts[n] for n in names if n in parts]
             rows.append(group)
             tris = tris_of(group)
             size = tris.reshape(-1, 3).max(axis=0) - tris.reshape(-1, 3).min(axis=0)

@@ -43,6 +43,7 @@ var _model_meshes: Array[MeshInstance3D] = []
 var _last_pos: Vector3
 var _speed: float = 0.0
 var _hit_anim: float = 0.0
+var _swing_anim: float = 0.0
 ## Seconds since it died while this view watched (-1: alive, or was dead from the start).
 var _dead_for: float = -1.0
 var _seen_alive: bool = false
@@ -134,6 +135,15 @@ func flash() -> void:
 	_hit_anim = 0.35
 
 
+## The monster used a skill: its attack clip plays once, also for blows without a cast time.
+func swing() -> void:
+	if _anim == null:
+		return
+	var clip := str(_anims.get("attack", ""))
+	if _anim.has_animation(clip):
+		_swing_anim = _anim.get_animation(clip).length
+
+
 static func _flash_overlay() -> Material:
 	if not _keep.has("flash"):
 		var m := StandardMaterial3D.new()
@@ -152,7 +162,8 @@ func _animate(delta: float) -> void:
 	if delta > 0.0:
 		_speed = lerpf(_speed, moved / delta, minf(1.0, delta * 6.0))
 	_hit_anim -= delta
-	if unit.casting_until > GameClock.sim_time:
+	_swing_anim -= delta
+	if unit.casting_until > GameClock.sim_time or _swing_anim > 0.0:
 		_play("attack", 0.1)
 	elif _hit_anim > 0.0 and _speed < 0.5:
 		_play("hit", 0.1)
