@@ -81,7 +81,7 @@ class Builder(ga.Builder):
             f[self.tagged] = self.tag_now
 
 
-FEATURES = ["", "eye", "nose", "tusk", "mouth", "brow"]
+FEATURES = ["", "eye", "nose", "tusk", "mouth", "brow", "rim"]
 # A fragment passes when its mask overlaps the reference's by at least this much (intersection over union).
 # Small fragments lose a lot to one pixel of offset, so their bars are lower; the face's side profile is a big
 # clean outline and must be nearly exact.
@@ -436,6 +436,39 @@ def measure_face(spec, refs, sheet, images):
     out["eye"] = ((eyes[1]["x"] - eyes[0]["x"]) / 2 * s, zero, (axes[0][0] + axes[1][0]) / 2 * s, (axes[0][1] + axes[1][1]) / 2 * s)
     out["eye_tilt"] = (axes[1][2], axes[0][2])  # the figure's left eye (right in the picture), then its right eye
     found.append("eyes")
+    # The eye's opening as an outline (an almond cut off by the brow) and the pupil in it, mean of both eyes,
+    # mirrored: [(towards the ear, up)] in metres from the eye's middle.
+    fq = img.shape[1] / 2000.0
+    shapes_, pupils = [], []
+    for g, out_ in zip(eyes, (-1, 1)):  # the picture's left eye looks outwards to the left
+        cols = {}
+        for y, left, right in g["rows"]:
+            for x in range(int(left * fq), int(right * fq)):
+                lo, hi = cols.get(x, (y, y))
+                cols[x] = (min(lo, y), max(hi, y))
+        xs_ = sorted(cols)
+        while len(xs_) > 8 and cols[xs_[0]][1] - cols[xs_[0]][0] < 1.5:  # a stray streak of the colour is not the eye's corner
+            xs_.pop(0)
+        while len(xs_) > 8 and cols[xs_[-1]][1] - cols[xs_[-1]][0] < 1.5:
+            xs_.pop()
+        if len(xs_) < 8:
+            continue
+        if out_ < 0:
+            xs_ = xs_[::-1]  # from the inner corner outwards
+        pick = [xs_[min(len(xs_) - 1, int(f * (len(xs_) - 1)))] for f in (0.0, 0.12, 0.3, 0.5, 0.7, 0.88, 1.0)]
+        to = lambda x, y: (out_ * (x / fq - g["x"]) * s, -(y - g["y"]) * s)  # noqa: E731
+        upper = [to(x, cols[x][0]) for x in pick]
+        lower = [to(x, cols[x][1] + 1 / fq) for x in pick[-2:0:-1]]
+        shapes_.append(upper + lower)
+        inside = [(x, y) for y, left, right in g["rows"] for x in range(int(left * fq) + 1, int(right * fq) - 1)
+                  if img[int(y * fq), x, :3].max() < face.get("pupil_dark", 0.3)]
+        if len(inside) >= 4:
+            px_, py_2 = np.mean([q[0] for q in inside]), np.mean([q[1] for q in inside])
+            pupils.append(to(px_, py_2) + (math.sqrt(len(inside) / fq / math.pi) / math.sqrt(fq) * s,))
+    out["eye_shape"] = [tuple(np.mean([sh[n] for sh in shapes_], axis=0)) for n in range(len(shapes_[0]))] if len(shapes_) == 2 else None
+    out["pupil"] = tuple(np.mean(pupils, axis=0)) if len(pupils) == 2 else None
+    if out["eye_shape"]:
+        found.append("eye outline" + (" and pupil" if out["pupil"] else ""))
     # The brow: the dark shadow right above each eye. Its upper edge is the ridge's underside (a line that may
     # slant), its thickness how far the ridge hangs over the eye.
     fp = img.shape[1] / 2000.0
@@ -656,7 +689,11 @@ def face_patch(b, tree, feat, style, pal, skin, k, x0):
         def colour(c, n):
             own = base(c, n) if callable(base) else base
             c = at or c
-            got = paint_at(c.x, c.z) if paint_at and n.y < -0.3 else None  # only what looks to the front is on the close-up
+            ax_ = abs(c.x)
+            # the skin keeps one colour; the close-up paints only the shadows that make the face: around the eyes
+            # and under the brows, and around the mouth
+            wanted = c.z > ez - 2.2 * bh or (abs(c.z - mouth + feat["mouth_drop"] * min(ax_, 1.15 * m_half) ** 2) < 5 * k and ax_ < 1.3 * m_half)
+            got = paint_at(c.x, c.z) if paint_at and wanted and n.y < -0.3 else None  # only what looks to the front is on the close-up
             other = paint_at(-c.x, c.z) if got is not None else None
             if got is None:
                 return own
@@ -664,7 +701,7 @@ def face_patch(b, tree, feat, style, pal, skin, k, x0):
                 got = (got + other) / 2
             rim = min(half - abs(c.x), c.z - z_low, z_top - c.z) / (6 * k)
             # a real shadow or light is taken over, a brush stroke's small change of tone is not (it would chequer the cells)
-            strong = (max(abs(v) for v in got - own) - 0.04) / 0.10
+            strong = (max(abs(v) for v in got - own) - style.get("paint_from", 0.08)) / 0.10
             return own.lerp(got, max(0.0, min(1.0, rim, strong)))
         return colour
 
@@ -678,8 +715,11 @@ def face_patch(b, tree, feat, style, pal, skin, k, x0):
         r = middle(height if at is None else at) * feat["profile_gain"] * (1 - u ** p) ** e if mid and u < 1 else 0.0
         if zone == "lip" and ax > plain_w:  # beside the nose's base the lip's swell has run out (the nose's rows have none)
             r *= min(1.0, max(0.0, (n_low - (height if at is None else at)) / (7 * k)))
-        if zone == "brow":  # the ridge: highest a little over its underside, fading upwards
-            r += style["brow"] * k * math.exp(-((above - 2.5 * k) / (4 * k)) ** 2) * max(0.0, min(1.0, (ax - 0.2 * lat) / (0.3 * lat), (half - ax) / (0.3 * lat)))
+        if zone == "brow":  # the ridge is a wedge: highest right at its underside (a steep dark face over the eye), sloping
+            # away upwards; heavy at its inner end, lighter towards the ear, with a furrow between the two over the nose
+            along = max(0.0, min(1.0, (ax - 0.15 * lat) / (0.25 * lat), (half - ax) / (0.3 * lat)))
+            heavy = 1.0 - 0.45 * max(0.0, min(1.0, (ax - 0.5 * lat) / (half - 0.5 * lat)))
+            r += style["brow"] * k * math.exp(-(max(0.0, above) / (6 * k)) ** 2) * along * heavy
         r += style["cheek"] * k * math.exp(-(((ax - 1.15 * lat) / (1.5 * a)) ** 2 + ((height - cheek_z) / (1.6 * a)) ** 2))
         return r
 
@@ -834,7 +874,7 @@ def face_patch(b, tree, feat, style, pal, skin, k, x0):
     for (name, mark), faces in groups.items():
         b.mark = mark
         for f in faces:
-            b._tag([f], pal[name] if name == "mouth" else painted(pal[name], cells.get(f)), "head")
+            b._tag([f], pal[name] if name in ("mouth", "nose") else painted(pal[name], cells.get(f)), "head")
     b.mark = 0
     return surface
 
@@ -936,12 +976,44 @@ def humanoid(spec, refs=None, images=None, adjust=None):
 
     lat, ez, a, bh = feat["eye"]
     t_lat, t_base, t_tip, t_r = feat["tusk"]
+    sw, sh = adj["eye"][2], adj["eye"][3]
+    outline = feat.get("eye_shape")
+    if not outline:  # no sheet: an ellipse of the table's size
+        outline = [(a / sw * math.cos(t), bh / sh * math.sin(t)) for t in (math.pi - n * math.pi / 5 for n in range(10))]
+    pupil = feat.get("pupil") or (0.0, 0.1 * bh, 0.45 * bh)
+
+    def lid(points, out, color, deep=2.0):
+        """A flat piece lying in the eye's socket: its outline follows the skull, pushed out by `out` px."""
+        centre = sum(points, Vector()) / len(points)
+        front = [b.bm.verts.new(p + Vector((0, -out * k, 0))) for p in points]
+        back = [b.bm.verts.new(p + Vector((0, deep * k, 0))) for p in points]
+        mid_ = b.bm.verts.new(centre + Vector((0, -out * k, 0)))
+        faces, n = [], len(points)
+        for i in range(n):
+            j = (i + 1) % n
+            faces += [b.bm.faces.new((mid_, front[i], front[j])), b.bm.faces.new((front[i], back[i], back[j])), b.bm.faces.new((front[i], back[j], front[j]))]
+        faces += [b.bm.faces.new((back[0], back[i + 1], back[i])) for i in range(1, n - 1)]
+        b._tag(faces, color, "head")
+
     for sign in (1, -1):
-        eye = surface(sign * lat, ez, -0.5)
-        look = Vector((sign * 0.25, -1.0, 0.05))
+        seat = surface(sign * lat, ez).y - face(sign * lat, ez).y  # the eye lies as deep as the socket's floor at its middle
+
+        def on(u, v):
+            x, height = sign * (lat + u), ez + v
+            return Vector((x, face(x, height).y + seat, height))
+
+        b.mark = 6
+        rim = []
+        for u, v in outline:  # the dark line around the eye, heavier on top
+            length = math.hypot(u * sw, v * sh) or 1.0
+            grow = (style.get("lash", 1.3) + (0.6 if v > 0 else 0.0)) * k
+            rim.append(on(u * sw * (1 + grow / length), v * sh * (1 + grow / length)))
+        lid(rim, 0.3, pal["shade"].lerp(pal["pupil"], 0.5))
         b.mark = 1
-        b.dome(eye, look, a, 0.4 * a, pal["eye"], "head", n=8, squash=min(0.9, max(0.4, bh / a)), roll=feat["eye_tilt"][0 if sign > 0 else 1])
-        b.dome(eye + look.normalized() * (0.35 * a) + Vector((-sign * 0.18 * a, 0, 0)), look, 0.36 * a, 0.25 * a, pal["pupil"], "head", n=5)
+        lid([on(u * sw, v * sh) for u, v in outline], 0.9, pal["eye"])
+        pu, pv, pr = pupil
+        pr = max(pr, 1.1 * k) * (sw + sh) / 2
+        lid([on(pu * sw + pr * math.cos(t), pv * sh + pr * math.sin(t)) for t in (n * math.pi / 3 for n in range(6))], 1.4, pal["pupil"])
         if style.get("tusks", True):
             b.mark = 3
             deep = 0.3 * t_r / k  # the tusk's front lies in the lip's line, as in the side view
@@ -1110,6 +1182,12 @@ def judge(b, spec, refs, path=None, look=False):
         got = seen == FEATURES.index(key)
         if key == "mouth":
             got = got & clip
+        if key == "brow":  # the upper half of the eye's dark rim is one shape with the shadow under the brow
+            eye_rows = np.where(seen == FEATURES.index("eye"))[0]
+            if len(eye_rows):
+                upper = seen == FEATURES.index("rim")
+                upper[int(eye_rows.mean()):] = False
+                got = got | upper
         both = float((got & ref_mask).sum())
         scores[key] = both / max(1.0, float((got | ref_mask).sum()))
         picture[got & ref_mask] = (0.45, 0.45, 0.45)
@@ -1498,9 +1576,9 @@ def goblin_spec():
             "strip": 30,  # the side profile is judged in a strip this many px deep behind the nose's tip
             # hand numbers, used where the sheets give nothing (pixels of the side sheet)
             "eye": (24, 278, 8.5, 5.3), "tusk": (17, 324, 306, 3.8), "nose": (11.5, 272, 312), "tip": (549, 311),
-            "slant": -0.35, "eye_size": 1.35,
+            "slant": -0.35, "eye_size": 1.0,
             # the face's one mesh: half width, rows (top, bottom) and grid step in px; heights of its bumps and dents in px
-            "half": 38, "rows": (250, 347), "step": 5.5, "brow": 4.0, "brow_at": 1.6, "cheek": 3.5, "merge": 10, "brow_dark": 0.30,
+            "half": 38, "rows": (250, 347), "step": 5.5, "brow": 6.0, "brow_at": 1.6, "cheek": 3.5, "merge": 10, "brow_dark": 0.30,
             # the face's front line without a sheet: (py, px) of the side view
             "profile": [(238, 584), (252, 578), (265, 573), (278, 574), (295, 560), (311, 549), (314, 571), (320, 573), (330, 576), (340, 580), (347, 590)],
         },
