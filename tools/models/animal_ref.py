@@ -324,7 +324,8 @@ class Ref:
 def blobs(img, box, target, tol, least=6):
     """Patches of one colour (an eye, a tusk, a nose) inside a box (x0, y0, x1, y1; pixels of a 2000 px wide
     sheet): pixels within `tol` of `target` on every channel, grouped when they touch. Largest first, each
-    {"x", "y": centre, "x0", "y0", "x1", "y1", "area"} in pixels of the 2000 px wide sheet."""
+    {"x", "y": centre, "x0", "y0", "x1", "y1", "area", "rows": [(y, left, right)]} in pixels of the 2000 px wide
+    sheet."""
     f = img.shape[1] / 2000.0
     bx0, by0, bx1, by1 = (int(v * f) for v in box)
     hit = np.abs(img[by0:by1, bx0:bx1, :3] - np.array(target)).max(axis=2) < tol
@@ -342,7 +343,8 @@ def blobs(img, box, target, tol, least=6):
         if len(group) >= least:
             ys, xs = np.array(group).T
             out.append({"x": (bx0 + xs.mean()) / f, "y": (by0 + ys.mean()) / f, "x0": (bx0 + xs.min()) / f, "x1": (bx0 + xs.max() + 1) / f,
-                        "y0": (by0 + ys.min()) / f, "y1": (by0 + ys.max() + 1) / f, "area": len(group) / f / f})
+                        "y0": (by0 + ys.min()) / f, "y1": (by0 + ys.max() + 1) / f, "area": len(group) / f / f,
+                        "rows": [((by0 + y) / f, (bx0 + xs[ys == y].min()) / f, (bx0 + xs[ys == y].max() + 1) / f) for y in np.unique(ys)]})
     return sorted(out, key=lambda g: -g["area"])
 
 
