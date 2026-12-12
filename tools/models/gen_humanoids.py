@@ -445,7 +445,8 @@ def shell(b, levels, arc, cols, thick, color, bone, mirror=False):
 
 
 def carved(b, front, side, z_top, z_low, y_back, colors, bones, tree, cols=12, power=2.3, tol=0.004, margin=0.012,
-           opening=None, split=None, thick=0.008, dense=64, clear=-1.0, x_mid=0.0, mirror=False, hem=0.0, trim=0.02, most=1.35):
+           opening=None, split=None, thick=0.008, dense=64, clear=-1.0, x_mid=0.0, mirror=False, hem=0.0, trim=0.02, most=1.35,
+           paint=None, gain=0.85, bands=0, keep_edge=False):
     """A piece taken from its two drawings: front and side are masks of the piece drawn alone (each at its own
     scale, the side one looking left). For every height the front drawing gives the width and the side one the
     reach to the front and to the back, pixel by pixel; of the dense rings only those stay that the outline
@@ -455,7 +456,10 @@ def carved(b, front, side, z_top, z_low, y_back, colors, bones, tree, cols=12, p
     there the shell gets an inside. clear: only above this z does the piece make room (below a hood lies on the
     shoulders, and outstretched arms are no reason to widen it). x_mid, mirror: the piece stands beside the
     middle line (a boot), on the figure's left or right. hem: height of the lowest band (it takes the edge's
-    colour: a hem, a sole). most: how far a ring may grow to make room. colors: (outside, edge, inside); bones: (upper, lower), split at z `split`."""
+    colour: a hem, a sole). most: how far a ring may grow to make room.
+    paint: (front pixels, side pixels) of the two drawings: every outside face takes the colour drawn where it
+    lies (`gain` of the way from its plain colour); bands: up to this many more rings where the drawn colour
+    changes with height (a brim, a cuff, a sole); keep_edge: the edge keeps its plain colour. colors: (outside, edge, inside); bones: (upper, lower), split at z `split`."""
     height = z_top - z_low
 
     def spans(mask):
@@ -476,6 +480,20 @@ def carved(b, front, side, z_top, z_low, y_back, colors, bones, tree, cols=12, p
     keep = [0, dense] + ([dense - max(1, int(round(dense * hem / height)))] if hem else [])
     if opening:  # rings at the opening's ends and a trim's width above it, so the trim is an even band
         keep += [max(1, min(dense - 1, int(round((z_top - zz) / height * dense)))) for zz in (opening[0] + trim, opening[0], opening[1])]
+    if paint and bands:  # a ring where the side drawing changes colour from one height to the next
+        rows = []
+        for i in range(dense + 1):
+            r = min(side.shape[0] - 1, int(i / dense * side.shape[0]))
+            px = paint[1][r][side[r]]
+            light = px.sum(axis=1)
+            rows.append(px[light >= np.quantile(light, 0.25)].mean(axis=0) if len(px) else np.zeros(3))
+        jump = [(float(np.abs(rows[i + 1] - rows[i - 1]).sum()), i) for i in range(2, dense - 1)]
+        for _ in range(bands):
+            strength, i = max(jump)
+            if strength < 0.12:
+                break
+            keep.append(i)
+            jump = [(0.0, j) if abs(j - i) < 2 else (v, j) for v, j in jump]
     sx = -1.0 if mirror else 1.0
 
     def worst(i0, i1):  # the level between two kept ones that a straight line misses most
@@ -545,11 +563,29 @@ def carved(b, front, side, z_top, z_low, y_back, colors, bones, tree, cols=12, p
                     cut.add((i, j))
     groups = {}
 
-    def add(quad, color, bone, toward):  # a quad as two triangles that face `toward`
+    def drawn(mid, toward, wide, tall):  # the colour the drawings show where an outside face lies
+        t = (z_top - mid.z) / height
+        if toward.y < 0 and abs(toward.y) > 0.8 * abs(toward.x):  # it faces the viewer of the front drawing
+            row = int(t * front.shape[0])
+            rr = min(front.shape[0] - 1, max(0, row))
+            return humanoid_pose.sample(paint[0], front, row, (ff[rr] + fl[rr]) / 2 + (mid.x - sx * x_mid) / kf, max(2, int(wide / kf / 3)), max(1, int(tall / kf * 0.35)))
+        return humanoid_pose.sample(paint[1], side, int(t * side.shape[0]), side.shape[1] - 1 - (y_back - mid.y) / ks, max(2, int(wide / ks / 3)), max(1, int(tall / ks * 0.35)), inset=0.18)
+
+    def add(quad, color, bone, toward, outside=False):  # a quad as two triangles that face `toward`
         normal = (quad[1].co - quad[0].co).cross(quad[2].co - quad[0].co) + (quad[2].co - quad[0].co).cross(quad[3].co - quad[0].co)
         if normal.dot(toward) < 0:
             quad = quad[::-1]
-        groups.setdefault((colors.index(color), bone), []).extend([b.bm.faces.new((quad[0], quad[1], quad[2])), b.bm.faces.new((quad[0], quad[2], quad[3]))])
+        faces = [b.bm.faces.new((quad[0], quad[1], quad[2])), b.bm.faces.new((quad[0], quad[2], quad[3]))]
+        if paint and outside and not (keep_edge and color is colors[1]):
+            mid = sum((v.co for v in quad), Vector()) / 4
+            zs = [v.co.z for v in quad]
+            got = drawn(mid, toward, max((quad[0].co - quad[1].co).length, (quad[2].co - quad[3].co).length, (quad[1].co - quad[2].co).length * 0.5), max(zs) - min(zs))
+            if got is not None:
+                plain = Vector(color[:3])
+                shade = plain + (Vector([float(c) for c in got]) - plain) * gain
+                b._tag(faces, type(color)(list(shade) + list(color[3:])), bone)
+                return
+        groups.setdefault((colors.index(color), bone), []).extend(faces)
     n = len(rings)
     for i in range(n - 1):
         bone = bones[0] if split is None or (mids[i][1] + mids[i + 1][1]) / 2 > split else bones[1]
@@ -561,7 +597,7 @@ def carved(b, front, side, z_top, z_low, y_back, colors, bones, tree, cols=12, p
             mid_q = (rings[i][j] + rings[i][j1] + rings[i + 1][j1] + rings[i + 1][j]) / 4
             sides = (((i, j), (i, j1), (i - 1, j)), ((i + 1, j), (i + 1, j1), (i + 1, j)), ((i, j1), (i + 1, j1), (i, j1)), ((i, j), (i + 1, j), (i, (j - 1) % cols)))
             edge = i == n - 2 or any(other in cut for _, _, other in sides)
-            add((verts[i][j], verts[i][j1], verts[i + 1][j1], verts[i + 1][j]), colors[1] if edge else colors[0], bone, mid_q - axis)
+            add((verts[i][j], verts[i][j1], verts[i + 1][j1], verts[i + 1][j]), colors[1] if edge else colors[0], bone, mid_q - axis, outside=True)
             if opening and mids[i + 1][1] <= opening[0]:  # seen from inside through the opening and from below
                 add((inner[i][j], inner[i][j1], inner[i + 1][j1], inner[i + 1][j]), colors[2], bone, axis - mid_q)
                 for (ia, ja), (ib, jb), other in sides:  # the shell's thickness where it ends
@@ -1326,7 +1362,9 @@ def humanoid(spec, refs=None, images=None, adjust=None):
                               cols=piece.get("cols", 12), power=piece.get("power", 2.3), tol=piece.get("tol", 1.5) * k, margin=piece.get("margin", 4) * k,
                               opening=(z(lo_open[0]), z(lo_open[1]), lo_open[2] * k) if lo_open else None,
                               split=z(piece["split"]) if "split" in piece else None, thick=piece.get("thick", 3) * k,
-                              clear=z(piece["clear"]) if "clear" in piece else -1.0, x_mid=piece.get("lat", 0) * k, mirror=mirror, hem=piece.get("hem", 0) * k, most=piece.get("most", 1.35))
+                              clear=z(piece["clear"]) if "clear" in piece else -1.0, x_mid=piece.get("lat", 0) * k, mirror=mirror, hem=piece.get("hem", 0) * k, most=piece.get("most", 1.35),
+                              paint=(humanoid_pose.drawing_colors(where, piece["front"]), humanoid_pose.drawing_colors(where, piece["side"])) if piece.get("paint") else None,
+                              gain=piece.get("gain", 0.85), bands=piece.get("bands", 0), keep_edge=piece.get("keep_edge", False))
             b.notes.append("%s: carved from its drawings, %d rings kept" % (piece["name"], kept))
         elif kind == "cowl":  # levels: [(py, half arc in degrees, thickness px)] from the lowest up
             levels = [(z(py), half, grow * k) for py, half, grow in piece["levels"]]
@@ -2218,7 +2256,7 @@ def player_spec():
             {"name": "undercloth", "kind": "band", "lat": (60, 234), "grow": 1.8, "color": "cloth", "mirror": True},
             {"name": "undercloth", "kind": "layer", "on": "leg", "py": (746, 466), "grow": 0.011, "color": "cloth", "mirror": True},
             # --- leather
-            {"name": "head_leather", "kind": "carved", "sheet": "concept-art/referencje/ref_humanoid_gracz_d_skora.jpg", "front": ("top", 0), "side": ("top", 1),
+            {"name": "head_leather", "kind": "carved", "paint": True, "bands": 2, "sheet": "concept-art/referencje/ref_humanoid_gracz_d_skora.jpg", "front": ("top", 0), "side": ("top", 1),
              "py": (84, 196), "back": 815, "colors": ("leather", "leather_light", "leather_dark"), "bones": ("head", "head"),
              "opening": (138, 205, 25), "cols": 10, "tol": 3.0, "margin": 6, "clear": 196},
             {"name": "chest_leather", "kind": "layer", "on": "trunk", "py": (410, 218), "grow": 0.020, "color": "leather", "cap": 0.12},
@@ -2240,13 +2278,13 @@ def player_spec():
             {"name": "hands_leather", "kind": "band", "lat": (186, 232), "grow": (10.0, 5.5), "color": "leather", "mirror": True},
             {"name": "hands_leather", "kind": "band", "lat": (210, 232), "grow": 8.0, "color": "leather_dark", "mirror": True},
             {"name": "hands_leather", "kind": "stick", "pts": [q + (r,) for q, r in zip(thumb, (9.5, 8.5, 7.0))], "color": "glove", "bone": "thumb", "mirror": True},
-            {"name": "feet_leather", "kind": "carved", "sheet": "concept-art/referencje/ref_humanoid_gracz_d_skora.jpg", "front": ("bottom", -1), "side": ("bottom", -2),
+            {"name": "feet_leather", "kind": "carved", "paint": True, "bands": 2, "sheet": "concept-art/referencje/ref_humanoid_gracz_d_skora.jpg", "front": ("bottom", -1), "side": ("bottom", -2),
              "py": (604, 782), "back": 803, "lat": 55, "colors": ("leather", "leather_dark", "leather_dark"), "bones": ("leg_lower", "foot"), "split": 748, "cols": 8, "tol": 2.5, "margin": 5, "most": 1.9,
              "hem": 6, "mirror": True},
             # --- plate
-            {"name": "head_plate", "kind": "carved", "sheet": "concept-art/referencje/ref_humanoid_gracz_d_plyty.jpg", "front": ("top", 0), "side": ("top", 1),
+            {"name": "head_plate", "kind": "carved", "paint": True, "sheet": "concept-art/referencje/ref_humanoid_gracz_d_plyty.jpg", "front": ("top", 0), "side": ("top", 1),
              "py": (84, 200), "back": 816, "colors": ("steel", "steel_light", "steel_dark"), "bones": ("head", "head"),
-             "opening": (140, 205, 23), "cols": 10, "tol": 3.0, "margin": 7, "clear": 196},
+             "opening": (140, 205, 23), "cols": 10, "tol": 3.6, "margin": 7, "clear": 196},
             *visor("head_plate", "steel_light", 116, 136, 147, 33, (699, 692, 712)),
             {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (392, 224), "grow": 0.032, "color": "steel", "cap": 0.12},
             {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (224, 203), "grow": 0.018, "color": "steel_dark"},
@@ -2273,11 +2311,11 @@ def player_spec():
             {"name": "hands_plate", "kind": "band", "lat": (184, 204), "grow": 9.5, "color": "steel_dark", "mirror": True},
             {"name": "hands_plate", "kind": "band", "lat": (224, 313), "grow": 3.2, "color": "steel_light", "mirror": True, "cap": 0.6},
             {"name": "hands_plate", "kind": "stick", "pts": [q + (r,) for q, r in zip(thumb, (10.0, 9.0, 7.5))], "color": "steel", "bone": "thumb", "mirror": True},
-            {"name": "feet_plate", "kind": "carved", "sheet": "concept-art/referencje/ref_humanoid_gracz_d_plyty.jpg", "front": ("bottom", -1), "side": ("bottom", -2),
+            {"name": "feet_plate", "kind": "carved", "paint": True, "sheet": "concept-art/referencje/ref_humanoid_gracz_d_plyty.jpg", "front": ("bottom", -1), "side": ("bottom", -2),
              "py": (556, 782), "back": 803, "lat": 55, "colors": ("steel", "steel_dark", "steel_dark"), "bones": ("leg_lower", "foot"), "split": 748, "cols": 7, "tol": 4.5, "margin": 7, "most": 1.9,
              "hem": 6, "mirror": True},
             # --- robe
-            {"name": "head_robe", "kind": "carved", "sheet": "concept-art/referencje/ref_humanoid_gracz_d_szata.jpg", "front": ("top", 0), "side": ("top", 1),
+            {"name": "head_robe", "kind": "carved", "paint": True, "keep_edge": True, "sheet": "concept-art/referencje/ref_humanoid_gracz_d_szata.jpg", "front": ("top", 0), "side": ("top", 1),
              "py": (80, 266), "back": 824, "colors": ("robe_light", "sand", "robe_dark"), "bones": ("head", "chest"), "split": 205,
              "opening": (124, 205, 25), "cols": 16, "tol": 3.5, "margin": 6, "clear": 196, "hem": 9},
             {"name": "chest_robe", "kind": "layer", "on": "trunk", "py": (480, 214), "grow": 0.019, "color": "robe", "cap": 0.1},
@@ -2291,7 +2329,7 @@ def player_spec():
             {"name": "chest_robe", "kind": "plate", "face": "front", "pts": [(11, 410), (24, 410), (22, 474), (13, 474)], "out": 12, "thick": 2.5,
              "color": "sand_dark", "bone": "hips"},
             {"name": "hands_robe", "kind": "band", "lat": (198, 264), "grow": 2.2, "color": "sand", "mirror": True},
-            {"name": "feet_robe", "kind": "carved", "sheet": "concept-art/referencje/ref_humanoid_gracz_d_szata.jpg", "front": ("bottom", -1), "side": ("bottom", -2),
+            {"name": "feet_robe", "kind": "carved", "paint": True, "bands": 3, "sheet": "concept-art/referencje/ref_humanoid_gracz_d_szata.jpg", "front": ("bottom", -1), "side": ("bottom", -2),
              "py": (704, 782), "back": 803, "lat": 55, "colors": ("robe", "robe_dark", "robe_dark"), "bones": ("leg_lower", "foot"), "split": 748, "cols": 8, "tol": 2.5, "margin": 5, "most": 1.9,
              "hem": 6, "mirror": True},
         ],

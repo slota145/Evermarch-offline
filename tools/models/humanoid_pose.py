@@ -261,6 +261,31 @@ def drawing(path, where):
     return _SHEETS[path][where[0]][where[1]][1]
 
 
+def drawing_colors(path, where):
+    """The same drawing's pixels (rgb 0..1), cut like its mask."""
+    drawing(path, where)
+    x0, y0, x1, y1 = _SHEETS[path][where[0]][where[1]][0]
+    return animal_ref.load_image(path)[y0:y1, x0:x1, :3]
+
+
+def sample(img, mask, row, col, rad, tall=None, inset=0.0):
+    """The drawing's colour around a pixel: the mean of what lies inside the mask there, without the darkest
+    quarter (the ink outline). A pixel outside the drawing moves along its row to the nearest drawn one."""
+    row = int(min(mask.shape[0] - 1, max(0, row)))
+    inside = np.where(mask[row])[0]
+    if not len(inside):
+        return None
+    keep = max(min(4, len(inside) // 4), int(inset * len(inside)))  # this far from the outline (its ink and its shadow)
+    col = int(min(inside[-1] - keep, max(inside[0] + keep, col)))
+    tall = rad if tall is None else tall  # half the patch's height, when it differs from its half width
+    r0, r1, c0, c1 = max(0, row - tall), row + tall + 1, max(0, col - rad), col + rad + 1
+    px = img[r0:r1, c0:c1][mask[r0:r1, c0:c1]]
+    if not len(px):
+        return None
+    light = px.sum(axis=1)
+    return px[light >= np.quantile(light, 0.25)].mean(axis=0)
+
+
 def pieces(path, table, tris_of):
     """Compares the pieces of `table` [(label, (row "top"/"bottom", index in the row, from the left or negative
     from the right), look, piece's name, left side only)] with the sheet's drawings; tris_of(name) gives the

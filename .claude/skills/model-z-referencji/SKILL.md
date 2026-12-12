@@ -302,6 +302,8 @@ Zwarta część z rysunkiem przodu i boku (hełm, kaptur, but; D-339): użyj `ca
 
 Części `carved` po bokach ciała (buty, D-342): `lat` + `mirror`; klucz `side` oznacza tu rysunek z boku, a nie stronę ciała. Ubranie pod spodem (spodnie) jest grubsze od ciała, do którego `carved` mierzy luz: `margin` musi być większy niż grubość tej warstwy, inaczej materiał prześwituje przez ścianki. Po każdej zmianie obejrzyj nogi z przodu i z tyłu.
 
+Kolor części `carved` z jej rysunków (D-344): `paint` + `bands` (pierścienie na granicach kolorów, bez nich cienkie paski rozmywają się na dużych ściankach). Próbka przy krawędzi rysunku i przy otworze twarzy łapie kontur i ciemne wnętrze: obszycia zostaw w stałym kolorze (`keep_edge`). Malowane ścianki nie łączą się przy redukcji, więc licz trójkąty po włączeniu.
+
 ## 6. Po wszystkim
 
 `docs/ROADMAP.md` (odhacz), `docs/DECISIONS.md` (najwyższy numer `D-` czytaj z `origin/main` tuż przed wpisem,
