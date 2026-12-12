@@ -978,6 +978,8 @@ def quadruped(spec, ref=None):
     for x in stations:
         if x["bone"] in spec.get("shade", ()):
             x["paint"] = SHADE
+        if x["bone"] in spec.get("hand_bones", ()):  # a face is drawn by rules: the sheet's zones come out ragged
+            x["paint"] = False
     legs = spec["legs"]
     if ref:
         fit(legs, ref, s)
@@ -1029,6 +1031,8 @@ def quadruped(spec, ref=None):
                       offset=sign * offset, scale=0.7, lean=0.45)
     for mirror in (False, True):
         side_name = "r" if mirror else "l"
+        if isinstance(e.get("brow"), str):
+            e = dict(e, brow=pal[e["brow"]])
         if not (e.get("front") and front_eye(b, s, e, tuple(pal[c] for c in e["colors"]), mirror, e.get("glint", 2.5))):
             place_eye(b, s, eye, stations, profiles, tuple(pal[c] for c in e["colors"]), mirror, glint=e.get("glint", 2.5))
         if ear:
@@ -1062,6 +1066,10 @@ def front_eye(b, sheet, eye, colors, mirror, glint):
     b.dome(seat, out, eye["guess"]["ring"] * k, 0.005, colors[0], "head", n=8, mirror=mirror, squash=max(0.7, bb / a), roll=tilt)
     b.dome(seat + out * 0.003, out, a, 0.007, colors[1], "head", n=8, mirror=mirror, squash=bb / a, roll=tilt)
     b.dome(seat + out * 0.008 + Vector((-0.25 * a, 0, 0.3 * bb)), out, glint * k, glint * k * 0.6, colors[2], "head", n=4, mirror=mirror)
+    if eye.get("brow") is not None:  # a pale patch above the eye, the same on both sides
+        size = eye["guess"]["ring"] * k
+        b.dome(seat + Vector((0.2 * size, 0, 1.45 * size)) - out * 0.002, (out + Vector((0, 0, 0.5))).normalized(), 0.95 * size, 0.006,
+               eye["brow"], "head", n=6, mirror=mirror, squash=0.6, roll=tilt)
     return True
 
 
@@ -1229,6 +1237,13 @@ def wolf_spec():
         def color(c, n):
             if n.z > 0.6 and c.y > -0.36:  # the dark back starts behind the ears; the muzzle's top stays grey
                 return pal["dark"]
+            px, py = on_sheet((340, 653, 0.0024), c)
+            if px < 185:  # the face: cream cheeks and muzzle sides under the eye line, tan bridge of the nose
+                if px < 122 and n.z > 0.5:
+                    return pal["tan"]
+                if py > 316 and n.z < 0.5:
+                    return pal["light"]
+                return pal["body"] if b.rng.random() < 0.6 else pal["body2"]
             if n.z < -0.5 or (n.y < -0.5 and 0.35 < c.z < 0.72 and c.y > -0.5):  # belly and bib
                 return pal["light"]
             return pal["body"] if b.rng.random() < 0.6 else pal["body2"]
@@ -1243,12 +1258,13 @@ def wolf_spec():
     def extras(b, ctx, mirror):
         pal = ctx["pal"]
         # The ruff: pale locks under the cheek, grey ones down the neck and along its top.
-        tufts(b, ctx, [[150, 338, 22, 9, (0.7, 0.5, -0.4)], [158, 358, 24, 10, (0.7, 0.45, -0.55)], [165, 382, 24, 10, (0.6, 0.4, -0.7)]],
+        # Short broad locks lying along the coat (they point back and down, barely outwards), not thorns.
+        tufts(b, ctx, [[152, 340, 15, 10, (0.3, 0.6, -0.6)], [160, 362, 16, 11, (0.3, 0.5, -0.75)], [168, 386, 16, 11, (0.25, 0.45, -0.85)]],
               pal["light"], mirror, "head")
-        tufts(b, ctx, [[190, 402, 26, 11, (0.5, 0.4, -0.75)], [205, 432, 26, 11, (0.4, 0.3, -0.85)], [226, 456, 24, 10, (0.3, 0.2, -0.9)]],
+        tufts(b, ctx, [[192, 404, 17, 12, (0.2, 0.4, -0.9)], [208, 434, 17, 12, (0.15, 0.3, -0.95)], [228, 458, 16, 11, (0.1, 0.2, -1.0)]],
               pal["tan"], mirror)
-        tufts(b, ctx, [[215, 308, 24, 10, (0.5, 0.8, 0.2)], [250, 324, 24, 10, (0.5, 0.8, 0.1)], [285, 340, 22, 9, (0.5, 0.85, 0.0)],
-                       [205, 345, 24, 10, (0.8, 0.5, -0.2)], [240, 372, 24, 10, (0.8, 0.5, -0.3)]], pal["body2"], mirror)
+        tufts(b, ctx, [[215, 310, 16, 11, (0.25, 0.9, 0.05)], [250, 326, 16, 11, (0.25, 0.9, 0.0)], [285, 342, 15, 10, (0.25, 0.9, -0.05)],
+                       [205, 348, 16, 11, (0.3, 0.8, -0.4)], [240, 375, 16, 11, (0.3, 0.8, -0.45)]], pal["body2"], mirror)
 
     return dict(
         seed=4, sheet=(340, 653, 0.0024), pal=WOLF, fur=fur, leg_fur=leg_fur, extras=extras,
@@ -1273,10 +1289,10 @@ def wolf_spec():
         ],
         spacing={"spine": 24, "chest": 18, "neck": 14, "head": 9}, tolerance={"spine": 3.5, "chest": 3.0, "neck": 2.5, "head": 1.5},
         profiles={"spine": barrel, "chest": barrel, "head": muzzle},
-        shade=("spine", "chest", "neck"), hand=("foot", "lower", "upper"),
+        shade=("spine", "chest", "neck"), hand=("foot", "lower", "upper"), hand_bones=("head",),
         rules={"light_warm": 9.0, "light_lum": 1.22, "warm": 9.0, "shade": 0.74, "dark": 0.3},
         eye=dict(guess={"px": (131, 308), "a": 8, "b": 5, "ring": 10.5}, box=((115, 318), (150, 296)), colors=("black", "amber", "white"),
-                 glint=1.5, front=23, tilt=-14),
+                 glint=1.5, front=23, tilt=-14, brow="light"),
         nose=dict(r=9, h=5, color="black", at=(-2, 2), normal=(0, -1, 0.25)),
         tail=dict(rows=[[545, 390, 14, 14, 14, ""], [565, 440, 20, 22, 22, "tb"], [585, 490, 24, 26, 26, "tb"], [605, 530, 22, 24, 24, "tb"],
                         [628, 560, 6, 6, 6, ""]], color=tail_fur),
@@ -1352,7 +1368,7 @@ def bear_spec():
         shade=(), hand=("foot", "lower", "upper"),
         rules={"light_warm": 9.0, "light_lum": 9.0, "warm": 9.0, "shade": 0.7, "dark": 0.3},
         eye=dict(guess={"px": (100, 375), "a": 5.5, "b": 5, "ring": 8.5}, box=((85, 386), (118, 360)), colors=("dark", "eye", "white"),
-                 glint=1.5, front=19),
+                 glint=1.5, front=20, look=(0.22, -0.95, 0.2)),
         nose=dict(r=12, h=6, color="black", at=(-2, 3), normal=(0, -1, 0.25)),
         tail=dict(rows=[[518, 385, 10, 10, 10, ""], [528, 400, 8, 9, 9, ""], [533, 415, 3, 3, 3, ""]],
                   color=lambda b, pal: (lambda c, n: pal["body2"])),
@@ -1367,7 +1383,7 @@ def bear(seed=5, ref=None):
 
 
 WISENT = {
-    "body": rgb("86583a"), "body2": rgb("7a4f33"), "top": rgb("8f6440"), "mane": rgb("634230"), "dark": rgb("4a3024"), "face": rgb("402a20"),
+    "body": rgb("86583a"), "body2": rgb("7a4f33"), "top": rgb("8f6440"), "top2": rgb("a67748"), "mane": rgb("634230"), "dark": rgb("4a3024"), "face": rgb("402a20"),
     "leg": rgb("4a3024"), "hoof": rgb("3a3432"), "horn": rgb("8d867b"), "horn_tip": rgb("cfc6b3"), "nose": rgb("6a5c56"),
     "black": rgb("2a2320"), "eye": rgb("1a1210"), "white": rgb("f1ede6"), "light": rgb("a3703f"),
 }
@@ -1383,7 +1399,7 @@ def wisent_spec():
             if n.z < -0.4 or (px < 300 and py > 440):
                 return pal["dark"]  # belly, brisket and beard
             if n.z > 0.45 and px < 420:
-                return pal["top"]  # the hump catches the light
+                return pal["top2"] if b.rng.random() < 0.3 else pal["top"]  # the hump catches the light, in flecks
             return pal["body"] if b.rng.random() < 0.6 else pal["body2"]
         return color
 
@@ -1396,8 +1412,13 @@ def wisent_spec():
         horn(b, ctx, [[143, 312, 98, 7.5], [138, 294, 93, 5], [132, 276, 84, 1.2]], pal["horn_tip"], mirror, n=6)
         P, k = ctx["P"], ctx["k"]
         if not mirror:  # beard and forelock sit on the middle line
-            tuft(b, P(120, 478), Vector((0, 0.15, -1)), 42 * k, 17 * k, pal["face"], "head")
-            tuft(b, P(138, 500), Vector((0, 0.3, -1)), 30 * k, 15 * k, pal["dark"], "head")
+            tuft(b, P(122, 476), Vector((0, 0.1, -1)), 44 * k, 16 * k, pal["face"], "head")
+            tuft(b, P(140, 492), Vector((0, 0.3, -1)), 34 * k, 14 * k, pal["dark"], "head")
+            tuft(b, P(104, 468), Vector((0, -0.1, -1)), 28 * k, 12 * k, pal["dark"], "head")
+        for lat in (14, 26):  # the beard is a clump: locks beside the middle ones too
+            tuft(b, P(124 + lat * 0.4, 474, lat), Vector((0.15, 0.15, -1)), (40 - lat * 0.5) * k, 13 * k, pal["face"] if lat < 20 else pal["dark"],
+                 "head", mirror)
+        if not mirror:
             tuft(b, P(132, 304), Vector((0, -0.6, 1)), 20 * k, 20 * k, pal["dark"], "head")
         tufts(b, ctx, [[205, 440, 28, 12, (0.5, 0.2, -0.8)], [222, 485, 26, 12, (0.3, 0.0, -1)], [252, 505, 28, 12, (0.2, 0.1, -1)],
                        [282, 520, 26, 11, (0.2, 0.0, -1)], [180, 455, 26, 11, (0.5, 0.0, -0.9)]], pal["dark"], mirror)
