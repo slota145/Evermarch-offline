@@ -191,32 +191,79 @@ def crag(b):
     b.pebbles(3, 2.2, 2.4, (0.12, 0.2))
 
 
+def plate(bm, rng, centre, rx, ry, th, yaw, tilt=(0.0, 0.0), points=10):
+    """A broken slab of rock: a ragged outline with bitten-out corners, a wedge-shaped thickness, an uneven
+    top with a ridge across it and edges knocked off by a different amount at every corner. Returns faces."""
+    c, sn = math.cos(yaw), math.sin(yaw)
+    bite = {rng.randrange(points), rng.randrange(points)}
+    ridge_a = rng.uniform(0, math.pi)
+    rings = [[], [], [], []]
+    for k in range(points):
+        a = k * math.tau / points + rng.uniform(-0.24, 0.24)
+        q = rng.uniform(0.62, 0.74) if k in bite else rng.uniform(0.84, 1.12)
+        x, y = math.cos(a) * rx * q, math.sin(a) * ry * q
+        top = th * (0.5 + tilt[0] * x / rx + tilt[1] * y / ry) + rng.uniform(-0.03, 0.03)
+        bot = -th * 0.5 + rng.uniform(-0.02, 0.02)
+        belly = bot + (top - bot) * rng.uniform(0.3, 0.6)
+        for ring, (inset, z) in zip(rings, ((rng.uniform(0.8, 0.9), bot), (1.0, belly), (rng.uniform(0.93, 0.99), top - rng.uniform(0.03, 0.07)),
+                                           (rng.uniform(0.72, 0.86), top))):
+            ring.append(bm.verts.new(centre + V(((x * c - y * sn) * inset, (x * sn + y * c) * inset, z))))
+    # the top breaks along a line through the middle: one half sits a little higher than the other
+    step = rng.uniform(0.03, 0.07)
+    for k, v in enumerate(rings[3]):
+        d = v.co - centre
+        if math.cos(ridge_a) * d.x + math.sin(ridge_a) * d.y > 0:
+            v.co.z += step
+    mid_top = bm.verts.new(centre + V((rng.uniform(-0.15, 0.15) * rx, rng.uniform(-0.15, 0.15) * ry, th * 0.5 + step * 0.5)))
+    mid_bot = bm.verts.new(centre + V((0, 0, -th * 0.5)))
+    faces = []
+    for k in range(points):
+        n = (k + 1) % points
+        for lo, hi in ((rings[0], rings[1]), (rings[1], rings[2]), (rings[2], rings[3])):
+            faces.append(bm.faces.new((lo[k], lo[n], hi[k])))
+            faces.append(bm.faces.new((lo[n], hi[n], hi[k])))
+        faces.append(bm.faces.new((mid_top, rings[3][k], rings[3][n])))
+        faces.append(bm.faces.new((mid_bot, rings[0][n], rings[0][k])))
+    return faces
+
+
 def ledge(b):
-    """A layered ledge: thick broken slabs stacked like steps, the top one hanging over one side."""
+    """A layered ledge: thick broken slabs of different size and thickness stacked askew like steps, each layer
+    cracked into pieces, the top one hanging over one side."""
     rng = b.rng
     yaw = 0.2 * b.mx
     fwd = gt.polar(yaw, 1.0, 0.0)
     side = gt.polar(yaw + math.pi / 2, 1.0, 0.0)
     z = 0.0
-    layers = [(2.1, 1.5, -0.3), (1.85, 1.3, -0.12), (1.55, 1.1, 0.08), (1.8, 1.2, 0.7)]
-    for i, (rx, ry, shift) in enumerate(layers):
-        th = rng.uniform(0.44, 0.56)
-        for part in range(2):  # every layer is two slabs side by side, broken along a crack
-            k = 0.86 if part == 0 else 0.46
-            off = fwd * (shift + (-0.12 if part == 0 else 0.6 * (1 if i % 2 == 0 else -1)) * rx) + side * (rng.uniform(-0.1, 0.1) - 0.22 * (3 - i))
-            centre = V((off.x, off.y, z + th * 0.5 - (0.06 if i == 0 else 0.0) + (0.0 if part == 0 else -rng.uniform(0.04, 0.1))))
-            b.raw(gd.slab(b.bm, rng, centre, rx * k * rng.uniform(0.95, 1.05), ry * rng.uniform(0.9, 1.05), th * rng.uniform(0.9, 1.05), yaw + rng.uniform(-0.3, 0.3),
-                          rng.choice((8, 9)) if part == 0 else rng.choice((5, 6)), 0.88))
-            b.chunks.append((centre - UP * th * 1.2, V((rx * k * 0.85, ry * 0.85, th))))  # shades the step below the overhang
-        z += th * 0.94
+    layers = [(2.1, 1.5, -0.3, 0.5), (1.8, 1.3, -0.05, 0.36), (1.6, 1.15, 0.1, 0.58), (1.85, 1.2, 0.7, 0.46)]
+    for i, (rx, ry, shift, th) in enumerate(layers):
+        th *= rng.uniform(0.92, 1.08)
+        sgn = 1 if i % 2 == 0 else -1
+        # a main slab, a broken-off end beside it and a thin shard wedged at the other end
+        pieces = [(-0.14, 0.0, 0.84, 1.0, 1.0, 0.0), (0.62 * sgn, rng.uniform(-0.15, 0.15), 0.46, 0.8, rng.uniform(0.7, 0.9), -0.07),
+                  (-0.7 * sgn, rng.uniform(-0.5, -0.2), 0.34, 0.55, rng.uniform(0.45, 0.6), -0.02)]
+        for j, (along, across, kx, ky, kt, drop) in enumerate(pieces):
+            if j == 2 and i == 3:
+                continue
+            t = th * kt
+            off = fwd * (shift + along * rx) + side * (across * ry + rng.uniform(-0.1, 0.1) - 0.22 * (3 - i))
+            centre = V((off.x, off.y, z + t * 0.5 + drop - (0.06 if i == 0 else 0.0)))
+            b.raw(plate(b.bm, rng, centre, rx * kx * rng.uniform(0.95, 1.05), ry * ky * rng.uniform(0.9, 1.05), t, yaw + rng.uniform(-0.45, 0.45),
+                        (rng.uniform(-0.14, 0.14), rng.uniform(-0.12, 0.12)), rng.choice((9, 10, 11)) if j == 0 else rng.choice((6, 7, 8))))
+            b.chunks.append((centre - UP * t * 1.2, V((rx * kx * 0.85, ry * ky * 0.85, t))))  # shades the step below the overhang
+        z += th * 0.93
         if i in (0, 3):
             at = fwd * shift - (fwd * rx * 0.6 if i == 0 else V((0, 0, 0)))
             b.tops.append((V((at.x, at.y, z)), rx * (0.3 if i == 0 else 0.6), ry * (0.5 if i == 0 else 0.6), yaw))
+    # a small slab lying on the top one and fallen pieces around the foot
+    off = fwd * (layers[3][2] - 0.5) + side * 0.25
+    b.raw(plate(b.bm, rng, V((off.x, off.y, z + 0.1)), 0.7, 0.5, 0.24, rng.uniform(0, 3), (0.1, 0.0), 7))
     for i in range(4):
         a = yaw + math.pi + rng.uniform(-1.3, 1.3)
         th = rng.uniform(0.22, 0.34)
-        b.raw(gd.slab(b.bm, rng, gt.polar(a, rng.uniform(2.0, 2.4), th * 0.45), rng.uniform(0.35, 0.6), rng.uniform(0.28, 0.42), th, rng.uniform(0, 3), 5, 0.88))
-    b.reach, b.height = 2.4, z
+        b.raw(plate(b.bm, rng, gt.polar(a, rng.uniform(2.0, 2.4), th * 0.45), rng.uniform(0.35, 0.6), rng.uniform(0.28, 0.42), th, rng.uniform(0, 3),
+                    (rng.uniform(-0.2, 0.2), 0.0), 6))
+    b.reach, b.height = 2.4, z + 0.2
 
 
 def ridge(b):
