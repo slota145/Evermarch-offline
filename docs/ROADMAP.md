@@ -139,7 +139,8 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
       - [x] Szkielet z generatora i klipy z tabel (`animal_rig.py`, `animal_clips.py`), zając T1: postój, kicanie, bieg, trafienie, śmierć; zabite zwierzę leży 6 s (D-314)
       - [x] Narzędzie sprawdzania animacji (`animal_check.py`: kontakt stóp, poślizg, wyprost nóg, stawy, skóra) i przypinanie stóp do ziemi; bieg i kicanie zająca poprawione (D-315)
       - [ ] Zając: warianty postoju (słupek, skubanie trawy) i czujność przed ucieczką
-      - [ ] Jeleń T2, dzik T3, wilk T4, niedźwiedź T5, żubr T6 (z atakami i zamachami przed atakiem specjalnym)
+      - [x] Jeleń T2: postój, kłus, galop, trafienie, śmierć; kierunek zginania nóg kopytnych w danych (D-323)
+      - [ ] Dzik T3, wilk T4, niedźwiedź T5, żubr T6 (z atakami i zamachami przed atakiem specjalnym)
 - [ ] Drzewa, skały, żyły rudy, budynki miasta i stanowiska
   - [x] Ozdoby CC0: skały (zwykłe, z mchem, śnieżne, pustynne), kamyki, powalone kłody, pniaki, krzewy, kwiaty, paprocie, grzyby, kaktusy, lilie wodne; pałki wodne z kodu przy brzegu bagien
   - [x] Drzewa z modeli CC0 (liściaste, sosny, ośnieżone sosny, martwe drzewa) zamiast brył; kora odchudzona w Blenderze (D-189)

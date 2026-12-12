@@ -62,7 +62,7 @@ def judge(name, clip_name, clip, rest, body, expect):
         for leg, d in legs.items():
             base = rest["legs"][leg][joint][0]
             for i, a in enumerate(d[joint]):
-                wrist = joint == "hock" and leg.startswith("front")  # a paw stands bent forward and folds back: both ways
+                wrist = joint == "hock" and (leg.startswith("front") or name in animal_clips.HOOFED)  # a paw stands bent forward and folds back: both ways
                 if a * base < 0 and abs(a) < 165 and not wrist:
                     bad.append("%s kl. %d (%.0f°)" % (LEG_NAMES[leg], i, abs(a)))
                 elif abs(a) < 22:
