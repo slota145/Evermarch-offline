@@ -203,6 +203,56 @@ Plain flat light grey background, soft even daylight, a very small soft shadow u
 plane, no forest floor, no scenery, no characters, no text, no labels, no numbers, no frame.
 ```
 
+### ref_detale_bagna: pięć detali bagien
+Dołącz `biomy/13_biom_bagna.jpg`.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of FIVE separate small
+decoration props for a murky swamp biome of a cozy fantasy MMO seen from a top-down 3/4 camera. They are
+scenery scattered across the marsh, not things the player gathers, so they must stay small, simple and
+readable from far above, with chunky stylized low-poly shapes, flat painted colours and no fine texture.
+
+Draw the five props side by side in one row, evenly spaced, each one standing alone on its own, none
+touching or overlapping, all at the same scale, all seen from the same 3/4 top-down angle:
+1. A clump of cattails about 1 m tall: long narrow green leaves and several stiff stalks topped with brown
+   sausage-shaped seed heads, rising from a small patch of dark mud.
+2. A dead swamp snag about 1.4 m tall: a short twisted grey-brown dead tree trunk with three bare broken
+   branches and strands of grey-green moss hanging from them.
+3. A rotting tree stub about 0.5 m tall covered with a cluster of pale blue-green swamp mushrooms that
+   glow faintly, small and large caps growing up its side.
+4. A grassy tussock about 0.6 m wide: a rounded mound of long drooping yellow-green sedge grass with a
+   few bright yellow marsh marigold flowers on it.
+5. A broad-leaved marsh plant about 0.6 m tall: four or five big glossy dark green heart-shaped leaves
+   around one hooded purple flower.
+
+Plain flat light grey background, soft even daylight, a very small soft shadow under each prop, no ground
+plane, no water, no scenery, no characters, no text, no labels, no numbers, no frame.
+```
+
+### ref_detale_snieg: pięć detali śnieżnych gór
+Dołącz `biomy/10_biom_gory_snieg.jpg`.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of FIVE separate small
+decoration props for a snowy mountain biome of a cozy fantasy MMO seen from a top-down 3/4 camera. They are
+scenery scattered across the snow, not things the player gathers, so they must stay small, simple and
+readable from far above, with chunky stylized low-poly shapes, flat painted colours and no fine texture.
+
+Draw the five props side by side in one row, evenly spaced, each one standing alone on its own, none
+touching or overlapping, all at the same scale, all seen from the same 3/4 top-down angle:
+1. A grey boulder about 0.8 m wide with a thick cap of snow on top and a row of icicles hanging from its
+   overhanging edge.
+2. A frozen bush about 0.7 m tall: bare dark brown twigs with lumps of snow resting on them and a few
+   clusters of bright red rowan berries.
+3. A cluster of ice shards about 0.7 m tall: five or six pale blue pointed ice spikes of different
+   heights leaning outwards from a small mound of snow.
+4. A snowdrift about 0.9 m wide: a low rounded wind-shaped heap of snow with tufts of dry yellow grass
+   sticking out of it.
+5. A trail cairn about 0.8 m tall: six flat grey stones stacked into a small leaning tower, with snow on
+   the top stone and on the ledges.
+
+Plain flat light grey background, soft even daylight, a very small soft shadow under each prop, no ground
+plane, no snowfield, no scenery, no characters, no text, no labels, no numbers, no frame.
+```
+
 ## 4. Drzewa (robione kodem w Blenderze, D-256)
 
 Drzewa na konceptach (`biomy/14_biom_polany.jpg`, `biomy/15_biom_las.jpg`): gruby, ciepłobrązowy pień z rozlanymi
