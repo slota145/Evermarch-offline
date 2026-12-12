@@ -25,6 +25,7 @@ import animal_clips  # noqa: E402
 CONTACT = 0.02      # a foot this close to the ground (m) stands on it
 STRETCH = (1.6, 2.1)  # an edge this many times its rest length: warning / error (the skin tears)
 TURN = 1500.0       # degrees a second: faster than any limb of an animal this size
+BUMP = (0.035, 0.07)  # the body's height may bend this much between frames (m): warning / error
 JOLT = 420.0        # change of turning speed between two frames (deg/s): a visible jerk
 LEG_NAMES = {"front_l": "przednia L", "front_r": "przednia P", "hind_l": "tylna L", "hind_r": "tylna P"}
 COLORS = {"front_l": (230, 140, 40), "front_r": (240, 200, 90), "hind_l": (60, 120, 220), "hind_r": (120, 190, 240)}
@@ -71,6 +72,10 @@ def judge(name, clip_name, clip, rest, body, expect):
     out.append((1 if fast[1] > TURN else 0, "najszybszy obrót: %s %.0f°/s" % fast))
     jolt = sorted(clip["jolt"].items(), key=lambda x: -x[1])[0]
     out.append((1 if jolt[1] > JOLT else 0, "największe szarpnięcie: %s %.0f°/s między klatkami" % jolt))
+    z = clip["root_z"]  # the body's height: a kink in it is a jerk of the whole model
+    kinks = [(abs(z[(i + 1) % n] - 2 * z[i] + z[i - 1]), i) for i in (range(n) if loop else range(1, n - 1))]
+    kink, at = max(kinks) if kinks else (0.0, 0)
+    out.append((2 if kink > BUMP[1] else 1 if kink > BUMP[0] else 0, "ciało: największy podskok między klatkami %.1f cm (klatka %d)" % (100 * kink, at)))
     speed = clip.get("speed")
     contact = {leg: [z < CONTACT for z in d["low"]] for leg, d in legs.items()}
     if not speed:

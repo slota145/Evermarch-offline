@@ -27,7 +27,7 @@ HARE = {
     # swing forward beside them. Moments: 0 take-off, 0.2 in the air, 0.4 front paws land, 0.6 they leave,
     # 0.72 hind feet land, 0.88 they push.
     "walk": dict(length=0.5, loop=True, lag={"front": 0.06, "hind": 0.02},
-                 stance={"front": dict(span=(0.4, 0.62), mid=0.0, foot=(0, 35)), "hind": dict(span=(0.7, 1.0), mid=0.02, foot=(5, 95))}, keys={
+                 stance={"front": dict(span=(0.4, 0.62), mid=0.0, foot=(0, 35)), "hind": dict(span=(0.7, 0.97), mid=0.02, foot=(5, 95))}, keys={
         "root@loc": [(0.0, (0, 0, 0.05)), (0.2, (0, 0, 0.07)), (0.4, (0, 0, 0.04)), (0.6, (0, 0, 0.04)), (0.72, (0, 0, 0)), (0.88, (0, 0, 0))],
         "root": [(0.0, (6, 0, 0)), (0.2, (0, 0, 0)), (0.4, (-8, 0, 0)), (0.6, (-6, 0, 0)), (0.72, (8, 0, 0)), (0.88, (10, 0, 0))],
         "spine": [(0.0, (6, 0, 0)), (0.2, (4, 0, 0)), (0.4, (0, 0, 0)), (0.6, (-8, 0, 0)), (0.72, (-10, 0, 0)), (0.88, (-3, 0, 0))],
@@ -46,8 +46,8 @@ HARE = {
     # trailing and the front ones reaching, 0.36 front paws land, 0.56 they leave while the hind legs swing
     # forward outside them, 0.68 hind feet land ahead, 0.86 they push. Ears laid back, head kept level.
     "run": dict(length=0.4, loop=True, lag={"front": 0.07, "hind": 0.03},
-                stance={"front": dict(span=(0.36, 0.58), mid=0.0, foot=(0, 45)), "hind": dict(span=(0.68, 1.0), mid=0.04, foot=(10, 115))}, keys={
-        "root@loc": [(0.0, (0, 0, 0.10)), (0.17, (0, 0, 0.13)), (0.36, (0, 0, 0.06)), (0.56, (0, 0, 0.05)), (0.68, (0, 0, 0)), (0.86, (0, 0, 0))],
+                stance={"front": dict(span=(0.4, 0.57), mid=0.0, foot=(0, 45)), "hind": dict(span=(0.68, 0.97), mid=0.04, foot=(10, 115))}, keys={
+        "root@loc": [(0.0, (0, 0, 0.065)), (0.12, (0, 0, 0.1)), (0.22, (0, 0, 0.105)), (0.36, (0, 0, 0.06)), (0.56, (0, 0, 0.03)), (0.7, (0, 0, 0.01)), (0.86, (0, 0, 0.0))],
         "root": [(0.0, (6, 0, 0)), (0.17, (0, 0, 0)), (0.36, (-9, 0, 0)), (0.56, (-6, 0, 0)), (0.68, (9, 0, 0)), (0.86, (12, 0, 0))],
         "spine": [(0.0, (10, 0, 0)), (0.17, (8, 0, 0)), (0.36, (0, 0, 0)), (0.56, (-14, 0, 0)), (0.68, (-18, 0, 0)), (0.86, (-6, 0, 0))],
         "chest": [(0.0, (4, 0, 0)), (0.17, (2, 0, 0)), (0.36, (0, 0, 0)), (0.56, (-4, 0, 0)), (0.68, (-4, 0, 0)), (0.86, (0, 0, 0))],

@@ -261,7 +261,7 @@ def _stance(arm, clip, t, speed, root_rest):
             lag = clip.get("lag", {}).get(pair, 0.0) if side == "r" else 0.0
             t0, t1 = spec["span"]
             u = ((t - lag - t0) % 1.0) / (t1 - t0)
-            if u > 1.0:
+            if u >= 1.0:
                 continue
             up, lo, ft = (bones["%s_%s_%s" % (pair, part, side)] for part in ("upper", "lower", "foot"))
             a, b, c = (Vector((0, x.bone.tail_local.y - x.bone.head_local.y, x.bone.tail_local.z - x.bone.head_local.z)).length for x in (up, lo, ft))
@@ -276,11 +276,11 @@ def _stance(arm, clip, t, speed, root_rest):
         return
     bpy.context.view_layer.update()
     drop = 0.0
-    for up, lo, ft, a, b, hock, _, _, _ in jobs:
+    for up, lo, ft, a, b, hock, _, _, weight in jobs:
         d, reach = hock - up.head, 0.985 * (a + b)
         d.x = 0.0
-        if d.length > reach and abs(d.y) < reach:
-            drop = min(drop, hock.z + math.sqrt(reach * reach - d.y * d.y) - up.head.z)
+        if d.length > reach and abs(d.y) < reach:  # eased like the leg itself: no tug on the body as a foot lands or leaves
+            drop = min(drop, weight * (hock.z + math.sqrt(reach * reach - d.y * d.y) - up.head.z))
     if drop < 0.0:
         bones["root"].location = bones["root"].location + root_rest.inverted() @ Vector((0, 0, drop))
         bpy.context.view_layer.update()
