@@ -284,6 +284,10 @@ wg `outfit` w `visuals.json` (nazwy węzłów = nazwy części z wielkiej litery
 Warianty ubioru i bronie (D-320): nowy element to wiersze w `gear` z własną nazwą (= węzeł w `.glb`) i wpis w `slots`;
 zestaw pokazowy bez arkusza ma klucz `None` w `sets` (tylko rysowany). Opaska `band` musi objąć co najmniej dwa
 pierścienie ręki (min. ok. 14 px), inaczej `tube` się wywraca. Kolce i zęby pod futrem/tkaniną giną: wysuń je przed warstwę.
+Człowiek i zbroje (gracz, D-331): arkusze zbroi z Gemini wychodzą w pozie A mimo prośby o T, więc mierz tylko arkusz ciała, a zbroje ustawiaj na jego wymiarach.
+Na ciele z włosami czaszkę wpisuj ręcznie (obrys minus ok. 4 px), włosy to `cowl`. Twarz człowieka: `by_hand` (oczy za małe na szukanie po kolorze).
+Hełm, kaptur, włosy: `cowl` z poziomami `(py, pół łuku, grubość)`; 180 = dookoła, mniej = otwarte z przodu. Skórę pod ubraniem wydziel (`under`), inaczej komplet przekracza budżet.
+Arkusz `--render` rób osobnym uruchomieniem, nie razem z `--anims`/`--movie` (zostaje po nich płaszczyzna w kadrze).
 
 ## 6. Po wszystkim
 

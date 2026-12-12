@@ -137,6 +137,8 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
     - [x] Goblin: ostrze od ciała, palce zaciśnięte na broni, tkanina idąca za nogami, ciemniejszy w grze (D-324)
     - [x] Goblin: przycięcie trójkątów do budżetu 5000 (D-326)
     - [x] Goblin: stopy przypięte do ziemi w chodzie i biegu (D-329)
+    - [x] Postać gracza z kodu, próba: ciało, włosy i trzy komplety zbroi po 4 części (skóra, płyty, szata), postój, chód, bieg (D-331)
+    - [ ] Postać gracza z kodu w grze zamiast dotychczasowego modelu (decyzja autora po próbie)
     - [ ] Wspólny szkielet czworonoga i animacje (spoczynek, chód, bieg, atak, trafienie, śmierć)
       - [x] Szkielet z generatora i klipy z tabel (`animal_rig.py`, `animal_clips.py`), zając T1: postój, kicanie, bieg, trafienie, śmierć; zabite zwierzę leży 6 s (D-314)
       - [x] Narzędzie sprawdzania animacji (`animal_check.py`: kontakt stóp, poślizg, wyprost nóg, stawy, skóra) i przypinanie stóp do ziemi; bieg i kicanie zająca poprawione (D-315)

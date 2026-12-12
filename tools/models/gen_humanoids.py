@@ -324,31 +324,38 @@ def ring_points(st, angles, profile, grow):
     return out
 
 
-def drape(b, tops, lengths, colors, bone, rows=3, flare=0.0, wave=0.0, lean=0.0, thick=0.007, ring=False):
+def drape(b, tops, lengths, colors, bone, rows=3, flare=0.0, wave=0.0, lean=0.0, thick=0.007, ring=False, hem=None, bow=0.0, oval=1.0,
+          hem_size=None, edge=None):
     """Cloth hanging from a line on the body: tops = [(point, outward direction)] along its upper edge,
     lengths = how far each column hangs (uneven lengths are the ragged hem). Columns swing out and in by
     `wave` (folds, growing towards the hem), flare pushes the hem out (a skirt), lean pulls it in towards the
-    legs. A closed shell with an inner side, so it has a back from every view. colors: (ridge, valley)."""
+    legs. A closed shell with an inner side, so it has a back from every view. colors: (ridge, valley).
+    hem: the lowest row's colour (a trim), hem_size its share of the length; edge: the colour of the two end
+    columns (the trim of an opening). bow: the flare comes early (a mantle lying on the shoulders); oval: share
+    of the flare that goes to the front and back (a mantle reaches further over the shoulders than over the chest)."""
     cols = len(tops)
     outer, inner = [], []
     for i, ((p, d), length) in enumerate(zip(tops, lengths)):
         fold = wave if i % 2 else -wave
         oc, ic = [], []
+        wide = flare * (1.0 - (1.0 - oval) * abs(d.y))
         for j in range(rows + 1):
-            t = j / rows
-            q = p + d * ((flare + fold - lean) * t) - Vector((0, 0, length * t))
+            t = j / rows if hem is None or hem_size is None else 1.0 if j == rows else j / (rows - 1) * (1.0 - hem_size)
+            q = p + d * ((wide * (t ** (1.0 / (1.0 + bow))) + (fold - lean) * t)) - Vector((0, 0, length * t))
             oc.append(b.bm.verts.new(q))
             ic.append(b.bm.verts.new(q - d * (thick * (1 - 0.6 * t))))
         outer.append(oc)
         inner.append(ic)
-    groups = [[], []]
+    groups = [[], [], [], []]
     for i in range(cols if ring else cols - 1):
         k = (i + 1) % cols
-        g = groups[i % 2]
+        ends = edge is not None and not ring and i in (0, cols - 2)
         for j in range(rows):
+            g = groups[2] if hem is not None and j == rows - 1 else groups[3] if ends else groups[i % 2]
             g += [b.bm.faces.new((outer[i][j], outer[k][j], outer[k][j + 1])), b.bm.faces.new((outer[i][j], outer[k][j + 1], outer[i][j + 1])),
                   b.bm.faces.new((inner[i][j], inner[k][j + 1], inner[k][j])), b.bm.faces.new((inner[i][j], inner[i][j + 1], inner[k][j + 1]))]
         for j in (0, rows):
+            g = groups[2] if hem is not None and j == rows else groups[i % 2]
             g += [b.bm.faces.new((outer[i][j], inner[i][j], inner[k][j])), b.bm.faces.new((outer[i][j], inner[k][j], outer[k][j]))]
     if not ring:
         for i in (0, cols - 1):
@@ -356,6 +363,49 @@ def drape(b, tops, lengths, colors, bone, rows=3, flare=0.0, wave=0.0, lean=0.0,
                 groups[0] += [b.bm.faces.new((outer[i][j], outer[i][j + 1], inner[i][j + 1])), b.bm.faces.new((outer[i][j], inner[i][j + 1], inner[i][j]))]
     b._tag(groups[0], colors[0], bone)
     b._tag(groups[1], colors[1], bone)
+    if groups[2]:
+        b._tag(groups[2], hem, bone)
+    if groups[3]:
+        b._tag(groups[3], edge, bone)
+
+
+def cowl(b, stations, levels, cols, color, profile_of, centre=90.0, tip=None, sink=0.004, mirror=False):
+    """A shell over part of a skin's rings: hair, an open-faced helmet, a hood. levels = [(height in metres,
+    half arc in degrees, thickness in metres)] from the lowest up: at each height the shell covers the ring
+    from `centre` (90 = the back) that far to both sides (180 = all round). tip: the crown is closed by a
+    point that much above the last ring. The inner side lies `sink` under the skin, so nothing shows through."""
+    outer, inner, bones = [], [], []
+    for height, half, grow in levels:
+        st = cut(stations, height)
+        angles = [centre - half + 2 * half * i / (cols - 1) for i in range(cols)]
+        shape = profile_of.get(st["bone"]) if profile_of else None
+        outer.append([b.bm.verts.new(p) for p, _ in ring_points(st, angles, shape, grow)])
+        inner.append([b.bm.verts.new(p) for p, _ in ring_points(st, angles, shape, -sink)])
+        bones.append(st["bone"])
+    last = cut(stations, levels[-1][0])
+    for i in range(len(levels) - 1):
+        faces = []
+        for j in range(cols - 1):
+            for ring, flip in ((outer, False), (inner, True)):
+                quad = [ring[i][j], ring[i][j + 1], ring[i + 1][j + 1], ring[i + 1][j]]
+                quad = quad[::-1] if flip else quad
+                faces += [b.bm.faces.new((quad[0], quad[1], quad[2])), b.bm.faces.new((quad[0], quad[2], quad[3]))]
+        for j in (0, cols - 1):  # the two ends of the arc
+            faces += [b.bm.faces.new((outer[i][j], inner[i][j], inner[i + 1][j])), b.bm.faces.new((outer[i][j], inner[i + 1][j], outer[i + 1][j]))]
+        b._tag(faces, color, bones[i])
+    faces = []
+    for j in range(cols - 1):
+        faces += [b.bm.faces.new((outer[0][j], inner[0][j], inner[0][j + 1])), b.bm.faces.new((outer[0][j], inner[0][j + 1], outer[0][j + 1]))]
+        if tip is None:
+            faces += [b.bm.faces.new((outer[-1][j], inner[-1][j + 1], inner[-1][j])), b.bm.faces.new((outer[-1][j], outer[-1][j + 1], inner[-1][j + 1]))]
+    if tip is not None:
+        c = mid(last)
+        top, low = b.bm.verts.new(c + Vector((0, 0, tip))), b.bm.verts.new(c - Vector((0, 0, sink)))
+        for j in range(cols - 1):
+            faces += [b.bm.faces.new((top, outer[-1][j], outer[-1][j + 1])), b.bm.faces.new((low, inner[-1][j + 1], inner[-1][j]))]
+        faces += [b.bm.faces.new((top, low, outer[-1][0])), b.bm.faces.new((low, inner[-1][0], outer[-1][0])),
+                  b.bm.faces.new((top, outer[-1][-1], low)), b.bm.faces.new((low, outer[-1][-1], inner[-1][-1]))]
+    b._tag(faces, color, bones[-1])
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -414,6 +464,10 @@ def measure_face(spec, refs, sheet, images):
     ref = refs.get("b")
     if not ref:
         return out, "face: hand numbers"
+    if "pupil" in face:
+        out["pupil"] = tuple(v * k for v in face["pupil"])
+    if face.get("by_hand"):  # features too small to find by colour (a human's eyes): only the side outline is read
+        return out, "face: hand numbers, %s read from sheet B" % ", ".join(outline_of(spec, ref, sheet, out, z))
     found = []
     view = ref.views["front"]
     x0, y0 = ref.at("front", (0.0, 0.0, 0.0))
@@ -565,21 +619,9 @@ def measure_face(spec, refs, sheet, images):
         out["nose_rows"] = sorted((up(y), max(origin[0] - left, right - origin[0]) * s) for y, left, right in g["rows"])
         out["nose"] = (max(r[1] for r in out["nose_rows"]), up(g["y0"]), up(g["y1"]))
         found.append("nose")
-    # The nose's tip: the foremost point of the side silhouette between the eyes and the mouth.
+    found += outline_of(spec, ref, sheet, out, z)
     side = ref.views["side"]
-    rows = range(int(side.y1 - out["eye"][1] / side.mpp), int(side.y1 - out["tusk"][1] / side.mpp))
-    firsts = [(int(np.argmax(ref.mask[y, side.x0:side.x1])) + side.x0, y) for y in rows if ref.mask[y, side.x0:side.x1].any()]
-    if firsts:
-        x, y = min(firsts)
-        out["tip"] = (x / scale, y / scale)
-        found.append("nose tip")
-    # The face's front line: the foremost point of the side silhouette on every row of the face.
     top, low = (int(side.y1 - z(py) / side.mpp) for py in face["rows"])
-    line = [((side.y1 - y) * side.mpp, (int(np.argmax(ref.mask[y, side.x0:side.x1])) + side.x0 - spec["sheet"][0] * scale) * side.mpp)
-            for y in range(top, low) if ref.mask[y, side.x0:side.x1].any()]
-    if len(line) > 8:
-        out["profile"] = sorted(line)
-        found.append("profile")
     # A drooping nose: rows under the tip where background shows between the hanging tip and the face.
     hang, off = [], spec["sheet"][0] * scale
     for y in range(int(out["tip"][1] * scale), low):
@@ -600,6 +642,28 @@ def measure_face(spec, refs, sheet, images):
     out["judge"] = {"img": img, "box": box, "s": s, "origin": origin, "zero": zero, "eyes": eyes, "tusks": tusks, "nose": nose[0] if nose else None,
                     "brows": brows if out["brow"] else None}
     return out, "face: %s read from sheet %s" % (", ".join(found), name)
+
+
+def outline_of(spec, ref, sheet, out, z):
+    """The nose's tip and the face's front line from the side silhouette, written into `out`."""
+    found, face = [], spec["face"]
+    scale = ref.img.shape[1] / 2000.0
+    # The nose's tip: the foremost point of the side silhouette between the eyes and the mouth.
+    side = ref.views["side"]
+    rows = range(int(side.y1 - out["eye"][1] / side.mpp), int(side.y1 - out["tusk"][1] / side.mpp))
+    firsts = [(int(np.argmax(ref.mask[y, side.x0:side.x1])) + side.x0, y) for y in rows if ref.mask[y, side.x0:side.x1].any()]
+    if firsts:
+        x, y = min(firsts)
+        out["tip"] = (x / scale, y / scale)
+        found.append("nose tip")
+    # The face's front line: the foremost point of the side silhouette on every row of the face.
+    top, low = (int(side.y1 - z(py) / side.mpp) for py in face["rows"])
+    line = [((side.y1 - y) * side.mpp, (int(np.argmax(ref.mask[y, side.x0:side.x1])) + side.x0 - spec["sheet"][0] * scale) * side.mpp)
+            for y in range(top, low) if ref.mask[y, side.x0:side.x1].any()]
+    if len(line) > 8:
+        out["profile"] = sorted(line)
+        found.append("profile")
+    return found
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -830,7 +894,7 @@ def face_patch(b, tree, feat, style, pal, skin, k, x0):
                 key = ("nose", 2)
             elif j == j_mouth - 1 and side >= 1:
                 key = ("mouth", 4)
-            elif j == j_brow - 1 and side in (1, 2):  # under the ridge, over the eye
+            elif (j == j_brow - 1 or (style.get("brow_fill") and j < j_brow and zs[j] > zc - band - 0.5 * k)) and side in (1, 2):  # under the ridge, over the eye
                 key = ("shade", 5)
             else:
                 key = (None, 0)
@@ -972,7 +1036,7 @@ def humanoid(spec, refs=None, images=None, adjust=None):
     feat["mouth_half"] = (line["half"] if line else feat["mouth_half"]) * adj["mouth"][1]
     feat["mouth_drop"] = line["drop"] if line else 0.0
     feat["nose_gain"], feat["profile_gain"] = adj["nose"], adj["profile"]
-    line = feat.get("brow") or {"z": feat["eye"][1] + style["brow_at"] * feat["eye"][3], "in": 0.0, "out": 0.0, "t": 0.9 * feat["eye"][3], "reach": 1.2 * feat["eye"][2]}
+    line = feat.get("brow") or {"z": feat["eye"][1] + style["brow_at"] * feat["eye"][3], "in": 0.0, "out": 0.0, "t": style["brow_t"] * k if "brow_t" in style else 0.9 * feat["eye"][3], "reach": 1.2 * feat["eye"][2]}
     feat["brow_line"] = dict(line, z=line["z"] + adj["brow"][0], t=max(1.7 * k, line["t"] * adj["brow"][1]))
     b.feat = feat
     surface = face_patch(b, tree, feat, style, pal, skin, k, x0)
@@ -1029,7 +1093,7 @@ def humanoid(spec, refs=None, images=None, adjust=None):
         b.mark = 0
 
     # Pieces: the bare body's own cloth, then the gear
-    skins = {"trunk": trunk, "leg": leg}
+    skins = {"trunk": trunk, "leg": leg, "foot": foot}
     read = 0
     tuned = (adjust or {}).get("gear", {})
     for piece in spec["bare"] + spec["gear"]:
@@ -1060,12 +1124,22 @@ def humanoid(spec, refs=None, images=None, adjust=None):
             for mirror, s in both:
                 read += layer(b, skins[piece["on"]], lo, hi, piece["grow"], col(piece["color"]), gear_ref if piece.get("read") else None,
                               flare=piece.get("flare", 0.0), lift=piece.get("lift", 0.0), hw=piece["hw"] * k if "hw" in piece else None,
-                              cap=piece.get("cap", 0.05), n=12 if piece["on"] == "trunk" else 10, mirror=mirror, suffix=s,
+                              cap=piece.get("cap", 0.05), n=12 if piece["on"] == "trunk" else 8 if piece["on"] == "foot" else 10, mirror=mirror, suffix=s,
                               profiles=shapes if piece["on"] == "trunk" else None)
-        elif kind == "band":  # over the arm between two sideways distances
+        elif kind == "band":  # over the arm between two sideways distances; grow (a, b): wider towards the hand (a sleeve)
             rings = [x for x in arm if piece["lat"][0] * k <= x["c"].x <= piece["lat"][1] * k]
+            grow = piece["grow"]
+            if isinstance(grow, tuple):
+                span = max(1e-6, rings[-1]["c"].x - rings[0]["c"].x)
+                wide = [(grow[0] + (grow[1] - grow[0]) * (x["c"].x - rings[0]["c"].x) / span) * k for x in rings]
+                rings = [dict(x, ru=x["ru"] + g, rd=x["rd"] + g * piece.get("hang", 1.0), ry=x["ry"] + g) for x, g in zip(rings, wide)]
+                grow = 0.0
             for mirror, s in both:
-                tube(b, rings, col(piece["color"]), s, n=8, mirror=mirror, cap=0.05, grow=piece["grow"] * k)
+                tube(b, rings, col(piece["color"]), s, n=8, mirror=mirror, cap=piece.get("cap", 0.05), grow=grow * k)
+        elif kind == "cowl":  # levels: [(py, half arc in degrees, thickness px)] from the lowest up
+            levels = [(z(py), half, grow * k) for py, half, grow in piece["levels"]]
+            cowl(b, skins[piece["on"]], levels, piece.get("cols", 12), col(piece["color"]), shapes if piece["on"] == "trunk" else None,
+                 centre=piece.get("centre", 90.0), tip=piece["tip"] * k if "tip" in piece else None)
         elif kind == "drape":
             st = cut(trunk, z(piece["py"]))
             centre, half = piece.get("arc", (0, 180))
@@ -1080,7 +1154,9 @@ def humanoid(spec, refs=None, images=None, adjust=None):
                 torn = 1 - piece.get("ragged", 0.0) * (b.rng.random() if i % 2 else 0.25 * b.rng.random())
                 lengths.append(piece["length"] * k * shape * torn)
             drape(b, tops, lengths, (col(piece["color"]), col(piece["fold"])), piece.get("bone", "hips"), rows=piece.get("rows", 3), flare=piece.get("flare", 0.0),
-                  wave=piece.get("wave", 0.0), lean=piece.get("lean", 0.0), ring=ring)
+                  wave=piece.get("wave", 0.0), lean=piece.get("lean", 0.0), ring=ring, hem=col(piece["hem"]) if "hem" in piece else None,
+                  bow=piece.get("bow", 0.0), oval=piece.get("oval", 1.0), hem_size=piece.get("hem_size"),
+                  edge=col(piece["edge"]) if "edge" in piece else None)
         elif kind == "plate":
             pts = piece["pts"]
             if piece["face"] == "side":  # points in side-view pixels, on the body's side
@@ -1113,6 +1189,12 @@ def humanoid(spec, refs=None, images=None, adjust=None):
                 half = normal * (piece["thick"] * k / 2)
                 plate(b, [q + half for q in pts], -2 * half, col(piece["color"]), piece["bone"] + (s if piece["bone"] + s in ga.BONES else ""))
     b.tag_now = 0
+    if spec.get("under"):  # what clothes cover is a piece of its own: the game hides it under them
+        b.part(spec["under"]["name"])
+        hidden = {i for i, n in enumerate(ga.BONES) if (n[:-2] if n.endswith(("_l", "_r")) else n) in spec["under"]["bones"]}
+        for f in b.bm.faces:
+            if f[b.piece] == 0 and f[b.bone] in hidden:
+                f[b.piece] = b.now
     b.notes.append("gear: %d thicknesses read from the dressed sheet" % read)
     b.notes.append("pieces: " + ", ".join(b.pieces))
     return b
@@ -1766,7 +1848,214 @@ def goblin_spec():
     }
 
 
-HUMANOIDS = {"goblin": goblin_spec}
+def player_spec():
+    """The player's hero (ref_humanoid_gracz_b / _c.jpg) and three sets of armour, a piece for each of the game's
+    slots (head, chest, hands, feet). The dressed sheets (ref_humanoid_gracz_a_*.jpg, _d_*.jpg) stand with
+    lowered arms, so nothing is measured on them: the pieces are set by eye on the body's own numbers."""
+    def skin(pal, z, k):
+        return lambda c, n: pal["skin_light"] if n.z > 0.55 else pal["skin_dark"] if n.z < -0.45 else pal["skin"]
+
+    def strap(py, bone):
+        return [{"name": "chest_leather", "kind": "rod", "pts": [(-21, py, 7, 3.2), (21, py, 7, 3.2)], "color": "leather_dark", "bone": bone},
+                {"name": "chest_leather", "kind": "plate", "face": "front", "pts": [(-7, py - 7), (7, py - 7), (7, py + 7), (-7, py + 7)], "out": 9, "thick": 3,
+                 "color": "iron", "bone": bone}]
+
+    thumb = [(742, 247, 245), (728, 252, 258), (718, 257, 268)]
+    return {
+        "sheets": {"b": "concept-art/referencje/ref_humanoid_gracz_b.jpg", "c": "concept-art/referencje/ref_humanoid_gracz_c.jpg"},
+        "sheet": (750, 0.0026),  # 1.8 m tall
+        "ground": 782.0,
+        "columns": {"b": [(0, 670), (670, 830), (830, 1490), (1490, 2000)]},
+        "blank": {"b": [(1350, 330, 1490, 560)]},  # the top view's hand under the back view's
+        "head": ((690, 88), (800, 198)),
+        "pal": {
+            "skin": "dba47e", "skin_light": "e6b78e", "skin_dark": ("=skin", 0.86), "shade": "4a3024", "cheek": ("=skin", 1.04), "nose": "dfa880",
+            "mouth": "a9705a", "eye": "e6ddd0", "pupil": "4a2f1f", "tooth": "e6dcb8", "ear_in": ("=skin", 0.84),
+            "hair": "664630", "shorts": "645649", "cloth": "5a4c41", "iron": "6e6f72",
+            "leather": "88563a", "leather_dark": "6a4633", "leather_light": "a26c48", "glove": "70482f",
+            "steel": "98a0a4", "steel_light": "bcc3c6", "steel_dark": "6f767b", "strap": "785845",
+            "robe": "3f547a", "robe_light": "4c648c", "robe_dark": "344566", "sand": "c3ad89", "sand_dark": "a18e6d", "bronze": "b08a45",
+        },
+        "skin": skin,
+        "shapes": {"head": boxy(2.4), "chest": boxy(2.6), "spine": boxy(2.4), "hips": boxy(2.4)},
+        "spacing": {"hips": 17, "spine": 17, "chest": 17, "neck": 10, "head": 9, "leg_upper": 18, "leg_lower": 15, "foot": 14},
+        "tolerance": {"hips": 3.0, "spine": 3.0, "chest": 3.0, "neck": 2.5, "head": 2.0, "leg_upper": 3.0, "leg_lower": 2.5, "foot": 2.5},
+        "joint": 7,
+        # Hips to the top of the head: [px, py, half width, back, front, flags, bone]. The head is the bald skull
+        # (the sheet's outline minus the hair), by hand.
+        "trunk": [
+            [746, 486, 50, 30, 30, "", "hips"],
+            [748, 462, 74, 44, 44, "tbx", "hips"],
+            [748, 430, 70, 49, 49, "tbx", "hips"],
+            [743, 395, 63, 45, 45, "tbx", "spine"],
+            [741, 360, 58, 41, 41, "tbx", "spine"],
+            [743, 330, 60, 44, 44, "tbx", "spine"],
+            [747, 300, 71, 50, 50, "tbx", "chest"],
+            [752, 272, 78, 52, 51, "tb", "chest"],
+            [757, 246, 76, 44, 42, "", "chest"],
+            [760, 224, 56, 33, 30, "", "chest"],
+            [759, 212, 30, 29, 28, "", "neck"],
+            [757, 200, 27, 27, 27, "tb", "neck"],
+            [744, 193, 22, 33, 33, "", "head"],
+            [742, 186, 26, 36, 36, "", "head"],
+            [741, 176, 28, 36, 38, "", "head"],
+            [740, 164, 30, 37, 39, "", "head"],
+            [741.5, 152, 30, 41, 40.5, "", "head"],
+            [744.5, 140, 30.5, 42, 42.5, "", "head"],
+            [745, 128, 30.5, 40.5, 41, "", "head"],
+            [745, 116, 29, 38.5, 39, "", "head"],
+            [744.5, 108, 26, 33, 33.5, "", "head"],
+            [745.5, 100, 19, 24, 23.5, "", "head"],
+            [746, 95.5, 9, 11, 11, "", "head"],
+        ],
+        # Hip to ankle: [px, py, half width, front, back, flags, bone, sideways]
+        "leg": [
+            [746, 466, 35, 36, 36, "", "leg_upper", 40],
+            [747, 540, 30, 32, 33, "tbx", "leg_upper", 45],
+            [749, 585, 24, 26, 26, "tbx", "leg_lower", 46],
+            [764, 632, 26, 26, 30, "tbx", "leg_lower", 51],
+            [766, 690, 19, 21, 21, "tbx", "leg_lower", 54],
+            [766, 735, 18, 20, 20, "tbx", "leg_lower", 55],
+            [766, 756, 18, 20, 20, "", "leg_lower", 55],
+        ],
+        # Heel to toes, one shape: [px, height above the ground, half width, up, down, flags, bone, sideways]
+        "foot": [
+            [789, 14, 14, 12, 14, "", "foot", 55],
+            [768, 22, 19, 22, 22, "", "foot", 55],
+            [740, 16, 21, 15, 16, "t", "foot", 57],
+            [712, 11, 23, 10, 11, "t", "foot", 60],
+            [692, 8, 22, 7, 8, "", "foot", 62],
+            [684, 7, 18, 5, 6, "", "foot", 62],
+        ],
+        # Shoulder to fingertips: [sideways px, py, side-view px, radius up, down, front-back, flags, bone]
+        "arm": [
+            [62, 243, 758, 26, 26, 24, "", "arm_upper"],
+            [89, 238, 758, 28, 27, 25, "", "arm_upper"],
+            [113, 243, 757, 22, 22, 21, "v", "arm_upper"],
+            [137, 243, 757, 19.5, 19.5, 19, "v", "arm_upper"],
+            [152, 243, 756, 18.5, 18.5, 18, "v", "arm_lower"],
+            [173, 243, 755, 23, 23, 20, "v", "arm_lower"],
+            [200, 242, 754, 18, 18, 16, "v", "arm_lower"],
+            [226, 242, 753, 12.5, 12.5, 14, "v", "arm_lower"],
+            [236, 243, 753, 9, 9, 16, "", "hand"],
+            [255, 244, 752, 8, 8, 20, "", "hand"],
+            [272, 245, 752, 7, 7, 20, "", "fingers"],
+            [295, 246, 752, 6, 6, 18, "", "fingers"],
+            [311, 247, 752, 4, 4, 12, "", "fingers"],
+        ],
+        "hand": {"thumb": [q + (r,) for q, r in zip(thumb, (7.0, 6.0, 4.5))]},
+        "ear": {"base": (753, 168, 28), "tip": (757, 141, 33), "facing": (1.0, -0.45, 0.0), "width": 13, "depth": 5,
+                "colors": {"back": "skin", "rim": "skin", "inside": "ear_in", "tip": "skin"},
+                "shape": [(0.0, 0.45), (0.2, 0.7), (0.5, 0.95), (0.8, 1.0), (1.0, 0.55)]},
+        "face": {
+            "by_hand": True, "tusks": False, "paint": False,
+            # pixels of the side sheet: eye (sideways, py, half width, half height), "tusk" places the mouth (its half width / 1.75,
+            # py of the line + 1.5), nose (half width, py of the bridge, py of its underside), its tip, the iris
+            "eye": (14.7, 147, 6.2, 3.0), "tusk": (7.2, 174.5, 172, 1.0), "nose": (7.5, 150, 167), "tip": (695, 165), "pupil": (0.0, 0.0, 2.7),
+            "slant": 0.0, "eye_size": 1.0, "lash": 0.7,
+            "half": 27, "rows": (126, 196), "step": 4.5, "brow": 2.0, "brow_at": 3.3, "brow_t": 4.6, "brow_fill": True, "cheek": 1.5, "merge": 10,
+            "profile": [(126, 704), (136, 701), (144, 703), (152, 700), (160, 696), (164, 694), (168, 697), (172, 702), (180, 704), (188, 705), (196, 708)],
+        },
+        "under": {"name": "skin", "bones": ["hips", "spine", "chest", "arm_upper", "arm_lower", "leg_upper", "leg_lower"]},
+        "bare": [
+            {"name": "shorts", "kind": "layer", "on": "trunk", "py": (494, 388), "grow": 0.007, "color": "shorts"},
+            {"name": "shorts", "kind": "layer", "on": "leg", "py": (508, 462), "grow": 0.008, "color": "shorts", "mirror": True},
+            {"name": "hair", "kind": "cowl", "on": "trunk", "cols": 13, "tip": 8, "color": "hair",
+             "levels": [(174, 46, 3), (160, 62, 3.5), (146, 70, 4), (141, 112, 4), (124, 118, 4.5), (119, 180, 5.5), (108, 180, 4.5), (98, 180, 4)]},
+        ],
+        "gear": [
+            # what is worn under every armour
+            {"name": "undercloth", "kind": "layer", "on": "trunk", "py": (480, 204), "grow": 0.005, "color": "cloth"},
+            {"name": "undercloth", "kind": "band", "lat": (60, 234), "grow": 1.8, "color": "cloth", "mirror": True},
+            {"name": "undercloth", "kind": "layer", "on": "leg", "py": (746, 466), "grow": 0.005, "color": "cloth", "mirror": True},
+            # --- leather
+            {"name": "head_leather", "kind": "cowl", "on": "trunk", "cols": 13, "tip": 10, "color": "leather",
+             "levels": [(188, 100, 5.5), (150, 104, 6), (134, 108, 6.5), (131, 180, 6.5), (112, 180, 6.5), (99, 180, 6)]},
+            {"name": "head_leather", "kind": "cowl", "on": "trunk", "cols": 13, "color": "leather_light", "levels": [(135, 180, 9.5), (124, 180, 9.5)]},
+            {"name": "head_leather", "kind": "layer", "on": "trunk", "py": (124, 95), "grow": 0.021, "lift": 0.006, "hw": 4, "color": "leather_dark", "cap": 0.4},
+            {"name": "chest_leather", "kind": "layer", "on": "trunk", "py": (410, 218), "grow": 0.013, "color": "leather", "cap": 0.12},
+            {"name": "chest_leather", "kind": "layer", "on": "trunk", "py": (218, 201), "grow": 0.012, "color": "leather_dark"},
+            {"name": "chest_leather", "kind": "drape", "py": 404, "grow": 0.016, "arc": (90, 168), "cols": 12, "length": 98, "flare": 0.035, "wave": 0.004,
+             "rows": 3, "color": "leather", "fold": "leather_dark"},
+            {"name": "chest_leather", "kind": "layer", "on": "trunk", "py": (412, 394), "grow": 0.020, "color": "leather_dark"},
+            {"name": "chest_leather", "kind": "plate", "face": "front", "pts": [(-10, 392), (10, 392), (10, 414), (-10, 414)], "out": 10, "thick": 3,
+             "color": "iron", "bone": "spine"},
+            {"name": "chest_leather", "kind": "pauldron", "at": (758, 226, 90), "axis": (0.45, 0, 0.9), "along": 36, "across": 42, "height": 9,
+             "colors": ("leather_dark", "leather", "leather_light", "leather_dark"), "bone": "arm_upper", "mirror": True},
+            {"name": "chest_leather", "kind": "band", "lat": (62, 128), "grow": 4.5, "color": "leather", "mirror": True},
+            {"name": "chest_leather", "kind": "band", "lat": (112, 130), "grow": 6.0, "color": "leather_dark", "mirror": True},
+        ] + strap(292, "chest") + strap(338, "spine") + [
+            {"name": "hands_leather", "kind": "band", "lat": (186, 313), "grow": 2.5, "color": "glove", "mirror": True, "cap": 0.6},
+            {"name": "hands_leather", "kind": "band", "lat": (186, 232), "grow": 6.5, "color": "leather", "mirror": True},
+            {"name": "hands_leather", "kind": "band", "lat": (210, 232), "grow": 8.0, "color": "leather_dark", "mirror": True},
+            {"name": "hands_leather", "kind": "stick", "pts": [q + (r,) for q, r in zip(thumb, (9.5, 8.5, 7.0))], "color": "glove", "bone": "thumb", "mirror": True},
+            {"name": "feet_leather", "kind": "layer", "on": "leg", "py": (756, 612), "grow": 0.011, "color": "leather", "mirror": True},
+            {"name": "feet_leather", "kind": "layer", "on": "leg", "py": (634, 606), "grow": 0.021, "color": "leather_light", "mirror": True},
+            {"name": "feet_leather", "kind": "layer", "on": "foot", "py": (782, 730), "grow": 0.010, "color": "leather_dark", "mirror": True, "cap": 0.6},
+            # --- plate
+            {"name": "head_plate", "kind": "cowl", "on": "trunk", "cols": 13, "tip": 10, "color": "steel",
+             "levels": [(194, 70, 12), (184, 112, 7), (150, 112, 6.5), (136, 110, 6.5), (133, 180, 7), (112, 180, 6.5), (99, 180, 6)]},
+            {"name": "head_plate", "kind": "layer", "on": "trunk", "py": (128, 95), "grow": 0.024, "lift": 0.006, "hw": 4, "color": "steel_light", "cap": 0.4},
+            {"name": "head_plate", "kind": "slab", "pts": [(704, 125, -15), (689, 133, 0), (704, 125, 15), (714, 118, 0)], "thick": 4, "color": "steel_dark", "bone": "head"},
+            {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (392, 224), "grow": 0.020, "color": "steel", "cap": 0.12},
+            {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (224, 203), "grow": 0.013, "color": "steel_dark"},
+            {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (396, 384), "grow": 0.025, "color": "steel_dark"},
+            {"name": "chest_plate", "kind": "rod", "pts": [(0, 252, 10, 3.5), (0, 305, 12, 5.0), (0, 380, 10, 3.5)], "color": "steel_light", "bone": "chest"},
+            {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (414, 396), "grow": 0.024, "color": "strap"},
+            {"name": "chest_plate", "kind": "plate", "face": "front", "pts": [(-9, 395), (9, 395), (9, 415), (-9, 415)], "out": 12, "thick": 3,
+             "color": "iron", "bone": "spine"},
+            {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (436, 412), "grow": 0.027, "color": "steel"},
+            {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (458, 432), "grow": 0.032, "color": "steel_dark"},
+            {"name": "chest_plate", "kind": "drape", "py": 452, "grow": 0.036, "arc": (90, 164), "cols": 13, "length": 46, "flare": 0.010, "rows": 1,
+             "color": "steel", "fold": "steel_dark"},
+            {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (392, 340), "grow": 0.024, "color": "steel_light"},
+            {"name": "chest_plate", "kind": "pauldron", "at": (758, 224, 92), "axis": (0.5, 0, 0.87), "along": 44, "across": 50, "height": 22,
+             "colors": ("steel_dark", "steel", "steel_light", "steel_dark"), "bone": "arm_upper", "mirror": True},
+            {"name": "chest_plate", "kind": "pauldron", "at": (758, 238, 120), "axis": (0.8, 0, 0.6), "along": 30, "across": 44, "height": 12,
+             "colors": ("steel_dark", "steel", "steel", "steel_dark"), "bone": "arm_upper", "mirror": True},
+            {"name": "chest_plate", "kind": "band", "lat": (110, 142), "grow": 5.0, "color": "steel", "mirror": True},
+            {"name": "chest_plate", "kind": "band", "lat": (138, 164), "grow": 8.5, "color": "steel_light", "mirror": True},
+            {"name": "hands_plate", "kind": "band", "lat": (184, 234), "grow": 6.0, "color": "steel", "mirror": True},
+            {"name": "hands_plate", "kind": "band", "lat": (184, 204), "grow": 9.5, "color": "steel_dark", "mirror": True},
+            {"name": "hands_plate", "kind": "band", "lat": (230, 313), "grow": 3.2, "color": "steel_light", "mirror": True, "cap": 0.6},
+            {"name": "hands_plate", "kind": "stick", "pts": [q + (r,) for q, r in zip(thumb, (10.0, 9.0, 7.5))], "color": "steel", "bone": "thumb", "mirror": True},
+            {"name": "feet_plate", "kind": "layer", "on": "leg", "py": (756, 606), "grow": 0.012, "color": "steel", "mirror": True},
+            {"name": "feet_plate", "kind": "layer", "on": "leg", "py": (618, 556), "grow": 0.026, "color": "steel_light", "mirror": True, "cap": 0.25},
+            {"name": "feet_plate", "kind": "layer", "on": "foot", "py": (782, 730), "grow": 0.011, "color": "steel_dark", "mirror": True, "cap": 0.6},
+            # --- robe
+            {"name": "head_robe", "kind": "cowl", "on": "trunk", "cols": 13, "tip": 20, "color": "robe_light",
+             "levels": [(200, 134, 15), (186, 140, 14), (150, 143, 13), (131, 147, 13), (123, 180, 14), (106, 180, 13), (97, 180, 11)]},
+            {"name": "head_robe", "kind": "drape", "py": 207, "grow": 0.016, "cols": 12, "length": 62, "flare": 0.22, "bow": 1.2, "oval": 0.45, "rows": 3,
+             "color": "robe_light", "fold": "robe", "hem": "sand", "hem_size": 0.22, "bone": "chest"},
+            {"name": "chest_robe", "kind": "layer", "on": "trunk", "py": (480, 214), "grow": 0.013, "color": "robe", "cap": 0.1},
+            {"name": "chest_robe", "kind": "band", "lat": (62, 222), "grow": (4.0, 15.0), "hang": 1.6, "color": "robe", "mirror": True},
+            {"name": "chest_robe", "kind": "band", "lat": (203, 224), "grow": (15.5, 17.0), "hang": 1.55, "color": "sand", "mirror": True},
+            {"name": "chest_robe", "kind": "drape", "py": 406, "grow": 0.016, "arc": (90, 166), "cols": 18, "length": 250, "flare": 0.06, "wave": 0.006,
+             "rows": 5, "color": "robe", "fold": "robe_dark", "hem": "sand", "hem_size": 0.09, "edge": "sand"},
+            {"name": "chest_robe", "kind": "layer", "on": "trunk", "py": (416, 386), "grow": 0.021, "color": "sand"},
+            {"name": "chest_robe", "kind": "plate", "face": "front", "pts": [(-8, 394), (0, 389), (8, 394), (8, 406), (0, 411), (-8, 406)], "out": 11, "thick": 3,
+             "color": "bronze", "bone": "spine"},
+            {"name": "chest_robe", "kind": "plate", "face": "front", "pts": [(11, 410), (24, 410), (22, 474), (13, 474)], "out": 10, "thick": 2.5,
+             "color": "sand_dark", "bone": "hips"},
+            {"name": "hands_robe", "kind": "band", "lat": (198, 264), "grow": 2.2, "color": "sand", "mirror": True},
+            {"name": "feet_robe", "kind": "layer", "on": "leg", "py": (756, 706), "grow": 0.012, "color": "robe", "mirror": True},
+            {"name": "feet_robe", "kind": "layer", "on": "leg", "py": (730, 716), "grow": 0.018, "color": "sand", "mirror": True},
+            {"name": "feet_robe", "kind": "layer", "on": "foot", "py": (782, 730), "grow": 0.010, "color": "robe_dark", "mirror": True, "cap": 0.6},
+        ],
+        "sets": {"body": ("b", ["body", "skin", "shorts", "hair"]),
+                 "leather": (None, ["body", "undercloth", "head_leather", "chest_leather", "hands_leather", "feet_leather"]),
+                 "plate": (None, ["body", "undercloth", "head_plate", "chest_plate", "hands_plate", "feet_plate"]),
+                 "robe": (None, ["body", "undercloth", "head_robe", "chest_robe", "hands_robe", "feet_robe"])},
+        "cloth": ["chest_leather", "chest_plate", "chest_robe"],
+        "anim_set": "robe",
+        "speeds": {"run": 5.0, "walk": 1.9},  # CharacterModel.CLIP_SPEED
+        "trim": 10.0,
+        "slots": {"head": [["head_leather"], ["head_plate"], ["head_robe"]], "chest": [["chest_leather"], ["chest_plate"], ["chest_robe"]],
+                  "hands": [["hands_leather"], ["hands_plate"], ["hands_robe"]], "feet": [["feet_leather"], ["feet_plate"], ["feet_robe"]]},
+    }
+
+
+HUMANOIDS = {"goblin": goblin_spec, "player": player_spec}
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -1907,13 +2196,17 @@ def main():
         refs, images = {}, {}
         if not PLAIN:
             for key in "ba":
-                refs[key] = animal_ref.Ref(os.path.join(ROOT, spec["sheets"][key]), x0, k, order=("front", "side", "back", "top"),
-                                           columns=spec["columns"][key], blank=spec["blank"][key])
+                if key in spec["sheets"]:
+                    refs[key] = animal_ref.Ref(os.path.join(ROOT, spec["sheets"][key]), x0, k, order=("front", "side", "back", "top"),
+                                               columns=spec["columns"][key], blank=spec["blank"][key])
             if "c" in spec["sheets"]:
                 images["c"] = animal_ref.load_image(os.path.join(ROOT, spec["sheets"]["c"]))
         if COMPARE:
             os.makedirs(COMPARE, exist_ok=True)
-        builder, report, found = fit_face(spec, refs, images, path=os.path.join(COMPARE, name + "_face_diff.png") if COMPARE else None)
+        if spec["face"].get("by_hand"):  # nothing to judge the face by
+            builder, report, found = humanoid(spec, refs, images), [], {}
+        else:
+            builder, report, found = fit_face(spec, refs, images, path=os.path.join(COMPARE, name + "_face_diff.png") if COMPARE else None)
         notes = ["face " + line for line in report]
         if spec.get("judge") and refs:
             builder.bm.free()
@@ -1939,7 +2232,7 @@ def main():
             arm = humanoid_rig.rig(name.capitalize(), pts)
             loose = spec.get("loose", {})
             humanoid_rig.attach(arm, parts["body"], ga.BONES, pts)  # alone at first: the feet are set on the ground by the body
-            speeds = ga.game_speeds(name)  # the game's run and walk, model metres a second
+            speeds = spec.get("speeds") or ga.game_speeds(name)  # the game's run and walk, model metres a second
             actions = animal_rig.animate(arm, clips, speeds)
             for clip, (slide, high) in humanoid_rig.slip(arm, actions, clips, speeds).items():
                 print("%-10s %s at %.2f m/s: toe slides %.1f cm, hangs up to %.1f cm above its place" % (name, clip, speeds[clip], 100 * slide, 100 * high))

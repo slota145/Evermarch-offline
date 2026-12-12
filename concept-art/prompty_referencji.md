@@ -1719,6 +1719,9 @@ background, no ground, no scenery, no text, no labels, no numbers, no arrows, no
 
 ### ref_humanoid_gracz: postać gracza i trzy zbroje (próba)
 
+> Po próbie (D-331): arkusze zbroi wyszły z opuszczonymi rękami (poza A), mimo prośby o pozę T. Do budowy wystarczyły, ale nie da się ich mierzyć;
+> przy kolejnych zbrojach warto dopisać na początku promptu „arms exactly horizontal, as on the attached sheet” i odrzucać arkusze w pozie A.
+
 Kolejność: najpierw **ciało** (arkusz B, to ono jest bazą, bo na nim leżą wszystkie zbroje), potem zbliżenia
 ciała (C), a na końcu po jednym arkuszu na zbroję (A_skora, A_plyty, A_szata), każdy z dołączonym gotowym
 arkuszem B. Zbroje mają te same cztery części co w grze: głowa, tułów, dłonie, stopy. Lekcje z goblina wpisane
