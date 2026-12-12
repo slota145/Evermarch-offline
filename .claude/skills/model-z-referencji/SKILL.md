@@ -273,6 +273,17 @@ wysunięcie z przodu; na referencji są grubsze, niż się wydaje (promień tyki
 Pułapki: pierścień `loft` ma wierzchołki pod kątem (k+0,5), więc nie sięga dokładnie w górę/dół; `skin` ma wierzchołek
 dokładnie na linii grzbietu i brzucha. Stopa z `loft` wychodziła jak romb: skanuj ją jako część nogi.
 
+**Paczka T3–T6 (D-311): nowe zwierzę w ok. godzinę.** Autor chce zwierzęta dostawać paczką: model + porównanie
+na gałęzi roboczej, do gry wszystkie naraz. Kolejność: (1) `python3 -I tools/models/animal_propose.py <arkusz> <m/px> <katalog>`
+i obejrzyj `side.png` z siatką – punkty spisuj z siatki, nie na oko; (2) tabela dla `quadruped` (skopiuj `wolf_spec`);
+(3) `--only <zwierzę> --compare <katalog> --render <arkusz.png>` do katalogu w scratchpadzie (nie do `game/assets/animals`);
+(4) `--pack` dla skali całej paczki. Pułapki: ucho i grzywa psują odczyt grzbietu (wiersze pod nimi bez flagi `t`, wysokość z ręki);
+strefy futra z arkusza działają tylko przy wyraźnych łatach (zając, wilk) – przy jednolitej sierści z fasetowanym światłem
+daj `paint=False` i kolory z reguł; „mniej ciepłe = jasne” robiło z ciemnych nóg dzika kremowe (`light_warm` 9 wyłącza);
+noga zaczynająca się na wysokości brzucha wygląda jak doczepiony klocek – pierwszy wiersz nogi daj wysoko w tułowiu
+(bark, biodro) i górze nogi daj kolory tułowia; łapę wydłużaj kolejnym wierszem, nie promieniem (promień idzie w górę);
+w rzucie z przodu model pokazuje tylne nogi w prześwicie, referencja nie – drobny niebieski tam to nie błąd.
+
 ## 6. Po wszystkim
 
 `docs/ROADMAP.md` (odhacz), `docs/DECISIONS.md` (najwyższy numer `D-` czytaj z `origin/main` tuż przed wpisem,

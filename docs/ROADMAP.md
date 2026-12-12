@@ -130,7 +130,8 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
     - [x] Narzędzie dopasowania do referencji (D-307): kontury z rzutów, dogęszczanie pierścieni, rzutowanie kolorów, raport pokrycia; zając przerobiony jako próba
     - [x] Narzędzie v2 (D-308): ciągła skóra tułów–szyja–głowa i nogi, gęsty skan głowy, elipsa oka, kolory strefami, sprawdzian w rzucie 55°; zając przerobiony ponownie
     - [x] Jeleń T2 (D-309): model z porożem, zastępuje jelenia i łanię Quaternius, na razie bez animacji
-    - [ ] Dzik T3, wilk T4, niedźwiedź T5, żubr T6: modele
+    - [x] Narzędzie: przepis na czworonoga z tabeli, pierwszy pomiar arkusza (`animal_propose.py`), arkusz paczki (`--pack`) (D-311)
+    - [ ] Dzik T3, wilk T4, niedźwiedź T5, żubr T6: pierwsze wersje modeli gotowe na gałęzi roboczej (D-311); po uwagach autora podłączenie całej paczki do gry
     - [ ] Wspólny szkielet czworonoga i animacje (spoczynek, chód, bieg, atak, trafienie, śmierć)
 - [ ] Drzewa, skały, żyły rudy, budynki miasta i stanowiska
   - [x] Ozdoby CC0: skały (zwykłe, z mchem, śnieżne, pustynne), kamyki, powalone kłody, pniaki, krzewy, kwiaty, paprocie, grzyby, kaktusy, lilie wodne; pałki wodne z kodu przy brzegu bagien
