@@ -196,29 +196,23 @@ def berry_bush(seed):
     """A round bush: lumps of foliage with leaves sticking out and clusters of red berries."""
     rng = random.Random(seed)
     bm = bmesh.new()
-    core = V((0, 0, 0.38))
-    lumps = [(core, 0.36)]
-    for i in range(11):  # smaller lumps all over a round core make the ball bumpy, not blocky
-        z = 0.9 - i / 10 * 1.1
-        a = i * 2.39996 + rng.uniform(-0.3, 0.3)
-        q = math.sqrt(max(0.0, 1.0 - z * z))
-        lumps.append((core + V((math.cos(a) * q, math.sin(a) * q, z)) * rng.uniform(0.24, 0.3), rng.uniform(0.15, 0.2)))
-    for i, (c, r) in enumerate(lumps):
-        paint_all(bm, lump(bm, rng, c, r, 0.92, 18 if i == 0 else 10, 0.1), LEAF, rng, 0.1, 0.55, rng.uniform(0.9, 1.08))
-    for _ in range(44):  # leaves poking out of the mass
-        c, r = rng.choice(lumps)
-        d = V((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-0.1, 1))).normalized()
-        root = c + d * r * 0.86
-        for f in blade(bm, root, (d + V((0, 0, rng.uniform(-0.2, 0.3)))).normalized(), rng.uniform(0.11, 0.16), 0.085, 0.02):
-            two_sided(bm, f, LEAF, rng, d, 0.1, 0.4)
-    for _ in range(rng.choice((9, 10))):  # berry clusters on the outside
+    pal = {"dark": LEAF[0], "mid": LEAF[1], "light": LEAF[2]}
+    core = V((0, 0, 0.36))
+    lumps = [(core, 0.42)]
+    for i in range(5):  # a few cushions round a core, each shingled with leaves like a tree crown
+        a = i * math.tau / 5 + rng.uniform(-0.3, 0.3)
+        lumps.append((core + gt.polar(a, rng.uniform(0.24, 0.3), rng.uniform(-0.1, 0.16)), rng.uniform(0.2, 0.25)))
+    for c, r in lumps:
+        gt.clump(bm, rng, c, r, 1.0, pal)
+        gt.leaves(bm, rng, c, r * 0.97, int(270 * r) if r > 0.3 else int(180 * r), 1.0, pal)
+    for _ in range(rng.choice((13, 14))):  # berry clusters on the outside
         c, r = rng.choice(lumps)
         d = V((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(0.0, 0.9))).normalized()
-        at = c + d * r * 1.06
+        at = c + d * r * 1.16
         u, v = frame(d)
         for k in range(rng.choice((3, 4, 5))):
             p = at + (u * rng.uniform(-1, 1) + v * rng.uniform(-1, 1)) * 0.05 + d * rng.uniform(0.0, 0.03)
-            paint_all(bm, lump(bm, rng, p, rng.uniform(0.034, 0.044), 1.0, 6, 0.05), BERRY, rng, 0.05, 0.45)
+            paint_all(bm, lump(bm, rng, p, rng.uniform(0.04, 0.05), 1.0, 6, 0.05), BERRY, rng, 0.05, 0.45)
     return bm
 
 
@@ -366,16 +360,16 @@ def moss_boulder(seed):
     paint_all(bm, go.hull(bm, pts), ROCK, rng, 0.08, 0.55)
     for p in cap[::2]:  # the moss: soft cushions on the upper faces instead of one hard sheet
         if rng.random() < 0.85:
-            paint_all(bm, lump(bm, rng, V((p.x * 0.86, p.y * 0.86, p.z * 0.97)), rng.uniform(0.13, 0.19), 0.5, 9, 0.16), MOSS, rng, 0.12, 0.6,
+            paint_all(bm, lump(bm, rng, V((p.x * 0.74, p.y * 0.74, p.z * 0.86)), rng.uniform(0.13, 0.19), 0.42, 9, 0.16), MOSS, rng, 0.12, 0.6,
                       rng.uniform(0.9, 1.08))
-    drip = place(rx * 0.7, ry * rng.uniform(-0.3, 0.3), h * 0.5)
+    drip = place(rx * 0.52, ry * rng.uniform(-0.3, 0.3), h * 0.5)
     paint_all(bm, lump(bm, rng, drip, 0.1, 0.6, 8, 0.16), MOSS, rng, 0.12, 0.6)
     small = place(-rx * 0.95, ry * rng.uniform(-0.5, 0.5), 0.0)
     r = rng.uniform(0.15, 0.19)
     paint_all(bm, go.hull(bm, [small + V((math.cos(i * 2.39996) * r * rng.uniform(0.8, 1.1) * math.sqrt(max(0.0, 1 - z * z)),
                                           math.sin(i * 2.39996) * r * rng.uniform(0.8, 1.1) * math.sqrt(max(0.0, 1 - z * z)), max(-0.01, z * r * 1.1)))
                                for i, z in ((i, 1.0 - (i + 0.5) / 10 * 1.2) for i in range(10))]), ROCK, rng, 0.08, 0.55, 0.94)
-    paint_all(bm, lump(bm, rng, small + V((0, 0, r * 1.02)), r * 0.62, 0.45, 9, 0.15), MOSS, rng, 0.12, 0.6)
+    paint_all(bm, lump(bm, rng, small + V((0, 0, r * 0.86)), r * 0.62, 0.4, 9, 0.15), MOSS, rng, 0.12, 0.6)
     foot = place(rx * 0.3, -ry * 1.12, 0.0)
     tuft(bm, rng, foot, 0.1, 8, 0.17)
     for k in range(2):
