@@ -20,7 +20,7 @@ func test_cities_start_at_level_one_with_a_project() -> void:
 	assert_eq(g.max_level(), 5)
 	assert_eq(g.current()["id"], &"houses")
 	assert_almost_eq(g.progress(), 0.0, 1e-6)
-	assert_true(g.price(&"plank_t1") > gd.item(&"plank_t1").value, "pays above base")
+	assert_true(g.price(&"block_t1") > gd.item(&"block_t1").value, "pays above base")
 	var site: Dictionary = {}
 	for lot in gd.cities[&"dawnhold"].lots:
 		if bool(lot.get("site", false)):

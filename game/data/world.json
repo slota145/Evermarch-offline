@@ -6,32 +6,24 @@
   8,
   8
  ],
- "_origin": "North-west corner (x, z) of the world; puts the first city in the middle of sector D4.",
+ "_origin": "North-west corner (x, z) of the world; puts Dawnhold in the middle of sector C7.",
  "origin": [
-  -1120,
-  -1150
+  -800,
+  -2110
  ],
  "_map": "One letter per sector (biomes keys), row 0 = north (smallest z), column 0 = west.",
- "map": [
-  "SSSHSSHF",
-  "SFSHGHSH",
-  "FFGGFHGW",
-  "FFGGGFWW",
-  "FWFGFWWW",
-  "DFHGDGWF",
-  "DDGDDHWW",
-  "SDDDHDDW"
- ],
+ "map": ["SSSSHHHH", "SSSSHHHH", "FSSSHHWW", "FFFSHWWW", "FFFFDWWW", "GGGGDDWW", "GGGGDDDD", "GGGGDDDD"],
  "_tiers": "Sector tier = 1 + distance in sectors to the nearest city * per_sector + the biome's tier_bonus +- jitter (1..max); neighbours differ by max_step at most. Optional tier_map (rows of digits) overrides.",
  "tiers": {
+  "tier_map": ["53233235", "42122124", "32244223", "22466422", "21355312", "32233223", "42122124", "53233235"],
   "per_sector": 0.75,
   "jitter": 0.45,
   "max": 6,
   "max_step": 2,
   "edge_bonus": 0.7
  },
- "_roads": "Polylines (x, z) kept free of water and mountains; lead to the sites of future cities.",
- "roads": [[[0, 4], [6, 40], [-60, 330], [-140, 630], [-100, 950], [-160, 1230]], [[34, -30], [180, -90], [340, -330], [520, -570], [660, -844]], [[-34, -30], [-200, -10], [-400, 90], [-640, 110], [-886, 182]], [[6, 40], [220, 170], [480, 270], [800, 250], [1086, 322]]],
+ "_roads": "Polylines (x, z) kept free of water and mountains: the ring between the six cities and three shortcuts that cross in the heart of the world.",
+ "roads": [[[-34, -30], [-75, -30], [-166, -214], [-256, -399], [-320, -595], [-320, -636]], [[-320, -704], [-320, -745], [-251, -964], [-221, -1194], [-134, -1408], [-75, -1630], [-34, -1630]], [[34, -1630], [75, -1630], [278, -1638], [480, -1655], [682, -1630], [885, -1630], [926, -1630]], [[994, -1630], [1035, -1630], [1121, -1416], [1161, -1188], [1242, -973], [1280, -745], [1280, -704]], [[1280, -636], [1280, -595], [1219, -398], [1121, -217], [1035, -30], [994, -30]], [[926, -30], [885, -30], [682, -48], [480, -9], [278, -15], [75, -30], [34, -30]], [[-286, -670], [-245, -670], [-2, -716], [244, -752], [480, -830], [721, -772], [965, -729], [1205, -670], [1246, -670]], [[0, -1596], [0, -1555], [98, -1359], [261, -1207], [343, -1000], [480, -830], [610, -655], [737, -478], [858, -298], [960, -105], [960, -64]], [[0, -64], [0, -105], [111, -292], [255, -458], [345, -659], [480, -830], [604, -1009], [726, -1188], [834, -1378], [960, -1555], [960, -1596]]],
  "noise": {
   "terrace_frequency": 0.008,
   "ramp_frequency": 0.045,
@@ -101,21 +93,10 @@
    "hills": 0.5,
    "mountains": 0.0,
    "water": 0.3,
-   "density": 240,
+   "density": 200,
    "tier_bonus": -0.3,
-   "nodes": {
-    "tree": 0.433,
-    "rock": 0.2,
-    "ore": 0.167,
-    "fiber": 0.117,
-    "herb": 0.083
-   },
-   "monsters": {
-    "wolf": 1,
-    "boar": 2,
-    "deer": 2,
-    "hare": 2
-   },
+   "nodes": {"fiber": 0.5, "tree": 0.5},
+   "monsters": {"hare": 2, "deer": 2, "boar": 2, "wolf": 1, "bear": 1, "wisent": 1},
    "fences": {"kind": "fence", "chance": 0.5},
    "decor": {
     "cliff_wall_glade": 1600,
@@ -140,25 +121,10 @@
    "hills": 0.6,
    "mountains": 0.0,
    "water": 0.22,
-   "density": 416,
+   "density": 400,
    "tier_bonus": 0.0,
-   "nodes": {
-    "tree": 0.75,
-    "rock": 0.075,
-    "ore": 0.075,
-    "fiber": 0.025,
-    "herb": 0.075
-   },
-   "monsters": {
-    "wolf": 2,
-    "boar": 1,
-    "bandit": 1,
-    "goblin": 2,
-    "deer": 2,
-    "hare": 1,
-    "bear": 1,
-    "wisent": 1
-   },
+   "nodes": {"tree": 0.85, "herb": 0.15},
+   "monsters": {"wolf": 2, "boar": 1, "deer": 2, "hare": 1, "bear": 1, "wisent": 1, "goblin": 2, "bandit": 1},
    "fences": {"kind": "fence", "chance": 0.2},
    "decor": {
     "cliff_wall_forest": 1600,
@@ -187,19 +153,8 @@
    "water": 0.0,
    "density": 220,
    "tier_bonus": 0.4,
-   "nodes": {
-    "tree": 0.14,
-    "rock": 0.4,
-    "ore": 0.38,
-    "herb": 0.08
-   },
-   "monsters": {
-    "wolf": 1,
-    "bandit": 2,
-    "bear": 1,
-    "bandit_warrior": 1,
-    "wisent": 1
-   },
+   "node_max_tier": {"tree": 1}, "nodes": {"rock": 0.52, "ore": 0.38, "tree": 0.1},
+   "monsters": {"wolf": 2, "deer": 1, "boar": 1, "bear": 1, "wisent": 1, "bandit": 2, "bandit_warrior": 1},
    "fences": {"kind": "fence", "chance": 0.35},
    "decor": {
     "cliff_wall": 1600,
@@ -224,18 +179,10 @@
    "hills": 0.6,
    "mountains": 0.4,
    "water": 0.21,
-   "density": 222,
+   "density": 220,
    "tier_bonus": 0.8,
-   "nodes": {
-    "tree": 0.27,
-    "rock": 0.292,
-    "ore": 0.389,
-    "herb": 0.049
-   },
-   "monsters": {
-    "wolf": 3,
-    "bear": 1
-   },
+   "node_max_tier": {"tree": 1}, "nodes": {"ore": 0.5, "rock": 0.3, "herb": 0.14, "tree": 0.06},
+   "monsters": {"bandit": 2, "goblin": 1, "bandit_warrior": 1},
    "fences": {"kind": "fence_snow", "chance": 0.3},
    "signs": "signpost_snow",
    "decor": {
@@ -259,21 +206,10 @@
    "hills": 0.3,
    "mountains": 0.0,
    "water": 0.5,
-   "density": 222,
+   "density": 220,
    "tier_bonus": 0.4,
-   "nodes": {
-    "tree": 0.45,
-    "rock": 0.1135,
-    "ore": 0.1135,
-    "fiber": 0.178,
-    "herb": 0.146
-   },
-   "monsters": {
-    "boar": 2,
-    "bandit": 1,
-    "goblin": 2,
-    "deer": 2
-   },
+   "nodes": {"herb": 0.35, "fiber": 0.3, "tree": 0.35},
+   "monsters": {"goblin": 2, "bandit": 1, "bandit_warrior": 1},
    "fences": {"kind": "fence", "chance": 0.08},
    "decor": {
     "cliff_wall_swamp": 1600,
@@ -288,7 +224,6 @@
   },
   "D": {
    "id": "desert",
-   "node_max_tier": {"tree": 1},
    "wagons": {"kind": "wagon", "chance": 0.4},
    "ruins": {"kind": "ruin_sand", "chance": 0.35},
    "water_look": "oasis",
@@ -303,18 +238,8 @@
    "water": 0.19,
    "density": 150,
    "tier_bonus": 0.4,
-   "nodes": {
-    "tree": 0.08,
-    "rock": 0.52,
-    "ore": 0.28,
-    "fiber": 0.04,
-    "herb": 0.08
-   },
-   "monsters": {
-    "bandit": 2,
-    "boar": 1,
-    "bandit_warrior": 1
-   },
+   "node_max_tier": {"tree": 1}, "nodes": {"rock": 0.45, "ore": 0.3, "fiber": 0.19, "tree": 0.06},
+   "monsters": {"bandit": 2, "goblin": 1, "bandit_warrior": 1},
    "decor": {
     "canyon_wall": 1600,
     "cactus": 28,

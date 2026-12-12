@@ -1095,7 +1095,7 @@ func _register_dev_commands() -> void:
 	DevConsole.register("sector", _cmd_sector, "Current sector, biome, terrain and streaming")
 	DevConsole.register("tpsector", _cmd_tpsector, "Teleport to a sector centre", "<A1..H8>")
 	DevConsole.register("worldmap", _cmd_worldmap, "Open the world map (with teleport)")
-	DevConsole.register("tpcity", _cmd_tpcity, "Teleport to a city market", "<dawnhold|thornwood|frostpeak|mirefen>")
+	DevConsole.register("tpcity", _cmd_tpcity, "Teleport to a city market", "<dawnhold|thornwood|frostpeak|stonewatch|mirefen|sunreach>")
 	DevConsole.register("mount", _cmd_mount, "Get a mount, put it on and ride", "<horse|ox> [tier]")
 	DevConsole.register("caravans", _cmd_caravans, "Merchants travelling between cities")
 	DevConsole.register("potion", _cmd_potion, "Get potions and put them in a quick slot", "<heal|energy|resist|might|swift|cleanse> [tier] [slot 1|2]")

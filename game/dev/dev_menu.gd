@@ -112,6 +112,8 @@ const SECTIONS := [
 		["Do Ciernigaju", "tpcity thornwood"],
 		["Do Mroźnego Szczytu", "tpcity frostpeak"],
 		["Do Bagnowca", "tpcity mirefen"],
+		["Do Skalnej Strażnicy", "tpcity stonewatch"],
+		["Do Piaskogrodu", "tpcity sunreach"],
 		["Do banku (to miasto)", "goto bank"],
 		["Do wolnej działki", "goto sw_yard"],
 		["Układ miasta", "town"],

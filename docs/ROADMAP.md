@@ -276,9 +276,11 @@ Analiza różnic: `concept-art/README.md` („Biomy: co dzieli grę od tych graf
   spadające płatki śniegu i pył na pustyni (cząsteczki)
 
 ## W1: Większy świat i złoża przy skałach 🟪
-Ustalenia autora z 2026-12-12 (D-356…D-358). Kroki, każdy osobno grywalny:
+Ustalenia autora z 2026-12-12 (D-356…D-358, D-360…D-362). Kroki, każdy osobno grywalny:
 - [x] **1. Chunki i sektory 320 m**: `WorldMap` rozdziela sektor (gra) od chunka 160 m (budowanie i ładowanie
   terenu); miasta, drogi i odległości w danych przeskalowane; surowce i obozy ok. 2× na sektor
+- [x] **1b. Pierścień miast i surowce według biomu** (D-360…D-362): sześć miast w kole, każde w swoim biomie, drogi w pierścień
+  i trzy skróty przez niebezpieczne serce świata (T5–T6); ścisła tabela surowców i zwierzyny na biom; dwa nowe miasta
 - [ ] **2. Złoża przy skale**: rudy i kamień przy klifach (góra i stopa), duże formacje skalne stawiane przez
   symulację w obszarach dalekich od klifów; skaliste podłoże pod głazami i złożami
 - [ ] **3. Las ze skupisk**: gęste kępy drzew, między nimi polany i ścieżki
