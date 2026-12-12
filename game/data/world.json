@@ -237,9 +237,9 @@
    "decor": {
     "snow_wall": 1600,
     "pebble": 120,
-    "snow_rock": 36,
+    "snow_rock": 24,
     "snow_log": 8,
-    "snow_stump": 6
+    "snow_stump": 6, "snow_boulder": 20, "frozen_bush": 30, "ice_shards": 12, "snowdrift": 40, "cairn": 6
    }
   },
   "W": {
@@ -274,11 +274,11 @@
     "cliff_wall_swamp": 1600,
     "reed": 240,
     "grass": 120,
-    "bush": 40,
+    "bush": 24,
     "lilypad": 70,
     "log": 12,
-    "stump": 8,
-    "mossy_rock": 10
+    "stump": 4,
+    "mossy_rock": 10, "cattails": 60, "snag": 14, "glow_stump": 12, "tussock": 50, "marsh_plant": 40
    }
   },
   "D": {

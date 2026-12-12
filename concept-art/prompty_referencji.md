@@ -253,6 +253,56 @@ Plain flat light grey background, soft even daylight, a very small soft shadow u
 plane, no snowfield, no scenery, no characters, no text, no labels, no numbers, no frame.
 ```
 
+### ref_detale_wyzyny: pięć detali wyżyn
+Dołącz `biomy/12_biom_wyzyny.jpg`.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of FIVE separate small
+decoration props for a windy rocky highland biome of a cozy fantasy MMO seen from a top-down 3/4 camera. They
+are scenery scattered across the hills, not things the player gathers, so they must stay small, simple and
+readable from far above, with chunky stylized low-poly shapes, flat painted colours and no fine texture.
+
+Draw the five props side by side in one row, evenly spaced, each one standing alone on its own, none
+touching or overlapping, all at the same scale, all seen from the same 3/4 top-down angle:
+1. A clump of heather about 0.6 m wide: a low rounded cushion of dark green twiggy shrub covered with
+   small purple-pink flower spikes.
+2. A weathered standing stone about 1.3 m tall: one rough upright grey slab leaning slightly, with patches
+   of yellow-orange lichen and a little moss at its foot.
+3. A thistle about 0.8 m tall: a few spiky grey-green leaves at the base and three stiff stems topped with
+   round purple flower heads.
+4. A wind-bent dwarf pine about 1 m tall: a short twisted trunk leaning hard to one side with two flat
+   clumps of dark green needles swept the same way.
+5. A small scree pile about 0.8 m wide: five or six angular grey rocks of different sizes heaped together,
+   with a tuft of pale dry grass and two tiny white alpine flowers growing between them.
+
+Plain flat light grey background, soft even daylight, a very small soft shadow under each prop, no ground
+plane, no hills, no scenery, no characters, no text, no labels, no numbers, no frame.
+```
+
+### ref_detale_pustynia: pięć detali pustyni
+Dołącz `biomy/11_biom_pustynia.jpg`.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of FIVE separate small
+decoration props for a hot sandy desert biome of a cozy fantasy MMO seen from a top-down 3/4 camera. They are
+scenery scattered across the sand, not things the player gathers, so they must stay small, simple and
+readable from far above, with chunky stylized low-poly shapes, flat painted colours and no fine texture.
+
+Draw the five props side by side in one row, evenly spaced, each one standing alone on its own, none
+touching or overlapping, all at the same scale, all seen from the same 3/4 top-down angle:
+1. Sun-bleached animal bones about 0.9 m wide: a horned skull and a short curved row of five ribs half
+   buried in a little heap of sand.
+2. An agave about 0.7 m wide: a rosette of thick pointed blue-green leaves with pale edges, and one tall
+   thin flower stalk with small yellow blossoms rising from the middle.
+3. A prickly pear cactus about 0.8 m tall: five or six flat oval green pads growing out of each other,
+   with a few pink fruits on the top edges.
+4. A broken clay amphora about 0.6 m long lying on its side half buried in sand: terracotta orange, with
+   one handle, a dark open mouth and two loose shards beside it.
+5. A wind-carved sandstone rock about 1 m tall: a narrow neck carrying a wider flat cap, with clear
+   horizontal bands of orange, tan and cream.
+
+Plain flat light grey background, soft even daylight, a very small soft shadow under each prop, no ground
+plane, no dunes, no scenery, no characters, no text, no labels, no numbers, no frame.
+```
+
 ## 4. Drzewa (robione kodem w Blenderze, D-256)
 
 Drzewa na konceptach (`biomy/14_biom_polany.jpg`, `biomy/15_biom_las.jpg`): gruby, ciepłobrązowy pień z rozlanymi

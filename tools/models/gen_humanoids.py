@@ -646,6 +646,52 @@ def ellipse(g):
     return 2 * math.sqrt(val[1]), 2 * math.sqrt(max(val[0], 1e-9)), (tilt + math.pi / 2) % math.pi - math.pi / 2
 
 
+def human_features(img, eyes, dark=(0.45, 0.5, 0.14)):
+    """A human's features on the close-up, found around the eyes' known middles (px of the 2000 px wide sheet):
+    the eyes (lash line and iris), the brows and the mouth's line are what is dark there; the windows are
+    shares of the distance between the eyes. dark: (eye, brow: brightest channel below this; mouth: this much
+    darker than the skin around). Returns the judge's context: box, eyes, brows, mouth."""
+    f = img.shape[1] / 2000.0
+    (ax, ay), (bx, by) = eyes
+    d, mx, my = bx - ax, (ax + bx) / 2, (ay + by) / 2
+    top = img[:, :, :3].max(axis=2)
+
+    def window(cx, cy, left, right, up, down):
+        return (slice(int((cy + up * d) * f), int((cy + down * d) * f)), slice(int((cx + left * d) * f), int((cx + right * d) * f)))
+
+    def blob(mask, win):  # rows of a mask as the judge reads them, in px of the 2000 px wide sheet
+        ys, xs = np.where(mask)
+        if not len(ys):
+            return None
+        y0, x0 = win[0].start, win[1].start
+        rows = [((y + y0) / f, (xs[ys == y].min() + x0) / f, (xs[ys == y].max() + 1 + x0) / f) for y in np.unique(ys)]
+        return {"rows": rows, "x": (xs.mean() + x0) / f, "y": (ys.mean() + y0) / f, "x0": (xs.min() + x0) / f, "x1": (xs.max() + 1 + x0) / f,
+                "y0": (ys.min() + y0) / f, "y1": (ys.max() + 1 + y0) / f}
+
+    found, brows = [], []
+    for ex, ey in eyes:
+        win = window(ex, ey, -0.34, 0.34, -0.1, 0.12)
+        found.append(blob(top[win] < dark[0], win))
+        win = window(ex, ey, -0.45, 0.45, -0.42, -0.17)
+        m = top[win] < dark[1]
+        runs = [[]]
+        for x in range(m.shape[1]):  # the brow is the longest unbroken run of dark columns (hair at the temple is another)
+            col = np.where(m[:, x])[0]
+            if len(col):
+                runs[-1].append((int(x + win[1].start), int(col.min() + win[0].start), int(col.max() + 1 + win[0].start)))
+            elif runs[-1]:
+                runs.append([])
+        brows.append(max(runs, key=len))
+    win = window(mx, my, -0.4, 0.4, 0.78, 1.15)
+    part = top[win]
+    line = part < np.median(part) - dark[2]
+    row = int(np.argmax(line.sum(axis=1)))
+    line[:max(0, row - int(4 * f))] = False
+    line[row + int(5 * f):] = False
+    return {"box": (mx - 1.15 * d, my - 1.3 * d, mx + 1.15 * d, my + 1.75 * d), "eyes": [g for g in found if g], "brows": brows,
+            "mouth": [g for g in [blob(line, win)] if g], "tusks": None, "nose": None, "brow_alone": True}
+
+
 def measure_face(spec, refs, sheet, images):
     """Eyes, tusks and nose as the sheets paint them, in metres: {"eye": (sideways, z, half width, half
     height), "tusk": (sideways, z of the base, z of the tip, radius), "nose": (half width, z of the bridge,
@@ -674,6 +720,7 @@ def measure_face(spec, refs, sheet, images):
         if big is not None and "c_eyes" in face:  # where the close-up's eyes are: the face is painted from it
             (ax, ay), (bx, by) = face["c_eyes"]
             out["judge"] = {"img": big, "origin": ((ax + bx) / 2, (ay + by) / 2), "s": 2 * out["eye"][0] / (bx - ax), "zero": out["eye"][1]}
+            out["judge"].update(human_features(big, face["c_eyes"], face.get("c_dark", (0.45, 0.5, 0.14))))
         return out, "face: hand numbers, %s read from sheet B" % ", ".join(outline_of(spec, ref, sheet, out, z))
     found = []
     view = ref.views["front"]
@@ -1487,6 +1534,9 @@ def judge(b, spec, refs, path=None, look=False):
         want["mouth"] = dark
         clip = np.zeros_like(dark)
         clip[:, left:right_] = True
+    elif ctx.get("mouth"):  # a human's mouth: its dark line as the close-up shows it
+        want["mouth"] = patch("mouth", ctx["mouth"])
+        clip = np.ones(sub.shape[:2], dtype=bool)
     if ctx["nose"]:
         want["nose"] = patch("nose", [ctx["nose"]], mirror=True)
     if ctx.get("brows"):
@@ -1518,7 +1568,7 @@ def judge(b, spec, refs, path=None, look=False):
             got = got & clip
         if key == "brow":  # the upper half of the eye's dark rim is one shape with the shadow under the brow
             eye_rows = np.where(seen == FEATURES.index("eye"))[0]
-            if len(eye_rows):
+            if len(eye_rows) and not ctx.get("brow_alone"):  # (a human's brow is hair, apart from the eye)
                 upper = seen == FEATURES.index("rim")
                 upper[int(eye_rows.mean()):] = False
                 got = got | upper
@@ -1553,7 +1603,7 @@ def judge(b, spec, refs, path=None, look=False):
     if ref:
         zs = [p[0] for p in feat["profile"]]
         tip = min(p[1] for p in feat["profile"])
-        lo, hi = (0.0, tip - 0.012, zs[0]), (0.0, tip + face["strip"] * k, zs[-1])
+        lo, hi = (0.0, tip - 0.012, zs[0]), (0.0, tip + face.get("strip", 30) * k, zs[-1])
         scores["profile"] = animal_ref.region(ref, tris, lo, hi)
         v = ref.views["side"]
         (xa, ya), (xb, yb) = ref.at("side", lo), ref.at("side", hi)
@@ -2238,7 +2288,7 @@ def player_spec():
             "c_eyes": ((192.5, 276.0), (305.0, 276.0)),  # the eyes' middles on the close-up (px of the 2000 px wide sheet C)
             # pixels of the side sheet: eye (sideways, py, half width, half height), "tusk" places the mouth (its half width / 1.75,
             # py of the line + 1.5), nose (half width, py of the bridge, py of its underside), its tip, the iris
-            "eye": (14.7, 147, 7.2, 2.7), "tusk": (6.9, 176.7, 174, 1.0), "nose": (7.2, 149, 167), "tip": (695, 165), "pupil": (0.0, 0.0, 2.5),
+            "eye": (14.7, 147, 7.2, 2.7), "tusk": (6.9, 173.8, 171.1, 1.0), "nose": (7.2, 149, 167), "tip": (695, 165), "pupil": (0.0, 0.0, 2.5),
             "slant": 0.0, "eye_size": 1.0, "lash": 0.7,
             "half": 27, "rows": (126, 196), "step": 4.0, "brow": 2.0, "brow_at": 4.1, "brow_t": 4.7, "brow_fill": True, "cheek": 1.5, "merge": 10,
             "profile": [(126, 704), (136, 701), (144, 703), (152, 700), (160, 696), (164, 694), (168, 697), (172, 702), (180, 704), (188, 705), (196, 708)],
@@ -2512,8 +2562,9 @@ def main():
                 images["c"] = animal_ref.load_image(os.path.join(ROOT, spec["sheets"]["c"]))
         if COMPARE:
             os.makedirs(COMPARE, exist_ok=True)
-        if spec["face"].get("by_hand"):  # nothing to judge the face by
-            builder, report, found = humanoid(spec, refs, images), [], {}
+        if spec["face"].get("by_hand"):  # built from hand numbers; judged where the close-up's features can be found, not corrected
+            builder, found = humanoid(spec, refs, images), {}
+            report = judge(builder, spec, refs, os.path.join(COMPARE, name + "_face_diff.png") if COMPARE else None, look=True)[2] if refs else []
         else:
             builder, report, found = fit_face(spec, refs, images, path=os.path.join(COMPARE, name + "_face_diff.png") if COMPARE else None)
         notes = ["face " + line for line in report]

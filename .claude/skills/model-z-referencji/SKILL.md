@@ -309,6 +309,8 @@ Kolor z arkusza całej postaci (D-346, `posed.paint`): surowy kolor na trójkąt
 
 Kontur płyt samym kolorem wierzchołków nie działa (D-347): przyciemnianie rogów ścianek jest niewidoczne albo brudzi całe części. Czytelna obwódka to cienki pasek geometrii albo osobna płyta z grubością; zaplanuj na nią trójkąty.
 
+Twarz człowieka ma sędziego (D-348): `--compare <katalog>` wypisuje oko, brew, usta, profil i zapisuje `<nazwa>_face_diff.png`. Uruchom go po każdej zmianie liczb twarzy; oko i brew są sprzężone (brew buduje się względem oka), więc poprawiaj jedno i sprawdzaj drugie.
+
 ## 6. Po wszystkim
 
 `docs/ROADMAP.md` (odhacz), `docs/DECISIONS.md` (najwyższy numer `D-` czytaj z `origin/main` tuż przed wpisem,
