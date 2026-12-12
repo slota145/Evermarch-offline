@@ -81,7 +81,7 @@ class Builder(ga.Builder):
             f[self.tagged] = self.tag_now
 
 
-FEATURES = ["", "eye", "nose", "tusk", "mouth", "brow"]
+FEATURES = ["", "eye", "nose", "tusk", "mouth", "brow", "rim"]
 # A fragment passes when its mask overlaps the reference's by at least this much (intersection over union).
 # Small fragments lose a lot to one pixel of offset, so their bars are lower; the face's side profile is a big
 # clean outline and must be nearly exact.
@@ -436,6 +436,39 @@ def measure_face(spec, refs, sheet, images):
     out["eye"] = ((eyes[1]["x"] - eyes[0]["x"]) / 2 * s, zero, (axes[0][0] + axes[1][0]) / 2 * s, (axes[0][1] + axes[1][1]) / 2 * s)
     out["eye_tilt"] = (axes[1][2], axes[0][2])  # the figure's left eye (right in the picture), then its right eye
     found.append("eyes")
+    # The eye's opening as an outline (an almond cut off by the brow) and the pupil in it, mean of both eyes,
+    # mirrored: [(towards the ear, up)] in metres from the eye's middle.
+    fq = img.shape[1] / 2000.0
+    shapes_, pupils = [], []
+    for g, out_ in zip(eyes, (-1, 1)):  # the picture's left eye looks outwards to the left
+        cols = {}
+        for y, left, right in g["rows"]:
+            for x in range(int(left * fq), int(right * fq)):
+                lo, hi = cols.get(x, (y, y))
+                cols[x] = (min(lo, y), max(hi, y))
+        xs_ = sorted(cols)
+        while len(xs_) > 8 and cols[xs_[0]][1] - cols[xs_[0]][0] < 1.5:  # a stray streak of the colour is not the eye's corner
+            xs_.pop(0)
+        while len(xs_) > 8 and cols[xs_[-1]][1] - cols[xs_[-1]][0] < 1.5:
+            xs_.pop()
+        if len(xs_) < 8:
+            continue
+        if out_ < 0:
+            xs_ = xs_[::-1]  # from the inner corner outwards
+        pick = [xs_[min(len(xs_) - 1, int(f * (len(xs_) - 1)))] for f in (0.0, 0.12, 0.3, 0.5, 0.7, 0.88, 1.0)]
+        to = lambda x, y: (out_ * (x / fq - g["x"]) * s, -(y - g["y"]) * s)  # noqa: E731
+        upper = [to(x, cols[x][0]) for x in pick]
+        lower = [to(x, cols[x][1] + 1 / fq) for x in pick[-2:0:-1]]
+        shapes_.append(upper + lower)
+        inside = [(x, y) for y, left, right in g["rows"] for x in range(int(left * fq) + 1, int(right * fq) - 1)
+                  if img[int(y * fq), x, :3].max() < face.get("pupil_dark", 0.3)]
+        if len(inside) >= 4:
+            px_, py_2 = np.mean([q[0] for q in inside]), np.mean([q[1] for q in inside])
+            pupils.append(to(px_, py_2) + (math.sqrt(len(inside) / fq / math.pi) / math.sqrt(fq) * s,))
+    out["eye_shape"] = [tuple(np.mean([sh[n] for sh in shapes_], axis=0)) for n in range(len(shapes_[0]))] if len(shapes_) == 2 else None
+    out["pupil"] = tuple(np.mean(pupils, axis=0)) if len(pupils) == 2 else None
+    if out["eye_shape"]:
+        found.append("eye outline" + (" and pupil" if out["pupil"] else ""))
     # The brow: the dark shadow right above each eye. Its upper edge is the ridge's underside (a line that may
     # slant), its thickness how far the ridge hangs over the eye.
     fp = img.shape[1] / 2000.0
@@ -656,7 +689,11 @@ def face_patch(b, tree, feat, style, pal, skin, k, x0):
         def colour(c, n):
             own = base(c, n) if callable(base) else base
             c = at or c
-            got = paint_at(c.x, c.z) if paint_at and n.y < -0.3 else None  # only what looks to the front is on the close-up
+            ax_ = abs(c.x)
+            # the skin keeps one colour; the close-up paints only the shadows that make the face: around the eyes
+            # and under the brows, and around the mouth
+            wanted = c.z > ez - 2.2 * bh or (abs(c.z - mouth + feat["mouth_drop"] * min(ax_, 1.15 * m_half) ** 2) < 5 * k and ax_ < 1.3 * m_half)
+            got = paint_at(c.x, c.z) if paint_at and wanted and n.y < -0.3 else None  # only what looks to the front is on the close-up
             other = paint_at(-c.x, c.z) if got is not None else None
             if got is None:
                 return own
@@ -664,7 +701,7 @@ def face_patch(b, tree, feat, style, pal, skin, k, x0):
                 got = (got + other) / 2
             rim = min(half - abs(c.x), c.z - z_low, z_top - c.z) / (6 * k)
             # a real shadow or light is taken over, a brush stroke's small change of tone is not (it would chequer the cells)
-            strong = (max(abs(v) for v in got - own) - 0.04) / 0.10
+            strong = (max(abs(v) for v in got - own) - style.get("paint_from", 0.08)) / 0.10
             return own.lerp(got, max(0.0, min(1.0, rim, strong)))
         return colour
 
@@ -678,8 +715,11 @@ def face_patch(b, tree, feat, style, pal, skin, k, x0):
         r = middle(height if at is None else at) * feat["profile_gain"] * (1 - u ** p) ** e if mid and u < 1 else 0.0
         if zone == "lip" and ax > plain_w:  # beside the nose's base the lip's swell has run out (the nose's rows have none)
             r *= min(1.0, max(0.0, (n_low - (height if at is None else at)) / (7 * k)))
-        if zone == "brow":  # the ridge: highest a little over its underside, fading upwards
-            r += style["brow"] * k * math.exp(-((above - 2.5 * k) / (4 * k)) ** 2) * max(0.0, min(1.0, (ax - 0.2 * lat) / (0.3 * lat), (half - ax) / (0.3 * lat)))
+        if zone == "brow":  # the ridge is a wedge: highest right at its underside (a steep dark face over the eye), sloping
+            # away upwards; heavy at its inner end, lighter towards the ear, with a furrow between the two over the nose
+            along = max(0.0, min(1.0, (ax - 0.15 * lat) / (0.25 * lat), (half - ax) / (0.3 * lat)))
+            heavy = 1.0 - 0.45 * max(0.0, min(1.0, (ax - 0.5 * lat) / (half - 0.5 * lat)))
+            r += style["brow"] * k * math.exp(-(max(0.0, above) / (6 * k)) ** 2) * along * heavy
         r += style["cheek"] * k * math.exp(-(((ax - 1.15 * lat) / (1.5 * a)) ** 2 + ((height - cheek_z) / (1.6 * a)) ** 2))
         return r
 
@@ -834,7 +874,7 @@ def face_patch(b, tree, feat, style, pal, skin, k, x0):
     for (name, mark), faces in groups.items():
         b.mark = mark
         for f in faces:
-            b._tag([f], pal[name] if name == "mouth" else painted(pal[name], cells.get(f)), "head")
+            b._tag([f], pal[name] if name in ("mouth", "nose") else painted(pal[name], cells.get(f)), "head")
     b.mark = 0
     return surface
 
@@ -936,12 +976,44 @@ def humanoid(spec, refs=None, images=None, adjust=None):
 
     lat, ez, a, bh = feat["eye"]
     t_lat, t_base, t_tip, t_r = feat["tusk"]
+    sw, sh = adj["eye"][2], adj["eye"][3]
+    outline = feat.get("eye_shape")
+    if not outline:  # no sheet: an ellipse of the table's size
+        outline = [(a / sw * math.cos(t), bh / sh * math.sin(t)) for t in (math.pi - n * math.pi / 5 for n in range(10))]
+    pupil = feat.get("pupil") or (0.0, 0.1 * bh, 0.45 * bh)
+
+    def lid(points, out, color, deep=2.0):
+        """A flat piece lying in the eye's socket: its outline follows the skull, pushed out by `out` px."""
+        centre = sum(points, Vector()) / len(points)
+        front = [b.bm.verts.new(p + Vector((0, -out * k, 0))) for p in points]
+        back = [b.bm.verts.new(p + Vector((0, deep * k, 0))) for p in points]
+        mid_ = b.bm.verts.new(centre + Vector((0, -out * k, 0)))
+        faces, n = [], len(points)
+        for i in range(n):
+            j = (i + 1) % n
+            faces += [b.bm.faces.new((mid_, front[i], front[j])), b.bm.faces.new((front[i], back[i], back[j])), b.bm.faces.new((front[i], back[j], front[j]))]
+        faces += [b.bm.faces.new((back[0], back[i + 1], back[i])) for i in range(1, n - 1)]
+        b._tag(faces, color, "head")
+
     for sign in (1, -1):
-        eye = surface(sign * lat, ez, -0.5)
-        look = Vector((sign * 0.25, -1.0, 0.05))
+        seat = surface(sign * lat, ez).y - face(sign * lat, ez).y  # the eye lies as deep as the socket's floor at its middle
+
+        def on(u, v):
+            x, height = sign * (lat + u), ez + v
+            return Vector((x, face(x, height).y + seat, height))
+
+        b.mark = 6
+        rim = []
+        for u, v in outline:  # the dark line around the eye, heavier on top
+            length = math.hypot(u * sw, v * sh) or 1.0
+            grow = (style.get("lash", 1.3) + (0.6 if v > 0 else 0.0)) * k
+            rim.append(on(u * sw * (1 + grow / length), v * sh * (1 + grow / length)))
+        lid(rim, 0.3, pal["shade"].lerp(pal["pupil"], 0.5))
         b.mark = 1
-        b.dome(eye, look, a, 0.4 * a, pal["eye"], "head", n=8, squash=min(0.9, max(0.4, bh / a)), roll=feat["eye_tilt"][0 if sign > 0 else 1])
-        b.dome(eye + look.normalized() * (0.35 * a) + Vector((-sign * 0.18 * a, 0, 0)), look, 0.36 * a, 0.25 * a, pal["pupil"], "head", n=5)
+        lid([on(u * sw, v * sh) for u, v in outline], 0.9, pal["eye"])
+        pu, pv, pr = pupil
+        pr = max(pr, 1.1 * k) * (sw + sh) / 2
+        lid([on(pu * sw + pr * math.cos(t), pv * sh + pr * math.sin(t)) for t in (n * math.pi / 3 for n in range(6))], 1.4, pal["pupil"])
         if style.get("tusks", True):
             b.mark = 3
             deep = 0.3 * t_r / k  # the tusk's front lies in the lip's line, as in the side view
@@ -974,6 +1046,8 @@ def humanoid(spec, refs=None, images=None, adjust=None):
             elif kind == "layer":
                 piece["grow"] = max(0.004, piece["grow"] + fix.get("grow", 0.0))
         both = ((False, "_l"), (True, "_r")) if piece.get("mirror") else ((False, ""),)
+        if piece.get("side"):  # worn or held on one side only
+            both = ((True, "_r"),) if piece["side"] == "r" else ((False, "_l"),)
         if kind == "layer":
             lo, hi = sorted(z(v) for v in piece["py"])
             for mirror, s in both:
@@ -998,7 +1072,7 @@ def humanoid(spec, refs=None, images=None, adjust=None):
                 shape = 1 - piece.get("point", 0.0) * abs(u) ** 1.4  # longest in the middle
                 torn = 1 - piece.get("ragged", 0.0) * (b.rng.random() if i % 2 else 0.25 * b.rng.random())
                 lengths.append(piece["length"] * k * shape * torn)
-            drape(b, tops, lengths, (col(piece["color"]), col(piece["fold"])), "hips", rows=piece.get("rows", 3), flare=piece.get("flare", 0.0),
+            drape(b, tops, lengths, (col(piece["color"]), col(piece["fold"])), piece.get("bone", "hips"), rows=piece.get("rows", 3), flare=piece.get("flare", 0.0),
                   wave=piece.get("wave", 0.0), lean=piece.get("lean", 0.0), ring=ring)
         elif kind == "plate":
             pts = piece["pts"]
@@ -1018,6 +1092,19 @@ def humanoid(spec, refs=None, images=None, adjust=None):
                          [col(c) for c in piece["colors"]], piece["bone"] + s, mirror=mirror)
         elif kind == "rod":  # [(sideways px, py, px out of the front surface, radius px)]
             tube(b, rod([(face(u * k, z(py), out), r * k) for u, py, out, r in piece["pts"]], piece["bone"]), col(piece["color"]), n=piece.get("n", 4), cap=0.5)
+        elif kind == "stick":  # a round bar anywhere: [(side px, py, sideways px, radius px[, sideways radius px])]
+            for mirror, s in both:
+                bone = piece["bone"] + (s if piece["bone"] + s in ga.BONES else "")
+                rings = [{"c": P(q[0], q[1], q[2]), "ru": q[3] * k, "rd": q[3] * k, "ry": q[-1] * k, "bone": bone} for q in piece["pts"]]
+                tube(b, rings, col(piece["color"]), n=piece.get("n", 5), mirror=mirror, cap=piece.get("cap", 0.5))
+        elif kind == "slab":  # a flat stiff piece anywhere: a convex outline [(side px, py, sideways px)], `thick` px
+            for mirror, s in both:
+                pts = [P(*q) for q in piece["pts"]]
+                if mirror:
+                    pts = [Vector((-q.x, q.y, q.z)) for q in reversed(pts)]
+                normal = sum(((pts[i] - pts[0]).cross(pts[i + 1] - pts[0]) for i in range(1, len(pts) - 1)), Vector()).normalized()
+                half = normal * (piece["thick"] * k / 2)
+                plate(b, [q + half for q in pts], -2 * half, col(piece["color"]), piece["bone"] + (s if piece["bone"] + s in ga.BONES else ""))
     b.tag_now = 0
     b.notes.append("gear: %d thicknesses read from the dressed sheet" % read)
     b.notes.append("pieces: " + ", ".join(b.pieces))
@@ -1110,6 +1197,12 @@ def judge(b, spec, refs, path=None, look=False):
         got = seen == FEATURES.index(key)
         if key == "mouth":
             got = got & clip
+        if key == "brow":  # the upper half of the eye's dark rim is one shape with the shadow under the brow
+            eye_rows = np.where(seen == FEATURES.index("eye"))[0]
+            if len(eye_rows):
+                upper = seen == FEATURES.index("rim")
+                upper[int(eye_rows.mean()):] = False
+                got = got | upper
         both = float((got & ref_mask).sum())
         scores[key] = both / max(1.0, float((got | ref_mask).sum()))
         picture[got & ref_mask] = (0.45, 0.45, 0.45)
@@ -1428,6 +1521,10 @@ def goblin_spec():
             "iron_dark": ("=iron", 0.68), "red": ("8e3d2e", A, (262, 520, 290, 560)), "red_dark": ("=red", 0.8),
             "skirt": ("6f5238", A, (214, 506, 240, 528)), "skirt_dark": ("=skirt", 0.82), "wrap": ("8e785a", A, (212, 612, 238, 650)),
             "wrap_dark": ("=wrap", 0.78),
+            # the alternative pieces have no sheet: colours by hand, kept close to the sheet's dull browns
+            "wood": "6b4a2c", "wood_dark": ("=wood", 0.72), "wood_light": ("=wood", 1.25), "bone": "d2c8a4", "bone_dark": ("=bone", 0.8),
+            "fur": "6a5846", "fur_dark": ("=fur", 0.72), "fur_light": ("=fur", 1.25), "tunic": "7d6b40", "tunic_dark": ("=tunic", 0.8),
+            "rope": "a48e5e", "rope_dark": ("=rope", 0.75), "hood": "4c5661", "hood_dark": ("=hood", 0.78), "rust": "7b4c36",
         },
         "skin": skin,
         "shapes": {"head": boxy(2.7), "chest": boxy(2.5), "spine": boxy(2.3), "hips": boxy(2.3)},
@@ -1498,9 +1595,9 @@ def goblin_spec():
             "strip": 30,  # the side profile is judged in a strip this many px deep behind the nose's tip
             # hand numbers, used where the sheets give nothing (pixels of the side sheet)
             "eye": (24, 278, 8.5, 5.3), "tusk": (17, 324, 306, 3.8), "nose": (11.5, 272, 312), "tip": (549, 311),
-            "slant": -0.35, "eye_size": 1.35,
+            "slant": -0.35, "eye_size": 1.0,
             # the face's one mesh: half width, rows (top, bottom) and grid step in px; heights of its bumps and dents in px
-            "half": 38, "rows": (250, 347), "step": 5.5, "brow": 4.0, "brow_at": 1.6, "cheek": 3.5, "merge": 10, "brow_dark": 0.30,
+            "half": 38, "rows": (250, 347), "step": 5.5, "brow": 6.0, "brow_at": 1.6, "cheek": 3.5, "merge": 10, "brow_dark": 0.30,
             # the face's front line without a sheet: (py, px) of the side view
             "profile": [(238, 584), (252, 578), (265, 573), (278, 574), (295, 560), (311, 549), (314, 571), (320, 573), (330, 576), (340, 580), (347, 590)],
         },
@@ -1542,6 +1639,100 @@ def goblin_spec():
             {"name": "wraps", "kind": "layer", "on": "leg", "py": (656, 604), "grow": 0.008, "color": "wrap", "read": True, "mirror": True},
             {"name": "wraps", "kind": "layer", "on": "leg", "py": (623, 613), "grow": 0.012, "color": "wrap_dark", "mirror": True},
             {"name": "wraps", "kind": "layer", "on": "leg", "py": (645, 635), "grow": 0.012, "color": "wrap_dark", "mirror": True},
+            # --- alternatives, one or two for every slot (no sheet: drawn by hand in the dressed sheet's manner) ---
+            # head: a cloth hood with a tip and a neck cloth / an iron pot with horns
+            {"name": "hood", "kind": "layer", "on": "trunk", "py": (268, 215), "grow": 0.012, "lift": 0.012, "color": "hood", "cap": 0.4},
+            {"name": "hood", "kind": "layer", "on": "trunk", "py": (270, 258), "grow": 0.019, "color": "hood_dark"},
+            {"name": "hood", "kind": "stick", "pts": [(660, 226, 0, 15), (688, 232, 0, 11), (708, 250, 0, 6), (714, 272, 0, 1.5)], "color": "hood", "bone": "head", "n": 6},
+            {"name": "hood", "kind": "drape", "py": 268, "grow": 0.016, "arc": (90, 58), "cols": 7, "length": 62, "point": 0.25, "ragged": 0.3,
+             "wave": 0.005, "rows": 3, "color": "hood_dark", "fold": "hood", "bone": "head"},
+            {"name": "pot", "kind": "layer", "on": "trunk", "py": (266, 215), "grow": 0.013, "lift": 0.012, "color": "iron_dark", "cap": 0.4},
+            {"name": "pot", "kind": "layer", "on": "trunk", "py": (270, 258), "grow": 0.023, "color": "iron"},
+            {"name": "pot", "kind": "layer", "on": "trunk", "py": (236, 215), "grow": 0.022, "lift": 0.012, "hw": 7, "color": "rust", "cap": 0.4},
+            {"name": "pot", "kind": "stick", "pts": [(637, 246, 38, 7.5), (637, 236, 56, 6.5), (636, 218, 66, 4.5), (634, 196, 64, 1.0)], "color": "bone",
+             "bone": "head", "mirror": True},
+            {"name": "pot", "kind": "stick", "pts": [(637, 250, 36, 9.5), (637, 243, 46, 9.5)], "color": "iron", "bone": "head", "mirror": True, "cap": 0.1},
+            # torso: a rough tunic with a shoulder strap / an iron breastplate
+            {"name": "tunic", "kind": "layer", "on": "trunk", "py": (474, 352), "grow": 0.010, "color": "tunic", "cap": 0.12},
+            {"name": "tunic", "kind": "drape", "py": 470, "grow": 0.012, "cols": 14, "length": 26, "ragged": 0.55, "flare": 0.018, "wave": 0.005,
+             "rows": 2, "color": "tunic", "fold": "tunic_dark"},
+            {"name": "tunic", "kind": "rod", "pts": [(-40, 366, 4, 3.6), (-22, 388, 4, 3.6), (2, 416, 4, 3.6), (26, 444, 4, 3.6), (40, 462, 4, 3.6)],
+             "color": "leather_dark", "bone": "chest"},
+            {"name": "tunic", "kind": "plate", "face": "front", "pts": [(-8, 408), (8, 408), (8, 424), (-8, 424)], "out": 8, "thick": 3, "color": "iron", "bone": "chest"},
+            {"name": "breastplate", "kind": "layer", "on": "trunk", "py": (446, 358), "grow": 0.016, "color": "iron", "cap": 0.12},
+            {"name": "breastplate", "kind": "layer", "on": "trunk", "py": (450, 440), "grow": 0.022, "color": "iron_dark"},
+            {"name": "breastplate", "kind": "layer", "on": "trunk", "py": (372, 362), "grow": 0.021, "color": "iron_dark"},
+            {"name": "breastplate", "kind": "rod", "pts": [(0, 374, 7, 4.0), (0, 404, 9, 5.0), (0, 438, 7, 4.0)], "color": "iron_light", "bone": "chest"},
+            {"name": "breastplate", "kind": "rod", "pts": [(-26, 392, 7, 2.6), (-12, 392, 7, 2.6)], "color": "rust", "bone": "chest"},
+            {"name": "breastplate", "kind": "rod", "pts": [(14, 420, 7, 2.6), (28, 414, 7, 2.6)], "color": "rust", "bone": "chest"},
+            # shoulders: leather pads with a bone spike / one big spiked plate on the left with its strap
+            {"name": "pads", "kind": "pauldron", "at": (659, 372, 66), "axis": (0.5, 0, 0.87), "along": 33, "across": 37, "height": 15,
+             "colors": ("leather_dark", "leather", "leather_light", "leather_dark"), "bone": "arm_upper", "mirror": True},
+            {"name": "pads", "kind": "stick", "pts": [(659, 364, 70, 5.5), (659, 350, 78, 3.6), (659, 336, 86, 0.6)], "color": "bone", "bone": "arm_upper", "mirror": True},
+            {"name": "spike", "kind": "pauldron", "at": (659, 370, 66), "axis": (0.5, 0, 0.87), "along": 50, "across": 52, "height": 30,
+             "colors": ("rust", "iron_dark", "iron", "iron_dark"), "bone": "arm_upper", "side": "l"},
+            {"name": "spike", "kind": "stick", "pts": [(659, 350, 78, 6.0), (659, 332, 88, 3.5), (659, 316, 97, 0.6)], "color": "iron_light", "bone": "arm_upper", "side": "l"},
+            {"name": "spike", "kind": "stick", "pts": [(632, 362, 76, 5.0), (616, 350, 84, 3.0), (602, 340, 91, 0.6)], "color": "iron_light", "bone": "arm_upper", "side": "l"},
+            {"name": "spike", "kind": "stick", "pts": [(686, 362, 76, 5.0), (702, 350, 84, 3.0), (716, 340, 91, 0.6)], "color": "iron_light", "bone": "arm_upper", "side": "l"},
+            {"name": "spike", "kind": "rod", "pts": [(44, 372, 4, 3.4), (20, 396, 4, 3.4), (-8, 424, 4, 3.4), (-34, 446, 4, 3.4)], "color": "leather_dark", "bone": "chest"},
+            # waist: a rope with long cloths front and back / a fur kilt with teeth on the belt
+            {"name": "rope", "kind": "layer", "on": "trunk", "py": (500, 488), "grow": 0.013, "color": "rope"},
+            {"name": "rope", "kind": "rod", "pts": [(-8, 492, 6, 4.5), (8, 496, 6, 4.5)], "color": "rope_dark", "bone": "hips"},
+            {"name": "rope", "kind": "rod", "pts": [(6, 498, 7, 2.4), (10, 516, 8, 2.4), (9, 534, 8, 1.2)], "color": "rope", "bone": "hips"},
+            {"name": "rope", "kind": "drape", "py": 497, "grow": 0.014, "arc": (-90, 26), "cols": 5, "length": 122, "ragged": 0.18, "wave": 0.006,
+             "lean": 0.012, "rows": 4, "color": "tunic", "fold": "tunic_dark"},
+            {"name": "rope", "kind": "drape", "py": 497, "grow": 0.014, "arc": (90, 30), "cols": 5, "length": 112, "ragged": 0.25, "wave": 0.006,
+             "lean": 0.012, "rows": 4, "color": "tunic_dark", "fold": "tunic"},
+            {"name": "kilt", "kind": "layer", "on": "trunk", "py": (502, 482), "grow": 0.015, "color": "leather"},
+            {"name": "kilt", "kind": "drape", "py": 499, "grow": 0.015, "cols": 16, "length": 62, "ragged": 0.6, "flare": 0.034, "wave": 0.008,
+             "rows": 3, "color": "fur", "fold": "fur_dark"},
+            {"name": "kilt", "kind": "drape", "py": 497, "grow": 0.021, "cols": 16, "length": 24, "ragged": 0.7, "flare": 0.016, "wave": 0.006,
+             "rows": 2, "color": "fur_light", "fold": "fur"},
+            {"name": "kilt", "kind": "rod", "pts": [(-26, 506, 13, 3.4), (-27, 530, 14, 0.5)], "color": "bone", "bone": "hips"},
+            {"name": "kilt", "kind": "rod", "pts": [(-14, 507, 13, 3.8), (-14, 536, 14, 0.5)], "color": "bone", "bone": "hips"},
+            {"name": "kilt", "kind": "rod", "pts": [(-2, 507, 13, 3.4), (-1, 529, 14, 0.5)], "color": "bone_dark", "bone": "hips"},
+            # arms: cloth wraps / iron vambraces with spikes
+            {"name": "armwraps", "kind": "band", "lat": (112, 182), "grow": 3, "color": "wrap", "mirror": True},
+            {"name": "armwraps", "kind": "band", "lat": (112, 130), "grow": 5, "color": "wrap_dark", "mirror": True},
+            {"name": "armwraps", "kind": "band", "lat": (144, 158), "grow": 5, "color": "wrap_dark", "mirror": True},
+            {"name": "armwraps", "kind": "band", "lat": (169, 182), "grow": 5, "color": "wrap_dark", "mirror": True},
+            {"name": "vambraces", "kind": "band", "lat": (126, 182), "grow": 4.5, "color": "iron", "mirror": True},
+            {"name": "vambraces", "kind": "band", "lat": (124, 138), "grow": 7, "color": "iron_dark", "mirror": True},
+            {"name": "vambraces", "kind": "band", "lat": (169, 182), "grow": 6.5, "color": "iron_dark", "mirror": True},
+            {"name": "vambraces", "kind": "stick", "pts": [(655, 364, 142, 4.0), (655, 348, 142, 0.5)], "color": "iron_light", "bone": "arm_lower", "mirror": True, "n": 4},
+            {"name": "vambraces", "kind": "stick", "pts": [(654, 364, 162, 4.0), (654, 348, 162, 0.5)], "color": "iron_light", "bone": "arm_lower", "mirror": True, "n": 4},
+            # legs: leather greaves with an iron knee / fur boots tied with rope
+            {"name": "greaves", "kind": "layer", "on": "leg", "py": (664, 600), "grow": 0.010, "color": "leather", "mirror": True},
+            {"name": "greaves", "kind": "layer", "on": "leg", "py": (606, 584), "grow": 0.017, "color": "iron", "mirror": True},
+            {"name": "greaves", "kind": "layer", "on": "leg", "py": (664, 654), "grow": 0.015, "color": "leather_dark", "mirror": True},
+            {"name": "greaves", "kind": "layer", "on": "leg", "py": (632, 624), "grow": 0.015, "color": "leather_dark", "mirror": True},
+            {"name": "furboots", "kind": "layer", "on": "leg", "py": (676, 628), "grow": 0.015, "color": "fur", "mirror": True},
+            {"name": "furboots", "kind": "layer", "on": "leg", "py": (636, 622), "grow": 0.024, "color": "fur_light", "mirror": True},
+            {"name": "furboots", "kind": "layer", "on": "leg", "py": (662, 655), "grow": 0.019, "color": "rope", "mirror": True},
+            # weapons, in the right hand: under the palm, pointing forward (the fingers close on them in the rig, not here)
+            {"name": "club", "kind": "stick", "pts": [(686, 392, 222, 4.6), (650, 392, 222, 4.0), (606, 391, 222, 6.0), (560, 389, 222, 11.5),
+                                                      (522, 388, 222, 15.0), (500, 388, 222, 12.5)], "color": "wood", "bone": "hand", "side": "r", "n": 6, "cap": 0.35},
+            {"name": "club", "kind": "stick", "pts": [(668, 392, 222, 5.4), (634, 392, 222, 5.2)], "color": "leather_dark", "bone": "hand", "side": "r", "n": 6, "cap": 0.05},
+            {"name": "club", "kind": "stick", "pts": [(566, 389, 222, 12.0), (554, 389, 222, 13.2)], "color": "iron_dark", "bone": "hand", "side": "r", "n": 6, "cap": 0.05},
+            {"name": "club", "kind": "stick", "pts": [(528, 378, 222, 4.0), (528, 356, 222, 0.5)], "color": "iron_light", "bone": "hand", "side": "r", "n": 4},
+            {"name": "club", "kind": "stick", "pts": [(516, 398, 222, 4.0), (516, 420, 222, 0.5)], "color": "iron_light", "bone": "hand", "side": "r", "n": 4},
+            {"name": "club", "kind": "stick", "pts": [(522, 388, 232, 4.0), (522, 388, 254, 0.5)], "color": "iron_light", "bone": "hand", "side": "r", "n": 4},
+            {"name": "club", "kind": "stick", "pts": [(512, 388, 212, 4.0), (512, 388, 190, 0.5)], "color": "iron_light", "bone": "hand", "side": "r", "n": 4},
+            {"name": "cleaver", "kind": "stick", "pts": [(682, 391, 222, 4.4), (672, 390, 222, 3.6), (630, 390, 222, 3.8)], "color": "wood_dark", "bone": "hand", "side": "r", "n": 6},
+            {"name": "cleaver", "kind": "stick", "pts": [(632, 390, 222, 5.6), (624, 390, 222, 5.6)], "color": "iron_dark", "bone": "hand", "side": "r", "n": 6, "cap": 0.1},
+            {"name": "cleaver", "kind": "slab", "pts": [(628, 380, 222), (566, 372, 222), (540, 368, 222), (530, 384, 222), (538, 408, 222), (628, 404, 222)],
+             "thick": 4.5, "color": "iron", "bone": "hand", "side": "r"},
+            {"name": "cleaver", "kind": "slab", "pts": [(622, 400, 222), (540, 402, 222), (530, 412, 222), (548, 420, 222), (626, 414, 222)],
+             "thick": 2.2, "color": "iron_light", "bone": "hand", "side": "r"},
+            {"name": "cleaver", "kind": "slab", "pts": [(560, 368, 222), (540, 360, 222), (526, 366, 222), (530, 384, 222)],
+             "thick": 3.4, "color": "rust", "bone": "hand", "side": "r"},
+            {"name": "spear", "kind": "stick", "pts": [(800, 392, 222, 2.8), (700, 391, 222, 3.1), (600, 390, 222, 3.1), (486, 389, 222, 2.8)], "color": "wood",
+             "bone": "hand", "side": "r", "n": 5},
+            {"name": "spear", "kind": "stick", "pts": [(500, 389, 222, 4.4), (476, 389, 222, 4.4)], "color": "rope", "bone": "hand", "side": "r", "n": 5, "cap": 0.1},
+            {"name": "spear", "kind": "stick", "pts": [(482, 389, 222, 5.0, 3.0), (462, 389, 222, 12.5, 3.4), (438, 389, 222, 8.5, 2.6), (404, 389, 222, 0.8, 0.8)],
+             "color": "iron_light", "bone": "hand", "side": "r", "n": 4, "cap": 0.2},
+            {"name": "spear", "kind": "stick", "pts": [(494, 394, 222, 1.6), (497, 410, 224, 2.6, 1.0), (499, 428, 226, 0.6)], "color": "red", "bone": "hand", "side": "r", "n": 4},
+            {"name": "spear", "kind": "stick", "pts": [(488, 394, 220, 1.6), (486, 406, 217, 2.4, 1.0), (485, 420, 215, 0.6)], "color": "bone", "bone": "hand", "side": "r", "n": 4},
         ],
         # Gear judged piece by piece on the dressed sheet: its tag, the palette colours the sheet paints it with, the views
         "judge": [
@@ -1551,7 +1742,16 @@ def goblin_spec():
             {"tag": "flap", "colors": ["red", "red_dark"], "views": ["front", "back"], "bar": 0.55, "tol": 0.025},
         ],
         # What is worn together: the rows of the preview and the two comparisons with the sheets
-        "sets": {"body": ("b", ["body", "loincloth"]), "dressed": ("a", ["body", "belt", "jerkin", "skirt", "cap", "pauldrons", "bracers", "wraps"])},
+        # (a set without a sheet is only shown, not compared)
+        "sets": {"body": ("b", ["body", "loincloth"]), "dressed": ("a", ["body", "belt", "jerkin", "skirt", "cap", "pauldrons", "bracers", "wraps"]),
+                 "ragged": (None, ["body", "loincloth", "hood", "tunic", "pads", "rope", "armwraps", "furboots", "club"]),
+                 "iron": (None, ["body", "pot", "breastplate", "spike", "kilt", "vambraces", "greaves", "spear"]),
+                 "mixed": (None, ["body", "cap", "tunic", "spike", "belt", "skirt", "vambraces", "furboots", "cleaver"])},
+        # What a goblin may wear: one choice per slot (a choice is the pieces worn together), then one weapon
+        "slots": {"head": [["cap"], ["hood"], ["pot"]], "torso": [["jerkin"], ["tunic"], ["breastplate"]],
+                  "shoulders": [["pauldrons"], ["pads"], ["spike"]], "waist": [["belt", "skirt"], ["rope"], ["kilt"]],
+                  "arms": [["bracers"], ["armwraps"], ["vambraces"]], "legs": [["wraps"], ["greaves"], ["furboots"]],
+                  "weapon": [["club"], ["cleaver"], ["spear"]]},
     }
 
 
@@ -1691,7 +1891,7 @@ def main():
             tris = tris_of(group)
             size = tris.reshape(-1, 3).max(axis=0) - tris.reshape(-1, 3).min(axis=0)
             print("%-10s %-8s tris: %d  size (m): %.2f x %.2f x %.2f" % (name, label, len(tris), size[0], size[1], size[2]))
-            if COMPARE and refs:
+            if COMPARE and refs and key:
                 ref = refs[key]
                 os.makedirs(COMPARE, exist_ok=True)
                 views = ("side", "front", "back")
