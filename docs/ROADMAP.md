@@ -146,14 +146,14 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
     - [ ] Wspólny szkielet czworonoga i animacje (spoczynek, chód, bieg, atak, trafienie, śmierć)
       - [x] Szkielet z generatora i klipy z tabel (`animal_rig.py`, `animal_clips.py`), zając T1: postój, kicanie, bieg, trafienie, śmierć; zabite zwierzę leży 6 s (D-314)
       - [x] Narzędzie sprawdzania animacji (`animal_check.py`: kontakt stóp, poślizg, wyprost nóg, stawy, skóra) i przypinanie stóp do ziemi; bieg i kicanie zająca poprawione (D-315)
-      - [ ] Zając: warianty postoju (słupek, skubanie trawy) i czujność przed ucieczką
+      - [x] Zając: słupek jako czujność i skubanie trawy (D-340)
       - [x] Jeleń T2: postój, kłus, galop, trafienie, śmierć; kierunek zginania nóg kopytnych w danych (D-323)
       - [x] Dzik T3: postój z ryciem, kłus, galop, atak szablami, trafienie, śmierć; nogi z dwóch części i miękki kark w narzędziu (D-325)
       - [x] Wilk T4: postój z węszeniem, kłus, galop, ugryzienie z szarpaniem, trafienie, śmierć (D-328)
       - [x] Niedźwiedź T5: postój z węszeniem, inochód, bujany galop, cios łapą, trafienie, śmierć; chodzenie na całej stopie w narzędziu (D-330)
       - [x] Żubr T6: postój z parskaniem, kłus, galop z ogonem w górze, cios rogami, trafienie, śmierć; przypięcie podeszwy także dla racic (D-334)
       - [x] Druga tura, ataki specjalne: szarża dzika, skok wilka, miażdżący cios niedźwiedzia i szarża żubra z zamachem, podpięte pod czas rzucania; naprawione tempo wszystkich klipów (D-337)
-      - [ ] Druga tura, reszta: warianty postoju, czujność przed walką lub ucieczką
+      - [x] Druga tura, czujność i warianty postoju: każde zwierzę patrzy na gracza, gdy ten podejdzie (zając staje słupka), i co jakiś czas skubie, wietrzy, wyje albo się otrząsa (D-340)
 - [ ] Drzewa, skały, żyły rudy, budynki miasta i stanowiska
   - [x] Ozdoby CC0: skały (zwykłe, z mchem, śnieżne, pustynne), kamyki, powalone kłody, pniaki, krzewy, kwiaty, paprocie, grzyby, kaktusy, lilie wodne; pałki wodne z kodu przy brzegu bagien
   - [x] Drzewa z modeli CC0 (liściaste, sosny, ośnieżone sosny, martwe drzewa) zamiast brył; kora odchudzona w Blenderze (D-189)

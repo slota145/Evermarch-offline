@@ -33,6 +33,7 @@ func _timed_process(delta: float) -> void:
 	if _scan_left <= 0.0:
 		_scan_left = SCAN_SECONDS
 		_scan()
+	MonsterView.watch = focus.global_position
 	for v: MonsterView in views.values():
 		v.selected = v.unit.id == selected_id
 		v.refresh(delta)

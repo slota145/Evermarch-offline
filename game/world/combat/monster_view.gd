@@ -36,6 +36,9 @@ static var models: Dictionary = {}
 const MODEL_ROOT := "res://assets/animals/"
 
 static var _scenes: Dictionary[String, PackedScene] = {}
+## Where the player stands (CombatViews sets it every frame): a standing animal that
+## has it within its alert range plays the alert clip and turns to watch.
+static var watch: Vector3 = Vector3.INF
 
 var _anim: AnimationPlayer
 var _anims: Dictionary = {}
@@ -47,6 +50,11 @@ var _swing_anim: float = 0.0
 var _special_anim: float = 0.0
 var _was_casting: bool = false
 var _special_strike: float = 0.0
+var _alert_range: float = 0.0
+var _alert: bool = false
+var _idle_extra: Array = []
+var _extra_in: float = 6.0
+var _extra_anim: float = 0.0
 ## Seconds since it died while this view watched (-1: alive, or was dead from the start).
 var _dead_for: float = -1.0
 var _seen_alive: bool = false
@@ -194,7 +202,33 @@ func _animate(delta: float) -> void:
 	elif _speed > 0.3:
 		_play("walk")
 	else:
-		_play("idle")
+		_idle(delta)
+		return
+	_alert = false
+	_extra_anim = 0.0
+
+
+## Standing: alert while the player is near, otherwise the idle loop with one of the
+## extra clips (grazing, a howl...) played once every now and then.
+func _idle(delta: float) -> void:
+	var d := Vector2(unit.position.x - watch.x, unit.position.z - watch.z).length()
+	_alert = _alert_range > 0.0 and d < _alert_range + (1.5 if _alert else 0.0)
+	if _alert:
+		_extra_anim = 0.0
+		_play("alert", 0.35)
+		return
+	if _extra_anim > 0.0:
+		_extra_anim -= delta
+		return
+	_extra_in -= delta
+	if _extra_in <= 0.0 and not _idle_extra.is_empty():
+		_extra_in = randf_range(8.0, 20.0)
+		var clip := str(_idle_extra.pick_random())
+		if _anim.has_animation(clip):
+			_extra_anim = _anim.get_animation(clip).length
+			_anim.play(clip, 0.3)
+			return
+	_play("idle", 0.3)
 
 
 func refresh(delta: float) -> void:
@@ -212,8 +246,10 @@ func refresh(delta: float) -> void:
 	var p := Ground.at(unit.position)
 	position = position.lerp(p, minf(1.0, delta * 15.0)) if position.distance_to(p) < 4.0 else p
 	var f := unit.facing
+	if _alert:
+		f = Vector3(watch.x - unit.position.x, 0.0, watch.z - unit.position.z)
 	if f.length_squared() > 0.0:
-		rotation.y = lerp_angle(rotation.y, atan2(-f.x, -f.z), minf(1.0, delta * 10.0))
+		rotation.y = lerp_angle(rotation.y, atan2(-f.x, -f.z), minf(1.0, delta * (4.0 if _alert else 10.0)))
 	var ratio := unit.hp_ratio()
 	var show_bar := ratio < 0.999 or selected
 	_hp_back.visible = show_bar
@@ -327,6 +363,9 @@ func _add_model(m: Dictionary, u: Combatant) -> float:
 			mi.material_override = _painted(str(m.get("tint", "")))
 	_anims = m.get("anims", {})
 	_special_strike = float(m.get("special_strike", 0.0))
+	_idle_extra = m.get("idle_extra", [])
+	_alert_range = float(m.get("alert_range", 0.0)) if _anims.has("alert") else 0.0
+	_extra_in = randf_range(3.0, 15.0)
 	_last_pos = u.position
 	_play("idle")
 	var aabb := AABB()
@@ -402,6 +441,6 @@ func _play(kind: String, blend: float = 0.2) -> void:
 		return
 	if _anim.current_animation != clip:
 		var a := _anim.get_animation(clip)
-		if kind in ["idle", "walk", "run"] and a.loop_mode == Animation.LOOP_NONE:
+		if kind in ["idle", "walk", "run", "alert"] and a.loop_mode == Animation.LOOP_NONE:
 			a.loop_mode = Animation.LOOP_LINEAR # imported clips don't loop
 		_anim.play(clip, blend)
