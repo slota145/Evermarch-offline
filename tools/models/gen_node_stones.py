@@ -66,7 +66,7 @@ def inside(poly, p, margin=0.0):
     return True
 
 
-def slab(bm, rng, poly, z0, thick, bevel=0.05, gap=0.01):
+def slab(bm, rng, poly, z0, thick, bevel=0.035, gap=0.01):
     """A thick stone slab over a convex footprint: flat top, bevelled top and bottom edges."""
     cx, cy = centroid(poly)
 
@@ -85,7 +85,7 @@ def slab(bm, rng, poly, z0, thick, bevel=0.05, gap=0.01):
 
 def spiral(bm, centre, r, turn, color):
     """An ammonite drawn on a flat top: a spiral ribbon with short ribs on the outer whorl."""
-    steps, turns, w = 30, 2.2, r * 0.11
+    steps, turns, w = 30, 2.2, r * 0.12
     prev = None
     for i in range(steps + 1):
         t = i / steps
@@ -116,59 +116,66 @@ LS_FOSSIL = V((0.52, 0.42, 0.28))
 
 
 def limestone(seed):
-    """A stepped stack of thick cream slabs, each cut into a few blocks; ammonites on the treads."""
+    """A broad stepped stack of thick cream slabs, each cut into angular blocks; ammonites on the treads."""
     rng = random.Random(seed)
-    back = rng.uniform(0, math.tau)  # the stack leans back this way, the stairs face the other
-    radii = (0.64, 0.57, 0.46, 0.35, 0.25)
+    back = rng.uniform(0, math.tau)  # the stack steps up towards one back corner
+    cb, sb = math.cos(back), math.sin(back)
+
+    def world(x, y):  # local: x along the stack, +y the back
+        return (x * cb - y * sb, x * sb + y * cb)
+
+    half_x = (0.66, 0.60, 0.46, 0.40, 0.27)
+    half_y = (0.52, 0.47, 0.35, 0.30, 0.20)
+    side = rng.choice((-1.0, 1.0))  # which side the tall corner is on
     layers, z = [], 0.0
-    for i, r in enumerate(radii):
-        off = (radii[0] - r) * rng.uniform(0.7, 0.9)
-        skew = back + rng.uniform(-0.35, 0.35)
-        cx, cy = math.cos(skew) * off, math.sin(skew) * off
-        sides = rng.choice((6, 7, 8))
-        rot = rng.uniform(0, math.tau)
+    for i, (hx, hy) in enumerate(zip(half_x, half_y)):
+        ox = side * (half_x[0] - hx) * rng.uniform(0.7, 0.95)
+        oy = (half_y[0] - hy) * rng.uniform(0.75, 0.95)
         poly = []
-        for s in range(sides):
-            a = rot + s * math.tau / sides + rng.uniform(-0.14, 0.14)
-            rr = r * rng.uniform(0.86, 1.1)
-            x, y = math.cos(a) * rr * 0.88, math.sin(a) * rr * 1.04  # a little wider than deep
-            c, s_ = math.cos(back), math.sin(back)
-            poly.append((cx + x * c - y * s_, cy + x * s_ + y * c))
-        thick = rng.uniform(0.15, 0.18) * (1.25 if i == 0 else 1.0)
-        # cut the layer into blocks: one cut near the middle, the wide layers once more across
-        cut = rng.uniform(0, math.pi)
-        n = (math.cos(cut), math.sin(cut))
-        p = (cx + rng.uniform(-0.2, 0.2) * r, cy + rng.uniform(-0.2, 0.2) * r)
-        pieces = [poly] if i == len(radii) - 1 else [clip(poly, p, n), clip(poly, p, (-n[0], -n[1]))]
-        if i <= 2:
-            m = (-n[1], n[0])
-            big = max(pieces, key=lambda q: abs(sum(a[0] * b[1] - a[1] * b[0] for a, b in zip(q, q[1:] + q[:1]))))
-            pieces.remove(big)
-            q = centroid(big)
-            q = (q[0] + rng.uniform(-0.1, 0.1) * r, q[1] + rng.uniform(-0.1, 0.1) * r)
-            pieces += [clip(big, q, m), clip(big, q, (-m[0], -m[1]))]
-        pieces = [(q, thick * rng.uniform(0.86, 1.08)) for q in pieces if len(q) >= 3]
-        layers.append({"poly": poly, "z": z, "thick": thick, "pieces": pieces, "c": (cx, cy)})
+        for qx, qy in ((1, -1), (1, 1), (-1, 1), (-1, -1)):  # a rectangle with chamfered corners, CCW
+            ch = rng.uniform(0.18, 0.4)
+            a = (qx * hx * rng.uniform(0.94, 1.05), qy * hy * (1.0 - ch) * rng.uniform(0.9, 1.05))
+            b = (qx * hx * (1.0 - ch * 0.8) * rng.uniform(0.9, 1.05), qy * hy * rng.uniform(0.94, 1.05))
+            poly += [b, a] if qx * qy < 0 else [a, b]
+        poly = [world(ox + x, oy + y) for x, y in poly]
+        thick = rng.uniform(0.17, 0.2) * (1.15 if i == 0 else 1.0)
+        # cut the layer across into blocks lying side by side
+        cuts = (2 if i <= 1 else 1 if i <= 3 else 0)
+        pieces = [poly]
+        for c in range(cuts):
+            at = hx * (rng.uniform(-0.2, 0.2) if cuts == 1 else (-0.36, 0.36)[c] + rng.uniform(-0.1, 0.1))
+            lean = rng.uniform(-0.3, 0.3)
+            n = (math.cos(lean), math.sin(lean))
+            p, n = world(ox + at, oy), world(*n)
+            pieces = [q for piece in pieces for q in (clip(piece, p, n), clip(piece, p, (-n[0], -n[1]))) if len(q) >= 3]
+        if i == 0:  # the base: the middle block is split front / back too
+            mid = min(pieces, key=lambda q: (V(centroid(q)) - V(world(ox, oy))).length)
+            pieces.remove(mid)
+            p, n = world(ox, oy + hy * rng.uniform(-0.15, 0.25)), world(0.0, 1.0)
+            pieces += [clip(mid, p, n), clip(mid, p, (-n[0], -n[1]))]
+        pieces = [(q, thick * rng.uniform(0.86, 1.08)) for q in pieces]
+        layers.append({"poly": poly, "z": z, "thick": thick, "pieces": pieces, "c": world(ox, oy), "h": (hx, hy),
+                       "o": (ox, oy)})
         z += thick * 0.88
     # ammonites on the treads: on a layer's top, outside the layer above
     fossils = []
-    for i in (1, 2, 1, 2, 0):
+    for i in (1, 3, 1, 2, 0, 0):
         if len(fossils) >= 2:
             break
         lay, up = layers[i], layers[i + 1]
-        for _ in range(200):
-            a = back + math.pi + rng.uniform(-1.3, 1.3)
-            d = radii[i] * rng.uniform(0.3, 0.8)
-            p = (lay["c"][0] + math.cos(a) * d, lay["c"][1] + math.sin(a) * d)
-            r = rng.uniform(0.068, 0.082)
+        for _ in range(400):
+            p = world(lay["o"][0] + rng.uniform(-1, 1) * lay["h"][0], lay["o"][1] + rng.uniform(-1, 1) * lay["h"][1])
+            r = rng.uniform(0.085, 0.1)
             piece = next((q for q in lay["pieces"] if inside(q[0], p)), None)
-            if piece and inside(lay["poly"], p, r + 0.04) and not inside(up["poly"], p, -r - 0.015) and all((V(p) - V(f[1])).length > 0.2 for f in fossils):
+            if piece and inside(lay["poly"], p, r + 0.03) and not inside(up["poly"], p, -r - 0.01) and all(
+                    (V(p) - V(f[1])).length > 0.3 for f in fossils):
                 fossils.append((i, p, r, lay["z"] + piece[1] + 0.004, rng.uniform(0, math.tau)))
                 break
     rubble = []
     for _ in range(9):
         a = rng.uniform(0, math.tau)
-        rubble.append((a, radii[0] * rng.uniform(1.02, 1.22), rng.uniform(0.035, 0.085)))
+        d = world(math.cos(a) * half_x[0] * rng.uniform(1.08, 1.25), math.sin(a) * half_y[0] * rng.uniform(1.1, 1.3))
+        rubble.append((V((d[0], d[1], 0.0)), rng.uniform(0.04, 0.09)))
 
     out = []
     for stage in range(3):
@@ -177,8 +184,20 @@ def limestone(seed):
         keep = (5, 3, 1)[stage]
         for i, lay in enumerate(layers[:keep]):
             pieces = lay["pieces"]
+            gone = None
             if stage == 1 and i == keep - 1:  # the top layer left is already broken: one block is gone
-                pieces = pieces[:-1]
+                gone, pieces = pieces[-1], pieces[:-1]
+            if stage == 2:  # the base is cracked into uneven chunks
+                r3 = random.Random(seed * 7 + 5)
+                broken = []
+                for poly, thick in pieces:
+                    c = centroid(poly)
+                    lean = r3.uniform(0, math.pi)
+                    n = (math.cos(lean), math.sin(lean))
+                    for q in (clip(poly, c, n), clip(poly, c, (-n[0], -n[1]))):
+                        if len(q) >= 3:
+                            broken.append((q, thick * r3.uniform(0.62, 1.0)))
+                pieces = broken
             for poly, thick in pieces:
                 top_z = lay["z"] + thick
                 tint = r2.uniform(0.93, 1.04)  # each block a touch different, so the joints read
@@ -186,16 +205,15 @@ def limestone(seed):
                     c = f.calc_center_median()
                     covered = stage > 0 and f.normal.z > 0.6 and c.z > top_z - 0.02 and (
                         i == keep - 1 or inside(layers[i + 1]["poly"], (c.x, c.y), -0.02))
-                    cut_side = stage == 1 and i == keep - 1 and f.normal.z < 0.5 and len(pieces) < len(lay["pieces"]) \
-                        and inside(lay["pieces"][-1][0], (c.x, c.y), -0.04)
+                    cut_side = gone is not None and f.normal.z < 0.5 and inside(gone[0], (c.x, c.y), -0.05)
                     pal = LS_FRESH if covered or cut_side else LS_ROCK
                     gt.paint(bm, f, shade(pal, f.normal, 0.07, r2, 0.62) * tint)
         for i, p, r, zz, turn in fossils:
             if i < keep - (1 if stage else 0):
                 spiral(bm, V((p[0], p[1], zz)), r, turn, LS_FOSSIL)
-        for a, d, size in rubble[:(3, 6, 9)[stage]]:
-            size *= (1.0, 1.25, 1.35)[stage]
-            for f in chip(bm, r2, gt.polar(a, d, 0.0), size):
+        for centre, size in rubble[:(3, 6, 9)[stage]]:
+            size *= (1.0, 1.3, 1.4)[stage]
+            for f in chip(bm, r2, centre, size):
                 gt.paint(bm, f, shade(LS_FRESH if stage else LS_ROCK, f.normal, 0.07, r2, 0.62))
         out.append(bm)
     return out
