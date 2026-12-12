@@ -179,6 +179,10 @@ func test_world_gen_places_nodes_by_biome_and_distance() -> void:
 	for n: ResourceNodeState in w.nodes.values():
 		assert_true(w.map.is_walkable(n.position), "node on open ground")
 		var t := w.map.tier_at(n.position)
+		var b := w.map.biome_at(n.position)
+		var kind := String(n.def.id).get_slice("_t", 0)
+		if n.def.tier == 1 and (b.get("node_t1_share", {}).has(kind) or b.get("node_max_tier", {}).has(kind)):
+			continue # the biome's own T1 tree look (D-352)
 		assert_true(absi(n.def.tier - mini(t, GameData.MAX_TIER)) <= 1, "node tier follows the sector tier")
 		if t == 1:
 			near_tiers += n.def.tier

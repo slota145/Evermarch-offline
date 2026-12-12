@@ -211,6 +211,8 @@ ciemny rdzeń, liście kładź po jej analitycznym kształcie (`pod_surface` zwr
 (miedź) dawaj liściom w świetle, nie rdzeniowi. Wysokie drzewa z bliska kamera widzi od spodu: korona wychodzi
 ciemniej niż na arkuszu.
 
+**Drzewa wyłączne dla biomów (D-352)** robisz w `tools/models/gen_biome_trees.py` (helpery z `gen_trees.py` i `gen_node_trees.py`), podłączasz jako `node_models["tree_t1"][<biom>]`. Zanim pokażesz drzewo, policz sondą (`world.generate_world()`, potem węzły wg `map.biome_at(pos)`), ile takich węzłów naprawdę rośnie w biomie: wyżyny nie miały ani jednego T1 (tier biomu), stąd `node_t1_share` w `world.json`. Palma: łuski pnia = pierścienie obrócone o pół kroku na zmianę (trójkąty układają się w romby). Pnie z zamkniętym czubkiem (`scaly_trunk`) zakrywają cięcie pniaka – pniak zamykaj płasko. Korzenie startujące ponad wysokością cięcia zasłaniają cięcie z góry. Jasne cięcia pniaków w słońcu gry robią się jaskrawożółte: dawaj je ok. (0,76, 0,68, 0,54).
+
 **Co nie zadziałało po drodze:** same gładkie kępy (wyglądały jak kulki), kolory wprost z referencji (blado),
 cieniowanie liczone tylko z normalnej (płasko z góry), zmniejszanie drzewa zamiast okna.
 

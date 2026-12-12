@@ -55,6 +55,12 @@ static func _place_nodes(world: WorldState, s: Vector2i, rng: RandomNumberGenera
 		var tier := map.tier_at(pos)
 		if rng.randf() < variety:
 			tier += 1 if rng.randf() < 0.5 else -1
+		var cap: Dictionary = b.get("node_max_tier", {})
+		if cap.has(kind):
+			tier = mini(tier, int(cap[kind]))
+		var low: Dictionary = b.get("node_t1_share", {})
+		if low.has(kind) and rng.randf() < float(low[kind]):
+			tier = 1
 		var def := _node_def(world.data, kind, tier)
 		if def == null:
 			continue

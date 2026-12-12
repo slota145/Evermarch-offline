@@ -171,6 +171,7 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
     - [x] T4 cis (`gen_node_trees.py`)
     - [x] T5 żelazodrzew (`gen_node_trees.py`)
     - [x] T6 srebrny jesion (`gen_node_trees.py`)
+  - [x] Drzewa wyłączne dla biomów jako wygląd drewna T1: palma (pustynia, tylko ona), wierzba płacząca (bagna), sosna wichrowa (wyżyny), wyłysiały świerk (śnieg) (`gen_biome_trees.py`, D-352)
   - [x] Żyła rudy żelaza: model low-poly z Blendera (3 rozmiary wg tieru, 3 stany wydobycia), generator `tools/models/gen_ore_node.py`
   - [x] Nazwane materiały T1–T6 (miedź…mythril, brzoza…srebrny jesion itd.), żyła barwiona kolorem metalu (D-173); żyła mythrilu świeci i pulsuje (D-190)
   - [x] **Rudy wg tieru** (D-268), referencja → model z kodu (`gen_node_ores.py`, 3 stany) → zrzut:
