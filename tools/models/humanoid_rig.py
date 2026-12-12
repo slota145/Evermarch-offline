@@ -70,6 +70,8 @@ def weights(obj, names, pts, loose=0.0, cloth=False, passes=3):
     bm.from_mesh(obj.data)
     layer = bm.faces.layers.int["bone"]
     bm.verts.index_update()
+    ride = bm.faces.layers.float.get("ride")  # a plate's own share of its limb's turn (a shoulder plate rides the shoulder)
+    rides = [max((f[ride] for f in v.link_faces), default=0.0) if ride else 0.0 for v in bm.verts]
     acc = [dict() for _ in bm.verts]
     for f in bm.faces:
         name, area = names[f[layer]], f.calc_area()
@@ -100,7 +102,9 @@ def weights(obj, names, pts, loose=0.0, cloth=False, passes=3):
             base = name[:-2]
             if base in SEAT and name in pts:
                 above = PARENT[name]
-                if loose:
+                if rides[v.index] > 0.0:
+                    keep = rides[v.index]
+                elif loose:
                     keep = loose
                 else:
                     a, b = pts[name]

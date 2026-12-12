@@ -292,6 +292,8 @@ Głowa człowieka (uwaga autora, D-332): szerokości bierz z łysej głowy na zb
 
 Twarz człowieka malowana ze zbliżenia (D-333): pełne rzutowanie kolorów psuje twarz (kontur szczęki ląduje na brodzie jako ciemne pasy, światło na czole robi biały pas). Maluj tylko cienie od brwi do ust (`paint_below`, `paint_light`, `paint_gain`) i zawsze porównaj głowę przed i po w powiększeniu. Grubość zbroi nad ciałem bierz z pomiaru istniejącego modelu (płyta 6–7 cm, skóra ok. 5 cm, naramiennik 8–12 cm nad barkiem), nie na oko.
 
+Zbroja na arkuszu w innej pozie niż model (D-334): uruchom `gen_humanoids.py ... --posed <katalog>` (wymaga `spec["posed"]`): dostajesz różnice w cm na część ciała, obrazek różnic i render w pozie. Naramiennik sztywno przypięty do ramienia po opuszczeniu ręki sterczy w górę: dawaj mu `ride` ok. 0,45 i sprawdzaj w pozie, nie tylko w T.
+
 ## 6. Po wszystkim
 
 `docs/ROADMAP.md` (odhacz), `docs/DECISIONS.md` (najwyższy numer `D-` czytaj z `origin/main` tuż przed wpisem,

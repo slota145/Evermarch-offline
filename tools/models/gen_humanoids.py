@@ -40,6 +40,7 @@ import animal_ref  # noqa: E402
 import gen_animals as ga  # noqa: E402
 import animal_rig  # noqa: E402
 import humanoid_clips  # noqa: E402
+import humanoid_pose  # noqa: E402
 import humanoid_rig  # noqa: E402
 
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
@@ -47,6 +48,7 @@ OUT = ARGS[0] if ARGS and not ARGS[0].startswith("--") else "build/humanoids"
 RENDER = ARGS[ARGS.index("--render") + 1] if "--render" in ARGS else ""
 HEADS = ARGS[ARGS.index("--heads") + 1] if "--heads" in ARGS else ""
 COMPARE = ARGS[ARGS.index("--compare") + 1] if "--compare" in ARGS else ""
+POSED = ARGS[ARGS.index("--posed") + 1] if "--posed" in ARGS else ""  # folder: the sets laid over their own sheets, posed like them
 ONLY = ARGS[ARGS.index("--only") + 1].split(",") if "--only" in ARGS else []
 PLAIN = "--plain" in ARGS
 NO_TRIM = "--no-trim" in ARGS  # keep every triangle (to see what the trimming costs)
@@ -74,6 +76,8 @@ class Builder(ga.Builder):
         self.tagged = self.bm.faces.layers.int.new("tagged")  # index into self.tags: pieces of gear judged on their own
         self.tags = [""]
         self.tag_now = 0
+        self.ride = self.bm.faces.layers.float.new("ride")  # share of its limb's turn a plate follows (0 = all of it)
+        self.ride_now = 0.0
 
     def part(self, name):
         if name not in self.pieces:
@@ -86,6 +90,7 @@ class Builder(ga.Builder):
             f[self.piece] = self.now
             f[self.feature] = self.mark
             f[self.tagged] = self.tag_now
+            f[self.ride] = self.ride_now
 
 
 FEATURES = ["", "eye", "nose", "tusk", "mouth", "brow", "rim"]
@@ -1176,9 +1181,11 @@ def humanoid(spec, refs=None, images=None, adjust=None):
             for mirror, s in both:
                 tube(b, rings, col(piece["color"]), s, n=8, mirror=mirror, cap=piece.get("cap", 0.05), grow=grow * k)
         elif kind == "shell":  # levels: [(sideways px, py, radius up px, radius front-back px)] around the column `px` of the side view
+            b.ride_now = piece.get("ride", 0.0)  # a shoulder plate rides the shoulder: it takes this share of the arm's turn
             for mirror, s in both:
                 shell(b, [(P(piece["px"], py, lat), ru * k, rf * k) for lat, py, ru, rf in piece["levels"]], piece.get("arc", (-30, 210)), piece.get("cols", 7),
                       piece.get("thick", 3) * k, col(piece["color"]), piece["bone"] + s, mirror=mirror)
+            b.ride_now = 0.0
         elif kind == "cowl":  # levels: [(py, half arc in degrees, thickness px)] from the lowest up
             levels = [(z(py), half, grow * k) for py, half, grow in piece["levels"]]
             cowl(b, skins[piece["on"]], levels, piece.get("cols", 12), col(piece["color"]), shapes if piece["on"] == "trunk" else None,
@@ -2038,24 +2045,24 @@ def player_spec():
             # what is worn under every armour
             {"name": "undercloth", "kind": "layer", "on": "trunk", "py": (480, 204), "grow": 0.005, "color": "cloth"},
             {"name": "undercloth", "kind": "band", "lat": (60, 234), "grow": 1.8, "color": "cloth", "mirror": True},
-            {"name": "undercloth", "kind": "layer", "on": "leg", "py": (746, 466), "grow": 0.005, "color": "cloth", "mirror": True},
+            {"name": "undercloth", "kind": "layer", "on": "leg", "py": (746, 466), "grow": 0.011, "color": "cloth", "mirror": True},
             # --- leather
             {"name": "head_leather", "kind": "cowl", "on": "trunk", "cols": 13, "tip": 10, "color": "leather",
-             "levels": [(188, 100, 6.5), (150, 104, 7.5), (134, 108, 8), (131, 180, 8), (112, 180, 8), (99, 180, 7)]},
+             "levels": [(188, 100, 9), (150, 104, 12), (134, 108, 13), (131, 180, 13), (112, 180, 12), (99, 180, 9)]},
             {"name": "head_leather", "kind": "cowl", "on": "trunk", "cols": 13, "color": "leather_light", "levels": [(135, 180, 11), (124, 180, 11)]},
             {"name": "head_leather", "kind": "layer", "on": "trunk", "py": (124, 95), "grow": 0.025, "lift": 0.006, "hw": 4, "color": "leather_dark", "cap": 0.4},
             {"name": "chest_leather", "kind": "layer", "on": "trunk", "py": (410, 218), "grow": 0.020, "color": "leather", "cap": 0.12},
             {"name": "chest_leather", "kind": "layer", "on": "trunk", "py": (218, 201), "grow": 0.016, "color": "leather_dark"},
-            {"name": "chest_leather", "kind": "drape", "py": 404, "grow": 0.023, "arc": (90, 168), "cols": 12, "length": 98, "flare": 0.035, "wave": 0.004,
+            {"name": "chest_leather", "kind": "drape", "py": 404, "grow": 0.023, "arc": (90, 168), "cols": 12, "length": 98, "flare": 0.06, "wave": 0.004,
              "rows": 3, "color": "leather", "fold": "leather_dark"},
             {"name": "chest_leather", "kind": "layer", "on": "trunk", "py": (412, 394), "grow": 0.027, "color": "leather_dark"},
             {"name": "chest_leather", "kind": "plate", "face": "front", "pts": [(-10, 392), (10, 392), (10, 414), (-10, 414)], "out": 13, "thick": 3,
              "color": "iron", "bone": "spine"},
             # shoulder caps: a stiff flap over the shoulder with a darker rolled edge
-            {"name": "chest_leather", "kind": "shell", "px": 757, "levels": [(54, 240, 30, 38), (72, 231, 41, 47), (100, 232, 42, 48), (126, 242, 35, 42)],
-             "arc": (-12, 192), "thick": 4, "color": "leather_light", "bone": "arm_upper", "mirror": True},
-            {"name": "chest_leather", "kind": "shell", "px": 757, "levels": [(121, 240, 38, 45), (132, 245, 36, 43)],
-             "arc": (-14, 194), "thick": 4, "color": "leather_dark", "bone": "arm_upper", "mirror": True},
+            {"name": "chest_leather", "kind": "shell", "px": 757, "levels": [(54, 244, 24, 38), (72, 240, 31, 47), (100, 241, 32, 48), (126, 246, 27, 42)],
+             "arc": (-12, 192), "thick": 4, "ride": 0.45, "color": "leather_light", "bone": "arm_upper", "mirror": True},
+            {"name": "chest_leather", "kind": "shell", "px": 757, "levels": [(121, 245, 30, 45), (132, 248, 28, 43)],
+             "arc": (-14, 194), "thick": 4, "ride": 0.45, "color": "leather_dark", "bone": "arm_upper", "mirror": True},
             {"name": "chest_leather", "kind": "band", "lat": (62, 128), "grow": 4.5, "color": "leather", "mirror": True},
             {"name": "chest_leather", "kind": "band", "lat": (112, 130), "grow": 6.0, "color": "leather_dark", "mirror": True},
         ] + strap(292, "chest") + strap(338, "spine") + [
@@ -2083,12 +2090,12 @@ def player_spec():
              "color": "steel", "fold": "steel_dark"},
             {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (392, 340), "grow": 0.036, "color": "steel_light"},
             # shoulder plates: a big dome from the neck over the shoulder, a dark rim and two lames down the arm
-            {"name": "chest_plate", "kind": "shell", "px": 757, "levels": [(46, 242, 30, 38), (62, 230, 46, 52), (88, 228, 52, 57), (112, 235, 46, 52), (132, 246, 35, 42)],
-             "arc": (-28, 208), "thick": 4, "color": "steel_light", "bone": "arm_upper", "mirror": True},
-            {"name": "chest_plate", "kind": "shell", "px": 757, "levels": [(125, 242, 41, 47), (137, 249, 37, 44)],
-             "arc": (-30, 210), "thick": 4, "cols": 5, "color": "steel_dark", "bone": "arm_upper", "mirror": True},
+            {"name": "chest_plate", "kind": "shell", "px": 757, "levels": [(46, 246, 24, 38), (62, 240, 34, 52), (88, 240, 38, 57), (112, 244, 34, 52), (132, 250, 27, 42)],
+             "arc": (-28, 208), "thick": 4, "ride": 0.45, "color": "steel_light", "bone": "arm_upper", "mirror": True},
+            {"name": "chest_plate", "kind": "shell", "px": 757, "levels": [(125, 246, 32, 47), (137, 251, 29, 44)],
+             "arc": (-30, 210), "thick": 4, "ride": 0.45, "cols": 5, "color": "steel_dark", "bone": "arm_upper", "mirror": True},
             {"name": "chest_plate", "kind": "shell", "px": 757, "levels": [(132, 246, 34, 38), (150, 246, 30, 34)],
-             "arc": (-34, 214), "thick": 3, "cols": 5, "color": "steel", "bone": "arm_upper", "mirror": True},
+             "arc": (-34, 214), "thick": 3, "cols": 5, "color": "steel", "ride": 0.7, "bone": "arm_upper", "mirror": True},
             {"name": "chest_plate", "kind": "shell", "px": 757, "levels": [(146, 245, 30, 34), (162, 245, 27, 30)],
              "arc": (-34, 214), "thick": 3, "cols": 5, "color": "steel_light", "bone": "arm_upper", "mirror": True},
             {"name": "chest_plate", "kind": "band", "lat": (158, 176), "grow": 7.5, "color": "steel_dark", "mirror": True},
@@ -2101,13 +2108,13 @@ def player_spec():
             {"name": "feet_plate", "kind": "layer", "on": "foot", "py": (782, 730), "grow": 0.011, "color": "steel_dark", "mirror": True, "cap": 0.6},
             # --- robe
             {"name": "head_robe", "kind": "cowl", "on": "trunk", "cols": 13, "tip": 20, "color": "robe_light",
-             "levels": [(200, 134, 15), (186, 140, 14), (150, 143, 13), (131, 147, 13), (123, 180, 14), (106, 180, 13), (97, 180, 11)]},
+             "levels": [(200, 134, 21), (186, 140, 21), (150, 143, 20), (131, 147, 20), (123, 180, 20), (106, 180, 18), (97, 180, 13)]},
             {"name": "head_robe", "kind": "drape", "py": 207, "grow": 0.016, "cols": 12, "length": 62, "flare": 0.22, "bow": 1.2, "oval": 0.45, "rows": 3,
              "color": "robe_light", "fold": "robe", "hem": "sand", "hem_size": 0.22, "bone": "chest"},
             {"name": "chest_robe", "kind": "layer", "on": "trunk", "py": (480, 214), "grow": 0.019, "color": "robe", "cap": 0.1},
             {"name": "chest_robe", "kind": "band", "lat": (62, 222), "grow": (4.0, 15.0), "hang": 1.6, "color": "robe", "mirror": True},
             {"name": "chest_robe", "kind": "band", "lat": (203, 224), "grow": (15.5, 17.0), "hang": 1.55, "color": "sand", "mirror": True},
-            {"name": "chest_robe", "kind": "drape", "py": 406, "grow": 0.022, "arc": (90, 166), "cols": 18, "length": 250, "flare": 0.06, "wave": 0.006,
+            {"name": "chest_robe", "kind": "drape", "py": 406, "grow": 0.022, "arc": (90, 166), "cols": 18, "length": 226, "flare": 0.12, "oval": 0.55, "wave": 0.006,
              "rows": 5, "color": "robe", "fold": "robe_dark", "hem": "sand", "hem_size": 0.09, "edge": "sand"},
             {"name": "chest_robe", "kind": "layer", "on": "trunk", "py": (416, 386), "grow": 0.027, "color": "sand"},
             {"name": "chest_robe", "kind": "plate", "face": "front", "pts": [(-8, 394), (0, 389), (8, 394), (8, 406), (0, 411), (-8, 406)], "out": 13, "thick": 3,
@@ -2119,6 +2126,14 @@ def player_spec():
             {"name": "feet_robe", "kind": "layer", "on": "leg", "py": (730, 716), "grow": 0.018, "color": "sand", "mirror": True},
             {"name": "feet_robe", "kind": "layer", "on": "foot", "py": (782, 730), "grow": 0.010, "color": "robe_dark", "mirror": True, "cap": 0.6},
         ],
+        # The armour's sheets are drawn with the arms lowered: the figure is posed like them and laid over
+        # (--posed). The angles are found by trying, in this order.
+        "posed": {"sheets": {"leather": "concept-art/referencje/ref_humanoid_gracz_a_skora.jpg",
+                             "plate": "concept-art/referencje/ref_humanoid_gracz_a_plyty.jpg",
+                             "robe": "concept-art/referencje/ref_humanoid_gracz_a_szata.jpg"},
+                  "start": {"arm_upper": (0, 0, 50), "arm_lower": (0, -10, 0)},
+                  "search": [("arm_upper", 2, range(30, 71, 5)), ("leg_upper", 2, range(-8, 9, 2)),
+                             ("arm_upper", 2, range(30, 71, 5))]},
         "sets": {"body": ("b", ["body", "skin", "shorts", "hair"]),
                  "leather": (None, ["body", "undercloth", "head_leather", "chest_leather", "hands_leather", "feet_leather"]),
                  "plate": (None, ["body", "undercloth", "head_plate", "chest_plate", "hands_plate", "feet_plate"]),
@@ -2264,7 +2279,7 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     mat = ga.material("Humanoid")
     os.makedirs(os.path.abspath(OUT), exist_ok=True)
-    rows, head = [], None
+    rows, head, posed_rows = [], None, []
     for name, make in HUMANOIDS.items():
         if ONLY and name not in ONLY:
             continue
@@ -2303,7 +2318,7 @@ def main():
             o.select_set(True)
         bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, name + ".glb"), export_format="GLB", use_selection=True,
                                   export_yup=True, export_colors=True, export_normals=True, export_texcoords=False, export_apply=True)
-        if GAME and name in humanoid_clips.CLIPS:  # the game's copy: skeleton, clips, every piece on the same armature
+        if (GAME or (POSED and spec.get("posed"))) and name in humanoid_clips.CLIPS:  # the game's copy: skeleton, clips, every piece on the same armature
             clips = humanoid_clips.CLIPS[name]
             pts = humanoid_rig.joints_of(spec, ground)
             arm = humanoid_rig.rig(name.capitalize(), pts)
@@ -2319,14 +2334,37 @@ def main():
                                         cloth=piece in spec.get("cloth", []))
             print("%-10s bones: %d  clips: %s" % (name, len(arm.data.bones), ", ".join(
                 "%s %.2fs" % (n, a.frame_range[1] / animal_rig.FPS) for n, a in actions.items())))
-            bpy.ops.object.select_all(action="DESELECT")
-            for o in list(parts.values()) + [arm]:
-                o.select_set(True)
-            os.makedirs(os.path.abspath(GAME), exist_ok=True)
-            bpy.ops.export_scene.gltf(filepath=os.path.join(GAME, name + ".glb"), export_format="GLB", use_selection=True,
-                                      export_yup=True, export_colors=True, export_normals=True, export_texcoords=False,
-                                      export_apply=False, export_animation_mode="NLA_TRACKS", export_force_sampling=True,
-                                      export_animations=True, export_optimize_animation_size=True)
+            if GAME:
+                bpy.ops.object.select_all(action="DESELECT")
+                for o in list(parts.values()) + [arm]:
+                    o.select_set(True)
+                os.makedirs(os.path.abspath(GAME), exist_ok=True)
+                bpy.ops.export_scene.gltf(filepath=os.path.join(GAME, name + ".glb"), export_format="GLB", use_selection=True,
+                                          export_yup=True, export_colors=True, export_normals=True, export_texcoords=False,
+                                          export_apply=False, export_animation_mode="NLA_TRACKS", export_force_sampling=True,
+                                          export_animations=True, export_optimize_animation_size=True)
+            if POSED and spec.get("posed"):  # sheets drawn in another pose: the figure is posed like them and laid over
+                os.makedirs(POSED, exist_ok=True)
+                for label, sheet in spec["posed"]["sheets"].items():
+                    group = [parts[n] for n in spec["sets"][label][1] if n in parts]
+                    drawn = humanoid_pose.figures(os.path.join(ROOT, sheet))
+                    angles, _ = humanoid_pose.fit(arm, group, drawn, spec["posed"]["start"], spec["posed"]["search"])
+                    humanoid_pose.pose(arm, angles)
+                    scores, lines, picture = humanoid_pose.report(humanoid_pose.posed_tris(group), drawn)
+                    print("%-10s %-8s posed (%s): %s  mean %.1f%%" % (
+                        name, label, ", ".join("%s %s" % (b, "/".join("%g" % v for v in a)) for b, a in angles.items()),
+                        "  ".join("%s %.1f%%" % (v, 100 * x) for v, x in scores.items()), 100 * sum(scores.values()) / len(scores)))
+                    for line in lines:
+                        print("  " + line)
+                    animal_ref.save_image(os.path.join(POSED, "%s_%s_posed.png" % (name, label)), picture)
+                    dg = bpy.context.evaluated_depsgraph_get()
+                    frozen = []
+                    for o in group:  # the set as it stands in the drawing's pose, for a sheet to look at
+                        c = bpy.data.objects.new(o.name + "_posed", bpy.data.meshes.new_from_object(o.evaluated_get(dg)))
+                        bpy.context.collection.objects.link(c)
+                        frozen.append(c)
+                    posed_rows.append(frozen)
+                animal_rig.reset(arm)
             if ANIMS or MOVIE:
                 shown = spec["sets"][spec.get("anim_set", "dressed")][1]
                 whole = humanoid_rig.joined([parts[n] for n in shown if n in parts], name + "_anim")
@@ -2362,7 +2400,11 @@ def main():
                 animal_ref.save_image(os.path.join(COMPARE, "%s_%s_diff.png" % (name, label)), picture)
         (ax, ay), (bx, by) = spec["head"]
         head = ((ground - by) * k, Vector((0, -0.03, (ground - (ay + by) / 2) * k)))
-    if HEADS:
+    if posed_rows:
+        for o in bpy.data.objects:  # the T-posed pieces stand in the middle of the frame
+            o.hide_render = o.type == "MESH"
+        render(os.path.join(POSED, "posed.png"), posed_rows)
+    elif HEADS:
         render(HEADS, rows, head=head)
     elif RENDER:
         render(RENDER, rows)
