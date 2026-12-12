@@ -87,7 +87,7 @@ FEATURES = ["", "eye", "nose", "tusk", "mouth", "brow"]
 # clean outline and must be nearly exact.
 # "brow" is the shadow under the brow ridge; "eye_clear" is the share of the eye that lies clear of that shadow
 # (an eye must sit under its brow, not on it).
-PASS = {"eye": 0.60, "nose": 0.75, "tusk": 0.55, "mouth": 0.45, "brow": 0.45, "eye_clear": 0.90, "profile": 0.93}
+PASS = {"eye": 0.60, "nose": 0.75, "tusk": 0.55, "mouth": 0.45, "brow": 0.45, "eye_clear": 0.90, "profile": 0.93, "look": 0.70}
 
 
 def mid(st):
@@ -479,6 +479,44 @@ def measure_face(spec, refs, sheet, images):
         out["tusk"] = ((tusks[1]["x"] - tusks[0]["x"]) / 2 * s, up(max(g["y1"] for g in tusks)), up(min(g["y0"] for g in tusks)),
                        sum(g["x1"] - g["x0"] for g in tusks) / 4 * s)
         found.append("tusks")
+    out["mouth_line"] = None
+    if tusks:
+        # The mouth: the dark line followed from the middle outwards, column by column, to its corners.
+        dark = img[:, :, :3].max(axis=2) < face["dark"]
+        tall = max(g["y1"] - g["y0"] for g in tusks)
+        ya, yb = int((min(g["y0"] for g in tusks) + 0.3 * tall) * fp), int((max(g["y1"] for g in tusks) + 0.7 * tall) * fp)
+        cx, reach = int(origin[0] * fp), int(2.4 * (tusks[1]["x"] - tusks[0]["x"]) / 2 * fp)
+
+        def runs(x):
+            col, got, start = dark[ya:yb, x], [], None
+            for n, v in enumerate(list(col) + [False]):
+                if v and start is None:
+                    start = n
+                elif not v and start is not None:
+                    got.append((start + ya, n + ya))
+                    start = None
+            return got
+
+        first = max(runs(cx), key=lambda r: r[1] - r[0], default=None)
+        line = []
+        if first:
+            for sign in (1, -1):
+                y, missed = (first[0] + first[1]) / 2, 0
+                for d in range(0 if sign > 0 else 1, reach):
+                    near = [r for r in runs(cx + sign * d) if abs((r[0] + r[1]) / 2 - y) < 3 * fp and r[1] - r[0] >= 2]
+                    if not near:
+                        missed += 1
+                        if missed > 4 * fp:
+                            break
+                        continue
+                    missed = 0
+                    y = min(((r[0] + r[1]) / 2 for r in near), key=lambda v: abs(v - y))
+                    line.append((d / fp * s, up(y / fp)))
+        if len(line) > 12:
+            ax, mz = np.array([p[0] for p in line]), np.array([p[1] for p in line])
+            drop, z0 = np.polyfit(ax ** 2, mz, 1)
+            out["mouth_line"] = {"z": float(z0), "drop": float(-drop), "half": float(ax.max())}
+            found.append("mouth line")
     nose = [g for g in animal_ref.blobs(img, box, face["rgb"]["nose"], face["tol"]["nose"], 12) if g["x0"] < origin[0] < g["x1"]]
     if nose:
         g = nose[0]
@@ -579,22 +617,67 @@ def face_patch(b, tree, feat, style, pal, skin, k, x0):
         return max(2.5 * k, w * feat["nose_gain"])
 
     bridge = nose_w(n_top)
+    plain_w = nose_w(n_low)
 
     def brow_z(ax):
         """Height of the brow line at a distance from the middle line."""
         ax = min(max(ax, bridge), half)
         return zc - (brow["in"] * (lat - ax) if ax < lat else brow["out"] * (ax - lat))
 
-    def warp(ax, height):
-        """Rows near the brow bend to run along it."""
-        return (brow_z(ax) - zc) * max(0.0, 1.0 - abs(height - zc) / (10 * k))
+    m_half = feat["mouth_half"]
 
-    def relief(x, height, zone, w=None, mid=True, above=0.0):
-        """zone: "brow", "bridge", "nose" or "lip"; above: how far over the brow line (brow zone)."""
+    def warp(ax, height):
+        """Rows near the brow bend to run along it, rows near the mouth along its line (the corners hang)."""
+        return (brow_z(ax) - zc) * max(0.0, 1.0 - abs(height - zc) / (10 * k)) \
+            - feat["mouth_drop"] * min(ax, 1.15 * m_half) ** 2 * max(0.0, 1.0 - abs(height - mouth) / (9 * k))
+
+    # Colours as the close-up paints them (shadow under the brow, bags under the eyes, the lips' shadow).
+    ctx = feat.get("judge")
+    paint_at = None
+    if ctx and style.get("paint", True):
+        fp = ctx["img"].shape[1] / 2000.0
+        pic = ctx["img"][:, :, :3]
+        ground_c = np.median(pic[:12, :12].reshape(-1, 3), axis=0)
+        rad = max(1, int(round(style.get("brush", 4.0) * fp)))
+
+        def paint_at(x, height):
+            px, py = int((ctx["origin"][0] + x / ctx["s"]) * fp), int((ctx["origin"][1] - (height - ctx["zero"]) / ctx["s"]) * fp)
+            if not (rad <= px < pic.shape[1] - rad and rad <= py < pic.shape[0] - rad):
+                return None
+            wide = 2 * rad
+            around = pic[max(0, py - wide):py + wide + 1, max(0, px - wide):px + wide + 1].reshape(-1, 3)
+            if (np.abs(around - ground_c).max(axis=1) < 0.08).mean() > 0.04:  # the head's outline on the close-up: not the face
+                return None
+            got = np.median(pic[py - rad:py + rad + 1, px - rad:px + rad + 1].reshape(-1, 3), axis=0)
+            return Vector(got)
+
+    def painted(base, at=None):
+        """at: the middle of the grid's cell (both of its triangles take one colour)."""
+        def colour(c, n):
+            own = base(c, n) if callable(base) else base
+            c = at or c
+            got = paint_at(c.x, c.z) if paint_at and n.y < -0.3 else None  # only what looks to the front is on the close-up
+            other = paint_at(-c.x, c.z) if got is not None else None
+            if got is None:
+                return own
+            if other is not None:  # the close-up is lit from one side; the face is the same on both
+                got = (got + other) / 2
+            rim = min(half - abs(c.x), c.z - z_low, z_top - c.z) / (6 * k)
+            # a real shadow or light is taken over, a brush stroke's small change of tone is not (it would chequer the cells)
+            strong = (max(abs(v) for v in got - own) - 0.04) / 0.10
+            return own.lerp(got, max(0.0, min(1.0, rim, strong)))
+        return colour
+
+    def relief(x, height, zone, w=None, mid=True, above=0.0, at=None):
+        """zone: "brow", "bridge", "nose" or "lip"; above: how far over the brow line (brow zone); at: the
+        height on the middle line this point belongs to (a row bent along the mouth keeps its lip)."""
         ax = abs(x)
-        w, p, e = {"brow": (1.9 * lat, 4.0, 1.0), "bridge": (bridge, 2.0, 0.7), "nose": (w or nose_w(height), 2.0, 0.7), "lip": (0.95 * half, 2.2, 1.0)}[zone]
+        w, p, e = {"brow": (1.9 * lat, 4.0, 1.0), "bridge": (bridge, 2.0, 0.7), "nose": (w or nose_w(height), 2.0, 0.7),
+                   "lip": (min(0.95 * half, 1.25 * m_half), 2.5, 1.0)}[zone]
         u = ax / w
-        r = middle(height) * feat["profile_gain"] * (1 - u ** p) ** e if mid and u < 1 else 0.0
+        r = middle(height if at is None else at) * feat["profile_gain"] * (1 - u ** p) ** e if mid and u < 1 else 0.0
+        if zone == "lip" and ax > plain_w:  # beside the nose's base the lip's swell has run out (the nose's rows have none)
+            r *= min(1.0, max(0.0, (n_low - (height if at is None else at)) / (7 * k)))
         if zone == "brow":  # the ridge: highest a little over its underside, fading upwards
             r += style["brow"] * k * math.exp(-((above - 2.5 * k) / (4 * k)) ** 2) * max(0.0, min(1.0, (ax - 0.2 * lat) / (0.3 * lat), (half - ax) / (0.3 * lat)))
         r += style["cheek"] * k * math.exp(-(((ax - 1.15 * lat) / (1.5 * a)) ** 2 + ((height - cheek_z) / (1.6 * a)) ** 2))
@@ -609,7 +692,7 @@ def face_patch(b, tree, feat, style, pal, skin, k, x0):
         return Vector((x, (y0 if y0 is not None else -0.16) - relief(x, height, zone_at(ax, height), above=height - brow_z(ax)) - out * k, height))
 
     count = int(round((z_top - z_low) / step))
-    keys = [mouth + 1.8 * k, mouth - 1.8 * k, tip_z, n_low, n_low + 1.2 * k, zc, zc - band, zc + 4 * k, ez - 1.4 * bh]
+    keys = [mouth + 0.9 * k, mouth - 0.9 * k, mouth + 3.6 * k, mouth - 3.6 * k, tip_z, n_low, n_low + 1.2 * k, zc, zc - band, zc + 4 * k, ez - 1.4 * bh]
     zs = sorted([z_low + (z_top - z_low) * j / count for j in range(count + 1)] + [v for v in keys if z_low < v < z_top])
     kept = []
     for v in zs:  # a key row replaces a plain one next to it
@@ -621,7 +704,7 @@ def face_patch(b, tree, feat, style, pal, skin, k, x0):
     zs = kept
     # Rows: (height on the middle line, height at the nose's edge, relief on the middle line, part of the nose).
     rows = [[v, v, middle(v), n_low <= v <= n_top] for v in zs]
-    apex = -1
+    apex, squeezed, span = -1, [], []
     if hang:
         def at(height, col):
             y0 = skin_y(0.0, height)
@@ -639,10 +722,12 @@ def face_patch(b, tree, feat, style, pal, skin, k, x0):
         rows = low_rows + path + high_rows
         # at the nose's edge those rows squeeze in above the apex, together with the rows just over it
         span = [n for n, r in enumerate(rows) if n > apex and r[0] < min(z_a + 12 * k, zc - band - 2 * k)]
+        squeezed = span[1:-1]  # beside the nose these rows are one line: they share its vertices
         for m, n in enumerate(span):
             rows[n][1] = z_a + 0.6 * k + (rows[span[-1]][0] - z_a - 0.6 * k) * m / max(1, len(span) - 1)
     zs = [r[1] for r in rows]
     j_brow = min(range(len(zs)), key=lambda n: abs(zs[n] - zc))  # the row that runs along the brow line
+    j_mouth = min(range(len(zs)), key=lambda n: abs(zs[n] - mouth - 0.9 * k))  # the row over the mouth's slot
     # Columns: the middle line, most of the nose, the nose's edge, the eye's inner end, its middle, its outer
     # end, the rim. The nose's edge runs smoothly from row to row.
     plain = 0.8 * float(np.mean([nose_w(v) for v in zs if n_low <= v <= n_top] or [nw]))
@@ -655,11 +740,16 @@ def face_patch(b, tree, feat, style, pal, skin, k, x0):
         g = guide[j]
         inner = max(g + 1.5 * k, lat - reach_b)
         outer_ = min(max(lat + reach_b, inner + 3 * k), half - 1.5 * k)
+        near_mouth = max(0.0, 1.0 - abs(height - mouth) / (10 * k))  # a column runs through the mouth's corner
+        outer_ = max(inner + 3 * k, outer_ + (min(m_half, half - 1.5 * k) - outer_) * near_mouth)
         right = [0.6 * g, g, inner, (inner + outer_) / 2, outer_, half]
         xs = [-x for x in reversed(right)] + [0.0] + right
         zm, _, mid, nose = rows[j]
         row = []
         for i, x in enumerate(xs):
+            if j in squeezed and abs(i - nx) > 2:
+                row.append(grid[span[0]][i])
+                continue
             ax = abs(x)
             z = height + warp(ax, height)
             y0 = skin_y(x, z)
@@ -677,11 +767,11 @@ def face_patch(b, tree, feat, style, pal, skin, k, x0):
                 if j >= j_brow:  # a nose that starts between the brows: the ridge runs on beside it
                     r = max(r, relief(x, z, "brow", above=zs[j] - zc))
             else:
-                r = relief(x, z, zone, above=zs[j] - zc)
+                r = relief(x, z, zone, above=zs[j] - zc, at=height)
             row.append(b.bm.verts.new(Vector((x, y0 - r * edge - 0.0008, z))))
         grid.append(row)
         where.append(xs)
-    groups, edges = {}, {}
+    groups, edges, cells = {}, {}, {}
     for j in range(len(zs) - 1):
         for i in range(2 * nx):
             quad = [grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]]
@@ -691,7 +781,7 @@ def face_patch(b, tree, feat, style, pal, skin, k, x0):
             side = min(i, 2 * nx - 1 - i)  # 0 at the rim .. nx - 1 next to the middle line
             if rows[j + 1][3] and (rows[j][3] or j == apex) and side >= nx - 2:
                 key = ("nose", 2)
-            elif abs(cz - mouth) < 1.9 * k and abs(cx) < feat["mouth_half"]:
+            elif j == j_mouth - 1 and side >= 1:
                 key = ("mouth", 4)
             elif j == j_brow - 1 and side in (1, 2):  # under the ridge, over the eye
                 key = ("shade", 5)
@@ -699,10 +789,15 @@ def face_patch(b, tree, feat, style, pal, skin, k, x0):
                 key = (None, 0)
             # the same diagonals on both halves of the face, mirrored
             tris = ((quad[0], quad[1], quad[2]), (quad[0], quad[2], quad[3])) if i >= nx else ((quad[0], quad[1], quad[3]), (quad[1], quad[2], quad[3]))
-            groups.setdefault(key, []).extend(b.bm.faces.new(t) for t in tris)
-            for p, q in zip(quad, quad[1:] + quad[:1]):
-                e = tuple(sorted((p, q), key=id))
-                edges[e] = edges.get(e, 0) + 1
+            centre = sum((v.co for v in set(quad)), Vector()) / len(set(quad))
+            for t in tris:
+                if len(set(t)) < 3:  # rows that share a vertex here
+                    continue
+                groups.setdefault(key, []).append(b.bm.faces.new(t))
+                cells[groups[key][-1]] = centre
+                for p, q in zip(t, t[1:] + t[:1]):
+                    e = tuple(sorted((p, q), key=id))
+                    edges[e] = edges.get(e, 0) + 1
     # close the shell behind the face, inside the head
     inner = b.bm.verts.new(Vector((0, min(v.co.y for row in grid for v in row if v) + 0.05, (z_top + z_low) / 2)))
     back = [b.bm.faces.new((p, q, inner)) for (p, q), n in edges.items() if n == 1]
@@ -715,18 +810,31 @@ def face_patch(b, tree, feat, style, pal, skin, k, x0):
         before = len(flat)
         for f in flat:
             f[b.feature] = 99
-        inside = [e for e in {e for f in flat for e in f.edges} if all(f in own for f in e.link_faces)]
+        def tint(f):
+            c = f.calc_center_median()
+            got = paint_at(c.x, c.z) if paint_at else None
+            return got or Vector((0, 0, 0))
+        tints = {f: tint(f) for f in flat}
+        inside = [e for e in {e for f in flat for e in f.edges} if all(f in own for f in e.link_faces)
+                  and max(abs(v) for v in tints[e.link_faces[0]] - tints[e.link_faces[1]]) < style.get("alike", 0.07)]
         verts = [v for v in {v for f in flat for v in f.verts} if all(f in own for f in v.link_faces)]
         b.bm.normal_update()
         bmesh.ops.dissolve_limit(b.bm, angle_limit=math.radians(style["merge"]), use_dissolve_boundaries=False, verts=verts, edges=inside)
-        bmesh.ops.triangulate(b.bm, faces=[f for f in b.bm.faces if f[b.feature] == 99 and len(f.verts) > 3])
+        cells = {f: c for f, c in cells.items() if f.is_valid}
+        for f in [f for f in b.bm.faces if f[b.feature] == 99 and len(f.verts) > 3]:
+            centre = f.calc_center_median()
+            for t in bmesh.ops.triangulate(b.bm, faces=[f])["faces"]:
+                cells[t] = centre
         flat = [f for f in b.bm.faces if f[b.feature] == 99]
         b.notes.append("face: %d plain triangles merged into %d" % (before, len(flat)))
     # the body's painting by direction (dark undersides, light tops) would stripe the face's small steps
-    b._tag(flat, lambda c, n: skin(c, Vector((n.x, n.y, min(0.5, max(-0.4, n.z))))), "head")
+    plain_skin = lambda c, n: skin(c, Vector((n.x, n.y, min(0.5, max(-0.4, n.z)))))  # noqa: E731
+    for f in flat:
+        b._tag([f], painted(plain_skin, cells.get(f)), "head")
     for (name, mark), faces in groups.items():
         b.mark = mark
-        b._tag(faces, pal[name], "head")
+        for f in faces:
+            b._tag([f], pal[name] if name == "mouth" else painted(pal[name], cells.get(f)), "head")
     b.mark = 0
     return surface
 
@@ -812,8 +920,10 @@ def humanoid(spec, refs=None, images=None, adjust=None):
     t_lat, t_base, t_tip, t_r = feat["tusk"]
     t_mid, t_len = (t_base + t_tip) / 2 + adj["tusk"][1], (t_tip - t_base) * adj["tusk"][3]
     feat["tusk"] = (t_lat + adj["tusk"][0], t_mid - t_len / 2, t_mid + t_len / 2, t_r * adj["tusk"][2])
-    feat["mouth_z"] = t_base - 1.5 * k + adj["mouth"][0]  # under the tusks' roots as first measured
-    feat["mouth_half"] *= adj["mouth"][1]
+    line = feat.get("mouth_line")
+    feat["mouth_z"] = (line["z"] if line else t_base - 1.5 * k) + adj["mouth"][0]
+    feat["mouth_half"] = (line["half"] if line else feat["mouth_half"]) * adj["mouth"][1]
+    feat["mouth_drop"] = line["drop"] if line else 0.0
     feat["nose_gain"], feat["profile_gain"] = adj["nose"], adj["profile"]
     line = feat.get("brow") or {"z": feat["eye"][1] + style["brow_at"] * feat["eye"][3], "in": 0.0, "out": 0.0, "t": 0.9 * feat["eye"][3], "reach": 1.2 * feat["eye"][2]}
     feat["brow_line"] = dict(line, z=line["z"] + adj["brow"][0], t=max(1.7 * k, line["t"] * adj["brow"][1]))
@@ -914,7 +1024,7 @@ def humanoid(spec, refs=None, images=None, adjust=None):
     return b
 
 
-def judge(b, spec, refs, path=None):
+def judge(b, spec, refs, path=None, look=False):
     """The face fragment by fragment against the sheets, stricter than the whole silhouette: eyes, nose, tusks
     and mouth as masks seen from the front (the sheet's colour patches against the model's faces of that
     fragment, hidden parts removed), the face's front line in the side view. Returns ({fragment: overlap},
@@ -928,7 +1038,7 @@ def judge(b, spec, refs, path=None):
     b.bm.faces.ensure_lookup_table()
     marks = np.array([f[b.feature] for f in b.bm.faces])
     tris = np.array([[tuple(v.co) for v in f.verts] for f in b.bm.faces])
-    near = tris[:, :, 2].min(axis=1) > feat["profile"][0][0] - 0.05
+    near = (tris[:, :, 2].min(axis=1) > feat["profile"][0][0] - 0.05) & (np.array([f[b.piece] for f in b.bm.faces]) == 0)  # the bare head
     tris, marks = tris[near], marks[near]
     img, box, s, origin, zero = ctx["img"], ctx["box"], ctx["s"], ctx["origin"], ctx["zero"]
     f = img.shape[1] / 2000.0
@@ -1048,6 +1158,33 @@ def judge(b, spec, refs, path=None):
         joined[:picture.shape[0], :picture.shape[1]] = picture
         joined[:tile.shape[0], picture.shape[1] + 8:] = tile
         picture = joined
+    if look:
+        # The look: the model's own colours seen from the front against the close-up, pixel by pixel.
+        b.bm.normal_update()
+        bmesh.ops.recalc_face_normals(b.bm, faces=b.bm.faces)
+        b.bm.faces.index_update()
+        tint = {}
+        for faces, color in b.jobs:
+            for fc in faces:
+                if fc.is_valid:
+                    tint[fc.index] = color(fc.calc_center_median(), fc.normal) if callable(color) else color
+        kept_ = np.where(near)[0]
+        shown = np.zeros(sub.shape[:2] + (3,), dtype=np.float32)
+        fill = ids >= 0
+        table = np.array([tuple(tint.get(int(n), (0, 0, 0)))[:3] for n in kept_], dtype=np.float32)
+        shown[fill] = table[ids[fill]]
+        ground_c = np.median(img[:12, :12, :3].reshape(-1, 3), axis=0)
+        both = fill & (np.abs(sub - ground_c).max(axis=2) > 0.08)
+        off = np.abs(shown - sub).max(axis=2)
+        scores["look"] = float((off[both] < 0.12).mean()) if both.any() else 0.0
+        pair = np.full((sub.shape[0], 2 * sub.shape[1] + 8, 3), 1.0, dtype=np.float32)
+        pair[:, :sub.shape[1]] = np.where(fill[:, :, None], shown, 0.93)
+        pair[:, sub.shape[1] + 8:] = sub
+        hh = max(picture.shape[0], pair.shape[0])
+        joined = np.full((hh, picture.shape[1] + pair.shape[1] + 8, 3), 1.0, dtype=np.float32)
+        joined[:picture.shape[0], :picture.shape[1]] = picture
+        joined[:pair.shape[0], picture.shape[1] + 8:] = pair
+        picture = joined
     for key, value in scores.items():
         lines.append("%-8s %5.1f%%  (bar %2.0f%%)  %s" % (key, 100 * value, 100 * PASS[key], "ok" if value >= PASS[key] else "FAILS"))
     if path:
@@ -1102,7 +1239,7 @@ def fit_face(spec, refs, images, rounds=6, path=None):
             break
         adjust = corrected(adjust, fix, spec["face"])
     b = best[1]
-    scores, fix, lines = judge(b, spec, refs, path)
+    scores, fix, lines = judge(b, spec, refs, path, look=True)
     return b, report + ["best:"] + ["  " + line for line in lines], best[2]
 
 
