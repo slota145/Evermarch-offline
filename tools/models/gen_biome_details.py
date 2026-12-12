@@ -962,6 +962,392 @@ def cairn(seed):
     return bm
 
 
+def slab(bm, rng, centre, rx, ry, th, yaw, sides=6, bevel=0.86):
+    """A flat angular stone: an uneven polygon with knocked-off edges; centre is its middle. Returns faces."""
+    c, sn = math.cos(yaw), math.sin(yaw)
+    pts = []
+    for k in range(sides):
+        a = k * math.tau / sides + rng.uniform(-0.2, 0.2)
+        x, y = math.cos(a) * rx * rng.uniform(0.9, 1.08), math.sin(a) * ry * rng.uniform(0.9, 1.08)
+        for q, dz in ((bevel, -0.5), (1.0, -0.15), (0.96, 0.2), (bevel * 0.92, 0.5)):
+            pts.append(centre + V(((x * c - y * sn) * q, (x * sn + y * c) * q, dz * th + rng.uniform(-0.008, 0.008))))
+    return go.hull(bm, pts)
+
+
+def turned(bm, rng, origin, axis, profile, sides, wobble=0.0):
+    """Like lathe, but round any axis: profile is (radius, distance along the axis). Returns (side faces, end cap)."""
+    n = axis.normalized()
+    u, v = frame(n)
+    rim = [1.0 + rng.uniform(-wobble, wobble) for _ in range(sides)]
+    rings = [[bm.verts.new(origin + n * t + (u * math.cos(i * math.tau / sides) + v * math.sin(i * math.tau / sides)) * r * rim[i]) for i in range(sides)]
+             for r, t in profile]
+    faces = []
+    for a, b in zip(rings, rings[1:]):
+        for i in range(sides):
+            faces.append(bm.faces.new((a[i], a[(i + 1) % sides], b[(i + 1) % sides], b[i])))
+    foot = bm.faces.new(list(reversed(rings[0])))
+    cap = bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=faces + [foot, cap])
+    return faces + [foot], cap
+
+
+# --- highlands -------------------------------------------------------------------------
+HEATHER_LEAF = {"light": V((0.46, 0.60, 0.30)), "mid": V((0.33, 0.47, 0.23)), "dark": V((0.20, 0.31, 0.16))}
+HEATHER = (V((0.58, 0.32, 0.58)), V((0.76, 0.48, 0.74)), V((0.88, 0.66, 0.86)))
+MENHIR = (V((0.30, 0.31, 0.33)), V((0.47, 0.48, 0.50)), V((0.61, 0.62, 0.63)))
+LICHEN = (V((0.62, 0.42, 0.08)), V((0.80, 0.58, 0.14)), V((0.90, 0.72, 0.24)))
+THISTLE_LEAF = (V((0.24, 0.36, 0.26)), V((0.38, 0.52, 0.38)), V((0.54, 0.66, 0.50)))
+THISTLE = (V((0.42, 0.14, 0.44)), V((0.62, 0.24, 0.62)), V((0.78, 0.42, 0.78)))
+PINE_BARK = (V((0.28, 0.21, 0.17)), V((0.43, 0.34, 0.27)), V((0.55, 0.45, 0.37)))
+PINE = {"light": V((0.34, 0.52, 0.24)), "mid": V((0.21, 0.38, 0.18)), "dark": V((0.11, 0.23, 0.12))}
+
+
+def heather(seed):
+    """A clump of heather: a low twiggy green cushion bristling with purple-pink flower spikes."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    core = V((0, 0, 0.16))
+    lumps = [(core, 0.3)] + [(core + gt.polar(i * math.tau / 4 + rng.uniform(-0.3, 0.3), 0.2, rng.uniform(-0.06, 0.04)), rng.uniform(0.17, 0.21)) for i in range(4)]
+    for c, r in lumps:
+        gt.clump(bm, rng, c, r, 0.8, HEATHER_LEAF)
+        gt.leaves(bm, rng, c, r * 0.97, int(110 * r), 0.8, HEATHER_LEAF)
+    for i in range(34):  # flower spikes standing out all over the cushion
+        z = 1.0 - (i + 0.5) / 34 * 0.95
+        a = i * 2.39996 + rng.uniform(-0.2, 0.2)
+        q = math.sqrt(max(0.0, 1.0 - z * z))
+        d = V((math.cos(a) * q * 0.55, math.sin(a) * q * 0.55, z + 0.9)).normalized()
+        root = core + V((math.cos(a) * q * 0.36, math.sin(a) * q * 0.36, z * 0.22))
+        size = rng.uniform(0.13, 0.2)
+        paint_all(bm, stem(bm, [root, root + d * size * 0.55, root + d * size], 0.036, 0.01, 4), HEATHER, rng, 0.12, 0.5, rng.uniform(0.9, 1.08))
+    return bm
+
+
+def standing_stone(seed):
+    """A weathered standing stone: one rough leaning slab with lichen on its faces, moss and pebbles at the foot."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    paint_all(bm, mound(bm, rng, V((0, 0, 0)), 0.42, 0.34, 0.05, 10, 0.14, rng.uniform(0, 3)), MOSS_F, rng, 0.1, 0.5, 0.9)
+    h, rx, ry = rng.uniform(1.1, 1.25), rng.uniform(0.32, 0.37), rng.uniform(0.2, 0.24)
+    yaw = rng.uniform(0, math.tau)
+    c, sn = math.cos(yaw), math.sin(yaw)
+    lean = V((rng.uniform(0.06, 0.12) * rng.choice((-1, 1)), rng.uniform(-0.04, 0.04), 0.0))
+    pts, skin = [], []
+    for t, k in ((0.0, 1.0), (0.3, 1.08), (0.62, 0.98), (0.86, 0.8), (1.0, 0.5)):
+        ring = []
+        for i in range(6):
+            a = i * math.tau / 6 + rng.uniform(-0.22, 0.22)
+            x, y = math.cos(a) * rx * k * rng.uniform(0.88, 1.1), math.sin(a) * ry * k * rng.uniform(0.88, 1.1)
+            ring.append(V((x * c - y * sn, x * sn + y * c, 0.0)) + lean * t + UP * (t * h + (rng.uniform(-0.05, 0.05) if 0 < t else -0.01)))
+        pts += ring
+        if 0.2 < t < 0.9:
+            skin += ring
+    paint_all(bm, go.hull(bm, pts), MENHIR, rng, 0.1, 0.45)
+    axis = lean + UP * h
+    for p in rng.sample(skin, 9):  # lichen: flat crusts sunk into the stone
+        mid = axis * (p.z / h)
+        out = (p - mid).normalized()
+        q = mid + (p - mid) * rng.uniform(0.86, 0.96) + UP * rng.uniform(-0.1, 0.1)
+        u, v = frame(out)
+        r = rng.uniform(0.1, 0.16)
+        crust = [q + out * 0.035] + [q + (u * math.cos(k * 1.257) + v * math.sin(k * 1.257)) * r * rng.uniform(0.7, 1.2) - out * 0.04 for k in range(5)]
+        paint_all(bm, go.hull(bm, crust), LICHEN, rng, 0.1, 0.4, rng.uniform(0.9, 1.06))
+    for i in range(3):
+        a = rng.uniform(0, math.tau)
+        paint_all(bm, lump(bm, rng, gt.polar(a, rng.uniform(0.3, 0.4), 0.03), rng.uniform(0.045, 0.085), 0.7, 8, 0.18), MENHIR, rng, 0.1, 0.45, 0.95)
+    for i in range(3):
+        tuft(bm, rng, gt.polar(rng.uniform(0, math.tau), rng.uniform(0.25, 0.36), 0.03), 0.04, 5, 0.16)
+    return bm
+
+
+def spiky_leaf(bm, rng, root, direction, length, pal, droop=0.0):
+    """A thistle leaf: a narrow blade with pairs of side spikes."""
+    d = direction.normalized()
+    side, _ = frame(d)
+    if abs(side.z) > 0.5:
+        side = _
+    for f in blade(bm, root, d, length, length * 0.26, droop):
+        two_sided(bm, f, pal, rng, UP, 0.1, 0.5)
+    for k in range(3):
+        t = 0.25 + k * 0.24
+        at = root + d * length * t - UP * droop * t * t
+        for sgn in (-1.0, 1.0):
+            for f in blade(bm, at, (side * sgn + d * 0.6).normalized(), length * (0.34 - k * 0.05), length * 0.13, 0.0):
+                two_sided(bm, f, pal, rng, UP, 0.1, 0.5)
+
+
+def thistle(seed):
+    """A thistle: a rosette of spiky grey-green leaves and stiff stems with round purple heads."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    for i in range(8):
+        a = i * math.tau / 8 + rng.uniform(-0.2, 0.2)
+        spiky_leaf(bm, rng, gt.polar(a, 0.02, 0.02), gt.polar(a, 1.0, rng.uniform(0.2, 0.45)), rng.uniform(0.36, 0.46), THISTLE_LEAF, 0.08)
+    count = 3
+    for i in range(count):
+        a = i * math.tau / count + rng.uniform(-0.4, 0.4)
+        h = rng.uniform(0.62, 0.78) if i == 0 else rng.uniform(0.4, 0.58)
+        lean = 0.02 if i == 0 else rng.uniform(0.12, 0.2)
+        top = gt.polar(a, lean, h)
+        paint_all(bm, stem(bm, [V((0, 0, 0.02)), gt.polar(a, lean * 0.4, h * 0.5), top], 0.026, 0.02, 4), THISTLE_LEAF, rng, 0.08, 0.4, 0.9)
+        for k in range(2):
+            spiky_leaf(bm, rng, gt.polar(a, lean * (0.3 + k * 0.3), h * (0.3 + k * 0.28)), gt.polar(a + 1.6 + k * 3.0 + rng.uniform(-0.5, 0.5), 1.0, 0.5), rng.uniform(0.15, 0.2),
+                       THISTLE_LEAF, 0.02)
+        up = (top - gt.polar(a, lean * 0.4, h * 0.5)).normalized()
+        paint_all(bm, lump(bm, rng, top + up * 0.035, 0.068, 1.0, 8, 0.1), THISTLE_LEAF, rng, 0.08, 0.5, 0.85)
+        u, v = frame(up)
+        crown = [top + up * 0.06] + [top + up * 0.08 + (u * math.cos(k * math.tau / 6) + v * math.sin(k * math.tau / 6)) * 0.045 for k in range(6)]
+        crown += [top + up * rng.uniform(0.16, 0.19) + (u * math.cos(k * math.tau / 7) + v * math.sin(k * math.tau / 7)) * rng.uniform(0.075, 0.1) for k in range(7)]
+        crown.append(top + up * 0.2)
+        paint_all(bm, go.hull(bm, crown), THISTLE, rng, 0.1, 0.5)
+    return bm
+
+
+def dwarf_pine(seed):
+    """A wind-bent dwarf pine: a short twisted trunk leaning hard over, flat pads of needles swept the same way."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    wind = rng.uniform(0, math.tau)
+    w = gt.polar(wind, 1.0, 0.0)
+    cross = gt.polar(wind + math.pi / 2, 1.0, 0.0)
+    h = rng.uniform(0.62, 0.74)
+    trunk = [V((0, 0, 0.0)), -w * 0.1 + UP * h * 0.3, w * 0.02 + cross * 0.06 + UP * h * 0.62, w * 0.2 + UP * h * 0.9, w * 0.42 + UP * h]
+    paint_all(bm, stem(bm, trunk, 0.12, 0.05, 6), PINE_BARK, rng, 0.12, 0.4)
+    for i in range(5):
+        a = i * math.tau / 5 + rng.uniform(-0.3, 0.3)
+        paint_all(bm, stem(bm, [V((0, 0, 0.14)), gt.polar(a, 0.16, 0.06), gt.polar(a + rng.uniform(-0.3, 0.3), rng.uniform(0.26, 0.34), -0.02)], 0.06, 0.025, 4),
+                  PINE_BARK, rng, 0.12, 0.4, 0.93)
+    stub = trunk[2] + cross * rng.choice((-1, 1)) * 0.02  # a dead broken branch pointing into the wind
+    paint_all(bm, stem(bm, [stub, stub - w * 0.14 + UP * 0.12], 0.03, 0.012, 3), PINE_BARK, rng, 0.12, 0.4)
+    pads = [(trunk[4], 0.34, 0.5, 0.06), (trunk[3], 0.26, 0.42, -0.16), (trunk[4], 0.2, 0.95, 0.0)]
+    for k, (base, r, reach, dz) in enumerate(pads[:rng.choice((2, 3, 3))]):
+        side = cross * (0.0 if k != 1 else rng.choice((-1, 1)) * 0.12)
+        centre = base + w * reach * 0.6 + side + UP * dz
+        paint_all(bm, stem(bm, [base, centre - UP * 0.04], 0.04, 0.02, 4), PINE_BARK, rng, 0.12, 0.4)
+        for j in range(2):  # two overlapping cushions stretched downwind
+            c = centre + w * (j - 0.3) * r * 0.75 + UP * rng.uniform(-0.02, 0.03)
+            gt.clump(bm, rng, c, r * (0.95 - j * 0.18), 0.42, PINE)
+            gt.leaves(bm, rng, c, r * (0.95 - j * 0.18) * 0.97, int(95 * r), 0.42, PINE)
+    return bm
+
+
+def scree(seed):
+    """A small scree pile: angular grey rocks of mixed sizes heaped together, dry grass and tiny flowers between."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    big = rng.uniform(0.24, 0.28)
+    spots = [(V((0, 0.05, big * 0.7)), big)]
+    for i in range(rng.choice((5, 6))):
+        a = i * math.tau / 5.5 + rng.uniform(-0.3, 0.3)
+        r = rng.uniform(0.11, 0.19)
+        spots.append((gt.polar(a, big + r * rng.uniform(0.3, 0.6), r * 0.62), r))
+    for c, r in spots:
+        paint_all(bm, lump(bm, rng, c, r, 0.82, 9, 0.22), MENHIR, rng, 0.1, 0.5, rng.uniform(0.9, 1.08))
+    for i in range(3):
+        a = rng.uniform(0, math.tau)
+        paint_all(bm, lump(bm, rng, gt.polar(a, big + rng.uniform(0.3, 0.4), 0.03), rng.uniform(0.04, 0.06), 0.7, 7, 0.2), MENHIR, rng, 0.1, 0.5)
+    a = rng.uniform(0, math.tau)
+    foot = gt.polar(a, big * 1.25, 0.02)
+    tuft(bm, rng, foot, 0.05, 8, 0.24, DRY)
+    for k in range(2):
+        root = foot + gt.polar(a + 1.57, (k - 0.5) * 0.13, 0.0) + gt.polar(a, 0.05, 0.0)
+        top = root + V((rng.uniform(-0.02, 0.02), rng.uniform(-0.02, 0.02), rng.uniform(0.13, 0.19)))
+        paint_all(bm, stem(bm, [root, top], 0.01, 0.007), STEM, rng)
+        rosette(bm, rng, top, (UP + gt.polar(a, 0.4, 0.0)).normalized(), rng.uniform(0.06, 0.07), 5, DAISY, 0.1, 1.1, DAISY_HEART, 0.3)
+    return bm
+
+
+# --- desert ----------------------------------------------------------------------------
+SAND = (V((0.62, 0.57, 0.48)), V((0.78, 0.73, 0.63)), V((0.86, 0.82, 0.73)))
+BONE = (V((0.60, 0.58, 0.53)), V((0.78, 0.76, 0.71)), V((0.88, 0.87, 0.83)))
+HORN = (V((0.30, 0.25, 0.19)), V((0.46, 0.40, 0.31)), V((0.60, 0.53, 0.42)))
+AGAVE = (V((0.22, 0.38, 0.36)), V((0.38, 0.55, 0.50)), V((0.58, 0.72, 0.64)))
+AGAVE_BLOOM = (V((0.68, 0.52, 0.08)), V((0.88, 0.72, 0.14)), V((0.95, 0.84, 0.28)))
+PEAR = (V((0.20, 0.36, 0.14)), V((0.36, 0.54, 0.22)), V((0.50, 0.68, 0.32)))
+PEAR_FRUIT = (V((0.52, 0.10, 0.26)), V((0.76, 0.20, 0.40)), V((0.88, 0.38, 0.54)))
+CLAY = (V((0.46, 0.27, 0.18)), V((0.64, 0.41, 0.28)), V((0.75, 0.53, 0.38)))
+BANDS = ((V((0.50, 0.36, 0.26)), V((0.66, 0.50, 0.37)), V((0.76, 0.60, 0.46))),
+         (V((0.55, 0.45, 0.33)), V((0.71, 0.60, 0.46)), V((0.80, 0.70, 0.56))),
+         (V((0.62, 0.56, 0.46)), V((0.78, 0.72, 0.61)), V((0.86, 0.81, 0.71))))
+
+
+def bones(seed):
+    """Sun-bleached bones in a heap of sand: a horned skull and a short curved row of ribs along a spine."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    yaw = rng.uniform(0, math.tau)
+    fwd, side = gt.polar(yaw, 1.0, 0.0), gt.polar(yaw + math.pi / 2, 1.0, 0.0)
+    paint_all(bm, mound(bm, rng, V((0, 0, 0)), 0.6, 0.36, 0.07, 12, 0.12, yaw), SAND, rng, 0.06, 0.6)
+    head = fwd * 0.3 + UP * 0.15
+    pts = []
+    for x, wdt, zlo, zhi in ((-0.13, 0.085, -0.06, 0.1), (0.0, 0.11, -0.08, 0.12), (0.12, 0.08, -0.08, 0.07), (0.27, 0.05, -0.1, -0.01)):  # skull to snout
+        for sgn in (-1.0, 1.0):
+            pts += [head + fwd * x + side * sgn * wdt + UP * zlo, head + fwd * x + side * sgn * wdt * 0.75 + UP * zhi]
+    paint_all(bm, go.hull(bm, pts), BONE, rng, 0.06, 0.55)
+    for sgn in (-1.0, 1.0):
+        eye = head + fwd * 0.07 + side * sgn * 0.094 + UP * 0.02  # eye sockets
+        n = (side * sgn + UP * 0.25 + fwd * 0.2).normalized()
+        u, v = frame(n)
+        f = bm.faces.new([bm.verts.new(eye + n * 0.012 + (u * math.cos(k * math.tau / 5) + v * math.sin(k * math.tau / 5)) * 0.032) for k in range(5)])
+        f.normal_update()
+        if f.normal.dot(n) < 0:
+            f.normal_flip()
+        gt.paint(bm, f, HOLE)
+        root = head - fwd * 0.08 + side * sgn * 0.07 + UP * 0.08  # horns sweeping out and up
+        horn = [root, root + side * sgn * 0.14 + UP * 0.04, root + side * sgn * 0.22 + UP * 0.14 + fwd * 0.03, root + side * sgn * 0.2 + UP * 0.27 + fwd * 0.07]
+        paint_all(bm, stem(bm, horn, 0.038, 0.008, 5), HORN, rng, 0.08, 0.5)
+    spine = [fwd * 0.1 + UP * 0.2, -fwd * 0.2 + UP * 0.25, -fwd * 0.5 + UP * 0.17]
+    paint_all(bm, stem(bm, spine, 0.03, 0.02, 4), BONE, rng, 0.06, 0.55)
+    for i in range(5):
+        t = i / 4
+        at = spine[1].lerp(spine[0], 0.75 - t * 0.75) if t < 0.5 else spine[1].lerp(spine[2], (t - 0.5) * 1.7)
+        at = at - fwd * 0.0
+        w = 0.2 - abs(t - 0.4) * 0.12
+        for sgn in (-1.0, 1.0):
+            if sgn > 0 and rng.random() < 0.15:
+                continue
+            rib = [at, at + side * sgn * w * 0.75 - UP * 0.01, at + side * sgn * w - UP * 0.11, at + side * sgn * w * 0.85 - UP * (at.z - 0.01)]
+            paint_all(bm, stem(bm, rib, 0.02, 0.012, 3), BONE, rng, 0.06, 0.55, rng.uniform(0.93, 1.03))
+    return bm
+
+
+def agave(seed):
+    """An agave: a rosette of thick pointed blue-green leaves, one tall flower stalk with yellow blossoms."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    paint_all(bm, mound(bm, rng, V((0, 0, 0)), 0.3, 0.27, 0.04, 9, 0.12, rng.uniform(0, 3)), SAND, rng, 0.06, 0.6)
+    for ring_, (count, tilt, size) in enumerate(((8, 0.25, 0.42), (7, 0.75, 0.38), (5, 1.6, 0.3))):
+        for i in range(count):
+            a = i * math.tau / count + ring_ * 0.4 + rng.uniform(-0.15, 0.15)
+            d = gt.polar(a, 1.0, tilt * rng.uniform(0.85, 1.15)).normalized()
+            side = gt.polar(a + math.pi / 2, 1.0, 0.0)
+            up = side.cross(d)
+            if up.z < 0:
+                up = -up
+            length = size * rng.uniform(0.9, 1.1)
+            root = gt.polar(a, 0.03, 0.04)
+            wd = length * 0.17
+            pts = [root - side * wd * 0.7, root + side * wd * 0.7, root + up * wd * 0.5,
+                   root + d * length * 0.45 - side * wd + up * wd * 0.25, root + d * length * 0.45 + side * wd + up * wd * 0.25, root + d * length * 0.45 - up * wd * 0.3,
+                   root + d * length + up * length * 0.06]
+            paint_all(bm, go.hull(bm, pts), AGAVE, rng, 0.07, 0.5, rng.uniform(0.92, 1.06))
+    h = rng.uniform(0.85, 1.0)
+    paint_all(bm, stem(bm, [V((0, 0, 0.1)), V((rng.uniform(-0.03, 0.03), rng.uniform(-0.03, 0.03), h))], 0.022, 0.012, 4), STEM, rng)
+    for i in range(9):  # blossoms on short side twigs near the top
+        z = h * (0.62 + i * 0.045)
+        a = i * 2.39996
+        tip = gt.polar(a, 0.11 - i * 0.008, z + 0.03)
+        paint_all(bm, stem(bm, [V((0, 0, z - 0.02)), tip], 0.008, 0.006, 3), STEM, rng)
+        paint_all(bm, lump(bm, rng, tip + UP * 0.02, rng.uniform(0.032, 0.04), 1.0, 6, 0.08), AGAVE_BLOOM, rng, 0.06, 0.5)
+    paint_all(bm, lump(bm, rng, V((0, 0, h + 0.03)), 0.04, 1.2, 6, 0.08), AGAVE_BLOOM, rng, 0.06, 0.5)
+    return bm
+
+
+def pad(bm, rng, foot, up, face, height, width, thick):
+    """A prickly pear pad: a flat oval standing on foot, growing along up, its flat side towards face. Returns its top."""
+    up = up.normalized()
+    side = up.cross(face).normalized()
+    n = side.cross(up)
+    centre = foot + up * height * 0.5
+    pts = []
+    for k in range(8):
+        a = k * math.tau / 8 + rng.uniform(-0.1, 0.1)
+        x, y = math.cos(a) * width * 0.5 * rng.uniform(0.93, 1.07), math.sin(a) * height * 0.5 * (1.0 if math.sin(a) > 0 else 0.92)
+        rim = centre + side * x + up * y
+        pts += [rim, centre + (rim - centre) * 0.72 + n * thick * 0.5, centre + (rim - centre) * 0.72 - n * thick * 0.5]
+    paint_all(bm, go.hull(bm, pts), PEAR, rng, 0.08, 0.45, rng.uniform(0.92, 1.07))
+    return centre, side
+
+
+def prickly_pear(seed):
+    """A prickly pear: flat oval pads growing out of each other, pink fruits along the top edges."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    paint_all(bm, mound(bm, rng, V((0, 0, 0)), 0.34, 0.28, 0.05, 10, 0.12, rng.uniform(0, 3)), SAND, rng, 0.06, 0.6)
+    yaw = rng.uniform(0, math.tau)
+    tops = []
+
+    def grow(foot, up, face, size, depth):
+        centre, side = pad(bm, rng, foot, up, face, size, size * 0.72, size * 0.2)
+        upn = up.normalized()
+        if depth == 0:
+            tops.append((centre, upn, side, size))
+            return
+        kids = rng.choice((1, 2, 2)) if depth == 1 else 2
+        signs = [-1.0, 1.0] if kids == 2 else [rng.choice((-1.0, 1.0))]
+        for sgn in signs:
+            ang = sgn * rng.uniform(0.5, 0.95)
+            at = centre + (upn * math.cos(ang) + side * math.sin(ang)) * size * 0.42
+            nup = (upn * math.cos(ang * 0.9) + side * math.sin(ang * 0.9) + face * rng.uniform(-0.25, 0.25)).normalized()
+            nface = (face + side * rng.uniform(-0.6, 0.6)).normalized()
+            grow(at, nup, nface, size * rng.uniform(0.74, 0.86), depth - 1)
+
+    grow(V((0, 0, -0.02)), UP + gt.polar(yaw, 0.08, 0.0), gt.polar(yaw + math.pi / 2, 1.0, 0.0), rng.uniform(0.38, 0.44), 2)
+    grow(gt.polar(yaw, rng.choice((-1, 1)) * 0.17, -0.02), UP + gt.polar(yaw + 1.0, 0.25, 0.0), gt.polar(yaw + 1.2, 1.0, 0.0), rng.uniform(0.26, 0.3), 0)
+    for centre, upn, side, size in tops:  # fruits sitting on the rim of the youngest pads
+        for k in range(rng.choice((1, 2, 3))):
+            ang = rng.uniform(-0.8, 0.8)
+            d = upn * math.cos(ang) + side * math.sin(ang)
+            paint_all(bm, lump(bm, rng, centre + d * (size * 0.5 + 0.025), rng.uniform(0.04, 0.05), 1.0, 7, 0.08), PEAR_FRUIT, rng, 0.06, 0.5)
+    return bm
+
+
+def amphora(seed):
+    """A broken clay amphora lying half buried in sand: one handle, a dark mouth, a hole in its side, loose shards."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    yaw = rng.uniform(0, math.tau)
+    paint_all(bm, mound(bm, rng, V((0, 0, 0)), 0.48, 0.36, 0.09, 12, 0.12, yaw), SAND, rng, 0.06, 0.6)
+    axis = gt.polar(yaw, 1.0, rng.uniform(0.3, 0.45)).normalized()
+    origin = -gt.polar(yaw, 0.26, 0.0) + UP * 0.07
+    k = rng.uniform(0.95, 1.08)
+    profile = [(0.06, 0.0), (0.17, 0.1), (0.215, 0.26), (0.19, 0.42), (0.1, 0.54), (0.082, 0.62), (0.115, 0.68), (0.085, 0.69)]
+    faces, cap = turned(bm, rng, origin, axis, [(r * k, t * k) for r, t in profile], 9, 0.04)
+    paint_all(bm, faces, CLAY, rng, 0.08, 0.5)
+    gt.paint(bm, cap, HOLE)
+    u, v = frame(axis)
+    out = u if u.z > v.z else v
+    if out.z < 0:
+        out = -out
+    neck, shoulder = origin + axis * 0.64 * k + out * 0.09 * k, origin + axis * 0.4 * k + out * 0.19 * k
+    paint_all(bm, stem(bm, [neck, neck.lerp(shoulder, 0.3) + out * 0.11, neck.lerp(shoulder, 0.75) + out * 0.1, shoulder], 0.024, 0.024, 4), CLAY, rng, 0.08, 0.5, 0.92)
+    cross = axis.cross(out).normalized()  # the hole: a dark jagged patch on the flank
+    n = (cross * rng.choice((-1, 1)) + out * 0.5).normalized()
+    centre = origin + axis * 0.27 * k + n * 0.2 * k
+    uu, vv = frame(n)
+    f = bm.faces.new([bm.verts.new(centre + n * 0.012 + (uu * math.cos(i * math.tau / 7) + vv * math.sin(i * math.tau / 7)) * rng.uniform(0.04, 0.085)) for i in range(7)])
+    f.normal_update()
+    if f.normal.dot(n) < 0:
+        f.normal_flip()
+    gt.paint(bm, f, HOLE)
+    for i in range(rng.choice((2, 3))):  # shards on the sand
+        a = yaw + math.pi * 0.5 * rng.choice((-1, 1)) + rng.uniform(-0.6, 0.6)
+        paint_all(bm, slab(bm, rng, gt.polar(a, rng.uniform(0.3, 0.4), 0.06), rng.uniform(0.05, 0.08), rng.uniform(0.04, 0.06), 0.02, rng.uniform(0, 3), 4), CLAY, rng, 0.08,
+                  0.5)
+    return bm
+
+
+def hoodoo(seed):
+    """A wind-carved sandstone rock: banded layers narrowing to a neck that carries a wider flat cap."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    paint_all(bm, mound(bm, rng, V((0, 0, 0)), 0.48, 0.42, 0.06, 12, 0.12, rng.uniform(0, 3)), SAND, rng, 0.06, 0.6)
+    radii = [0.36, 0.31, 0.25, 0.19, 0.15, 0.17, 0.3, 0.37, 0.31]
+    z = 0.02
+    at = V((0, 0, 0))
+    for i, r in enumerate(radii):
+        th = rng.uniform(0.1, 0.14)
+        r *= rng.uniform(0.93, 1.07)
+        faces = slab(bm, rng, V((at.x, at.y, z + th * 0.5)), r, r * rng.uniform(0.82, 0.95), th, rng.uniform(0, math.tau), rng.choice((6, 7)), 0.9)
+        paint_all(bm, faces, BANDS[(i + (i // 3)) % 3], rng, 0.07, 0.5, rng.uniform(0.94, 1.05))
+        z += th * 0.93
+        at = at + gt.polar(rng.uniform(0, math.tau), 0.02, 0.0)
+    for i in range(3):
+        a = rng.uniform(0, math.tau)
+        paint_all(bm, slab(bm, rng, gt.polar(a, rng.uniform(0.38, 0.46), 0.05), rng.uniform(0.07, 0.1), rng.uniform(0.05, 0.08), 0.07, rng.uniform(0, 3), 5), BANDS[i % 3], rng,
+                  0.07, 0.5)
+    return bm
+
+
 PROPS = (
     ("Wildflowers", wildflowers, 2, 501),
     ("BerryBush", berry_bush, 2, 511),
@@ -983,6 +1369,16 @@ PROPS = (
     ("IceShards", ice_shards, 2, 821),
     ("Snowdrift", snowdrift, 2, 831),
     ("Cairn", cairn, 2, 841),
+    ("Heather", heather, 2, 901),
+    ("StandingStone", standing_stone, 2, 911),
+    ("Thistle", thistle, 2, 921),
+    ("DwarfPine", dwarf_pine, 2, 931),
+    ("Scree", scree, 2, 941),
+    ("Bones", bones, 2, 951),
+    ("Agave", agave, 2, 961),
+    ("PricklyPear", prickly_pear, 2, 971),
+    ("Amphora", amphora, 2, 981),
+    ("Hoodoo", hoodoo, 2, 991),
 )
 
 
