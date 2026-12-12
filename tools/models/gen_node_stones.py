@@ -219,8 +219,121 @@ def limestone(seed):
     return out
 
 
+# --- T2 sandstone ----------------------------------------------------------------------
+SS_ROCK = (V((0.45, 0.33, 0.24)), V((0.70, 0.57, 0.43)), V((0.82, 0.71, 0.56)))
+SS_BAND = (V((0.34, 0.21, 0.16)), V((0.54, 0.36, 0.27)), V((0.64, 0.45, 0.34)))
+SS_FRESH = (V((0.58, 0.50, 0.38)), V((0.79, 0.72, 0.59)), V((0.87, 0.82, 0.70)))
+SS_CRACK = V((0.55, 0.41, 0.27))
+SS_SAND = (V((0.56, 0.46, 0.32)), V((0.70, 0.59, 0.42)), V((0.77, 0.67, 0.49)))
+
+
+def disc(bm, rng, centre, z0, radius, thick, sides=9, stretch=1.0):
+    """A rounded layer of weathered rock: bulging sides, flat top; returns (faces, top z)."""
+    rot = rng.uniform(0, math.tau)
+    turn = rng.uniform(0, math.tau)
+    rim = []
+    for i in range(sides):
+        a = rot + i * math.tau / sides + rng.uniform(-0.12, 0.12)
+        rim.append((a, radius * rng.uniform(0.9, 1.06)))
+
+    def ring(k, z, wobble=0.0):
+        pts = []
+        for a, r in rim:
+            x, y = math.cos(a) * r * k * stretch, math.sin(a) * r * k / stretch
+            pts.append(V((centre[0] + x * math.cos(turn) - y * math.sin(turn),
+                          centre[1] + x * math.sin(turn) + y * math.cos(turn), z + rng.uniform(-wobble, wobble))))
+        return pts
+
+    pts = ring(0.8, z0) + ring(1.0, z0 + thick * 0.33, thick * 0.06) + ring(0.97, z0 + thick * 0.7, thick * 0.06)
+    pts += ring(0.74, z0 + thick)
+    return go.hull(bm, pts), z0 + thick
+
+
+def sandstone(seed):
+    """A mushroom rock of banded layers: broad base, thin neck, wide cap; a small stack beside it, sand below."""
+    rng = random.Random(seed)
+    lean = rng.uniform(0, math.tau)
+    # (radius, thickness) from the ground up: base, shoulder, neck, cap, top plate
+    profile = ((0.50, 0.21), (0.43, 0.17), (0.35, 0.14), (0.25, 0.12), (0.23, 0.12), (0.32, 0.11),
+               (0.58, 0.20), (0.54, 0.16), (0.36, 0.07))
+    main, z = [], 0.0
+    for i, (r, t) in enumerate(profile):
+        d = rng.uniform(0.0, 0.035) + (0.03 if i >= 6 else 0.0)
+        a = lean + rng.uniform(-1.0, 1.0)
+        main.append(((math.cos(a) * d, math.sin(a) * d), z, r * rng.uniform(0.95, 1.05), t * rng.uniform(0.92, 1.08),
+                     rng.uniform(1.0, 1.12)))
+        z += main[-1][3] * 0.86
+    sa = rng.uniform(0, math.tau)
+    sc = (math.cos(sa) * 0.56, math.sin(sa) * 0.56)
+    small, z = [], 0.0
+    for r, t in ((0.25, 0.19), (0.21, 0.16), (0.18, 0.15)):
+        small.append(((sc[0] + rng.uniform(-0.02, 0.02), sc[1] + rng.uniform(-0.02, 0.02)), z, r, t, 1.05))
+        z += t * 0.84
+    pebbles = [(rng.uniform(0, math.tau), rng.uniform(0.56, 0.72), rng.uniform(0.04, 0.065)) for _ in range(6)]
+    blocks = [(sa + math.pi + rng.uniform(-1.6, 1.6), rng.uniform(0.58, 0.72), rng.uniform(0.08, 0.13)) for _ in range(5)]
+
+    out = []
+    for stage in range(3):
+        bm = bmesh.new()
+        r2 = random.Random(seed * 7 + stage)
+        # sand patch
+        pts = [V((0, 0, 0.06))]
+        r3 = random.Random(seed * 7 + 9)
+        for i in range(11):
+            a = i * math.tau / 11
+            rr = r3.uniform(0.6, 0.74)
+            pts += [gt.polar(a, rr, 0.0), gt.polar(a + 0.2, rr * 0.7, 0.035)]
+        for f in go.hull(bm, pts):
+            gt.paint(bm, f, shade(SS_SAND, f.normal, 0.05, r2, 0.7))
+
+        def stack(discs, fresh_top):
+            for i, (c, z0, r, t, st) in enumerate(discs):
+                faces, top = disc(bm, r2, c, z0, r, t, 9 if r > 0.3 else 8, st)
+                tint = r2.uniform(0.94, 1.05)
+                for f in faces:
+                    if fresh_top and i == len(discs) - 1 and f.normal.z > 0.7:
+                        gt.paint(bm, f, shade(SS_FRESH, f.normal, 0.05, r2, 0.6))
+                        continue
+                    band = f.normal.z < -0.15 or (i % 2 == 1 and abs(f.normal.z) < 0.6 and f.calc_center_median().z < z0 + t * 0.55)
+                    gt.paint(bm, f, shade(SS_BAND if band else SS_ROCK, f.normal, 0.07, r2, 0.55) * tint)
+            if fresh_top and discs:  # cracks across the freshly broken top
+                c, z0, r, t, st = discs[-1]
+                zz = z0 + t + 0.004
+                o = V((c[0], c[1], zz))
+                for k in range(4):
+                    a = r2.uniform(0, math.tau) if k == 0 else a + math.tau / 4 + r2.uniform(-0.4, 0.4)
+                    tip = o + gt.polar(a, r * 0.66, 0.0)
+                    side = gt.polar(a + math.pi / 2, 0.012, 0.0)
+                    gt.paint(bm, bm.faces.new([bm.verts.new(q) for q in (o - side, o + side, tip)]), SS_CRACK)
+
+        stack(main[:(9, 3, 1)[stage]], stage > 0)
+        stack(small[:(3, 3, 0)[stage]], False)
+        for a, d, size in pebbles:
+            for f in nug(bm, r2, gt.polar(a, d, size * 0.5), size):
+                gt.paint(bm, f, shade(SS_ROCK, f.normal, 0.07, r2, 0.55))
+        for a, d, size in blocks[:(0, 3, 5)[stage]]:
+            for f in chip(bm, r2, gt.polar(a, d, 0.0), size):
+                c = f.calc_center_median()
+                gt.paint(bm, f, shade(SS_BAND if 0.35 * size < c.z < 0.75 * size and abs(f.normal.z) < 0.5 else
+                                      SS_FRESH if f.normal.z > 0.6 else SS_ROCK, f.normal, 0.07, r2, 0.55))
+        out.append(bm)
+    return out
+
+
+def nug(bm, rng, centre, r):
+    """A small rounded pebble."""
+    pts = []
+    for i in range(10):
+        zz = 1.0 - 2.0 * (i + 0.5) / 10
+        a = i * 2.39996
+        k = math.sqrt(max(0.0, 1.0 - zz * zz)) * r * rng.uniform(0.85, 1.1)
+        pts.append(centre + V((math.cos(a) * k, math.sin(a) * k, zz * r * 0.7)))
+    return go.hull(bm, pts)
+
+
 SPECIES = (
     ("Limestone", limestone, 3, 401),
+    ("Sandstone", sandstone, 3, 411),
 )
 
 
