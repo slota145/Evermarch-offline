@@ -1725,7 +1725,10 @@ def main():
         clips = animal_clips.CLIPS.get(name)
         if clips:  # skeleton and clips (D-314); the others stand still until theirs are made
             animal_rig.BEND = animal_clips.BEND[name]
-            arm = animal_rig.rig(o, BUILT[name].joints, BUILT[name].weights)
+            skin = BUILT[name].weights
+            if name in animal_clips.SOFT_NECK:
+                skin = animal_rig.soften(o.data, skin, ("chest", "neck", "head"), animal_clips.SOFT_NECK[name])
+            arm = animal_rig.rig(o, BUILT[name].joints, skin)
             actions = animal_rig.animate(arm, clips, game_speeds(name))
             arm.select_set(True)
             print("%-12s bones: %d  clips: %s" % (o.name, len(arm.data.bones), ", ".join(

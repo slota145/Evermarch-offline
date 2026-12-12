@@ -139,7 +139,7 @@ ziemi w prawdziwych odległościach, wykres chodu, krzywe). Praca nad klipem: zm
 `animal_check.py` → poprawka wskazanej klatki. `stance` w klipie przypina stopy do ziemi na czas podporu
 (noga sama dobiera kąty), więc klucze nóg opisują tylko przenoszenie w powietrzu.
 Nowe zwierzę: tabela klipów + wpis w `CLIPS`, kierunek zginania stawów w `BEND` (łapa albo noga kopytna,
-D-323), cele w `EXPECT`. Zrobione: zając, jeleń.
+D-323), cele w `EXPECT`. Zrobione: zając, jeleń, dzik (noga z dwóch części, `SOFT_NECK` dla grubego karku, D-324).
 
 ### Animacje (`animations/`)
 
