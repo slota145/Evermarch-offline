@@ -153,7 +153,8 @@
     "bandit": 1,
     "deer": 2,
     "hare": 1,
-    "bear": 1
+    "bear": 1,
+    "wisent": 1
    },
    "fences": {"kind": "fence", "chance": 0.2},
    "decor": {
@@ -192,7 +193,8 @@
     "wolf": 1,
     "bandit": 2,
     "bear": 1,
-    "bandit_warrior": 1
+    "bandit_warrior": 1,
+    "wisent": 1
    },
    "fences": {"kind": "fence", "chance": 0.35},
    "decor": {

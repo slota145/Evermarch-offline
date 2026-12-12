@@ -1130,6 +1130,51 @@
    }
   },
   {
+   "id": "wisent_gore",
+   "slot": "auto",
+   "cooldown": 1.6,
+   "cost": 0,
+   "shape": "target",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 75,
+     "kind": "phys"
+    }
+   ],
+   "range": 2.6,
+   "fx": {
+    "type": "slash",
+    "color": "c8a080",
+    "size": 1.2
+   }
+  },
+  {
+   "id": "wisent_charge",
+   "slot": "special",
+   "cooldown": 10,
+   "cost": 0,
+   "shape": "line",
+   "effects": [
+    {
+     "type": "damage",
+     "amount": 320,
+     "kind": "phys"
+    },
+    {
+     "type": "stun",
+     "duration": 1.4
+    }
+   ],
+   "range": 10.0,
+   "width": 2.6,
+   "cast": 1.3,
+   "fx": {
+    "type": "beam",
+    "color": "a07040"
+   }
+  },
+  {
    "id": "warrior_strike",
    "slot": "auto",
    "cooldown": 1.1,
@@ -2287,6 +2332,34 @@
    "wander": 3.0,
    "fame": 55,
    "min_tier": 4
+  },
+  {
+   "id": "wisent",
+   "hp": 1500,
+   "armor": 40,
+   "resist": 10,
+   "speed": 4.6,
+   "aggro": 5.0,
+   "leash": 22.0,
+   "auto": "wisent_gore",
+   "special": "wisent_charge",
+   "respawn": 180,
+   "shape": "wisent",
+   "color": "7a4f33",
+   "loot": [
+    {
+     "item": "hide",
+     "min": 4,
+     "max": 5
+    }
+   ],
+   "silver": [
+    0,
+    0
+   ],
+   "wander": 4.0,
+   "fame": 75,
+   "min_tier": 5
   },
   {
    "id": "bandit_warrior",

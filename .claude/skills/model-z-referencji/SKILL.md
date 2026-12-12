@@ -285,7 +285,7 @@ noga zaczynająca się na wysokości brzucha wygląda jak doczepiony klocek – 
 w rzucie z przodu model pokazuje tylne nogi w prześwicie, referencja nie – drobny niebieski tam to nie błąd.
 **Głowa:** zawsze obejrzyj `--heads <plik.png>` (zbliżenia), zanim pokażesz zwierzę – autor ocenia twarz, a na arkuszu jej nie widać.
 Drapieżnik ma oczy z przodu: `eye.front` = rozstaw w px z rzutu z przodu (bez tego oko ląduje na boku głowy i twarz jest „rybia”).
-Szczyt czaszki czytaj z rzutu z przodu (między uszami), bo z boku zasłania go ucho. Kosmyki (`tufts`) rób szerokie, cienkie wyglądają jak kolce.
+Szczyt czaszki czytaj z rzutu z przodu (między uszami), bo z boku zasłania go ucho. Paczka weszła do gry w D-312; ciepłe brązy (niedźwiedź, żubr) gra przesyca do pomarańczu – paleta przez `muted(pal, 0.3)`. Skala w `visuals.json` mnoży się jeszcze przez tier potwora (+12% na tier), więc zwierzę od T4–T5 dostaje skalę poniżej 1. Kosmyki (`tufts`) rób szerokie, cienkie wyglądają jak kolce.
 
 ## 6. Po wszystkim
 

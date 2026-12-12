@@ -8,10 +8,10 @@ zmieniać i rozpowszechniać, także komercyjnie, bez podawania autora. Mimo to 
 |---|---|---|---|---|---|
 | `assets/nature/megakit/` | Stylized Nature MegaKit (Standard) | Quaternius | CC0 1.0 | https://quaternius.itch.io/stylized-nature-megakit | Wybrane modele (skały, kamyki, krzewy, kwiaty, paprocie, grzyby); tekstury zmniejszone do 512 px (grzyby i kamyki do 256 px), przezroczyste piksele liści i kwiatów wypełnione ich kolorem |
 | `assets/nature/lowpoly/` | Ultimate Nature Pack | Quaternius | CC0 1.0 | https://quaternius.com/packs/ultimatenature.html | Wybrane modele OBJ (kaktusy, kłody, pniaki, skały z mchem / śniegiem, lilie wodne); usunięte linie `Ka` z plików `.mtl` |
-| `assets/animals/` | Ultimate Animated Animal Pack | Quaternius | CC0 1.0 | https://quaternius.com/packs/ultimateanimatedanimals.html | Wilk (jeleń i łania zastąpione własnym modelem, D-309); glTF z osadzonymi danymi przepakowany do `.glb` (bez zmian w siatkach i animacjach) |
 
 Własne modele (nie z paczek):
 - `assets/animals/hare.glb`: zając, generator `tools/models/gen_animals.py` (referencja autora `concept-art/referencje/ref_zwierze_t1_zajac_a.jpg`, `_b.jpg`).
+- `assets/animals/boar.glb`, `wolf.glb`, `bear.glb`, `wisent.glb`: dzik, wilk, niedźwiedź, żubr, generator `tools/models/gen_animals.py` (referencje autora `concept-art/referencje/ref_zwierze_t3..t6_*_a.jpg`, `_b.jpg`; D-312). Wilk z paczki Quaternius (Ultimate Animated Animal Pack) został usunięty: w `assets/animals/` nie ma już cudzych modeli.
 - `assets/animals/deer.glb`: jeleń, generator `tools/models/gen_animals.py` (referencja autora `concept-art/referencje/ref_zwierze_t2_jelen_a.jpg`, `_b.jpg`).
 - `assets/models/ore_node.glb`: żyła rudy, generator `tools/models/gen_ore_node.py`.
 - `assets/models/held_items.glb`: siekiery, kilofy, sierpy, miecze, sztylety, tarcze, pochodnie, księgi, topory bojowe, młoty, włócznie, łuki i kusze T1–T6 w dłoniach postaci, generator `tools/models/gen_held_items.py`

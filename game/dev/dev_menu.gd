@@ -87,6 +87,7 @@ const SECTIONS := [
 		["Do jeleni", "tpcamp deer"],
 		["Do zajęcy", "tpcamp hare"],
 		["Do niedźwiedzi T4", "tpcamp bear 4"],
+		["Do żubrów T5", "tpcamp wisent 5"],
 		["Do hersztów T5", "tpcamp bandit_warrior 5"],
 		["Zabij potwory obok", "killnear"],
 	]],

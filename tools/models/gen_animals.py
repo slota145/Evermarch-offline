@@ -69,6 +69,15 @@ def rgb(h):
     return Vector((int(h[0:2], 16) / 255.0, int(h[2:4], 16) / 255.0, int(h[4:6], 16) / 255.0))
 
 
+def muted(pal, amount, keep=("white", "black", "eye", "claw", "horn", "horn_tip", "hoof", "nose")):
+    """A palette pulled towards grey: the game's light saturates warm browns well past the sheet (bear, wisent)."""
+    out = {}
+    for name, c in pal.items():
+        grey = (c.x + c.y + c.z) / 3.0
+        out[name] = c if name in keep else Vector(tuple(v + (grey - v) * amount for v in c))
+    return out
+
+
 def linear(c):
     return tuple(max(0.0, min(1.0, v)) ** 2.2 for v in c)
 
@@ -1312,6 +1321,7 @@ BEAR = {
     "leg": rgb("553828"), "claw": rgb("ddd0b4"), "black": rgb("2a2320"), "eye": rgb("1a1210"), "white": rgb("f1ede6"),
     "ear_in": rgb("5a3c2c"), "body3": rgb("6e482d"),
 }
+BEAR = muted(BEAR, 0.3)
 BEAR_SHEET = (290, 587, 0.0044)
 
 
@@ -1387,6 +1397,7 @@ WISENT = {
     "leg": rgb("4a3024"), "hoof": rgb("3a3432"), "horn": rgb("8d867b"), "horn_tip": rgb("cfc6b3"), "nose": rgb("6a5c56"),
     "black": rgb("2a2320"), "eye": rgb("1a1210"), "white": rgb("f1ede6"), "light": rgb("a3703f"),
 }
+WISENT = muted(WISENT, 0.3)
 WISENT_SHEET = (350, 658, 0.0043)
 
 
@@ -1469,8 +1480,8 @@ ANIMALS = {"hare": (hare, "concept-art/referencje/ref_zwierze_t1_zajac_a.jpg", 2
            "wolf": (wolf, "concept-art/referencje/ref_zwierze_t4_wilk_a.jpg", 340, 0.0024, ((55, 370), (200, 230))),
            "bear": (bear, "concept-art/referencje/ref_zwierze_t5_niedzwiedz_a.jpg", 290, 0.0044, ((50, 450), (200, 300))),
            "wisent": (wisent, "concept-art/referencje/ref_zwierze_t6_zubr_a.jpg", 350, 0.0043, ((55, 520), (200, 265)))}
-# Animals that are in the game: a run without --only writes only these (the rest wait for their pack).
-IN_GAME = ("hare", "deer")
+# Animals that are in the game: a run without --only writes only these (a new one waits here until wired in).
+IN_GAME = ("hare", "deer", "boar", "wolf", "bear", "wisent")
 
 
 def render(path, objects):
