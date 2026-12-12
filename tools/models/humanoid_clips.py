@@ -111,4 +111,9 @@ GOBLIN = {
     }),
 }
 
+# Hands: the right one is closed on the weapon in every clip, the left one hangs half open.
+for _clip in GOBLIN.values():
+    _clip["keys"].setdefault("fingers_r", [(0.0, (0, 0, -82))])
+    _clip["keys"].setdefault("fingers_l", [(0.0, (0, 0, 38))])
+
 CLIPS = {"goblin": GOBLIN}

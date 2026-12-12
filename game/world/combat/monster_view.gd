@@ -302,7 +302,7 @@ func _add_model(m: Dictionary, u: Combatant) -> float:
 	_find(model)
 	if bool(m.get("vertex_colors", false)):
 		for mi in _model_meshes:
-			mi.material_override = _painted()
+			mi.material_override = _painted(str(m.get("tint", "")))
 	_anims = m.get("anims", {})
 	_last_pos = u.position
 	_play("idle")
@@ -335,13 +335,17 @@ static func _dress(model: Node3D, outfit: Dictionary, id: Variant) -> void:
 
 
 ## One material for all models painted in vertex colours (tools/models/gen_animals.py).
-static func _painted() -> Material:
-	if not _keep.has("painted"):
+## tint: a colour the whole model is multiplied by (a pale model burns out in the game's sun).
+static func _painted(tint: String = "") -> Material:
+	var key := "painted" + tint
+	if not _keep.has(key):
 		var m := StandardMaterial3D.new()
 		m.vertex_color_use_as_albedo = true
 		m.roughness = 0.95
-		_keep["painted"] = m
-	return _keep["painted"]
+		if tint != "":
+			m.albedo_color = Color(tint)
+		_keep[key] = m
+	return _keep[key]
 
 
 ## Loads every animal model once at the start (loading one when the first

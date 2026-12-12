@@ -17,6 +17,7 @@ for _side in ("_l", "_r"):
                    "leg_lower" + _side: "leg_upper" + _side, "foot" + _side: "leg_lower" + _side})
 BONE_OF = {"hips": "root"}  # the builder's name for a face's bone -> the armature's
 SEAT = {"arm_upper": 0.45, "leg_upper": 0.5}  # share of the limb's first bone that fades into the body
+CLOTH = 0.8  # how much of a thigh's swing the hem of a skirt takes
 RIGID = ("hand", "fingers", "thumb")  # what these carry (a weapon) does not bend
 
 
@@ -54,10 +55,11 @@ def joints_of(spec, ground):
     return pts
 
 
-def weights(obj, names, pts, loose=0.0, passes=3):
+def weights(obj, names, pts, loose=0.0, cloth=False, passes=3):
     """Vertex groups for one piece from the bones its faces were built for, blurred along the edges so a
     joint bends over a few rings. The top of an arm or a leg stays seated in the body. loose: share of the
-    upper arm's turn a shoulder plate follows (it rides the shoulder, it is not strapped to the arm)."""
+    upper arm's turn a shoulder plate follows (it rides the shoulder, it is not strapped to the arm). cloth:
+    what hangs from the hips goes with the thigh on its side, the more the lower it hangs (a leg pushes it)."""
     bm = bmesh.new()
     bm.from_mesh(obj.data)
     layer = bm.faces.layers.int["bone"]
@@ -100,6 +102,14 @@ def weights(obj, names, pts, loose=0.0, passes=3):
                     keep = t * t * (3 - 2 * t)
                 w[above] = w.get(above, 0.0) + w[name] * (1 - keep)
                 w[name] *= keep
+        if cloth and w.get("root", 0.0) > 0.0:
+            hip, knee = pts["leg_upper_l"]
+            t = min(1.0, max(0.0, (hip.z - v.co.z) / (hip.z - knee.z)))
+            left = min(1.0, max(0.0, 0.5 + v.co.x / (1.2 * hip.x)))
+            give = w["root"] * CLOTH * t ** 0.7
+            w["root"] -= give
+            for name, share in (("leg_upper_l", left), ("leg_upper_r", 1 - left)):
+                w[name] = w.get(name, 0.0) + give * share
         top = sorted(w.items(), key=lambda x: -x[1])[:4]
         total = sum(x for _, x in top)
         acc[v.index] = {name: x / total for name, x in top if x / total > 0.01}
@@ -132,9 +142,9 @@ def rig(name, pts):
     return arm
 
 
-def attach(arm, obj, names, pts, loose=0.0):
+def attach(arm, obj, names, pts, loose=0.0, cloth=False):
     """Hangs one piece on the armature."""
-    weights(obj, names, pts, loose=loose)
+    weights(obj, names, pts, loose=loose, cloth=cloth)
     obj.parent = arm
     obj.modifiers.new("Armature", "ARMATURE").object = arm
 

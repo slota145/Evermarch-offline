@@ -50,6 +50,7 @@ COMPARE = ARGS[ARGS.index("--compare") + 1] if "--compare" in ARGS else ""
 ONLY = ARGS[ARGS.index("--only") + 1].split(",") if "--only" in ARGS else []
 PLAIN = "--plain" in ARGS
 GAME = ARGS[ARGS.index("--game") + 1] if "--game" in ARGS else ""  # also the game's copy: with a skeleton and clips
+MOVIE = ARGS[ARGS.index("--movie") + 1] if "--movie" in ARGS else ""  # with --game: every frame of the clips, side and game camera
 ANIMS = ARGS[ARGS.index("--anims") + 1] if "--anims" in ARGS else ""  # with --game: contact sheets of the clips
 ROOT = ga.ROOT
 
@@ -1714,7 +1715,8 @@ def goblin_spec():
             {"name": "furboots", "kind": "layer", "on": "leg", "py": (676, 628), "grow": 0.015, "color": "fur", "mirror": True},
             {"name": "furboots", "kind": "layer", "on": "leg", "py": (636, 622), "grow": 0.024, "color": "fur_light", "mirror": True},
             {"name": "furboots", "kind": "layer", "on": "leg", "py": (662, 655), "grow": 0.019, "color": "rope", "mirror": True},
-            # weapons, in the right hand: under the palm, pointing forward (the fingers close on them in the rig, not here)
+            # weapons, in the right hand: under the palm, pointing forward (the fingers close on them in the clips). A blade lies flat in
+            # the T-pose with its edge away from the shoulder: once the arm hangs, the edge points down and away from the body
             {"name": "club", "kind": "stick", "pts": [(686, 392, 222, 4.6), (650, 392, 222, 4.0), (606, 391, 222, 6.0), (560, 389, 222, 11.5),
                                                       (522, 388, 222, 15.0), (500, 388, 222, 12.5)], "color": "wood", "bone": "hand", "side": "r", "n": 6, "cap": 0.35},
             {"name": "club", "kind": "stick", "pts": [(668, 392, 222, 5.4), (634, 392, 222, 5.2)], "color": "leather_dark", "bone": "hand", "side": "r", "n": 6, "cap": 0.05},
@@ -1725,16 +1727,16 @@ def goblin_spec():
             {"name": "club", "kind": "stick", "pts": [(512, 388, 212, 4.0), (512, 388, 190, 0.5)], "color": "iron_light", "bone": "hand", "side": "r", "n": 4},
             {"name": "cleaver", "kind": "stick", "pts": [(682, 391, 222, 4.4), (672, 390, 222, 3.6), (630, 390, 222, 3.8)], "color": "wood_dark", "bone": "hand", "side": "r", "n": 6},
             {"name": "cleaver", "kind": "stick", "pts": [(632, 390, 222, 5.6), (624, 390, 222, 5.6)], "color": "iron_dark", "bone": "hand", "side": "r", "n": 6, "cap": 0.1},
-            {"name": "cleaver", "kind": "slab", "pts": [(628, 380, 222), (566, 372, 222), (540, 368, 222), (530, 384, 222), (538, 408, 222), (628, 404, 222)],
+            {"name": "cleaver", "kind": "slab", "pts": [(628, 391, 212), (566, 391, 204), (540, 391, 200), (530, 391, 216), (538, 391, 240), (628, 391, 236)],
              "thick": 4.5, "color": "iron", "bone": "hand", "side": "r"},
-            {"name": "cleaver", "kind": "slab", "pts": [(622, 400, 222), (540, 402, 222), (530, 412, 222), (548, 420, 222), (626, 414, 222)],
+            {"name": "cleaver", "kind": "slab", "pts": [(622, 391, 232), (540, 391, 234), (530, 391, 244), (548, 391, 252), (626, 391, 246)],
              "thick": 2.2, "color": "iron_light", "bone": "hand", "side": "r"},
-            {"name": "cleaver", "kind": "slab", "pts": [(560, 368, 222), (540, 360, 222), (526, 366, 222), (530, 384, 222)],
+            {"name": "cleaver", "kind": "slab", "pts": [(560, 391, 200), (540, 391, 192), (526, 391, 198), (530, 391, 216)],
              "thick": 3.4, "color": "rust", "bone": "hand", "side": "r"},
             {"name": "spear", "kind": "stick", "pts": [(800, 392, 222, 2.8), (700, 391, 222, 3.1), (600, 390, 222, 3.1), (486, 389, 222, 2.8)], "color": "wood",
              "bone": "hand", "side": "r", "n": 5},
             {"name": "spear", "kind": "stick", "pts": [(500, 389, 222, 4.4), (476, 389, 222, 4.4)], "color": "rope", "bone": "hand", "side": "r", "n": 5, "cap": 0.1},
-            {"name": "spear", "kind": "stick", "pts": [(482, 389, 222, 5.0, 3.0), (462, 389, 222, 12.5, 3.4), (438, 389, 222, 8.5, 2.6), (404, 389, 222, 0.8, 0.8)],
+            {"name": "spear", "kind": "stick", "pts": [(482, 389, 222, 3.0, 5.0), (462, 389, 222, 3.4, 12.5), (438, 389, 222, 2.6, 8.5), (404, 389, 222, 0.8, 0.8)],
              "color": "iron_light", "bone": "hand", "side": "r", "n": 4, "cap": 0.2},
             {"name": "spear", "kind": "stick", "pts": [(494, 394, 222, 1.6), (497, 410, 224, 2.6, 1.0), (499, 428, 226, 0.6)], "color": "red", "bone": "hand", "side": "r", "n": 4},
             {"name": "spear", "kind": "stick", "pts": [(488, 394, 220, 1.6), (486, 406, 217, 2.4, 1.0), (485, 420, 215, 0.6)], "color": "bone", "bone": "hand", "side": "r", "n": 4},
@@ -1754,6 +1756,7 @@ def goblin_spec():
                  "mixed": (None, ["body", "cap", "tunic", "spike", "belt", "skirt", "vambraces", "furboots", "cleaver"])},
         # Shoulder plates ride the shoulder: they follow only this share of the upper arm's turn
         "loose": {"pieces": ["pauldrons", "pads", "spike"], "share": 0.35},
+        "cloth": ["loincloth", "skirt", "rope", "kilt", "tunic"],  # their hems go with the thighs
         "anim_set": "mixed",
         # What a goblin may wear: one choice per slot (a choice is the pieces worn together), then one weapon
         "slots": {"head": [["cap"], ["hood"], ["pot"]], "torso": [["jerkin"], ["tunic"], ["breastplate"]],
@@ -1902,7 +1905,8 @@ def main():
             actions = animal_rig.animate(arm, clips)
             for piece, o in parts.items():
                 if piece != "body":
-                    humanoid_rig.attach(arm, o, ga.BONES, pts, loose=loose.get("share", 0.0) if piece in loose.get("pieces", []) else 0.0)
+                    humanoid_rig.attach(arm, o, ga.BONES, pts, loose=loose.get("share", 0.0) if piece in loose.get("pieces", []) else 0.0,
+                                        cloth=piece in spec.get("cloth", []))
             print("%-10s bones: %d  clips: %s" % (name, len(arm.data.bones), ", ".join(
                 "%s %.2fs" % (n, a.frame_range[1] / animal_rig.FPS) for n, a in actions.items())))
             bpy.ops.object.select_all(action="DESELECT")
@@ -1913,14 +1917,18 @@ def main():
                                       export_yup=True, export_colors=True, export_normals=True, export_texcoords=False,
                                       export_apply=False, export_animation_mode="NLA_TRACKS", export_force_sampling=True,
                                       export_animations=True, export_optimize_animation_size=True)
-            if ANIMS:
+            if ANIMS or MOVIE:
                 shown = spec["sets"][spec.get("anim_set", "dressed")][1]
                 whole = humanoid_rig.joined([parts[n] for n in shown if n in parts], name + "_anim")
                 for o in parts.values():
                     o.hide_render = True
+            if MOVIE:
+                animal_rig.render_movie(MOVIE, whole, arm, actions, clips)
+            if ANIMS:
                 animal_rig.render_sheet(ANIMS, whole, arm, actions, clips)
                 animal_rig.render_sheet(ANIMS.replace(".png", "_front.png"), whole, arm, actions, clips,
                                         view=Matrix.Rotation(math.radians(-35), 4, "Z"))
+            if ANIMS or MOVIE:
                 bpy.data.objects.remove(whole)
         for label, (key, names) in spec["sets"].items():
             group = [parts[n] for n in names if n in parts]
