@@ -585,7 +585,7 @@ def monolith(bm, rng, base, w, d, h, yaw, lean=0.0, slant=0.0):
     return go.hull(bm, pts)
 
 
-def vein_path(bm, rng, a, b, n, width, color, wander=0.1, steps=6, shift=0.0, span=(0.0, 1.0)):
+def vein_path(bm, rng, a, b, n, width, color, wander=0.1, steps=6, shift=0.0, span=(0.0, 1.0), mat=0):
     """A wandering vein from a to b on a surface with normal n: a ribbon thickest in the middle, fading to
     nothing at both ends. shift moves it sideways (a second vein running along the first); returns its points."""
     along = b - a
@@ -606,6 +606,7 @@ def vein_path(bm, rng, a, b, n, width, color, wander=0.1, steps=6, shift=0.0, sp
             f.normal_update()
             if f.normal.dot(n) < 0.0:
                 f.normal_flip()
+            f.material_index = mat
             gt.paint(bm, f, color)
         prev = cur
         pts.append(c)
@@ -717,12 +718,122 @@ def marble(seed):
     return out
 
 
+# --- T6 obsidian -----------------------------------------------------------------------
+OB_GLASS = (V((0.06, 0.06, 0.07)), V((0.15, 0.145, 0.175)), V((0.40, 0.38, 0.46)))
+OB_BREAK = (V((0.14, 0.14, 0.16)), V((0.28, 0.27, 0.31)), V((0.42, 0.41, 0.46)))
+OB_BASE = (V((0.20, 0.18, 0.18)), V((0.35, 0.32, 0.31)), V((0.46, 0.43, 0.41)))
+OB_EMBER = V((1.0, 0.58, 0.16))
+
+
+def crystal(bm, rng, base, axis, r, length, tip=0.3, sides=6):
+    """A faceted crystal from base along axis: pointed (tip = share of the length taken by the point) or,
+    with tip 0, snapped off with a rough slanted end. Returns (faces, end faces)."""
+    axis = axis.normalized()
+    u = axis.orthogonal().normalized()
+    v = axis.cross(u)
+    turn = rng.uniform(0, math.tau)
+    rim = [r * rng.uniform(0.85, 1.1) for _ in range(sides)]
+
+    def ring(t, k, rough=0.0):
+        return [base + axis * (t + rng.uniform(-rough, rough)) +
+                (u * math.cos(turn + i * math.tau / sides) + v * math.sin(turn + i * math.tau / sides)) * rim[i] * k
+                for i in range(sides)]
+
+    pts = ring(-0.03, 0.7) + ring(length * 0.22, 1.0)
+    if tip > 0.0:
+        pts += ring(length * (1.0 - tip), 0.92)
+        pts.append(base + axis * length + (u * rng.uniform(-1, 1) + v * rng.uniform(-1, 1)) * r * 0.25)
+        faces = go.hull(bm, pts)
+        return faces, []
+    slant = u * rng.uniform(-1, 1) + v * rng.uniform(-1, 1)
+    end = []
+    for q in ring(length, 0.9, r * 0.12):
+        end.append(q + axis * (q - base).dot(slant) * 0.5)
+    faces = go.hull(bm, pts + end)
+    top = base + axis * length
+    return faces, [f for f in faces if f.normal.dot(axis) > 0.5 and (f.calc_center_median() - top).dot(axis) > -r * 0.5]
+
+
+def obsidian(seed):
+    """A fan of black glass crystals on a rock plinth split by glowing ember cracks."""
+    rng = random.Random(seed)
+    spin = rng.uniform(0, math.tau)
+    top = 0.14
+    # (angle, distance, lean from vertical, radius, length, stump when half, stump when empty)
+    spikes = [(0.0, 0.0, rng.uniform(0.0, 0.08), rng.uniform(0.19, 0.215), rng.uniform(1.15, 1.3), rng.uniform(0.25, 0.4), 0.0)]
+    n = rng.choice((7, 8))
+    for i in range(n):
+        a = i * math.tau / n + rng.uniform(-0.2, 0.2)
+        spikes.append((a, rng.uniform(0.22, 0.29), rng.uniform(0.38, 0.72), rng.uniform(0.105, 0.135), rng.uniform(0.6, 0.95),
+                       rng.uniform(0.18, 0.42) if rng.random() < 0.7 else 0.0, rng.uniform(0.1, 0.17) if rng.random() < 0.55 else 0.0))
+    for i in range(4):  # small ones low in front
+        a = rng.uniform(0, math.tau)
+        spikes.append((a, rng.uniform(0.34, 0.42), rng.uniform(0.5, 0.8), rng.uniform(0.06, 0.08), rng.uniform(0.25, 0.4),
+                       rng.uniform(0.1, 0.2) if rng.random() < 0.5 else 0.0, rng.uniform(0.07, 0.12) if rng.random() < 0.4 else 0.0))
+    cracks = [(i * math.tau / 7 + rng.uniform(-0.25, 0.25), rng.uniform(0.44, 0.5)) for i in range(7)]
+    fallen = [(rng.uniform(0, math.tau), rng.uniform(0.78, 0.92), rng.uniform(0, math.tau), rng.uniform(0.07, 0.1), rng.uniform(0.2, 0.3))
+              for _ in range(5)]
+    chips = [(rng.uniform(0, math.tau), rng.uniform(0.75, 1.0), rng.uniform(0.025, 0.045)) for _ in range(12)]
+
+    out = []
+    for stage in range(3):
+        bm = bmesh.new()
+        r2 = random.Random(seed * 7 + stage)
+        faces, _ = disc(bm, random.Random(seed * 7 + 9), (0.0, 0.0), 0.0, 0.68, top, 9)
+        for f in faces:
+            gt.paint(bm, f, shade(OB_BASE, f.normal, 0.08, r2, 0.6))
+        r4 = random.Random(seed * 7 + 6)
+        for k in range(10):
+            a = k * math.tau / 10 + r4.uniform(-0.15, 0.15)
+            size = r4.uniform(0.13, 0.18)
+            for f in cham(bm, r4, gt.polar(a, r4.uniform(0.58, 0.66), size * 0.42), (size, size * 0.75, size * r4.uniform(0.42, 0.6)),
+                          a + math.pi / 2 + r4.uniform(-0.3, 0.3), size * 0.22):
+                gt.paint(bm, f, shade(OB_BASE, f.normal, 0.08, r4, 0.6))
+        # ember cracks: from the heart out to the rim, joined by a ring; the heart shows once the crystals go
+        up = V((0, 0, 1))
+        r5 = random.Random(seed * 7 + 4)
+        zz = top + 0.002
+        inner = (0.2, 0.07, 0.03)[stage]
+        ends = []
+        for a, reach in cracks:
+            p0, p1 = gt.polar(spin + a, inner, zz), gt.polar(spin + a + r5.uniform(-0.15, 0.15), reach, zz)
+            vein_path(bm, r5, p0, p1, up, 0.02, OB_EMBER, 0.09, 6, mat=1)
+            ends.append(gt.polar(spin + a, r5.uniform(0.24, 0.32), zz))
+        if stage > 0:
+            for p0, p1 in zip(ends, ends[1:] + ends[:1]):
+                if r5.random() < 0.75:
+                    vein_path(bm, r5, p0, p1, up, 0.014, OB_EMBER, 0.12, 4, mat=1)
+        for a, dist, lean, r, length, half, low in spikes:
+            keep = (length, half, low)[stage]
+            if keep <= 0.0:
+                continue
+            out_dir = gt.polar(spin + a, 1.0, 0.0)
+            axis = V((0, 0, 1)) * math.cos(lean) + out_dir * math.sin(lean)
+            base = gt.polar(spin + a, dist, top - 0.02)
+            if stage and r > 0.14:
+                r *= 0.85
+            faces, end = crystal(bm, r2, base, axis, r, keep, 0.0 if stage else r2.uniform(0.22, 0.34))
+            for f in faces:
+                gt.paint(bm, f, shade(OB_BREAK if f in end else OB_GLASS, f.normal, 0.22, r2, 0.35))
+        for a, d, yaw, r, length in fallen[:(1, 3, 5)[stage]]:  # snapped pieces lying around
+            axis = V((math.cos(yaw), math.sin(yaw), 0.12))
+            faces, end = crystal(bm, r2, gt.polar(a, d, r * 0.8) - axis * length * 0.5, axis, r, length, 0.4)
+            for f in faces:
+                gt.paint(bm, f, shade(OB_GLASS, f.normal, 0.22, r2, 0.35))
+        for a, d, size in chips[:(4, 8, 12)[stage]]:
+            for f in shard(bm, r2, gt.polar(a, d, size * 0.45), size):
+                gt.paint(bm, f, shade(OB_GLASS, f.normal, 0.2, r2, 0.35))
+        out.append(bm)
+    return out
+
+
 SPECIES = (
     ("Limestone", limestone, 3, 401),
     ("Sandstone", sandstone, 3, 411),
     ("Granite", granite, 3, 421),
     ("Basalt", basalt, 3, 431),
     ("Marble", marble, 3, 441),
+    ("Obsidian", obsidian, 3, 451),
 )
 
 
