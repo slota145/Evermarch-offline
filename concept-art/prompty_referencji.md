@@ -303,6 +303,38 @@ Plain flat light grey background, soft even daylight, a very small soft shadow u
 plane, no dunes, no scenery, no characters, no text, no labels, no numbers, no frame.
 ```
 
+## 3c. Duże skały: jeden arkusz kształtów (robione kodem w Blenderze, D-256)
+
+Duże formacje skalne, przy których (i przy klifach) mają się pojawiać rudy i kamień do wydobycia. Jeden arkusz
+z pięcioma kształtami w neutralnej szarości; wersje biomów (mech w lesie i na bagnach, śnieg w górach,
+piaskowiec na pustyni) robi kod, bez osobnych referencji.
+
+### ref_duze_skaly: pięć dużych formacji skalnych
+Dołącz `biomy/12_biom_wyzyny.jpg`.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of FIVE separate large
+rock formations for a cozy fantasy MMO seen from a top-down 3/4 camera. They are big landmarks that ore veins
+and quarry stones appear next to, each much bigger than a person (a person is 1.8 m tall), so they must have
+a strong, simple, readable silhouette from far above, with chunky stylized low-poly shapes made of big flat
+facets, flat painted colours and no fine texture. Plain neutral grey stone, no moss, no snow, no plants.
+
+Draw the five formations side by side in one row, evenly spaced, each one standing alone on its own, none
+touching or overlapping, all at the same scale, all seen from the same 3/4 top-down angle:
+1. A single massive rounded boulder about 3 m wide and 2.5 m tall, with a few big cracks and two smaller
+   boulders resting against its foot.
+2. A cluster of three tall boulders of different heights leaning against each other, about 3.5 m wide and
+   3 m tall, with a narrow dark gap between two of them.
+3. A jagged crag about 2.5 m wide and 4.5 m tall: a sharp pointed spire of angular rock with two lower
+   teeth beside it.
+4. A layered rock ledge about 4 m wide and 2 m tall: three or four thick flat slabs stacked like steps,
+   the top one overhanging on one side.
+5. A long low ridge about 5 m long and 1.8 m tall: a broken spine of rock rising out of the ground, higher
+   at one end, with loose blocks fallen along its side.
+
+Plain flat light grey background, soft even daylight, a very small soft shadow under each formation, no
+ground plane, no scenery, no characters, no text, no labels, no numbers, no frame.
+```
+
 ## 4. Drzewa (robione kodem w Blenderze, D-256)
 
 Drzewa na konceptach (`biomy/14_biom_polany.jpg`, `biomy/15_biom_las.jpg`): gruby, ciepłobrązowy pień z rozlanymi
