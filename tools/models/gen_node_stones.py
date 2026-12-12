@@ -474,10 +474,89 @@ def granite(seed):
     return out
 
 
+# --- T4 basalt -------------------------------------------------------------------------
+BA_ROCK = (V((0.21, 0.23, 0.27)), V((0.39, 0.42, 0.48)), V((0.53, 0.57, 0.63)))
+BA_FRESH = (V((0.33, 0.36, 0.41)), V((0.52, 0.56, 0.62)), V((0.64, 0.68, 0.73)))
+BA_CRACK = V((0.30, 0.33, 0.38))
+
+
+def hex_prism(bm, rng, base, axis, radius, length, turn, bevel=0.03, foot=False):
+    """A six-sided column from base along axis, its end edges bevelled (foot: the base end is left square)."""
+    axis = axis.normalized()
+    u = axis.orthogonal().normalized() if abs(axis.z) < 0.99 else V((1, 0, 0))
+    v = axis.cross(u)
+    rim = [radius * rng.uniform(0.95, 1.03) for _ in range(6)]
+
+    def ring(t, k):
+        return [base + axis * t + (u * math.cos(turn + i * math.tau / 6) + v * math.sin(turn + i * math.tau / 6)) * rim[i] * k
+                for i in range(6)]
+
+    b = min(bevel, length * 0.3)
+    pts = ring(0.0, 1.0 if foot else 0.8) + ring(b, 1.0) + ring(length - b, 1.0) + ring(length, 0.78)
+    return go.hull(bm, pts)
+
+
+def basalt(seed):
+    """A bundle of six-sided columns, tallest in the middle; quarried down to a hexagon pavement."""
+    rng = random.Random(seed)
+    spin = rng.uniform(0, math.tau)
+    cs, sn = math.cos(spin), math.sin(spin)
+    R = 0.15
+    back = rng.uniform(0, math.tau)
+    cells = []
+    for q in range(-2, 3):
+        for r in range(-2, 3):
+            ring_ = max(abs(q), abs(r), abs(q + r))
+            if ring_ > 2 or (ring_ == 2 and rng.random() < 0.22):
+                continue
+            x, y = math.sqrt(3) * R * (q + r / 2), 1.5 * R * r
+            lean = (x * math.cos(back) + y * math.sin(back)) / 0.6  # taller towards the back
+            h = (1.26, 0.98, 0.68)[ring_] + lean * 0.16 + rng.uniform(-0.1, 0.1)
+            cells.append({"p": (x * cs - y * sn, x * sn + y * cs), "ring": ring_, "h": max(0.3, h),
+                          "joint": rng.uniform(0.38, 0.55) if rng.random() < 0.7 else 0.0,
+                          "low": rng.uniform(0.3, 0.5), "flat": rng.uniform(0.035, 0.07) + (rng.uniform(0.04, 0.1) if ring_ == 2 and rng.random() < 0.45 else 0.0)})
+    turn = spin + math.pi / 6
+    logs = [(rng.uniform(0, math.tau), rng.uniform(0.8, 0.9), rng.uniform(0, math.tau), rng.uniform(0.17, 0.24)) for _ in range(4)]
+    chips = [(rng.uniform(0, math.tau), rng.uniform(0.66, 0.95), rng.uniform(0.025, 0.05)) for _ in range(14)]
+
+    out = []
+    for stage in range(3):
+        bm = bmesh.new()
+        r2 = random.Random(seed * 7 + stage)
+        for cell in cells:
+            h = (cell["h"], min(cell["h"], cell["low"]), cell["flat"])[stage]
+            base = V((cell["p"][0], cell["p"][1], 0.0))
+            tint = r2.uniform(0.92, 1.06)
+            parts = []
+            joint = cell["joint"] * cell["h"] if stage == 0 and cell["joint"] and cell["h"] > 0.5 else 0.0
+            if joint:
+                parts.append(hex_prism(bm, r2, base, V((0, 0, 1)), R * 0.985, joint, turn, 0.02, True))
+                parts.append(hex_prism(bm, r2, base + V((0, 0, joint)), V((0, 0, 1)), R * 0.985, h - joint, turn, 0.028))
+            else:
+                parts.append(hex_prism(bm, r2, base, V((0, 0, 1)), R * 0.985, h, turn, 0.028 if stage < 2 else 0.012, True))
+            for faces in parts:
+                for f in faces:
+                    fresh = stage > 0 and f.normal.z > 0.3
+                    gt.paint(bm, f, shade(BA_FRESH if fresh else BA_ROCK, f.normal, 0.05, r2, 0.6) * tint)
+                    if fresh and f.normal.z > 0.9 and r2.random() < 0.45:
+                        crack(bm, r2, f, BA_CRACK, 0.007)
+        for a, d, yaw, length in logs[:(2, 3, 4)[stage]]:  # broken pieces of column lying on their side
+            axis = V((math.cos(yaw), math.sin(yaw), 0.0))
+            base = gt.polar(a, d, R * 0.8) - axis * length * 0.5
+            for f in hex_prism(bm, r2, base, axis, R * 0.85, length, r2.uniform(0, 1), 0.03):
+                gt.paint(bm, f, shade(BA_ROCK, f.normal, 0.05, r2, 0.6))
+        for a, d, size in chips[:(3, 9, 14)[stage]]:
+            for f in shard(bm, r2, gt.polar(a, d, size * 0.45), size):
+                gt.paint(bm, f, shade(BA_FRESH if r2.random() < 0.4 else BA_ROCK, f.normal, 0.06, r2, 0.6))
+        out.append(bm)
+    return out
+
+
 SPECIES = (
     ("Limestone", limestone, 3, 401),
     ("Sandstone", sandstone, 3, 411),
     ("Granite", granite, 3, 421),
+    ("Basalt", basalt, 3, 431),
 )
 
 
