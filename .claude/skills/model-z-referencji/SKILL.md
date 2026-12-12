@@ -300,6 +300,8 @@ Kształty zbroi do ponownego użycia (D-338): `visor`, `neck_guard`, `ear_flaps`
 
 Zwarta część z rysunkiem przodu i boku (hełm, kaptur, but; D-339): użyj `carved` zamiast składać ją z poziomów `cowl` – autor widzi stożki i doklejone płytki. Pilnuj `clear` (poniżej tej wysokości skorupa nie ustępuje ciału, inaczej wyciągnięte ręce i barki ją rozdmuchują) i tego, że nos nie jest powodem do poszerzenia. Liczbę trójkątów reguluje `tol` (px) i `cols`.
 
+Części `carved` po bokach ciała (buty, D-342): `lat` + `mirror`; klucz `side` oznacza tu rysunek z boku, a nie stronę ciała. Ubranie pod spodem (spodnie) jest grubsze od ciała, do którego `carved` mierzy luz: `margin` musi być większy niż grubość tej warstwy, inaczej materiał prześwituje przez ścianki. Po każdej zmianie obejrzyj nogi z przodu i z tyłu.
+
 ## 6. Po wszystkim
 
 `docs/ROADMAP.md` (odhacz), `docs/DECISIONS.md` (najwyższy numer `D-` czytaj z `origin/main` tuż przed wpisem,

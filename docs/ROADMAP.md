@@ -142,18 +142,19 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
 - [x] Narzędzie postaci: hełm, rękawica i but porównywane z rysunkami pojedynczych części (D-336)
 - [x] Narzędzie postaci: biblioteka kształtów zbroi (daszek, kołnierz karkowy, nauszniki) (D-338)
 - [x] Narzędzie postaci: hełm i kaptur wycinane wprost z rysunków przodu i boku (D-339)
+- [x] Narzędzie postaci: czepiec i buty trzech zestawów wycinane z rysunków, równe obszycie kaptura (D-342)
     - [ ] Postać gracza z kodu w grze zamiast dotychczasowego modelu (decyzja autora po próbie)
     - [ ] Wspólny szkielet czworonoga i animacje (spoczynek, chód, bieg, atak, trafienie, śmierć)
       - [x] Szkielet z generatora i klipy z tabel (`animal_rig.py`, `animal_clips.py`), zając T1: postój, kicanie, bieg, trafienie, śmierć; zabite zwierzę leży 6 s (D-314)
       - [x] Narzędzie sprawdzania animacji (`animal_check.py`: kontakt stóp, poślizg, wyprost nóg, stawy, skóra) i przypinanie stóp do ziemi; bieg i kicanie zająca poprawione (D-315)
-      - [ ] Zając: warianty postoju (słupek, skubanie trawy) i czujność przed ucieczką
+      - [x] Zając: słupek jako czujność i skubanie trawy (D-341)
       - [x] Jeleń T2: postój, kłus, galop, trafienie, śmierć; kierunek zginania nóg kopytnych w danych (D-323)
       - [x] Dzik T3: postój z ryciem, kłus, galop, atak szablami, trafienie, śmierć; nogi z dwóch części i miękki kark w narzędziu (D-325)
       - [x] Wilk T4: postój z węszeniem, kłus, galop, ugryzienie z szarpaniem, trafienie, śmierć (D-328)
       - [x] Niedźwiedź T5: postój z węszeniem, inochód, bujany galop, cios łapą, trafienie, śmierć; chodzenie na całej stopie w narzędziu (D-330)
       - [x] Żubr T6: postój z parskaniem, kłus, galop z ogonem w górze, cios rogami, trafienie, śmierć; przypięcie podeszwy także dla racic (D-334)
       - [x] Druga tura, ataki specjalne: szarża dzika, skok wilka, miażdżący cios niedźwiedzia i szarża żubra z zamachem, podpięte pod czas rzucania; naprawione tempo wszystkich klipów (D-337)
-      - [ ] Druga tura, reszta: warianty postoju, czujność przed walką lub ucieczką
+      - [x] Druga tura, czujność i warianty postoju: każde zwierzę patrzy na gracza, gdy ten podejdzie (zając staje słupka), i co jakiś czas skubie, wietrzy, wyje albo się otrząsa (D-341)
 - [ ] Drzewa, skały, żyły rudy, budynki miasta i stanowiska
   - [x] Ozdoby CC0: skały (zwykłe, z mchem, śnieżne, pustynne), kamyki, powalone kłody, pniaki, krzewy, kwiaty, paprocie, grzyby, kaktusy, lilie wodne; pałki wodne z kodu przy brzegu bagien
   - [x] Drzewa z modeli CC0 (liściaste, sosny, ośnieżone sosny, martwe drzewa) zamiast brył; kora odchudzona w Blenderze (D-189)
@@ -180,7 +181,7 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
   - [x] **Kamień wg tieru** (`rock_t1..t6`), ten sam tok: referencja → model z kodu (3 stany) → zrzut:
     - [x] T1 wapień · [x] T2 piaskowiec · [x] T3 granit · [x] T4 bazalt · [x] T5 marmur · [x] T6 obsydian (D-327, pęknięcia obsydianu świecą)
   - [ ] **Detale dekoracyjne biomów** (D-340), arkusz z pięcioma detalami na biom → modele z kodu (`gen_biome_details.py`) → zrzut:
-    - [x] polany · [ ] las · [ ] bagna · [ ] śnieg · [ ] wyżyny · [ ] pustynia
+    - [x] polany · [x] las (D-343) · [ ] bagna · [ ] śnieg · [ ] wyżyny · [ ] pustynia
   - [ ] **Własny model dla każdego materiału** (D-175): 6 metali, 6 drzew, 6 skał, 6 roślin włóknistych, 6 ziół
 - [ ] Założony ekwipunek widoczny na postaci (broń i tarcza w dłoniach, części zbroi, rękawice, peleryna/plecak; kolor/zdobienia wg tieru) – też u agentów
   - [x] Zbroja płytowa, skórzana i materiałowa (tors, rękawice, buty; hełm płytowy), części z różnych kompletów da się mieszać; siekiera i kilof w dłoniach przy pracy; agenci też (D-191, D-192)
