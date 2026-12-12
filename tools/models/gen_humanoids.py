@@ -49,6 +49,7 @@ HEADS = ARGS[ARGS.index("--heads") + 1] if "--heads" in ARGS else ""
 COMPARE = ARGS[ARGS.index("--compare") + 1] if "--compare" in ARGS else ""
 ONLY = ARGS[ARGS.index("--only") + 1].split(",") if "--only" in ARGS else []
 PLAIN = "--plain" in ARGS
+NO_TRIM = "--no-trim" in ARGS  # keep every triangle (to see what the trimming costs)
 GAME = ARGS[ARGS.index("--game") + 1] if "--game" in ARGS else ""  # also the game's copy: with a skeleton and clips
 MOVIE = ARGS[ARGS.index("--movie") + 1] if "--movie" in ARGS else ""  # with --game: every frame of the clips, side and game camera
 ANIMS = ARGS[ARGS.index("--anims") + 1] if "--anims" in ARGS else ""  # with --game: contact sheets of the clips
@@ -1624,9 +1625,9 @@ def goblin_spec():
             {"name": "belt", "kind": "plate", "face": "front", "pts": [(-13, 489), (13, 489), (13, 507), (-13, 507)], "out": 9, "thick": 2.5,
              "color": "leather_dark", "bone": "hips"},
             # the skirt hangs at the sides; front and back are left to the red flap
-            {"name": "skirt", "kind": "drape", "py": 499, "grow": 0.014, "arc": (0, 60), "cols": 8, "length": 46, "ragged": 0.5, "flare": 0.026, "wave": 0.006,
+            {"name": "skirt", "kind": "drape", "py": 499, "grow": 0.014, "arc": (0, 60), "cols": 6, "length": 46, "ragged": 0.5, "flare": 0.026, "wave": 0.006,
              "color": "skirt", "fold": "skirt_dark"},
-            {"name": "skirt", "kind": "drape", "py": 499, "grow": 0.014, "arc": (180, 60), "cols": 8, "length": 46, "ragged": 0.5, "flare": 0.026, "wave": 0.006,
+            {"name": "skirt", "kind": "drape", "py": 499, "grow": 0.014, "arc": (180, 60), "cols": 6, "length": 46, "ragged": 0.5, "flare": 0.026, "wave": 0.006,
              "color": "skirt", "fold": "skirt_dark"},
             {"name": "skirt", "tag": "flap", "kind": "drape", "py": 504, "grow": 0.018, "arc": (-90, 32), "cols": 7, "length": 96, "point": 0.5, "ragged": 0.2,
              "wave": 0.006, "lean": 0.015, "rows": 4, "color": "red", "fold": "red_dark"},
@@ -1660,7 +1661,7 @@ def goblin_spec():
             {"name": "pot", "kind": "stick", "pts": [(637, 250, 36, 9.5), (637, 243, 46, 9.5)], "color": "iron", "bone": "head", "mirror": True, "cap": 0.1},
             # torso: a rough tunic with a shoulder strap / an iron breastplate
             {"name": "tunic", "kind": "layer", "on": "trunk", "py": (474, 352), "grow": 0.010, "color": "tunic", "cap": 0.12},
-            {"name": "tunic", "kind": "drape", "py": 470, "grow": 0.012, "cols": 14, "length": 26, "ragged": 0.55, "flare": 0.018, "wave": 0.005,
+            {"name": "tunic", "kind": "drape", "py": 470, "grow": 0.012, "cols": 10, "length": 26, "ragged": 0.55, "flare": 0.018, "wave": 0.005,
              "rows": 2, "color": "tunic", "fold": "tunic_dark"},
             {"name": "tunic", "kind": "rod", "pts": [(-40, 366, 4, 3.6), (-22, 388, 4, 3.6), (2, 416, 4, 3.6), (26, 444, 4, 3.6), (40, 462, 4, 3.6)],
              "color": "leather_dark", "bone": "chest"},
@@ -1690,9 +1691,9 @@ def goblin_spec():
             {"name": "rope", "kind": "drape", "py": 497, "grow": 0.014, "arc": (90, 30), "cols": 5, "length": 112, "ragged": 0.25, "wave": 0.006,
              "lean": 0.012, "rows": 4, "color": "tunic_dark", "fold": "tunic"},
             {"name": "kilt", "kind": "layer", "on": "trunk", "py": (502, 482), "grow": 0.015, "color": "leather"},
-            {"name": "kilt", "kind": "drape", "py": 499, "grow": 0.015, "cols": 16, "length": 62, "ragged": 0.6, "flare": 0.034, "wave": 0.008,
+            {"name": "kilt", "kind": "drape", "py": 499, "grow": 0.015, "cols": 13, "length": 62, "ragged": 0.6, "flare": 0.034, "wave": 0.008,
              "rows": 3, "color": "fur", "fold": "fur_dark"},
-            {"name": "kilt", "kind": "drape", "py": 497, "grow": 0.021, "cols": 16, "length": 24, "ragged": 0.7, "flare": 0.016, "wave": 0.006,
+            {"name": "kilt", "kind": "drape", "py": 497, "grow": 0.021, "cols": 13, "length": 24, "ragged": 0.7, "flare": 0.016, "wave": 0.006,
              "rows": 2, "color": "fur_light", "fold": "fur"},
             {"name": "kilt", "kind": "rod", "pts": [(-26, 506, 13, 3.4), (-27, 530, 14, 0.5)], "color": "bone", "bone": "hips"},
             {"name": "kilt", "kind": "rod", "pts": [(-14, 507, 13, 3.8), (-14, 536, 14, 0.5)], "color": "bone", "bone": "hips"},
@@ -1700,7 +1701,6 @@ def goblin_spec():
             # arms: cloth wraps / iron vambraces with spikes
             {"name": "armwraps", "kind": "band", "lat": (112, 182), "grow": 3, "color": "wrap", "mirror": True},
             {"name": "armwraps", "kind": "band", "lat": (112, 130), "grow": 5, "color": "wrap_dark", "mirror": True},
-            {"name": "armwraps", "kind": "band", "lat": (144, 158), "grow": 5, "color": "wrap_dark", "mirror": True},
             {"name": "armwraps", "kind": "band", "lat": (169, 182), "grow": 5, "color": "wrap_dark", "mirror": True},
             {"name": "vambraces", "kind": "band", "lat": (126, 182), "grow": 4.5, "color": "iron", "mirror": True},
             {"name": "vambraces", "kind": "band", "lat": (124, 138), "grow": 7, "color": "iron_dark", "mirror": True},
@@ -1711,7 +1711,6 @@ def goblin_spec():
             {"name": "greaves", "kind": "layer", "on": "leg", "py": (664, 600), "grow": 0.010, "color": "leather", "mirror": True},
             {"name": "greaves", "kind": "layer", "on": "leg", "py": (606, 584), "grow": 0.017, "color": "iron", "mirror": True},
             {"name": "greaves", "kind": "layer", "on": "leg", "py": (664, 654), "grow": 0.015, "color": "leather_dark", "mirror": True},
-            {"name": "greaves", "kind": "layer", "on": "leg", "py": (632, 624), "grow": 0.015, "color": "leather_dark", "mirror": True},
             {"name": "furboots", "kind": "layer", "on": "leg", "py": (676, 628), "grow": 0.015, "color": "fur", "mirror": True},
             {"name": "furboots", "kind": "layer", "on": "leg", "py": (636, 622), "grow": 0.024, "color": "fur_light", "mirror": True},
             {"name": "furboots", "kind": "layer", "on": "leg", "py": (662, 655), "grow": 0.019, "color": "rope", "mirror": True},
@@ -1758,6 +1757,7 @@ def goblin_spec():
         "loose": {"pieces": ["pauldrons", "pads", "spike"], "share": 0.35},
         "cloth": ["loincloth", "skirt", "rope", "kilt", "tunic"],  # their hems go with the thighs
         "anim_set": "mixed",
+        "trim": 10.0,  # degrees: faces flatter than this to their neighbours are merged
         # What a goblin may wear: one choice per slot (a choice is the pieces worn together), then one weapon
         "slots": {"head": [["cap"], ["hood"], ["pot"]], "torso": [["jerkin"], ["tunic"], ["breastplate"]],
                   "shoulders": [["pauldrons"], ["pads"], ["spike"]], "waist": [["belt", "skirt"], ["rope"], ["kilt"]],
@@ -1770,6 +1770,41 @@ HUMANOIDS = {"goblin": goblin_spec}
 
 
 # ---------------------------------------------------------------------------------------------------------
+
+def trim(o, angle, alike=0.05):
+    """Fewer triangles where nobody can tell: neighbours lying in one plane (within `angle` degrees) become one
+    face when they belong to the same piece and bone and have nearly the same colour. A straight stretch of
+    an arm or a flat side of the trunk loses its inner rings; joints, outlines and colour edges stay.
+    Returns (triangles before, after)."""
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    before = len(bm.faces)
+    col = bm.loops.layers.float_color["Col"]
+    keys = [bm.faces.layers.int[n] for n in ("piece", "bone")]
+    tint = {f: Vector(f.loops[0][col]).to_3d() for f in bm.faces}
+    inside = []
+    for e in bm.edges:
+        if len(e.link_faces) != 2:
+            continue
+        f, g = e.link_faces
+        if all(f[key] == g[key] for key in keys) and max(abs(v) for v in tint[f] - tint[g]) < alike:
+            inside.append(e)
+    free = set(inside)
+    verts = [v for v in bm.verts if all(e in free for e in v.link_edges)]
+    bm.normal_update()
+    bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(angle), use_dissolve_boundaries=False, verts=verts, edges=inside)
+    for f in bm.faces:  # one colour a face, as everywhere
+        mean = sum((Vector(loop[col]) for loop in f.loops), Vector((0, 0, 0, 0))) / len(f.loops)
+        for loop in f.loops:
+            loop[col] = mean
+    bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
+    after = len(bm.faces)
+    bm.to_mesh(o.data)
+    bm.free()
+    for p in o.data.polygons:
+        p.use_smooth = False
+    return before, after
+
 
 def split(o, pieces, material):
     """One object per piece, named after it: the game shows or hides whole pieces."""
@@ -1889,6 +1924,8 @@ def main():
         whole = builder.finish(name.capitalize(), mat)
         for note in builder.notes:
             print("  " + note)
+        if spec.get("trim") and not NO_TRIM:
+            print("%-10s trim: %d -> %d triangles" % ((name,) + trim(whole, spec["trim"])))
         parts = split(whole, builder.pieces, mat)
         print("%-10s %s" % (name, "  ".join("%s %d" % (n, len(o.data.polygons)) for n, o in parts.items())))
         bpy.ops.object.select_all(action="DESELECT")
