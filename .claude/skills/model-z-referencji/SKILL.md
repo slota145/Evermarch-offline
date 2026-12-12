@@ -268,6 +268,9 @@ C = zbliżenia. W T-pozie dłonie sąsiednich widoków zachodzą na siebie, wię
   `ragged`, `wave`, `lean`, `flare`), `plate`, `pauldron`, `rod`. Każda ma `name` = osobny węzeł w `.glb`; zestawy w `sets`.
   Klapę wiszącą na spódnicy zaczynaj niżej i dalej od ciała niż spódnica, inaczej chowa się pod nią.
 - Dłoń to rękawiczka (kość `fingers`) i kciuk (`thumb`); przy każdej zmianie kości `joints` dodaje pierścienie pod zgięcie.
+Ostrze w dłoni (D-324, uwaga autora): w pozie T ma leżeć płasko, krawędzią od barku, wtedy przy opuszczonej ręce patrzy w dół
+i od ciała; pionowe w pozie T kładzie się po opuszczeniu ręki bokiem. Film z klipów: `--movie <kat>` + ffmpeg. Jasny model w grze:
+`tint` w `visuals.json` zamiast zmiany palety.
 Animacje (D-322): `humanoid_clips.py` (tabele jak u zwierząt; roll + na `arm_upper` opuszcza ręce z pozy T, klucz jednej strony
 (`arm_upper_r`) nie jest odbijany, więc roll z minusem), podgląd `--game <kat> --anims arkusz.png`. Szkielet zakładaj najpierw
 samemu ciału, klipy wypiekaj, dopiero potem dopinaj ubiór (stawianie stóp patrzy na pierwszą siatkę szkieletu).
