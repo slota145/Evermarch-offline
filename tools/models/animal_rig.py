@@ -19,7 +19,8 @@ for _side in "lr":
     PARENT.update({"front_upper_" + _side: "chest", "front_lower_" + _side: "front_upper_" + _side,
                    "front_foot_" + _side: "front_lower_" + _side, "hind_upper_" + _side: "root",
                    "hind_lower_" + _side: "hind_upper_" + _side, "hind_foot_" + _side: "hind_lower_" + _side})
-SEAT = 0.65  # share of an upper leg, from its joint down, that fades into the body
+JOIN = 0.35  # share of a swing over which the pose at lift-off fades out and the pose at landing fades in
+SEAT = 0.6  # share of an upper leg, from its joint down, that fades into the body
 SPINE_PIVOT = 0.4  # where the back bends, as a share of the way from the rump to the chest
 
 
@@ -39,7 +40,7 @@ def skeleton_points(joints):
     return pts
 
 
-def weights(bm, bone_layer, names, joints, passes=2):
+def weights(bm, bone_layer, names, joints, passes=4):
     """Per vertex {bone: weight}: the bones of the faces around it, blurred along the edges so joints bend
     over a few rings; the back fades from the hips (root) into the spine bone."""
     bm.verts.index_update()
@@ -75,7 +76,7 @@ def weights(bm, bone_layer, names, joints, passes=2):
         for name in list(w):  # the top of a leg stays seated in the body: it fades into the bone above it
             if name.startswith(("front_upper", "hind_upper")) and name in joints:
                 a, b = Vector(joints[name][0]), Vector(joints[name][1])
-                t = min(1.0, max(0.0, (v.co - a).dot(b - a) / (b - a).length_squared / SEAT))
+                t = min(1.0, (v.co - a).length / (b - a).length / SEAT)  # by distance from the joint it turns about
                 keep = t * t * (3 - 2 * t)
                 above = PARENT[name]
                 w[above] = w.get(above, 0.0) + w[name] * (1 - keep)
@@ -196,7 +197,7 @@ def bake(arm, name, clip, speed=None):
     for bone in rest:  # every bone is keyed in every clip: none keeps the pose of the clip played before
         tracks.setdefault((bone, "rot"), ([(0.0, (0.0, 0.0, 0.0))], 0.0))
     tracks.setdefault(("root", "loc"), ([(0.0, (0.0, 0.0, 0.0))], 0.0))
-    poses = []
+    poses, swings = [], []
     for f in range(frames + 1):
         t = f / frames
         for (bone, channel), (keys, lag) in tracks.items():
@@ -210,9 +211,12 @@ def bake(arm, name, clip, speed=None):
                 pb.location = rest[bone].inverted() @ Vector(v)
             elif channel == "scale":
                 pb.scale = v
-        if speed and clip.get("stance"):
-            _stance(arm, clip, t, speed, rest["root"])
+        keyed = {pb.name: pb.rotation_quaternion.copy() for pb in arm.pose.bones}
+        pinned = _stance(arm, clip, t, speed, rest["root"]) if speed and clip.get("stance") else []
+        swings.append((keyed, pinned))
         poses.append({pb.name: (pb.rotation_quaternion.copy(), pb.location.copy(), pb.scale.copy()) for pb in arm.pose.bones})
+    if loop:
+        _join_swing(poses, swings, frames)
     action = bpy.data.actions.new(name)
     arm.animation_data.action = action
     scaled = {bone for bone, channel in tracks if channel == "scale"}
@@ -234,6 +238,39 @@ def bake(arm, name, clip, speed=None):
     return action
 
 
+def _join_swing(poses, swings, frames):
+    """A leg leaves the ground and lands in the pose its stance gave it, not in the keyed one: the difference
+    between the two at lift-off fades over the first part of the swing, the one at landing grows over the last
+    part. So the keys shape the swing and nothing snaps where the pinning starts or stops (a loop only)."""
+    from mathutils import Quaternion
+    same = Quaternion()
+    legs = sorted({leg for _, pinned in swings for leg in pinned})
+    for leg in legs:
+        on = [leg in swings[f][1] for f in range(frames)]
+        if all(on) or not any(on):
+            continue
+        for start in range(frames):  # every run of frames in the air
+            if on[start] or not on[start - 1]:
+                continue
+            air = []
+            f = start
+            while not on[f % frames]:
+                air.append(f % frames)
+                f += 1
+            left, landed = (start - 1) % frames, f % frames
+            for part in ("upper", "lower", "foot"):
+                bone = leg.replace("_", "_%s_" % part)
+                off_left = poses[left][bone][0] @ swings[left][0][bone].inverted()
+                off_land = poses[landed][bone][0] @ swings[landed][0][bone].inverted()
+                for j, k in enumerate(air):
+                    v = (j + 1) / (len(air) + 1)
+                    w_out, w_in = max(0.0, 1 - v / JOIN), max(0.0, 1 - (1 - v) / JOIN)
+                    w_out, w_in = w_out * w_out * (3 - 2 * w_out), w_in * w_in * (3 - 2 * w_in)
+                    q = same.slerp(off_left, w_out) @ same.slerp(off_land, w_in) @ poses[k][bone][0]
+                    poses[k][bone] = (q, poses[k][bone][1], poses[k][bone][2])
+    poses[frames] = dict(poses[0])
+
+
 def _flat(v):
     """Angle of a direction in the side plane, degrees behind straight down."""
     return math.degrees(math.atan2(v.y, -v.z))
@@ -252,8 +289,7 @@ def _stance(arm, clip, t, speed, root_rest):
     Over `span` of the clip the toe is pinned to a point of the ground that passes under the body at `speed`
     (`mid`: where the toe is at the middle of the span, metres behind the hip joint), the foot goes from `a` to
     `b` degrees of heel lift (0 = flat), and the upper and lower leg take the angles that reach it; the body
-    comes down as far as the legs need. Keys of those bones only count outside the span (and blend in at its
-    ends). The right leg follows by the clip's "lag"."""
+    comes down as far as the legs need. Keys of those bones only count outside the span (_join_swing fits them to its ends). Returns the legs pinned. The right leg follows by the clip's "lag"."""
     bones = arm.pose.bones
     jobs = []
     for pair, spec in clip["stance"].items():
@@ -267,13 +303,14 @@ def _stance(arm, clip, t, speed, root_rest):
             a, b, c = (Vector((0, x.bone.tail_local.y - x.bone.head_local.y, x.bone.tail_local.z - x.bone.head_local.z)).length for x in (up, lo, ft))
             lift = spec["foot"][0] + (spec["foot"][1] - spec["foot"][0]) * u * u
             toe = Vector((0, up.bone.head_local.y + spec.get("mid", 0.0) + speed * clip["length"] * (t1 - t0) * (u - 0.5), ft.bone.tail_local.z))
+            lift += _flat(ft.bone.tail_local - ft.bone.head_local) + 90.0  # 0 = the foot as it stands in the model
             heel = math.radians(lift - 90.0)
             hock = toe - c * Vector((0, math.sin(heel), -math.cos(heel)))
             rest_line = _flat(lo.bone.tail_local - up.bone.head_local)
             knee_front = _flat(up.bone.tail_local - up.bone.head_local) < rest_line
             jobs.append((up, lo, ft, a, b, hock, lift - 90.0, knee_front, min(1.0, (u + 0.08) / 0.2, (1.08 - u) / 0.2)))
     if not jobs:
-        return
+        return []
     bpy.context.view_layer.update()
     drop = 0.0
     for up, lo, ft, a, b, hock, _, _, weight in jobs:
@@ -285,7 +322,6 @@ def _stance(arm, clip, t, speed, root_rest):
         bones["root"].location = bones["root"].location + root_rest.inverted() @ Vector((0, 0, drop))
         bpy.context.view_layer.update()
     for up, lo, ft, a, b, hock, foot_angle, knee_front, weight in jobs:
-        keyed = [x.rotation_quaternion.copy() for x in (up, lo, ft)]
         d = hock - up.head
         d.x = 0.0
         reach = min(d.length, a + b - 1e-4)
@@ -293,10 +329,7 @@ def _stance(arm, clip, t, speed, root_rest):
         _aim(up, _flat(d) - bend if knee_front else _flat(d) + bend)
         _aim(lo, _flat(Vector((0, hock.y - lo.head.y, hock.z - lo.head.z))))
         _aim(ft, foot_angle)
-        if weight < 1.0:  # ease between the keyed swing and the pinned stance
-            for x, q in zip((up, lo, ft), keyed):
-                x.rotation_quaternion = q.slerp(x.rotation_quaternion, weight)
-            bpy.context.view_layer.update()
+    return [up.name.replace("_upper", "") for up, *_ in jobs]
 
 
 def _plant(arm, action, frames, root_rest):
@@ -518,7 +551,7 @@ def measure(obj, arm, actions, clips):
                 if bend:
                     r = b.bone.matrix_local.to_3x3()
                     b.rotation_quaternion = (r.inverted() @ _delta(bend, 0, 0) @ r).to_quaternion()
-        clip = {"loop": loop, "frames": frames, "fps": FPS, "root_z": [], "head_z": [], "head_pitch": [], "stretch": [],
+        clip = {"loop": loop, "frames": frames, "fps": FPS, "root_z": [], "head_z": [], "shoulder_z": [], "head_pitch": [], "stretch": [],
                 "stretch_at": [], "legs": {leg: {k: [] for k in ("low", "toe_y", "toe_z", "reach", "lean", "knee", "hock")} for leg in LEGS}}
         turns = {b.name: [] for b in bones}
         for f in range(frames + (0 if loop else 1)):
@@ -543,6 +576,7 @@ def measure(obj, arm, actions, clips):
                 d["hock"].append(math.copysign(angle(knee - hock, toe - hock), (knee - hock).cross(toe - hock).dot(side_axis) or 1.0))
             clip["root_z"].append(bones["root"].head.z)
             clip["head_z"].append(bones["head"].head.z)
+            clip["shoulder_z"].append(bones["front_upper_l"].head.z)
             nose = bones["head"].tail - bones["head"].head
             clip["head_pitch"].append(math.degrees(math.atan2(nose.z, -nose.y)))
             ratio = np.linalg.norm(co[edges[:, 0]] - co[edges[:, 1]], axis=1) / rest_len
