@@ -148,6 +148,7 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
 - [x] Narzędzie postaci: kolory hełmów i butów brane z rysunków części, pierścienie na granicach kolorów (D-344)
 - [x] Narzędzie postaci: kolory korpusów i rękawic z arkuszy całej zbroi, wygładzane między ściankami (D-346)
 - [x] Narzędzie postaci: sędzia twarzy dla człowieka (oko, brew, usta ze zbliżenia), usta gracza przesunięte na miejsce z rysunku (D-348)
+- [x] Próbna postać: klipy ataku, trafienia, śmierci, ścinania, kopania, zbierania, skórowania, łuku i czaru; narzędzie `--check` sprawdza wcinanie kończyn i naturalność ruchu (D-353)
     - [ ] Postać gracza z kodu w grze zamiast dotychczasowego modelu (decyzja autora po próbie)
     - [ ] Wspólny szkielet czworonoga i animacje (spoczynek, chód, bieg, atak, trafienie, śmierć)
       - [x] Szkielet z generatora i klipy z tabel (`animal_rig.py`, `animal_clips.py`), zając T1: postój, kicanie, bieg, trafienie, śmierć; zabite zwierzę leży 6 s (D-314)
@@ -171,6 +172,7 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
     - [x] T4 cis (`gen_node_trees.py`)
     - [x] T5 żelazodrzew (`gen_node_trees.py`)
     - [x] T6 srebrny jesion (`gen_node_trees.py`)
+  - [x] Drzewa wyłączne dla biomów jako wygląd drewna T1: palma (pustynia, tylko ona), wierzba płacząca (bagna), sosna wichrowa (wyżyny), wyłysiały świerk (śnieg) (`gen_biome_trees.py`, D-352)
   - [x] Żyła rudy żelaza: model low-poly z Blendera (3 rozmiary wg tieru, 3 stany wydobycia), generator `tools/models/gen_ore_node.py`
   - [x] Nazwane materiały T1–T6 (miedź…mythril, brzoza…srebrny jesion itd.), żyła barwiona kolorem metalu (D-173); żyła mythrilu świeci i pulsuje (D-190)
   - [x] **Rudy wg tieru** (D-268), referencja → model z kodu (`gen_node_ores.py`, 3 stany) → zrzut:
@@ -185,6 +187,7 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
     - [x] T1 rumianek (D-289) · [x] T2 szałwia (D-294) · [x] T3 dziurawiec (D-298) · [x] T4 arnika (D-306) · [x] T5 krwawnik księżycowy (D-303) · [x] T6 smoczy kwiat (D-310, serce świeci)
   - [x] **Kamień wg tieru** (`rock_t1..t6`), ten sam tok: referencja → model z kodu (3 stany) → zrzut:
     - [x] T1 wapień · [x] T2 piaskowiec · [x] T3 granit · [x] T4 bazalt · [x] T5 marmur · [x] T6 obsydian (D-327, pęknięcia obsydianu świecą)
+  - [x] **Duże formacje skalne** (D-354): pięć kształtów w czterech wersjach biomowych, `gen_big_rocks.py`. Złoża przy klifach i dużych skałach: osobny krok generowania świata.
   - [x] **Detale dekoracyjne biomów** (D-340), arkusz z pięcioma detalami na biom → modele z kodu (`gen_biome_details.py`) → zrzut:
     - [x] polany · [x] las (D-343) · [x] bagna · [x] śnieg (D-349) · [x] wyżyny · [x] pustynia (D-351)
   - [ ] **Własny model dla każdego materiału** (D-175): 6 metali, 6 drzew, 6 skał, 6 roślin włóknistych, 6 ziół

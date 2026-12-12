@@ -211,6 +211,8 @@ ciemny rdzeń, liście kładź po jej analitycznym kształcie (`pod_surface` zwr
 (miedź) dawaj liściom w świetle, nie rdzeniowi. Wysokie drzewa z bliska kamera widzi od spodu: korona wychodzi
 ciemniej niż na arkuszu.
 
+**Drzewa wyłączne dla biomów (D-352)** robisz w `tools/models/gen_biome_trees.py` (helpery z `gen_trees.py` i `gen_node_trees.py`), podłączasz jako `node_models["tree_t1"][<biom>]`. Zanim pokażesz drzewo, policz sondą (`world.generate_world()`, potem węzły wg `map.biome_at(pos)`), ile takich węzłów naprawdę rośnie w biomie: wyżyny nie miały ani jednego T1 (tier biomu), stąd `node_t1_share` w `world.json`. Palma: łuski pnia = pierścienie obrócone o pół kroku na zmianę (trójkąty układają się w romby). Pnie z zamkniętym czubkiem (`scaly_trunk`) zakrywają cięcie pniaka – pniak zamykaj płasko. Korzenie startujące ponad wysokością cięcia zasłaniają cięcie z góry. Jasne cięcia pniaków w słońcu gry robią się jaskrawożółte: dawaj je ok. (0,76, 0,68, 0,54).
+
 **Co nie zadziałało po drodze:** same gładkie kępy (wyglądały jak kulki), kolory wprost z referencji (blado),
 cieniowanie liczone tylko z normalnej (płasko z góry), zmniejszanie drzewa zamiast okna.
 
@@ -310,6 +312,8 @@ Kolor z arkusza całej postaci (D-346, `posed.paint`): surowy kolor na trójkąt
 Kontur płyt samym kolorem wierzchołków nie działa (D-347): przyciemnianie rogów ścianek jest niewidoczne albo brudzi całe części. Czytelna obwódka to cienki pasek geometrii albo osobna płyta z grubością; zaplanuj na nią trójkąty.
 
 Twarz człowieka ma sędziego (D-348): `--compare <katalog>` wypisuje oko, brew, usta, profil i zapisuje `<nazwa>_face_diff.png`. Uruchom go po każdej zmianie liczb twarzy; oko i brew są sprzężone (brew buduje się względem oka), więc poprawiaj jedno i sprawdzaj drugie.
+
+Klipy postaci na miejscu (D-353, `humanoid_clips.py`): stopy przypinaj `pin`, dłonie prowadź `@reach`; dla ciosów, łuku i czaru daj `carried=True` (punkty względem klatki w spoczynku: barki ±0,16 / 0,02 / 1,40, zasięg nadgarstka 0,45 m – policz odległość każdego klucza od barku, zanim uruchomisz). Punkty w przestrzeni świata tylko dla rzeczy leżących na ziemi (roślina, tusza). Narzędzie oburącz: `hands=0.19` i `_held`. Zginaj postać w biodrach (`root`), nie w plecach: zwijany grzbiet wjeżdża w dłonie. Po każdej zmianie `--check` (z `KEEP_BLEND=plik.blend` budujesz raz, potem `humanoid_rebake.py` przelicza klipy na zapisanym pliku w ok. 2 min) i obejrzyj klatki z patykiem w dłoni – bez narzędzia nie widać, czy ruch ma sens. Miernik wcinania mówi, w którą część kończyna wchodzi i kiedy; widok z góry pokazuje przyczynę szybciej niż liczby.
 
 ## 6. Po wszystkim
 
