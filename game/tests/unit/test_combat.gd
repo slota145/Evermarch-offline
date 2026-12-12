@@ -102,7 +102,7 @@ func test_kill_wolf_gives_loot_and_it_respawns() -> void:
 		w.combat.cast(&"player", &"sword_slash", t, wolf.id)
 	assert_false(wolf.alive, "wolf killed")
 	assert_true(w.player_unit.alive, "player survived a T1 wolf")
-	assert_false(loot.has(&"hide_t1"), "hides stay on the carcass (D-344)")
+	assert_false(loot.has(&"hide_t1"), "hides stay on the carcass (D-345)")
 	var c := w.carcass_of(wolf.id)
 	assert_false(c.is_empty(), "the wolf lies as a carcass")
 	assert_eq(Skinning.check(w.player_inventory, c, &"skinning_knife"), "", "start kit knife skins a T1 wolf")

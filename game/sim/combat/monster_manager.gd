@@ -6,7 +6,7 @@ extends RefCounted
 ## camps start full when a world is loaded.
 
 ## A monster died; `loot`: item id -> count, `silver`; `skins`: item id -> count left on the
-## carcass for a skinning knife (D-344).
+## carcass for a skinning knife (D-345).
 signal killed(unit: Combatant, killer: StringName, loot: Dictionary, silver: int, skins: Dictionary)
 
 var data: GameData

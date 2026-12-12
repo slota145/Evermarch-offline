@@ -203,7 +203,7 @@ func _apply_profession(a: Agent, prof: StringName) -> void:
 	if a.kind == &"gather":
 		var defs := data.nodes_by_shape(a.node_shape)
 		a.tool_type = defs[0].tool_type if not defs.is_empty() else &""
-	elif a.kind == &"hunt": # hides come off a carcass only with a skinning knife (D-344)
+	elif a.kind == &"hunt": # hides come off a carcass only with a skinning knife (D-345)
 		a.tool_type = _knife_type()
 
 

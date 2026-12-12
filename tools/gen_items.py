@@ -85,7 +85,7 @@ TOOLS = {
     "axe": ("Topór", "Axe", {"plank": 2, "bar": 3}, [550, 4000, 18000]),
     "pickaxe": ("Kilof", "Pickaxe", {"plank": 3, "bar": 2}, [550, 4000, 18000]),
     "sickle": ("Sierp", "Sickle", {"plank": 2, "bar": 2}, []),
-    "skinning_knife": ("Nóż do skórowania", "Skinning knife", {"plank": 1, "bar": 2}, []),  # skins carcasses (D-344)
+    "skinning_knife": ("Nóż do skórowania", "Skinning knife", {"plank": 1, "bar": 2}, []),  # skins carcasses (D-345)
 }
 TOOL_MARGIN = 1.15
 WEAPONS = {  # type: (pl, en, inputs {material: count}, weight)

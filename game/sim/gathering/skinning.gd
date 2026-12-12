@@ -1,6 +1,6 @@
 class_name Skinning
 extends RefCounted
-## Skinning a carcass (D-344): a dead animal leaves its hides on the carcass, and only a
+## Skinning a carcass (D-345): a dead animal leaves its hides on the carcass, and only a
 ## skinning knife of at least the animal's tier takes them off. Shared by the player and
 ## simulated hunters. A carcass is {id, unit, monster, tier, pos, items (id -> count),
 ## skin_time, expires} (WorldState.carcasses).

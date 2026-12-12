@@ -1,6 +1,6 @@
 class_name CarcassView
 extends StaticBody3D
-## Collider and label of a carcass to skin (WorldState.carcasses, D-344). The animal itself
+## Collider and label of a carcass to skin (WorldState.carcasses, D-345). The animal itself
 ## stays lying as its MonsterView; this only makes the spot tappable and reachable with Action.
 
 var carcass: Dictionary = {}

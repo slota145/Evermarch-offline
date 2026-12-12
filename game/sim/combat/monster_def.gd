@@ -17,7 +17,7 @@ var respawn: float = 60.0
 var shape: StringName = &"wolf"
 var color: Color = Color.GRAY
 ## [{item (without _tN), min, max, skin}]; `skin`: stays on the carcass until someone skins it
-## with a knife (D-344), the rest goes straight to the killer.
+## with a knife (D-345), the rest goes straight to the killer.
 var loot: Array[Dictionary] = []
 ## Seconds to skin it with a knife of its tier (0 = nothing to skin).
 var skin_time: float = 0.0

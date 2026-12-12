@@ -14,7 +14,7 @@ const LOOPED: Array[StringName] = [&"idle", &"walk", &"run", &"gather", &"mine",
 const STAFFS: Array[StringName] = [&"fire_staff", &"frost_staff", &"holy_staff", &"nature_staff"]
 ## Tools with a model in hand (assets/models/held_items.glb, tools/models/gen_held_items.py).
 const HELD_TOOLS: Array[StringName] = [&"axe", &"pickaxe", &"sickle"]
-## Tools shown with another item's model: the skinning knife uses the dagger's (D-344).
+## Tools shown with another item's model: the skinning knife uses the dagger's (D-345).
 const TOOL_LOOKS: Dictionary[StringName, StringName] = {&"skinning_knife": &"dagger"}
 const MAX_TOOL_TIER := 6
 ## Weapons with a model, and where each is carried outside a fight (CharacterModel.PLACES).

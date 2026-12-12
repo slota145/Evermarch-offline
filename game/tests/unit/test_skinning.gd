@@ -1,5 +1,5 @@
 extends TestCase
-## Skinning a carcass (D-344): knife tier, time, bag space; carcasses in the world state;
+## Skinning a carcass (D-345): knife tier, time, bag space; carcasses in the world state;
 ## simulated hunters keep hides only with a knife.
 
 var gd: GameData
