@@ -86,7 +86,7 @@
   "_max_tier": "Highest monster tier (monsters with min_tier above a camp's tier are skipped).",
   "max_tier": 6
  },
- "_biomes": "terraces: how many plateau levels pile up; hills: small bumps (m); mountains/water: share of impassable rock/water; density: resource nodes per sector. wagons: {kind, chance} of a wagon per stretch of road (visuals.json road_wagons); ruins: {kind, chance} of a ruin site per sector (visuals.json ruin_sites); fences: {kind, chance} of a fence run per stretch of road (visuals.json fence_runs); signs: decor kind of signposts (default signpost).",
+ "_biomes": "terraces: how many plateau levels pile up; hills: small bumps (m); mountains/water: share of impassable rock/water; density: resource nodes per sector. wagons: {kind, chance} of a wagon per stretch of road (visuals.json road_wagons); ruins: {kind, chance} of a ruin site per sector (visuals.json ruin_sites); fences: {kind, chance} of a fence run per stretch of road (visuals.json fence_runs); signs: decor kind of signposts (default signpost). node_max_tier: {node kind: highest tier} placed in the biome (desert: only T1 trees = palms, D-352); node_t1_share: {node kind: share} of nodes forced to T1 (the biome's own tree look, D-352).",
  "biomes": {
   "G": {
    "id": "glade",
@@ -172,6 +172,7 @@
   },
   "H": {
    "id": "highlands",
+   "node_t1_share": {"tree": 0.3},
    "wagons": {"kind": "wagon", "chance": 0.5},
    "ruins": {"kind": "ruin", "chance": 0.4},
    "ground": "7a7650",
@@ -203,13 +204,14 @@
     "water_rock": 10,
     "grass": 180,
     "pebble": 96,
-    "bush": 24,
-    "rock": 40,
-    "stump": 6
+    "bush": 14,
+    "rock": 28,
+    "stump": 6, "heather": 60, "standing_stone": 6, "thistle": 40, "dwarf_pine": 14, "scree": 24
    }
   },
   "S": {
    "id": "snow",
+   "node_t1_share": {"tree": 0.2},
    "wagons": {"kind": "wagon", "chance": 0.35},
    "ruins": {"kind": "ruin_snow", "chance": 0.2},
    "water_look": "ice",
@@ -237,13 +239,14 @@
    "decor": {
     "snow_wall": 1600,
     "pebble": 120,
-    "snow_rock": 36,
+    "snow_rock": 24,
     "snow_log": 8,
-    "snow_stump": 6
+    "snow_stump": 6, "snow_boulder": 20, "frozen_bush": 30, "ice_shards": 12, "snowdrift": 40, "cairn": 6
    }
   },
   "W": {
    "id": "swamp",
+   "node_t1_share": {"tree": 0.2},
    "wagons": {"kind": "wagon", "chance": 0.25},
    "ruins": {"kind": "ruin", "chance": 0.15},
    "water_look": "swamp",
@@ -274,15 +277,16 @@
     "cliff_wall_swamp": 1600,
     "reed": 240,
     "grass": 120,
-    "bush": 40,
+    "bush": 24,
     "lilypad": 70,
     "log": 12,
-    "stump": 8,
-    "mossy_rock": 10
+    "stump": 4,
+    "mossy_rock": 10, "cattails": 60, "snag": 14, "glow_stump": 12, "tussock": 50, "marsh_plant": 40
    }
   },
   "D": {
    "id": "desert",
+   "node_max_tier": {"tree": 1},
    "wagons": {"kind": "wagon", "chance": 0.4},
    "ruins": {"kind": "ruin_sand", "chance": 0.35},
    "water_look": "oasis",
@@ -311,10 +315,10 @@
    },
    "decor": {
     "canyon_wall": 1600,
-    "cactus": 40,
+    "cactus": 28,
     "pebble": 104,
     "dry_bush": 56,
-    "desert_rock": 36
+    "desert_rock": 28, "bones": 8, "agave": 36, "prickly_pear": 30, "amphora": 5, "hoodoo": 12
    }
   }
  },

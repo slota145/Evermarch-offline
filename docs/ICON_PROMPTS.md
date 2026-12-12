@@ -10,7 +10,7 @@ automatycznie wyciąć. Numerów tieru nie ma na ikonach, gra rysuje je sama.
 - Gotowe arkusze wrzuć do sesji (albo do `concept-art/icon-sheets/<id>.jpg`). Cięcie:
   `python3 tools/icons/slice_sheet.py concept-art/icon-sheets/ore.jpg ore` (id to nazwa z nagłówka
   zestawu bez `_t1–t6`), potem `godot --headless --path game --import`. Gra sama pokaże ikonę (D-195).
-- Gotowe: zestawy 1–50 (300 ikon); do zrobienia 51 (noże do skórowania). Peleryny z wariantu rozłożonego płasko; nowe przedmioty dopisuj jako kolejne zestawy w tym samym stylu.
+- Gotowe: zestawy 1–51 (306 ikon). Peleryny z wariantu rozłożonego płasko; nowe przedmioty dopisuj jako kolejne zestawy w tym samym stylu.
 - Kostury z mocną poświatą (ogień, mróz, świętość) skrypt tnie w trybie `--glow` (lista `GLOW_SHEETS` w skrypcie, także dla pojedynczych tierów, np. mythrilowe T6 zbroi płytowej); dopisz tam nowy zestaw, jeśli jego poświata wyjdzie różowa lub fioletowa.
 - Mikstury z przezroczystym szkłem (lista `GLASS_SHEETS`) mają usuwany różowy odcień, który zostawia prześwitująca magenta.
 - Najpierw wygeneruj 2–3 zestawy na próbę (np. ruda, miecz, mikstura leczenia) i sprawdź, czy styl pasuje.

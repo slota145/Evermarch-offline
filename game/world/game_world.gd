@@ -1047,7 +1047,7 @@ const DEV_COMMANDS: PackedStringArray = ["groundtile", "tp", "speed", "pos", "gi
 
 func _register_dev_commands() -> void:
 	DevConsole.register("tp", _cmd_tp, "Teleport player", "<x> <z>")
-	DevConsole.register("pose", _cmd_pose, "Play a character animation in a loop (no argument = normal)", "[idle|walk|run|attack|spell|gather|mine|woodcut|hit|death] [tool tier 1-6]")
+	DevConsole.register("pose", _cmd_pose, "Play a character animation in a loop (no argument = normal)", "[idle|walk|run|attack|spell|gather|skin|mine|woodcut|hit|death] [tool tier 1-6]")
 	DevConsole.register("groundtile", _cmd_groundtile, "Size of the ground texture tile in metres (divides 96)", "[1|1.5|2|3|4|6|8|12]")
 	DevConsole.register("speed", _cmd_speed, "Get/set player move speed", "[value]")
 	DevConsole.register("pos", _cmd_pos, "Show player position and camera")
@@ -1057,7 +1057,7 @@ func _register_dev_commands() -> void:
 	DevConsole.register("clearbag", _cmd_clearbag, "Empty the bag")
 	DevConsole.register("resetnodes", _cmd_resetnodes, "Refill all resource nodes")
 	DevConsole.register("deplete", _cmd_deplete, "Empty resource nodes near the player (felled trees, mined veins)", "[radius m]")
-	DevConsole.register("tpnode", _cmd_tpnode, "Teleport next to the nearest resource node of a type", "<node id, e.g. tree_t1>")
+	DevConsole.register("tpnode", _cmd_tpnode, "Teleport next to the nearest resource node of a type", "<node id, e.g. tree_t1> [biome: glade|forest|highlands|snow|swamp|desert]")
 	DevConsole.register("save", _cmd_save, "Save the world now")
 	DevConsole.register("wipesave", _cmd_wipesave, "Delete the save file (takes effect on next start)")
 	DevConsole.register("silver", _cmd_silver, "Add silver (negative = remove)", "<amount>")
@@ -1230,10 +1230,12 @@ func _cmd_deplete(args: PackedStringArray) -> String:
 
 func _cmd_tpnode(args: PackedStringArray) -> String:
 	if args.is_empty():
-		return "Usage: tpnode <node id>"
+		return "Usage: tpnode <node id> [biome id]"
 	var here := _flat(player.global_position)
 	var best: ResourceNodeState = null
 	for n: ResourceNodeState in world.nodes.values():
+		if args.size() > 1 and str(world.map.biome_at(n.position).get("id", "")) != args[1]:
+			continue
 		if String(n.def.id) == args[0] and (best == null or _flat(n.position).distance_to(here) < _flat(best.position).distance_to(here)):
 			best = n
 	if best == null:

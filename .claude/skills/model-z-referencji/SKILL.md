@@ -211,6 +211,8 @@ ciemny rdzeń, liście kładź po jej analitycznym kształcie (`pod_surface` zwr
 (miedź) dawaj liściom w świetle, nie rdzeniowi. Wysokie drzewa z bliska kamera widzi od spodu: korona wychodzi
 ciemniej niż na arkuszu.
 
+**Drzewa wyłączne dla biomów (D-352)** robisz w `tools/models/gen_biome_trees.py` (helpery z `gen_trees.py` i `gen_node_trees.py`), podłączasz jako `node_models["tree_t1"][<biom>]`. Zanim pokażesz drzewo, policz sondą (`world.generate_world()`, potem węzły wg `map.biome_at(pos)`), ile takich węzłów naprawdę rośnie w biomie: wyżyny nie miały ani jednego T1 (tier biomu), stąd `node_t1_share` w `world.json`. Palma: łuski pnia = pierścienie obrócone o pół kroku na zmianę (trójkąty układają się w romby). Pnie z zamkniętym czubkiem (`scaly_trunk`) zakrywają cięcie pniaka – pniak zamykaj płasko. Korzenie startujące ponad wysokością cięcia zasłaniają cięcie z góry. Jasne cięcia pniaków w słońcu gry robią się jaskrawożółte: dawaj je ok. (0,76, 0,68, 0,54).
+
 **Co nie zadziałało po drodze:** same gładkie kępy (wyglądały jak kulki), kolory wprost z referencji (blado),
 cieniowanie liczone tylko z normalnej (płasko z góry), zmniejszanie drzewa zamiast okna.
 
@@ -233,6 +235,7 @@ odwrotnym obrotem kości z klatki idle (poza spoczynkowa to A-poza), sprawdzaj w
 potem `wear shield_t5;pose attack 3;cam 2.5 270`. Kamera z góry skraca pion: pochodnia 50° w górę wygląda na poziomą (oglądaj z boku: `cam 2.5 270 10`).
 Pręt biegnący wzdłuż X (łęczysko kuszy, cięciwa) buduj `rod`, nie `tube` (ta trzyma X jako oś boczną).
 Długie bronie renderuj w arkuszu po jednym typie (`--only spear`), bo wiersze nachodzą na siebie.
+Obrys płaskiego narzędzia (nóż do skórowania, D-350) mierz z ikony, nie na oko: maska bez magenty, oś od głowicy do czubka, w ~40 przekrojach min/max odległości od osi → tabela stacji `(t, strona ostrza, grzbiet)` (`K_BLADE`, `K_HANDLE`). Za pierwszym razem wyszła sylwetka zgodna z arkuszem.
 Ogień, dym, iskry: nie modeluj ich w siatce (bryłowy płomień wygląda źle), daj efekt w grze (jak `TorchFire`:
 cząsteczki w przestrzeni świata, emiter co klatkę obracany pionowo, bo kierunek cząsteczek jest lokalny).
 
