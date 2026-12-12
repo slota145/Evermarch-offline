@@ -124,7 +124,7 @@
     "rock": 5,
     "stump": 4,
     "log": 4,
-    "mushroom": 10, "wildflowers": 120, "berry_bush": 30, "beehive": 6, "hay_sheaf": 10, "moss_boulder": 24
+    "mushroom": 10, "wildflowers": 120, "berry_bush": 30, "beehive": 6, "hay_sheaf": 10, "moss_boulder": 24, "big_rock": 5
    }
   },
   "F": {
@@ -167,7 +167,7 @@
     "mossy_rock": 24,
     "log": 8,
     "stump": 12,
-    "mushroom": 20, "hollow_log": 14, "toadstools": 30, "roots": 16, "anthill": 8, "bramble": 40
+    "mushroom": 20, "hollow_log": 14, "toadstools": 30, "roots": 16, "anthill": 8, "bramble": 40, "big_rock_moss": 8
    }
   },
   "H": {
@@ -205,7 +205,7 @@
     "pebble": 96,
     "bush": 14,
     "rock": 28,
-    "stump": 6, "heather": 60, "standing_stone": 6, "thistle": 40, "dwarf_pine": 14, "scree": 24
+    "stump": 6, "heather": 60, "standing_stone": 6, "thistle": 40, "dwarf_pine": 14, "scree": 24, "big_rock": 14
    }
   },
   "S": {
@@ -239,7 +239,7 @@
     "pebble": 120,
     "snow_rock": 24,
     "snow_log": 8,
-    "snow_stump": 6, "snow_boulder": 20, "frozen_bush": 30, "ice_shards": 12, "snowdrift": 40, "cairn": 6
+    "snow_stump": 6, "snow_boulder": 20, "frozen_bush": 30, "ice_shards": 12, "snowdrift": 40, "cairn": 6, "big_rock_snow": 12
    }
   },
   "W": {
@@ -278,7 +278,7 @@
     "lilypad": 70,
     "log": 12,
     "stump": 4,
-    "mossy_rock": 10, "cattails": 60, "snag": 14, "glow_stump": 12, "tussock": 50, "marsh_plant": 40
+    "mossy_rock": 10, "cattails": 60, "snag": 14, "glow_stump": 12, "tussock": 50, "marsh_plant": 40, "big_rock_moss": 5
    }
   },
   "D": {
@@ -314,7 +314,7 @@
     "cactus": 28,
     "pebble": 104,
     "dry_bush": 56,
-    "desert_rock": 28, "bones": 8, "agave": 36, "prickly_pear": 30, "amphora": 5, "hoodoo": 12
+    "desert_rock": 28, "bones": 8, "agave": 36, "prickly_pear": 30, "amphora": 5, "hoodoo": 12, "big_rock_sand": 10
    }
   }
  },
