@@ -179,7 +179,7 @@ plane, no grass field, no scenery, no characters, no text, no labels, no numbers
 ```
 
 ### ref_detale_las: pięć detali lasu
-Dołącz `biomy/11_biom_las.jpg` (albo inną grafikę lasu z `concept-art/biomy/`).
+Dołącz `biomy/15_biom_las.jpg`.
 ```
 Use the attached image only as the art style reference. Create a model reference sheet of FIVE separate small
 decoration props for a deep shady forest biome of a cozy fantasy MMO seen from a top-down 3/4 camera. They
