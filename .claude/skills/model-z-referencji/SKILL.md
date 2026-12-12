@@ -288,6 +288,7 @@ Człowiek i zbroje (gracz, D-331): arkusze zbroi z Gemini wychodzą w pozie A mi
 Na ciele z włosami czaszkę wpisuj ręcznie (obrys minus ok. 4 px), włosy to `cowl`. Twarz człowieka: `by_hand` (oczy za małe na szukanie po kolorze).
 Hełm, kaptur, włosy: `cowl` z poziomami `(py, pół łuku, grubość)`; 180 = dookoła, mniej = otwarte z przodu. Skórę pod ubraniem wydziel (`under`), inaczej komplet przekracza budżet.
 Arkusz `--render` rób osobnym uruchomieniem, nie razem z `--anims`/`--movie` (zostaje po nich płaszczyzna w kadrze).
+Głowa człowieka (uwaga autora, D-332): szerokości bierz z łysej głowy na zbliżeniach jako udział wysokości głowy; stała szerokość do żuchwy daje „kwadratową” głowę. Naramienniki rób `shell` (kopuła nad barkiem, wyraźnie większa niż bark), nie płaskim `pauldron`.
 
 ## 6. Po wszystkim
 

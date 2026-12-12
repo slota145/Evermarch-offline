@@ -408,6 +408,37 @@ def cowl(b, stations, levels, cols, color, profile_of, centre=90.0, tip=None, si
     b._tag(faces, color, bones[-1])
 
 
+def shell(b, levels, arc, cols, thick, color, bone, mirror=False):
+    """A curved plate over a limb that runs sideways (a shoulder plate, a lame): levels = [(centre, radius up,
+    radius front-back)] along the limb, the plate covers the arc (from, to) in degrees around it: 0 = the
+    front, 90 = the top, 180 = the back. Open underneath, `thick` deep, closed all round."""
+    outer, inner = [], []
+    for c, ru, rf in levels:
+        ring_o, ring_i = [], []
+        for j in range(cols):
+            a = math.radians(arc[0] + (arc[1] - arc[0]) * j / (cols - 1))
+            d = Vector((0, -math.cos(a), math.sin(a)))
+            for ring, cut_ in ((ring_o, 0.0), (ring_i, thick)):
+                q = c + Vector((0, d.y * (rf - cut_), d.z * (ru - cut_)))
+                ring.append(b.bm.verts.new(Vector((-q.x, q.y, q.z)) if mirror else q))
+        outer.append(ring_o)
+        inner.append(ring_i)
+    faces = []
+    n = len(levels)
+    for i in range(n - 1):
+        for j in range(cols - 1):
+            for ring, flip in ((outer, False), (inner, True)):
+                quad = [ring[i][j], ring[i][j + 1], ring[i + 1][j + 1], ring[i + 1][j]]
+                quad = quad[::-1] if flip else quad
+                faces += [b.bm.faces.new((quad[0], quad[1], quad[2])), b.bm.faces.new((quad[0], quad[2], quad[3]))]
+        for j in (0, cols - 1):
+            faces += [b.bm.faces.new((outer[i][j], inner[i][j], inner[i + 1][j])), b.bm.faces.new((outer[i][j], inner[i + 1][j], outer[i + 1][j]))]
+    for i in (0, n - 1):
+        for j in range(cols - 1):
+            faces += [b.bm.faces.new((outer[i][j], inner[i][j], inner[i][j + 1])), b.bm.faces.new((outer[i][j], inner[i][j + 1], outer[i][j + 1]))]
+    b._tag(faces, color, bone)
+
+
 # ---------------------------------------------------------------------------------------------------------
 # Measuring the sheets
 
@@ -1136,6 +1167,10 @@ def humanoid(spec, refs=None, images=None, adjust=None):
                 grow = 0.0
             for mirror, s in both:
                 tube(b, rings, col(piece["color"]), s, n=8, mirror=mirror, cap=piece.get("cap", 0.05), grow=grow * k)
+        elif kind == "shell":  # levels: [(sideways px, py, radius up px, radius front-back px)] around the column `px` of the side view
+            for mirror, s in both:
+                shell(b, [(P(piece["px"], py, lat), ru * k, rf * k) for lat, py, ru, rf in piece["levels"]], piece.get("arc", (-30, 210)), piece.get("cols", 7),
+                      piece.get("thick", 3) * k, col(piece["color"]), piece["bone"] + s, mirror=mirror)
         elif kind == "cowl":  # levels: [(py, half arc in degrees, thickness px)] from the lowest up
             levels = [(z(py), half, grow * k) for py, half, grow in piece["levels"]]
             cowl(b, skins[piece["on"]], levels, piece.get("cols", 12), col(piece["color"]), shapes if piece["on"] == "trunk" else None,
@@ -1877,7 +1912,7 @@ def player_spec():
             "robe": "3f547a", "robe_light": "4c648c", "robe_dark": "344566", "sand": "c3ad89", "sand_dark": "a18e6d", "bronze": "b08a45",
         },
         "skin": skin,
-        "shapes": {"head": boxy(2.4), "chest": boxy(2.6), "spine": boxy(2.4), "hips": boxy(2.4)},
+        "shapes": {"head": boxy(2.05), "chest": boxy(2.6), "spine": boxy(2.4), "hips": boxy(2.4)},
         "spacing": {"hips": 17, "spine": 17, "chest": 17, "neck": 10, "head": 9, "leg_upper": 18, "leg_lower": 15, "foot": 14},
         "tolerance": {"hips": 3.0, "spine": 3.0, "chest": 3.0, "neck": 2.5, "head": 2.0, "leg_upper": 3.0, "leg_lower": 2.5, "foot": 2.5},
         "joint": 7,
@@ -1896,15 +1931,15 @@ def player_spec():
             [760, 224, 56, 33, 30, "", "chest"],
             [759, 212, 30, 29, 28, "", "neck"],
             [757, 200, 27, 27, 27, "tb", "neck"],
-            [744, 193, 22, 33, 33, "", "head"],
-            [742, 186, 26, 36, 36, "", "head"],
-            [741, 176, 28, 36, 38, "", "head"],
-            [740, 164, 30, 37, 39, "", "head"],
-            [741.5, 152, 30, 41, 40.5, "", "head"],
-            [744.5, 140, 30.5, 42, 42.5, "", "head"],
-            [745, 128, 30.5, 40.5, 41, "", "head"],
-            [745, 116, 29, 38.5, 39, "", "head"],
-            [744.5, 108, 26, 33, 33.5, "", "head"],
+            [744, 193, 11, 30, 33, "", "head"],
+            [742, 186, 18, 35, 36, "", "head"],
+            [741, 176, 25.5, 36, 38, "", "head"],
+            [740, 164, 31, 37, 39, "", "head"],
+            [741.5, 152, 32.5, 41, 40.5, "", "head"],
+            [744.5, 140, 33, 42, 42.5, "", "head"],
+            [745, 128, 33, 40.5, 41, "", "head"],
+            [745, 116, 31, 38.5, 39, "", "head"],
+            [744.5, 108, 27, 33, 33.5, "", "head"],
             [745.5, 100, 19, 24, 23.5, "", "head"],
             [746, 95.5, 9, 11, 11, "", "head"],
         ],
@@ -1944,7 +1979,7 @@ def player_spec():
             [311, 247, 752, 4, 4, 12, "", "fingers"],
         ],
         "hand": {"thumb": [q + (r,) for q, r in zip(thumb, (7.0, 6.0, 4.5))]},
-        "ear": {"base": (753, 168, 28), "tip": (757, 141, 33), "facing": (1.0, -0.45, 0.0), "width": 13, "depth": 5,
+        "ear": {"base": (753, 168, 30), "tip": (757, 141, 37), "facing": (1.0, -0.45, 0.0), "width": 13, "depth": 5,
                 "colors": {"back": "skin", "rim": "skin", "inside": "ear_in", "tip": "skin"},
                 "shape": [(0.0, 0.45), (0.2, 0.7), (0.5, 0.95), (0.8, 1.0), (1.0, 0.55)]},
         "face": {
@@ -1980,8 +2015,11 @@ def player_spec():
             {"name": "chest_leather", "kind": "layer", "on": "trunk", "py": (412, 394), "grow": 0.020, "color": "leather_dark"},
             {"name": "chest_leather", "kind": "plate", "face": "front", "pts": [(-10, 392), (10, 392), (10, 414), (-10, 414)], "out": 10, "thick": 3,
              "color": "iron", "bone": "spine"},
-            {"name": "chest_leather", "kind": "pauldron", "at": (758, 226, 90), "axis": (0.45, 0, 0.9), "along": 36, "across": 42, "height": 9,
-             "colors": ("leather_dark", "leather", "leather_light", "leather_dark"), "bone": "arm_upper", "mirror": True},
+            # shoulder caps: a stiff flap over the shoulder with a darker rolled edge
+            {"name": "chest_leather", "kind": "shell", "px": 757, "levels": [(58, 238, 27, 35), (74, 232, 35, 41), (100, 233, 36, 42), (124, 242, 31, 38)],
+             "arc": (-12, 192), "thick": 4, "color": "leather_light", "bone": "arm_upper", "mirror": True},
+            {"name": "chest_leather", "kind": "shell", "px": 757, "levels": [(119, 240, 34, 41), (130, 245, 32, 39)],
+             "arc": (-14, 194), "thick": 4, "color": "leather_dark", "bone": "arm_upper", "mirror": True},
             {"name": "chest_leather", "kind": "band", "lat": (62, 128), "grow": 4.5, "color": "leather", "mirror": True},
             {"name": "chest_leather", "kind": "band", "lat": (112, 130), "grow": 6.0, "color": "leather_dark", "mirror": True},
         ] + strap(292, "chest") + strap(338, "spine") + [
@@ -2009,12 +2047,16 @@ def player_spec():
             {"name": "chest_plate", "kind": "drape", "py": 452, "grow": 0.036, "arc": (90, 164), "cols": 13, "length": 46, "flare": 0.010, "rows": 1,
              "color": "steel", "fold": "steel_dark"},
             {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (392, 340), "grow": 0.024, "color": "steel_light"},
-            {"name": "chest_plate", "kind": "pauldron", "at": (758, 224, 92), "axis": (0.5, 0, 0.87), "along": 44, "across": 50, "height": 22,
-             "colors": ("steel_dark", "steel", "steel_light", "steel_dark"), "bone": "arm_upper", "mirror": True},
-            {"name": "chest_plate", "kind": "pauldron", "at": (758, 238, 120), "axis": (0.8, 0, 0.6), "along": 30, "across": 44, "height": 12,
-             "colors": ("steel_dark", "steel", "steel", "steel_dark"), "bone": "arm_upper", "mirror": True},
-            {"name": "chest_plate", "kind": "band", "lat": (110, 142), "grow": 5.0, "color": "steel", "mirror": True},
-            {"name": "chest_plate", "kind": "band", "lat": (138, 164), "grow": 8.5, "color": "steel_light", "mirror": True},
+            # shoulder plates: a big dome from the neck over the shoulder, a dark rim and two lames down the arm
+            {"name": "chest_plate", "kind": "shell", "px": 757, "levels": [(50, 240, 27, 33), (64, 231, 40, 43), (88, 230, 44, 47), (110, 236, 40, 44), (128, 246, 31, 37)],
+             "arc": (-28, 208), "thick": 4, "color": "steel_light", "bone": "arm_upper", "mirror": True},
+            {"name": "chest_plate", "kind": "shell", "px": 757, "levels": [(122, 243, 36, 41), (133, 249, 33, 39)],
+             "arc": (-30, 210), "thick": 4, "color": "steel_dark", "bone": "arm_upper", "mirror": True},
+            {"name": "chest_plate", "kind": "shell", "px": 757, "levels": [(128, 246, 31, 34), (146, 246, 28, 31)],
+             "arc": (-34, 214), "thick": 3, "cols": 5, "color": "steel", "bone": "arm_upper", "mirror": True},
+            {"name": "chest_plate", "kind": "shell", "px": 757, "levels": [(142, 245, 28, 31), (158, 245, 26, 29)],
+             "arc": (-34, 214), "thick": 3, "cols": 5, "color": "steel_light", "bone": "arm_upper", "mirror": True},
+            {"name": "chest_plate", "kind": "band", "lat": (146, 170), "grow": 7.5, "color": "steel_dark", "mirror": True},
             {"name": "hands_plate", "kind": "band", "lat": (184, 234), "grow": 6.0, "color": "steel", "mirror": True},
             {"name": "hands_plate", "kind": "band", "lat": (184, 204), "grow": 9.5, "color": "steel_dark", "mirror": True},
             {"name": "hands_plate", "kind": "band", "lat": (230, 313), "grow": 3.2, "color": "steel_light", "mirror": True, "cap": 0.6},
@@ -2047,7 +2089,7 @@ def player_spec():
                  "plate": (None, ["body", "undercloth", "head_plate", "chest_plate", "hands_plate", "feet_plate"]),
                  "robe": (None, ["body", "undercloth", "head_robe", "chest_robe", "hands_robe", "feet_robe"])},
         "cloth": ["chest_leather", "chest_plate", "chest_robe"],
-        "anim_set": "robe",
+        "anim_set": "plate",
         "speeds": {"run": 5.0, "walk": 1.9},  # CharacterModel.CLIP_SPEED
         "trim": 10.0,
         "slots": {"head": [["head_leather"], ["head_plate"], ["head_robe"]], "chest": [["chest_leather"], ["chest_plate"], ["chest_robe"]],
