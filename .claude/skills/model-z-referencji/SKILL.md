@@ -294,6 +294,8 @@ Twarz człowieka malowana ze zbliżenia (D-333): pełne rzutowanie kolorów psuj
 
 Zbroja na arkuszu w innej pozie niż model (D-335): uruchom `gen_humanoids.py ... --posed <katalog>` (wymaga `spec["posed"]`): dostajesz różnice w cm na część ciała, obrazek różnic i render w pozie. Naramiennik sztywno przypięty do ramienia po opuszczeniu ręki sterczy w górę: dawaj mu `ride` ok. 0,45 i sprawdzaj w pozie, nie tylko w T.
 
+Części narysowane osobno (D-336): `--posed` porównuje też hełm, rękawicę i but z arkuszem „same elementy” (tylko kształt, bo każda część ma własną skalę). Opaski na ręce (`band`) obejmują tylko istniejące pierścienie ręki: dwie sąsiednie opaski muszą zachodzić na wspólny pierścień, inaczej zostaje dziura; zbyt krótka opaska wywraca generator.
+
 ## 6. Po wszystkim
 
 `docs/ROADMAP.md` (odhacz), `docs/DECISIONS.md` (najwyższy numer `D-` czytaj z `origin/main` tuż przed wpisem,
