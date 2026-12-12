@@ -263,7 +263,7 @@ Analiza różnic: `concept-art/README.md` („Biomy: co dzieli grę od tych graf
   - [x] ruiny i łuki: rzadkie skupiska (brama, świątynia, dom) we wszystkich biomach, wersje ze śniegiem
     i z piaskowca (D-300, D-301)
   - [x] wozy przy drogach (kryty, z sianem, towar, koło) i wywrócony wóz przy obozach bandytów (D-304, D-305)
-- [ ] **6. Drzewa charakterystyczne dla biomu**: wierzby płaczące z korzeniami (bagna), brzozy (polany),
+- [x] **6. Drzewa charakterystyczne dla biomu** (zrobione: dąb D-257…D-260, drzewa biomów D-352): wierzby płaczące z korzeniami (bagna), brzozy (polany),
   grube dęby z korzeniami (las), palmy (oazy), sosny w śnieżnych czapach (góry); z paczek CC0, Tripo albo
   modele autora
   - Plan (D-283): wszystkie drzewa biomów to warianty **drewna T1** (ten sam `log_t1`, wygląd per biom w
