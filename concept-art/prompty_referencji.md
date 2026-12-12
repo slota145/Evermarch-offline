@@ -609,30 +609,36 @@ Layout, five views of the SAME tree in one wide row, same scale, whole object vi
    an off-centre heart (it grew bent), silvery cracked bark around it, the same roots on the rock.
 ```
 
-### ref_drzewo_swierk: świerk w śniegu (góry śnieżne)
-Dołącz `biomy/10_biom_gory_snieg.jpg`.
+### ref_drzewo_swierk: świerk wyłysiały (góry śnieżne)
+Dołącz `biomy/10_biom_gory_snieg.jpg`. Autor: świerk ma być „bardziej łysy”, żeby nie zlewał się z sosną T2
+(gęste piętra): rzadkie kępy igliwia, dużo gołych gałęzi.
 ```
 Use the attached image only as the art style reference. Create a model reference sheet of ONE tree from that
-world: a stylized snowy spruce for a cozy fantasy MMO seen from a top-down 3/4 camera. It grows only in the
-snowy mountains and must read as a tall narrow spruce, clearly slimmer and darker than a pine.
+world: a stylized sparse, half-bare mountain spruce for a cozy fantasy MMO seen from a top-down 3/4 camera.
+It grows only high in the snowy mountains, battered by frost and wind, and must look clearly different from
+a full, dense pine: thin, scraggly and see-through, more bare branches than needles.
 
-The tree: about 10 m tall, crown about 4 m wide at the bottom, a tall narrow cone with a sharp pointed top.
-Straight trunk (about 45 cm at the base), dark red-brown scaly bark, a small flare of 4 roots, the trunk
-visible only for the lowest 1 m. The crown is a stack of 7 SEPARATE drooping tiers of needle foliage, each
-smaller than the one below, branch tips hanging down at the ends like a skirt, jagged saw-tooth outline seen
-from above - NOT thousands of thin needles, no thin twigs, no transparency. Needles are very dark green with
-a cool blue tint; every tier carries a thick soft cap of white snow on its upper side (snow on top only,
-undersides stay dark). A few small icicles hang from the lowest tiers. No birds, no ground, no snowdrift.
+The tree: about 9 m tall, crown about 3.5 m wide, tall and narrow. A straight, slightly crooked trunk (about
+40 cm at the base), dark red-brown scaly bark with grey frosted patches, a small flare of 4 roots, the
+broken stub of an old second top near the crown. The lower third of the trunk carries only short dead bare
+branches pointing down, grey and twiggy-thick (chunky, not thin). Above that, short horizontal branches
+stick out on all sides at uneven heights with BIG gaps between them, and only the outer half of each branch
+holds a small separate drooping clump of needles - about 9-11 small clumps in total, sparse and irregular,
+more on one side than the other, the trunk clearly visible through the crown from every side. The very top
+is a thin bare spike with one small tuft. Each clump is a chunky volume with a jagged outline - NOT thousands
+of thin needles, no thin twigs, no transparency. Needles are very dark green with a cool blue tint; a thin
+cap of white snow lies on top of each clump and on the upper side of the bare branches. A few small icicles.
+No birds, no ground, no snowdrift.
 
 Stylized low-poly hand-painted 3D game asset: chunky readable shapes, flat-shaded facets, limited palette
-(3 dark blue-greens, 2 browns, 2 snow whites with a pale blue shadow), warm sunlight from the upper left,
-soft shading. Plain light grey background, no scenery, no text, no labels, no watermark.
+(3 dark blue-greens, 2 browns, 1 frost grey, 2 snow whites with a pale blue shadow), warm sunlight from the
+upper left, soft shading. Plain light grey background, no scenery, no text, no labels, no watermark.
 
 Layout, five views of the SAME tree in one wide row, same scale, whole object visible in each:
 1. front view (straight on, eye level),
 2. side view (rotated 90 degrees),
 3. view from above at 55 degrees, as the game camera sees it,
-4. front view of the bare trunk with its short drooping branches, all needles and snow removed,
+4. front view of the bare trunk with all its branches, all needles and snow removed,
 5. the stump left after the tree was chopped down: about 50 cm tall, flat pale cut on top with tight rings
    and a cap of snow on one side, red-brown bark around it, same roots.
 ```
