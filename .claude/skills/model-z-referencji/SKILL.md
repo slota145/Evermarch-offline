@@ -268,6 +268,9 @@ C = zbliżenia. W T-pozie dłonie sąsiednich widoków zachodzą na siebie, wię
   `ragged`, `wave`, `lean`, `flare`), `plate`, `pauldron`, `rod`. Każda ma `name` = osobny węzeł w `.glb`; zestawy w `sets`.
   Klapę wiszącą na spódnicy zaczynaj niżej i dalej od ciała niż spódnica, inaczej chowa się pod nią.
 - Dłoń to rękawiczka (kość `fingers`) i kciuk (`thumb`); przy każdej zmianie kości `joints` dodaje pierścienie pod zgięcie.
+Stopy (D-329): `stance={"leg": dict(span, mid, foot)}` w klipach chodu i biegu; kości nóg muszą się nazywać `leg_upper/_lower/_foot`.
+Przy budowie czytaj wiersz „toe slides”: ma być poniżej 1 cm. Krótkie nogi = krótki cykl (krok nie dłuższy niż ok. 0,9 długości nogi),
+inaczej stopa nie sięga punktu. Gdy przypięta stopa wisi, zwykle noga w powietrzu ryje ziemię i baker podnosi całe ciało.
 Trójkąty (D-326): `trim` łączy płaskie sąsiednie ściany tej samej części, kości i koloru po pomalowaniu (10° = ok. 20% mniej bez
 zmiany sylwetki i ocen); podgląd głów (`--heads`) po cięciu pokazuje fałszywe kolce przy szyi, bo ucina duże trójkąty po środku.
 Ostrze w dłoni (D-324, uwaga autora): w pozie T ma leżeć płasko, krawędzią od barku, wtedy przy opuszczonej ręce patrzy w dół
