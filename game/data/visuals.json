@@ -163,7 +163,7 @@
 		"wolf": {"models": ["wolf.glb"], "scale": 1.15, "vertex_colors": true, "anims": {"idle": "idle", "walk": "walk", "run": "run", "attack": "attack", "hit": "hit", "death": "death"}},
 		"boar": {"models": ["boar.glb"], "scale": 1.1, "vertex_colors": true, "anims": {"idle": "idle", "walk": "walk", "run": "run", "attack": "attack", "hit": "hit", "death": "death"}},
 		"bear": {"models": ["bear.glb"], "scale": 0.8, "vertex_colors": true, "anims": {"idle": "idle", "walk": "walk", "run": "run", "attack": "attack", "hit": "hit", "death": "death"}},
-		"wisent": {"models": ["wisent.glb"], "scale": 0.72, "vertex_colors": true, "anims": {}},
+		"wisent": {"models": ["wisent.glb"], "scale": 0.72, "vertex_colors": true, "anims": {"idle": "idle", "walk": "walk", "run": "run", "attack": "attack", "hit": "hit", "death": "death"}},
 		"deer": {"models": ["deer.glb"], "scale": 1.1, "vertex_colors": true, "anims": {"idle": "idle", "walk": "walk", "run": "run", "hit": "hit", "death": "death"}},
 		"hare": {"models": ["hare.glb"], "scale": 1.4, "vertex_colors": true, "anims": {"idle": "idle", "walk": "walk", "run": "run", "hit": "hit", "death": "death"}},
 		"goblin": {"models": ["goblin.glb"], "scale": 1.0, "vertex_colors": true, "tint": "cecec6", "anims": {"idle": "idle", "walk": "walk", "run": "run", "attack": "attack", "hit": "hit", "death": "death"},

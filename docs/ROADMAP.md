@@ -147,7 +147,7 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
       - [x] Dzik T3: postój z ryciem, kłus, galop, atak szablami, trafienie, śmierć; nogi z dwóch części i miękki kark w narzędziu (D-325)
       - [x] Wilk T4: postój z węszeniem, kłus, galop, ugryzienie z szarpaniem, trafienie, śmierć (D-328)
       - [x] Niedźwiedź T5: postój z węszeniem, inochód, bujany galop, cios łapą, trafienie, śmierć; chodzenie na całej stopie w narzędziu (D-330)
-      - [ ] Żubr T6 (z atakiem)
+      - [x] Żubr T6: postój z parskaniem, kłus, galop z ogonem w górze, cios rogami, trafienie, śmierć; przypięcie podeszwy także dla racic (D-334)
       - [ ] Druga tura: zamachy przed atakami specjalnymi (szarża dzika), warianty postoju, czujność
 - [ ] Drzewa, skały, żyły rudy, budynki miasta i stanowiska
   - [x] Ozdoby CC0: skały (zwykłe, z mchem, śnieżne, pustynne), kamyki, powalone kłody, pniaki, krzewy, kwiaty, paprocie, grzyby, kaktusy, lilie wodne; pałki wodne z kodu przy brzegu bagien

@@ -146,7 +146,7 @@ ziemi w prawdziwych odległościach, wykres chodu, krzywe). Praca nad klipem: zm
 `animal_check.py` → poprawka wskazanej klatki. `stance` w klipie przypina stopy do ziemi na czas podporu
 (noga sama dobiera kąty), więc klucze nóg opisują tylko przenoszenie w powietrzu.
 Nowe zwierzę: tabela klipów + wpis w `CLIPS`, kierunek zginania stawów w `BEND` (łapa albo noga kopytna,
-D-323), cele w `EXPECT`. Zrobione: zając, jeleń, wilk, niedźwiedź (chodzi na całej stopie: `SOLE_WALKERS`, `SOFT_LEGS`, D-330; `PLANT_DEBUG=1` pokazuje, co wchodzi pod ziemię), dzik (noga z dwóch części, `SOFT_NECK` dla grubego karku, D-325).
+D-323), cele w `EXPECT`. Zrobione wszystkie sześć: zając, jeleń, wilk, żubr (D-334), niedźwiedź (chodzi na całej stopie: `SOLE_WALKERS`, `SOLE_PIN`, `SOFT_LEGS`, D-330; `PLANT_DEBUG=1` pokazuje, co wchodzi pod ziemię), dzik (noga z dwóch części, `SOFT_NECK` dla grubego karku, D-325).
 
 ### Animacje (`animations/`)
 

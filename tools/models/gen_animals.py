@@ -1736,7 +1736,7 @@ def main():
                 for side in "lr":
                     skin = animal_rig.soften(o.data, skin, tuple("%s_%s_%s" % (leg, part, side) for part in ("upper", "lower")), animal_clips.SOFT_LEGS[name])
             arm = animal_rig.rig(o, BUILT[name].joints, skin)
-            animal_rig.SOLES = animal_rig.soles(o, arm) if name in animal_clips.SOLE_WALKERS else {}
+            animal_rig.SOLES = animal_rig.soles(o, arm, animal_clips.SOLE_PIN[name]) if name in animal_clips.SOLE_PIN else {}
             actions = animal_rig.animate(arm, clips, game_speeds(name))
             arm.select_set(True)
             print("%-12s bones: %d  clips: %s" % (o.name, len(arm.data.bones), ", ".join(

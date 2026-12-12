@@ -98,15 +98,16 @@ def weights(bm, bone_layer, names, joints, passes=4):
 SOLES = {}  # lower leg bone -> the front end of its sole at rest (see soles); empty: the bone's own end is the toe
 
 
-def soles(obj, arm):
+def soles(obj, arm, height=0.03):
     """For an animal that walks on the whole sole (bear): the paw reaches well past the end of its bone, so
-    the point to pin to the ground and to roll over is the front end of the sole, taken from the mesh."""
+    the point to pin to the ground and to roll over is the front end of the sole, taken from the mesh
+    (vertices lower than `height`)."""
     names = [g.name for g in obj.vertex_groups]
     out = {}
     for bone in arm.data.bones:
         if "_lower_" not in bone.name or bone.name.replace("lower", "foot") in arm.data.bones:
             continue
-        mine = [v.co for v in obj.data.vertices if v.groups and names[max(v.groups, key=lambda g: g.weight).group] == bone.name and v.co.z < 0.03]
+        mine = [v.co for v in obj.data.vertices if v.groups and names[max(v.groups, key=lambda g: g.weight).group] == bone.name and v.co.z < height]
         if mine:
             out[bone.name] = Vector((0.0, min(p.y for p in mine), 0.0))
     return out
