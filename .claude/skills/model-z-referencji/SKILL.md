@@ -268,6 +268,11 @@ C = zbliżenia. W T-pozie dłonie sąsiednich widoków zachodzą na siebie, wię
   `ragged`, `wave`, `lean`, `flare`), `plate`, `pauldron`, `rod`. Każda ma `name` = osobny węzeł w `.glb`; zestawy w `sets`.
   Klapę wiszącą na spódnicy zaczynaj niżej i dalej od ciała niż spódnica, inaczej chowa się pod nią.
 - Dłoń to rękawiczka (kość `fingers`) i kciuk (`thumb`); przy każdej zmianie kości `joints` dodaje pierścienie pod zgięcie.
+Animacje (D-322): `humanoid_clips.py` (tabele jak u zwierząt; roll + na `arm_upper` opuszcza ręce z pozy T, klucz jednej strony
+(`arm_upper_r`) nie jest odbijany, więc roll z minusem), podgląd `--game <kat> --anims arkusz.png`. Szkielet zakładaj najpierw
+samemu ciału, klipy wypiekaj, dopiero potem dopinaj ubiór (stawianie stóp patrzy na pierwszą siatkę szkieletu).
+Do gry (D-321): `--game game/assets/animals` zapisuje kopię ze szkieletem; części losuje `MonsterView._dress`
+wg `outfit` w `visuals.json` (nazwy węzłów = nazwy części z wielkiej litery). Jasna skóra w słońcu gry wychodzi jaskrawo.
 Warianty ubioru i bronie (D-320): nowy element to wiersze w `gear` z własną nazwą (= węzeł w `.glb`) i wpis w `slots`;
 zestaw pokazowy bez arkusza ma klucz `None` w `sets` (tylko rysowany). Opaska `band` musi objąć co najmniej dwa
 pierścienie ręki (min. ok. 14 px), inaczej `tube` się wywraca. Kolce i zęby pod futrem/tkaniną giną: wysuń je przed warstwę.

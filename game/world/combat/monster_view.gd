@@ -43,6 +43,7 @@ var _model_meshes: Array[MeshInstance3D] = []
 var _last_pos: Vector3
 var _speed: float = 0.0
 var _hit_anim: float = 0.0
+var _swing_anim: float = 0.0
 ## Seconds since it died while this view watched (-1: alive, or was dead from the start).
 var _dead_for: float = -1.0
 var _seen_alive: bool = false
@@ -134,6 +135,15 @@ func flash() -> void:
 	_hit_anim = 0.35
 
 
+## The monster used a skill: its attack clip plays once, also for blows without a cast time.
+func swing() -> void:
+	if _anim == null:
+		return
+	var clip := str(_anims.get("attack", ""))
+	if _anim.has_animation(clip):
+		_swing_anim = _anim.get_animation(clip).length
+
+
 static func _flash_overlay() -> Material:
 	if not _keep.has("flash"):
 		var m := StandardMaterial3D.new()
@@ -152,7 +162,8 @@ func _animate(delta: float) -> void:
 	if delta > 0.0:
 		_speed = lerpf(_speed, moved / delta, minf(1.0, delta * 6.0))
 	_hit_anim -= delta
-	if unit.casting_until > GameClock.sim_time:
+	_swing_anim -= delta
+	if unit.casting_until > GameClock.sim_time or _swing_anim > 0.0:
 		_play("attack", 0.1)
 	elif _hit_anim > 0.0 and _speed < 0.5:
 		_play("hit", 0.1)
@@ -286,6 +297,8 @@ func _add_model(m: Dictionary, u: Combatant) -> float:
 	model.scale = Vector3.ONE * float(m.get("scale", 1.0))
 	model.rotation.y = PI # models look along +Z, views along -Z
 	_body.add_child(model)
+	if m.has("outfit"):
+		_dress(model, m["outfit"], u.id)
 	_find(model)
 	if bool(m.get("vertex_colors", false)):
 		for mi in _model_meshes:
@@ -297,6 +310,28 @@ func _add_model(m: Dictionary, u: Combatant) -> float:
 	for mi in _model_meshes:
 		aabb = aabb.merge(mi.get_aabb())
 	return clampf(aabb.size.y * float(m.get("scale", 1.0)), 0.6, 2.5)
+
+
+## A model made of named pieces (the goblin): keeps the pieces every monster
+## shows plus one choice per slot, drawn from the monster's own id so that it
+## looks the same every time it is shown.
+static func _dress(model: Node3D, outfit: Dictionary, id: Variant) -> void:
+	var worn: Dictionary[String, bool] = {}
+	for n: Variant in outfit.get("always", []):
+		worn[str(n)] = true
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(id)
+	var slots: Dictionary = outfit.get("slots", {})
+	for slot: String in slots:
+		var choices: Array = slots[slot]
+		if choices.is_empty():
+			continue
+		for n: Variant in choices[rng.randi() % choices.size()]:
+			worn[str(n)] = true
+	for piece in model.find_children("*", "MeshInstance3D", true, false):
+		if not worn.has(String(piece.name)):
+			piece.get_parent().remove_child(piece)
+			piece.free()
 
 
 ## One material for all models painted in vertex colours (tools/models/gen_animals.py).

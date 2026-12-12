@@ -132,11 +132,14 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
     - [x] Jeleń T2 (D-309): model z porożem, zastępuje jelenia i łanię Quaternius, na razie bez animacji
     - [x] Narzędzie: przepis na czworonoga z tabeli, pierwszy pomiar arkusza (`animal_propose.py`), arkusz paczki (`--pack`) (D-311)
     - [x] Dzik T3, wilk T4, niedźwiedź T5, żubr T6 (D-311, D-312): modele w grze, żubr jako nowy potwór od T5; na razie bez animacji
+    - [x] Goblin (D-313…D-321): humanoid z kodu (`gen_humanoids.py`), 3 warianty ubioru na slot i 3 bronie losowane dla każdego potwora, obozy w lesie i na bagnach; na razie bez animacji
+    - [x] Goblin: szkielet humanoida i animacje z tabel (`humanoid_rig.py`, `humanoid_clips.py`): postój, chód, bieg, cios, trafienie, śmierć (D-322)
+    - [ ] Goblin: przycięcie trójkątów do budżetu, ciemniejsza skóra w grze, tkanina idąca za nogami, palce zaciśnięte na broni
     - [ ] Wspólny szkielet czworonoga i animacje (spoczynek, chód, bieg, atak, trafienie, śmierć)
       - [x] Szkielet z generatora i klipy z tabel (`animal_rig.py`, `animal_clips.py`), zając T1: postój, kicanie, bieg, trafienie, śmierć; zabite zwierzę leży 6 s (D-314)
       - [x] Narzędzie sprawdzania animacji (`animal_check.py`: kontakt stóp, poślizg, wyprost nóg, stawy, skóra) i przypinanie stóp do ziemi; bieg i kicanie zająca poprawione (D-315)
       - [ ] Zając: warianty postoju (słupek, skubanie trawy) i czujność przed ucieczką
-      - [x] Jeleń T2: postój, kłus, galop, trafienie, śmierć; kierunek zginania nóg kopytnych w danych (D-321)
+      - [x] Jeleń T2: postój, kłus, galop, trafienie, śmierć; kierunek zginania nóg kopytnych w danych (D-323)
       - [ ] Dzik T3, wilk T4, niedźwiedź T5, żubr T6 (z atakami i zamachami przed atakiem specjalnym)
 - [ ] Drzewa, skały, żyły rudy, budynki miasta i stanowiska
   - [x] Ozdoby CC0: skały (zwykłe, z mchem, śnieżne, pustynne), kamyki, powalone kłody, pniaki, krzewy, kwiaty, paprocie, grzyby, kaktusy, lilie wodne; pałki wodne z kodu przy brzegu bagien

@@ -38,6 +38,9 @@ from mathutils.bvhtree import BVHTree
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import animal_ref  # noqa: E402
 import gen_animals as ga  # noqa: E402
+import animal_rig  # noqa: E402
+import humanoid_clips  # noqa: E402
+import humanoid_rig  # noqa: E402
 
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 OUT = ARGS[0] if ARGS and not ARGS[0].startswith("--") else "build/humanoids"
@@ -46,6 +49,8 @@ HEADS = ARGS[ARGS.index("--heads") + 1] if "--heads" in ARGS else ""
 COMPARE = ARGS[ARGS.index("--compare") + 1] if "--compare" in ARGS else ""
 ONLY = ARGS[ARGS.index("--only") + 1].split(",") if "--only" in ARGS else []
 PLAIN = "--plain" in ARGS
+GAME = ARGS[ARGS.index("--game") + 1] if "--game" in ARGS else ""  # also the game's copy: with a skeleton and clips
+ANIMS = ARGS[ARGS.index("--anims") + 1] if "--anims" in ARGS else ""  # with --game: contact sheets of the clips
 ROOT = ga.ROOT
 
 for _side in ("_l", "_r"):
@@ -1747,6 +1752,9 @@ def goblin_spec():
                  "ragged": (None, ["body", "loincloth", "hood", "tunic", "pads", "rope", "armwraps", "furboots", "club"]),
                  "iron": (None, ["body", "pot", "breastplate", "spike", "kilt", "vambraces", "greaves", "spear"]),
                  "mixed": (None, ["body", "cap", "tunic", "spike", "belt", "skirt", "vambraces", "furboots", "cleaver"])},
+        # Shoulder plates ride the shoulder: they follow only this share of the upper arm's turn
+        "loose": {"pieces": ["pauldrons", "pads", "spike"], "share": 0.35},
+        "anim_set": "mixed",
         # What a goblin may wear: one choice per slot (a choice is the pieces worn together), then one weapon
         "slots": {"head": [["cap"], ["hood"], ["pot"]], "torso": [["jerkin"], ["tunic"], ["breastplate"]],
                   "shoulders": [["pauldrons"], ["pads"], ["spike"]], "waist": [["belt", "skirt"], ["rope"], ["kilt"]],
@@ -1885,6 +1893,35 @@ def main():
             o.select_set(True)
         bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, name + ".glb"), export_format="GLB", use_selection=True,
                                   export_yup=True, export_colors=True, export_normals=True, export_texcoords=False, export_apply=True)
+        if GAME and name in humanoid_clips.CLIPS:  # the game's copy: skeleton, clips, every piece on the same armature
+            clips = humanoid_clips.CLIPS[name]
+            pts = humanoid_rig.joints_of(spec, ground)
+            arm = humanoid_rig.rig(name.capitalize(), pts)
+            loose = spec.get("loose", {})
+            humanoid_rig.attach(arm, parts["body"], ga.BONES, pts)  # alone at first: the feet are set on the ground by the body
+            actions = animal_rig.animate(arm, clips)
+            for piece, o in parts.items():
+                if piece != "body":
+                    humanoid_rig.attach(arm, o, ga.BONES, pts, loose=loose.get("share", 0.0) if piece in loose.get("pieces", []) else 0.0)
+            print("%-10s bones: %d  clips: %s" % (name, len(arm.data.bones), ", ".join(
+                "%s %.2fs" % (n, a.frame_range[1] / animal_rig.FPS) for n, a in actions.items())))
+            bpy.ops.object.select_all(action="DESELECT")
+            for o in list(parts.values()) + [arm]:
+                o.select_set(True)
+            os.makedirs(os.path.abspath(GAME), exist_ok=True)
+            bpy.ops.export_scene.gltf(filepath=os.path.join(GAME, name + ".glb"), export_format="GLB", use_selection=True,
+                                      export_yup=True, export_colors=True, export_normals=True, export_texcoords=False,
+                                      export_apply=False, export_animation_mode="NLA_TRACKS", export_force_sampling=True,
+                                      export_animations=True, export_optimize_animation_size=True)
+            if ANIMS:
+                shown = spec["sets"][spec.get("anim_set", "dressed")][1]
+                whole = humanoid_rig.joined([parts[n] for n in shown if n in parts], name + "_anim")
+                for o in parts.values():
+                    o.hide_render = True
+                animal_rig.render_sheet(ANIMS, whole, arm, actions, clips)
+                animal_rig.render_sheet(ANIMS.replace(".png", "_front.png"), whole, arm, actions, clips,
+                                        view=Matrix.Rotation(math.radians(-35), 4, "Z"))
+                bpy.data.objects.remove(whole)
         for label, (key, names) in spec["sets"].items():
             group = [parts[n] for n in names if n in parts]
             rows.append(group)
