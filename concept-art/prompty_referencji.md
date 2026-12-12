@@ -147,6 +147,62 @@ Object: (1) a row of hanging icicles of different lengths (for cliff edges), (2)
 flat mossy stones, 1 m tall.
 ```
 
+## 3b. Detale dekoracyjne biomów: arkusz na biom (robione kodem w Blenderze, D-256)
+
+Drobnica stawiana gęsto po biomie, bez zbierania. Jeden obrazek na biom: pięć osobnych detali w rzędzie,
+każdy stoi sam, żeby dało się go zbudować jako osobny model. Kolejność: polany i las, potem bagna i śnieg,
+na końcu wyżyny i pustynia.
+
+### ref_detale_polany: pięć detali polan
+Dołącz `biomy/14_biom_polany.jpg`.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of FIVE separate small
+decoration props for a sunny meadow biome of a cozy fantasy MMO seen from a top-down 3/4 camera. They are
+scenery scattered across the grass, not things the player gathers, so they must stay small, simple and
+readable from far above, with chunky stylized low-poly shapes, flat painted colours and no fine texture.
+
+Draw the five props side by side in one row, evenly spaced, each one standing alone on its own, none
+touching or overlapping, all at the same scale, all seen from the same 3/4 top-down angle:
+1. A clump of wildflowers about 0.5 m wide: red poppies, blue cornflowers and purple bellflowers on thin
+   green stems rising from a tuft of grass.
+2. A round berry bush about 0.8 m tall: dense rounded green foliage dotted with clusters of bright red
+   berries.
+3. A straw beehive (a domed woven skep) sitting on a short tree stump, about 0.9 m tall together, with a
+   small dark entrance hole.
+4. A sheaf of golden hay tied in the middle with a cord, standing upright, about 0.9 m tall, with a few
+   loose stalks at its foot.
+5. A rounded grey field boulder about 0.8 m wide, half covered with a cap of green moss, with two tiny
+   white daisies growing at its foot.
+
+Plain flat light grey background, soft even daylight, a very small soft shadow under each prop, no ground
+plane, no grass field, no scenery, no characters, no text, no labels, no numbers, no frame.
+```
+
+### ref_detale_las: pięć detali lasu
+Dołącz `biomy/11_biom_las.jpg` (albo inną grafikę lasu z `concept-art/biomy/`).
+```
+Use the attached image only as the art style reference. Create a model reference sheet of FIVE separate small
+decoration props for a deep shady forest biome of a cozy fantasy MMO seen from a top-down 3/4 camera. They
+are scenery scattered on the forest floor, not things the player gathers, so they must stay small, simple
+and readable from far above, with chunky stylized low-poly shapes, flat painted colours and no fine texture.
+
+Draw the five props side by side in one row, evenly spaced, each one standing alone on its own, none
+touching or overlapping, all at the same scale, all seen from the same 3/4 top-down angle:
+1. A fallen tree trunk about 1.6 m long lying on its side: dark brown bark, a hollow broken end, patches of
+   green moss on top and three pale shelf mushrooms growing from its side.
+2. A fairy ring of seven red toadstools with white spots, of different sizes, standing in a rough circle
+   about 0.8 m wide on a small patch of dark soil and moss.
+3. A knot of thick gnarled tree roots arching out of the ground and back in, about 1 m wide and 0.4 m
+   tall, dark brown with moss on the upper side.
+4. An anthill: a cone-shaped mound about 0.6 m tall made of brown pine needles and twigs, with a few small
+   dark entrance holes.
+5. A low bramble bush about 0.7 m tall: arching thorny dark stems, dark green toothed leaves and clusters
+   of dark purple blackberries.
+
+Plain flat light grey background, soft even daylight, a very small soft shadow under each prop, no ground
+plane, no forest floor, no scenery, no characters, no text, no labels, no numbers, no frame.
+```
+
 ## 4. Drzewa (robione kodem w Blenderze, D-256)
 
 Drzewa na konceptach (`biomy/14_biom_polany.jpg`, `biomy/15_biom_las.jpg`): gruby, ciepłobrązowy pień z rozlanymi
