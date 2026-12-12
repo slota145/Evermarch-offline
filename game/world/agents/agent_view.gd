@@ -113,7 +113,7 @@ func _animate() -> void:
 			&"craft":
 				clip = &"gather"
 			&"fight":
-				clip = &"attack" if attacking else &"idle"
+				clip = Outfit.attack_clip(StringName(String(weapon).get_slice("_t", 0))) if attacking else &"idle"
 	model.set_tool(tool)
 	model.set_weapon(weapon, agent.task == &"fight")
 	model.set_offhand(offhand, agent.task == &"fight")

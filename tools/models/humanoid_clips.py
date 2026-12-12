@@ -140,14 +140,14 @@ PLAYER = {
     }),
     # Moments for the left leg: 0 its heel lands in front, 0.5 it pushes off behind.
     "walk": dict(length=0.85, loop=True, lag={"leg": 0.5, "arm": 0.5},
-                 stance={"leg": dict(span=(0.0, 0.58), mid=-0.2, foot=(-6, 28))}, keys={
+                 stance={"leg": dict(span=(0.0, 0.58), mid=-0.2, foot=(-6, 28), spread=3)}, keys={
         "root@loc": [(0.0, (0, 0, -0.04)), (0.25, (0, 0, -0.02)), (0.5, (0, 0, -0.04)), (0.75, (0, 0, -0.02))],
         "root": [(0.0, (-3, 4, 0)), (0.25, (-3, 0, -2)), (0.5, (-3, -4, 0)), (0.75, (-3, 0, 2))],
         "spine": [(0.0, (-2, 0, 0))],
         "chest": [(0.0, (0, -7, 0)), (0.5, (0, 7, 0))],
         "neck": [(0.0, (2, 2, 0)), (0.5, (2, -2, 0))],
         "head": [(0.0, (3, 1, 0)), (0.5, (3, -1, 0))],
-        "leg_upper": [(0.0, (28, 0, 0)), (0.25, (4, 0, 0)), (0.5, (-22, 0, 0)), (0.75, (20, 0, 0))],
+        "leg_upper": [(0.0, (28, 0, 0)), (0.25, (4, 0, 0)), (0.5, (-22, 0, 0)), (0.62, (-6, 0, -4)), (0.75, (20, 0, -4)), (0.9, (27, 0, 0))],
         "leg_lower": [(0.0, (-6, 0, 0)), (0.25, (-10, 0, 0)), (0.5, (-18, 0, 0)), (0.66, (-58, 0, 0)), (0.8, (-52, 0, 0)), (0.93, (-16, 0, 0))],
         "leg_foot": [(0.0, (14, 0, 0)), (0.12, (0, 0, 0)), (0.4, (0, 0, 0)), (0.56, (-10, 0, 0)), (0.68, (26, 0, 0)), (0.82, (34, 0, 0)), (0.93, (20, 0, 0))],
         "arm_upper": [(0.0, (-18, 0, 68)), (0.5, (20, 0, 68))],
@@ -214,7 +214,7 @@ PLAYER.update({
         "chest": [(0.0, (0, 0, 0)), (0.28, (5, -5, 0)), (1.0, (0, 0, 0))],
         "neck": [(0.0, (1, 0, 0)), (0.2, (-8, 0, 0)), (0.4, (12, -5, 0)), (1.0, (1, 0, 0))],
         "head": [(0.0, (1, 0, 0)), (0.2, (-10, 0, 0)), (0.4, (16, -8, 0)), (1.0, (1, 0, 0))],
-        "arm_upper": [(0.0, HANG), (0.3, (-14, 0, 52)), (0.65, (6, 0, 70)), (1.0, HANG)],
+        "arm_upper": [(0.0, HANG), (0.3, (-14, 0, 52)), (0.65, (0, 0, 64)), (0.85, (0, 0, 70)), (1.0, HANG)],
         "arm_lower": [(0.0, (0, -12, 0)), (0.3, (0, -48, 0)), (1.0, (0, -12, 0))],
     }),
     # Death: staggers back, the knees give way, falls onto the back, the arms drop to the sides, the head rolls over.
@@ -236,7 +236,7 @@ PLAYER.update({
     }),
     # Felling a tree: the axe goes back over the right shoulder, the whole body turns into the cut, the blade
     # bites into the trunk in front at hip height and stays there for a moment.
-    "woodcut": dict(length=1.25, loop=True, hands=0.19, carried=True, elbow={"l": (1.0, 0.2, -0.6), "r": (-1.0, 0.2, -0.6)}, pin={"leg_l": dict(at=(0.04, -0.16), toe=4), "leg_r": dict(at=(-0.06, 0.14), toe=34)}, keys=dict({
+    "woodcut": dict(length=1.25, loop=True, hands=0.19, carried=True, elbow={"l": (1.0, -0.4, -0.4), "r": (-1.0, 0.2, -0.6)}, pin={"leg_l": dict(at=(0.04, -0.16), toe=4), "leg_r": dict(at=(-0.06, 0.14), toe=34)}, keys=dict({
         "root@loc": [(0.0, (0, -0.02, -0.07)), (0.35, (0.02, 0.05, -0.05)), (0.6, (-0.02, -0.1, -0.13)), (0.76, (-0.02, -0.09, -0.13))],
         "root": [(0.0, (-7, 4, 0)), (0.35, (2, -26, 0)), (0.6, (-25, 24, 0)), (0.76, (-24, 23, 0))],
         "spine": [(0.0, (-4, 2, 0)), (0.35, (2, -10, 0)), (0.6, (-7, 7, 0)), (0.76, (-7, 6, 0))],
@@ -247,7 +247,7 @@ PLAYER.update({
                 (0.47, (-0.16, -0.38, 1.38), (-0.5, -0.3, 0.8)), (0.6, (-0.14, -0.39, 1.27), (-0.8, -0.55, 0.2)), (0.76, (-0.14, -0.385, 1.27), (-0.8, -0.55, 0.2)), (0.88, (-0.1, -0.38, 1.27), (-0.8, -0.45, 0.4))], 0.19), **GRIP)),
     # Breaking rock: the pick goes up over the head, the back straightens, then the whole body bends into the
     # blow at a rock on the ground in front.
-    "mine": dict(length=1.45, loop=True, hands=0.19, carried=True, pin={"leg_l": dict(at=(0.06, -0.1), toe=10), "leg_r": dict(at=(-0.06, 0.1), toe=20)}, elbow={"l": (1.0, 0.0, -0.6), "r": (-1.0, 0.0, -0.6)}, keys=dict({
+    "mine": dict(length=1.45, loop=True, hands=0.19, carried=True, pin={"leg_l": dict(at=(0.06, -0.1), toe=10), "leg_r": dict(at=(-0.06, 0.1), toe=20)}, elbow={"l": (1.0, -0.4, -0.4), "r": (-1.0, 0.0, -0.6)}, keys=dict({
         "root@loc": [(0.0, (0, -0.02, -0.06)), (0.38, (0, 0.04, -0.03)), (0.62, (0, -0.08, -0.18)), (0.8, (0, -0.08, -0.17))],
         "root": [(0.0, (-8, 0, 0)), (0.38, (6, 0, 0)), (0.5, (-3, 0, 0)), (0.62, (-40, 0, 0)), (0.8, (-39, 0, 0))],
         "spine": [(0.0, (-5, 0, 0)), (0.38, (4, 0, 0)), (0.5, (-1, 0, 0)), (0.62, (-9, 0, 0)), (0.8, (-9, 0, 0))],
@@ -305,8 +305,8 @@ PLAYER.update({
         "fingers_l": [(0.0, (0, 0, 78))],
         "fingers_r": [(0.0, (0, 0, -70)), (0.7, (0, 0, -70)), (0.74, (0, 0, -8)), (0.9, (0, 0, -30))],
     }),
-    # A spell: the hands gather in front of the chest, the right one is drawn back to the shoulder, then the
-    # body leans in and the hand is thrust forward, open; the left one balances it.
+    # A spell (staffs only): the hands gather in front of the chest, the staff in the right fist is drawn back
+    # to the shoulder, then the body leans in and the staff's head is thrust forward; the open left hand balances it.
     "spell": dict(length=1.3, carried=True, pin={"leg_l": dict(at=(0.02, -0.1), toe=4), "leg_r": dict(at=(-0.02, 0.08), toe=18)}, keys={
         "root@loc": [(0.0, (0, 0, -0.03)), (0.3, (0, 0.01, -0.04)), (0.5, (0, 0.04, -0.03)), (0.64, (0, -0.07, -0.06)), (0.8, (0, -0.06, -0.06)), (1.0, (0, 0, -0.03))],
         "root": [(0.0, (-1, 0, 0)), (0.3, (-3, 0, 0)), (0.5, (3, -14, 0)), (0.64, (-7, 12, 0)), (0.8, (-7, 11, 0)), (1.0, (-1, 0, 0))],
@@ -314,14 +314,50 @@ PLAYER.update({
         "chest": [(0.0, (0, 0, 0)), (0.5, (3, -10, 0)), (0.64, (-4, 10, 0)), (1.0, (0, 0, 0))],
         "neck": [(0.0, (1, 0, 0)), (0.3, (6, 0, 0)), (0.5, (-2, 12, 0)), (0.64, (4, -8, 0)), (1.0, (1, 0, 0))],
         "head": [(0.0, (1, 0, 0)), (0.3, (8, 0, 0)), (0.5, (-4, 12, 0)), (0.64, (4, -10, 0)), (1.0, (1, 0, 0))],
-        "hand_r@reach": [(0.0, (-0.3, -0.1, 1.02)), (0.15, (-0.3, -0.22, 1.1)), (0.3, (-0.1, -0.34, 1.22)), (0.5, (-0.3, -0.2, 1.5)), (0.62, (-0.1, -0.4, 1.4)),
-                         (0.82, (-0.1, -0.395, 1.39)), (0.92, (-0.3, -0.2, 1.08)), (1.0, (-0.3, -0.1, 1.02))],
+        "hand_r@reach": [(0.0, (-0.3, -0.1, 1.02)), (0.15, (-0.3, -0.22, 1.1)), (0.3, (-0.14, -0.34, 1.22)), (0.5, (-0.3, -0.14, 1.34)), (0.62, (-0.24, -0.38, 1.42)),
+                         (0.82, (-0.24, -0.375, 1.41)), (0.92, (-0.3, -0.2, 1.08)), (1.0, (-0.3, -0.1, 1.02))],
         "hand_l@reach": [(0.0, (0.3, -0.1, 1.02)), (0.15, (0.3, -0.22, 1.1)), (0.3, (0.1, -0.34, 1.22)), (0.5, (0.1, -0.36, 1.28)), (0.64, (0.26, -0.3, 1.1)),
                          (0.8, (0.26, -0.295, 1.1)), (0.92, (0.3, -0.2, 1.08)), (1.0, (0.3, -0.1, 1.02))],
-        "fingers_r": [(0.0, (0, 0, -34)), (0.3, (0, 0, -50)), (0.5, (0, 0, -74)), (0.62, (0, 0, -6)), (0.8, (0, 0, -6)), (1.0, (0, 0, -34))],
+        "hand_r@grip": [(0.0, (0, -0.12, 1)), (0.3, (0, -0.1, 1)), (0.5, (-0.2, 0.1, 1)), (0.62, (-0.3, -0.4, 0.87)), (0.82, (-0.3, -0.38, 0.88)), (0.92, (0, -0.2, 1)), (1.0, (0, -0.12, 1))],
+        "fingers_r": [(0.0, (0, 0, -80))],
         "fingers_l": [(0.0, (0, 0, 34)), (0.3, (0, 0, 50)), (0.64, (0, 0, 20)), (1.0, (0, 0, 34))],
     }),
+    # A shot from a crossbow: the body turned a little, left side forward, the stock against the right shoulder,
+    # the right fist on the grip (its knuckles show where it aims), the left hand under the tiller; raises it,
+    # aims, the bolt goes and the crossbow kicks up, then it is lowered again. together=True: both hands on one thing
+    # (their forearms and hands may touch; humanoid_check).
+    "crossbow": dict(length=1.3, carried=True, together=True, pin={"leg_l": dict(at=(-0.04, -0.13), toe=-26), "leg_r": dict(at=(0.04, 0.13), toe=48)},
+                     elbow={"r": (-1.0, 0.2, 0.6), "l": (0.4, 0.0, -1.0)}, keys={
+        "root@loc": [(0.0, (0, 0, -0.03))],
+        "root": [(0.0, (-1, -36, 0))],
+        "spine": [(0.0, (0, -7, 0))],
+        "chest": [(0.0, (0, -7, 0)), (0.5, (0, -7, 0)), (0.56, (4, -7, 0)), (0.72, (0, -7, 0))],
+        "neck": [(0.0, (4, 22, 0)), (0.22, (1, 22, 0)), (0.75, (1, 22, 0)), (1.0, (4, 22, 0))],
+        "head": [(0.0, (4, 28, 0)), (0.22, (1, 28, 0)), (0.5, (1, 28, 0)), (0.56, (-3, 28, 0)), (0.75, (1, 28, 0)), (1.0, (4, 28, 0))],
+        "hand_r@reach": [(0.0, (0.015, -0.25, 1.27)), (0.22, (0.115, -0.275, 1.38)), (0.5, (0.115, -0.275, 1.38)), (0.56, (0.105, -0.255, 1.42)),
+                         (0.72, (0.115, -0.275, 1.38)), (0.85, (0.015, -0.25, 1.27)), (1.0, (0.015, -0.25, 1.27))],
+        "hand_l@reach": [(0.0, (0.152, -0.364, 1.205)), (0.22, (0.261, -0.397, 1.365)), (0.5, (0.261, -0.397, 1.365)), (0.56, (0.247, -0.372, 1.405)),
+                         (0.72, (0.261, -0.397, 1.365)), (0.85, (0.152, -0.364, 1.205)), (1.0, (0.152, -0.364, 1.205))],
+        "hand_r@grip": [(0.0, (0.26, -0.22, 0.94)), (0.22, (0, 0, 1)), (0.5, (0, 0, 1)), (0.72, (0, 0, 1)), (0.85, (0.26, -0.22, 0.94)), (1.0, (0.26, -0.22, 0.94))],
+        "hand_r@edge": [(0.0, (0.72, -0.6, -0.34)), (0.22, (0.77, -0.64, 0)), (0.5, (0.77, -0.64, 0)), (0.72, (0.77, -0.64, 0)),
+                        (0.85, (0.72, -0.6, -0.34)), (1.0, (0.72, -0.6, -0.34))],
+        "fingers_r": [(0.0, (0, 0, -70))],
+        "fingers_l": [(0.0, (0, 0, 70))],
+    }),
 })
+
+
+def _pole(base):
+    """`base` (idle / walk / run) with a long weapon drawn, a staff or a spear: it stands upright in the right fist,
+    the forearm forward and the elbow at the side, instead of pointing ahead like a lance from a hanging hand."""
+    clip = dict(PLAYER[base])
+    keys = dict(clip["keys"])
+    keys.update({"hand_r@reach": [(0.0, (-0.21, -0.2, 1.1))], "hand_r@grip": [(0.0, (0, -0.12, 1))], "fingers_r": [(0.0, (0, 0, -80))]})
+    clip.update(keys=keys, carried=True, elbow={"r": (-0.4, 1.0, -0.5)})
+    return clip
+
+
+PLAYER.update({base + "_pole": _pole(base) for base in ("idle", "walk", "run")})
 for _clip in PLAYER.values():
     _clip["keys"].setdefault("fingers_r", [(0.0, (0, 0, -34))])
     _clip["keys"].setdefault("fingers_l", [(0.0, (0, 0, 34))])

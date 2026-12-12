@@ -32,7 +32,7 @@ const PLACES := {
 	&"back_bow": [&"chest", Vector3(0.0, 1.3, -0.2), Vector3(0.43, 0.9, 0.0), Vector3(0.0, 0.0, -1.0)],
 	&"back_crossbow": [&"chest", Vector3(0.0, 1.12, -0.22), Vector3(0.0, 0.0, -1.0), Vector3(-1.0, 0.0, 0.0)],
 	&"left_hand_bow": [&"hand_l", Vector3(0.674, 1.366, -0.008), Vector3(0.0, 0.0, 1.0), Vector3(0.0, -1.0, 0.0)],
-	&"right_hand_crossbow": [&"hand_r", Vector3(-0.674, 1.366, -0.008), Vector3(1.0, 0.0, 0.0), Vector3(0.0, 1.0, 0.0)],
+	&"right_hand_crossbow": [&"hand_r", Vector3(-0.674, 1.366, -0.008), Vector3(0.0, 0.0, 1.0), Vector3(0.0, 1.0, 0.0)],
 	&"belt_back": [&"chest", Vector3(-0.12, 1.0, -0.19), Vector3(0.0, 1.0, 0.0), Vector3(0.0, 0.0, -1.0)],
 }
 const HEIGHT := 1.8
@@ -67,8 +67,8 @@ func _ready() -> void:
 	add_child(model)
 	_collect(model)
 	if _anim:
-		for n in Outfit.LOOPED:
-			if _anim.has_animation(n):
+		for n in _anim.get_animation_list():
+			if StringName(n.trim_suffix("_pole")) in Outfit.LOOPED:
 				_anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 	set_outfit(_outfit)
 	set_tool(&"")
@@ -95,7 +95,7 @@ func set_outfit(outfit: Dictionary) -> void:
 		var s: Variant = Outfit.shows(m.name, _outfit)
 		if s != null:
 			m.visible = s
-		m.material_override = paint(_armor_tint if Outfit.is_armor(m.name) else "")
+		m.material_override = paint_of(m.name, _armor_tint)
 
 
 ## Colour (hex) the armor pieces are multiplied by ("" = as painted): bandits wear theirs blackened.
@@ -104,15 +104,32 @@ func set_armor_tint(tint: String) -> void:
 	set_outfit(_outfit)
 
 
-## One material per tint for everything painted in vertex colours by tools/models/gen_humanoids.py.
-static func paint(tint: String = "") -> Material:
-	var key := StringName("body" + tint)
+## Material of a model node: armor pieces of a tinted character (bandits) take the tint; other pieces may be
+## lifted per set (data/visuals.json "character_paint": the game's tone curve crushed the dark leather of the
+## sheets into maroon and the grey trousers into black).
+static func paint_of(node_name: String, armor_tint: String = "") -> Material:
+	var armor := Outfit.is_armor(node_name)
+	if armor and armor_tint != "":
+		return paint(Color(armor_tint))
+	var lifts: Dictionary = Data.gd.visuals.get("character_paint", {}) if Data.gd else {}
+	var key := node_name.to_lower().get_slice("_", 1) if armor else node_name.to_lower()
+	var g: Array = lifts.get(key, [])
+	return paint(Color(float(g[0]), float(g[1]), float(g[2])) if g.size() == 3 else Color.WHITE)
+
+
+## One material per colour multiplier (components may pass 1 to lift) for everything painted in vertex
+## colours by tools/models/gen_humanoids.py.
+static func paint(color: Color = Color.WHITE) -> Material:
+	var key := StringName("body" + str(color))
 	if not _tool_mats.has(key):
 		var m := StandardMaterial3D.new()
 		m.vertex_color_use_as_albedo = true
 		m.roughness = 0.95
-		if tint != "":
-			m.albedo_color = Color(tint)
+		# Little sky in the sheen: dark leather and cloth turned purple from the blue sky's reflection.
+		m.metallic_specular = 0.15
+		# The side away from the sun still reads (the sheets' colours, not a black shape from the top camera).
+		m.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
+		m.albedo_color = color
 		_tool_mats[key] = m
 	return _tool_mats[key]
 
@@ -273,14 +290,29 @@ static func _tool_material(src: Material) -> StandardMaterial3D:
 static var _tool_mats: Dictionary[StringName, StandardMaterial3D] = {}
 
 
-## Starts `name` unless it is already playing. `speed`: m/s for walk / run (0 = clip speed).
+## Starts `name` unless it is already playing (idle / walk / run with a staff or spear drawn: their "_pole"
+## variants). `speed`: m/s for walk / run (0 = clip speed).
 func play(name: StringName, blend: float = 0.2, speed: float = 0.0) -> void:
 	if _anim == null or not _anim.has_animation(name):
 		return
+	var base := name
+	if _drawn and _tool_name == &"" and Outfit.is_pole(_weapon) and _anim.has_animation(String(name) + "_pole"):
+		name = StringName(String(name) + "_pole") # a staff or a spear stands upright in the fist
 	if clip != name:
 		clip = name
 		_anim.play(name, blend)
-	_anim.speed_scale = clampf(speed / CLIP_SPEED[name], 0.6, 1.6) if speed > 0.0 and CLIP_SPEED.has(name) else 1.0
+	_anim.speed_scale = clampf(speed / CLIP_SPEED[base], 0.6, 1.6) if speed > 0.0 and CLIP_SPEED.has(base) else 1.0
+
+
+## Stops the playing clip at `share` of its length (dev: screenshots of one moment of a shot or a blow).
+func hold_at(share: float) -> void:
+	if _anim == null or _anim.assigned_animation == "":
+		return
+	var name := _anim.assigned_animation
+	_anim.stop() # no blend from the clip before: paused mid-blend it would still show that one
+	_anim.play(name, 0.0)
+	_anim.seek(_anim.current_animation_length * clampf(share, 0.0, 1.0), true)
+	_anim.pause()
 
 
 ## Hides the model beyond `metres` from the camera (0 = always drawn).

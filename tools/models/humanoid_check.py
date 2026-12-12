@@ -8,6 +8,7 @@ long. `verdict` turns the numbers into lines that say what is wrong; an empty li
 """
 import math
 
+import animal_rig
 import bpy
 import numpy as np
 from humanoid_rig import GRIP_AXIS, edge_axis
@@ -128,7 +129,12 @@ def measure(arm, objects, actions, clips):
             for s, (inv, axis) in rests.items():  # the working side of what the fist holds against "away from the figure"
                 hand = bones["hand_" + s]
                 turn = hand.matrix.to_3x3().normalized() @ inv
-                handle, edge, away = turn @ GRIP_AXIS, turn @ axis, hand.head - bones["chest"].tail
+                keyed = clip["keys"].get("hand_%s@edge" % s)
+                aim = Vector(animal_rig._sample(keyed, f / frames, bool(clip.get("loop")))) if keyed else None
+                if aim is not None and clip.get("carried"):
+                    chest = bones["chest"]
+                    aim = (chest.matrix @ chest.bone.matrix_local.inverted()).to_3x3() @ aim
+                handle, edge, away = turn @ GRIP_AXIS, turn @ axis, aim if aim is not None else hand.head - bones["chest"].tail
                 edge, away = edge - handle * edge.dot(handle), away - handle * away.dot(handle)
                 if edge.length > 1e-4 and away.length > 0.05:
                     got["edge"] = max(got["edge"], math.degrees(edge.angle(away)))
@@ -143,7 +149,7 @@ def measure(arm, objects, actions, clips):
                 foot = bones["leg_foot_" + s]
                 ankles[s].append((foot.head.copy(), min(foot.head.z, foot.tail.z)))
             if f % step == 0 or f == frames:
-                for limb, (deep, into) in cuts(objects, mains, bool(clip.get("hands"))).items():
+                for limb, (deep, into) in cuts(objects, mains, bool(clip.get("hands") or clip.get("together"))).items():
                     if deep > got["cut"].get((limb, into), (0.0, 0.0))[0]:
                         got["cut"][(limb, into)] = (deep, f / frames)
         for s in "lr":  # a foot that stands (near its lowest) the whole clip must not move

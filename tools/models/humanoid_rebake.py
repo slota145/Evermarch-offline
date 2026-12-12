@@ -16,11 +16,14 @@ arm.animation_data_clear()
 arm.animation_data_create()
 for a in list(bpy.data.actions):
     bpy.data.actions.remove(a)
-clips = {n: c for n, c in humanoid_clips.PLAYER.items() if n == "idle" or n in want}
-actions = animal_rig.animate(arm, clips)
+# Every clip, in the build's order and at the game's speeds (gen_humanoids.py, "speeds"): a clip's bake starts
+# from the pose the one before it left, and walk/run travel, so a clip baked alone can measure differently.
+clips = dict(humanoid_clips.PLAYER)
+actions = animal_rig.animate(arm, clips, {"run": 5.0, "walk": 1.9})
+shown = {n: c for n, c in clips.items() if n == "idle" or n in want}  # idle: the cuts every clip may keep
 for label in labels:
     group = [bpy.data.objects[n] for n in sets[label]]
-    numbers = humanoid_check.measure(arm, group, actions, clips)
+    numbers = humanoid_check.measure(arm, group, {n: actions[n] for n in shown}, shown)
     wrong = humanoid_check.verdict(numbers, clips)
     for line in humanoid_check.report(numbers, wrong):
         print("CHECK %-8s %s" % (label, line))
@@ -28,7 +31,8 @@ if os.environ.get("SHEET"):
     label = os.environ["SHEET"]
     import bmesh
     from mathutils import Vector
-    PROPS = {"attack": ("r", "sword"), "woodcut": ("r", "axe"), "mine": ("r", "pick"), "skin": ("r", "knife"), "bow": ("l", "bow")}
+    PROPS = {"attack": ("r", "sword"), "woodcut": ("r", "axe"), "mine": ("r", "pick"), "skin": ("r", "knife"), "bow": ("l", "bow"),
+             "spell": ("r", "staff"), "crossbow": ("r", "crossbow"), "idle_pole": ("r", "staff"), "walk_pole": ("r", "staff"), "run_pole": ("r", "staff")}
     def prop(clip):
         """A plain stand-in in the fist: handle along the grip axis, the working side (edge, bit, back of the bow) along edge_axis."""
         side, kind = PROPS[clip]
@@ -55,6 +59,13 @@ if os.environ.get("SHEET"):
         elif kind == "pick":
             box((-0.3, -0.015, -0.015), (0.5, 0.015, 0.015))
             box((0.46, -0.1, -0.012), (0.5, 0.3, 0.012))
+        elif kind == "staff":  # a long shaft, the knob at the top
+            box((-0.55, -0.018, -0.018), (0.93, 0.018, 0.018))
+            box((0.84, -0.05, -0.05), (0.98, 0.05, 0.05))
+        elif kind == "crossbow":  # the grip is the handle; the stock runs toward the working side (its front), the prod across
+            box((-0.06, -0.03, -0.025), (0.05, 0.03, 0.025))
+            box((0.02, -0.35, -0.025), (0.08, 0.49, 0.025))
+            box((0.04, 0.42, -0.35), (0.07, 0.46, 0.35))
         elif kind == "bow":  # the stave bends back toward the figure, the string runs behind the grip
             n = 8
             for k in range(-n, n):

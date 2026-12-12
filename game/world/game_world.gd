@@ -776,9 +776,9 @@ func _on_party_changed() -> void:
 
 
 ## Character screen over the pause menu (switch, create, activities, delete).
-func _open_characters() -> void:
+func _open_characters(create: bool = false) -> void:
 	var screen := CharacterScreen.new()
-	screen.setup(world.character_summaries(), world.max_characters(), false, true)
+	screen.setup(world.character_summaries(), world.max_characters(), create, true)
 	pause_menu.add_child(screen)
 	pause_menu.content.hide()
 	screen.closed.connect(func() -> void: pause_menu.content.show())
@@ -1047,7 +1047,7 @@ const DEV_COMMANDS: PackedStringArray = ["groundtile", "tp", "speed", "pos", "gi
 
 func _register_dev_commands() -> void:
 	DevConsole.register("tp", _cmd_tp, "Teleport player", "<x> <z>")
-	DevConsole.register("pose", _cmd_pose, "Play a character animation in a loop (no argument = normal)", "[idle|walk|run|attack|spell|gather|skin|mine|woodcut|hit|death] [tool tier 1-6]")
+	DevConsole.register("pose", _cmd_pose, "Play a character animation in a loop (no argument = normal; a share 0-1 stops it there)", "[idle|walk|run|attack|spell|bow|crossbow|gather|skin|mine|woodcut|hit|death|idle_pole] [tool tier 1-6] [share 0-1]")
 	DevConsole.register("groundtile", _cmd_groundtile, "Size of the ground texture tile in metres (divides 96)", "[1|1.5|2|3|4|6|8|12]")
 	DevConsole.register("speed", _cmd_speed, "Get/set player move speed", "[value]")
 	DevConsole.register("pos", _cmd_pos, "Show player position and camera")
@@ -1074,6 +1074,7 @@ func _register_dev_commands() -> void:
 	DevConsole.register("agentviews", _cmd_agentviews, "Show simulated players in the world on/off", "[on|off]")
 	DevConsole.register("agentpanel", _cmd_agentpanel, "Open the simulated players panel")
 	DevConsole.register("chars", _cmd_chars, "List the player's characters")
+	DevConsole.register("charscreen", _cmd_charscreen, "Open the character screen (over the pause menu)", "[new = the creator]")
 	DevConsole.register("newchar", _cmd_newchar, "Create a character (stays in the world)", "[name]")
 	DevConsole.register("switchchar", _cmd_switchchar, "Play another character", "<id>")
 	DevConsole.register("activity", _cmd_activity, "Set what an inactive character does", "<id> <rest|tree|rock|ore>")
@@ -1138,6 +1139,7 @@ func _cmd_tp(args: PackedStringArray) -> String:
 func _cmd_pose(args: PackedStringArray) -> String:
 	player.forced_clip = StringName(args[0]) if args.size() > 0 else &""
 	player.forced_tier = args[1].to_int() if args.size() > 1 else 1
+	player.forced_at = args[2].to_float() if args.size() > 2 else -1.0
 	return "pose = %s" % (player.forced_clip if player.forced_clip != &"" else "normal")
 
 
@@ -1370,6 +1372,12 @@ func _cmd_chars(_args: PackedStringArray) -> String:
 	for r in world.character_summaries():
 		lines.append("%s %s%s · %s %s" % [r["id"], r["name"], " (aktywna)" if r["active"] else "", r["activity"], r["status"]])
 	return "\n".join(lines)
+
+
+func _cmd_charscreen(args: PackedStringArray) -> String:
+	_open_pause()
+	_open_characters(args.size() > 0 and args[0] == "new")
+	return "character screen"
 
 
 func _cmd_newchar(args: PackedStringArray) -> String:

@@ -45,6 +45,8 @@ var dead: bool = false
 var _flinch: float = 0.0
 ## Dev mode: clip played instead of everything else (&"" = off).
 var forced_clip: StringName = &""
+## Dev: the forced clip stands still at this share of its length (-1 = plays).
+var forced_at: float = -1.0
 ## Dev mode: tier of the tool shown with a forced mine / woodcut clip.
 var forced_tier: int = 1
 
@@ -177,11 +179,13 @@ func _process(delta: float) -> void:
 		var kinds := {&"woodcut": &"axe", &"mine": &"pickaxe", &"gather": &"sickle", &"skin": &"skinning_knife"}
 		tool = Outfit.tool_node(kinds.get(forced_clip, &""), forced_tier)
 		clip = forced_clip
-		drawn = clip in [&"attack", &"spell", &"bow"]
+		drawn = clip in [&"attack", &"spell", &"bow", &"crossbow"] or String(clip).ends_with("_pole")
 	model.set_tool(tool)
 	model.set_weapon(weapon, drawn)
 	model.set_offhand(offhand, drawn)
 	model.play(clip, 0.15, speed)
+	if forced_clip != &"" and forced_at >= 0.0:
+		model.hold_at(forced_at)
 
 
 ## Shows the rider on a greybox mount (`kind`: horse | ox) or on foot (&"").

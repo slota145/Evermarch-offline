@@ -6,7 +6,8 @@ skeleton needs no numbers of its own. Clips are tables in animal_clips.py: keys 
 pitch + = nose up / a leg swings forward / a tail goes down, yaw + = to the animal's left, roll + = leans to
 its left. "front_upper" keys both sides (yaw and roll mirrored on the right), "front_upper_l" one side.
 "root@loc": metres (x = to its left, y = BACK, z = up), "<bone>@scale": bone axes (y runs along the bone).
-"<bone>@reach": a point in the model's space the bone is led to (humanoids: see humanoid_rig.hold).
+"<bone>@reach": a point in the model's space the bone is led to (humanoids: see humanoid_rig.hold); "<bone>@grip" and
+"<bone>@edge": the handle's direction in that fist and where its working side faces (humanoid_rig.hold).
 """
 import math
 import os
@@ -276,6 +277,7 @@ def bake(arm, name, clip, speed=None):
         pinned = _stance(arm, clip, t, speed, rest["root"]) if speed and clip.get("stance") else []
         reach = {bone: Vector(_sample(keys, (t - lag) % 1.0 if loop else max(0.0, t - lag), loop)) for (bone, channel), (keys, lag) in tracks.items() if channel == "reach"}
         grip = {bone: Vector(_sample(keys, (t - lag) % 1.0 if loop else max(0.0, t - lag), loop)) for (bone, channel), (keys, lag) in tracks.items() if channel == "grip"}
+        clip["_edge"] = {bone: Vector(_sample(keys, (t - lag) % 1.0 if loop else max(0.0, t - lag), loop)) for (bone, channel), (keys, lag) in tracks.items() if channel == "edge"}
         if HOLD and (reach or grip or clip.get("pin")):  # feet that stay where they stand, hands led to points in space
             HOLD(arm, clip, t, reach, rest["root"], grip)
         swings.append((keyed, pinned))
@@ -356,7 +358,7 @@ def _stance(arm, clip, t, speed, root_rest):
     Over `span` of the clip the toe is pinned to a point of the ground that passes under the body at `speed`
     (`mid`: where the toe is at the middle of the span, metres behind the hip joint), the foot goes from `a` to
     `b` degrees of heel lift (0 = flat), and the upper and lower leg take the angles that reach it; the body
-    comes down as far as the legs need. Keys of those bones only count outside the span (_join_swing fits them to its ends). Returns the legs pinned. The right leg follows by the clip's "lag"."""
+    comes down as far as the legs need; "spread" turns the standing leg out at the hip, degrees. Keys of those bones only count outside the span (_join_swing fits them to its ends). Returns the legs pinned. The right leg follows by the clip's "lag"."""
     bones = arm.pose.bones
     jobs = []
     for pair, spec in clip["stance"].items():
@@ -406,6 +408,12 @@ def _stance(arm, clip, t, speed, root_rest):
         _aim(lo, _flat(Vector((0, hock.y - lo.head.y, hock.z - lo.head.z))) + turn)
         if ft:
             _aim(ft, foot_angle)
+    spreads = {pair: spec.get("spread", 0.0) for pair, spec in clip["stance"].items()}
+    for up, *_ in jobs:  # "spread": the standing leg turned out at the hip by so many degrees (wide boots pass each other)
+        deg = spreads.get(up.name.split("_")[0], 0.0)
+        if deg:
+            turn_out = Matrix.Rotation(math.radians(-deg if up.name.endswith("_l") else deg), 4, "Y")
+            up.matrix = Matrix.Translation(up.head) @ turn_out @ Matrix.Translation(-up.head) @ up.matrix
     return [up.name.replace("_upper", "") for up, *_ in jobs]
 
 

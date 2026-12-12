@@ -291,7 +291,7 @@ def hold(arm, clip, t, reach, root_rest, grip=None):
     from the right wrist, toward its own point. grip = {"hand_r": direction}: the handle in that fist points that
     way ("hand_r@grip" keys; with clip["hands"] both fists follow the line between the wrists).
     A gripping fist is also rolled around its handle so that its working side (edge_axis: a blade's edge, an
-    axe's bit, the back of a bow) faces away from the figure.
+    axe's bit, the back of a bow) faces away from the figure, or along the "hand_x@edge" keys (a crossbow aimed).
     clip["carried"]: the hands' points, directions and elbow sides are given against the chest as it stands at
     rest and travel with it, so a body that leans into a blow does not run into its own hands."""
     bones = arm.pose.bones
@@ -352,7 +352,8 @@ def hold(arm, clip, t, reach, root_rest, grip=None):
         grip["hand_l"] = grip["hand_r"] = bones["hand_r"].head - bones["hand_l"].head
     for bone, direction in grip.items():
         if direction.length > 1e-6:
-            away = bones[bone].head - bones["chest"].tail  # the working side faces away from the figure
+            fixed = clip.get("_edge", {}).get(bone)  # "hand_r@edge": where the working side faces (a crossbow's front)
+            away = carry.to_3x3() @ fixed if fixed is not None else bones[bone].head - bones["chest"].tail  # else away from the figure
             _grip(bones[bone], direction.normalized(), away)
 
 

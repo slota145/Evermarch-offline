@@ -14,6 +14,9 @@ const LOOPED: Array[StringName] = [&"idle", &"walk", &"run", &"gather", &"mine",
 ## Armor type of each set of pieces in the model.
 const SETS: Dictionary[String, StringName] = {"leather": &"leather", "plate": &"plate", "robe": &"cloth"}
 const STAFFS: Array[StringName] = [&"fire_staff", &"frost_staff", &"holy_staff", &"nature_staff"]
+## Long weapons held upright in a fight while standing or moving (clips "idle_pole", "walk_pole", "run_pole"),
+## not pointing ahead from a hanging hand like a lance.
+const POLES: Array[StringName] = [&"fire_staff", &"frost_staff", &"holy_staff", &"nature_staff", &"spear"]
 ## Tools with a model in hand (assets/models/held_items.glb, tools/models/gen_held_items.py).
 const HELD_TOOLS: Array[StringName] = [&"axe", &"pickaxe", &"sickle", &"skinning_knife"]
 const MAX_TOOL_TIER := 6
@@ -139,10 +142,10 @@ static func drawn_place(node: StringName) -> StringName:
 	return DRAWN.get(StringName(String(node).get_slice("_t", 0)), &"")
 
 
-## Clip for using a skill with `weapon_type` (staffs cast, bows shoot, everything else swings).
+## Clip for using a skill with `weapon_type` (staffs cast, bows and crossbows shoot, everything else swings).
 static func attack_clip(weapon_type: StringName) -> StringName:
-	if weapon_type == &"bow":
-		return &"bow"
+	if weapon_type == &"bow" or weapon_type == &"crossbow":
+		return weapon_type
 	return &"spell" if weapon_type in STAFFS else &"attack"
 
 
@@ -153,3 +156,8 @@ static func move_clip(speed: float) -> StringName:
 	if speed > 0.25:
 		return &"walk"
 	return &"idle"
+
+
+## Whether the weapon model `node` ("spear_t3") is a long weapon held upright (POLES).
+static func is_pole(node: StringName) -> bool:
+	return StringName(String(node).get_slice("_t", 0)) in POLES

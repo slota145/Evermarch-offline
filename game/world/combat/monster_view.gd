@@ -379,7 +379,10 @@ func _add_model(m: Dictionary, u: Combatant) -> float:
 	if bool(m.get("vertex_colors", false)):
 		for mi in _model_meshes:
 			var armor := m.has("armor_tint") and Outfit.is_armor(mi.name)
-			mi.material_override = _painted(str(m.get("armor_tint" if armor else "tint", "")))
+			if bool(m.get("character", false)):
+				mi.material_override = CharacterModel.paint_of(mi.name, str(m.get("armor_tint", "")))
+			else:
+				mi.material_override = _painted(str(m.get("armor_tint" if armor else "tint", "")))
 	var held: Array = m.get("held", [])
 	if not held.is_empty(): # a weapon in the right fist of the player's model (CharacterModel.PLACES)
 		var sk := model.find_children("*", "Skeleton3D", true, false)

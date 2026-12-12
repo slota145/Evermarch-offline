@@ -6,6 +6,7 @@ func _ready() -> void:
 	if not has_meta("real"):
 		var n: Node = load("res://zz_probe.gd").new()
 		n.set_meta("real", true)
+		n.process_mode = Node.PROCESS_MODE_ALWAYS # menus that pause the game are photographed too
 		get_tree().root.add_child.call_deferred(n)
 		set_process(false)
 		Game.start_new_game.call_deferred()

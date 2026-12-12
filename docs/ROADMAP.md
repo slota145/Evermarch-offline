@@ -151,6 +151,7 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
 - [x] Próbna postać: klipy ataku, trafienia, śmierci, ścinania, kopania, zbierania, skórowania, łuku i czaru; narzędzie `--check` sprawdza wcinanie kończyn i naturalność ruchu (D-353)
 - [x] Próbna postać: narzędzia w dłoniach obrócone ostrzem od postaci, cięciwa łuku po stronie postaci; `--check` mierzy to wskaźnikiem `edge` (D-355)
 - [x] Nowa postać w grze (gracz, symulowani gracze, ekran postaci) i bandyci z tym samym modelem w czarnych pancerzach (D-359)
+- [x] Poprawki postaci w grze: kostur i włócznia pionowo, klip kuszy, jaśniejsza skóra, usterki klipów (D-365)
     - [ ] Postać gracza z kodu w grze zamiast dotychczasowego modelu (decyzja autora po próbie)
     - [ ] Wspólny szkielet czworonoga i animacje (spoczynek, chód, bieg, atak, trafienie, śmierć)
       - [x] Szkielet z generatora i klipy z tabel (`animal_rig.py`, `animal_clips.py`), zając T1: postój, kicanie, bieg, trafienie, śmierć; zabite zwierzę leży 6 s (D-314)

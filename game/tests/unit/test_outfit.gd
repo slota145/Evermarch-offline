@@ -50,6 +50,10 @@ func test_clips_follow_the_tool_and_the_weapon() -> void:
 	assert_eq(Outfit.attack_clip(&"bow"), &"bow")
 	assert_eq(Outfit.attack_clip(&"fire_staff"), &"spell")
 	assert_eq(Outfit.attack_clip(&"sword"), &"attack")
+	assert_eq(Outfit.attack_clip(&"crossbow"), &"crossbow")
+	assert_true(Outfit.is_pole(&"spear_t3"))
+	assert_true(Outfit.is_pole(&"frost_staff_t1"))
+	assert_false(Outfit.is_pole(&"sword_t2"))
 
 
 func test_agent_outfit_is_stable_and_valid() -> void:
@@ -82,6 +86,10 @@ func test_clips() -> void:
 	assert_eq(Outfit.carry_slot(&"axe_t1"), &"")
 	assert_eq(Outfit.attack_clip(&"frost_staff"), &"spell")
 	assert_eq(Outfit.attack_clip(&"sword"), &"attack")
+	assert_eq(Outfit.attack_clip(&"crossbow"), &"crossbow")
+	assert_true(Outfit.is_pole(&"spear_t3"))
+	assert_true(Outfit.is_pole(&"frost_staff_t1"))
+	assert_false(Outfit.is_pole(&"sword_t2"))
 	assert_eq(Outfit.move_clip(0.0), &"idle")
 	assert_eq(Outfit.move_clip(1.5), &"walk")
 	assert_eq(Outfit.move_clip(5.5), &"run")
