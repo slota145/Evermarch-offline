@@ -41,6 +41,8 @@ from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import animal_ref  # noqa: E402
+import animal_clips  # noqa: E402
+import animal_rig  # noqa: E402
 
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 OUT = ARGS[0] if ARGS and not ARGS[0].startswith("--") else "game/assets/animals"
@@ -50,6 +52,8 @@ ONLY = ARGS[ARGS.index("--only") + 1].split(",") if "--only" in ARGS else []
 PLAIN = "--plain" in ARGS
 PACK = ARGS[ARGS.index("--pack") + 1] if "--pack" in ARGS else ""
 HEADS = ARGS[ARGS.index("--heads") + 1] if "--heads" in ARGS else ""
+ANIMS = ARGS[ARGS.index("--anims") + 1] if "--anims" in ARGS else ""  # contact sheet of the clips
+MOVIE = ARGS[ARGS.index("--movie") + 1] if "--movie" in ARGS else ""  # folder for the clips' frames
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 SUN = Vector((-0.45, -0.5, 0.74)).normalized()
@@ -102,6 +106,13 @@ class Builder:
         self.base = self.bm.faces.layers.float_vector.new("base")
         self.rng = random.Random(seed)
         self.jobs = []  # (faces, colour function(centre, normal) -> Vector)
+        self.joints = {}  # bone -> [where it starts, where it ends], for the skeleton (animal_rig)
+
+    def _joint(self, bone, start, end):
+        if bone in self.joints:
+            self.joints[bone][1] = end
+        else:
+            self.joints[bone] = [start, end]
 
     def _ring(self, c, t, hw, rt, rb, n):
         u = Vector((0.0, t.z, -t.y))  # in the side plane, at right angles to the path
@@ -127,6 +138,8 @@ class Builder:
             tips = [Vector((-p.x, p.y, p.z)) for p in tips]
         vr = [[self.bm.verts.new(p) for p in r] for r in rings]
         vt = [self.bm.verts.new(p) for p in tips]
+        flip = Vector((-1, 1, 1)) if mirror else Vector((1, 1, 1))
+        self._joint(bone, path[0][0] * flip, path[-1][0] * flip)
         faces = []
         for i in range(len(vr) - 1):
             for k in range(n):
@@ -167,7 +180,10 @@ class Builder:
             tips = [Vector((-p.x, p.y, p.z)) for p in tips]
         vr = [[self.bm.verts.new(p) for p in r] for r in rings]
         vt = [self.bm.verts.new(p) for p in tips]
+        flip = Vector((-1, 1, 1)) if mirror else Vector((1, 1, 1))
         for i in range(len(vr) - 1):
+            bone = stations[i].get("rig", stations[i]["bone"]) + suffix
+            self._joint(bone, mid[i] * flip, mid[i + 1] * flip)
             faces = []
             for k in range(n):
                 a, b, c, d = vr[i][k], vr[i][(k + 1) % n], vr[i + 1][(k + 1) % n], vr[i + 1][k]
@@ -179,7 +195,7 @@ class Builder:
                 faces += [self.bm.faces.new((vt[0], vr[0][(k + 1) % n], vr[0][k])) for k in range(n)]
             if i == len(vr) - 2:
                 faces += [self.bm.faces.new((vt[1], vr[-1][k], vr[-1][(k + 1) % n])) for k in range(n)]
-            self._tag(faces, color, stations[i]["bone"] + suffix, self._paint(stations[i], paint))
+            self._tag(faces, color, bone, self._paint(stations[i], paint))
 
     def dome(self, centre, normal, radius, height, color, bone, n=6, mirror=False, squash=1.0, roll=0.0):
         """A small bump (eye, nose): ring of n points around `normal`, one point on top. squash / roll: the ring
@@ -221,6 +237,8 @@ class Builder:
             ends = [Vector((-p.x, p.y, p.z)) for p in ends]
         vr = [[self.bm.verts.new(p) for p in r] for r in rings]
         ve = [self.bm.verts.new(p) for p in ends]
+        flip = Vector((-1, 1, 1)) if mirror else Vector((1, 1, 1))
+        self._joint(bone, base * flip, tip * flip)
         kinds = ["back", "back", "rim", "inside", "inside", "rim"]
         groups = {}
         for i in range(len(vr) - 1):
@@ -271,6 +289,7 @@ class Builder:
         lo = 0.0 if ref else min(v.co.z for v in bm.verts)  # fitted feet already stand on the sheet's ground
         for v in bm.verts:
             v.co.z = max(0.0, v.co.z - lo)
+        self.weights = animal_rig.weights(bm, self.bone, BONES, self.joints) if "hind_upper_l" in self.joints else []  # four-legged only
         mesh = bpy.data.meshes.new(name)
         bm.to_mesh(mesh)
         bm.free()
@@ -504,7 +523,8 @@ def fit_trunk(rows, ref, sheet, spacing, tolerance):
             f = j / m
             st.append({"px": a[0] + (b[0] - a[0]) * f, "py": a[1] + (b[1] - a[1]) * f,
                        "guess": [a[i] + (b[i] - a[i]) * f for i in (2, 3, 4)], "lat": (lat(a) + (lat(b) - lat(a)) * f) * k,
-                       "flags": a[5] if j == 0 else "".join(ch for ch in a[5] if ch in b[5]), "bone": a[6], "key": j == 0})
+                       "flags": a[5] if j == 0 else "".join(ch for ch in a[5] if ch in b[5]), "bone": a[6], "key": j == 0,
+                       "rig": a[8] if len(a) > 8 else a[6]})
     last = rows[-1]
     st.append({"px": last[0], "py": last[1], "guess": [last[2], last[3], last[4]], "lat": lat(last) * k, "flags": last[5],
                "bone": last[6], "key": True})
@@ -603,6 +623,8 @@ def leg_rows(chain):
     for part in chain:
         for r in part["rows"]:
             if rows and math.hypot(r[0] - rows[-1][0], r[1] - rows[-1][1]) < 16:
+                if len(rows[-1]) == 8:
+                    rows[-1].append(part["name"])  # the joint: from here the skeleton's next bone carries the skin
                 continue
             flags = "".join(ch for ch in r[6] if ch in "tb") if part.get("scan", True) else ""
             rows.append([r[0], r[1], r[3], r[4], r[5], flags, part["name"], r[2]])
@@ -1661,7 +1683,11 @@ def build(name, mat, fitted, label=None):
     print("%-12s tris: %d  size (m): %.2f x %.2f x %.2f%s" % (
         o.name, len(tris), o.dimensions.x, o.dimensions.y, o.dimensions.z,
         "  rings added: %d" % builder.added_rings if fitted else ""))
+    BUILT[name] = builder
     return o, tris, ref
+
+
+BUILT = {}  # name -> its Builder (joints and weights for the skeleton)
 
 
 def main():
@@ -1676,9 +1702,24 @@ def main():
         objects.append(o)
         bpy.ops.object.select_all(action="DESELECT")
         o.select_set(True)
+        clips = animal_clips.CLIPS.get(name)
+        if clips:  # skeleton and clips (D-314); the others stand still until theirs are made
+            arm = animal_rig.rig(o, BUILT[name].joints, BUILT[name].weights)
+            actions = animal_rig.animate(arm, clips)
+            arm.select_set(True)
+            print("%-12s bones: %d  clips: %s" % (o.name, len(arm.data.bones), ", ".join(
+                "%s %.2fs" % (n, a.frame_range[1] / animal_rig.FPS) for n, a in actions.items())))
         bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, name + ".glb"), export_format="GLB", use_selection=True,
                                   export_yup=True, export_colors=True, export_normals=True, export_texcoords=False,
-                                  export_apply=True)
+                                  export_apply=not clips, export_animation_mode="NLA_TRACKS", export_force_sampling=True,
+                                  export_animations=bool(clips), export_optimize_animation_size=True)
+        if clips and (ANIMS or MOVIE):
+            if ANIMS:
+                animal_rig.render_sheet(ANIMS, o, arm, actions, clips)
+                animal_rig.render_sheet(ANIMS.replace(".png", "_game.png"), o, arm, actions, clips, view=animal_rig.GAME_VIEW)
+            else:
+                animal_rig.render_movie(MOVIE, o, arm, actions, clips)
+            return
         if COMPARE:  # first guess against the fitted model, both against the reference
             make, sheet, x0, k, head = ANIMALS[name]
             ref = animal_ref.Ref(os.path.join(ROOT, sheet), x0, k)

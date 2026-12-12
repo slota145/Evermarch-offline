@@ -133,6 +133,9 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
     - [x] Narzędzie: przepis na czworonoga z tabeli, pierwszy pomiar arkusza (`animal_propose.py`), arkusz paczki (`--pack`) (D-311)
     - [x] Dzik T3, wilk T4, niedźwiedź T5, żubr T6 (D-311, D-312): modele w grze, żubr jako nowy potwór od T5; na razie bez animacji
     - [ ] Wspólny szkielet czworonoga i animacje (spoczynek, chód, bieg, atak, trafienie, śmierć)
+      - [x] Szkielet z generatora i klipy z tabel (`animal_rig.py`, `animal_clips.py`), zając T1: postój, kicanie, bieg, trafienie, śmierć; zabite zwierzę leży 6 s (D-314)
+      - [ ] Zając: warianty postoju (słupek, skubanie trawy) i czujność przed ucieczką
+      - [ ] Jeleń T2, dzik T3, wilk T4, niedźwiedź T5, żubr T6 (z atakami i zamachami przed atakiem specjalnym)
 - [ ] Drzewa, skały, żyły rudy, budynki miasta i stanowiska
   - [x] Ozdoby CC0: skały (zwykłe, z mchem, śnieżne, pustynne), kamyki, powalone kłody, pniaki, krzewy, kwiaty, paprocie, grzyby, kaktusy, lilie wodne; pałki wodne z kodu przy brzegu bagien
   - [x] Drzewa z modeli CC0 (liściaste, sosny, ośnieżone sosny, martwe drzewa) zamiast brył; kora odchudzona w Blenderze (D-189)

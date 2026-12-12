@@ -121,6 +121,16 @@ widoki z czterech stron (`tripo_multiview.png`), potem: siatka low-poly → `uv_
   unoszenia rąk (`slots_poses.png`). `pauldron_before_after.png`: naramienniki przed (góra) i po usztywnieniu (dół);
   `pauldron_roll_fix.png`: prawy naramiennik przed (góra) i po (dół) poprawce skrętu kości.
 
+### Animacje zwierząt (D-314)
+
+Zwierzęta z `gen_animals.py` dostają szkielet i klipy przy eksporcie, jeśli mają wpis w `animal_clips.CLIPS`
+(na razie zając). `animal_rig.py` buduje szkielet z miejsc, w których generator dzieli skórę na kości, liczy wagi
+i wypieka klipy (klucz na każdej klatce, każda kość w każdym klipie, stopy stawiane na ziemi). Klipy to tabele
+w `animal_clips.py`: `(czas 0..1, (pochylenie, skręt, przechył))` w stopniach, w osiach modelu; opis znaków na
+górze obu plików. Podgląd: `--only hare --anims arkusz.png` (wiersz na klip, osiem chwil; drugi plik `_game`
+z kamery gry) albo `--only hare --movie katalog`, potem `tools/models/animal_movie.sh katalog nazwa` (mp4).
+W grze nazwy klipów wpisuje się w `visuals.json` → `monster_models.<kształt>.anims`.
+
 ### Animacje (`animations/`)
 
 Klipy Tripo nałożone (retarget) na szkielet ciała `body_rigged.glb`, każdy jako osobny plik w `clips/`
