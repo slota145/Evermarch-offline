@@ -37,7 +37,7 @@ func setup(node_state: ResourceNodeState) -> void:
 	_full = Node3D.new()
 	add_child(_full)
 	var col_size: Vector3
-	var staged := _build_staged_model(def) if def.shape in [&"ore", &"fiber", &"herb"] else Vector3.ZERO
+	var staged := _build_staged_model(def) if def.shape in [&"ore", &"fiber", &"herb", &"rock"] else Vector3.ZERO
 	match def.shape:
 		_ when staged != Vector3.ZERO: # a model of its own with harvest stages
 			col_size = staged
@@ -114,7 +114,7 @@ func interaction_point() -> Vector3:
 
 func _refresh() -> void:
 	var depleted := state.is_depleted()
-	if _staged: # ore or plant of its own model: full, half harvested or empty
+	if _staged: # ore, stone or plant of its own model: full, half harvested or empty
 		var full := state.charges * 2 > state.def.charges
 		_full.visible = full and not depleted
 		_half.visible = not full and not depleted

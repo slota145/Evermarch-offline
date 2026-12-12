@@ -143,7 +143,8 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
       - [ ] Zając: warianty postoju (słupek, skubanie trawy) i czujność przed ucieczką
       - [x] Jeleń T2: postój, kłus, galop, trafienie, śmierć; kierunek zginania nóg kopytnych w danych (D-323)
       - [x] Dzik T3: postój z ryciem, kłus, galop, atak szablami, trafienie, śmierć; nogi z dwóch części i miękki kark w narzędziu (D-325)
-      - [ ] Wilk T4, niedźwiedź T5, żubr T6 (z atakami)
+      - [x] Wilk T4: postój z węszeniem, kłus, galop, ugryzienie z szarpaniem, trafienie, śmierć (D-328)
+      - [ ] Niedźwiedź T5, żubr T6 (z atakami)
       - [ ] Druga tura: zamachy przed atakami specjalnymi (szarża dzika), warianty postoju, czujność
 - [ ] Drzewa, skały, żyły rudy, budynki miasta i stanowiska
   - [x] Ozdoby CC0: skały (zwykłe, z mchem, śnieżne, pustynne), kamyki, powalone kłody, pniaki, krzewy, kwiaty, paprocie, grzyby, kaktusy, lilie wodne; pałki wodne z kodu przy brzegu bagien
@@ -168,8 +169,8 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
     - [x] T1 len · [x] T2 konopie (D-275) · [x] T3 bawełna (D-276) · [x] T4 srebrna pokrzywa (D-281) · [x] T5 nocny jedwab (D-282) · [x] T6 gwiezdny len (D-285, serca kwiatów świecą)
   - [x] **Zioła wg tieru** (`herb_t1..t6`), ten sam tok co włókna:
     - [x] T1 rumianek (D-289) · [x] T2 szałwia (D-294) · [x] T3 dziurawiec (D-298) · [x] T4 arnika (D-306) · [x] T5 krwawnik księżycowy (D-303) · [x] T6 smoczy kwiat (D-310, serce świeci)
-  - [ ] **Kamień wg tieru** (`rock_t1..t6`), ten sam tok: referencja → model z kodu (3 stany) → zrzut:
-    - [ ] T1 wapień · [ ] T2 piaskowiec · [ ] T3 granit · [ ] T4 bazalt · [ ] T5 marmur · [ ] T6 obsydian
+  - [x] **Kamień wg tieru** (`rock_t1..t6`), ten sam tok: referencja → model z kodu (3 stany) → zrzut:
+    - [x] T1 wapień · [x] T2 piaskowiec · [x] T3 granit · [x] T4 bazalt · [x] T5 marmur · [x] T6 obsydian (D-327, pęknięcia obsydianu świecą)
   - [ ] **Własny model dla każdego materiału** (D-175): 6 metali, 6 drzew, 6 skał, 6 roślin włóknistych, 6 ziół
 - [ ] Założony ekwipunek widoczny na postaci (broń i tarcza w dłoniach, części zbroi, rękawice, peleryna/plecak; kolor/zdobienia wg tieru) – też u agentów
   - [x] Zbroja płytowa, skórzana i materiałowa (tors, rękawice, buty; hełm płytowy), części z różnych kompletów da się mieszać; siekiera i kilof w dłoniach przy pracy; agenci też (D-191, D-192)
