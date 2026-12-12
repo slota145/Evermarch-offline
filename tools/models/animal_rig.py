@@ -593,7 +593,7 @@ def measure(obj, arm, actions, clips):
         reset(arm)
         arm.animation_data.action = action
         loop = bool(clips.get(name, {}).get("loop"))
-        frames = int(action.frame_range[1]) if name != "rest" else 0
+        frames = int(action.frame_range[1]) if name != "rest" else 1  # rest: frame 0 bent the natural way, frame 1 as built
         if name == "rest":  # ...with the joints a little bent the way they bend in life, to know that way
             for b in bones:
                 bend = BEND.get(b.name[:-2])
@@ -604,6 +604,8 @@ def measure(obj, arm, actions, clips):
                 "stretch_at": [], "legs": {leg: {k: [] for k in ("low", "toe_y", "toe_z", "reach", "lean", "knee", "hock")} for leg in LEGS}}
         turns = {b.name: [] for b in bones}
         for f in range(frames + (0 if loop else 1)):
+            if name == "rest" and f == 1:
+                reset(arm)
             scene.frame_set(f)
             mesh = obj.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
             co = np.empty(len(mesh.vertices) * 3)
