@@ -69,6 +69,8 @@ var rock_sites: Dictionary = {}
 ## Rocky ground patches per chunk (Vector2i -> PackedFloat32Array of x, z, radius):
 ## under formations and stone / ore deposits. Read by the terrain builder.
 var rock_ground: Dictionary = {}
+## Soft ground patches under clusters of plants (fiber, herbs), per chunk like rock_ground.
+var soil_ground: Dictionary = {}
 ## Monster camps in the wilds (WorldGen): {monster, tier, pos, count, wild}.
 var wild_camps: Array[Dictionary] = []
 ## Dropped bags: {id, pos, items (id -> count), owner, expires}.

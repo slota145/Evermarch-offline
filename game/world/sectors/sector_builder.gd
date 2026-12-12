@@ -13,6 +13,8 @@ const ROCK_SLOPE := Vector2(0.55, 1.0)
 const CLIFF := Color("8f8470")
 ## Ground under big rock formations and stone / ore deposits.
 const ROCKY_GROUND := Color("77736b")
+## Tint of the soft ground under clusters of plants.
+const SOIL := Color("5a4630")
 const MUD := Color("7a6a48")
 const ROAD := Color("7d6644")
 ## Ground detail textures (terrain shader layers), in the order of the weights
@@ -122,7 +124,21 @@ static func chunk_extras(world: WorldState, s: Vector2i) -> Dictionary:
 	var sites: PackedFloat32Array = world.rock_sites.get(s, PackedFloat32Array())
 	for k in range(0, sites.size(), 5):
 		rocks.append(Vector3(sites[k], 2.6 * sites[k + 4], sites[k + 1]))
-	return {"sites": sites, "ground": world.rock_ground.get(s, PackedFloat32Array()), "trees": trees, "rocks": rocks}
+	return {"sites": sites, "ground": world.rock_ground.get(s, PackedFloat32Array()), "trees": trees, "rocks": rocks,
+		"soil": world.soil_ground.get(s, PackedFloat32Array())}
+
+
+## Patches (x, z, radius triples) bucketed by PATCH_CELL cells of the chunk at `origin`.
+static func _patch_cells(patches: PackedFloat32Array, origin: Vector2) -> Dictionary:
+	var cells := {}
+	for k in range(0, patches.size(), 3):
+		var r := patches[k + 2]
+		for cz in range(maxi(0, int((patches[k + 1] - r - origin.y) / PATCH_CELL)), int((patches[k + 1] + r - origin.y) / PATCH_CELL) + 1):
+			for cx in range(maxi(0, int((patches[k] - r - origin.x) / PATCH_CELL)), int((patches[k] + r - origin.x) / PATCH_CELL) + 1):
+				var in_cell: PackedInt32Array = cells.get(cz * 1024 + cx, PackedInt32Array())
+				in_cell.append(k)
+				cells[cz * 1024 + cx] = in_cell
+	return cells
 
 
 ## Rocky ground (0-1) at a point from the patches bucketed in `cells` (ragged edges).
@@ -143,14 +159,9 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 	var rect := map.chunk_rect(s)
 	var ground: PackedFloat32Array = extras.get("ground", PackedFloat32Array())
 	var sites: PackedFloat32Array = extras.get("sites", PackedFloat32Array())
-	var patch_cells := {}
-	for k in range(0, ground.size(), 3):
-		var r := ground[k + 2]
-		for cz in range(maxi(0, int((ground[k + 1] - r - rect.position.y) / PATCH_CELL)), int((ground[k + 1] + r - rect.position.y) / PATCH_CELL) + 1):
-			for cx in range(maxi(0, int((ground[k] - r - rect.position.x) / PATCH_CELL)), int((ground[k] + r - rect.position.x) / PATCH_CELL) + 1):
-				var in_cell: PackedInt32Array = patch_cells.get(cz * 1024 + cx, PackedInt32Array())
-				in_cell.append(k)
-				patch_cells[cz * 1024 + cx] = in_cell
+	var patch_cells := _patch_cells(ground, rect.position)
+	var soil: PackedFloat32Array = extras.get("soil", PackedFloat32Array())
+	var soil_cells := _patch_cells(soil, rect.position)
 	var n := int(map.chunk_size / STEP) + 1
 	var heights := PackedFloat32Array()
 	var colors := PackedColorArray()
@@ -261,6 +272,11 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 				rock = maxf(smoothstep(ROCK_SLOPE.x, ROCK_SLOPE.y, slope), smoothstep(0.2, 0.6, rocky[j * n + i]))
 				if rock > 0.0:
 					c = c.lerp(CLIFF.darkened(0.08 * fposmod(h, 3.0)), rock * 0.85)
+				if not soil_cells.is_empty():
+					# Soft, darker ground under clusters of plants (fiber, herbs).
+					var soft := _patch_weight(map, soil, soil_cells, rect.position, rect.position.x + i * STEP, rect.position.y + j * STEP)
+					if soft > 0.0:
+						c = c.lerp(c.darkened(0.25).lerp(SOIL, 0.35), soft * 0.75)
 				if not patch_cells.is_empty():
 					# Bare stone under big rocks and deposits.
 					var bare := _patch_weight(map, ground, patch_cells, rect.position, rect.position.x + i * STEP, rect.position.y + j * STEP)

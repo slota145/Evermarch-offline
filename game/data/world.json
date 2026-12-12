@@ -61,8 +61,11 @@
   24
  ],
  "nodes": {
-  "_tier": "Node tier = the tier of its sector, one up or down with tier_variety chance.",
-  "tier_variety": 0.2,
+  "_tier": "Node tier = the sector's tier plus an offset rolled from tier_roll weights (at least 1).",
+  "tier_roll": {"-1": 0.45, "0": 0.45, "1": 0.1},
+  "_cluster": "Nodes grow in clusters of one kind: cluster_size [min, max] nodes within cluster_radius m (deposits: along the cliff or around one formation).",
+  "cluster_size": [4, 10],
+  "cluster_radius": 6.0,
   "min_spacing": 3.4,
   "city_margin": 5,
   "road_margin": 3,

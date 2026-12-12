@@ -18,6 +18,7 @@ static func populate(world: WorldState) -> void:
 	world.chunk_nodes.clear()
 	world.rock_sites.clear()
 	world.rock_ground.clear()
+	world.soil_ground.clear()
 	world.wild_camps.clear()
 	for sy in map.sectors.y:
 		for sx in map.sectors.x:
@@ -52,14 +53,40 @@ static func _place_nodes(world: WorldState, s: Vector2i, rng: RandomNumberGenera
 			if left <= 0:
 				break
 			left -= _ring_nodes(world, rng, ncfg, st, site, mini(left, top - int(per[1])), rocky)
+	# Everything else in clusters of one kind (D-367); clumped kinds (forest trees)
+	# already gather by their clump field and keep single spots.
 	var others := want - deposits
-	var attempts := 0
-	var placed := 0
-	while placed < others and attempts < others * 30:
-		attempts += 1
-		var pos := Vector3(rng.randf_range(rect.position.x + 1.5, rect.end.x - 1.5), 0, rng.randf_range(rect.position.y + 1.5, rect.end.y - 1.5))
-		if _add_node(world, rng, ncfg, st, pos, rocky, false):
+	var size: Array = ncfg.get("cluster_size", [4, 10])
+	var radius := float(ncfg.get("cluster_radius", 6.0))
+	var weights := _kinds(biome.get("nodes", {}), rocky, false)
+	var total := 0.0
+	for k: String in weights:
+		total += float(weights[k])
+	var clumped: Dictionary = biome.get("node_clumps", {})
+	for kind: String in weights:
+		var quota := roundi(others * float(weights[kind]) / total) if total > 0.0 else 0
+		var placed := 0
+		var attempts := 0
+		while placed < quota and attempts < quota * 30:
+			attempts += 1
+			var pos := Vector3(rng.randf_range(rect.position.x + 1.5, rect.end.x - 1.5), 0, rng.randf_range(rect.position.y + 1.5, rect.end.y - 1.5))
+			if _add_node(world, rng, ncfg, st, pos, rocky, false, kind).is_empty():
+				continue
 			placed += 1
+			if clumped.has(kind):
+				continue
+			var want_here := mini(rng.randi_range(int(size[0]), int(size[1])) - 1, quota - placed)
+			var got := 0
+			for k in want_here * 6:
+				if got >= want_here:
+					break
+				var ang := rng.randf() * TAU
+				var d := radius * sqrt(rng.randf())
+				if not _add_node(world, rng, ncfg, st, pos + Vector3(cos(ang) * d, 0, sin(ang) * d), rocky, false, kind).is_empty():
+					got += 1
+			placed += got
+			if kind != "tree":
+				_soil(world, pos, radius + 1.5)
 	world.sector_nodes[s] = st["uids"]
 
 
@@ -86,38 +113,38 @@ static func _kinds(weights: Dictionary, rocky: Array, want_rock: bool) -> Dictio
 ## One node at `pos` when the spot is free; the kind comes from the local biome,
 ## deposits (`rock`) or the rest. Returns whether it was placed.
 static func _add_node(world: WorldState, rng: RandomNumberGenerator, ncfg: Dictionary, st: Dictionary, pos: Vector3,
-		rocky: Array, rock: bool) -> bool:
+		rocky: Array, rock: bool, only: String = "") -> String:
 	var map := world.map
 	if not _free_spot(world, pos, ncfg):
-		return false
+		return ""
 	var taken: Array[Vector3] = st["taken"]
 	var spacing := float(ncfg.get("min_spacing", 3.4))
 	for o in taken:
 		if absf(o.x - pos.x) < spacing and o.distance_to(pos) < spacing:
-			return false
+			return ""
 	for c: Dictionary in st["camps"]:
 		if (c["pos"] as Vector3).distance_to(pos) < 7.0:
-			return false
+			return ""
 	if not rock:
 		for site: Vector3 in st["sites"]:
 			if Vector2(site.x - pos.x, site.z - pos.z).length() < site.y + 2.0:
-				return false
+				return ""
 	var b := map.biome_at(pos)
 	var kinds := _kinds(b.get("nodes", {"tree": 1.0}), rocky, rock)
 	if kinds.is_empty():
-		return false
-	var kind := _pick(kinds, rng)
+		return ""
+	if not only.is_empty() and not kinds.has(only):
+		return "" # the cluster's kind does not grow here (another biome reaches in)
+	var kind := only if not only.is_empty() else _pick(kinds, rng)
 	# Clumped kinds (forest trees) grow in dense groups; glades and winding paths stay open.
 	var clumps: Dictionary = b.get("node_clumps", {})
 	if clumps.has(kind):
 		var cl: Dictionary = clumps[kind]
 		if map.clump_noise(pos.x, pos.z, float(cl.get("size", 30.0))) < float(cl.get("open", 0.0)):
-			return false
+			return ""
 		if absf(map.clump_noise(pos.x, pos.z, float(cl.get("path_size", 60.0)), 1)) < float(cl.get("path", 0.0)):
-			return false
-	var tier := map.tier_at(pos)
-	if rng.randf() < float(ncfg.get("tier_variety", 0.2)):
-		tier += 1 if rng.randf() < 0.5 else -1
+			return ""
+	var tier := maxi(1, map.tier_at(pos) + _tier_step(ncfg, rng))
 	var cap: Dictionary = b.get("node_max_tier", {})
 	if cap.has(kind):
 		tier = mini(tier, int(cap[kind]))
@@ -126,7 +153,7 @@ static func _add_node(world: WorldState, rng: RandomNumberGenerator, ncfg: Dicti
 		tier = 1
 	var def := _node_def(world.data, kind, tier)
 	if def == null:
-		return false
+		return ""
 	taken.append(pos)
 	var s: Vector2i = st["sector"]
 	var uid := "s%d_%d_%d" % [s.x, s.y, taken.size()]
@@ -140,7 +167,26 @@ static func _add_node(world: WorldState, rng: RandomNumberGenerator, ncfg: Dicti
 	world.chunk_nodes[chunk] = in_chunk
 	if rock:
 		_rock_ground(world, pos, float(ncfg.get("deposit_ground", 2.4)))
-	return true
+	return kind
+
+
+## Tier offset of a node from its sector's tier (`nodes.tier_roll`: "-1", "0", "1" weights).
+static func _tier_step(ncfg: Dictionary, rng: RandomNumberGenerator) -> int:
+	var roll: Dictionary = ncfg.get("tier_roll", {"0": 1.0})
+	return int(_pick(roll, rng))
+
+
+## Marks soft ground under a cluster of plants (fiber, herbs) for the terrain.
+static func _soil(world: WorldState, pos: Vector3, radius: float) -> void:
+	var map := world.map
+	var a := map.chunk_at(pos - Vector3(radius, 0, radius))
+	var b := map.chunk_at(pos + Vector3(radius, 0, radius))
+	for cy in range(a.y, b.y + 1):
+		for cx in range(a.x, b.x + 1):
+			var c := Vector2i(cx, cy)
+			var list: PackedFloat32Array = world.soil_ground.get(c, PackedFloat32Array())
+			list.append_array([pos.x, pos.z, radius])
+			world.soil_ground[c] = list
 
 
 ## Big rock formations of a rock-rich sector: open ground away from cliffs, roads,
@@ -202,12 +248,15 @@ static func _place_formations(world: WorldState, s: Vector2i, rng: RandomNumberG
 static func _ring_nodes(world: WorldState, rng: RandomNumberGenerator, ncfg: Dictionary, st: Dictionary, site: Vector3,
 		count: int, rocky: Array) -> int:
 	var placed := 0
+	var kind := ""
 	for attempt in count * 8:
 		if placed >= count:
 			break
 		var a := rng.randf() * TAU
 		var d := site.y + rng.randf_range(0.7, 2.6)
-		if _add_node(world, rng, ncfg, st, Vector3(site.x + cos(a) * d, 0, site.z + sin(a) * d), rocky, true):
+		var got := _add_node(world, rng, ncfg, st, Vector3(site.x + cos(a) * d, 0, site.z + sin(a) * d), rocky, true, kind)
+		if not got.is_empty():
+			kind = got # one vein per formation
 			placed += 1
 	return placed
 
@@ -231,6 +280,10 @@ static func _cliff_nodes(world: WorldState, rng: RandomNumberGenerator, ncfg: Di
 			before = here
 			here = after
 	var reach := float(ncfg.get("cliff_reach", 4.5))
+	var size: Array = ncfg.get("cluster_size", [4, 10])
+	var edge_set := {}
+	for c in edge:
+		edge_set[c] = true
 	var placed := 0
 	for k in edge.size(): # seeded shuffle
 		if placed >= count:
@@ -242,8 +295,25 @@ static func _cliff_nodes(world: WorldState, rng: RandomNumberGenerator, ncfg: Di
 			map.bounds.position.y + (cell.y + rng.randf()) * WorldMap.CELL)
 		if not rect.has_point(Vector2(pos.x, pos.z)) or not map.rock_within(pos, reach):
 			continue
-		if _add_node(world, rng, ncfg, st, pos, rocky, true):
-			placed += 1
+		var kind := _add_node(world, rng, ncfg, st, pos, rocky, true)
+		if kind.is_empty():
+			continue
+		placed += 1
+		# A short run of the same deposit along the wall.
+		var run := mini(rng.randi_range(int(size[0]), int(size[1])) - 1, count - placed)
+		var got := 0
+		for tries in run * 8:
+			if got >= run:
+				break
+			var near := cell + Vector2i(rng.randi_range(-4, 4), rng.randi_range(-4, 4))
+			if not edge_set.has(near):
+				continue
+			var q := Vector3(map.bounds.position.x + (near.x + rng.randf()) * WorldMap.CELL, 0,
+				map.bounds.position.y + (near.y + rng.randf()) * WorldMap.CELL)
+			if rect.has_point(Vector2(q.x, q.z)) and map.rock_within(q, reach) \
+					and not _add_node(world, rng, ncfg, st, q, rocky, true, kind).is_empty():
+				got += 1
+		placed += got
 	return placed
 
 

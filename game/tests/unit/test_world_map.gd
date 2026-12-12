@@ -177,6 +177,36 @@ func test_route_goes_around_water_and_through_the_gate() -> void:
 	assert_true(through, "leaves through the gate")
 
 
+func test_resources_grow_in_clusters_of_one_kind() -> void:
+	var w := _generated()
+	var lonely := 0
+	var plants := 0
+	var offsets := {}
+	for n: ResourceNodeState in w.nodes.values():
+		var kind := String(n.def.id).get_slice("_t", 0)
+		var b := w.map.biome_at(n.position)
+		if not (n.def.tier == 1 and (b.get("node_t1_share", {}).has(kind) or b.get("node_max_tier", {}).has(kind))):
+			var o := n.def.tier - maxi(1, mini(w.map.tier_at(n.position), GameData.MAX_TIER))
+			offsets[o] = int(offsets.get(o, 0)) + 1
+		if kind != "fiber" and kind != "herb":
+			continue
+		plants += 1
+		var mates := 0
+		for uid: String in w.chunk_nodes.get(w.map.chunk_at(n.position), PackedStringArray()):
+			var m: ResourceNodeState = w.nodes[uid]
+			if m != n and m.def.id.begins_with(kind) and m.position.distance_to(n.position) < 13.0:
+				mates += 1
+		if mates == 0:
+			lonely += 1
+	assert_true(plants > 1000, "plants: %d" % plants)
+	assert_true(lonely < plants * 0.1, "plants grow with others of their kind: %d lonely of %d" % [lonely, plants])
+	# Mostly the sector's tier or one below, rarely one above (D-367).
+	var up := int(offsets.get(1, 0))
+	var same := int(offsets.get(0, 0))
+	var down := int(offsets.get(-1, 0))
+	assert_true(up > 0 and up * 3 < same and up * 3 < down + same, "tiers: %s" % offsets)
+
+
 func test_stone_and_ore_lie_only_by_cliffs_and_big_rocks() -> void:
 	var w := _generated()
 	var sites: Array[Vector2] = []
