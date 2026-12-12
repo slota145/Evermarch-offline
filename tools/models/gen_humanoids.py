@@ -2335,7 +2335,10 @@ def player_spec():
         ],
         # The armour's sheets are drawn with the arms lowered: the figure is posed like them and laid over
         # (--posed). The angles are found by trying, in this order.
-        "posed": {"sheets": {"leather": "concept-art/referencje/ref_humanoid_gracz_a_skora.jpg",
+        "posed": {"paint": {"pose": {"arm_upper": (0, 0, 50), "arm_lower": (0, -10, 0)},  # the sheets' pose, as --posed finds it
+                            "pieces": {"leather": ("chest_leather", "hands_leather"), "plate": ("chest_plate", "hands_plate"),
+                                       "robe": ("chest_robe", "hands_robe")}},
+                  "sheets": {"leather": "concept-art/referencje/ref_humanoid_gracz_a_skora.jpg",
                              "plate": "concept-art/referencje/ref_humanoid_gracz_a_plyty.jpg",
                              "robe": "concept-art/referencje/ref_humanoid_gracz_a_szata.jpg"},
                   # the pieces drawn alone: where each stands on its sheet (row, place in it) and how it is looked at
@@ -2532,7 +2535,8 @@ def main():
             o.select_set(True)
         bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, name + ".glb"), export_format="GLB", use_selection=True,
                                   export_yup=True, export_colors=True, export_normals=True, export_texcoords=False, export_apply=True)
-        if (GAME or (POSED and spec.get("posed"))) and name in humanoid_clips.CLIPS:  # the game's copy: skeleton, clips, every piece on the same armature
+        painting = spec.get("posed", {}).get("paint") and not PLAIN
+        if (GAME or painting or (POSED and spec.get("posed"))) and name in humanoid_clips.CLIPS:  # the game's copy: skeleton, clips, every piece on the same armature
             clips = humanoid_clips.CLIPS[name]
             pts = humanoid_rig.joints_of(spec, ground)
             arm = humanoid_rig.rig(name.capitalize(), pts)
@@ -2548,6 +2552,16 @@ def main():
                                         cloth=piece in spec.get("cloth", []))
             print("%-10s bones: %d  clips: %s" % (name, len(arm.data.bones), ", ".join(
                 "%s %.2fs" % (n, a.frame_range[1] / animal_rig.FPS) for n, a in actions.items())))
+            if painting:  # the sets' colours from the sheets of the dressed figure, drawn in another pose
+                paint = spec["posed"]["paint"]
+                for label, sheet in spec["posed"]["sheets"].items():
+                    group = [parts[n] for n in spec["sets"][label][1] if n in parts]
+                    humanoid_pose.pose(arm, paint["pose"])
+                    done, total = humanoid_pose.paint(group, [parts[n].name for n in paint["pieces"][label] if n in parts], os.path.join(ROOT, sheet),
+                                                      gain=paint.get("gain", 0.8), far=paint.get("far", 0.45))
+                    print("%-10s %-8s colours from the sheet: %d of %d triangles" % (name, label, done, total))
+                animal_rig.reset(arm)
+                bpy.context.view_layer.update()
             if GAME:
                 bpy.ops.object.select_all(action="DESELECT")
                 for o in list(parts.values()) + [arm]:

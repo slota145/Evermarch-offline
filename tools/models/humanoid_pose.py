@@ -155,6 +155,107 @@ def fit(arm, objects, drawn, start, search):
     return {k: tuple(v) for k, v in angles.items()}, best
 
 
+def figure_colors(path):
+    """The sheet's upright figures with their pixels: {view: (mask, rgb 0..1 cut to the figure's box)}."""
+    found, _ = blobs(path)
+    img = animal_ref.load_image(path)[:, :, :3]
+    tallest = max(m.shape[0] for _, m in found)
+    upright = sorted((b for b in found if b[1].shape[0] > 0.75 * tallest), key=lambda b: b[0][0])
+    return {view: (mask, img[y0:y1, x0:x1]) for view, ((x0, y0, x1, y1), mask) in zip(VIEWS, upright)}
+
+
+def _lin(c):
+    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+
+
+def _srgb(c):
+    return np.where(c <= 0.0031308, c * 12.92, 1.055 * np.maximum(c, 0.0) ** (1 / 2.4) - 0.055)
+
+
+def paint(group, names, path, gain=0.8, far=0.45, least=8, pad=40, smooth=3):
+    """Colours from the sheet of the dressed figure: the group (posed like the sheet) is laid over its front,
+    side and back drawings, and every triangle of the objects in `names` takes the colour drawn where it is
+    seen (the view that shows most of it; `gain` of the way from its own colour). The ink outline goes as the
+    darkest quarter of a triangle's pixels; a colour further than `far` from the triangle's own is somebody
+    else's (the drawing and the model never overlap exactly) and is left out. Returns (painted, all)."""
+    shown = figure_colors(path)
+    dg = bpy.context.evaluated_depsgraph_get()
+    tris, first = [], {}
+    for o in group:
+        e = o.evaluated_get(dg)
+        mesh = e.to_mesh()
+        co = [e.matrix_world @ v.co for v in mesh.vertices]
+        first[o.name] = len(tris)
+        tris += [[tuple(co[i]) for i in p.vertices] for p in mesh.polygons]
+        e.to_mesh_clear()
+    tris = np.array(tris)
+    pts = tris.reshape(-1, 3)
+    ground = pts[:, 2].min()
+    tris = tris - np.array([0.0, 0.0, ground])
+    best = {}
+    for view in VIEWS:
+        drawn, rgb = shown[view]
+        mpp = (pts[:, 2].max() - ground) / drawn.shape[0]
+        shape = (drawn.shape[0], drawn.shape[1] + 2 * pad)
+        ref = np.zeros(shape, dtype=bool)
+        ref[:, pad:pad + drawn.shape[1]] = drawn
+        pic = np.zeros(shape + (3,))
+        pic[:, pad:pad + drawn.shape[1]] = rgb
+        ids = animal_ref.raster(Flat(view, mpp, shape, float(np.where(ref)[1].mean())), tris, shape)
+        top = (-1.0, 0)
+        for shift in range(-pad + 2, pad - 1, 2):
+            moved = np.roll(ids >= 0, shift, axis=1)
+            top = max(top, (float((moved & ref).sum()) / max(1.0, float((moved | ref).sum())), shift))
+        ids = np.roll(ids, top[1], axis=1)
+        seen = (ids >= 0) & ref
+        order = np.argsort(ids[seen], kind="stable")
+        which, px = ids[seen][order], pic[seen][order]
+        cuts = np.flatnonzero(np.diff(which)) + 1
+        for t, part in zip(which[np.concatenate([[0], cuts])] if len(which) else [], np.split(px, cuts)):
+            if len(part) >= least and len(part) > best.get(int(t), (0, None))[0]:
+                light = part.sum(axis=1)
+                best[int(t)] = (len(part), part[light >= np.quantile(light, 0.25)].mean(axis=0))
+    done = total = 0
+    for o in group:
+        if o.name not in names:
+            continue
+        col = o.data.color_attributes["Col"].data
+        polys = o.data.polygons
+        own = [_srgb(np.array(col[p.loop_start].color[:3])) for p in polys]
+        delta = {}
+        for p in polys:
+            got = best.get(first[o.name] + p.index)
+            if got is not None and np.abs(got[1] - own[p.index]).sum() <= far:
+                delta[p.index] = got[1] - own[p.index]
+        where = {}
+        for p in polys:  # neighbours over an edge (the pieces are flat shaded: corners are matched by place)
+            c = [tuple(round(x, 5) for x in o.data.vertices[i].co) for i in p.vertices]
+            for e in range(len(c)):
+                where.setdefault(tuple(sorted((c[e], c[(e + 1) % len(c)]))), []).append(p.index)
+        near = {p.index: set() for p in polys}
+        for pair in where.values():
+            for i in pair:
+                near[i].update(j for j in pair if j != i and np.abs(own[j] - own[i]).sum() < 0.1)
+        for _ in range(smooth):  # single triangles do not stand out, and what no view shows follows its neighbours
+            new = {}
+            for i in near:
+                around = [delta[j] for j in near[i] if j in delta]
+                if i in delta:
+                    new[i] = (delta[i] + sum(around)) / (1 + len(around))
+                elif around:
+                    new[i] = sum(around) / len(around)
+            delta = new
+        total += len(polys)
+        for p in polys:
+            if p.index not in delta:
+                continue
+            new = _lin(np.clip(own[p.index] + delta[p.index] * gain, 0.0, 1.0))
+            for i in p.loop_indices:
+                col[i].color = (new[0], new[1], new[2], 1.0)
+            done += 1
+    return done, total
+
+
 def edges(mask):
     """Per row: first and last filled column and the number of filled ones (nan where the row is empty)."""
     any_ = mask.any(axis=1)

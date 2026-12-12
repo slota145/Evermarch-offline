@@ -304,6 +304,8 @@ Części `carved` po bokach ciała (buty, D-342): `lat` + `mirror`; klucz `side`
 
 Kolor części `carved` z jej rysunków (D-344): `paint` + `bands` (pierścienie na granicach kolorów, bez nich cienkie paski rozmywają się na dużych ściankach). Próbka przy krawędzi rysunku i przy otworze twarzy łapie kontur i ciemne wnętrze: obszycia zostaw w stałym kolorze (`keep_edge`). Malowane ścianki nie łączą się przy redukcji, więc licz trójkąty po włączeniu.
 
+Kolor z arkusza całej postaci (D-346, `posed.paint`): surowy kolor na trójkąt daje plamy; zawsze wygładzaj między sąsiednimi ściankami i odrzucaj kolory dalekie od własnego (to sąsiednia część, bo sylwetki pokrywają się w ok. 87 %).
+
 ## 6. Po wszystkim
 
 `docs/ROADMAP.md` (odhacz), `docs/DECISIONS.md` (najwyższy numer `D-` czytaj z `origin/main` tuż przed wpisem,
