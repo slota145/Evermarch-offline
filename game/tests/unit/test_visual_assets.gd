@@ -53,6 +53,24 @@ func test_monster_model_files_and_clips() -> void:
 			assert_true(anims.has(k), "%s anim %s" % [shape, k])
 
 
+func test_monster_outfit_pieces_exist() -> void:
+	var models: Dictionary = _visuals().get("monster_models", {})
+	for shape: String in models:
+		var outfit: Dictionary = (models[shape] as Dictionary).get("outfit", {})
+		if outfit.is_empty():
+			continue
+		var names: Array = (outfit.get("always", []) as Array).duplicate()
+		for choices: Array in (outfit.get("slots", {}) as Dictionary).values():
+			assert_true(not choices.is_empty(), "%s: a slot without choices" % shape)
+			for choice: Array in choices:
+				names.append_array(choice)
+		for f: Variant in (models[shape] as Dictionary).get("models", []):
+			var scene := (load("res://assets/animals/" + str(f)) as PackedScene).instantiate()
+			for n: Variant in names:
+				assert_true(scene.find_child(str(n), true, false) is MeshInstance3D, "%s: piece %s in %s" % [shape, n, f])
+			scene.free()
+
+
 func test_biome_decor_kinds_known() -> void:
 	var gd := GameData.load_from_dir()
 	var models: Dictionary = gd.visuals.get("decor_models", {})

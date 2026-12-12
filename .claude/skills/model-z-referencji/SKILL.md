@@ -268,6 +268,8 @@ C = zbliżenia. W T-pozie dłonie sąsiednich widoków zachodzą na siebie, wię
   `ragged`, `wave`, `lean`, `flare`), `plate`, `pauldron`, `rod`. Każda ma `name` = osobny węzeł w `.glb`; zestawy w `sets`.
   Klapę wiszącą na spódnicy zaczynaj niżej i dalej od ciała niż spódnica, inaczej chowa się pod nią.
 - Dłoń to rękawiczka (kość `fingers`) i kciuk (`thumb`); przy każdej zmianie kości `joints` dodaje pierścienie pod zgięcie.
+Do gry (D-321): `--game game/assets/animals` zapisuje kopię „na spocznij” (tabela `ease`); części losuje `MonsterView._dress`
+wg `outfit` w `visuals.json` (nazwy węzłów = nazwy części z wielkiej litery). Jasna skóra w słońcu gry wychodzi jaskrawo.
 Warianty ubioru i bronie (D-320): nowy element to wiersze w `gear` z własną nazwą (= węzeł w `.glb`) i wpis w `slots`;
 zestaw pokazowy bez arkusza ma klucz `None` w `sets` (tylko rysowany). Opaska `band` musi objąć co najmniej dwa
 pierścienie ręki (min. ok. 14 px), inaczej `tube` się wywraca. Kolce i zęby pod futrem/tkaniną giną: wysuń je przed warstwę.
