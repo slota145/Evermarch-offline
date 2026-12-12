@@ -313,6 +313,8 @@ Kontur płyt samym kolorem wierzchołków nie działa (D-347): przyciemnianie ro
 
 Twarz człowieka ma sędziego (D-348): `--compare <katalog>` wypisuje oko, brew, usta, profil i zapisuje `<nazwa>_face_diff.png`. Uruchom go po każdej zmianie liczb twarzy; oko i brew są sprzężone (brew buduje się względem oka), więc poprawiaj jedno i sprawdzaj drugie.
 
+Klipy postaci na miejscu (D-353, `humanoid_clips.py`): stopy przypinaj `pin`, dłonie prowadź `@reach`; dla ciosów, łuku i czaru daj `carried=True` (punkty względem klatki w spoczynku: barki ±0,16 / 0,02 / 1,40, zasięg nadgarstka 0,45 m – policz odległość każdego klucza od barku, zanim uruchomisz). Punkty w przestrzeni świata tylko dla rzeczy leżących na ziemi (roślina, tusza). Narzędzie oburącz: `hands=0.19` i `_held`. Zginaj postać w biodrach (`root`), nie w plecach: zwijany grzbiet wjeżdża w dłonie. Po każdej zmianie `--check` (z `KEEP_BLEND=plik.blend` budujesz raz, potem `humanoid_rebake.py` przelicza klipy na zapisanym pliku w ok. 2 min) i obejrzyj klatki z patykiem w dłoni – bez narzędzia nie widać, czy ruch ma sens. Miernik wcinania mówi, w którą część kończyna wchodzi i kiedy; widok z góry pokazuje przyczynę szybciej niż liczby.
+
 ## 6. Po wszystkim
 
 `docs/ROADMAP.md` (odhacz), `docs/DECISIONS.md` (najwyższy numer `D-` czytaj z `origin/main` tuż przed wpisem,
