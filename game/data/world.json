@@ -120,11 +120,11 @@
     "water_rock": 10,
     "grass": 280,
     "bush": 32,
-    "flower": 88,
-    "rock": 10,
+    "flower": 56,
+    "rock": 5,
     "stump": 4,
     "log": 4,
-    "mushroom": 10
+    "mushroom": 10, "wildflowers": 120, "berry_bush": 30, "beehive": 6, "hay_sheaf": 10, "moss_boulder": 24
    }
   },
   "F": {
