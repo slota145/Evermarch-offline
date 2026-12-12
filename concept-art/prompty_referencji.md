@@ -1045,6 +1045,228 @@ Layout, six views of the SAME plant in one wide row, same scale, whole object vi
 6. the same harvested plant seen from above at 55 degrees, as the game camera sees it.
 ```
 
+## 4e. Kamień do wydobycia (robione kodem w Blenderze, D-256)
+
+Węzły kilofa `rock_t1..t6` dają kamień budowlany: T1 wapień, T2 piaskowiec, T3 granit, T4 bazalt, T5 marmur,
+T6 obsydian. Każdy tier to inna skała o własnej sylwetce i kolorze, żeby nie mylił się ani z rudami (wieniec
+skał z metalem w środku), ani z ozdobnymi głazami. Trzy stany: pełna wychodnia, wpół wyłupana, wybrana do
+niskiego cokołu z gruzem. Pięć widoków jak przy rudach.
+
+### ref_kamien_t1_wapien: wapień, węzeł kamienia T1
+Dołącz `biomy/14_biom_polany.jpg`. Pierwsza sylwetka kamienia: jasne, schodkowe ławice płaskich płyt.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE mineable stone
+node from that world: a stylized fantasy limestone outcrop (a place where building stone is quarried with a
+pickaxe) for a cozy fantasy MMO seen from a top-down 3/4 camera. It is the first, lowest-tier stone in the
+game, so it must look simple, soft and inviting. The ore nodes of this world are rings of rough grey rock
+with chunks of metal in the middle, and the decorative boulders are plain grey lumps, so from above this node
+must read instantly as "pale building stone you can quarry", clearly different from both.
+
+The node: a low stepped outcrop about 1.5 m wide and 0.9 m tall made of 5-7 thick flat slabs of pale cream
+limestone stacked in horizontal layers like a short broken staircase, each slab slightly shifted and tilted,
+with clear horizontal bedding lines between the layers. The stone is warm cream-white with soft beige and
+pale grey-yellow shadows, chalky and matte, with rounded worn edges. Two or three slabs show a simple
+spiral fossil shell pressed into the surface. A few pale flat chips and pebbles lie around the base. No
+metal, no crystals, no gems, no glow, no tools, no ground, no grass, no moss, no snow.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes, flat-shaded facets, limited palette
+(3 creams from beige shadow to warm white for the stone, 1 pale grey-yellow for the bedding lines and
+fossils, 1 slightly brighter cream for freshly broken faces), warm sunlight from the upper left, soft
+shading. Plain mid grey background so the pale stone stays readable, no scenery, no text, no labels, no
+watermark.
+
+Layout, five views of the SAME node in one wide row, same scale, whole object visible in each:
+1. front view (straight on, eye level),
+2. side view (rotated 90 degrees),
+3. view from above at 55 degrees, as the game camera sees it,
+4. the same node half quarried: the upper slabs are gone, the remaining lower slabs show fresh bright
+   broken faces with straight chisel-cut edges, and a few rough blocks and chips lie beside it,
+5. the node fully quarried: only a low flat base slab about 20 cm tall with a fresh pale top, surrounded
+   by small rubble and chips.
+```
+
+### ref_kamien_t2_piaskowiec: piaskowiec, węzeł kamienia T2
+Dołącz `biomy/11_biom_pustynia.jpg`. Druga sylwetka: ciepły, pasiasty ostaniec wygładzony wiatrem, węższy u dołu.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE mineable stone
+node from that world: a stylized fantasy sandstone outcrop (a place where building stone is quarried with a
+pickaxe) for a cozy fantasy MMO seen from a top-down 3/4 camera. It is the second-tier stone. The first-tier
+stone is a low staircase of flat pale cream limestone slabs, the ore nodes are rings of rough grey rock with
+metal chunks and the decorative boulders are plain grey lumps, so this one must have its own shape and
+colour and from above it must read instantly as a different, warmer building stone.
+
+The node: a wind-carved sandstone stack about 1.3 m wide and 1.2 m tall, like a tiny mesa or hoodoo: 4-5
+thick rounded layers piled on each other, narrower in the middle and wider at the top, so it looks like a
+stack of soft worn cushions or pancakes with a broad flat cap stone. The stone is banded in clear
+horizontal stripes of warm ochre, orange-tan and rusty red-brown, each layer a slightly different colour,
+with smooth wind-rounded edges and a few shallow grooves. One smaller two-layer stack leans beside the main
+one. A little pile of orange sand and a few rounded pebbles lie at the base. No metal, no crystals, no
+gems, no glow, no tools, no ground, no grass, no cactus, no snow.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes, flat-shaded facets, limited palette
+(1 pale sand, 2 ochre-oranges, 2 rusty red-browns for the bands, 1 brighter sand colour for freshly broken
+faces), warm sunlight from the upper left, soft shading. Plain light grey background, no scenery, no text,
+no labels, no watermark.
+
+Layout, five views of the SAME node in one wide row, same scale, whole object visible in each:
+1. front view (straight on, eye level),
+2. side view (rotated 90 degrees),
+3. view from above at 55 degrees, as the game camera sees it,
+4. the same node half quarried: the cap stone and the upper layers are gone, the stack is cut down to
+   half height with a fresh bright flat top showing the stripes, and two or three banded blocks lie beside it,
+5. the node fully quarried: only the lowest rounded layer about 20 cm tall with a fresh flat top, a pile of
+   orange sand and small banded rubble around it.
+```
+
+### ref_kamien_t3_granit: granit, węzeł kamienia T3
+Dołącz `biomy/12_biom_wyzyny.jpg`. Trzecia sylwetka: masywna, spękana bryła szaroróżowego granitu z prostymi szczelinami.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE mineable stone
+node from that world: a stylized fantasy granite outcrop (a place where hard building stone is quarried with
+a pickaxe) for a cozy fantasy MMO seen from a top-down 3/4 camera. It is the third-tier stone. The earlier
+stones are a low staircase of flat pale cream limestone slabs and a wind-rounded stack of striped orange
+sandstone, the ore nodes are rings of rough grey rock with metal chunks and the decorative boulders are
+plain grey lumps, so this one must have its own shape and colour and from above it must read instantly as a
+different, harder and heavier building stone.
+
+The node: one massive, heavy block of granite about 1.5 m wide and 1.1 m tall, like a giant rounded cube
+that has cracked into 4-5 big angular pieces along a few straight, deep, dark joints running vertically
+and horizontally, the pieces still fitting together like a broken loaf. The stone is medium grey with a
+clear pink-salmon tint, covered with big chunky speckles: dark grey-black flecks and small pale
+off-white flecks, a few of them glinting. The corners are bluntly rounded, the faces broad and flat. Two
+loose angular blocks of the same speckled stone lie at the base. No metal veins, no crystals, no gems, no
+glow, no tools, no ground, no grass, no moss, no snow.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes (speckles as a few big painted
+flecks, not fine noise), flat-shaded facets, limited palette (3 pink-greys from shadow to light for the
+stone, 1 dark grey-black and 1 off-white for the flecks, 1 near-black for the joints, 1 brighter pink-grey
+for freshly broken faces), warm sunlight from the upper left, soft shading. Plain light grey background,
+no scenery, no text, no labels, no watermark.
+
+Layout, five views of the SAME node in one wide row, same scale, whole object visible in each:
+1. front view (straight on, eye level),
+2. side view (rotated 90 degrees),
+3. view from above at 55 degrees, as the game camera sees it,
+4. the same node half quarried: the upper pieces have been split off along the joints, leaving a stepped
+   lower half with fresh bright flat faces and sharp straight edges, and two or three squared blocks beside it,
+5. the node fully quarried: only a low flat base about 20 cm tall with a fresh speckled top crossed by
+   two dark joints, with angular rubble and chips around it.
+```
+
+### ref_kamien_t4_bazalt: bazalt, węzeł kamienia T4
+Dołącz `biomy/13_biom_bagna.jpg`. Czwarta sylwetka: pęk ciemnych sześciokątnych słupów różnej wysokości.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE mineable stone
+node from that world: a stylized fantasy basalt outcrop (a place where dark volcanic building stone is
+quarried with a pickaxe) for a cozy fantasy MMO seen from a top-down 3/4 camera. It is the fourth-tier
+stone. The earlier stones are a low staircase of pale cream limestone slabs, a wind-rounded stack of
+striped orange sandstone and a massive cracked block of speckled pink-grey granite, the ore nodes are
+rings of rough grey rock with metal chunks and the decorative boulders are plain grey lumps, so this one
+must have its own shape and colour and from above it must read instantly as a different, rarer stone.
+
+The node: a tight cluster about 1.3 m wide and 1.4 m tall of 9-12 straight vertical basalt columns with
+regular six-sided cross-sections, standing shoulder to shoulder like organ pipes or a honeycomb, each a
+different height, tallest in the middle and stepping down toward the edges. Every column has a flat or
+slightly dished hexagonal top. The stone is dark charcoal grey with a cool blue tint, slightly lighter
+blue-grey on the flat tops, with thin black gaps between the columns and a few horizontal cracks where a
+column is segmented like stacked coins. Two short broken column pieces, like thick hexagonal drums, lie at
+the base. Seen from above the node looks like a patch of dark honeycomb. No metal, no crystals, no gems,
+no glow, no lava, no tools, no ground, no grass, no moss, no water, no snow.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes, flat-shaded facets, limited palette
+(3 blue-charcoals from near-black shadow to slate for the column sides, 1 lighter blue-grey for the tops,
+1 black for the gaps, 1 brighter slate for freshly broken faces), warm sunlight from the upper left, soft
+shading. Plain light grey background so the dark stone stays readable, no scenery, no text, no labels, no
+watermark.
+
+Layout, five views of the SAME node in one wide row, same scale, whole object visible in each:
+1. front view (straight on, eye level),
+2. side view (rotated 90 degrees),
+3. view from above at 55 degrees, as the game camera sees it,
+4. the same node half quarried: the tall middle columns are broken off low, so the cluster is about half
+   as tall with fresh lighter hexagonal tops, and three or four hexagonal drums lie beside it,
+5. the node fully quarried: only a low pavement of hexagonal column stumps 10-25 cm tall, like a small
+   piece of honeycomb floor, with a few broken drums and chips around it.
+```
+
+### ref_kamien_t5_marmur: marmur, węzeł kamienia T5
+Dołącz `biomy/12_biom_wyzyny.jpg`. Piąta sylwetka: ostre, gładko cięte białe bloki ze złoto-szarymi żyłami, jak mały kamieniołom.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE mineable stone
+node from that world: a stylized fantasy marble outcrop (a place where precious building stone for temples
+and palaces is quarried with a pickaxe) for a cozy fantasy MMO seen from a top-down 3/4 camera. It is the
+fifth-tier stone. The earlier stones are a low staircase of matte cream limestone slabs, a wind-rounded
+stack of striped orange sandstone, a massive cracked block of speckled pink-grey granite and a cluster of
+dark hexagonal basalt columns, the ore nodes are rings of rough grey rock with metal chunks and the
+decorative boulders are plain grey lumps, so this one must have its own shape and colour and from above
+it must read instantly as a different, clearly precious stone, and must not be confused with the limestone.
+
+The node: a proud outcrop about 1.4 m wide and 1.3 m tall made of 4-5 large, sharp-edged, crisply cut
+blocks of marble leaning against each other at slightly different angles, like tall tilted slabs and
+wedges with one pointed block rising highest, their faces broad, flat and smooth as if polished. The stone
+is cool pure white with a faint blue-grey shadow, glossy, and every block is crossed by bold flowing
+veins: thick blue-grey veins and thinner bright gold veins that run diagonally across the faces and
+continue from block to block. The outcrop stands on a low rough base of darker grey rock, so the white
+blocks seem to grow out of it. A few sharp white chips with gold flecks lie at the base. No metal chunks,
+no crystals, no gems, no glow, no sparkles, no tools, no ground, no grass, no moss, no snow.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes (veins as a few bold painted bands,
+not fine lines), flat-shaded facets, limited palette (3 cool whites from blue-grey shadow to pure white
+for the marble, 1 blue-grey and 1 gold for the veins, 2 dark greys for the base rock, 1 bright white for
+freshly broken faces), warm sunlight from the upper left, soft shading. Plain mid grey background so the
+white stone stays readable, no scenery, no text, no labels, no watermark.
+
+Layout, five views of the SAME node in one wide row, same scale, whole object visible in each:
+1. front view (straight on, eye level),
+2. side view (rotated 90 degrees),
+3. view from above at 55 degrees, as the game camera sees it,
+4. the same node half quarried: the tall blocks are cut off, leaving lower blocks with fresh, perfectly
+   flat, bright cut faces that show the veins, and two neatly squared veined blocks beside it,
+5. the node fully quarried: only the low dark grey base rock with a flat white veined marble floor about
+   15 cm tall on top of it, and small white chips with gold flecks around it.
+```
+
+### ref_kamien_t6_obsydian: obsydian, węzeł kamienia T6
+Dołącz `biomy/11_biom_pustynia.jpg`. Szósta sylwetka: wachlarz czarnych szklistych ostrzy z fioletowym połyskiem i żarzącymi się pęknięciami u podstawy.
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE mineable stone
+node from that world: a stylized fantasy obsidian outcrop (a place where legendary black volcanic glass is
+quarried with a pickaxe) for a cozy fantasy MMO seen from a top-down 3/4 camera. It is the sixth and
+highest tier stone. The earlier stones are a low staircase of cream limestone slabs, a wind-rounded stack
+of striped orange sandstone, a massive cracked block of speckled pink-grey granite, a cluster of dark
+blue-grey hexagonal basalt columns and sharp white marble blocks with gold veins, the ore nodes are rings
+of rough grey rock with metal chunks and the decorative boulders are plain grey lumps, so this one must
+have its own shape and colour and from above it must read instantly as the most precious stone of all,
+and must not be confused with the dark basalt columns.
+
+The node: a jagged crown about 1.4 m wide and 1.4 m tall of 7-9 huge, thin, blade-like shards of black
+volcanic glass that burst out of the ground from one point and fan outward and upward at different
+angles, like a frozen splash or a clump of giant broken knife blades, the tallest in the middle. Each
+shard is flat and wide with razor-sharp edges, a pointed or obliquely snapped tip and smooth curved
+shell-like fracture surfaces. The glass is deep glossy black with strong mirror-like highlights and a
+clear violet-purple and deep blue sheen along the edges and on the facets facing the light. The shards
+grow from a low mound of rough dark grey scorched rock, and in the cracks of that mound, right at the foot
+of the shards, a thin line of ember-orange light glows softly, like cooling lava under the glass. A few
+small sharp black splinters lie around. Only those cracks glow softly; no fire, no flames, no lava pool,
+no smoke, no sparks, no light rays, no crystals of other colours, no tools, no ground, no grass, no snow.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes, flat-shaded facets with crisp
+highlights, limited palette (2 blacks, 1 deep violet and 1 deep blue for the sheen, 1 pale lilac-white for
+the sharpest highlights, 2 dark scorched greys for the base rock, 1 ember orange for the glowing cracks),
+warm sunlight from the upper left, soft shading. Plain light grey background so the black glass stays
+readable, no scenery, no text, no labels, no watermark.
+
+Layout, five views of the SAME node in one wide row, same scale, whole object visible in each:
+1. front view (straight on, eye level),
+2. side view (rotated 90 degrees),
+3. view from above at 55 degrees, as the game camera sees it,
+4. the same node half quarried: the tall middle shards are snapped off low, leaving shorter shards on one
+   side and broken stumps with fresh glossy curved fracture faces, and three or four big black splinters
+   beside it; the ember cracks at the base are more exposed,
+5. the node fully quarried: only the low scorched rock mound with a ring of short jagged black stumps
+   5-20 cm tall and the softly glowing ember cracks between them, with small black splinters around it.
+```
+
 ## 4d. Zwierzęta T1–T6 (robione kodem w Blenderze, z kośćmi i animacjami, D-299)
 
 Drabinka: zając T1, jeleń T2, dzik T3, wilk T4, niedźwiedź T5, żubr T6. Każde zwierzę to **dwa obrazki**:
