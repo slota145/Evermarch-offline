@@ -6,14 +6,14 @@ Run headless:  blender -b -P tools/models/gen_held_items.py -- [out.glb] [--rend
 References: game/assets/icons/items/<kind>_t<N>.png (copper, iron, cobalt, silver, star iron,
 mythril; ornaments grow with the tier). One glb with one object per tool, named axe_t1 .. dagger_t6.
 
-Tool-socket space (the "Tool" bone of assets/characters/human.glb, see tools/models/prepare_tool.py):
+Tool-socket space (the place "hand" of CharacterModel.PLACES in the right fist of assets/characters/player.glb):
 the handle runs along +Y with the head at the +Y end, the working edge (axe blade, long pick point) looks
 along -Z, X is the flat side of the blade, the origin is the middle of the two-handed grip (one-handed tools
 like the sickle and swords: the middle of their grip; the bone lies in the right fist; blades point along +Y
 with the edges towards -Z / +Z). Off-hand items (left hand) use the same space mirrored by the game: the
 torch handle runs along +Y with the flame up; the shield and the book have the grip at the origin and are
-turned into place by CharacterModel.OFFHAND_FRAME. Shapes are built in metres and
-scaled by 1 / CHARACTER_HEIGHT on export (the character model is 1 unit tall in the file).
+turned into place by CharacterModel.PLACES. Shapes are built in metres and
+scaled by 1 / CHARACTER_HEIGHT on export (the first character model was 1 unit tall; the game scales them back).
 Flat shading, sRGB vertex colours in "Col", no UVs or textures. Faces with material index 1 use the
 material "Glow" (gems of the top tiers): the game makes them shine.
 """

@@ -16,12 +16,12 @@ Własne modele (nie z paczek):
 - `assets/animals/deer.glb`: jeleń, generator `tools/models/gen_animals.py` (referencja autora `concept-art/referencje/ref_zwierze_t2_jelen_a.jpg`, `_b.jpg`); szkielet i animacje z kodu jak u zająca (D-323).
 - `assets/models/ore_node.glb`: żyła rudy, generator `tools/models/gen_ore_node.py`.
 - `assets/models/held_items.glb`: siekiery, kilofy, sierpy, miecze, sztylety, noże do skórowania, tarcze, pochodnie, księgi, topory bojowe, młoty, włócznie, łuki i kusze T1–T6 w dłoniach postaci, generator `tools/models/gen_held_items.py`
-  (praca własna projektu, wzorowana na naszych ikonkach przedmiotów). Zastępują siekierę i kilof z Tripo w `human.glb`.
-- `assets/characters/human.glb`: postać gracza i agentów (ciało, zbroje płytowa, skórzana i materiałowa,
-  siekiera, kilof, animacje). Siatki i tekstury wygenerowane w Tripo z naszych rysunków koncepcyjnych na koncie
-  autora, dopasowane i zanimowane naszymi skryptami (`tools/models/`, opis w `tools/models/README.md`).
-  Animacja spoczynku to Breathing Idle z Mixamo (Adobe, darmowe do użycia w grach), przeniesiona na nasz
-  szkielet; w repo jest tylko wypieczony klip, nie plik z Mixamo.
+  (praca własna projektu, wzorowana na naszych ikonkach przedmiotów). Trzymane w miejscach z `CharacterModel.PLACES`.
+- `assets/characters/player.glb`: postać gracza, symulowanych graczy i bandytów (ciało, ubranie spodnie, zbroje
+  skórzana, płytowa i szata po cztery części, szkielet, 12 animacji). Praca własna projektu: zbudowana z kodu
+  `tools/models/gen_humanoids.py --only player --game` według naszych rysunków koncepcyjnych
+  (`concept-art/referencje/ref_humanoid_gracz_*.jpg`), animacje z `humanoid_clips.py`. Zastąpiła `human.glb`
+  (siatki z Tripo, klip spoczynku z Mixamo), którego w grze już nie ma.
 - Pałki wodne (trzcina na bagnach) budowane w kodzie: `SectorBuilder._cattail_mesh`.
 
 ## Tekstury gruntu (własne)

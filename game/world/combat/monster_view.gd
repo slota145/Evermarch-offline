@@ -378,7 +378,14 @@ func _add_model(m: Dictionary, u: Combatant) -> float:
 	_find(model)
 	if bool(m.get("vertex_colors", false)):
 		for mi in _model_meshes:
-			mi.material_override = _painted(str(m.get("tint", "")))
+			var armor := m.has("armor_tint") and Outfit.is_armor(mi.name)
+			mi.material_override = _painted(str(m.get("armor_tint" if armor else "tint", "")))
+	var held: Array = m.get("held", [])
+	if not held.is_empty(): # a weapon in the right fist of the player's model (CharacterModel.PLACES)
+		var sk := model.find_children("*", "Skeleton3D", true, false)
+		var mi := CharacterModel.attach(sk[0] as Skeleton3D, CharacterModel.HAND) if not sk.is_empty() else null
+		if mi:
+			mi.mesh = CharacterModel.item_mesh(Outfit.weapon_node(StringName(str(held[absi(hash(u.id)) % held.size()])), tier))
 	_anims = m.get("anims", {})
 	_special_strike = float(m.get("special_strike", 0.0))
 	_idle_extra = m.get("idle_extra", [])
@@ -438,7 +445,7 @@ static func preload_models() -> void:
 
 static func _scene(file: String) -> PackedScene:
 	if not _scenes.has(file):
-		_scenes[file] = load(MODEL_ROOT + file)
+		_scenes[file] = load((MODEL_ROOT + file).simplify_path())
 	return _scenes[file]
 
 

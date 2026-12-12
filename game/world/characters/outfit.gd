@@ -3,14 +3,16 @@ extends RefCounted
 ## What a character looks like: armor type worn per visible slot (head / chest / hands / feet ->
 ## plate | leather | cloth) and which animation fits an action. Pure data, no nodes.
 ##
-## Model nodes (assets/characters/human.glb, built by tools/models/build_character_asset.py) are
-## matched by name: "Armor__<slot>-<type>" is one armor piece, "Body__<slot>-<type>__..." is a piece of
-## skin hidden while any of the listed pieces is worn ("Body" alone is always shown).
+## Model nodes (assets/characters/player.glb, built by tools/models/gen_humanoids.py) are matched by name:
+## "<Slot>_<set>" is one armor piece (sets: leather, plate, robe = cloth), "Body" (head, hands, feet) and
+## "Undercloth" (shirt and trousers) are always shown, "Hair" unless something is worn on the head.
 
 const SLOTS: Array[StringName] = [&"head", &"chest", &"hands", &"feet"]
 const TYPES: Array[StringName] = [&"plate", &"leather", &"cloth"]
 ## Clips that repeat (the rest play once).
-const LOOPED: Array[StringName] = [&"idle", &"walk", &"run", &"gather", &"mine", &"woodcut"]
+const LOOPED: Array[StringName] = [&"idle", &"walk", &"run", &"gather", &"mine", &"woodcut", &"skin"]
+## Armor type of each set of pieces in the model.
+const SETS: Dictionary[String, StringName] = {"leather": &"leather", "plate": &"plate", "robe": &"cloth"}
 const STAFFS: Array[StringName] = [&"fire_staff", &"frost_staff", &"holy_staff", &"nature_staff"]
 ## Tools with a model in hand (assets/models/held_items.glb, tools/models/gen_held_items.py).
 const HELD_TOOLS: Array[StringName] = [&"axe", &"pickaxe", &"sickle", &"skinning_knife"]
@@ -69,19 +71,22 @@ static func for_agent(kind: StringName, tier: int, seed_text: String, bandit: bo
 	return out
 
 
-## Whether model node `node_name` is shown in `outfit`; null for nodes that are not body or armor.
+## Whether model node `node_name` is shown in `outfit`; null for nodes that are never shown (the bare
+## body under the clothes) or are not part of the character.
 static func shows(node_name: String, outfit: Dictionary) -> Variant:
-	var parts := node_name.split("__")
-	if parts[0] == "Armor" and parts.size() == 2:
-		var st := parts[1].split("-")
-		return st.size() == 2 and outfit.get(StringName(st[0]), &"") == StringName(st[1])
-	if parts[0] == "Body":
-		for i in range(1, parts.size()):
-			var st := parts[i].split("-")
-			if st.size() == 2 and outfit.get(StringName(st[0]), &"") == StringName(st[1]):
-				return false
-		return true
+	var parts := node_name.to_lower().split("_")
+	if parts.size() == 2 and StringName(parts[0]) in SLOTS and SETS.has(parts[1]):
+		return outfit.get(StringName(parts[0]), &"") == SETS[parts[1]]
+	match node_name:
+		"Body", "Undercloth": return true
+		"Hair": return not outfit.has(&"head")
 	return null
+
+
+## Whether model node `node_name` is a piece of armor (those can be tinted, see CharacterModel.set_armor_tint).
+static func is_armor(node_name: String) -> bool:
+	var parts := node_name.to_lower().split("_")
+	return parts.size() == 2 and StringName(parts[0]) in SLOTS and SETS.has(parts[1])
 
 
 ## Work animation and tool for gathering with `tool_type` (axe | pickaxe | sickle).
@@ -89,6 +94,7 @@ static func gather_clip(tool_type: StringName) -> StringName:
 	match tool_type:
 		&"axe": return &"woodcut"
 		&"pickaxe": return &"mine"
+		&"skinning_knife": return &"skin"
 	return &"gather"
 
 
@@ -133,8 +139,10 @@ static func drawn_place(node: StringName) -> StringName:
 	return DRAWN.get(StringName(String(node).get_slice("_t", 0)), &"")
 
 
-## Clip for using a skill with `weapon_type` (staffs cast, everything else swings).
+## Clip for using a skill with `weapon_type` (staffs cast, bows shoot, everything else swings).
 static func attack_clip(weapon_type: StringName) -> StringName:
+	if weapon_type == &"bow":
+		return &"bow"
 	return &"spell" if weapon_type in STAFFS else &"attack"
 
 

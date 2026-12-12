@@ -27,19 +27,29 @@ func test_every_armor_item_has_a_type_the_model_knows() -> void:
 
 
 func test_armor_piece_shows_only_when_that_type_is_worn() -> void:
-	var o := {&"chest": &"leather"}
-	assert_true(Outfit.shows("Armor__chest-leather", o))
-	assert_false(Outfit.shows("Armor__chest-plate", o))
-	assert_false(Outfit.shows("Armor__feet-leather", o))
-	assert_eq(Outfit.shows("Tool_Axe", o), null)
+	var o := {&"chest": &"leather", &"head": &"cloth"}
+	assert_true(Outfit.shows("Chest_leather", o))
+	assert_false(Outfit.shows("Chest_plate", o))
+	assert_false(Outfit.shows("Feet_leather", o))
+	assert_true(Outfit.shows("Head_robe", o))
+	assert_true(Outfit.is_armor("Head_robe"))
+	assert_false(Outfit.is_armor("Body"))
 
 
-func test_skin_hides_under_any_listed_piece() -> void:
-	var name := "Body__chest-cloth__chest-leather__chest-plate"
-	assert_true(Outfit.shows(name, {}))
-	assert_false(Outfit.shows(name, {&"chest": &"cloth"}))
-	assert_true(Outfit.shows(name, {&"feet": &"plate"}))
+func test_body_and_underclothes_always_show_hair_without_a_helmet() -> void:
 	assert_true(Outfit.shows("Body", {&"chest": &"plate", &"head": &"plate"}))
+	assert_true(Outfit.shows("Undercloth", {}))
+	assert_true(Outfit.shows("Hair", {&"chest": &"plate"}))
+	assert_false(Outfit.shows("Hair", {&"head": &"leather"}))
+	assert_eq(Outfit.shows("Skin", {}), null)
+	assert_eq(Outfit.shows("Shorts", {}), null)
+
+
+func test_clips_follow_the_tool_and_the_weapon() -> void:
+	assert_eq(Outfit.gather_clip(&"skinning_knife"), &"skin")
+	assert_eq(Outfit.attack_clip(&"bow"), &"bow")
+	assert_eq(Outfit.attack_clip(&"fire_staff"), &"spell")
+	assert_eq(Outfit.attack_clip(&"sword"), &"attack")
 
 
 func test_agent_outfit_is_stable_and_valid() -> void:

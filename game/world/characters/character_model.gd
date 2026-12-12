@@ -1,33 +1,39 @@
 class_name CharacterModel
 extends Node3D
-## Animated human from assets/characters/human.glb: shows the worn armor (Outfit), the tool or weapon
-## in hand, the weapon carried at the belt, and plays one clip at a time. The model faces +X and is 1 unit tall; this node turns it to face
-## -Z (Godot forward) and scales it to HEIGHT metres.
+## Animated human from assets/characters/player.glb (tools/models/gen_humanoids.py --only player --game):
+## shows the worn armor (Outfit), the tool or weapon in hand, the weapon carried at the belt, and plays one
+## clip at a time. The model is in metres, painted in vertex colours and faces +Z; this node turns it to
+## face -Z (Godot forward).
 
-const SCENE := preload("res://assets/characters/human.glb")
-## Tools and weapons per tier, one mesh each ("axe_t1", "sword_t3" ...), modelled in the space of the
-## "Tool" bone (tools/models/gen_held_items.py); the glTF export turned its Z-up into Y-up, this turns it back.
+const SCENE := preload("res://assets/characters/player.glb")
+## Tools and weapons per tier, one mesh each ("axe_t1", "sword_t3" ...), modelled in tool space: handle +Y,
+## working edge -Z, 1 unit = HEIGHT metres (tools/models/gen_held_items.py); the glTF export turned its Z-up
+## into Y-up, TOOL_SOCKET turns it back.
 const HELD_ITEMS := preload("res://assets/models/held_items.glb")
-const TOOL_BONE := "Tool"
 const TOOL_SOCKET := Basis(Vector3.RIGHT, PI / 2.0)
-## Places for items outside the right hand, in the skeleton's space at rest (model units, 1 = body height;
-## +X is forward, +Y up, -Z the character's left): [bone, grip centre, towards the tip, out of the flat side].
+## Places for held and carried items, in the skeleton's space at rest (metres, T-pose with the palms down;
+## +X is the character's left, +Y up, +Z forward): [bone, grip centre, towards the tip, out of the flat side].
+## The item's -Z (blade edge, axe bit, back of the bow) then looks along tip x side. In the fists the handle
+## runs forward and the working edge along the knuckles, as the clips expect (humanoid_rig.GRIP_AXIS,
+## edge_axis): the clips turn it away from the figure. A hanging arm turns "towards the shoulder" up.
 ## Weapons are carried at the belt (Outfit.CARRY); off-hand items go to the left arm in a fight and to the
 ## back or the belt outside it (Outfit.OFFHAND).
+const HAND := &"hand"
 const PLACES := {
-	&"belt_left": [&"Hip", Vector3(0.035, 0.585, -0.172), Vector3(-0.5, -0.85, -0.1), Vector3(0.0, 0.0, -1.0)],
-	&"belt_right": [&"Hip", Vector3(-0.05, 0.58, 0.17), Vector3(-0.2, -0.97, 0.08), Vector3(0.0, 0.0, 1.0)],
-	&"left_forearm": [&"L_Forearm", Vector3(-0.017, 0.644, -0.285), Vector3(-0.3, 0.65, 0.7), Vector3(0.0, 0.72, -0.69)],
-	&"left_hand": [&"L_Hand", Vector3(-0.022, 0.512, -0.333), Vector3(0.109, 0.935, 0.336), Vector3(-0.447, 0.509, -0.736)],
-	&"left_hand_flat": [&"L_Hand", Vector3(-0.022, 0.512, -0.333), Vector3(0.891, 0.328, -0.314), Vector3(-0.447, 0.509, -0.736)],
-	&"back": [&"Spine02", Vector3(-0.1, 0.70, 0.0), Vector3(0.0, 1.0, 0.0), Vector3(-1.0, 0.0, 0.0)],
-	&"back_weapon": [&"Spine02", Vector3(-0.13, 0.5, 0.12), Vector3(0.0, 0.85, -0.53), Vector3(-1.0, 0.0, 0.0)],
-	&"back_spear": [&"Spine02", Vector3(-0.13, 0.42, 0.1), Vector3(0.0, 0.94, -0.34), Vector3(-1.0, 0.0, 0.0)],
-	&"back_bow": [&"Spine02", Vector3(-0.13, 0.72, 0.0), Vector3(0.0, 0.9, -0.43), Vector3(-1.0, 0.0, 0.0)],
-	&"back_crossbow": [&"Spine02", Vector3(-0.15, 0.6, 0.0), Vector3(-1.0, 0.0, 0.0), Vector3(0.0, 0.0, 1.0)],
-	&"left_hand_bow": [&"L_Hand", Vector3(-0.022, 0.512, -0.333), Vector3(0.104, 0.84, 0.533), Vector3(0.485, -0.51, 0.71)],
-	&"right_hand_crossbow": [&"R_Hand", Vector3(-0.022, 0.512, 0.333), Vector3(0.004, 0.874, -0.486), Vector3(-0.351, 0.456, 0.818)],
-	&"belt_back": [&"Spine02", Vector3(-0.115, 0.56, 0.07), Vector3(0.0, 1.0, 0.0), Vector3(-1.0, 0.0, 0.0)],
+	&"hand": [&"hand_r", Vector3(-0.674, 1.366, -0.008), Vector3(0.0, 0.0, 1.0), Vector3(0.0, 1.0, 0.0)],
+	&"belt_left": [&"root", Vector3(0.2, 0.97, 0.03), Vector3(0.1, -0.85, -0.5), Vector3(1.0, 0.0, 0.0)],
+	&"belt_right": [&"root", Vector3(-0.2, 0.96, -0.03), Vector3(-0.08, -0.97, -0.2), Vector3(-1.0, 0.0, 0.0)],
+	&"left_forearm": [&"arm_lower_l", Vector3(0.5, 1.46, -0.01), Vector3(-1.0, 0.0, 0.0), Vector3(0.0, 1.0, 0.0)],
+	&"left_hand": [&"hand_l", Vector3(0.674, 1.366, -0.008), Vector3(-0.7, 0.3, 0.64), Vector3(0.0, 1.0, 0.0)],
+	&"left_hand_flat": [&"hand_l", Vector3(0.674, 1.366, -0.008), Vector3(0.0, 0.0, 1.0), Vector3(0.0, 1.0, 0.0)],
+	&"back": [&"chest", Vector3(0.0, 1.27, -0.2), Vector3(0.0, 1.0, 0.0), Vector3(0.0, 0.0, -1.0)],
+	&"back_weapon": [&"chest", Vector3(-0.2, 0.98, -0.21), Vector3(0.53, 0.85, 0.0), Vector3(0.0, 0.0, -1.0)],
+	&"back_spear": [&"chest", Vector3(-0.18, 0.8, -0.2), Vector3(0.34, 0.94, 0.0), Vector3(0.0, 0.0, -1.0)],
+	&"back_bow": [&"chest", Vector3(0.0, 1.3, -0.2), Vector3(0.43, 0.9, 0.0), Vector3(0.0, 0.0, -1.0)],
+	&"back_crossbow": [&"chest", Vector3(0.0, 1.12, -0.22), Vector3(0.0, 0.0, -1.0), Vector3(-1.0, 0.0, 0.0)],
+	&"left_hand_bow": [&"hand_l", Vector3(0.674, 1.366, -0.008), Vector3(0.0, 0.0, 1.0), Vector3(0.0, -1.0, 0.0)],
+	&"right_hand_crossbow": [&"hand_r", Vector3(-0.674, 1.366, -0.008), Vector3(1.0, 0.0, 0.0), Vector3(0.0, 1.0, 0.0)],
+	&"belt_back": [&"chest", Vector3(-0.12, 1.0, -0.19), Vector3(0.0, 1.0, 0.0), Vector3(0.0, 0.0, -1.0)],
 }
 const HEIGHT := 1.8
 ## Locomotion clips are played faster or slower to match the speed (m/s at speed_scale 1).
@@ -48,6 +54,7 @@ var _offhand_drawn: bool = false
 var _hand_name: StringName = &""
 var _carried: Dictionary[StringName, MeshInstance3D] = {}
 var _outfit: Dictionary = {}
+var _armor_tint: String = ""
 var _draw_distance: float = 0.0
 var _shadows: bool = true
 ## Tool meshes by name with game materials, shared by all characters.
@@ -56,8 +63,7 @@ static var _tool_meshes: Dictionary[StringName, Mesh] = {}
 
 func _ready() -> void:
 	var model := SCENE.instantiate() as Node3D
-	model.rotation.y = PI / 2.0
-	model.scale = Vector3.ONE * HEIGHT
+	model.rotation.y = PI
 	add_child(model)
 	_collect(model)
 	if _anim:
@@ -75,7 +81,7 @@ func _collect(n: Node) -> void:
 	elif n is Skeleton3D and _skeleton == null:
 		_skeleton = n
 	elif n is MeshInstance3D:
-		if n.name.begins_with("Tool_"): # old tools baked into the character, replaced by HELD_TOOLS
+		if Outfit.shows(n.name, {}) == null: # the bare body under the clothes is never seen
 			n.queue_free()
 			return
 		_meshes.append(n)
@@ -89,6 +95,26 @@ func set_outfit(outfit: Dictionary) -> void:
 		var s: Variant = Outfit.shows(m.name, _outfit)
 		if s != null:
 			m.visible = s
+		m.material_override = paint(_armor_tint if Outfit.is_armor(m.name) else "")
+
+
+## Colour (hex) the armor pieces are multiplied by ("" = as painted): bandits wear theirs blackened.
+func set_armor_tint(tint: String) -> void:
+	_armor_tint = tint
+	set_outfit(_outfit)
+
+
+## One material per tint for everything painted in vertex colours by tools/models/gen_humanoids.py.
+static func paint(tint: String = "") -> Material:
+	var key := StringName("body" + tint)
+	if not _tool_mats.has(key):
+		var m := StandardMaterial3D.new()
+		m.vertex_color_use_as_albedo = true
+		m.roughness = 0.95
+		if tint != "":
+			m.albedo_color = Color(tint)
+		_tool_mats[key] = m
+	return _tool_mats[key]
 
 
 ## Shows one tool in the right hand (Outfit.tool_node, e.g. "axe_t3") or none (&""); the tool takes the
@@ -164,23 +190,32 @@ func _set_fire(mi: MeshInstance3D, node: StringName) -> void:
 func _carry_mesh(slot: StringName) -> MeshInstance3D:
 	if _carried.has(slot):
 		return _carried[slot]
-	if not PLACES.has(slot):
+	var mi := attach(_skeleton, slot)
+	if mi == null:
+		return null
+	_apply_draw(mi)
+	_carried[slot] = mi
+	return mi
+
+
+## An empty mesh holder at PLACES[slot] on `skeleton` (any skeleton of the player model: bandit monsters
+## use it too), or null when the place or its bone is missing.
+static func attach(skeleton: Skeleton3D, slot: StringName) -> MeshInstance3D:
+	if skeleton == null or not PLACES.has(slot):
 		return null
 	var d: Array = PLACES[slot]
-	var bi := _skeleton.find_bone(String(d[0])) if _skeleton else -1
+	var bi := skeleton.find_bone(String(d[0]))
 	if bi < 0:
 		return null
 	var tip := (d[2] as Vector3).normalized()
 	var side := ((d[3] as Vector3) - tip * (d[3] as Vector3).dot(tip)).normalized()
-	var want := Transform3D(Basis(side, tip, side.cross(tip)), d[1]) * Transform3D(TOOL_SOCKET, Vector3.ZERO)
+	var want := Transform3D(Basis(side, tip, side.cross(tip)), d[1]) * Transform3D(TOOL_SOCKET.scaled(Vector3.ONE * HEIGHT), Vector3.ZERO)
 	var socket := BoneAttachment3D.new()
 	socket.bone_name = String(d[0])
-	_skeleton.add_child(socket)
+	skeleton.add_child(socket)
 	var mi := MeshInstance3D.new()
-	mi.transform = _skeleton.get_bone_global_rest(bi).affine_inverse() * want
+	mi.transform = skeleton.get_bone_global_rest(bi).affine_inverse() * want
 	socket.add_child(mi)
-	_apply_draw(mi)
-	_carried[slot] = mi
 	return mi
 
 
@@ -194,14 +229,9 @@ func _show_in_hand(node: StringName) -> void:
 			_tool.visible = false
 		return
 	if _tool == null:
-		if _skeleton == null or _skeleton.find_bone(TOOL_BONE) < 0:
+		_tool = attach(_skeleton, HAND)
+		if _tool == null:
 			return
-		var socket := BoneAttachment3D.new()
-		socket.bone_name = TOOL_BONE
-		_skeleton.add_child(socket)
-		_tool = MeshInstance3D.new()
-		_tool.transform = Transform3D(TOOL_SOCKET, Vector3.ZERO)
-		socket.add_child(_tool)
 		_apply_draw(_tool)
 	_tool.mesh = mesh
 	_tool.visible = true

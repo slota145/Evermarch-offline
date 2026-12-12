@@ -39,6 +39,8 @@ func setup(a: Agent, look: PlayerCharacter = null, is_bandit: bool = false) -> v
 		model.set_outfit(Outfit.from_equipment(look.equipment, look.equipment.data))
 	else:
 		model.set_outfit(Outfit.for_agent(a.kind, a.tier, String(a.id), bandit))
+		if bandit: # black armor, like the bandit monsters (data/visuals.json monster_models.bandit)
+			model.set_armor_tint(str((MonsterView.models.get("bandit", {}) as Dictionary).get("armor_tint", "")))
 	var shape := CapsuleShape3D.new()
 	shape.radius = 0.4
 	shape.height = 1.8
