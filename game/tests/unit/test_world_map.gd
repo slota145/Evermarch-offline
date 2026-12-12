@@ -177,6 +177,42 @@ func test_route_goes_around_water_and_through_the_gate() -> void:
 	assert_true(through, "leaves through the gate")
 
 
+func test_stone_and_ore_lie_only_by_cliffs_and_big_rocks() -> void:
+	var w := _generated()
+	var sites: Array[Vector2] = []
+	for list: PackedFloat32Array in w.rock_sites.values():
+		for k in range(0, list.size(), 5):
+			var at := Vector3(list[k], 0, list[k + 1])
+			sites.append(Vector2(at.x, at.z))
+			assert_true(w.map.is_walkable(at), "a formation stands on open ground")
+			assert_false(w.map.rock_within(at, 12.0), "formations fill ground away from cliffs")
+			assert_true(w.map.road_distance(Vector2(at.x, at.z)) > 8.0 and w.map.city_distance(at) > 55.0, "clear of roads and cities")
+	assert_true(sites.size() >= 20, "formations: %d" % sites.size())
+	var deposits := 0
+	var loose := 0
+	var by_site := 0
+	for n: ResourceNodeState in w.nodes.values():
+		var kind := String(n.def.id).get_slice("_t", 0)
+		var p := Vector2(n.position.x, n.position.z)
+		var at_site := false
+		for s in sites:
+			if s.distance_to(p) < 9.0:
+				at_site = true
+				break
+		if kind != "rock" and kind != "ore":
+			assert_false(at_site and sites.any(func(s: Vector2) -> bool: return s.distance_to(p) < 3.0), "nothing grows inside a formation")
+			continue
+		deposits += 1
+		if at_site:
+			by_site += 1
+		elif not w.map.rock_within(n.position, 4.5): # the generator's own reach (world.json cliff_reach)
+			loose += 1
+	assert_true(deposits > 3000, "deposits: %d" % deposits)
+	assert_eq(loose, 0, "every deposit is by a cliff or a big rock")
+	assert_true(by_site >= sites.size() * 3, "formations carry deposits: %d" % by_site)
+	assert_true(w.rock_ground.size() > 50, "rocky ground is marked for the terrain")
+
+
 func test_world_gen_places_nodes_by_biome_and_distance() -> void:
 	var w := _generated()
 	assert_true(w.nodes.size() > 1200, "nodes: %d" % w.nodes.size())

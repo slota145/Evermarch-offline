@@ -63,6 +63,12 @@ var map: WorldMap
 var sector_nodes: Dictionary = {}
 ## Node uids per chunk (Vector2i -> PackedStringArray): what the streamer shows with a chunk.
 var chunk_nodes: Dictionary = {}
+## Big rock formations placed by WorldGen in rock-rich ground far from cliffs, per chunk
+## (Vector2i -> PackedFloat32Array of x, z, yaw, model index, scale). Deposits sit around them.
+var rock_sites: Dictionary = {}
+## Rocky ground patches per chunk (Vector2i -> PackedFloat32Array of x, z, radius):
+## under formations and stone / ore deposits. Read by the terrain builder.
+var rock_ground: Dictionary = {}
 ## Monster camps in the wilds (WorldGen): {monster, tier, pos, count, wild}.
 var wild_camps: Array[Dictionary] = []
 ## Dropped bags: {id, pos, items (id -> count), owner, expires}.

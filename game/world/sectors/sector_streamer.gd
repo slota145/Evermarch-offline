@@ -49,7 +49,7 @@ func load_around_now(pos: Vector3) -> void:
 			_tasks.erase(s)
 		var data: Dictionary = _take_result(s)
 		if data.is_empty():
-			data = SectorBuilder.compute(world.map, world.zones, s, _decor_colors, world.seed_value)
+			data = SectorBuilder.compute(world.map, world.zones, s, _decor_colors, world.seed_value, SectorBuilder.chunk_extras(world, s))
 		_add(s, data)
 	_add_pending_views(1 << 30)
 
@@ -116,8 +116,9 @@ func _start(s: Vector2i) -> void:
 	var zones := world.zones
 	var colors := _decor_colors
 	var seed_value := world.seed_value
+	var extras := SectorBuilder.chunk_extras(world, s)
 	_tasks[s] = WorkerThreadPool.add_task(func() -> void:
-		var data := SectorBuilder.compute(map, zones, s, colors, seed_value)
+		var data := SectorBuilder.compute(map, zones, s, colors, seed_value, extras)
 		_mutex.lock()
 		_results[s] = data
 		_mutex.unlock())

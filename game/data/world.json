@@ -65,7 +65,20 @@
   "tier_variety": 0.2,
   "min_spacing": 3.4,
   "city_margin": 5,
-  "road_margin": 3
+  "road_margin": 3,
+  "_rock": "Stone and ore (rock_kinds) only by rock: along cliffs (within cliff_reach m) and around big rock formations the world sets in open ground (formation_*: per sector at most, metres apart, metres from cliffs, model scale, footprint radius per big_rock model, deposits per formation).",
+  "rock_kinds": ["rock", "ore"],
+  "cliff_reach": 4.5,
+  "deposit_ground": 3.2,
+  "formations_per_sector": 14,
+  "formation_spacing": 46,
+  "formation_cliff_gap": 20,
+  "formation_edge": 14,
+  "formation_scale": [1.4, 1.9],
+  "formation_radius": [1.8, 1.8, 1.9, 1.8, 2.3, 2.4, 2.3, 2.4, 2.6, 2.5],
+  "formation_ground": 4.5,
+  "formation_nodes": [4, 7],
+  "formation_max_nodes": 12
  },
  "camps": {
   "per_sector": [

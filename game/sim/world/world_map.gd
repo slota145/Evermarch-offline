@@ -584,6 +584,28 @@ func cell_open(p: Vector3) -> bool:
 	return _astar.is_in_boundsv(c) and not _astar.is_point_solid(c)
 
 
+## Path grid cell of a point and whether a cell is closed (rock, cliff, water, city).
+func cell_of(p: Vector3) -> Vector2i:
+	return _cell_of(p)
+
+
+func cell_solid(c: Vector2i) -> bool:
+	_ensure_grid()
+	return not _astar.is_in_boundsv(c) or _astar.is_point_solid(c)
+
+
+## Whether rock (a cliff or a mountain flank, not water) lies within `reach` metres.
+func rock_within(pos: Vector3, reach: float) -> bool:
+	for ring in 2:
+		var r := reach * (0.55 + 0.45 * ring)
+		for k in 8:
+			var a := k * TAU / 8.0 + ring * 0.39
+			var s := sample(pos.x + cos(a) * r, pos.z + sin(a) * r)
+			if s.y >= 0.5 and s.z < 0.15:
+				return true
+	return false
+
+
 func _ensure_grid() -> void:
 	if _astar:
 		return

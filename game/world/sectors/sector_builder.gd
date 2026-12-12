@@ -11,6 +11,8 @@ const COLOR_STEP := 2.5
 ## Slopes steeper than this turn to rock (cliff faces).
 const ROCK_SLOPE := Vector2(0.55, 1.0)
 const CLIFF := Color("8f8470")
+## Ground under big rock formations and stone / ore deposits.
+const ROCKY_GROUND := Color("77736b")
 const MUD := Color("7a6a48")
 const ROAD := Color("7d6644")
 ## Ground detail textures (terrain shader layers), in the order of the weights
@@ -57,6 +59,8 @@ const CLIFF_EDGE_SHIFT := 0.5
 const WATER := Color(0.22, 0.42, 0.62, 0.82)
 const ZONE_MIX := {&"blue": 0.03, &"yellow": 0.06, &"red": 0.08, &"black": 0.32}
 const DECOR_MAX := 600
+## Bucket size (m) for the rocky ground patches of a chunk.
+const PATCH_CELL := 8.0
 ## Decor meshes are centred: lift each kind so it stands on the ground.
 ## Decor kinds drawn as several meshes (same transforms).
 const DECOR_PARTS := {"oak": ["oak_trunk", "oak_crown"], "dead_tree": ["dead_tree"]}
@@ -90,8 +94,38 @@ static func base_kind(part: String) -> String:
 
 
 ## Pure: everything needed to build sector `s` (safe on a worker thread).
-static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Dictionary, seed_value: int) -> Dictionary:
+## What the simulation placed in chunk `s` that shapes its looks: big rock formations
+## ("sites": x, z, yaw, model, scale) and rocky ground patches ("ground": x, z, radius).
+static func chunk_extras(world: WorldState, s: Vector2i) -> Dictionary:
+	return {"sites": world.rock_sites.get(s, PackedFloat32Array()), "ground": world.rock_ground.get(s, PackedFloat32Array())}
+
+
+## Rocky ground (0-1) at a point from the patches bucketed in `cells` (ragged edges).
+static func _patch_weight(map: WorldMap, ground: PackedFloat32Array, cells: Dictionary, origin: Vector2, x: float, z: float) -> float:
+	var key := int((z - origin.y) / PATCH_CELL) * 1024 + int((x - origin.x) / PATCH_CELL)
+	if not cells.has(key):
+		return 0.0
+	var best := 0.0
+	for k: int in cells[key]:
+		var r := ground[k + 2]
+		var d := Vector2(x - ground[k], z - ground[k + 1]).length()
+		if d < r:
+			best = maxf(best, 1.0 - smoothstep(r * 0.45, r, d + map.patch_noise(x * 2.3, z * 2.3) * r * 0.3))
+	return best
+
+
+static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Dictionary, seed_value: int, extras: Dictionary = {}) -> Dictionary:
 	var rect := map.chunk_rect(s)
+	var ground: PackedFloat32Array = extras.get("ground", PackedFloat32Array())
+	var sites: PackedFloat32Array = extras.get("sites", PackedFloat32Array())
+	var patch_cells := {}
+	for k in range(0, ground.size(), 3):
+		var r := ground[k + 2]
+		for cz in range(maxi(0, int((ground[k + 1] - r - rect.position.y) / PATCH_CELL)), int((ground[k + 1] + r - rect.position.y) / PATCH_CELL) + 1):
+			for cx in range(maxi(0, int((ground[k] - r - rect.position.x) / PATCH_CELL)), int((ground[k] + r - rect.position.x) / PATCH_CELL) + 1):
+				var in_cell: PackedInt32Array = patch_cells.get(cz * 1024 + cx, PackedInt32Array())
+				in_cell.append(k)
+				patch_cells[cz * 1024 + cx] = in_cell
 	var n := int(map.chunk_size / STEP) + 1
 	var heights := PackedFloat32Array()
 	var colors := PackedColorArray()
@@ -202,6 +236,12 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 				rock = maxf(smoothstep(ROCK_SLOPE.x, ROCK_SLOPE.y, slope), smoothstep(0.2, 0.6, rocky[j * n + i]))
 				if rock > 0.0:
 					c = c.lerp(CLIFF.darkened(0.08 * fposmod(h, 3.0)), rock * 0.85)
+				if not patch_cells.is_empty():
+					# Bare stone under big rocks and deposits.
+					var bare := _patch_weight(map, ground, patch_cells, rect.position, rect.position.x + i * STEP, rect.position.y + j * STEP)
+					if bare > 0.0:
+						c = c.lerp(ROCKY_GROUND, bare * 0.9)
+						rock = maxf(rock, bare)
 			colors[j * n + i] = c
 			var a := (cj * cn + ci) * lc
 			var b := a + cn * lc
@@ -308,6 +348,13 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 				y = map.height_at(x, z)
 			if map.biome_id_at(p) != str(biome.get("id", "")):
 				continue # keep decor true to the local biome near borders
+			var in_rock := false
+			for q in range(0, sites.size(), 5):
+				if absf(sites[q] - x) < 6.0 and absf(sites[q + 1] - z) < 6.0:
+					in_rock = true
+					break
+			if in_rock:
+				continue
 			var sc := rng.randf_range(0.75, 1.3) * model_scale
 			var sy := 1.0 if on_water else rng.randf_range(0.85, 1.2)
 			var basis := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sc, sc * sy, sc))
@@ -323,6 +370,19 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 		else:
 			for v in variants:
 				decor["%s#%d" % [kind, v]] = lists[v]
+	# Big rock formations of the simulation (deposits sit around them).
+	var site_kind := "big_rock"
+	for kind: String in wanted:
+		if kind.begins_with("big_rock"):
+			site_kind = kind
+	var site_model: Dictionary = decor_models.get(site_kind, {})
+	var site_variants := maxi(1, (site_model.get("models", []) as Array).size())
+	for q in range(0, sites.size(), 5):
+		var size := sites[q + 4]
+		var y := map.height_at(sites[q], sites[q + 1])
+		_add_decor(decor, "%s#%d" % [site_kind, int(sites[q + 3]) % site_variants],
+			Transform3D(Basis(Vector3.UP, sites[q + 2]).scaled(Vector3.ONE * size), Vector3(sites[q], y, sites[q + 1])))
+		solids.append_array([sites[q], y, sites[q + 1], float(site_model.get("collide", 1.6)) * size])
 	var fence_solids := PackedFloat32Array()
 	_fences(map, rect, seed_value, decor, fence_solids)
 	_signposts(map, rect, seed_value, decor, solids)
