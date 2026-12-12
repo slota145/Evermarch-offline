@@ -296,7 +296,7 @@ Zbroja na arkuszu w innej pozie niż model (D-335): uruchom `gen_humanoids.py ..
 
 Części narysowane osobno (D-336): `--posed` porównuje też hełm, rękawicę i but z arkuszem „same elementy” (tylko kształt, bo każda część ma własną skalę). Opaski na ręce (`band`) obejmują tylko istniejące pierścienie ręki: dwie sąsiednie opaski muszą zachodzić na wspólny pierścień, inaczej zostaje dziura; zbyt krótka opaska wywraca generator.
 
-Kształty zbroi do ponownego użycia (D-337): `visor`, `neck_guard`, `ear_flaps` w `gen_humanoids.py` zwracają części do `pieces`. Nowy kształt głowy oglądaj na `--heads` w osobnym przebiegu (razem z `--posed` render głów się nie robi). Płyta odsunięta od głowy wygląda jak osobna deseczka: nauszniki trzymaj 3–4 px od powierzchni głowy.
+Kształty zbroi do ponownego użycia (D-338): `visor`, `neck_guard`, `ear_flaps` w `gen_humanoids.py` zwracają części do `pieces`. Nowy kształt głowy oglądaj na `--heads` w osobnym przebiegu (razem z `--posed` render głów się nie robi). Płyta odsunięta od głowy wygląda jak osobna deseczka: nauszniki trzymaj 3–4 px od powierzchni głowy.
 
 ## 6. Po wszystkim
 

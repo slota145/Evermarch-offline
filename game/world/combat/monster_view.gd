@@ -44,6 +44,9 @@ var _last_pos: Vector3
 var _speed: float = 0.0
 var _hit_anim: float = 0.0
 var _swing_anim: float = 0.0
+var _special_anim: float = 0.0
+var _was_casting: bool = false
+var _special_strike: float = 0.0
 ## Seconds since it died while this view watched (-1: alive, or was dead from the start).
 var _dead_for: float = -1.0
 var _seen_alive: bool = false
@@ -144,6 +147,18 @@ func swing() -> void:
 		_swing_anim = _anim.get_animation(clip).length
 
 
+## A skill with a cast time starts: the special clip (wind-up, blow, recovery) plays once,
+## at the speed that lands its blow (`special_strike` seconds into the clip) when the cast ends.
+func _start_special(cast_left: float) -> void:
+	var clip := str(_anims.get("special", ""))
+	if clip == "" or _special_strike <= 0.0 or not _anim.has_animation(clip):
+		return
+	var rate := _special_strike / cast_left
+	_special_anim = _anim.get_animation(clip).length / rate
+	_anim.play(clip, 0.1, rate)
+	_anim.seek(0.0)
+
+
 static func _flash_overlay() -> Material:
 	if not _keep.has("flash"):
 		var m := StandardMaterial3D.new()
@@ -163,7 +178,14 @@ func _animate(delta: float) -> void:
 		_speed = lerpf(_speed, moved / delta, minf(1.0, delta * 6.0))
 	_hit_anim -= delta
 	_swing_anim -= delta
-	if unit.casting_until > GameClock.sim_time or _swing_anim > 0.0:
+	_special_anim -= delta
+	var cast_left := unit.casting_until - GameClock.sim_time
+	if cast_left > 0.0 and not _was_casting:
+		_start_special(cast_left)
+	_was_casting = cast_left > 0.0
+	if _special_anim > 0.0:
+		pass
+	elif cast_left > 0.0 or _swing_anim > 0.0:
 		_play("attack", 0.1)
 	elif _hit_anim > 0.0 and _speed < 0.5:
 		_play("hit", 0.1)
@@ -304,6 +326,7 @@ func _add_model(m: Dictionary, u: Combatant) -> float:
 		for mi in _model_meshes:
 			mi.material_override = _painted(str(m.get("tint", "")))
 	_anims = m.get("anims", {})
+	_special_strike = float(m.get("special_strike", 0.0))
 	_last_pos = u.position
 	_play("idle")
 	var aabb := AABB()
