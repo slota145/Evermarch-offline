@@ -1939,7 +1939,10 @@ def main():
             arm = humanoid_rig.rig(name.capitalize(), pts)
             loose = spec.get("loose", {})
             humanoid_rig.attach(arm, parts["body"], ga.BONES, pts)  # alone at first: the feet are set on the ground by the body
-            actions = animal_rig.animate(arm, clips)
+            speeds = ga.game_speeds(name)  # the game's run and walk, model metres a second
+            actions = animal_rig.animate(arm, clips, speeds)
+            for clip, (slide, high) in humanoid_rig.slip(arm, actions, clips, speeds).items():
+                print("%-10s %s at %.2f m/s: toe slides %.1f cm, hangs up to %.1f cm above its place" % (name, clip, speeds[clip], 100 * slide, 100 * high))
             for piece, o in parts.items():
                 if piece != "body":
                     humanoid_rig.attach(arm, o, ga.BONES, pts, loose=loose.get("share", 0.0) if piece in loose.get("pieces", []) else 0.0,
@@ -1965,6 +1968,8 @@ def main():
                 animal_rig.render_sheet(ANIMS, whole, arm, actions, clips)
                 animal_rig.render_sheet(ANIMS.replace(".png", "_front.png"), whole, arm, actions, clips,
                                         view=Matrix.Rotation(math.radians(-35), 4, "Z"))
+                for clip, speed in speeds.items():
+                    animal_rig.render_travel(ANIMS.replace(".png", "_%s_travel.png" % clip), whole, arm, actions[clip], True, speed)
             if ANIMS or MOVIE:
                 bpy.data.objects.remove(whole)
         for label, (key, names) in spec["sets"].items():
