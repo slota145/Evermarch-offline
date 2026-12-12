@@ -1624,6 +1624,99 @@ Same flat-shaded low-poly hand-painted look, warm sunlight from the upper left. 
 background, no ground, no scenery, no text, no labels, no numbers, no arrows, no watermark.
 ```
 
+## 4f. Humanoidy i pancerze (próba narzędzia `gen_animals.py` na postaci dwunożnej)
+
+Cel wyglądu: czytelna, dobrze zbudowana bryła z dużych płaskich ścianek i prostych stref koloru (bez
+skomplikowanych tekstur), pancerz jako grube warstwy nałożone na ciało. Każda postać to **trzy obrazki**:
+arkusz A (postać w ekwipunku z pięciu stron, poza T), arkusz B (to samo ciało **bez ekwipunku**, żeby
+narzędzie zmierzyło osobno ciało i grubość pancerza) i arkusz C (zbliżenia i części pancerza osobno).
+Poza T (ręce poziomo w bok) jest celowa: w rzucie z boku ręka nie zasłania wtedy tułowia.
+Do promptu A dołącz `biomy/15_biom_las.jpg` (styl), do B i C **gotowy arkusz A**. Prompty są samodzielne.
+
+### ref_humanoid_goblin: goblin, pierwszy humanoid (próba)
+Arkusz A (dołącz `biomy/15_biom_las.jpg`):
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE character
+from that world: a stylized goblin raider (a small, wiry enemy that attacks in groups) for a cozy fantasy
+MMO seen from a top-down 3/4 camera. It must be recognisable at once by its silhouette alone, also when
+seen small from above.
+
+The character: about 1.2 m tall, two thirds the height of a human. Big head (a quarter of the total
+height), very long pointed ears sticking out sideways and slightly back, long hooked nose, heavy brow,
+small yellow eyes, wide mouth with two short lower tusks, bald head. Thin neck, narrow shoulders, long
+arms with big hands (three fingers and a thumb), small pot belly, short bowed legs, big bare feet with
+three toes. Olive green skin.
+Equipment, simple and built from thick chunky pieces: a boiled-leather skull cap with an iron rim, two
+round iron shoulder plates (the same on both shoulders), a sleeveless brown leather jerkin, a wide belt
+with a big square iron buckle, a ragged red-brown loincloth hanging from the belt at the front and at the
+back, leather bracers on both forearms, cloth wraps around both shins. No weapon, empty open hands.
+
+Pose, identical in every view: a neutral T-pose for 3D rigging. The character stands upright and straight
+(not hunched), feet flat on the ground and shoulder width apart so the legs do not touch, both arms
+stretched out horizontally to the sides at shoulder height with straight elbows, palms down, fingers
+straight and slightly spread, head level and looking straight ahead, mouth closed. Perfectly symmetrical
+left and right. No action, no weapon, no turned head, no bent knees.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes, slightly exaggerated proportions,
+big flat-shaded facets, armour as thick separate layers that clearly sit on top of the body with visible
+edges and steps between the layers, no fine texture, no patterns, no stitches, no rivets smaller than a
+fingertip, no gradients, limited palette (2 olive greens for the skin, 2 browns for leather, 1 dark iron
+grey, 1 red-brown for cloth, 1 bone white for tusks and nails, 1 yellow for the eyes), warm sunlight
+from the upper left, soft shading. Plain mid grey background, no ground, no grass, no scenery, no
+shadows on the floor, no text, no labels, no watermark, no other characters.
+
+Layout, five views of the SAME character in one wide row, same scale, whole character visible in each
+including both outstretched arms, flat orthographic views without perspective distortion:
+1. front view (straight on, eye level),
+2. left side view (exact profile, facing left; the outstretched arm points at the viewer),
+3. back view (straight from behind, eye level),
+4. top view (straight down from above, head in the middle, face towards the bottom of the picture),
+5. view from above at 55 degrees, as the game camera sees it, the character turned three-quarters.
+```
+Arkusz B (dołącz gotowy `ref_humanoid_goblin_a.jpg`):
+```
+The attached image is a model reference sheet of a stylized low-poly goblin in a T-pose. Create a second
+sheet of EXACTLY the same goblin with ALL equipment removed: no cap, no shoulder plates, no jerkin, no
+belt, no bracers, no shin wraps; only the bare olive green body in a small plain dark-brown loincloth.
+The same body, proportions, head, ears, facets, colours, pose and art style. Do not redesign anything.
+
+Pose, identical in every view: the same neutral T-pose, upright, feet shoulder width apart, both arms
+stretched out horizontally with straight elbows, palms down, head level, mouth closed, perfectly
+symmetrical.
+
+Layout, four views of the SAME body in one wide row, same scale as each other, whole body visible in
+each including both outstretched arms, flat orthographic views without perspective distortion:
+1. front view (straight on, eye level),
+2. left side view (exact profile, facing left),
+3. back view (straight from behind, eye level),
+4. top view (straight down from above, head in the middle, face towards the bottom of the picture).
+
+Same flat-shaded low-poly hand-painted look, warm sunlight from the upper left. Plain mid grey
+background, no ground, no scenery, no shadows on the floor, no text, no labels, no watermark.
+```
+Arkusz C (dołącz gotowy `ref_humanoid_goblin_a.jpg`):
+```
+The attached image is a model reference sheet of a stylized low-poly goblin. Create a third sheet with
+close-up detail views of EXACTLY the same goblin and its equipment: the same shapes, proportions,
+facets, colours and art style. Do not redesign anything, only show the parts larger and clearer so a 3D
+modeller can build them.
+
+Layout, eight close-ups in a grid of 4 columns and 2 rows, each part large and fully visible, flat
+orthographic views:
+1. the head with the cap in exact side profile, mouth closed,
+2. the head with the cap from the front: ears, eyes, nose, tusks,
+3. the bare head without the cap from the front and from above,
+4. one hand from above and from the side, and one foot from the side and from below,
+5. the skull cap alone, from the side and from the front,
+6. one shoulder plate alone, from the front, from the side and from above,
+7. the leather jerkin and belt alone (no body inside), from the front and from the side, showing how
+   thick the leather is at the arm holes and at the bottom edge,
+8. one bracer and one shin wrap alone, and the loincloth alone from the front.
+
+Same flat-shaded low-poly hand-painted look, warm sunlight from the upper left. Plain mid grey
+background, no ground, no scenery, no text, no labels, no numbers, no arrows, no watermark.
+```
+
 ## 5. Tekstury terenu (widok prosto z góry)
 
 Dla tekstur użyj **innego bloku stylu** zamiast tego powyżej:
