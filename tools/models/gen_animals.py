@@ -107,6 +107,7 @@ class Builder:
         self.base = self.bm.faces.layers.float_vector.new("base")
         self.rng = random.Random(seed)
         self.jobs = []  # (faces, colour function(centre, normal) -> Vector)
+        self.calm = 0.0  # faces smaller than this (m2) get less of the random tint
         self.joints = {}  # bone -> [where it starts, where it ends], for the skeleton (animal_rig)
 
     def _joint(self, bone, start, end):
@@ -284,7 +285,10 @@ class Builder:
             project_colors(self, ref, zones)
         for f in bm.faces:
             light = 0.86 + 0.2 * max(0.0, f.normal.dot(SUN)) + 0.06 * f.normal.z
-            v = Vector(f[self.base]) * light * (1.0 + self.rng.uniform(-0.045, 0.045))
+            grain = self.rng.uniform(-0.045, 0.045)
+            if self.calm:  # small faces (a face's fine grid) would read as noise
+                grain *= min(1.0, f.calc_area() / self.calm)
+            v = Vector(f[self.base]) * light * (1.0 + grain)
             for loop in f.loops:
                 loop[self.col] = linear(v) + (1.0,)
         lo = 0.0 if ref else min(v.co.z for v in bm.verts)  # fitted feet already stand on the sheet's ground

@@ -61,6 +61,9 @@ class Builder(ga.Builder):
         self.piece = self.bm.faces.layers.int.new("piece")
         self.pieces = ["body"]
         self.now = 0
+        self.feature = self.bm.faces.layers.int.new("feature")  # index into FEATURES: what the fragments are judged by
+        self.mark = 0
+        self.calm = 4e-4
 
     def part(self, name):
         if name not in self.pieces:
@@ -71,6 +74,14 @@ class Builder(ga.Builder):
         super()._tag(faces, color, bone, paint)
         for f in faces:
             f[self.piece] = self.now
+            f[self.feature] = self.mark
+
+
+FEATURES = ["", "eye", "nose", "tusk", "mouth"]
+# A fragment passes when its mask overlaps the reference's by at least this much (intersection over union).
+# Small fragments lose a lot to one pixel of offset, so their bars are lower; the face's side profile is a big
+# clean outline and must be nearly exact.
+PASS = {"eye": 0.60, "nose": 0.75, "tusk": 0.55, "mouth": 0.45, "profile": 0.93}
 
 
 def mid(st):
@@ -354,6 +365,21 @@ def palette(spec, refs):
     return pal, "colours from the sheets: " + (", ".join(lines) or "none (hand palette)")
 
 
+def ellipse(g):
+    """A colour patch (animal_ref.blobs) as an ellipse: (half long axis, half short axis, tilt of the long
+    axis in the picture, radians, y down). From the patch's second moments, so a slanted eye stays slim."""
+    n = sx = sy = sxx = syy = sxy = 0.0
+    for y, left, right in g["rows"]:
+        w = right - left
+        c = (left + right) / 2
+        n, sx, sy = n + w, sx + w * c, sy + w * y
+        sxx, syy, sxy = sxx + w * (c * c + w * w / 12.0), syy + w * y * y, sxy + w * c * y
+    mx, my = sx / n, sy / n
+    val, vec = np.linalg.eigh(np.array([[sxx / n - mx * mx, sxy / n - mx * my], [sxy / n - mx * my, syy / n - my * my + 1 / 12.0]]))
+    tilt = math.atan2(vec[1, 1], vec[0, 1])
+    return 2 * math.sqrt(val[1]), 2 * math.sqrt(max(val[0], 1e-9)), (tilt + math.pi / 2) % math.pi - math.pi / 2
+
+
 def measure_face(spec, refs, sheet, images):
     """Eyes, tusks and nose as the sheets paint them, in metres: {"eye": (sideways, z, half width, half
     height), "tusk": (sideways, z of the base, z of the tip, radius), "nose": (half width, z of the bridge,
@@ -368,6 +394,10 @@ def measure_face(spec, refs, sheet, images):
     hw, top, low = face["nose"]
     out["nose"] = (hw * k, z(top), z(low))
     out["tip"] = face["tip"]
+    out["eye_tilt"] = (face["slant"], -face["slant"])
+    out["profile"] = sorted((z(py), (px - spec["sheet"][0]) * k) for py, px in face["profile"])  # (z, y of the face's front line)
+    out["nose_rows"] = None
+    out["mouth_half"] = 1.75 * out["tusk"][0]
     ref = refs.get("b")
     if not ref:
         return out, "face: hand numbers"
@@ -396,7 +426,9 @@ def measure_face(spec, refs, sheet, images):
             s = (eyes[1]["x"] - eyes[0]["x"]) * m / (eyes_c[1]["x"] - eyes_c[0]["x"])
             img, box, origin, name, eyes = big, face["box_c"], ((eyes_c[0]["x"] + eyes_c[1]["x"]) / 2, (eyes_c[0]["y"] + eyes_c[1]["y"]) / 2), "C", eyes_c
     up = lambda y: zero - (y - origin[1]) * s  # noqa: E731
-    out["eye"] = ((eyes[1]["x"] - eyes[0]["x"]) / 2 * s, zero, sum(g["x1"] - g["x0"] for g in eyes) / 4 * s, sum(g["y1"] - g["y0"] for g in eyes) / 4 * s)
+    axes = [ellipse(g) for g in eyes]  # (half long axis, half short axis, tilt) of each eye's patch
+    out["eye"] = ((eyes[1]["x"] - eyes[0]["x"]) / 2 * s, zero, (axes[0][0] + axes[1][0]) / 2 * s, (axes[0][1] + axes[1][1]) / 2 * s)
+    out["eye_tilt"] = (axes[1][2], axes[0][2])  # the figure's left eye (right in the picture), then its right eye
     found.append("eyes")
     low = (box[0], max(g["y1"] for g in eyes) + (eyes[0]["y1"] - eyes[0]["y0"]), box[2], box[3])  # below the eyes
     tusks = pair(img, low, "tusk", 6)
@@ -408,6 +440,9 @@ def measure_face(spec, refs, sheet, images):
     if nose:
         g = nose[0]
         out["nose"] = ((g["x1"] - g["x0"]) / 2 * s, up(g["y0"]), up(g["y1"]))
+        # one side of a nose is often in painted shadow: the wider side from the middle line counts
+        out["nose_rows"] = sorted((up(y), max(origin[0] - left, right - origin[0]) * s) for y, left, right in g["rows"])
+        out["nose"] = (max(r[1] for r in out["nose_rows"]), up(g["y0"]), up(g["y1"]))
         found.append("nose")
     # The nose's tip: the foremost point of the side silhouette between the eyes and the mouth.
     side = ref.views["side"]
@@ -417,12 +452,201 @@ def measure_face(spec, refs, sheet, images):
         x, y = min(firsts)
         out["tip"] = (x / scale, y / scale)
         found.append("nose tip")
+    # The face's front line: the foremost point of the side silhouette on every row of the face.
+    top, low = (int(side.y1 - z(py) / side.mpp) for py in face["rows"])
+    line = [((side.y1 - y) * side.mpp, (int(np.argmax(ref.mask[y, side.x0:side.x1])) + side.x0 - spec["sheet"][0] * scale) * side.mpp)
+            for y in range(top, low) if ref.mask[y, side.x0:side.x1].any()]
+    if len(line) > 8:
+        out["profile"] = sorted(line)
+        found.append("profile")
+    # A drooping nose: rows under the tip where background shows between the hanging tip and the face.
+    hang, off = [], spec["sheet"][0] * scale
+    for y in range(int(out["tip"][1] * scale), low):
+        row = ref.mask[y, side.x0:side.x1]
+        if not row.any():
+            break
+        first = int(np.argmax(row))
+        gap = int(np.argmin(row[first:])) + first  # where the tip's run ends
+        if gap == first or not row[gap:gap + int(30 * scale)].any():
+            if hang:
+                break
+            continue
+        face_x = int(np.argmax(row[gap:])) + gap
+        hang.append(((side.y1 - y) * side.mpp, *((v + side.x0 - off) * side.mpp for v in (first, gap, face_x))))
+    out["hang"] = sorted(hang) if len(hang) >= 3 else None
+    if out["hang"]:
+        found.append("nose droop")
+    out["judge"] = {"img": img, "box": box, "s": s, "origin": origin, "zero": zero, "eyes": eyes, "tusks": tusks, "nose": nose[0] if nose else None}
     return out, "face: %s read from sheet %s" % (", ".join(found), name)
 
 
 # ---------------------------------------------------------------------------------------------------------
 
-def humanoid(spec, refs=None, images=None):
+def face_patch(b, tree, feat, style, pal, skin, k, x0):
+    """The whole face as ONE mesh: a grid seated on the head's skin by rays from the front and pushed out by a
+    relief. Along the middle line the relief is the side silhouette itself (brow, nose, lips, chin); sideways
+    it reaches as far as the nose is wide on that row (sheet C), elsewhere a share of the eyes' distance.
+    Brow ridge and cheekbones are bumps of the same surface; the eye sockets and the mouth are what is left
+    between them, so nothing has to sink below the skull. The grid's columns follow the nose's edge from row
+    to row, so the edge is a line of the mesh and not a staircase. Returns surface(x, z) for what sits on the
+    face (eyeballs, tusks)."""
+    lat, ez, a, bh = feat["eye"]
+    nw, n_top, n_low = feat["nose"]
+    t_lat, t_base, t_tip, t_r = feat["tusk"]
+    mouth = feat["mouth_z"]
+    half, step = style["half"] * k, style["step"] * k
+    z_top, z_low = ((b.sheet.ground - py) * k for py in style["rows"])
+    hang = feat.get("hang")
+    behind = {round(h[0] * 1e4): h[3] for h in hang} if hang else {}  # under a drooping tip the face's line lies behind it
+    pz = np.array([p[0] for p in feat["profile"]])
+    py_ = np.array([behind.get(round(p[0] * 1e4), p[1]) for p in feat["profile"]])
+    rows_w = feat["nose_rows"]
+
+    def skin_y(x, height):
+        hit = tree.ray_cast(Vector((x, -2.0, height)), Vector((0, 1, 0)))[0]
+        return hit.y if hit else None
+
+    def middle(height):
+        y0 = skin_y(0.0, height)
+        return 0.0 if y0 is None else max(0.0, y0 - float(np.interp(height, pz, py_)))
+
+    # The nose ends where the front line is back on the face (its underside is still nose, not lip).
+    tip_z = (b.sheet.ground - feat["tip"][1]) * k
+    while n_low > tip_z - 12 * k and middle(n_low - k) > 0.3 * middle(tip_z):
+        n_low -= k
+    n_low = min(n_low, tip_z - k)
+    if hang:
+        z_bot, z_a = hang[0][0], hang[-1][0] + 0.4 * k
+        n_low = z_a
+    ridge, cheek_z = ez + style["brow_at"] * bh, ez - 3.6 * bh
+
+    def nose_w(height):
+        w = float(np.interp(height, [r[0] for r in rows_w], [r[1] for r in rows_w])) if rows_w else nw
+        return max(2.5 * k, w * feat["nose_gain"])
+
+    def reach(height, w=None):
+        """(how far the middle line's relief reaches sideways, how boxy its cross-section is, its fullness)"""
+        if n_low <= height <= n_top:
+            return w or nose_w(height), 2.0, 0.7
+        if height > n_top:
+            return 1.9 * lat, 4.0, 1.0
+        return 1.6 * t_lat, 3.0, 1.0
+
+    def relief(x, height, w=None, mid=True):
+        ax = abs(x)
+        w, p, e = reach(height, w)
+        u = ax / w
+        r = middle(height) * feat["profile_gain"] * (1 - u ** p) ** e if mid and u < 1 else 0.0
+        if ax > 0.25 * lat:  # brow ridge over each eye
+            r += style["brow"] * k * math.exp(-((height - ridge) / (3.2 * k)) ** 2) * min(1.0, (ax - 0.25 * lat) / (0.3 * lat), max(0.0, (half - ax) / (0.3 * lat)))
+        r += style["cheek"] * k * math.exp(-(((ax - 1.15 * lat) / (1.5 * a)) ** 2 + ((height - cheek_z) / (1.6 * a)) ** 2))
+        return r
+
+    def surface(x, height, out=0.0):
+        y0 = skin_y(x, height)
+        return Vector((x, (y0 if y0 is not None else -0.16) - relief(x, height) - out * k, height))
+
+    count = int(round((z_top - z_low) / step))
+    keys = [mouth + 1.8 * k, mouth - 1.8 * k, tip_z, n_low, n_low + 1.2 * k, ridge, ridge + 3.5 * k, ridge - 3.5 * k, ez, ez - 1.4 * bh]
+    zs = sorted([z_low + (z_top - z_low) * j / count for j in range(count + 1)] + [v for v in keys if z_low < v < z_top])
+    kept = []
+    for v in zs:  # a key row replaces a plain one next to it
+        if kept and v - kept[-1] < 1.6 * k:
+            if any(abs(v - q) < 1e-9 for q in keys):
+                kept[-1] = v
+            continue
+        kept.append(v)
+    zs = kept
+    # Rows: (height on the middle line, height at the nose's edge, relief on the middle line, part of the nose).
+    rows = [[v, v, middle(v), n_low <= v <= n_top] for v in zs]
+    apex = -1
+    if hang:
+        def at(height, col):
+            y0 = skin_y(0.0, height)
+            return 0.0 if y0 is None else max(0.0, y0 - float(np.interp(height, [h[0] for h in hang], [h[col] for h in hang])))
+        half_z = (z_bot + z_a) / 2
+        low_rows = [r for r in rows if r[0] < z_bot - 1.2 * k]
+        high_rows = [r for r in rows if r[0] > z_a + 1.6 * k]
+        tip_y = (hang[0][1] + hang[0][2]) / 2
+        y0 = skin_y(0.0, z_bot)
+        path = [[z_bot, z_bot, at(z_bot, 3), False], [half_z, half_z, at(half_z, 3), False], [z_a, z_a, at(z_a, 3), False],  # the face behind the tip
+                [half_z, None, at(half_z, 2), True],  # the tip's back, going down
+                [z_bot - 0.5 * k, None, max(0.0, (y0 or 0.0) - tip_y), True],  # its lowest point
+                [half_z, None, at(half_z, 1), True], [z_a, None, at(z_a, 1), True]]  # its front, going up
+        apex = len(low_rows) + 2
+        rows = low_rows + path + high_rows
+        # at the nose's edge those rows squeeze in above the apex, together with the rows just over it
+        span = [n for n, r in enumerate(rows) if n > apex and r[0] < z_a + 12 * k]
+        for m, n in enumerate(span):
+            rows[n][1] = z_a + 0.6 * k + (rows[span[-1]][0] - z_a - 0.6 * k) * m / max(1, len(span) - 1)
+    zs = [r[1] for r in rows]
+    # Columns: the middle line, half the nose, the nose's edge, then evenly out to the rim. The edge runs
+    # smoothly from row to row (also above and below the nose, where it only guides the columns).
+    plain = 0.8 * float(np.mean([nose_w(v) for v in zs if n_low <= v <= n_top] or [nw]))
+    guide = [nose_w(r[0]) if r[3] else plain for r in rows]
+    for _ in range(2):
+        guide = [guide[0]] + [0.25 * guide[n - 1] + 0.5 * guide[n] + 0.25 * guide[n + 1] for n in range(1, len(guide) - 1)] + [guide[-1]]
+    outer = style["columns"]
+    nx = 2 + outer
+    grid, where = [], []
+    for j, height in enumerate(zs):
+        g = guide[j]
+        right = [0.6 * g, g] + [g + (half - g) * (n + 1) / outer for n in range(outer)]
+        xs = [-x for x in reversed(right)] + [0.0] + right
+        row = []
+        for i, x in enumerate(xs):
+            y0 = skin_y(x, height)
+            if y0 is None:
+                row.append(None)
+                continue
+            edge = max(0.0, min(1.0, (nx - abs(i - nx)) / 1.5, j / 2.0, (len(zs) - 1 - j) / 2.0))  # fades into the skin at its rim
+            zm, _, mid, nose = rows[j]
+            u = abs(x) / g
+            if nose:  # the nose may droop: its middle hangs lower than its edge
+                fall = (1 - u ** 2) ** 0.7 if u < 1 else 0.0
+                z = height + (zm - height) * ((1 - u ** 4) ** 0.6 if u < 1 else 0.0)
+                y0 = skin_y(x, z) or y0
+                r = mid * feat["profile_gain"] * fall + relief(x, z, mid=False)
+            else:
+                z, r = height, relief(x, height)
+            y = y0 - r * edge - 0.0008
+            row.append(b.bm.verts.new(Vector((x, y, z))))
+        grid.append(row)
+        where.append(xs)
+    groups, edges = {}, {}
+    for j in range(len(zs) - 1):
+        for i in range(2 * nx):
+            quad = [grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]]
+            if None in quad:
+                continue
+            cx, cz = (where[j][i] + where[j][i + 1] + where[j + 1][i] + where[j + 1][i + 1]) / 4, (zs[j] + zs[j + 1]) / 2
+            if rows[j + 1][3] and (rows[j][3] or j == apex) and nx - 2 <= i <= nx + 1:
+                key = ("nose", 2)
+            elif abs(cz - mouth) < 1.9 * k and abs(cx) < feat["mouth_half"]:
+                key = ("mouth", 4)
+            elif ((abs(cx) - lat) / (1.35 * a)) ** 2 + ((cz - ez) / (1.6 * bh)) ** 2 < 1:
+                key = ("skin_dark", 0)
+            else:
+                key = (None, 0)
+            # the same diagonals on both halves of the face, mirrored
+            tris = ((quad[0], quad[1], quad[2]), (quad[0], quad[2], quad[3])) if i >= nx else ((quad[0], quad[1], quad[3]), (quad[1], quad[2], quad[3]))
+            groups.setdefault(key, []).extend(b.bm.faces.new(t) for t in tris)
+            for p, q in zip(quad, quad[1:] + quad[:1]):
+                e = tuple(sorted((p, q), key=id))
+                edges[e] = edges.get(e, 0) + 1
+    # close the shell behind the face, inside the head
+    inner = b.bm.verts.new(Vector((0, min(v.co.y for row in grid for v in row if v) + 0.05, (z_top + z_low) / 2)))
+    back = [b.bm.faces.new((p, q, inner)) for (p, q), n in edges.items() if n == 1]
+    b.mark = 0
+    b._tag(back, pal["skin"], "head")
+    for (name, mark), faces in groups.items():
+        b.mark = mark
+        b._tag(faces, pal[name] if name else skin, "head")
+    b.mark = 0
+    return surface
+
+
+def humanoid(spec, refs=None, images=None, adjust=None):
     """A humanoid from its table: the body, then every piece of `bare` and `gear` as named parts.
     refs: {"b": bare sheet, "a": dressed sheet} (animal_ref.Ref), images: {"c": close-ups}."""
     refs, images = refs or {}, images or {}
@@ -472,44 +696,43 @@ def humanoid(spec, refs=None, images=None):
         ears = {kind: pal[name] for kind, name in e["colors"].items()}
         b.ear(P(*e["base"]), P(*e["tip"]), Vector(e["facing"]), e["width"] * k, e["depth"] * k, ears, "ear" + s, mirror=mirror, shape=e["shape"])
 
-    # Face: found on the sheets, seated on the skin by rays from the front
+    # Face: measured on the sheets, corrected by the judge's last round, built as one mesh on the skin
     tree = BVHTree.FromBMesh(b.bm)
+    b.sheet = sheet
     feat, note = measure_face(spec, refs, sheet, images)
-    b.notes.append("face (px of the side sheet): eye %s  tusk %s  nose %s  tip %s" % tuple(str([round(v / k, 1) for v in feat[key]]) if key != "tip" else str([round(v) for v in feat[key]]) for key in ("eye", "tusk", "nose", "tip")))
     b.notes.append(note)
+    style = spec["face"]
+    adj = dict({"eye": (0.0, 0.0, style["eye_size"], style["eye_size"]), "tusk": (0.0, 0.0, 1.0, 1.0), "nose": 1.0, "mouth": (0.0, 1.0), "profile": 1.0},
+               **(adjust or {}))
+    lat, ez, a, bh = feat["eye"]
+    feat["eye"] = (lat + adj["eye"][0], ez + adj["eye"][1], a * adj["eye"][2], bh * adj["eye"][3])  # the sheet shows the iris: the eye is larger
+    t_lat, t_base, t_tip, t_r = feat["tusk"]
+    t_mid, t_len = (t_base + t_tip) / 2 + adj["tusk"][1], (t_tip - t_base) * adj["tusk"][3]
+    feat["tusk"] = (t_lat + adj["tusk"][0], t_mid - t_len / 2, t_mid + t_len / 2, t_r * adj["tusk"][2])
+    feat["mouth_z"] = t_base - 1.5 * k + adj["mouth"][0]  # under the tusks' roots as first measured
+    feat["mouth_half"] *= adj["mouth"][1]
+    feat["nose_gain"], feat["profile_gain"] = adj["nose"], adj["profile"]
+    b.feat = feat
+    surface = face_patch(b, tree, feat, style, pal, skin, k, x0)
 
     def face(x, height, out=0.0):
         hit = tree.ray_cast(Vector((x, -2.0, height)), Vector((0, 1, 0)))[0]
         return (hit or Vector((x, -0.16, height))) + Vector((0, -out * k, 0))
 
-    style = spec["face"]
     lat, ez, a, bh = feat["eye"]
-    a, bh = a * style["eye_size"], bh * style["eye_size"]  # the sheet shows the iris, the eye is larger
-    nw, n_top, n_low = feat["nose"]
-    tx, ty = feat["tip"]
-    bridge = x0 + face(0, n_top).y / k
-    top_py = ground - n_top / k
-    ga.horn(b, {"P": P, "k": k}, [[bridge + 3, top_py, 0, 0.7 * nw / k], [(bridge + tx + 12) / 2, (top_py + ty - 8) / 2, 0, 0.9 * nw / k],
-                                  [tx + 13, ty - 8, 0, nw / k], [tx + 5, ty - 3, 0, 0.65 * nw / k], [tx + 0.5, ty, 0, 0.25 * nw / k]], pal["nose"], False, n=6)
     t_lat, t_base, t_tip, t_r = feat["tusk"]
-    mouth = t_base - 1.5 * k
     for sign in (1, -1):
-        eye = face(sign * lat, ez)
+        eye = surface(sign * lat, ez, -0.5)
         look = Vector((sign * 0.25, -1.0, 0.05))
-        b.dome(eye, look, 1.45 * a, 1.5 * k, pal["skin_dark"], "head", n=7, squash=0.75)  # socket
-        b.dome(eye + Vector((0, -1.0 * k, 0)), look, a, 0.4 * a, pal["eye"], "head", n=6, squash=min(0.8, max(0.5, bh / a)), roll=sign * style["slant"])
+        b.mark = 1
+        b.dome(eye, look, a, 0.4 * a, pal["eye"], "head", n=8, squash=min(0.9, max(0.4, bh / a)), roll=feat["eye_tilt"][0 if sign > 0 else 1])
         b.dome(eye + look.normalized() * (0.35 * a) + Vector((-sign * 0.18 * a, 0, 0)), look, 0.36 * a, 0.25 * a, pal["pupil"], "head", n=5)
-        # brow: a heavy ridge slanting down to the nose
-        heavy = style["brow"]
-        tube(b, rod([(face(sign * 0.25 * lat, ez + 0.75 * bh, 2.0), 0.65 * a * heavy), (face(sign * lat, ez + 2.1 * bh, 4.5), 0.82 * a * heavy),
-                     (face(sign * 1.75 * lat, ez + 2.6 * bh, 2.0), 0.6 * a * heavy)], "head"), pal["skin"], n=5, cap=0.5)
-        b.dome(face(sign * 1.3 * lat, ez - 3.8 * bh, -1.0), Vector((sign * 0.5, -1, 0.1)), 1.6 * a, 0.32 * a, pal["cheek"], "head", n=6)  # cheekbone
-        tube(b, rod([(face(0, mouth, 0.5), 3.4 * k), (face(sign * 0.95 * t_lat, mouth, 0.5), 3.2 * k), (face(sign * 1.7 * t_lat, mouth + 4 * k, 0.0), 2.0 * k)], "head"),
-             pal["mouth"], n=4, cap=0.3)
         if style.get("tusks", True):
-            tube(b, rod([(face(sign * t_lat, t_base - 2 * k, 2.5), t_r), (face(sign * 1.04 * t_lat, (t_base + t_tip) / 2, 4.0), 0.75 * t_r),
-                         (face(sign * 1.06 * t_lat, t_tip, 4.5), 0.25 * t_r)], "head"), pal["tooth"], n=5, cap=0.5, flat=Vector((0, -1, 0)))
-    b.dome(face(0, mouth - 14 * k, -2.0), Vector((0, -1, -0.25)), 15 * k, 6 * k, skin, "head", n=6, squash=0.6)  # chin
+            b.mark = 3
+            deep = 0.3 * t_r / k  # the tusk's front lies in the lip's line, as in the side view
+            tube(b, rod([(surface(sign * t_lat, t_base - 2 * k, deep), t_r), (surface(sign * 1.02 * t_lat, (t_base + t_tip) / 2, deep + 1.0), 0.8 * t_r),
+                         (surface(sign * 1.04 * t_lat, t_tip, deep + 2.0), 0.3 * t_r)], "head"), pal["tooth"], n=5, cap=0.5, flat=Vector((0, -1, 0)))
+        b.mark = 0
 
     # Pieces: the bare body's own cloth, then the gear
     skins = {"trunk": trunk, "leg": leg}
@@ -565,6 +788,181 @@ def humanoid(spec, refs=None, images=None):
     b.notes.append("gear: %d thicknesses read from the dressed sheet" % read)
     b.notes.append("pieces: " + ", ".join(b.pieces))
     return b
+
+
+def judge(b, spec, refs, path=None):
+    """The face fragment by fragment against the sheets, stricter than the whole silhouette: eyes, nose, tusks
+    and mouth as masks seen from the front (the sheet's colour patches against the model's faces of that
+    fragment, hidden parts removed), the face's front line in the side view. Returns ({fragment: overlap},
+    corrections for the next build, lines for the report). `path`: a picture of the masks (grey = both,
+    red = only the sheet, blue = only the model)."""
+    feat = b.feat
+    ctx = feat.get("judge")
+    if not ctx:
+        return {}, {}, ["judge: no sheet to judge the face by"]
+    face, k = spec["face"], spec["sheet"][1]
+    b.bm.faces.ensure_lookup_table()
+    marks = np.array([f[b.feature] for f in b.bm.faces])
+    tris = np.array([[tuple(v.co) for v in f.verts] for f in b.bm.faces])
+    near = tris[:, :, 2].min(axis=1) > feat["profile"][0][0] - 0.05
+    tris, marks = tris[near], marks[near]
+    img, box, s, origin, zero = ctx["img"], ctx["box"], ctx["s"], ctx["origin"], ctx["zero"]
+    f = img.shape[1] / 2000.0
+    x0, y0, x1, y1 = (int(v * f) for v in box)
+    view = animal_ref.View("face", (0, 0, x1 - x0, y1 - y0))
+    view.px = lambda p: ((origin[0] + p[:, 0] / s) * f - x0, (origin[1] - (p[:, 2] - zero) / s) * f - y0, -p[:, 1])
+    ids = animal_ref.raster(view, tris, (y1 - y0, x1 - x0), pad=0)
+    seen = np.where(ids >= 0, marks[np.maximum(ids, 0)], 0)
+    sub = img[y0:y1, x0:x1, :3]
+
+    def patch(key, found, mirror=False):
+        """The sheet's patches as solid shapes: every row filled between its ends (a pupil is part of the
+        eye). mirror: also its mirror image about the face's middle line (a nose half in painted shadow)."""
+        m = np.zeros(sub.shape[:2], dtype=bool)
+        for g in found:
+            for y, left, right in g["rows"]:
+                m[int(round(y * f)) - y0, int(left * f) - x0:int(right * f) - x0] = True
+        if mirror:
+            cx = origin[0] * f - x0
+            ys, xs = np.where(m)
+            xm = np.round(2 * cx - xs).astype(int)
+            ok = (xm >= 0) & (xm < m.shape[1])
+            m[ys[ok], xm[ok]] = True
+            for y in np.unique(ys):  # and what lies between the two halves
+                row = np.where(m[y])[0]
+                m[y, row.min():row.max() + 1] = True
+        return m
+
+    want = {"eye": patch("eye", ctx["eyes"])}
+    if ctx["tusks"]:
+        want["tusk"] = patch("tusk", ctx["tusks"])
+        # the mouth: the dark line between the tusks, on the rows around its darkest one
+        left, right_ = int(ctx["tusks"][0]["x1"] * f) - x0 + 2, int(ctx["tusks"][1]["x0"] * f) - x0 - 2
+        top, low = int(min(g["y0"] for g in ctx["tusks"]) * f) - y0, int(max(g["y1"] for g in ctx["tusks"]) * f) - y0
+        dark = np.zeros(sub.shape[:2], dtype=bool)
+        dark[top:low + (low - top) // 2, left:right_] = sub[top:low + (low - top) // 2, left:right_].max(axis=2) < face["dark"]
+        line = int(np.argmax(dark.sum(axis=1)))
+        dark[:max(0, line - 4)] = False
+        dark[line + 5:] = False
+        want["mouth"] = dark
+        clip = np.zeros_like(dark)
+        clip[:, left:right_] = True
+    if ctx["nose"]:
+        want["nose"] = patch("nose", [ctx["nose"]], mirror=True)
+    scores, fix, lines = {}, {}, []
+    picture = np.full(sub.shape[:2] + (3,), 0.93, dtype=np.float32)
+    picture[ids >= 0] = (0.84, 0.84, 0.84)
+
+    def boxes(m):
+        """Left and right half of a mask: (centre x, centre y, width, height) each, in pixels."""
+        out = []
+        cx = (origin[0] * f - x0)
+        for part in (m[:, :int(cx)], m[:, int(cx):]):
+            ys, xs = np.where(part)
+            if not len(ys):
+                return None
+            out.append((xs.mean() + (0 if not out else int(cx)), ys.mean(), xs.max() - xs.min() + 1.0, ys.max() - ys.min() + 1.0))
+        return out
+
+    m = s / f  # metres per pixel of the picture
+    for key, ref_mask in want.items():
+        got = seen == FEATURES.index(key)
+        if key == "mouth":
+            got = got & clip
+        both = float((got & ref_mask).sum())
+        scores[key] = both / max(1.0, float((got | ref_mask).sum()))
+        picture[got & ref_mask] = (0.45, 0.45, 0.45)
+        picture[ref_mask & ~got] = (0.9, 0.2, 0.15)
+        picture[got & ~ref_mask] = (0.15, 0.35, 0.95)
+        if key in ("eye", "tusk"):
+            a, c = boxes(got), boxes(ref_mask)
+            if a and c:
+                dx = ((c[1][0] - c[0][0]) - (a[1][0] - a[0][0])) / 2 * m      # further apart
+                dz = ((a[0][1] + a[1][1]) - (c[0][1] + c[1][1])) / 2 * m      # picture y runs down
+                fix[key] = (dx, dz, (c[0][2] + c[1][2]) / (a[0][2] + a[1][2]), (c[0][3] + c[1][3]) / (a[0][3] + a[1][3]))
+        else:
+            ya, xa_ = np.where(got)
+            yc, xc = np.where(ref_mask)
+            if len(ya) and len(yc):
+                width = (xc.max() - xc.min() + 1.0) / (xa_.max() - xa_.min() + 1.0)
+                if key == "nose":  # compare the mean width over the rows both have
+                    rows_ = [y for y in np.unique(ya) if (yc == y).any()]
+                    if rows_:
+                        width = float(np.mean([(xc[yc == y].max() - xc[yc == y].min() + 1.0) for y in rows_]) / np.mean([(xa_[ya == y].max() - xa_[ya == y].min() + 1.0) for y in rows_]))
+                fix[key] = ((ya.mean() - yc.mean()) * m, width)
+    ref = refs.get("b")
+    if ref:
+        zs = [p[0] for p in feat["profile"]]
+        tip = min(p[1] for p in feat["profile"])
+        lo, hi = (0.0, tip - 0.012, zs[0]), (0.0, tip + face["strip"] * k, zs[-1])
+        scores["profile"] = animal_ref.region(ref, tris, lo, hi)
+        v = ref.views["side"]
+        (xa, ya), (xb, yb) = ref.at("side", lo), ref.at("side", hi)
+        cut_ = (slice(int(min(ya, yb)), int(max(ya, yb))), slice(int(min(xa, xb)), int(max(xa, xb))))
+        model = (animal_ref.raster(v, tris, ref.mask.shape) >= 0)[cut_]
+        small, big = float((ref.mask[cut_] & ~model).sum()), float((model & ~ref.mask[cut_]).sum())
+        fix["profile"] = (small - big) / max(1.0, float(ref.mask[cut_].sum()))  # > 0: the model's face is too flat
+        tile = np.full(model.shape + (3,), 0.93, dtype=np.float32)
+        tile[model & ref.mask[cut_]] = (0.45, 0.45, 0.45)
+        tile[ref.mask[cut_] & ~model] = (0.9, 0.2, 0.15)
+        tile[model & ~ref.mask[cut_]] = (0.15, 0.35, 0.95)
+        hh = max(picture.shape[0], tile.shape[0])
+        joined = np.full((hh, picture.shape[1] + tile.shape[1] + 8, 3), 1.0, dtype=np.float32)
+        joined[:picture.shape[0], :picture.shape[1]] = picture
+        joined[:tile.shape[0], picture.shape[1] + 8:] = tile
+        picture = joined
+    for key, value in scores.items():
+        lines.append("%-8s %5.1f%%  (bar %2.0f%%)  %s" % (key, 100 * value, 100 * PASS[key], "ok" if value >= PASS[key] else "FAILS"))
+    if path:
+        animal_ref.save_image(path, np.repeat(np.repeat(picture, 3, axis=0), 3, axis=1))
+    return scores, fix, lines
+
+
+def corrected(adjust, fix, style, damp=0.7):
+    """The judge's findings as the next build's corrections (each moves `damp` of the way)."""
+    new = dict(adjust)
+    for key in ("eye", "tusk"):
+        if key in fix:
+            dx, dz, sw, sh = fix[key]
+            old = adjust.get(key, (0.0, 0.0, style["eye_size"] if key == "eye" else 1.0, style["eye_size"] if key == "eye" else 1.0))
+            new[key] = (old[0] + damp * dx, old[1] + damp * dz, old[2] * sw ** damp, old[3] * sh ** damp)
+    if "nose" in fix:
+        new["nose"] = adjust.get("nose", 1.0) * fix["nose"][1] ** damp
+    if "mouth" in fix:
+        old = adjust.get("mouth", (0.0, 1.0))
+        new["mouth"] = (old[0] + damp * fix["mouth"][0], old[1] * fix["mouth"][1] ** damp)
+    # The profile is measured, not tuned: where it fails the mesh cannot follow the line (see the picture).
+    return new
+
+
+def fit_face(spec, refs, images, rounds=6, path=None):
+    """Build, judge the face's fragments, correct, build again: until every fragment passes, the mean stops
+    rising (going round in circles) or `rounds` are used up. Returns the best builder and the report."""
+    adjust, best, report, stale = {}, None, [], 0
+    for n in range(rounds):
+        b = humanoid(spec, refs, images, adjust)
+        scores, fix, lines = judge(b, spec, refs)
+        if not scores:
+            return b, lines
+        mean = sum(scores.values()) / len(scores)
+        failed = [key for key, value in scores.items() if value < PASS[key]]
+        report.append("round %d: %s  mean %.1f%%%s" % (n + 1, "  ".join("%s %.1f%%" % (key, 100 * v) for key, v in scores.items()), 100 * mean,
+                                                       "" if failed else "  all pass"))
+        if best is None or mean > best[0] + 0.002:
+            if best:
+                best[1].bm.free()
+            best, stale = (mean, b, dict(adjust)), 0
+        else:
+            b.bm.free()
+            stale += 1
+        if not failed or stale >= 2:
+            if failed:
+                report.append("stopped: two rounds without progress (going round in circles); still failing: " + ", ".join(failed))
+            break
+        adjust = corrected(adjust, fix, spec["face"])
+    b = best[1]
+    scores, fix, lines = judge(b, spec, refs, path)
+    return b, report + ["best:"] + ["  " + line for line in lines]
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -667,10 +1065,15 @@ def goblin_spec():
         "face": {
             "box_b": (228, 255, 322, 345), "box_c": (1050, 250, 1240, 445),  # the face on sheet B's front view / on sheet C
             "rgb": {"eye": (0.88, 0.62, 0.12), "tusk": (0.92, 0.86, 0.68), "nose": (0.76, 0.55, 0.42)},
-            "tol": {"eye": 0.22, "tusk": 0.16, "nose": 0.10},
+            "tol": {"eye": 0.22, "tusk": 0.16, "nose": 0.10}, "dark": 0.30,  # mouth: darker than this on every channel
+            "strip": 30,  # the side profile is judged in a strip this many px deep behind the nose's tip
             # hand numbers, used where the sheets give nothing (pixels of the side sheet)
             "eye": (24, 278, 8.5, 5.3), "tusk": (17, 324, 306, 3.8), "nose": (11.5, 272, 312), "tip": (549, 311),
-            "slant": -0.35, "brow": 1.0, "eye_size": 1.35,
+            "slant": -0.35, "eye_size": 1.35,
+            # the face's one mesh: half width, rows (top, bottom) and grid step in px; heights of its bumps and dents in px
+            "half": 38, "rows": (250, 347), "step": 5.5, "columns": 4, "brow": 5.5, "brow_at": 2.1, "cheek": 3.5,
+            # the face's front line without a sheet: (py, px) of the side view
+            "profile": [(238, 584), (252, 578), (265, 573), (278, 574), (295, 560), (311, 549), (314, 571), (320, 573), (330, 576), (340, 580), (347, 590)],
         },
         "bare": [
             {"name": "loincloth", "kind": "layer", "on": "trunk", "py": (503, 480), "grow": 0.007, "color": "cloth"},
@@ -823,7 +1226,10 @@ def main():
                                            columns=spec["columns"][key], blank=spec["blank"][key])
             if "c" in spec["sheets"]:
                 images["c"] = animal_ref.load_image(os.path.join(ROOT, spec["sheets"]["c"]))
-        builder = humanoid(spec, refs, images)
+        if COMPARE:
+            os.makedirs(COMPARE, exist_ok=True)
+        builder, report = fit_face(spec, refs, images, path=os.path.join(COMPARE, name + "_face_diff.png") if COMPARE else None)
+        builder.notes += ["face " + line for line in report]
         ground = builder.ground
         whole = builder.finish(name.capitalize(), mat)
         for note in builder.notes:
