@@ -67,6 +67,11 @@ Po zmianie `.glb` uruchom `godot --headless --path game --import`.
 | `game/assets/nature/details/Beehive_1-2.glb` (`gen_biome_details.py`, detal polan, referencja `concept-art/referencje/ref_detale_polany.jpg`, podgląd `concept-art/models/detale_polany_arkusz.png`) | słomiany ul z wejściem na pniu z korzeniami | ~420 |
 | `game/assets/nature/details/HaySheaf_1-2.glb` (`gen_biome_details.py`, detal polan, referencja `concept-art/referencje/ref_detale_polany.jpg`, podgląd `concept-art/models/detale_polany_arkusz.png`) | snopek przewiązany sznurkiem, luźne źdźbła | ~790 |
 | `game/assets/nature/details/MossBoulder_1-2.glb` (`gen_biome_details.py`, detal polan, referencja `concept-art/referencje/ref_detale_polany.jpg`, podgląd `concept-art/models/detale_polany_arkusz.png`) | szary głaz z poduszkami mchu, mniejszy kamień, dwie stokrotki | ~280 |
+| `game/assets/nature/details/HollowLog_1-2.glb` (`gen_biome_details.py`, detal lasu, referencja `concept-art/referencje/ref_detale_las.jpg`, podgląd `concept-art/models/detale_las_arkusz.png`) | pusty leżący pień: ułamana gałąź, mech, huby | ~360 |
+| `game/assets/nature/details/Toadstools_1-2.glb` (`gen_biome_details.py`, detal lasu, referencja `concept-art/referencje/ref_detale_las.jpg`, podgląd `concept-art/models/detale_las_arkusz.png`) | krąg czerwonych muchomorów na łacie mchu i ziemi | ~900 |
+| `game/assets/nature/details/Roots_1-2.glb` (`gen_biome_details.py`, detal lasu, referencja `concept-art/referencje/ref_detale_las.jpg`, podgląd `concept-art/models/detale_las_arkusz.png`) | grube łukowate korzenie z rozwidleniami i mchem | ~450 |
+| `game/assets/nature/details/Anthill_1-2.glb` (`gen_biome_details.py`, detal lasu, referencja `concept-art/referencje/ref_detale_las.jpg`, podgląd `concept-art/models/detale_las_arkusz.png`) | obły kopiec z igliwia z wejściami | ~520 |
+| `game/assets/nature/details/Bramble_1-2.glb` (`gen_biome_details.py`, detal lasu, referencja `concept-art/referencje/ref_detale_las.jpg`, podgląd `concept-art/models/detale_las_arkusz.png`) | krzak jeżyn: łukowate pędy, duże liście, grona jeżyn | ~520 |
 
 Konwencje: płaskie cieniowanie, kolory w kolorach wierzchołków (atrybut `Col`, bez UV i tekstur),
 jeden materiał na obiekt (`Rock` / `Ore`) – w grze materiały i tak podmienia kod.
