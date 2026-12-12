@@ -374,20 +374,31 @@ def speckle(bm, rng, faces, dark, pale, density=1.0):
             gt.paint(bm, bm.faces.new([bm.verts.new(x) for x in ring]), dark if rng.random() < 0.6 else pale)
 
 
-def crack(bm, rng, face, color, width=0.009):
-    """A thin broken line across a freshly split face, edge to edge through the middle."""
-    o, n = face.calc_center_median(), face.normal.copy()
-    edges = list(face.edges)
-    i = rng.randrange(len(edges))
-    j = (i + len(edges) // 2 + rng.choice((0, 1))) % len(edges)
-    ends = [(e.verts[0].co + e.verts[1].co) / 2 for e in (edges[i], edges[j])]
-    u = n.orthogonal().normalized()
-    mid = o + (u * rng.uniform(-1, 1) + n.cross(u) * rng.uniform(-1, 1)) * math.sqrt(face.calc_area()) * 0.12
-    line = [o + (ends[0] - o) * 0.9, mid, o + (ends[1] - o) * 0.9]
+def strip(bm, line, n, width, color):
+    """A thin painted line through the points, lying on a surface whose normal is n."""
     for a, b in zip(line, line[1:]):
         side = n.cross(b - a).normalized() * width
         lift = n * 0.004
-        gt.paint(bm, bm.faces.new([bm.verts.new(q + lift) for q in (a - side, a + side, b + side * 0.5, b - side * 0.5)]), color)
+        f = bm.faces.new([bm.verts.new(q + lift) for q in (a - side, a + side, b + side * 0.6, b - side * 0.6)])
+        f.normal_update()
+        if f.normal.dot(n) < 0.0:
+            f.normal_flip()
+        gt.paint(bm, f, color)
+
+
+def crack(bm, rng, face, color, width=0.009):
+    """A thin broken line across a face, from one edge through the middle to the opposite edge."""
+    o, n = face.calc_center_median(), face.normal.copy()
+    edges = list(face.edges)
+    i = rng.randrange(len(edges))
+    j = (i + len(edges) // 2) % len(edges)
+    ends = []
+    for e in (edges[i], edges[j]):
+        t = rng.uniform(0.2, 0.8)
+        ends.append(e.verts[0].co.lerp(e.verts[1].co, t))
+    u = n.orthogonal().normalized()
+    mid = o + (u * rng.uniform(-1, 1) + n.cross(u) * rng.uniform(-1, 1)) * math.sqrt(face.calc_area()) * 0.1
+    strip(bm, [o + (ends[0] - o) * 0.92, mid, o + (ends[1] - o) * 0.92], n, width, color)
 
 
 def shard(bm, rng, centre, size):
@@ -552,11 +563,107 @@ def basalt(seed):
     return out
 
 
+# --- T5 marble -------------------------------------------------------------------------
+MA_ROCK = (V((0.50, 0.53, 0.60)), V((0.74, 0.76, 0.80)), V((0.86, 0.87, 0.90)))
+MA_BASE = (V((0.30, 0.31, 0.33)), V((0.48, 0.49, 0.51)), V((0.60, 0.61, 0.63)))
+MA_VEIN = V((0.60, 0.64, 0.73))
+MA_GOLD = V((0.86, 0.70, 0.32))
+
+
+def monolith(bm, rng, base, w, d, h, yaw, lean=0.0, slant=0.0):
+    """A cut slab standing on base: half width w, half depth d, leaning across its width, slanted bevelled top."""
+    c, s_ = math.cos(yaw), math.sin(yaw)
+    b = min(0.05, h * 0.15)
+    pts = []
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            top = h + slant * sx * w + rng.uniform(-0.02, 0.02)
+            for x, y, z in ((sx * w * 1.04, sy * d * 1.04, 0.0), (sx * w, sy * d, top - b),
+                            (sx * w * rng.uniform(0.78, 0.9), sy * d * rng.uniform(0.7, 0.85), top)):
+                x += lean * z
+                pts.append(base + V((x * c - y * s_, x * s_ + y * c, z)))
+    return go.hull(bm, pts)
+
+
+def veins(bm, rng, faces, grey, gold, least=0.05):
+    """Marble veins: a grey line across each big face, now and then a thinner gold one."""
+    for f in list(faces):
+        if f.calc_area() < least or f.normal.z < -0.3:
+            continue
+        crack(bm, rng, f, grey, 0.013)
+        if rng.random() < 0.65:
+            crack(bm, rng, f, gold, 0.008)
+
+
+def marble(seed):
+    """White slabs leaning together on a grey rock base, veined grey and gold; quarried down to a white floor."""
+    rng = random.Random(seed)
+    spin = rng.uniform(0, math.tau)
+    top = 0.1
+    slabs = [  # (angle, distance, half width, half depth, height, yaw offset, lean, slant, kept when half)
+        (0.0, 0.0, rng.uniform(0.27, 0.31), 0.15, rng.uniform(1.05, 1.2), 0.0, rng.uniform(0.16, 0.26), rng.uniform(0.5, 0.8), 0.42),
+        (2.6, 0.25, 0.18, 0.13, rng.uniform(0.75, 0.9), rng.uniform(-0.3, 0.3), rng.uniform(0.08, 0.18), rng.uniform(0.3, 0.6), 0.0),
+    ]
+    n = 5
+    for i in range(n):
+        a = 0.5 + i * math.tau / n + rng.uniform(-0.25, 0.25)
+        slabs.append((a, rng.uniform(0.31, 0.38), rng.uniform(0.15, 0.2), rng.uniform(0.13, 0.16), rng.uniform(0.38, 0.7),
+                      rng.uniform(-0.5, 0.5), rng.uniform(-0.08, 0.1), rng.uniform(-0.5, 0.5),
+                      rng.uniform(0.28, 0.42) if i % 2 == 0 else 0.0))
+    rubble = [(rng.uniform(0, math.tau), rng.uniform(0.74, 0.86), rng.uniform(0.05, 0.085), rng.uniform(0, math.tau)) for _ in range(8)]
+    lying = (rng.uniform(0, math.tau), rng.uniform(0.2, 0.3), rng.uniform(0, math.tau))
+
+    out = []
+    for stage in range(3):
+        bm = bmesh.new()
+        r2 = random.Random(seed * 7 + stage)
+        faces, _ = disc(bm, random.Random(seed * 7 + 9), (0.0, 0.0), 0.0, 0.68, top + 0.04, 9)
+        for f in faces:
+            gt.paint(bm, f, shade(MA_BASE, f.normal, 0.08, r2, 0.6))
+        if stage == 2:  # the white floor left in the base
+            faces, _ = disc(bm, random.Random(seed * 7 + 8), (0.0, 0.0), top - 0.02, 0.58, 0.1, 10)
+            for f in faces:
+                gt.paint(bm, f, shade(MA_ROCK, f.normal, 0.04, r2, 0.6))
+            for k in range(5):  # veins across the floor
+                a = r2.uniform(0, math.tau)
+                b = a + r2.uniform(1.5, 2.7)
+                p0, p1 = gt.polar(a, 0.4, top + 0.08), gt.polar(b, 0.4, top + 0.08)
+                mid = p0.lerp(p1, r2.uniform(0.35, 0.65)) + V((r2.uniform(-0.06, 0.06), r2.uniform(-0.06, 0.06), 0))
+                strip(bm, [p0, mid, p1], V((0, 0, 1)), 0.014 if k < 3 else 0.009, MA_VEIN if k < 3 else MA_GOLD)
+        else:
+            for a, dist, w, d, h, yaw, lean, slant, kept in slabs:
+                if stage == 1:
+                    if not kept:
+                        continue
+                    h, lean, slant = kept, lean * 0.2, 0.0  # cut square and low
+                base = gt.polar(spin + a, dist, top - 0.02)
+                faces = monolith(bm, r2, base, w, d, h, spin + a + math.pi / 2 + yaw, lean, slant)
+                tint = r2.uniform(0.96, 1.03)
+                for f in faces:
+                    gt.paint(bm, f, shade(MA_ROCK, f.normal, 0.04, r2, 0.5) * tint)
+                veins(bm, r2, faces, MA_VEIN, MA_GOLD)
+            if stage == 1:  # a cut block lying across the middle
+                a, dist, yaw = lying
+                faces = monolith(bm, r2, gt.polar(spin + a, dist, top - 0.02), 0.26, 0.11, 0.2, yaw)
+                for f in faces:
+                    gt.paint(bm, f, shade(MA_ROCK, f.normal, 0.04, r2, 0.5))
+                veins(bm, r2, faces, MA_VEIN, MA_GOLD)
+        for a, d, size, yaw in rubble[:(3, 5, 8)[stage]]:
+            size *= (1.0, 1.25, 1.1)[stage]
+            faces = cham(bm, r2, gt.polar(a, d, size * 0.85), (size, size * 0.9, size * 0.85), yaw, size * 0.22)
+            for f in faces:
+                gt.paint(bm, f, shade(MA_ROCK, f.normal, 0.04, r2, 0.5))
+            veins(bm, r2, faces, MA_VEIN, MA_GOLD, 0.012)
+        out.append(bm)
+    return out
+
+
 SPECIES = (
     ("Limestone", limestone, 3, 401),
     ("Sandstone", sandstone, 3, 411),
     ("Granite", granite, 3, 421),
     ("Basalt", basalt, 3, 431),
+    ("Marble", marble, 3, 441),
 )
 
 
