@@ -248,16 +248,35 @@ GRIP_AXIS = Vector((0, -1, 0))  # the way a handle runs through a closed fist, i
 WRIST = 70.0  # degrees a wrist bends to line a fist up with its handle
 
 
-def _grip(pb, direction):
+TWIST = 90.0  # degrees the forearm and wrist roll a fist around its handle
+
+
+def edge_axis(bone):
+    """The working side of what a fist holds, in the model's space at rest: the way the knuckles lead, along the
+    hand and away from the elbow. A blade's edge and an axe's bit face that way, a bow's string the other way."""
+    return (Vector(bone.tail_local) - Vector(bone.head_local)).normalized()
+
+
+def _grip(pb, direction, away=None):
     """Turns a hand at the wrist, the shortest way and no further than WRIST, so that the handle in its fist
-    runs along `direction` (model space)."""
+    runs along `direction` (model space); then rolls it around the handle, no further than TWIST, until the
+    working side (edge_axis) faces `away` as nearly as the handle allows."""
     base = _base(pb)
-    now = base @ pb.bone.matrix_local.to_3x3().inverted() @ GRIP_AXIS
-    turn = now.rotation_difference(direction)
+    rest = base @ pb.bone.matrix_local.to_3x3().inverted()
+    turn = (rest @ GRIP_AXIS).rotation_difference(direction)
     if DEBUG:
         print("GRIP %s wants %.0f degrees" % (pb.name, math.degrees(turn.angle)))
     if turn.angle > math.radians(WRIST):
         turn = Quaternion(turn.axis, math.radians(WRIST))
+    turned = turn.to_matrix() @ rest
+    if away is not None:
+        handle = (turned @ GRIP_AXIS).normalized()
+        now = turned @ edge_axis(pb.bone)
+        now, want = now - handle * now.dot(handle), away - handle * away.dot(handle)
+        if now.length > 1e-4 and want.length > 1e-4:
+            angle = math.atan2(handle.dot(now.cross(want)), now.dot(want))
+            angle = max(-math.radians(TWIST), min(math.radians(TWIST), angle))
+            turn = Quaternion(handle, angle) @ turn
     pb.rotation_quaternion = (base.inverted() @ turn.to_matrix() @ base).to_quaternion()
     bpy.context.view_layer.update()
 
@@ -271,6 +290,8 @@ def hold(arm, clip, t, reach, root_rest, grip=None):
     clip["_missed"] for the check. clip["hands"] = metres: both hands on one handle, the left hand stays that far
     from the right wrist, toward its own point. grip = {"hand_r": direction}: the handle in that fist points that
     way ("hand_r@grip" keys; with clip["hands"] both fists follow the line between the wrists).
+    A gripping fist is also rolled around its handle so that its working side (edge_axis: a blade's edge, an
+    axe's bit, the back of a bow) faces away from the figure.
     clip["carried"]: the hands' points, directions and elbow sides are given against the chest as it stands at
     rest and travel with it, so a body that leans into a blow does not run into its own hands."""
     bones = arm.pose.bones
@@ -331,7 +352,8 @@ def hold(arm, clip, t, reach, root_rest, grip=None):
         grip["hand_l"] = grip["hand_r"] = bones["hand_r"].head - bones["hand_l"].head
     for bone, direction in grip.items():
         if direction.length > 1e-6:
-            _grip(bones[bone], direction.normalized())
+            away = bones[bone].head - bones["chest"].tail  # the working side faces away from the figure
+            _grip(bones[bone], direction.normalized(), away)
 
 
 animal_rig.HOLD = hold

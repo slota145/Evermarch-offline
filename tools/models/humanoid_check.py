@@ -10,6 +10,7 @@ import math
 
 import bpy
 import numpy as np
+from humanoid_rig import GRIP_AXIS, edge_axis
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
@@ -17,7 +18,7 @@ CORE = ("root", "spine", "chest", "neck", "head", "ear_l", "ear_r")
 ARM = ("arm_lower", "hand", "fingers", "thumb")
 LEG = ("leg_lower", "leg_foot")
 # What a clip may do before a line is written about it.
-LIMITS = {"cut": 0.02, "slide": 0.03, "float": 0.03, "grip": 0.04, "elbow": 28.0, "knee": 35.0, "turn": 1400.0, "wrist": 1800.0, "miss": 0.02, "neck": 60.0}
+LIMITS = {"cut": 0.02, "slide": 0.03, "float": 0.03, "grip": 0.04, "elbow": 28.0, "knee": 35.0, "turn": 1400.0, "wrist": 1800.0, "miss": 0.02, "neck": 60.0, "edge": 50.0}
 
 
 def _main_bones(o):
@@ -87,7 +88,7 @@ def measure(arm, objects, actions, clips):
     """{clip: numbers}: cut {(limb, the bone of the part it lies in): (deepest metres, at which share of the clip)}, slide {foot: metres a standing
     foot moves}, float (lowest point of the figure at its highest, metres), grip (hands' distance: least, most;
     only where both hands are led), elbow / knee (least inner angle), turn and wrist (fastest joint: a bone against its parent, degrees a second; the wrists apart),
-    neck (most the head points away from the chest), miss (share of the clip, hand, metres its target is out of reach)."""
+    neck (most the head points away from the chest), edge (most the working side of a held tool turns from facing away from the figure, degrees), miss (share of the clip, hand, metres its target is out of reach)."""
     scene = bpy.context.scene
     bones = arm.pose.bones
     mains = [_main_bones(o) for o in objects]
@@ -102,6 +103,9 @@ def measure(arm, objects, actions, clips):
         got = {"cut": {}, "slide": {}, "float": 0.0, "elbow": 180.0, "knee": 180.0, "turn": (0.0, ""), "wrist": (0.0, ""), "neck": 0.0, "miss": max(clip.get("_missed", []), key=lambda m: m[2], default=(0.0, "", 0.0))}
         led = all(("hand_%s@reach" % s) in clip["keys"] for s in "lr")
         grip, before, ankles = [], None, {"l": [], "r": []}
+        tools = [s for s in "lr" if ("hand_%s@grip" % s) in clip["keys"]] or (["r"] if clip.get("hands") else [])
+        rests = {s: (bones["hand_" + s].bone.matrix_local.to_3x3().inverted(), edge_axis(bones["hand_" + s].bone)) for s in tools}
+        got["edge"] = 0.0
         step = max(1, frames // 24)
         for f in range(frames + 1):
             scene.frame_set(f)
@@ -121,6 +125,13 @@ def measure(arm, objects, actions, clips):
                 got["knee"] = min(got["knee"], _angle(bones["leg_upper_" + s].head, bones["leg_lower_" + s].head, bones["leg_foot_" + s].head))
             head, chest = bones["head"], bones["chest"]
             got["neck"] = max(got["neck"], math.degrees((head.tail - head.head).angle(chest.tail - chest.head)))
+            for s, (inv, axis) in rests.items():  # the working side of what the fist holds against "away from the figure"
+                hand = bones["hand_" + s]
+                turn = hand.matrix.to_3x3().normalized() @ inv
+                handle, edge, away = turn @ GRIP_AXIS, turn @ axis, hand.head - bones["chest"].tail
+                edge, away = edge - handle * edge.dot(handle), away - handle * away.dot(handle)
+                if edge.length > 1e-4 and away.length > 0.05:
+                    got["edge"] = max(got["edge"], math.degrees(edge.angle(away)))
             if led:
                 grip.append((bones["hand_l"].head - bones["hand_r"].head).length)
             mesh = body.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
@@ -176,6 +187,8 @@ def verdict(numbers, clips, idle="idle"):
             lines.append("%s turns %.0f degrees a second" % (got["wrist"][1], got["wrist"][0]))
         if got["turn"][0] > LIMITS["turn"]:
             lines.append("%s turns %.0f degrees a second" % (got["turn"][1], got["turn"][0]))
+        if got.get("edge", 0.0) > LIMITS["edge"]:
+            lines.append("the working side of the tool turns %.0f degrees from facing away" % got["edge"])
         if got["neck"] > LIMITS["neck"] and not clips[name].get("lies"):
             lines.append("the head points %.0f degrees away from the chest" % got["neck"])
         if got["miss"][2] > LIMITS["miss"]:
@@ -190,7 +203,7 @@ def report(numbers, wrong):
         cut = "  ".join("%s in %s %.1f cm" % (limb, into, 100 * deep) for (limb, into), (deep, _) in sorted(got["cut"].items()) if deep > 0.01) or "none"
         slide = "  ".join("%s %.1f cm" % (foot, 100 * far) for foot, far in sorted(got["slide"].items())) or "no foot stands throughout"
         grip = "  hands %.0f-%.0f cm apart" % (100 * got["grip"][0], 100 * got["grip"][1]) if "grip" in got else ""
-        lines.append("%-8s cut: %s | slide: %s | elbow %.0f knee %.0f | fastest %s %.0f deg/s, wrist %.0f | neck %.0f%s | %s" % (
-            name, cut, slide, got["elbow"], got["knee"], got["turn"][1], got["turn"][0], got["wrist"][0], got["neck"], grip,
+        lines.append("%-8s cut: %s | slide: %s | elbow %.0f knee %.0f | fastest %s %.0f deg/s, wrist %.0f | neck %.0f%s%s | %s" % (
+            name, cut, slide, got["elbow"], got["knee"], got["turn"][1], got["turn"][0], got["wrist"][0], got["neck"], grip, "  edge off %.0f" % got["edge"] if got.get("edge") else "",
             "OK" if not wrong[name] else "WRONG: " + "; ".join(wrong[name])))
     return lines

@@ -28,19 +28,40 @@ if os.environ.get("SHEET"):
     label = os.environ["SHEET"]
     import bmesh
     from mathutils import Vector
-    PROPS = {"attack": ("r", 0.12, 0.8, 0.0), "woodcut": ("r", 0.36, 0.5, 0.16), "mine": ("r", 0.36, 0.5, 0.3), "skin": ("r", 0.06, 0.2, 0.0), "bow": ("l", 0.6, 0.6, 0.0)}
+    PROPS = {"attack": ("r", "sword"), "woodcut": ("r", "axe"), "mine": ("r", "pick"), "skin": ("r", "knife"), "bow": ("l", "bow")}
     def prop(clip):
-        side, back, fwd, head = PROPS[clip]
+        """A plain stand-in in the fist: handle along the grip axis, the working side (edge, bit, back of the bow) along edge_axis."""
+        side, kind = PROPS[clip]
         hb = arm.data.bones["hand_" + side]
-        mid = Vector(hb.head_local) + (Vector(hb.tail_local) - Vector(hb.head_local)).normalized() * 0.06 + Vector((0, 0, -0.035))
+        e = humanoid_rig.edge_axis(hb)
+        f = Vector(humanoid_rig.GRIP_AXIS)
+        u = f.cross(e)
+        mid = Vector(hb.head_local) + e * 0.06 + Vector((0, 0, -0.035))
         bm = bmesh.new()
-        def box(lo, hi):
-            vs = [bm.verts.new(mid + Vector((x, y, z))) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]
-            for f in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)):
-                bm.faces.new([vs[i] for i in f])
-        box((-0.015, -fwd, -0.015), (0.015, back, 0.015))
-        if head:
-            box((-0.012, -fwd, -head), (0.012, -fwd + 0.1, 0.03 if clip == "woodcut" else head))
+        def box(lo, hi):  # (along the handle, toward the working side, across)
+            vs = [bm.verts.new(mid + f * a + e * b + u * c) for a in (lo[0], hi[0]) for b in (lo[1], hi[1]) for c in (lo[2], hi[2])]
+            for q in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)):
+                bm.faces.new([vs[i] for i in q])
+        if kind == "sword":  # single edge: the blade is wide toward the edge, the guard sticks out further on that side
+            box((-0.12, -0.015, -0.015), (0.1, 0.015, 0.015))
+            box((0.1, -0.03, -0.012), (0.12, 0.09, 0.012))
+            box((0.12, -0.012, -0.006), (0.8, 0.05, 0.006))
+        elif kind == "knife":
+            box((-0.06, -0.012, -0.012), (0.05, 0.012, 0.012))
+            box((0.05, -0.008, -0.005), (0.2, 0.035, 0.005))
+        elif kind == "axe":
+            box((-0.3, -0.015, -0.015), (0.5, 0.015, 0.015))
+            box((0.38, 0.0, -0.01), (0.52, 0.17, 0.01))
+        elif kind == "pick":
+            box((-0.3, -0.015, -0.015), (0.5, 0.015, 0.015))
+            box((0.46, -0.1, -0.012), (0.5, 0.3, 0.012))
+        elif kind == "bow":  # the stave bends back toward the figure, the string runs behind the grip
+            n = 8
+            for k in range(-n, n):
+                a0, a1 = 0.6 * k / n, 0.6 * (k + 1) / n
+                b = -0.14 * ((a0 + a1) / 1.2) ** 2
+                box((a0, b - 0.012, -0.012), (a1, b + 0.012, 0.012))
+            box((-0.6, -0.143, -0.003), (0.6, -0.137, 0.003))
         me = bpy.data.meshes.new("prop")
         bm.to_mesh(me)
         o = bpy.data.objects.new("prop", me)
