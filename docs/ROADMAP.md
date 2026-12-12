@@ -284,6 +284,10 @@ Ustalenia autora z 2026-12-12 (D-356…D-358, D-360…D-362). Kroki, każdy osob
 - [x] **2. Złoża przy skale** (D-363): rudy i kamień przy klifach (góra i stopa), duże formacje skalne stawiane przez
   symulację w obszarach dalekich od klifów; skaliste podłoże pod głazami i złożami
 - [x] **3. Las ze skupisk** (D-364): gęste kępy drzew, między nimi polany i ścieżki
+- [ ] **Do zrobienia później (prośba autora, 2026-12-12):**
+  - [ ] **Testy ekonomii po W1**: przyspieszona symulacja (np. 30 dni) na nowej mapie; czy symulowani gracze radzą sobie
+    z dwa razy większymi odległościami i brakiem surowców przy mieście (łańcuchy wytwarzania, ceny, handel między miastami)
+  - [ ] **Wybór startu**: gracz przy tworzeniu postaci wybiera miasto (a więc biom i dostępne surowce), w którym zaczyna
 
 ## M9a: Nowe bronie ✅
 - [x] 7 nowych typów broni (topór bojowy, sztylet, włócznia, kusza, kostur mrozu, kostur natury, młot) z własnymi umiejętnościami i specjalizacjami, T1–T6
