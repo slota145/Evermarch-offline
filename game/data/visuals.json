@@ -159,7 +159,7 @@
 				"head": [["Cap"], ["Hood"], ["Pot"]],
 				"torso": [["Jerkin"], ["Tunic"], ["Breastplate"]],
 				"shoulders": [["Pauldrons"], ["Pads"], ["Spike"]],
-				"waist": [["Belt", "Skirt"], ["Rope"], ["Kilt", "Loincloth"]],
+				"waist": [["Belt", "Skirt"], ["Rope"], ["Kilt"]],
 				"arms": [["Bracers"], ["Armwraps"], ["Vambraces"]],
 				"legs": [["Wraps"], ["Greaves"], ["Furboots"]],
 				"weapon": [["Club"], ["Cleaver"], ["Spear"]]}}}
