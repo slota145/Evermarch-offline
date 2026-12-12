@@ -393,19 +393,127 @@ WOLF = {
     }),
 }
 
-CLIPS = {"hare": HARE, "deer": DEER, "boar": BOAR, "wolf": WOLF}
+# Bear: fights (swipe of the left front paw). Walks on the whole sole: "upper" is one long column from the
+# shoulder / hip down to the wrist / ankle, "lower" the paw lying forward on the ground. The paw folds back (-)
+# while it is carried and tips up (+) before it lands; in stance the heel rises as the leg leans back.
+BEAR = {
+    # Stands heavy: deep slow breaths, the head swings low from side to side sniffing, lifts for a look to the
+    # left, an ear flicks, the weight rocks from one side to the other.
+    "idle": dict(length=7.0, loop=True, keys={
+        "chest@scale": [(0.0, (1, 1, 1)), (0.12, (1.035, 1, 1.03)), (0.25, (1, 1, 1)), (0.37, (1.035, 1, 1.03)), (0.5, (1, 1, 1)),
+                        (0.62, (1.035, 1, 1.03)), (0.75, (1, 1, 1)), (0.87, (1.035, 1, 1.03))],
+        "neck": [(0.0, (0, 0, 0)), (0.08, (-8, -8, 0)), (0.2, (-10, 8, 0)), (0.32, (-8, -6, 0)), (0.42, (-4, 0, 0)), (0.52, (6, 12, 0)),
+                 (0.7, (6, 12, 0)), (0.82, (0, 0, 0))],
+        "head": [(0.0, (0, 0, 0)), (0.08, (-8, -10, 0)), (0.2, (-10, 10, 0)), (0.32, (-8, -8, 0)), (0.42, (-2, 0, 0)), (0.52, (6, 14, 3)),
+                 (0.58, (9, 14, 3)), (0.61, (6, 14, 3)), (0.64, (9, 14, 3)), (0.7, (6, 14, 3)), (0.82, (0, 0, 0))],
+        "ear_l": [(0.0, (0, 0, 0)), (0.54, (0, 0, 0)), (0.56, (-10, 20, 0)), (0.59, (0, 0, 0)), (0.9, (0, 0, 0)), (0.92, (-10, 18, 0)), (0.95, (0, 0, 0))],
+        "ear_r": [(0.0, (0, 0, 0)), (0.24, (0, 0, 0)), (0.26, (-10, -20, 0)), (0.29, (0, 0, 0))],
+        "root": [(0.0, (0, 0, 0)), (0.25, (0, 0, 1.5)), (0.5, (0, 0, 0)), (0.75, (0, 0, -1.5))],
+        "spine": [(0.0, (0, 0, 0)), (0.25, (0, 0, -1.5)), (0.5, (0, 0, 0)), (0.75, (0, 0, 1.5))],
+        "hind_upper": [(0.0, (0, 0, 0)), (0.25, (0, 0, -1.5)), (0.5, (0, 0, 0)), (0.75, (0, 0, 1.5))],
+    }),
+    # The rolling walk of a bear: a pace. Both legs of one side swing together (the hind paw lands a moment
+    # before the front one) while the body vaults over the other side: highest in the middle of the step, sinking
+    # as the weight changes sides, rocking and swaying, the head swinging with it. The leg is a stiff column, so
+    # the swinging paw clears the ground only because the body rolls away from it and the paw tips up.
+    # Left side stands 0 - 0.5 (front 0.05 - 0.55), right side the other half.
+    "walk": dict(length=0.5, loop=True, lag={"front": 0.5, "hind": 0.5},
+                 stance={"front": dict(span=(0.05, 0.55), mid=-0.12, foot=(0, 0)), "hind": dict(span=(0.0, 0.5), mid=-0.08, foot=(0, 0))}, keys={
+        "root@loc": [(0.0, (0.0, 0, 0.0)), (0.25, (0.035, 0, 0.03)), (0.5, (0.0, 0, 0.0)), (0.75, (-0.035, 0, 0.03))],
+        "root": [(0.0, (0, 0, 0)), (0.25, (0, 2, 4)), (0.5, (0, 0, 0)), (0.75, (0, -2, -4))],
+        "spine": [(0.0, (0, 0, 0)), (0.25, (0, -2, -1)), (0.5, (0, 0, 0)), (0.75, (0, 2, 1))],
+        "chest": [(0.05, (0, 0, 0)), (0.3, (0, -2, 1)), (0.55, (0, 0, 0)), (0.8, (0, 2, -1))],
+        "neck": [(0.0, (-12, 0, 0)), (0.25, (-10, -4, -3)), (0.5, (-12, 0, 0)), (0.75, (-10, 4, 3))],
+        "head": [(0.0, (3, 0, 0)), (0.25, (2, -5, -2)), (0.5, (3, 0, 0)), (0.75, (2, 5, 2))],
+        "ear": [(0.0, (-8, 0, 0)), (0.25, (-3, 0, 0)), (0.5, (-8, 0, 0)), (0.75, (-3, 0, 0))],
+        "front_upper": [(0.05, (22, 0, 0)), (0.3, (0, 0, 0)), (0.55, (-22, 0, 0)), (0.7, (-20, 0, 0)), (0.82, (-2, 0, 0)), (0.95, (18, 0, 0))],
+        "front_lower": [(0.05, (0, 0, 0)), (0.55, (0, 0, 0)), (0.66, (16, 0, 0)), (0.8, (22, 0, 0)), (0.95, (12, 0, 0))],
+        "hind_upper": [(0.0, (20, 0, 0)), (0.25, (0, 0, 0)), (0.5, (-20, 0, 0)), (0.65, (-18, 0, 0)), (0.77, (-2, 0, 0)), (0.9, (16, 0, 0))],
+        "hind_lower": [(0.0, (0, 0, 0)), (0.5, (0, 0, 0)), (0.61, (16, 0, 0)), (0.75, (22, 0, 0)), (0.9, (12, 0, 0))],
+    }),
+    # Charge: a heavy rocking gallop. The front end comes up while the hind legs drive and the front paws
+    # reach, then it pitches down onto the front legs and the rump rises so the hind legs can swing through.
+    # Moments: 0 the hind legs have pushed off, 0.38 the front paws land one after the other, 0.72 the hind
+    # paws land, 0.92 push.
+    "run": dict(length=0.5, loop=True, lag={"front": 0.1, "hind": 0.07},
+                stance={"front": dict(span=(0.38, 0.58), mid=-0.1, foot=(0, 0)), "hind": dict(span=(0.72, 0.92), mid=-0.06, foot=(0, 0))}, keys={
+        "root@loc": [(0.0, (0, 0, 0.03)), (0.14, (0, 0, 0.06)), (0.28, (0, 0, 0.06)), (0.42, (0, 0, 0.05)), (0.55, (0, 0, 0.05)), (0.72, (0, 0, 0.01)), (0.9, (0, 0, 0.0))],
+        "root": [(0.0, (5, 0, 0)), (0.2, (2, 0, 0)), (0.38, (-3, 0, 0)), (0.55, (-4, 0, 0)), (0.72, (3, 0, 0)), (0.9, (6, 0, 0))],
+        "spine": [(0.0, (2, 0, 0)), (0.2, (2, 0, 0)), (0.38, (0, 0, 0)), (0.58, (-1, 0, 0)), (0.72, (-2, 0, 0)), (0.9, (0, 0, 0))],
+        "neck": [(0.0, (-16, 0, 0)), (0.2, (-14, 0, 0)), (0.38, (-8, 0, 0)), (0.58, (-5, 0, 0)), (0.72, (-10, 0, 0)), (0.9, (-15, 0, 0))],
+        "head": [(0.0, (6, 0, 0)), (0.2, (6, 0, 0)), (0.38, (4, 0, 0)), (0.58, (3, 0, 0)), (0.72, (4, 0, 0)), (0.9, (5, 0, 0))],
+        "ear": [(0.0, (-26, 6, 0)), (0.2, (-22, 6, 0)), (0.38, (-16, 6, 0)), (0.58, (-20, 6, 0)), (0.9, (-26, 6, 0))],
+        "hind_upper": [(0.0, (-28, 0, 0)), (0.16, (-26, 0, 0)), (0.36, (-8, 0, 0)), (0.52, (12, 0, 0)), (0.68, (22, 0, 0)), (0.92, (-24, 0, 0))],
+        "hind_lower": [(0.0, (-18, 0, 0)), (0.16, (-6, 0, 0)), (0.3, (10, 0, 0)), (0.52, (12, 0, 0)), (0.68, (10, 0, 0)), (0.92, (-18, 0, 0))],
+        "front_upper": [(0.0, (14, 0, 0)), (0.2, (30, 0, 0)), (0.36, (24, 0, 0)), (0.58, (-24, 0, 0)), (0.74, (-22, 0, 0)), (0.88, (-6, 0, 0))],
+        "front_lower": [(0.0, (16, 0, 0)), (0.2, (12, 0, 0)), (0.36, (4, 0, 0)), (0.58, (0, 0, 0)), (0.7, (14, 0, 0)), (0.86, (20, 0, 0))],
+    }),
+    # Swipe: heaves the front up off the ground, the left paw goes high and wide and comes down across with
+    # the claws, the body slams back onto its front legs; the blow lands at once in the game, so the paw
+    # strikes early (0.32).
+    "attack": dict(length=0.75, keys={
+        "root@loc": [(0.0, (0, 0, 0)), (0.16, (0, 0.03, 0.0)), (0.32, (0, -0.14, -0.02)), (0.5, (0, -0.1, -0.03)), (0.78, (0, -0.02, 0)), (1.0, (0, 0, 0))],
+        "root": [(0.0, (0, 0, 0)), (0.16, (9, 4, 0)), (0.32, (-1, -4, 0)), (0.5, (-2, -2, 0)), (0.78, (0, 0, 0)), (1.0, (0, 0, 0))],
+        "spine": [(0.0, (0, 0, 0)), (0.16, (5, 0, 0)), (0.32, (-2, 0, 0)), (1.0, (0, 0, 0))],
+        "chest": [(0.0, (0, 0, 0)), (0.16, (4, 6, -6)), (0.32, (-2, -8, 6)), (0.5, (0, -4, 2)), (1.0, (0, 0, 0))],
+        "neck": [(0.0, (0, 0, 0)), (0.16, (8, 0, 0)), (0.32, (-10, -6, 0)), (0.5, (-6, -3, 0)), (1.0, (0, 0, 0))],
+        "head": [(0.0, (0, 0, 0)), (0.16, (12, 0, 0)), (0.32, (4, -8, 0)), (0.5, (2, -4, 0)), (1.0, (0, 0, 0))],
+        "ear": [(0.0, (0, 0, 0)), (0.16, (-26, 0, 0)), (0.6, (-28, 0, 0)), (1.0, (0, 0, 0))],
+        "hind_upper": [(0.0, (0, 0, 0)), (0.16, (-12, 0, 0)), (0.32, (-9, 0, 0)), (0.5, (-5, 0, 0)), (0.78, (-1, 0, 0)), (1.0, (0, 0, 0))],
+        "hind_lower": [(0.0, (0, 0, 0)), (0.16, (4, 0, 0)), (0.32, (0, 0, 0)), (1.0, (0, 0, 0))],
+        "front_upper_l": [(0.0, (0, 0, 0)), (0.16, (62, 24, 0)), (0.24, (58, 10, 0)), (0.32, (24, -22, 0)), (0.42, (2, -16, 0)), (0.6, (-6, -4, 0)), (1.0, (0, 0, 0))],
+        "front_lower_l": [(0.0, (0, 0, 0)), (0.16, (-38, 0, 0)), (0.24, (-10, 0, 0)), (0.32, (24, 0, 0)), (0.42, (10, 0, 0)), (0.6, (0, 0, 0)), (1.0, (0, 0, 0))],
+        "front_upper_r": [(0.0, (0, 0, 0)), (0.16, (14, 0, 0)), (0.32, (-8, 0, 0)), (0.5, (-8, 0, 0)), (0.78, (-2, 0, 0)), (1.0, (0, 0, 0))],
+        "front_lower_r": [(0.0, (0, 0, 0)), (0.16, (-24, 0, 0)), (0.32, (0, 0, 0)), (1.0, (0, 0, 0))],
+    }),
+    # Hit: a heavy jolt, the head whips round toward the blow with a growl.
+    "hit": dict(length=0.45, keys={
+        "root@loc": [(0.0, (0, 0, 0)), (0.3, (0.03, 0.04, -0.01)), (0.7, (0.01, 0.01, -0.01)), (1.0, (0, 0, 0))],
+        "root": [(0.0, (0, 0, 0)), (0.3, (2, -4, 5)), (0.7, (-1, 0, 0)), (1.0, (0, 0, 0))],
+        "spine": [(0.0, (0, 0, 0)), (0.3, (-2, 0, -3)), (1.0, (0, 0, 0))],
+        "neck": [(0.0, (0, 0, 0)), (0.25, (6, -10, 0)), (0.5, (0, 8, 0)), (1.0, (0, 0, 0))],
+        "head": [(0.0, (0, 0, 0)), (0.3, (10, -12, -5)), (0.55, (4, 12, 0)), (1.0, (0, 0, 0))],
+        "ear": [(0.0, (0, 0, 0)), (0.25, (-28, 0, 0)), (0.7, (-18, 0, 0)), (1.0, (0, 0, 0))],
+        "front_upper": [(0.0, (0, 0, 0)), (0.3, (6, 0, 0)), (0.7, (-2, 0, 0)), (1.0, (0, 0, 0))],
+        "front_lower": [(0.0, (0, 0, 0)), (0.3, (-8, 0, 0)), (1.0, (0, 0, 0))],
+    }),
+    # Death: rears its head with a last roar, the front legs give way and the chest drops, the bulk rolls
+    # slowly onto its right side, one paw claws at the air and sinks.
+    "death": dict(length=2.2, keys={
+        "root@loc": [(0.0, (0, 0, 0)), (0.12, (0, 0.03, 0.0)), (0.32, (-0.02, 0.0, -0.06)), (0.46, (-0.08, 0.0, -0.3)), (0.58, (-0.14, 0.0, -0.7)), (0.66, (-0.14, 0.0, -0.7)), (1.0, (-0.14, 0.0, -0.7))],
+        "root": [(0.0, (0, 0, 0)), (0.12, (4, 0, 0)), (0.32, (-8, 0, -8)), (0.46, (-4, 0, -45)), (0.58, (0, 0, -90)), (0.66, (0, 0, -90)), (1.0, (0, 0, -90))],
+        "spine": [(0.0, (0, 0, 0)), (0.12, (3, 0, 0)), (0.32, (-4, 0, 0)), (0.58, (0, 3, 0)), (0.66, (0, 3, 0)), (1.0, (0, 3, 0))],
+        "neck": [(0.0, (0, 0, 0)), (0.12, (16, 0, 0)), (0.32, (-12, 6, 0)), (0.58, (-6, 10, 0)), (0.7, (-10, 2, 0)), (0.8, (-10, 0, 0)), (1.0, (-10, 0, 0))],
+        "head": [(0.0, (0, 0, 0)), (0.12, (18, 0, 0)), (0.32, (-8, 0, 0)), (0.58, (0, 10, 0)), (0.7, (-2, 2, 0)), (0.8, (-3, 0, 0)), (1.0, (-3, 0, 0))],
+        "ear": [(0.0, (0, 0, 0)), (0.12, (-26, 0, 0)), (0.6, (-28, 0, 0)), (0.8, (-12, 0, 0)), (1.0, (-12, 0, 0))],
+        "front_upper_l": [(0.0, (0, 0, 0)), (0.12, (6, 0, 0)), (0.32, (24, 0, 0)), (0.46, (20, 0, 0)), (0.58, (16, 0, 0)), (0.72, (40, 10, 0)), (0.84, (22, 0, 0)), (1.0, (18, 0, 0))],
+        "front_upper_r": [(0.0, (0, 0, 0)), (0.12, (6, 0, 0)), (0.32, (20, 0, 0)), (0.46, (10, 0, 0)), (0.58, (2, 0, 0)), (1.0, (4, 0, 0))],
+        "front_lower_l": [(0.0, (0, 0, 0)), (0.32, (-40, 0, 0)), (0.58, (-30, 0, 0)), (0.72, (0, 0, 0)), (0.84, (-36, 0, 0)), (1.0, (-38, 0, 0))],
+        "front_lower_r": [(0.0, (0, 0, 0)), (0.32, (-40, 0, 0)), (0.58, (-34, 0, 0)), (1.0, (-36, 0, 0))],
+        "hind_upper_l": [(0.0, (0, 0, 0)), (0.32, (4, 0, 0)), (0.46, (10, 0, 0)), (0.58, (-4, 0, 0)), (0.76, (6, 0, 0)), (0.88, (-8, 0, 0)), (1.0, (-8, 0, 0))],
+        "hind_upper_r": [(0.0, (0, 0, 0)), (0.32, (4, 0, 0)), (0.46, (14, 0, 0)), (0.58, (-14, 0, 0)), (1.0, (-16, 0, 0))],
+        "hind_lower": [(0.0, (0, 0, 0)), (0.46, (-10, 0, 0)), (0.58, (-30, 0, 0)), (1.0, (-36, 0, 0))],
+    }),
+}
+
+CLIPS = {"hare": HARE, "deer": DEER, "boar": BOAR, "wolf": WOLF, "bear": BEAR}
 
 # Which way the leg joints bend in life: a pitch of the bone below the joint that bends it a little the natural
 # way (animal_rig.BEND). A paw (hare) and a hoofed leg (deer) differ: see the notes above each animal.
 # Extra blur passes of the chest / neck / head weights (animal_rig.soften) for a short thick neck.
 SOFT_NECK = {"boar": 14, "wolf": 6}
 
-HOOFED = {"deer", "boar"}  # a hoof stands tipped forward and folds back: its joint bends both ways
+# The same for the wrist / ankle of thick legs: passes for each (upper, lower) pair.
+SOFT_LEGS = {"bear": 5}
+
+HOOFED = {"deer", "boar"}
+SOLE_WALKERS = {"bear"}  # the paw lies forward at rest and folds back when carried: the wrist / ankle bends both ways  # a hoof stands tipped forward and folds back: its joint bends both ways
 
 BEND = {
     "hare": {"front_lower": 25, "front_foot": -25, "hind_lower": -10, "hind_foot": 10},
     "boar": {"front_lower": -25, "front_foot": -20, "hind_lower": 20, "hind_foot": -20},
     "wolf": {"front_lower": -25, "hind_lower": 20},
+    "bear": {"front_lower": 20, "hind_lower": 20},
     "deer": {"front_lower": -25, "front_foot": -20, "hind_lower": 20, "hind_foot": -20},
 }
 
@@ -427,6 +535,10 @@ EXPECT = {
     "wolf": {
         "walk": dict(flight=(0.0, 0.3), stride=(0.4, 0.9)),
         "run": dict(flight=(0.2, 0.6), hind_reach=0.93, hind_lean=35, front_lean=28, stride=(1.0, 2.0)),
+    },
+    "bear": {
+        "walk": dict(flight=(0.0, 0.1), stride=(0.4, 1.0)),
+        "run": dict(flight=(0.15, 0.55), hind_reach=0.93, hind_lean=22, front_lean=20, stride=(1.0, 1.8)),
     },
     "deer": {
         # A trot: two short moments in the air a cycle, about a body length covered.

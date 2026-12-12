@@ -8,6 +8,7 @@ its left. "front_upper" keys both sides (yaw and roll mirrored on the right), "f
 "root@loc": metres (x = to its left, y = BACK, z = up), "<bone>@scale": bone axes (y runs along the bone).
 """
 import math
+import os
 
 import bpy
 from mathutils import Matrix, Vector
@@ -92,6 +93,23 @@ def weights(bm, bone_layer, names, joints, passes=4):
         total = sum(x for _, x in top)
         acc[v.index] = {name: x / total for name, x in top if x / total > 0.01}
     return acc
+
+
+SOLES = {}  # lower leg bone -> the front end of its sole at rest (see soles); empty: the bone's own end is the toe
+
+
+def soles(obj, arm):
+    """For an animal that walks on the whole sole (bear): the paw reaches well past the end of its bone, so
+    the point to pin to the ground and to roll over is the front end of the sole, taken from the mesh."""
+    names = [g.name for g in obj.vertex_groups]
+    out = {}
+    for bone in arm.data.bones:
+        if "_lower_" not in bone.name or bone.name.replace("lower", "foot") in arm.data.bones:
+            continue
+        mine = [v.co for v in obj.data.vertices if v.groups and names[max(v.groups, key=lambda g: g.weight).group] == bone.name and v.co.z < 0.03]
+        if mine:
+            out[bone.name] = Vector((0.0, min(p.y for p in mine), 0.0))
+    return out
 
 
 def soften(mesh, vertex_weights, bones, passes):
@@ -342,7 +360,13 @@ def _stance(arm, clip, t, speed, root_rest):
             up, lo, ft = (bones.get("%s_%s_%s" % (pair, part, side)) for part in ("upper", "lower", "foot"))
             a, b = (Vector((0, x.bone.tail_local.y - x.bone.head_local.y, x.bone.tail_local.z - x.bone.head_local.z)).length for x in (up, lo))
             end = ft or lo  # a leg of two parts (boar) stands on the end of its lower bone
-            toe = Vector((0, up.bone.head_local.y + spec.get("mid", 0.0) + speed * clip["length"] * (t1 - t0) * (u - 0.5), end.bone.tail_local.z))
+            tip = SOLES.get(lo.name) if not ft else None  # ...or on the front end of its sole (bear)
+            turn = 0.0
+            if tip:
+                sole = Vector((0, tip.y - lo.bone.head_local.y, tip.z - lo.bone.head_local.z))
+                turn = _flat(lo.bone.tail_local - lo.bone.head_local) - _flat(sole)
+                b = sole.length
+            toe = Vector((0, up.bone.head_local.y + spec.get("mid", 0.0) + speed * clip["length"] * (t1 - t0) * (u - 0.5), tip.z if tip else end.bone.tail_local.z))
             hock, lift = toe, 90.0
             if ft:
                 c = Vector((0, ft.bone.tail_local.y - ft.bone.head_local.y, ft.bone.tail_local.z - ft.bone.head_local.z)).length
@@ -351,12 +375,12 @@ def _stance(arm, clip, t, speed, root_rest):
                 heel = math.radians(lift - 90.0)
                 hock = toe - c * Vector((0, math.sin(heel), -math.cos(heel)))
             knee_front = BEND[pair + "_lower"] < 0  # the lower leg folds back: the joint above it goes forward
-            jobs.append((up, lo, ft, a, b, hock, lift - 90.0, knee_front, min(1.0, (u + 0.08) / 0.2, (1.08 - u) / 0.2)))
+            jobs.append((up, lo, ft, a, b, hock, lift - 90.0, knee_front, min(1.0, (u + 0.08) / 0.2, (1.08 - u) / 0.2), turn))
     if not jobs:
         return []
     bpy.context.view_layer.update()
     drop = 0.0
-    for up, lo, ft, a, b, hock, _, _, weight in jobs:
+    for up, lo, ft, a, b, hock, _, _, weight, _ in jobs:
         d, reach = hock - up.head, 0.985 * (a + b)
         d.x = 0.0
         if d.length > reach and abs(d.y) < reach:  # eased like the leg itself: no tug on the body as a foot lands or leaves
@@ -364,13 +388,13 @@ def _stance(arm, clip, t, speed, root_rest):
     if drop < 0.0:
         bones["root"].location = bones["root"].location + root_rest.inverted() @ Vector((0, 0, drop))
         bpy.context.view_layer.update()
-    for up, lo, ft, a, b, hock, foot_angle, knee_front, weight in jobs:
+    for up, lo, ft, a, b, hock, foot_angle, knee_front, weight, turn in jobs:
         d = hock - up.head
         d.x = 0.0
         reach = min(d.length, a + b - 1e-4)
         bend = math.degrees(math.acos(max(-1.0, min(1.0, (a * a + reach * reach - b * b) / (2 * a * reach)))))
         _aim(up, _flat(d) - bend if knee_front else _flat(d) + bend)
-        _aim(lo, _flat(Vector((0, hock.y - lo.head.y, hock.z - lo.head.z))))
+        _aim(lo, _flat(Vector((0, hock.y - lo.head.y, hock.z - lo.head.z))) + turn)
         if ft:
             _aim(ft, foot_angle)
     return [up.name.replace("_upper", "") for up, *_ in jobs]
@@ -388,6 +412,10 @@ def _plant(arm, action, frames, root_rest):
         scene.frame_set(f)
         mesh = obj.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
         low = min(mesh.vertices[i].co.z for i in body)
+        if os.environ.get("PLANT_DEBUG") and low < -0.02:
+            k = min(body, key=lambda i: mesh.vertices[i].co.z)
+            g = max(obj.data.vertices[k].groups, key=lambda g: g.weight)
+            print("PLANT %s f%d %.3f %s rest=(%.2f %.2f %.2f)" % (action.name, f, low, obj.vertex_groups[g.group].name, *obj.data.vertices[k].co))
         if low < 0:
             lift = root_rest.inverted() @ Vector((0, 0, -low))
             for fc, x in zip(curves, lift):

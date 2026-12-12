@@ -125,7 +125,7 @@ class Builder:
             pts.append(c + Vector((hw * math.cos(a), 0, 0)) + u * ((rt if s >= 0 else rb) * s))
         return pts
 
-    def loft(self, path, color, bone, n=8, mirror=False, cap=0.35, paint=0):
+    def loft(self, path, color, bone, n=8, mirror=False, cap=0.35, paint=0, joint=True):
         """path: [(centre, half width, radius towards the path's left-hand side, radius to the other side)].
         For a path running forward the left-hand side is up. `mirror` flips the shell to the other side."""
         rings = []
@@ -141,7 +141,8 @@ class Builder:
         vr = [[self.bm.verts.new(p) for p in r] for r in rings]
         vt = [self.bm.verts.new(p) for p in tips]
         flip = Vector((-1, 1, 1)) if mirror else Vector((1, 1, 1))
-        self._joint(bone, path[0][0] * flip, path[-1][0] * flip)
+        if joint:  # a small part riding on a bone (claws) leaves the bone's own ends alone
+            self._joint(bone, path[0][0] * flip, path[-1][0] * flip)
         faces = []
         for i in range(len(vr) - 1):
             for k in range(n):
@@ -1185,10 +1186,13 @@ def crest(b, ctx, under, width, colors, step=12, offset=0.0, scale=1.0, lean=0.0
     return "crest: %d of %d heights read from the sheet" % (read, len(pts))
 
 
-def horn(b, ctx, points, color, mirror, n=5):
-    """A tusk, horn or antler branch: a tube through [px, py, sideways, radius] points (sheet pixels)."""
+def horn(b, ctx, points, color, mirror, n=5, bone="head"):
+    """A tusk, horn, antler branch or claw: a tube through [px, py, sideways, radius] points (sheet pixels).
+    bone: what it rides on; a leg part ("front_lower") gets its side from `mirror`."""
     P, k = ctx["P"], ctx["k"]
-    b.loft([(P(x[0], x[1], x[2]), x[3] * k, x[3] * k, x[3] * k) for x in points], color, "head", n=n, mirror=mirror, cap=0.5)
+    if bone != "head":
+        bone += "_r" if mirror else "_l"
+    b.loft([(P(x[0], x[1], x[2]), x[3] * k, x[3] * k, x[3] * k) for x in points], color, bone, n=n, mirror=mirror, cap=0.5, joint=bone == "head")
 
 
 def barrel(v):
@@ -1385,9 +1389,9 @@ def bear_spec():
 
     def extras(b, ctx, mirror):
         pal = ctx["pal"]
-        for foot in (214, 414):  # front and hind paw: where the toes end
+        for foot, bone in ((214, "front_lower"), (414, "hind_lower")):  # front and hind paw: where the toes end
             for lat in (42, 58, 74):
-                horn(b, ctx, [[foot + 8, 572, lat, 5.5], [foot - 6, 577, lat, 4], [foot - 17, 585, lat, 0.8]], pal["claw"], mirror, n=4)
+                horn(b, ctx, [[foot + 8, 572, lat, 5.5], [foot - 6, 577, lat, 4], [foot - 17, 585, lat, 0.8]], pal["claw"], mirror, n=4, bone=bone)
 
     return dict(
         seed=5, sheet=BEAR_SHEET, pal=BEAR, paint=False, fur=fur, leg_fur=leg_fur, extras=extras,
@@ -1728,7 +1732,11 @@ def main():
             skin = BUILT[name].weights
             if name in animal_clips.SOFT_NECK:
                 skin = animal_rig.soften(o.data, skin, ("chest", "neck", "head"), animal_clips.SOFT_NECK[name])
+            for leg in ("front", "hind") if name in animal_clips.SOFT_LEGS else ():
+                for side in "lr":
+                    skin = animal_rig.soften(o.data, skin, tuple("%s_%s_%s" % (leg, part, side) for part in ("upper", "lower")), animal_clips.SOFT_LEGS[name])
             arm = animal_rig.rig(o, BUILT[name].joints, skin)
+            animal_rig.SOLES = animal_rig.soles(o, arm) if name in animal_clips.SOLE_WALKERS else {}
             actions = animal_rig.animate(arm, clips, game_speeds(name))
             arm.select_set(True)
             print("%-12s bones: %d  clips: %s" % (o.name, len(arm.data.bones), ", ".join(
