@@ -666,13 +666,14 @@ def marble(seed):
         faces, _ = disc(bm, random.Random(seed * 7 + 9), (0.0, 0.0), 0.0, 0.68, top + 0.04, 9)
         for f in faces:
             gt.paint(bm, f, shade(MA_BASE, f.normal, 0.08, r2, 0.6))
-        r4 = random.Random(seed * 7 + 6)  # chunky stones around the rim make the plinth ragged
-        for k in range(10):
-            a = k * math.tau / 10 + r4.uniform(-0.15, 0.15)
-            size = r4.uniform(0.13, 0.18)
-            for f in cham(bm, r4, gt.polar(a, r4.uniform(0.58, 0.66), size * 0.42), (size, size * 0.75, size * r4.uniform(0.42, 0.6)),
-                          a + math.pi / 2 + r4.uniform(-0.3, 0.3), size * 0.22):
-                gt.paint(bm, f, shade(MA_BASE, f.normal, 0.08, r4, 0.6))
+        r4 = random.Random(seed * 7 + 6)  # ragged rocks around the rim, no two alike
+        for k in range(9):
+            a = k * math.tau / 9 + r4.uniform(-0.2, 0.2)
+            size = r4.uniform(0.14, 0.2)
+            tint = r4.uniform(0.9, 1.07)
+            for f in boulder(bm, r4, gt.polar(a, r4.uniform(0.56, 0.66), 0.0), (size, size * r4.uniform(0.6, 0.85), size * r4.uniform(0.85, 1.3)),
+                             a + math.pi / 2 + r4.uniform(-0.5, 0.5)):
+                gt.paint(bm, f, shade(MA_BASE, f.normal, 0.09, r4, 0.55) * tint)
         if stage == 2:  # the white floor left in the base
             faces, _ = disc(bm, random.Random(seed * 7 + 8), (0.0, 0.0), top - 0.02, 0.58, 0.1, 10)
             for f in faces:
