@@ -275,8 +275,9 @@ def bake(arm, name, clip, speed=None):
         keyed = {pb.name: pb.rotation_quaternion.copy() for pb in arm.pose.bones}
         pinned = _stance(arm, clip, t, speed, rest["root"]) if speed and clip.get("stance") else []
         reach = {bone: Vector(_sample(keys, (t - lag) % 1.0 if loop else max(0.0, t - lag), loop)) for (bone, channel), (keys, lag) in tracks.items() if channel == "reach"}
-        if HOLD and (reach or clip.get("pin")):  # feet that stay where they stand, hands led to points in space
-            HOLD(arm, clip, t, reach, rest["root"])
+        grip = {bone: Vector(_sample(keys, (t - lag) % 1.0 if loop else max(0.0, t - lag), loop)) for (bone, channel), (keys, lag) in tracks.items() if channel == "grip"}
+        if HOLD and (reach or grip or clip.get("pin")):  # feet that stay where they stand, hands led to points in space
+            HOLD(arm, clip, t, reach, rest["root"], grip)
         swings.append((keyed, pinned))
         poses.append({pb.name: (pb.rotation_quaternion.copy(), pb.location.copy(), pb.scale.copy()) for pb in arm.pose.bones})
     if loop:
@@ -535,9 +536,9 @@ SIDE_VIEW = Matrix.Rotation(math.radians(-90), 4, "Z")
 GAME_VIEW = Matrix.Rotation(math.radians(55), 4, "X") @ Matrix.Rotation(math.radians(-50), 4, "Z")
 
 
-def render_sheet(path, obj, arm, actions, clips, columns=8, view=SIDE_VIEW):
-    """Contact sheet: a row per clip, `columns` moments, seen from the animal's left (or `view`)."""
-    size = max(obj.dimensions) * 1.5
+def render_sheet(path, obj, arm, actions, clips, columns=8, view=SIDE_VIEW, size=None, width=3200):
+    """Contact sheet: a row per clip, `columns` moments, seen from the animal's left (or `view`); `size` = metres a cell."""
+    size = size or max(obj.dimensions) * 1.5
     copies = posed_copies(obj, arm, actions, clips, columns)
     copies_extra = []
     obj.hide_render = True
@@ -553,7 +554,7 @@ def render_sheet(path, obj, arm, actions, clips, columns=8, view=SIDE_VIEW):
         slab.data.materials.append(ground)
         slab.matrix_world = o.matrix_world @ Matrix.Translation((0, 0, -0.004)) @ Matrix.Diagonal((size * 0.5, size * 0.62, 0.008, 1))
         copies_extra.append(slab)
-    _stage(3200, int(3200 * rows / columns), size * columns, size * 0.4 - (rows - 1) * size / 2)
+    _stage(width, int(width * rows / columns), size * max(columns, rows), size * 0.4 - (rows - 1) * size / 2)  # the scale spans the longer side
     bpy.context.scene.render.filepath = path
     bpy.ops.render.render(write_still=True)
     for o in [x[2] for x in copies] + copies_extra:

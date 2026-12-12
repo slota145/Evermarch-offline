@@ -25,6 +25,7 @@ C = close-ups (the bare head from the front is used).
    from a ring of the body: folds, ragged hem), plate, pauldron, rod.
 Writes <name>.glb with all pieces as separate nodes.
 """
+import json
 import math
 import os
 import sys
@@ -2605,12 +2606,17 @@ def main():
                                         cloth=piece in spec.get("cloth", []))
             if CHECK:
                 for label, (_, names) in spec["sets"].items():
+                    if os.environ.get("CHECK_SETS") and label not in os.environ["CHECK_SETS"].split(","):
+                        continue
                     group = [parts[n] for n in names if n in parts]
                     numbers = humanoid_check.measure(arm, group, actions, clips)
                     wrong = humanoid_check.verdict(numbers, clips)
                     print("%-10s %-8s clips: %d of %d pass" % (name, label, sum(1 for w in wrong.values() if not w), len(wrong)))
                     for line in humanoid_check.report(numbers, wrong):
                         print("  CHECK " + line)
+            if os.environ.get("KEEP_BLEND"):  # the rigged figure as a file: clips can then be tried without building it again
+                bpy.context.scene["sets"] = json.dumps({label: [parts[n].name for n in names if n in parts] for label, (_, names) in spec["sets"].items()})
+                bpy.ops.wm.save_as_mainfile(filepath=os.environ["KEEP_BLEND"])
             if os.environ.get("RIG_INFO"):
                 for bn in arm.data.bones:
                     print("BONE %-14s head (%.3f %.3f %.3f) tail (%.3f %.3f %.3f) len %.3f" % ((bn.name,) + tuple(bn.head_local) + tuple(bn.tail_local) + (bn.length,)))

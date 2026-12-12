@@ -10,7 +10,7 @@ import math
 
 import bmesh
 import bpy
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Quaternion, Vector
 
 import animal_rig
 
@@ -244,13 +244,35 @@ def _two_bones(up, lo, target, pole):
     return max(0.0, d.length - (a + b))
 
 
-def hold(arm, clip, t, reach, root_rest):
+GRIP_AXIS = Vector((0, -1, 0))  # the way a handle runs through a closed fist, in the model's space at rest (T-pose)
+WRIST = 70.0  # degrees a wrist bends to line a fist up with its handle
+
+
+def _grip(pb, direction):
+    """Turns a hand at the wrist, the shortest way and no further than WRIST, so that the handle in its fist
+    runs along `direction` (model space)."""
+    base = _base(pb)
+    now = base @ pb.bone.matrix_local.to_3x3().inverted() @ GRIP_AXIS
+    turn = now.rotation_difference(direction)
+    if DEBUG:
+        print("GRIP %s wants %.0f degrees" % (pb.name, math.degrees(turn.angle)))
+    if turn.angle > math.radians(WRIST):
+        turn = Quaternion(turn.axis, math.radians(WRIST))
+    pb.rotation_quaternion = (base.inverted() @ turn.to_matrix() @ base).to_quaternion()
+    bpy.context.view_layer.update()
+
+
+def hold(arm, clip, t, reach, root_rest, grip=None):
     """clip["pin"] = {"leg_l": (to its left, back) or dict(at=(..), toe=degrees out, lift=metres, span=(from, to))}:
     the ankle stays at that offset from where it is in the model (the foot flat, toes forward), whatever the
     body does above it; the body comes down as far as the legs need. Outside `span` the keys hold, with a
     short fade. reach = {"hand_l" / "hand_r": point}: the wrist is led there, the elbow going to the side of
     clip["elbow"][side] (default: down, out and back). Every miss (a point out of the arm's reach) is kept in
-    clip["_missed"] for the check."""
+    clip["_missed"] for the check. clip["hands"] = metres: both hands on one handle, the left hand stays that far
+    from the right wrist, toward its own point. grip = {"hand_r": direction}: the handle in that fist points that
+    way ("hand_r@grip" keys; with clip["hands"] both fists follow the line between the wrists).
+    clip["carried"]: the hands' points, directions and elbow sides are given against the chest as it stands at
+    rest and travel with it, so a body that leans into a blow does not run into its own hands."""
     bones = arm.pose.bones
     bpy.context.view_layer.update()
     jobs = []
@@ -286,13 +308,30 @@ def hold(arm, clip, t, reach, root_rest):
             for pb, q in zip((up, lo, ft), keyed):
                 pb.rotation_quaternion = q.slerp(pb.rotation_quaternion, weight)
         bpy.context.view_layer.update()
-    for bone, target in reach.items():
+    gap = clip.get("hands")  # one handle in both hands: the left one keeps this distance from the right wrist
+    grip = dict(grip or {})
+    carry = Matrix.Identity(4)
+    if clip.get("carried"):  # points and directions given against the chest at rest travel with the chest
+        bpy.context.view_layer.update()
+        carry = bones["chest"].matrix @ bones["chest"].bone.matrix_local.inverted()
+        reach = {bone: carry @ point for bone, point in reach.items()}
+        grip = {bone: carry.to_3x3() @ way for bone, way in grip.items()}
+    for bone, target in sorted(reach.items(), reverse=True):
         side = bone[-1]
+        if gap and bone == "hand_l" and "hand_r" in reach:
+            wrist = bones["hand_r"].head
+            target = wrist + (target - reach["hand_r"]).normalized() * gap
         sign = 1.0 if side == "l" else -1.0
-        pole = Vector(clip.get("elbow", {}).get(side, (0.6 * sign, 0.5, -1.0)))
+        pole = carry.to_3x3() @ Vector(clip.get("elbow", {}).get(side, (0.6 * sign, 0.5, -1.0)))
         short = _two_bones(bones["arm_upper_" + side], bones["arm_lower_" + side], target, pole)
         if short > 0.005:
             missed.append((t, bone, short))
+    if gap and "hand_l" in reach and "hand_r" in reach:  # the fists lie along the handle they share
+        bpy.context.view_layer.update()
+        grip["hand_l"] = grip["hand_r"] = bones["hand_r"].head - bones["hand_l"].head
+    for bone, direction in grip.items():
+        if direction.length > 1e-6:
+            _grip(bones[bone], direction.normalized())
 
 
 animal_rig.HOLD = hold
