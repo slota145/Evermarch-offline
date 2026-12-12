@@ -150,7 +150,8 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
       - [x] Wilk T4: postój z węszeniem, kłus, galop, ugryzienie z szarpaniem, trafienie, śmierć (D-328)
       - [x] Niedźwiedź T5: postój z węszeniem, inochód, bujany galop, cios łapą, trafienie, śmierć; chodzenie na całej stopie w narzędziu (D-330)
       - [x] Żubr T6: postój z parskaniem, kłus, galop z ogonem w górze, cios rogami, trafienie, śmierć; przypięcie podeszwy także dla racic (D-334)
-      - [ ] Druga tura: zamachy przed atakami specjalnymi (szarża dzika), warianty postoju, czujność
+      - [x] Druga tura, ataki specjalne: szarża dzika, skok wilka, miażdżący cios niedźwiedzia i szarża żubra z zamachem, podpięte pod czas rzucania; naprawione tempo wszystkich klipów (D-337)
+      - [ ] Druga tura, reszta: warianty postoju, czujność przed walką lub ucieczką
 - [ ] Drzewa, skały, żyły rudy, budynki miasta i stanowiska
   - [x] Ozdoby CC0: skały (zwykłe, z mchem, śnieżne, pustynne), kamyki, powalone kłody, pniaki, krzewy, kwiaty, paprocie, grzyby, kaktusy, lilie wodne; pałki wodne z kodu przy brzegu bagien
   - [x] Drzewa z modeli CC0 (liściaste, sosny, ośnieżone sosny, martwe drzewa) zamiast brył; kora odchudzona w Blenderze (D-189)

@@ -1741,6 +1741,7 @@ def main():
             arm.select_set(True)
             print("%-12s bones: %d  clips: %s" % (o.name, len(arm.data.bones), ", ".join(
                 "%s %.2fs" % (n, a.frame_range[1] / animal_rig.FPS) for n, a in actions.items())))
+        bpy.context.scene.render.fps = animal_rig.FPS  # the exporter turns frames into seconds with the scene's rate (24 by default)
         bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, name + ".glb"), export_format="GLB", use_selection=True,
                                   export_yup=True, export_colors=True, export_normals=True, export_texcoords=False,
                                   export_apply=not clips, export_animation_mode="NLA_TRACKS", export_force_sampling=True,
