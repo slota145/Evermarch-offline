@@ -1,7 +1,7 @@
 """Animals T1-T6 built from code (D-299): hare, deer, boar, wolf, bear, wisent.
 
 blender -b -P tools/models/gen_animals.py -- game/assets/animals [--only hare] [--render sheet.png]
-        [--plain] [--compare dir] [--pack pack.png]
+        [--plain] [--compare dir] [--pack pack.png] [--heads heads.png]
 
 Without --only just the animals already in the game are written (IN_GAME); the others are built by name into
 a scratch directory until their pack is wired in (D-311). --pack renders every built animal from the side at
@@ -49,6 +49,7 @@ COMPARE = ARGS[ARGS.index("--compare") + 1] if "--compare" in ARGS else ""
 ONLY = ARGS[ARGS.index("--only") + 1].split(",") if "--only" in ARGS else []
 PLAIN = "--plain" in ARGS
 PACK = ARGS[ARGS.index("--pack") + 1] if "--pack" in ARGS else ""
+HEADS = ARGS[ARGS.index("--heads") + 1] if "--heads" in ARGS else ""
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 SUN = Vector((-0.45, -0.5, 0.74)).normalized()
@@ -354,7 +355,8 @@ def project_colors(b, ref, zones, passes=3, max_new=1400):
                 new[f] = max(set(around), key=around.count)
         seen.update(new)
     for f, kind in seen.items():
-        f[b.base] = colour(kind)
+        if zones.get(animal_ref.ROLES[kind]) is not None:  # None: that kind of fur keeps its hand colour
+            f[b.base] = colour(kind)
 
 
 def frames(rows, sheet):
@@ -960,7 +962,7 @@ def quadruped(spec, ref=None):
     sheet shows painted light rather than zones), trunk and legs (rows as in hare), spacing / tolerance per bone,
     profiles {bone: f(v)}, rules (animal_ref.Ref.rules), fur(b, pal) -> base colour function, leg_fur likewise,
     shade (bones whose dark fur is a zone, not shadow), hand (leg segments with hand colours), eye {guess, box,
-    colors, glint}, nose {r, color, at, normal}, tail {rows, color}, ear {base, tip, side, front, facing, width,
+    colors, glint, front: (sideways, height) px in the front view for eyes that look forward}, nose {r, color, at, normal}, tail {rows, color}, ear {base, tip, side, front, facing, width,
     depth, colors}, extras(b, ctx, mirror) for tusks and horns, zones."""
     b = Builder(spec.get("seed", 1))
     s = Sheet(*spec["sheet"])
@@ -1021,9 +1023,14 @@ def quadruped(spec, ref=None):
     c = spec.get("crest")
     if c:
         b.notes.append(crest(b, ctx, c["under"], c["width"], [pal[x] for x in c["colors"]], c.get("step", 12)))
+        for offset in c.get("beside", ()):  # lower blades left and right of the middle one
+            for sign in (1, -1):
+                crest(b, ctx, c["under"], c["width"] * 0.8, [pal[x] for x in c["colors"]][::-1], c.get("step", 12),
+                      offset=sign * offset, scale=0.7, lean=0.45)
     for mirror in (False, True):
         side_name = "r" if mirror else "l"
-        place_eye(b, s, eye, stations, profiles, tuple(pal[c] for c in e["colors"]), mirror, glint=e.get("glint", 2.5))
+        if not (e.get("front") and front_eye(b, s, e, tuple(pal[c] for c in e["colors"]), mirror, e.get("glint", 2.5))):
+            place_eye(b, s, eye, stations, profiles, tuple(pal[c] for c in e["colors"]), mirror, glint=e.get("glint", 2.5))
         if ear:
             b.ear(base + Vector((base_lat, 0, 0)), P(*tip), Vector(ear["facing"]), ear["width"] * k, ear["depth"] * k,
                   {key: pal[c] for key, c in ear["colors"].items()}, "ear_" + side_name, mirror=mirror, shape=ear.get("shape"))
@@ -1031,14 +1038,66 @@ def quadruped(spec, ref=None):
             spec["extras"](b, ctx, mirror)
         for name, view in (("front", FRONT), ("hind", BACK)):
             b.skin(limbs[name], spec["leg_fur"](b, pal), n=8, cap=0.3, paint=(SIDE | view) if zoned else 0, mirror=mirror, suffix="_" + side_name)
-    b.zones = {role: ([pal[c] for c in v] if isinstance(v, list) else pal[v]) for role, v in spec["zones"].items()}
+    b.zones = {role: ([pal[c] for c in v] if isinstance(v, list) else (pal[v] if v else None)) for role, v in spec["zones"].items()}
     return b
 
 
-def crest(b, ctx, under, width, colors, step=12):
+def front_eye(b, sheet, eye, colors, mirror, glint):
+    """An eye that looks forward (wolf, bear). The side view gives how far along the head it is and how high,
+    eye["front"] how far from the middle (sheet pixels, read in the front view); that point lies inside the
+    skin, so the eye is put where its line of sight (eye["look"]) leaves the skin. The skin is hit once, before
+    any eye exists, and the result reused for the mirrored eye."""
+    from mathutils.bvhtree import BVHTree
+    k = sheet.k
+    out = Vector(eye.get("look", (0.55, -0.8, 0.2))).normalized()
+    if not hasattr(b, "eye_seat"):
+        target = sheet.p(eye["guess"]["px"][0], eye["guess"]["px"][1], eye["front"])
+        b.eye_seat = BVHTree.FromBMesh(b.bm).ray_cast(target + out, -out)[0]
+    hit = b.eye_seat
+    if hit is None:
+        return False
+    a, bb = eye["guess"]["a"] * k, eye["guess"]["b"] * k
+    tilt = math.radians(eye.get("tilt", 0.0))
+    seat = hit - out * 0.004
+    b.dome(seat, out, eye["guess"]["ring"] * k, 0.005, colors[0], "head", n=8, mirror=mirror, squash=max(0.7, bb / a), roll=tilt)
+    b.dome(seat + out * 0.003, out, a, 0.007, colors[1], "head", n=8, mirror=mirror, squash=bb / a, roll=tilt)
+    b.dome(seat + out * 0.008 + Vector((-0.25 * a, 0, 0.3 * bb)), out, glint * k, glint * k * 0.6, colors[2], "head", n=4, mirror=mirror)
+    return True
+
+
+def tuft(b, base, direction, length, width, color, bone="neck", mirror=False):
+    """A lock of fur: a broad three-sided wedge from a point on the skin (shaggy ruffs, beards). It is drawn
+    wider than asked: thin ones read as thorns."""
+    width *= 1.7
+    d = direction.normalized()
+    side = d.cross(Vector((0, 0, 1)))
+    side = side.normalized() if side.length > 1e-4 else Vector((1, 0, 0))
+    up = side.cross(d)
+    pts = [base - d * (0.25 * length) + side * width, base - d * (0.25 * length) - side * (0.5 * width) + up * (0.87 * width),
+           base - d * (0.25 * length) - side * (0.5 * width) - up * (0.87 * width), base + d * length]
+    if mirror:
+        pts = [Vector((-q.x, q.y, q.z)) for q in pts]
+    v = [b.bm.verts.new(q) for q in pts]
+    faces = [b.bm.faces.new(t) for t in ((v[0], v[1], v[3]), (v[1], v[2], v[3]), (v[2], v[0], v[3]), (v[0], v[2], v[1]))]
+    b._tag(faces, color, bone)
+
+
+def tufts(b, ctx, rows, color, mirror, bone="neck"):
+    """Locks of fur on the trunk's side: rows of [px, py, length, width, (dx, dy, dz)] in sheet pixels; each
+    starts on the skin at that point of the side view."""
+    P, k = ctx["P"], ctx["k"]
+    for px, py, length, width, d in rows:
+        at = P(px, py)
+        lat = surface(ctx["stations"], ctx["profiles"], at)[0]
+        tuft(b, at + Vector((max(0.0, lat - 0.25 * width * k), 0, 0)), Vector(d), length * k, width * k, color, bone, mirror)
+
+
+def crest(b, ctx, under, width, colors, step=12, offset=0.0, scale=1.0, lean=0.0):
     """A mane standing along the back: a thin blade from a hand line under it ([px, py, height] points, sheet
     pixels) up to the side silhouette, read every `step` px, so its jagged edge is the sheet's. Without a
-    sheet the hand heights are used. The trunk rows under it keep a hand top (no `t` flag)."""
+    sheet the hand heights are used. The trunk rows under it keep a hand top (no `t` flag).
+    offset / scale / lean: a second, lower blade beside the first (px sideways, height factor, tip pushed
+    outwards by that share of the height) makes the mane bushy from above."""
     P, k, ref = ctx["P"], ctx["k"], ctx["ref"]
     pts = []
     for (x0, y0, h0), (x1, y1, h1) in zip(under, under[1:]):
@@ -1058,8 +1117,10 @@ def crest(b, ctx, under, width, colors, step=12):
             h *= 0.6  # no sheet: a plain zigzag
         if i in (0, len(pts) - 1):
             h = min(h, 2.0)
-        base = P(px, py + 4)
-        rows.append((base + Vector((width * k, 0, 0)), base + Vector((-width * k, 0, 0)), P(px, py - h)))
+        h *= scale
+        base = P(px + (step / 2 if offset else 0), py + 4 + abs(offset) * 0.35, offset)
+        rows.append((base + Vector((width * k, 0, 0)), base + Vector((-width * k, 0, 0)),
+                     P(px + (step / 2 if offset else 0), py - h, offset + lean * h * (1 if offset >= 0 else -1))))
     vr = [[b.bm.verts.new(p) for p in r] for r in rows]
     faces = [[] for _ in colors]
     for i in range(len(vr) - 1):
@@ -1139,7 +1200,7 @@ def boar_spec():
         tail=dict(rows=[[553, 422, 6, 7, 7, ""], [567, 462, 5, 6, 6, "tb"], [577, 500, 7, 8, 8, "tb"], [586, 538, 3, 3, 3, ""]],
                   color=lambda b, pal: (lambda c, n: pal["dark"] if c.z < 0.4 else pal["body2"])),
         crest=dict(under=[[165, 350, 8], [200, 325, 25], [260, 305, 35], [320, 300, 30], [380, 306, 18], [425, 316, 4]],
-                   width=28, colors=("mane", "dark")),
+                   width=24, colors=("mane", "dark"), beside=(15,)),
         rules={"light_warm": 9.0, "warm": 9.0, "light_lum": 9.0, "shade": 0.72, "dark": 0.3},
         ear=dict(base=(222, 362, 50), tip=(205, 303, 78), front=((50, 280), (105, 360)),
                  facing=(0.55, -0.8, 0.2), width=30, depth=13, colors={"back": "body2", "rim": "dark", "inside": "ear_in", "tip": "body2"}),
@@ -1166,7 +1227,7 @@ def muzzle(v):
 def wolf_spec():
     def fur(b, pal):
         def color(c, n):
-            if n.z > 0.6:
+            if n.z > 0.6 and c.y > -0.36:  # the dark back starts behind the ears; the muzzle's top stays grey
                 return pal["dark"]
             if n.z < -0.5 or (n.y < -0.5 and 0.35 < c.z < 0.72 and c.y > -0.5):  # belly and bib
                 return pal["light"]
@@ -1179,14 +1240,24 @@ def wolf_spec():
     def tail_fur(b, pal):
         return lambda c, n: pal["black"] if c.z < 0.3 else (pal["dark"] if n.y > 0.0 or n.z > 0.3 else pal["tan"])
 
+    def extras(b, ctx, mirror):
+        pal = ctx["pal"]
+        # The ruff: pale locks under the cheek, grey ones down the neck and along its top.
+        tufts(b, ctx, [[150, 338, 22, 9, (0.7, 0.5, -0.4)], [158, 358, 24, 10, (0.7, 0.45, -0.55)], [165, 382, 24, 10, (0.6, 0.4, -0.7)]],
+              pal["light"], mirror, "head")
+        tufts(b, ctx, [[190, 402, 26, 11, (0.5, 0.4, -0.75)], [205, 432, 26, 11, (0.4, 0.3, -0.85)], [226, 456, 24, 10, (0.3, 0.2, -0.9)]],
+              pal["tan"], mirror)
+        tufts(b, ctx, [[215, 308, 24, 10, (0.5, 0.8, 0.2)], [250, 324, 24, 10, (0.5, 0.8, 0.1)], [285, 340, 22, 9, (0.5, 0.85, 0.0)],
+                       [205, 345, 24, 10, (0.8, 0.5, -0.2)], [240, 372, 24, 10, (0.8, 0.5, -0.3)]], pal["body2"], mirror)
+
     return dict(
-        seed=4, sheet=(340, 653, 0.0024), pal=WOLF, fur=fur, leg_fur=leg_fur,
+        seed=4, sheet=(340, 653, 0.0024), pal=WOLF, fur=fur, leg_fur=leg_fur, extras=extras,
         trunk=[
             [548, 395, 20, 18, 25, "", "spine"], [520, 400, 60, 45, 55, "t", "spine"], [480, 400, 70, 68, 70, "tw", "spine"],
             [440, 397, 70, 66, 64, "tbw", "spine"], [400, 398, 64, 66, 68, "tbw", "spine"], [360, 405, 66, 72, 76, "tbw", "spine"],
             [320, 408, 70, 80, 80, "tbw", "spine"], [285, 405, 74, 88, 85, "tw", "chest"], [250, 395, 74, 95, 92, "tb", "chest"],
-            [205, 355, 66, 75, 90, "tbf", "neck"], [170, 325, 58, 64, 70, "b", "neck"],
-            [140, 315, 46, 45, 48, "b", "head"], [115, 322, 32, 26, 36, "tbw", "head"], [90, 332, 22, 18, 24, "tbw", "head"],
+            [205, 355, 66, 75, 90, "tbf", "neck"], [170, 325, 66, 67, 70, "bh", "neck"],
+            [140, 315, 58, 53, 48, "bh", "head"], [115, 322, 32, 26, 36, "tbw", "head"], [90, 332, 22, 18, 24, "tbw", "head"],
             [70, 338, 17, 13, 15, "tb", "head"], [60, 340, 10, 8, 8, "", "head"]],
         legs=[
             dict(name="front_upper", n=6, recentre=True, wview="front", rows=[
@@ -1204,13 +1275,15 @@ def wolf_spec():
         profiles={"spine": barrel, "chest": barrel, "head": muzzle},
         shade=("spine", "chest", "neck"), hand=("foot", "lower", "upper"),
         rules={"light_warm": 9.0, "light_lum": 1.22, "warm": 9.0, "shade": 0.74, "dark": 0.3},
-        eye=dict(guess={"px": (131, 307), "a": 6, "b": 4, "ring": 8}, box=((115, 318), (150, 296)), colors=("dark", "amber", "white"), glint=1.6),
+        eye=dict(guess={"px": (131, 308), "a": 8, "b": 5, "ring": 10.5}, box=((115, 318), (150, 296)), colors=("black", "amber", "white"),
+                 glint=1.5, front=23, tilt=-14),
         nose=dict(r=9, h=5, color="black", at=(-2, 2), normal=(0, -1, 0.25)),
         tail=dict(rows=[[545, 390, 14, 14, 14, ""], [565, 440, 20, 22, 22, "tb"], [585, 490, 24, 26, 26, "tb"], [605, 530, 22, 24, 24, "tb"],
                         [628, 560, 6, 6, 6, ""]], color=tail_fur),
         ear=dict(base=(176, 280, 40), tip=(157, 234, 46), side=((135, 225), (200, 268)), front=((20, 225), (70, 290)),
                  facing=(0.55, -0.8, 0.15), width=23, depth=12, shape=[(0.0, 1.0), (0.25, 0.95), (0.5, 0.72), (0.78, 0.4), (1.0, 0.07)], colors={"back": "body2", "rim": "dark", "inside": "ear_in", "tip": "dark"}),
-        zones={"main": ["body", "body", "body2"], "light": "light", "warm": "tan", "shade": "dark", "dark": "black"},
+        # The grey coat and its dark back come from the fur rules (an even stripe); the sheet adds cream and tan.
+        zones={"main": None, "light": "light", "warm": "tan", "shade": None, "dark": "black"},
     )
 
 
@@ -1221,7 +1294,7 @@ def wolf(seed=4, ref=None):
 BEAR = {
     "body": rgb("875a38"), "body2": rgb("7a5032"), "top": rgb("946740"), "light": rgb("c39a6c"), "dark": rgb("4c3226"),
     "leg": rgb("553828"), "claw": rgb("ddd0b4"), "black": rgb("2a2320"), "eye": rgb("1a1210"), "white": rgb("f1ede6"),
-    "ear_in": rgb("5a3c2c"),
+    "ear_in": rgb("5a3c2c"), "body3": rgb("6e482d"),
 }
 BEAR_SHEET = (290, 587, 0.0044)
 
@@ -1240,8 +1313,8 @@ def bear_spec():
             if n.z > 0.55:
                 return pal["top"]
             if n.z < -0.5:
-                return pal["dark"]
-            return pal["body"] if b.rng.random() < 0.6 else pal["body2"]
+                return pal["body3"]
+            return b.rng.choice((pal["body"], pal["body"], pal["body"], pal["body2"], pal["body2"], pal["body3"]))
         return color
 
     def leg_fur(b, pal):
@@ -1278,12 +1351,13 @@ def bear_spec():
         profiles={"spine": barrel, "chest": barrel, "head": muzzle},
         shade=(), hand=("foot", "lower", "upper"),
         rules={"light_warm": 9.0, "light_lum": 9.0, "warm": 9.0, "shade": 0.7, "dark": 0.3},
-        eye=dict(guess={"px": (100, 373), "a": 5, "b": 4, "ring": 7}, box=((85, 386), (118, 360)), colors=("dark", "eye", "white"), glint=1.4),
+        eye=dict(guess={"px": (100, 375), "a": 5.5, "b": 5, "ring": 8.5}, box=((85, 386), (118, 360)), colors=("dark", "eye", "white"),
+                 glint=1.5, front=19),
         nose=dict(r=12, h=6, color="black", at=(-2, 3), normal=(0, -1, 0.25)),
         tail=dict(rows=[[518, 385, 10, 10, 10, ""], [528, 400, 8, 9, 9, ""], [533, 415, 3, 3, 3, ""]],
                   color=lambda b, pal: (lambda c, n: pal["body2"])),
-        ear=dict(base=(160, 350, 52), tip=(150, 318, 64), front=((40, 300), (95, 345)),
-                 facing=(0.5, -0.8, 0.2), width=27, depth=13, colors={"back": "body2", "rim": "dark", "inside": "ear_in", "tip": "body2"}),
+        ear=dict(base=(162, 354, 50), tip=(150, 322, 53), front=((35, 312), (75, 350)),
+                 facing=(0.35, -0.9, 0.15), width=33, depth=15, colors={"back": "body2", "rim": "dark", "inside": "ear_in", "tip": "body2"}),
         zones={"main": ["body", "body", "body2"], "light": "light", "warm": "top", "shade": "dark", "dark": "black"},
     )
 
@@ -1293,7 +1367,7 @@ def bear(seed=5, ref=None):
 
 
 WISENT = {
-    "body": rgb("86583a"), "body2": rgb("7a4f33"), "top": rgb("966a42"), "dark": rgb("4a3024"), "face": rgb("402a20"),
+    "body": rgb("86583a"), "body2": rgb("7a4f33"), "top": rgb("8f6440"), "mane": rgb("634230"), "dark": rgb("4a3024"), "face": rgb("402a20"),
     "leg": rgb("4a3024"), "hoof": rgb("3a3432"), "horn": rgb("8d867b"), "horn_tip": rgb("cfc6b3"), "nose": rgb("6a5c56"),
     "black": rgb("2a2320"), "eye": rgb("1a1210"), "white": rgb("f1ede6"), "light": rgb("a3703f"),
 }
@@ -1304,8 +1378,8 @@ def wisent_spec():
     def fur(b, pal):
         def color(c, n):
             px, py = on_sheet(WISENT_SHEET, c)
-            if px < 175:
-                return pal["face"] if px < 150 else pal["dark"]
+            if px < 215:  # face, then the head's shag, then the neck's: three steps instead of one hard edge
+                return pal["face"] if px < 140 else (pal["dark"] if px < 180 else pal["mane"])
             if n.z < -0.4 or (px < 300 and py > 440):
                 return pal["dark"]  # belly, brisket and beard
             if n.z > 0.45 and px < 420:
@@ -1320,6 +1394,13 @@ def wisent_spec():
         pal = ctx["pal"]
         horn(b, ctx, [[150, 346, 55, 11.5], [150, 342, 80, 11], [147, 328, 96, 9], [143, 312, 98, 7.5]], pal["horn"], mirror, n=6)
         horn(b, ctx, [[143, 312, 98, 7.5], [138, 294, 93, 5], [132, 276, 84, 1.2]], pal["horn_tip"], mirror, n=6)
+        P, k = ctx["P"], ctx["k"]
+        if not mirror:  # beard and forelock sit on the middle line
+            tuft(b, P(120, 478), Vector((0, 0.15, -1)), 42 * k, 17 * k, pal["face"], "head")
+            tuft(b, P(138, 500), Vector((0, 0.3, -1)), 30 * k, 15 * k, pal["dark"], "head")
+            tuft(b, P(132, 304), Vector((0, -0.6, 1)), 20 * k, 20 * k, pal["dark"], "head")
+        tufts(b, ctx, [[205, 440, 28, 12, (0.5, 0.2, -0.8)], [222, 485, 26, 12, (0.3, 0.0, -1)], [252, 505, 28, 12, (0.2, 0.1, -1)],
+                       [282, 520, 26, 11, (0.2, 0.0, -1)], [180, 455, 26, 11, (0.5, 0.0, -0.9)]], pal["dark"], mirror)
 
     return dict(
         seed=6, sheet=WISENT_SHEET, pal=WISENT, paint=False, fur=fur, leg_fur=leg_fur, extras=extras,
@@ -1416,6 +1497,61 @@ def render(path, objects):
     print("rendered", path)
 
 
+def render_heads(path, objects):
+    """Close-ups of each head (left side, front, three quarters), one animal per row: the full sheet is too
+    small to judge a face. The head is the report box of ANIMALS (sheet pixels of the side view)."""
+    scene = bpy.context.scene
+    step = 1.0
+    for r, o in enumerate(objects):
+        name = o.name.lower().split("_")[0]
+        _, _, x0, k, box = ANIMALS[name]
+        ground = GROUND[name]
+        (ax, ay), (bx, by) = box
+        centre = Vector((0, ((ax + bx) / 2 - x0) * k, (ground - (ay + by) / 2) * k))
+        zoom = 0.62 / (max(abs(bx - ax), abs(by - ay)) * k * 1.25)
+        views = [Matrix.Rotation(math.radians(-90), 4, "Z"), Matrix.Identity(4), Matrix.Rotation(math.radians(-40), 4, "Z"),
+                 Matrix.Rotation(math.radians(35), 4, "X") @ Matrix.Rotation(math.radians(-25), 4, "Z")]
+        for v, m in enumerate(views):
+            c = o.copy()
+            c.data = o.data.copy()
+            bpy.context.collection.objects.link(c)
+            cut = bmesh.new()  # only the head and neck: a whole animal at this zoom would cover its neighbours
+            cut.from_mesh(c.data)
+            limit = (max(ax, bx) - x0) * k + 0.25 * abs(bx - ax) * k
+            bmesh.ops.delete(cut, geom=[f for f in cut.faces if f.calc_center_median().y > limit], context="FACES")
+            cut.to_mesh(c.data)
+            cut.free()
+            c.matrix_world = (Matrix.Translation(((v - 1.5) * step, v * 3.0, -r * step)) @ m @ Matrix.Scale(zoom, 4)
+                              @ Matrix.Translation(-centre))
+        o.hide_render = True
+    world = bpy.data.worlds.new("W")
+    world.use_nodes = True
+    world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.42, 0.42, 0.42, 1)
+    scene.world = world
+    sun = bpy.data.objects.new("Sun", bpy.data.lights.new("Sun", "SUN"))
+    sun.data.energy = 2.6
+    sun.rotation_euler = (math.radians(55), 0, math.radians(-35))
+    bpy.context.collection.objects.link(sun)
+    cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam"))
+    cam.data.type = "ORTHO"
+    cam.data.ortho_scale = step * 4
+    cam.data.clip_end = 200
+    cam.location = (0, -60, -(len(objects) - 1) * step * 0.5)
+    cam.rotation_euler = (math.radians(90), 0, 0)
+    bpy.context.collection.objects.link(cam)
+    scene.camera = cam
+    scene.render.engine = "CYCLES"
+    scene.cycles.samples = 32
+    scene.cycles.use_denoising = False
+    scene.cycles.device = "CPU"
+    scene.render.resolution_x = 2000
+    scene.render.resolution_y = 500 * len(objects)
+    scene.view_settings.view_transform = "Standard"
+    scene.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+    print("rendered", path)
+
+
 def render_pack(path, objects):
     """All animals from the side at one scale next to a 1.8 m figure: proportions of the pack at a glance."""
     scene = bpy.context.scene
@@ -1468,6 +1604,9 @@ def render_pack(path, objects):
     print("rendered", path)
 
 
+GROUND = {}  # name -> ground line of the side view (sheet px), as measured on the sheet
+
+
 def build(name, mat, fitted, label=None):
     make, sheet, x0, k, _ = ANIMALS[name]
     ref = animal_ref.Ref(os.path.join(ROOT, sheet), x0, k) if fitted else None
@@ -1475,6 +1614,8 @@ def build(name, mat, fitted, label=None):
     o = builder.finish(label or name.capitalize(), mat, ref, getattr(builder, "zones", None))
     for note in getattr(builder, "notes", []):
         print("  " + note)
+    if ref:
+        GROUND[name] = ref.views["side"].y1 * 2000.0 / ref.img.shape[1]
     tris = np.array([[tuple(o.data.vertices[i].co) for i in p.vertices] for p in o.data.polygons])
     print("%-12s tris: %d  size (m): %.2f x %.2f x %.2f%s" % (
         o.name, len(tris), o.dimensions.x, o.dimensions.y, o.dimensions.z,
@@ -1532,7 +1673,9 @@ def main():
                 animal_ref.save_image(os.path.join(COMPARE, "%s_%s_diff.png" % (name, label)), picture)
                 print("%-7s overlap: %s  mean %.1f%%" % (label, "  ".join("%s %.1f%%" % (v, 100 * x) for v, x in scores.items()),
                                                          100 * sum(scores.values()) / len(scores)))
-    if PACK:
+    if HEADS:
+        render_heads(HEADS, objects)
+    elif PACK:
         render_pack(PACK, objects)
     elif RENDER:
         render(RENDER, objects)
