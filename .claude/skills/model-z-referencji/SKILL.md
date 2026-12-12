@@ -236,7 +236,7 @@ Długie bronie renderuj w arkuszu po jednym typie (`--only spear`), bo wiersze n
 Ogień, dym, iskry: nie modeluj ich w siatce (bryłowy płomień wygląda źle), daj efekt w grze (jak `TorchFire`:
 cząsteczki w przestrzeni świata, emiter co klatkę obracany pionowo, bo kierunek cząsteczek jest lokalny).
 
-## 5e. Humanoidy i pancerze (`gen_humanoids.py`, goblin, D-313, D-315, D-316)
+## 5e. Humanoidy i pancerze (`gen_humanoids.py`, goblin, D-313, D-315, D-316, D-317)
 Nowa postać to **tabela** dla `humanoid()` (wzorzec: `goblin_spec`), nie nowy kod. Referencja: trzy arkusze (prompty w
 `concept-art/prompty_referencji.md`, 4f): B = gołe ciało, A = ubrany (ten sam układ, T-poza, przód / lewy bok / tył),
 C = zbliżenia. W T-pozie dłonie sąsiednich widoków zachodzą na siebie, więc tabela podaje kolumny widoków
@@ -251,6 +251,11 @@ C = zbliżenia. W T-pozie dłonie sąsiednich widoków zachodzą na siebie, wię
   Pułapki: wgłębienia pod powierzchnią czaszki znikają (rób wypukłości wokół, nie dołki); maski z arkusza wypełniaj
   wierszami (tęczówka to pierścień, pół nosa bywa w namalowanym cieniu); opadający czubek nosa to nawis, sama mapa
   wysokości go nie zrobi (pomiar `hang`); profilu nie strój mnożnikiem, bo psuje resztę.
+- Oko ma leżeć **pod** brwią: linia brwi jest mierzona z C (`brow_dark`), sędzia sprawdza `brow` i `eye_clear`. Gdy oko
+  „stoi na półce”, winna jest strefa reliefu (grzbiet nosa rozlany na szerokość twarzy), nie pozycja oka.
+- Pancerz ocenia `judge_gear` (tabela `judge`, części z `tag`): obrazek `<nazwa>_gear_diff.png`. Maskę z arkusza buduj od
+  plam koloru stykających się z częścią; kontur rysunku dodawaj na końcu, bo łączy całą postać. Barwy skóry hełmu i
+  wnętrza ucha są takie same: ogranicz zasięg (`reach`). Tkaniny nie oceniaj w widoku, gdzie stoi krawędzią.
 - Kolory: ramki próbkowania stawiaj na oświetlonej, gładkiej części (ramię, nie cień łydki), inaczej wychodzi brąz.
 - Części pancerza: `layer` (pierścienie ciała + grubość z A), `band` (ręka), `drape` (tkanina: `arc`, `point`,
   `ragged`, `wave`, `lean`, `flare`), `plate`, `pauldron`, `rod`. Każda ma `name` = osobny węzeł w `.glb`; zestawy w `sets`.
