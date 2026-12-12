@@ -363,6 +363,8 @@
   "yield": 1,
   "gather_time": 4.5,
   "respawn_time": 450,
-  "color": "6fae5a"
+  "color": "6fae5a",
+  "glow": 0.6,
+  "glow_pulse": 0.5
  }
 ]
