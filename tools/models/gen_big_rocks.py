@@ -70,121 +70,176 @@ def spire(bm, rng, centre, r, h, lean, sides=6):
 
 
 class Build:
-    """Collects the masses of one formation so a skin can dress them afterwards (moss, snow, sand)."""
+    """Collects the chunks of one formation: paints them together (creases between chunks go dark, tops go
+    light) and remembers the tops so a skin can dress them afterwards (moss, snow, sand)."""
 
-    def __init__(self, seed, pal):
+    def __init__(self, seed, pal, mirror=False):
         self.rng = random.Random(seed)
         self.bm = bmesh.new()
         self.pal = pal
+        self.mx = -1.0 if mirror else 1.0  # the second variant is the mirror image with other facets
+        self.parts = []  # (faces, index of the chunk they belong to or -1)
+        self.chunks = []  # (centre, radii) ellipsoids, for the crease shading
         self.tops = []  # (centre of the top, radius x, radius y, yaw) of every mass worth dressing
         self.reach = 0.0
+        self.height = 0.1
 
-    def paint(self, faces, k=1.0):
-        gd.paint_all(self.bm, faces, self.pal, self.rng, 0.07, 0.5, k * self.rng.uniform(0.93, 1.06))
+    def at(self, x, y, z=0.0):
+        return V((x * self.mx, y, z))
 
-    def rock(self, centre, rx, ry, h, points=14, rough=0.16, yaw=0.0, lean=(0.0, 0.0), flat=1.0):
-        self.paint(rock(self.bm, self.rng, centre, rx, ry, h, points, rough, yaw, lean, flat))
-        c, s = math.cos(yaw), math.sin(yaw)
-        lx, ly = lean[0] * flat, lean[1] * flat
-        if rx > 0.45:
-            self.tops.append((centre + V((lx * c - ly * s, lx * s + ly * c, h * min(flat, 0.92))), rx * 0.62, ry * 0.62, yaw))
-        self.reach = max(self.reach, math.hypot(centre.x, centre.y) + max(rx, ry))
+    def chunk(self, centre, rx, ry, h, points=14, rough=0.16, yaw=0.0, lean=(0.0, 0.0), flat=1.0, top=False):
+        faces = rock(self.bm, self.rng, centre, rx, ry, h, points, rough, yaw, lean, flat)
+        self.parts.append((faces, len(self.chunks)))
+        self.chunks.append((centre + V((0, 0, h * 0.42 * flat)), V((rx, ry, h * 0.62))))
+        if top:
+            self.tops.append((centre + V((0, 0, h * min(flat, 0.92))), rx * 0.62, ry * 0.62, yaw))
+        self.reach = max(self.reach, math.hypot(centre.x, centre.y) + max(rx, ry) * 0.8)
+        self.height = max(self.height, centre.z + h * flat)
 
-    def pebbles(self, count, r0, r1, size=(0.12, 0.26)):
+    def big(self, x, y, rx, ry, h, bulges=4, front=True):
+        """A big rock that is not one smooth lump: a core with smaller chunks grown into its flanks and
+        shoulder, so planes break and creases run between them."""
+        rng = self.rng
+        centre = self.at(x, y)
+        self.chunk(centre, rx, ry, h, 18, 0.13, rng.uniform(0, 3), top=True)
+        spin = rng.uniform(0, math.tau)
+        for k in range(bulges):
+            a = spin + k * math.tau / bulges + rng.uniform(-0.35, 0.35)
+            if front and math.sin(a) > 0.5:  # the back is hidden from the camera most of the time; keep it plain
+                a = -a
+            low = k % 2 == 0
+            q = rng.uniform(0.5, 0.66)
+            off = V((math.cos(a) * rx * rng.uniform(0.5, 0.62), math.sin(a) * ry * rng.uniform(0.5, 0.62), 0.0 if low else h * rng.uniform(0.22, 0.36)))
+            self.chunk(centre + off, rx * q, ry * q, h * (rng.uniform(0.55, 0.72) if low else rng.uniform(0.5, 0.62)), 12, 0.17, rng.uniform(0, 3))
+
+    def small(self, x, y, r, tall=1.4):
+        rng = self.rng
+        centre = self.at(x, y)
+        self.chunk(centre, r * rng.uniform(0.95, 1.1), r * rng.uniform(0.8, 0.95), r * tall, 12, 0.18, rng.uniform(0, 3))
+        if r > 0.4:
+            a = rng.uniform(0, math.tau)
+            self.chunk(centre + gt.polar(a, r * 0.6, 0.0), r * 0.6, r * 0.55, r * tall * 0.65, 10, 0.2, rng.uniform(0, 3))
+
+    def raw(self, faces):
+        self.parts.append((faces, -1))
+
+    def pebbles(self, count, r0, r1, size=(0.12, 0.24)):
         for _ in range(count):
-            a = self.rng.uniform(0, math.tau)
+            a = self.rng.uniform(math.pi, math.tau)  # in front and to the sides
             r = self.rng.uniform(*size)
-            self.paint(rock(self.bm, self.rng, gt.polar(a, self.rng.uniform(r0, r1), 0.0), r, r * 0.85, r * 1.3, 9, 0.2), 0.96)
+            self.chunk(gt.polar(a, self.rng.uniform(r0, r1), 0.0), r, r * 0.85, r * 1.3, 9, 0.2)
+
+    def finish(self):
+        """Painted light: sun on the facets, lighter towards the top, dark where a face sits in a crease."""
+        self.bm.normal_update()
+        for faces, own in self.parts:
+            tint = self.rng.uniform(0.95, 1.05)
+            for f in faces:
+                if not f.is_valid:
+                    continue
+                p = f.calc_center_median()
+                crease = 0.0
+                for j, (c, r) in enumerate(self.chunks):
+                    if j == own:
+                        continue
+                    d = math.sqrt(((p.x - c.x) / r.x) ** 2 + ((p.y - c.y) / r.y) ** 2 + ((p.z - c.z) / r.z) ** 2)
+                    crease = max(crease, min(1.0, (1.14 - d) / 0.4))
+                k = (0.9 + 0.18 * min(1.0, p.z / self.height)) * (1.0 - 0.24 * crease) * tint
+                gt.paint(self.bm, f, gd.shade(self.pal, f.normal, self.rng, 0.06, 0.5) * k)
 
 
 def boulder(b):
-    """One massive rounded boulder with two smaller ones against its foot."""
+    """One massive rounded boulder, broken into planes, with two smaller boulders against its foot."""
     rng = b.rng
-    rx, ry, h = rng.uniform(1.45, 1.6), rng.uniform(1.25, 1.4), rng.uniform(2.3, 2.6)
-    b.rock(V((0, 0, 0)), rx, ry, h, 20, 0.13, rng.uniform(0, 3))
-    a = rng.uniform(0, math.tau)
-    for k, da in enumerate((0.0, rng.uniform(1.6, 2.3))):
-        r = rng.uniform(0.55, 0.75) * (1.0 - k * 0.15)
-        b.rock(gt.polar(a + da, rx * 0.95, 0.0), r, r * 0.9, r * 1.5, 12, 0.16, rng.uniform(0, 3))
-    b.pebbles(3, rx * 1.1, rx * 1.4)
+    b.big(0.0, 0.1, rng.uniform(1.5, 1.6), rng.uniform(1.25, 1.35), rng.uniform(2.35, 2.55), 5)
+    b.small(-1.3, -0.95, rng.uniform(0.5, 0.58), 1.35)
+    b.small(1.15, -1.05, rng.uniform(0.58, 0.66), 1.4)
+    b.small(-0.75, -1.5, 0.2)
+    b.pebbles(2, 1.7, 2.0)
 
 
 def cluster(b):
     """Three tall boulders of different heights leaning together, small ones at their feet."""
     rng = b.rng
-    spin = rng.uniform(0, math.tau)
-    for i, (h, r) in enumerate(((3.0, 0.95), (2.4, 0.9), (2.1, 0.85))):
-        a = spin + i * math.tau / 3 + rng.uniform(-0.2, 0.2)
-        at = gt.polar(a, rng.uniform(0.7, 0.85), 0.0)
-        inward = -at.normalized() * rng.uniform(0.15, 0.3)
-        b.rock(at, r * rng.uniform(0.95, 1.08), r * rng.uniform(0.8, 0.92), h * rng.uniform(0.94, 1.06), 16, 0.13, a, (0.0, 0.0), 1.0)
-        b.tops[-1] = (b.tops[-1][0] + inward * 0.0, b.tops[-1][1], b.tops[-1][2], b.tops[-1][3])
-    for i in range(4):
-        a = spin + i * math.tau / 4 + rng.uniform(0.3, 0.9)
-        r = rng.uniform(0.4, 0.6)
-        b.rock(gt.polar(a, rng.uniform(1.5, 1.75), 0.0), r, r * 0.9, r * 1.5, 11, 0.18, rng.uniform(0, 3))
-    b.pebbles(3, 1.9, 2.2)
+    b.big(0.25, 0.55, 0.95, 0.85, rng.uniform(2.9, 3.1), 3)
+    b.big(-0.9, -0.2, 0.9, 0.8, rng.uniform(2.25, 2.45), 3)
+    b.big(0.85, -0.45, 0.85, 0.75, rng.uniform(2.1, 2.3), 3)
+    b.small(-1.55, -0.95, 0.36)
+    b.small(-0.1, -1.25, 0.42)
+    b.small(1.45, -1.15, 0.38)
+    b.small(1.0, -1.6, 0.2)
+    b.pebbles(2, 1.9, 2.2, (0.1, 0.18))
 
 
 def crag(b):
-    """A jagged crag: one sharp spire with lower teeth crowding its foot."""
+    """A jagged crag: one sharp spire with lower teeth crowding it in tiers."""
     rng = b.rng
-    h = rng.uniform(4.2, 4.7)
-    b.paint(spire(b.bm, rng, V((0, 0, 0)), rng.uniform(0.95, 1.1), h, gt.polar(rng.uniform(0, 6), 0.25, 0.0), 7))
-    count = rng.choice((7, 8))
-    spin = rng.uniform(0, math.tau)
-    for i in range(count):
-        a = spin + i * math.tau / count + rng.uniform(-0.25, 0.25)
-        inner = i % 2 == 0
-        d = rng.uniform(0.75, 0.95) if inner else rng.uniform(1.2, 1.45)
-        th = rng.uniform(2.2, 3.0) if inner else rng.uniform(1.0, 1.7)
-        b.paint(spire(b.bm, rng, gt.polar(a, d, 0.0), rng.uniform(0.42, 0.55) if inner else rng.uniform(0.3, 0.42), th, gt.polar(a, rng.uniform(0.1, 0.35), 0.0), 5))
-        if not inner:
-            b.tops.append((gt.polar(a, d + 0.25, 0.25), 0.4, 0.3, a))
-    b.reach = 1.8
-    b.pebbles(4, 1.6, 1.9, (0.14, 0.24))
+    h = rng.uniform(4.3, 4.7)
+    b.raw(spire(b.bm, rng, V((0, 0, 0)), rng.uniform(1.0, 1.1), h, b.at(rng.uniform(0.05, 0.2), 0.1), 7))
+    b.chunks.append((V((0, 0, h * 0.3)), V((0.95, 0.95, h * 0.45))))
+    tiers = ((5, 0.66, 0.82, (2.1, 2.8), (0.4, 0.5)), (7, 1.15, 1.4, (1.3, 1.9), (0.36, 0.46)), (9, 1.75, 2.05, (0.7, 1.15), (0.3, 0.4)))
+    for count, d0, d1, heights, radii in tiers:
+        spin = rng.uniform(0, math.tau)
+        for i in range(count):
+            a = spin + i * math.tau / count + rng.uniform(-0.2, 0.2)
+            d, th, r = rng.uniform(d0, d1), rng.uniform(*heights), rng.uniform(*radii)
+            b.raw(spire(b.bm, rng, gt.polar(a, d, 0.0), r, th, gt.polar(a, rng.uniform(0.1, 0.3), 0.0), 5))
+            b.chunks.append((gt.polar(a, d, th * 0.3), V((r, r, th * 0.45))))
+            if d0 > 1.7 and i % 3 == 0:
+                b.tops.append((gt.polar(a, d + 0.3, 0.25), 0.4, 0.3, a))
+    b.reach, b.height = 2.2, h
+    b.pebbles(3, 2.2, 2.4, (0.12, 0.2))
 
 
 def ledge(b):
-    """A layered ledge: thick flat slabs stacked like steps, the top one hanging over one side."""
+    """A layered ledge: thick broken slabs stacked like steps, the top one hanging over one side."""
     rng = b.rng
-    yaw = rng.uniform(0, math.tau)
+    yaw = 0.2 * b.mx
     fwd = gt.polar(yaw, 1.0, 0.0)
+    side = gt.polar(yaw + math.pi / 2, 1.0, 0.0)
     z = 0.0
-    sizes = [(2.0, 1.5), (1.75, 1.3), (1.45, 1.1), (1.7, 1.15)]
-    for i, (rx, ry) in enumerate(sizes[:rng.choice((3, 4, 4))] if False else sizes):
-        th = rng.uniform(0.42, 0.56)
-        shift = fwd * (-0.25 + i * 0.12 if i < 3 else 0.55) + gt.polar(yaw + 1.57, rng.uniform(-0.15, 0.15), 0.0)
-        centre = V((shift.x, shift.y, z + th * 0.5 - (0.06 if i == 0 else 0.0)))
-        b.paint(gd.slab(b.bm, rng, centre, rx * rng.uniform(0.95, 1.05), ry * rng.uniform(0.95, 1.05), th, yaw + rng.uniform(-0.25, 0.25), rng.choice((6, 7)), 0.9))
+    layers = [(2.1, 1.5, -0.3), (1.85, 1.3, -0.12), (1.55, 1.1, 0.08), (1.8, 1.2, 0.7)]
+    for i, (rx, ry, shift) in enumerate(layers):
+        th = rng.uniform(0.44, 0.56)
+        for part in range(2):  # every layer is two slabs side by side, broken along a crack
+            k = 0.86 if part == 0 else 0.46
+            off = fwd * (shift + (-0.12 if part == 0 else 0.6 * (1 if i % 2 == 0 else -1)) * rx) + side * (rng.uniform(-0.1, 0.1) - 0.22 * (3 - i))
+            centre = V((off.x, off.y, z + th * 0.5 - (0.06 if i == 0 else 0.0) + (0.0 if part == 0 else -rng.uniform(0.04, 0.1))))
+            b.raw(gd.slab(b.bm, rng, centre, rx * k * rng.uniform(0.95, 1.05), ry * rng.uniform(0.9, 1.05), th * rng.uniform(0.9, 1.05), yaw + rng.uniform(-0.3, 0.3),
+                          rng.choice((8, 9)) if part == 0 else rng.choice((5, 6)), 0.88))
+            b.chunks.append((centre - UP * th * 1.2, V((rx * k * 0.85, ry * 0.85, th))))  # shades the step below the overhang
         z += th * 0.94
-        if i == 3 or i == 0:
-            b.tops.append((V((shift.x, shift.y, z)) - (fwd * rx * 0.55 if i == 0 else V((0, 0, 0))), rx * (0.3 if i == 0 else 0.6), ry * (0.5 if i == 0 else 0.6), yaw))
-    for i in range(3):
-        a = yaw + rng.uniform(1.0, 5.2)
-        th = rng.uniform(0.25, 0.36)
-        b.paint(gd.slab(b.bm, rng, gt.polar(a, rng.uniform(2.1, 2.4), th * 0.45), rng.uniform(0.4, 0.6), rng.uniform(0.3, 0.42), th, rng.uniform(0, 3), 5, 0.88), 0.96)
-    b.reach = 2.4
+        if i in (0, 3):
+            at = fwd * shift - (fwd * rx * 0.6 if i == 0 else V((0, 0, 0)))
+            b.tops.append((V((at.x, at.y, z)), rx * (0.3 if i == 0 else 0.6), ry * (0.5 if i == 0 else 0.6), yaw))
+    for i in range(4):
+        a = yaw + math.pi + rng.uniform(-1.3, 1.3)
+        th = rng.uniform(0.22, 0.34)
+        b.raw(gd.slab(b.bm, rng, gt.polar(a, rng.uniform(2.0, 2.4), th * 0.45), rng.uniform(0.35, 0.6), rng.uniform(0.28, 0.42), th, rng.uniform(0, 3), 5, 0.88))
+    b.reach, b.height = 2.4, z
 
 
 def ridge(b):
-    """A long low ridge: a broken spine of angular blocks rising towards one end, loose blocks along its side."""
+    """A long low ridge: a broken spine of blocky rocks climbing towards one end, loose blocks along its side."""
     rng = b.rng
-    yaw = rng.uniform(0, math.tau)
-    along, across = gt.polar(yaw, 1.0, 0.0), gt.polar(yaw + math.pi / 2, 1.0, 0.0)
-    count = 8
+    yaw = 0.5
+    along, across = b.at(math.cos(yaw), math.sin(yaw)), b.at(-math.sin(yaw), math.cos(yaw))
+    count = 6
     for i in range(count):
         t = i / (count - 1)
-        at = along * (-2.3 + t * 4.6) + across * rng.uniform(-0.2, 0.2)
-        h = 0.55 + (1.35 * t ** 0.8) * rng.uniform(0.85, 1.1)
-        r = 0.5 + 0.4 * t
-        b.rock(at, r * rng.uniform(1.0, 1.25), r * rng.uniform(0.75, 0.95), h, 12, 0.2, yaw + rng.uniform(-0.5, 0.5), (rng.uniform(-0.2, 0.2), 0.0), rng.uniform(0.8, 1.0))
-    for i in range(6):
-        t = rng.uniform(0.1, 1.0)
-        side = rng.choice((-1.0, 1.0))
-        r = rng.uniform(0.22, 0.4)
-        b.rock(along * (-2.3 + t * 4.6) + across * side * rng.uniform(0.95, 1.35), r, r * 0.85, r * 1.3, 9, 0.2, rng.uniform(0, 3))
-    b.reach = 2.6
+        h = (0.45 + 1.5 * t ** 1.25) * rng.uniform(0.92, 1.08)
+        r = 0.62 + 0.4 * t
+        centre = along * (-2.4 + t * 4.6) + across * rng.uniform(-0.15, 0.15)
+        b.chunk(centre, r * rng.uniform(1.0, 1.2), r * rng.uniform(0.8, 0.95), h, 13, 0.2, yaw * b.mx + rng.uniform(-0.4, 0.4), (rng.uniform(-0.15, 0.15), 0.0),
+                rng.uniform(0.62, 0.78), top=t > 0.35)
+        if t > 0.2:  # a second, lower block on the near side makes the flank step down
+            b.chunk(centre - across * r * rng.uniform(0.7, 0.9) + along * rng.uniform(-0.2, 0.2), r * 0.7, r * 0.6, h * rng.uniform(0.5, 0.68), 11, 0.2,
+                    rng.uniform(0, 3), flat=rng.uniform(0.75, 0.95))
+    for i in range(5):
+        t = rng.uniform(0.0, 0.9)
+        r = rng.uniform(0.26, 0.42)
+        b.chunk(along * (-2.6 + t * 3.4) - across * rng.uniform(0.9, 1.35), r, r * 0.85, r * 1.2, 9, 0.2, rng.uniform(0, 3), flat=0.85)
+    b.reach = 2.7
 
 
 def dress(b, skin, seed):
@@ -226,8 +281,9 @@ def main():
             continue
         for k in range(2):
             for skin, pal in SKINS.items():
-                b = Build(seed + k, pal)  # the same seed for every skin: same stone, different coat
+                b = Build(seed + k, pal, k == 1)  # the same seed for every skin: same stone, different coat
                 build(b)
+                b.finish()
                 dress(b, skin, seed + k)
                 bm = b.bm
                 bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
