@@ -236,7 +236,7 @@ Długie bronie renderuj w arkuszu po jednym typie (`--only spear`), bo wiersze n
 Ogień, dym, iskry: nie modeluj ich w siatce (bryłowy płomień wygląda źle), daj efekt w grze (jak `TorchFire`:
 cząsteczki w przestrzeni świata, emiter co klatkę obracany pionowo, bo kierunek cząsteczek jest lokalny).
 
-## 5e. Humanoidy i pancerze (`gen_humanoids.py`, goblin, D-313, D-315, D-316, D-317, D-318, D-319)
+## 5e. Humanoidy i pancerze (`gen_humanoids.py`, goblin, D-313, D-315, D-316, D-317, D-318, D-319, D-320)
 Nowa postać to **tabela** dla `humanoid()` (wzorzec: `goblin_spec`), nie nowy kod. Referencja: trzy arkusze (prompty w
 `concept-art/prompty_referencji.md`, 4f): B = gołe ciało, A = ubrany (ten sam układ, T-poza, przód / lewy bok / tył),
 C = zbliżenia. W T-pozie dłonie sąsiednich widoków zachodzą na siebie, więc tabela podaje kolumny widoków
@@ -268,6 +268,9 @@ C = zbliżenia. W T-pozie dłonie sąsiednich widoków zachodzą na siebie, wię
   `ragged`, `wave`, `lean`, `flare`), `plate`, `pauldron`, `rod`. Każda ma `name` = osobny węzeł w `.glb`; zestawy w `sets`.
   Klapę wiszącą na spódnicy zaczynaj niżej i dalej od ciała niż spódnica, inaczej chowa się pod nią.
 - Dłoń to rękawiczka (kość `fingers`) i kciuk (`thumb`); przy każdej zmianie kości `joints` dodaje pierścienie pod zgięcie.
+Warianty ubioru i bronie (D-320): nowy element to wiersze w `gear` z własną nazwą (= węzeł w `.glb`) i wpis w `slots`;
+zestaw pokazowy bez arkusza ma klucz `None` w `sets` (tylko rysowany). Opaska `band` musi objąć co najmniej dwa
+pierścienie ręki (min. ok. 14 px), inaczej `tube` się wywraca. Kolce i zęby pod futrem/tkaniną giną: wysuń je przed warstwę.
 
 ## 6. Po wszystkim
 
