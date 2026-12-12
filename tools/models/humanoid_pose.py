@@ -26,8 +26,9 @@ BANDS = (("feet", 0.0, 0.07), ("shins", 0.07, 0.24), ("knees", 0.24, 0.31), ("th
          ("waist", 0.54, 0.63), ("chest", 0.63, 0.77), ("shoulders", 0.77, 0.86), ("head", 0.86, 1.0))
 
 
-def figures(path):
-    """The sheet's upright figures: {view: mask (bool array cut to the figure's box)}, and the whole mask."""
+def blobs(path):
+    """Everything drawn on a sheet, piece by piece: [(box (x0, y0, x1, y1) in pixels, mask cut to the box)],
+    and the sheet's size. Specks are left out."""
     img = animal_ref.load_image(path)[:, :, :3]
     h, w = img.shape[:2]
     bg = np.median(np.concatenate([img[:8].reshape(-1, 3), img[-8:].reshape(-1, 3)]), axis=0)
@@ -36,11 +37,11 @@ def figures(path):
     f = 4
     low = raw[:h // f * f, :w // f * f].reshape(h // f, f, w // f, f).mean(axis=(1, 3)) > 0.3
     label = np.zeros(low.shape, dtype=np.int32)
-    boxes = []
+    found = []
     for y0, x0 in zip(*np.where(low)):
         if label[y0, x0]:
             continue
-        n = len(boxes) + 1
+        n = len(found) + 1
         label[y0, x0] = n
         todo, box, count = deque([(y0, x0)]), [x0, y0, x0, y0], 0
         while todo:
@@ -51,19 +52,28 @@ def figures(path):
                 if 0 <= yy < low.shape[0] and 0 <= xx < low.shape[1] and low[yy, xx] and not label[yy, xx]:
                     label[yy, xx] = n
                     todo.append((yy, xx))
-        boxes.append((n, box, count))
-    tallest = max(b[3] - b[1] for _, b, _ in boxes)
-    upright = sorted((b for b in boxes if b[1][3] - b[1][1] > 0.75 * tallest), key=lambda b: b[1][0])
-    if len(upright) < 3:
-        raise RuntimeError("%s: %d upright figures found, front, side and back are needed" % (path, len(upright)))
-    out = {}
-    for view, (n, (x0, y0, x1, y1), _) in zip(VIEWS, upright):
+        found.append((n, box, count))
+    out = []
+    for n, (x0, y0, x1, y1), count in found:
+        if count < 0.002 * low.size:
+            continue
         own = np.kron(label[y0:y1 + 1, x0:x1 + 1] == n, np.ones((f, f), dtype=bool))
         part = raw[y0 * f:(y1 + 1) * f, x0 * f:(x1 + 1) * f] & own
         part = animal_ref.fill_holes(np.pad(part, 2))[2:-2, 2:-2]
         rows, cols = np.where(part.any(axis=1))[0], np.where(part.any(axis=0))[0]
-        out[view] = part[rows[0]:rows[-1] + 1, cols[0]:cols[-1] + 1]
-    return out
+        out.append(((x0 * f + int(cols[0]), y0 * f + int(rows[0]), x0 * f + int(cols[-1]) + 1, y0 * f + int(rows[-1]) + 1),
+                    part[rows[0]:rows[-1] + 1, cols[0]:cols[-1] + 1]))
+    return out, (w, h)
+
+
+def figures(path):
+    """The sheet's upright figures: {view: mask (bool array cut to the figure's box)}."""
+    found, _ = blobs(path)
+    tallest = max(m.shape[0] for _, m in found)
+    upright = sorted((b for b in found if b[1].shape[0] > 0.75 * tallest), key=lambda b: b[0][0])
+    if len(upright) < 3:
+        raise RuntimeError("%s: %d upright figures found, front, side and back are needed" % (path, len(upright)))
+    return {view: mask for view, (_, mask) in zip(VIEWS, upright)}
 
 
 def pose(arm, angles):
@@ -184,3 +194,87 @@ def report(tris, drawn):
         sheet[hh - t.shape[0]:, x:x + t.shape[1]] = t
         x += t.shape[1]
     return scores, lines, sheet
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Pieces drawn alone (a helmet, a glove, a boot), each at its own scale: only shape and proportions compare.
+
+# How a piece is looked at: (sideways, up, towards the viewer) as (axis, sign) of the model's x, y, z. A glove
+# is drawn hanging, fingers down; the model's hand points sideways (+x) in the T-pose.
+LOOKS = {"front": ((0, 1), (2, 1), (1, -1)), "side": ((1, 1), (2, 1), (0, 1)),
+         "hand_back": ((1, 1), (0, -1), (2, 1)), "hand_side": ((2, 1), (0, -1), (1, -1))}
+
+
+class Loose:
+    def __init__(self, look, mpp, top, left):
+        (ua, us), (va, vs), (da, ds) = LOOKS[look]
+        self.x0 = self.y0 = 0
+        self.px = lambda p: (left + us * p[:, ua] / mpp, top - vs * p[:, va] / mpp, ds * p[:, da])
+
+
+def piece(tris, look, drawn, pad=30):
+    """One piece of the model over its drawing, both made equally tall. Returns (overlap, width:height of the
+    drawing and of the model, [model's width minus the drawing's in each quarter from the top, as a share of
+    the height], picture). The drawing may be mirrored (a left or a right glove): the better way counts."""
+    (ua, us), (va, vs), _ = LOOKS[look]
+    pts = tris.reshape(-1, 3)
+    u, v = us * pts[:, ua], vs * pts[:, va]
+    h = drawn.shape[0]
+    mpp = (v.max() - v.min()) / h
+    wide = int(max(drawn.shape[1], (u.max() - u.min()) / mpp)) + 2 * pad
+    shape = (h, wide)
+    view = Loose(look, mpp, v.max() / mpp, pad - u.min() / mpp)
+    view.x1, view.y1 = wide, h
+    model = animal_ref.raster(view, tris, shape) >= 0
+    best = None
+    for flip in (False, True):
+        ref = np.zeros(shape, dtype=bool)
+        ref[:, pad:pad + drawn.shape[1]] = drawn[:, ::-1] if flip else drawn
+        for shift in range(-wide // 2, wide // 2, 2):
+            moved = np.roll(ref, shift, axis=1)
+            score = float((moved & model).sum()) / max(1.0, float((moved | model).sum()))
+            if best is None or score > best[0]:
+                best = (score, moved)
+    score, ref = best
+    quarters = []
+    for q in range(4):
+        rows = slice(q * h // 4, (q + 1) * h // 4)
+        quarters.append(float(model[rows].sum() - ref[rows].sum()) / (h // 4) / h)
+    cols = np.where(model.any(axis=0))[0]
+    tile = np.full(shape + (3,), 0.93, dtype=np.float32)
+    tile[model & ref] = (0.62, 0.62, 0.62)
+    tile[ref & ~model] = (0.9, 0.2, 0.15)
+    tile[model & ~ref] = (0.15, 0.35, 0.95)
+    return score, drawn.shape[1] / h, (cols[-1] - cols[0] + 1) / h, quarters, tile
+
+
+def pieces(path, table, tris_of):
+    """Compares the pieces of `table` [(label, (row "top"/"bottom", index in the row, from the left or negative
+    from the right), look, piece's name, left side only)] with the sheet's drawings; tris_of(name) gives the
+    model's triangles. Returns ([(label, overlap, drawn ratio, model ratio, quarters)], picture)."""
+    found, (w, h) = blobs(path)
+    rows = {"top": sorted((b for b in found if (b[0][1] + b[0][3]) / 2 < h / 2), key=lambda b: b[0][0]),
+            "bottom": sorted((b for b in found if (b[0][1] + b[0][3]) / 2 >= h / 2), key=lambda b: b[0][0])}
+    out, tiles = [], []
+    for label, (row, index), look, name, left in table:
+        tris = tris_of(name)
+        if tris is None or not len(tris):
+            continue
+        if left:
+            tris = tris[tris[:, :, 0].mean(axis=1) > 0]
+        drawn = rows[row][index][1]
+        if drawn.shape[0] > 360:  # every piece is judged at the same fineness
+            step = drawn.shape[0] / 360.0
+            ys = (np.arange(360) * step).astype(int)
+            xs = (np.arange(int(drawn.shape[1] / step)) * step).astype(int)
+            drawn = drawn[ys][:, xs]
+        score, ratio_d, ratio_m, quarters, tile = piece(tris, look, drawn)
+        out.append((label, score, ratio_d, ratio_m, quarters))
+        tiles.append(tile)
+    hh = max(t.shape[0] for t in tiles)
+    sheet = np.full((hh, sum(t.shape[1] + 10 for t in tiles), 3), 1.0, dtype=np.float32)
+    x = 0
+    for t in tiles:
+        sheet[:t.shape[0], x:x + t.shape[1]] = t
+        x += t.shape[1] + 10
+    return out, sheet

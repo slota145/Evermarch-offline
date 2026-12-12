@@ -2048,7 +2048,7 @@ def player_spec():
             {"name": "undercloth", "kind": "layer", "on": "leg", "py": (746, 466), "grow": 0.011, "color": "cloth", "mirror": True},
             # --- leather
             {"name": "head_leather", "kind": "cowl", "on": "trunk", "cols": 13, "tip": 10, "color": "leather",
-             "levels": [(188, 100, 9), (150, 104, 12), (134, 108, 13), (131, 180, 13), (112, 180, 12), (99, 180, 9)]},
+             "levels": [(190, 100, 17), (150, 104, 13), (134, 108, 13), (131, 180, 13), (112, 180, 12), (99, 180, 9)]},
             {"name": "head_leather", "kind": "cowl", "on": "trunk", "cols": 13, "color": "leather_light", "levels": [(135, 180, 11), (124, 180, 11)]},
             {"name": "head_leather", "kind": "layer", "on": "trunk", "py": (124, 95), "grow": 0.025, "lift": 0.006, "hw": 4, "color": "leather_dark", "cap": 0.4},
             {"name": "chest_leather", "kind": "layer", "on": "trunk", "py": (410, 218), "grow": 0.020, "color": "leather", "cap": 0.12},
@@ -2067,17 +2067,17 @@ def player_spec():
             {"name": "chest_leather", "kind": "band", "lat": (112, 130), "grow": 6.0, "color": "leather_dark", "mirror": True},
         ] + strap(292, "chest") + strap(338, "spine") + [
             {"name": "hands_leather", "kind": "band", "lat": (186, 313), "grow": 2.5, "color": "glove", "mirror": True, "cap": 0.6},
-            {"name": "hands_leather", "kind": "band", "lat": (186, 232), "grow": 6.5, "color": "leather", "mirror": True},
+            {"name": "hands_leather", "kind": "band", "lat": (186, 232), "grow": (10.0, 5.5), "color": "leather", "mirror": True},
             {"name": "hands_leather", "kind": "band", "lat": (210, 232), "grow": 8.0, "color": "leather_dark", "mirror": True},
             {"name": "hands_leather", "kind": "stick", "pts": [q + (r,) for q, r in zip(thumb, (9.5, 8.5, 7.0))], "color": "glove", "bone": "thumb", "mirror": True},
-            {"name": "feet_leather", "kind": "layer", "on": "leg", "py": (756, 612), "grow": 0.011, "color": "leather", "mirror": True},
-            {"name": "feet_leather", "kind": "layer", "on": "leg", "py": (634, 606), "grow": 0.021, "color": "leather_light", "mirror": True},
+            {"name": "feet_leather", "kind": "layer", "on": "leg", "py": (756, 612), "grow": 0.016, "color": "leather", "mirror": True},
+            {"name": "feet_leather", "kind": "layer", "on": "leg", "py": (634, 606), "grow": 0.031, "color": "leather_light", "mirror": True},
             {"name": "feet_leather", "kind": "layer", "on": "foot", "py": (782, 730), "grow": 0.010, "color": "leather_dark", "mirror": True, "cap": 0.6},
             # --- plate
             {"name": "head_plate", "kind": "cowl", "on": "trunk", "cols": 13, "tip": 10, "color": "steel",
              "levels": [(194, 70, 15), (184, 112, 10), (150, 112, 9.5), (136, 110, 9.5), (133, 180, 10), (112, 180, 9.5), (99, 180, 8)]},
             {"name": "head_plate", "kind": "layer", "on": "trunk", "py": (128, 95), "grow": 0.032, "lift": 0.006, "hw": 4, "color": "steel_light", "cap": 0.4},
-            {"name": "head_plate", "kind": "slab", "pts": [(700, 125, -17), (684, 134, 0), (700, 125, 17), (712, 118, 0)], "thick": 4, "color": "steel_dark", "bone": "head"},
+            {"name": "head_plate", "kind": "slab", "pts": [(700, 125, -17), (690, 136, 0), (700, 125, 17), (712, 118, 0)], "thick": 4, "color": "steel_dark", "bone": "head"},
             {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (392, 224), "grow": 0.032, "color": "steel", "cap": 0.12},
             {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (224, 203), "grow": 0.018, "color": "steel_dark"},
             {"name": "chest_plate", "kind": "rod", "pts": [(0, 252, 14, 3.5), (0, 305, 17, 5.5), (0, 380, 15, 3.5)], "color": "steel_light", "bone": "chest"},
@@ -2091,17 +2091,17 @@ def player_spec():
             {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (392, 340), "grow": 0.036, "color": "steel_light"},
             # shoulder plates: a big dome from the neck over the shoulder, a dark rim and two lames down the arm
             {"name": "chest_plate", "kind": "shell", "px": 757, "levels": [(46, 246, 24, 38), (62, 240, 34, 52), (88, 240, 38, 57), (112, 244, 34, 52), (132, 250, 27, 42)],
-             "arc": (-28, 208), "thick": 4, "ride": 0.45, "color": "steel_light", "bone": "arm_upper", "mirror": True},
+             "arc": (-28, 208), "thick": 4, "ride": 0.45, "cols": 6, "color": "steel_light", "bone": "arm_upper", "mirror": True},
             {"name": "chest_plate", "kind": "shell", "px": 757, "levels": [(125, 246, 32, 47), (137, 251, 29, 44)],
-             "arc": (-30, 210), "thick": 4, "ride": 0.45, "cols": 5, "color": "steel_dark", "bone": "arm_upper", "mirror": True},
+             "arc": (-30, 210), "thick": 4, "ride": 0.45, "cols": 4, "color": "steel_dark", "bone": "arm_upper", "mirror": True},
             {"name": "chest_plate", "kind": "shell", "px": 757, "levels": [(132, 246, 34, 38), (150, 246, 30, 34)],
              "arc": (-34, 214), "thick": 3, "cols": 5, "color": "steel", "ride": 0.7, "bone": "arm_upper", "mirror": True},
             {"name": "chest_plate", "kind": "shell", "px": 757, "levels": [(146, 245, 30, 34), (162, 245, 27, 30)],
              "arc": (-34, 214), "thick": 3, "cols": 5, "color": "steel_light", "bone": "arm_upper", "mirror": True},
             {"name": "chest_plate", "kind": "band", "lat": (158, 176), "grow": 7.5, "color": "steel_dark", "mirror": True},
-            {"name": "hands_plate", "kind": "band", "lat": (184, 234), "grow": 6.0, "color": "steel", "mirror": True},
+            {"name": "hands_plate", "kind": "band", "lat": (184, 242), "grow": (8.5, 5.0), "color": "steel", "mirror": True},
             {"name": "hands_plate", "kind": "band", "lat": (184, 204), "grow": 9.5, "color": "steel_dark", "mirror": True},
-            {"name": "hands_plate", "kind": "band", "lat": (230, 313), "grow": 3.2, "color": "steel_light", "mirror": True, "cap": 0.6},
+            {"name": "hands_plate", "kind": "band", "lat": (224, 313), "grow": 3.2, "color": "steel_light", "mirror": True, "cap": 0.6},
             {"name": "hands_plate", "kind": "stick", "pts": [q + (r,) for q, r in zip(thumb, (10.0, 9.0, 7.5))], "color": "steel", "bone": "thumb", "mirror": True},
             {"name": "feet_plate", "kind": "layer", "on": "leg", "py": (756, 606), "grow": 0.012, "color": "steel", "mirror": True},
             {"name": "feet_plate", "kind": "layer", "on": "leg", "py": (618, 556), "grow": 0.026, "color": "steel_light", "mirror": True, "cap": 0.25},
@@ -2131,6 +2131,13 @@ def player_spec():
         "posed": {"sheets": {"leather": "concept-art/referencje/ref_humanoid_gracz_a_skora.jpg",
                              "plate": "concept-art/referencje/ref_humanoid_gracz_a_plyty.jpg",
                              "robe": "concept-art/referencje/ref_humanoid_gracz_a_szata.jpg"},
+                  # the pieces drawn alone: where each stands on its sheet (row, place in it) and how it is looked at
+                  "pieces": {"leather": "concept-art/referencje/ref_humanoid_gracz_d_skora.jpg",
+                             "plate": "concept-art/referencje/ref_humanoid_gracz_d_plyty.jpg",
+                             "robe": "concept-art/referencje/ref_humanoid_gracz_d_szata.jpg"},
+                  "table": [("helmet front", ("top", 0), "front", "head", False), ("helmet side", ("top", 1), "side", "head", False),
+                            ("glove back", ("bottom", -4), "hand_back", "hands", True), ("glove side", ("bottom", -3), "hand_side", "hands", True),
+                            ("boot side", ("bottom", -2), "side", "feet", True), ("boot front", ("bottom", -1), "front", "feet", True)],
                   "start": {"arm_upper": (0, 0, 50), "arm_lower": (0, -10, 0)},
                   "search": [("arm_upper", 2, range(30, 71, 5)), ("leg_upper", 2, range(-8, 9, 2)),
                              ("arm_upper", 2, range(30, 71, 5))]},
@@ -2365,6 +2372,16 @@ def main():
                         frozen.append(c)
                     posed_rows.append(frozen)
                 animal_rig.reset(arm)
+                bpy.context.view_layer.update()
+                for label, sheet in spec["posed"].get("pieces", {}).items():  # helmet, glove, boot against their own drawings
+                    table = [(what, where, look, "%s_%s" % (slot, label), left) for what, where, look, slot, left in spec["posed"]["table"]]
+                    found, picture = humanoid_pose.pieces(os.path.join(ROOT, sheet), table,
+                                                          lambda n: humanoid_pose.posed_tris([parts[n]]) if n in parts else None)
+                    print("%-10s %-8s pieces: mean overlap %.1f%%" % (name, label, 100 * sum(f[1] for f in found) / len(found)))
+                    for what, score, drawn, model, quarters in found:
+                        print("  %-12s overlap %5.1f%%  width:height drawn %.2f, model %.2f  wider than drawn, top to bottom: %s" % (
+                            what, 100 * score, drawn, model, "  ".join("%+3.0f%%" % (100 * q) for q in quarters)))
+                    animal_ref.save_image(os.path.join(POSED, "%s_%s_pieces.png" % (name, label)), picture)
             if ANIMS or MOVIE:
                 shown = spec["sets"][spec.get("anim_set", "dressed")][1]
                 whole = humanoid_rig.joined([parts[n] for n in shown if n in parts], name + "_anim")
