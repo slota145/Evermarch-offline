@@ -725,26 +725,60 @@ OB_BASE = (V((0.20, 0.18, 0.18)), V((0.35, 0.32, 0.31)), V((0.46, 0.43, 0.41)))
 OB_EMBER = V((1.0, 0.58, 0.16))
 
 
+def boulder(bm, rng, centre, size, yaw):
+    """An irregular many-faced rock sitting on the ground: a jittered lump with a flat cut on top and
+    a second smaller lump grown into its side."""
+    lx, ly, h = size
+    c, s_ = math.cos(yaw), math.sin(yaw)
+    faces = []
+    for part in range(2):
+        k = 1.0 if part == 0 else rng.uniform(0.5, 0.68)
+        ox, oy = (0.0, 0.0) if part == 0 else (lx * rng.choice((-0.6, 0.6)), ly * rng.uniform(-0.5, 0.5))
+        cap = h * k * rng.uniform(0.72, 0.9)
+        rot = rng.uniform(0, math.tau)
+        pts = []
+        count = rng.choice((10, 11, 12))
+        for i in range(count):
+            z = 1.0 - (i + 0.5) / count * 1.25  # mostly the upper half, a little below the middle
+            a = rot + i * 2.39996
+            q = math.sqrt(max(0.0, 1.0 - z * z)) * rng.uniform(0.75, 1.15)
+            x, y = ox + math.cos(a) * q * lx * k, oy + math.sin(a) * q * ly * k
+            zz = min(cap, max(0.0, z * h * k * rng.uniform(0.85, 1.15)))
+            pts.append(centre + V((x * c - y * s_, x * s_ + y * c, zz)))
+        for i in range(5):  # a broad foot so it sits on the ground
+            a = rot + i * math.tau / 5
+            x, y = ox + math.cos(a) * lx * k * rng.uniform(0.8, 1.0), oy + math.sin(a) * ly * k * rng.uniform(0.8, 1.0)
+            pts.append(centre + V((x * c - y * s_, x * s_ + y * c, -0.01)))
+        faces += go.hull(bm, pts)
+    return faces
+
+
 def crystal(bm, rng, base, axis, r, length, tip=0.3, sides=6):
-    """A faceted crystal from base along axis: pointed (tip = share of the length taken by the point) or,
-    with tip 0, snapped off with a rough slanted end. Returns (faces, end faces)."""
+    """A faceted crystal from base along axis: a narrow foot, a belly, then (tip = share of the length) a
+    shoulder and an off-centre chisel edge, so the point is made of many unequal facets. With tip 0 it is
+    snapped off with a rough slanted end. Returns (faces, end faces)."""
     axis = axis.normalized()
     u = axis.orthogonal().normalized()
     v = axis.cross(u)
     turn = rng.uniform(0, math.tau)
-    rim = [r * rng.uniform(0.85, 1.1) for _ in range(sides)]
+    stretch = rng.uniform(1.0, 1.3)  # the cross-section is a little flattened
+    rim = [r * rng.uniform(0.8, 1.12) for _ in range(sides)]
 
-    def ring(t, k, rough=0.0):
-        return [base + axis * (t + rng.uniform(-rough, rough)) +
-                (u * math.cos(turn + i * math.tau / sides) + v * math.sin(turn + i * math.tau / sides)) * rim[i] * k
-                for i in range(sides)]
+    def at(t, x, y):
+        return base + axis * t + u * (x * math.cos(turn) - y * math.sin(turn)) + v * (x * math.sin(turn) + y * math.cos(turn))
 
-    pts = ring(-0.03, 0.7) + ring(length * 0.22, 1.0)
+    def ring(t, k, rough=0.0, off=(0.0, 0.0)):
+        return [at(t + rng.uniform(-rough, rough), off[0] + math.cos(i * math.tau / sides) * rim[i] * k * stretch,
+                   off[1] + math.sin(i * math.tau / sides) * rim[i] * k / stretch) for i in range(sides)]
+
+    pts = ring(-0.03, 0.62) + ring(length * rng.uniform(0.25, 0.4), 1.0, length * 0.03)
     if tip > 0.0:
-        pts += ring(length * (1.0 - tip), 0.92)
-        pts.append(base + axis * length + (u * rng.uniform(-1, 1) + v * rng.uniform(-1, 1)) * r * 0.25)
-        faces = go.hull(bm, pts)
-        return faces, []
+        off = (rng.uniform(-0.3, 0.3) * r, rng.uniform(-0.3, 0.3) * r)
+        pts += ring(length * (1.0 - tip), 0.9, length * 0.04)
+        pts += ring(length * (1.0 - tip * 0.42), 0.48, length * 0.03, off)  # the shoulder, pushed to one side
+        ridge = r * rng.uniform(0.1, 0.3)  # the point is a short edge, not a needle
+        pts += [at(length, off[0] * 1.3 - ridge, off[1] * 1.3), at(length * rng.uniform(0.95, 0.99), off[0] * 1.3 + ridge, off[1] * 1.3)]
+        return go.hull(bm, pts), []
     slant = u * rng.uniform(-1, 1) + v * rng.uniform(-1, 1)
     end = []
     for q in ring(length, 0.9, r * 0.12):
@@ -766,6 +800,14 @@ def obsidian(seed):
         a = i * math.tau / n + rng.uniform(-0.2, 0.2)
         spikes.append((a, rng.uniform(0.22, 0.29), rng.uniform(0.38, 0.72), rng.uniform(0.105, 0.135), rng.uniform(0.6, 0.95),
                        rng.uniform(0.18, 0.42) if rng.random() < 0.7 else 0.0, rng.uniform(0.1, 0.17) if rng.random() < 0.55 else 0.0))
+    for i in range(3):  # tall companions hugging the middle one
+        a = i * math.tau / 3 + rng.uniform(-0.4, 0.4)
+        spikes.append((a, rng.uniform(0.13, 0.17), rng.uniform(0.14, 0.3), rng.uniform(0.1, 0.13), rng.uniform(0.7, 0.95),
+                       rng.uniform(0.2, 0.36) if i else 0.0, 0.0))
+    for a, dist, lean, r, length, half, low in list(spikes[1:n + 1]):  # young crystals budding beside the big ones
+        if rng.random() < 0.7:
+            spikes.append((a + rng.choice((-1, 1)) * rng.uniform(0.25, 0.4), dist + rng.uniform(0.04, 0.1), lean + rng.uniform(0.1, 0.3),
+                           r * 0.55, length * rng.uniform(0.38, 0.55), 0.0, 0.0))
     for i in range(4):  # small ones low in front
         a = rng.uniform(0, math.tau)
         spikes.append((a, rng.uniform(0.34, 0.42), rng.uniform(0.5, 0.8), rng.uniform(0.06, 0.08), rng.uniform(0.25, 0.4),
@@ -783,12 +825,13 @@ def obsidian(seed):
         for f in faces:
             gt.paint(bm, f, shade(OB_BASE, f.normal, 0.08, r2, 0.6))
         r4 = random.Random(seed * 7 + 6)
-        for k in range(10):
-            a = k * math.tau / 10 + r4.uniform(-0.15, 0.15)
-            size = r4.uniform(0.13, 0.18)
-            for f in cham(bm, r4, gt.polar(a, r4.uniform(0.58, 0.66), size * 0.42), (size, size * 0.75, size * r4.uniform(0.42, 0.6)),
-                          a + math.pi / 2 + r4.uniform(-0.3, 0.3), size * 0.22):
-                gt.paint(bm, f, shade(OB_BASE, f.normal, 0.08, r4, 0.6))
+        for k in range(9):  # ragged rocks around the rim, no two alike
+            a = k * math.tau / 9 + r4.uniform(-0.2, 0.2)
+            size = r4.uniform(0.14, 0.21)
+            tint = r4.uniform(0.88, 1.08)
+            for f in boulder(bm, r4, gt.polar(a, r4.uniform(0.56, 0.66), 0.0), (size, size * r4.uniform(0.6, 0.85), size * r4.uniform(1.0, 1.5)),
+                             a + math.pi / 2 + r4.uniform(-0.5, 0.5)):
+                gt.paint(bm, f, shade(OB_BASE, f.normal, 0.1, r4, 0.55) * tint)
         # ember cracks: from the heart out to the rim, joined by a ring; the heart shows once the crystals go
         up = V((0, 0, 1))
         r5 = random.Random(seed * 7 + 4)
@@ -812,7 +855,7 @@ def obsidian(seed):
             base = gt.polar(spin + a, dist, top - 0.02)
             if stage and r > 0.14:
                 r *= 0.85
-            faces, end = crystal(bm, r2, base, axis, r, keep, 0.0 if stage else r2.uniform(0.22, 0.34))
+            faces, end = crystal(bm, r2, base, axis, r, keep, 0.0 if stage else r2.uniform(0.26, 0.38), r2.choice((5, 6, 6, 7)))
             for f in faces:
                 gt.paint(bm, f, shade(OB_BREAK if f in end else OB_GLASS, f.normal, 0.22, r2, 0.35))
         for a, d, yaw, r, length in fallen[:(1, 3, 5)[stage]]:  # snapped pieces lying around
