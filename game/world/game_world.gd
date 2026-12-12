@@ -98,6 +98,7 @@ func _ready() -> void:
 	SectorBuilder.camp_looks = world.data.visuals.get("camp_looks", {})
 	SectorBuilder.ruin_sites = world.data.visuals.get("ruin_sites", {})
 	SectorBuilder.road_wagons = world.data.visuals.get("road_wagons", {})
+	SectorBuilder.decor_layout = world.data.visuals.get("decor_layout", {})
 	var camps: Array[Dictionary] = []
 	camps.append_array(world.wild_camps)
 	for id: StringName in world.data.cities:

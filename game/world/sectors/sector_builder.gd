@@ -61,6 +61,12 @@ const ZONE_MIX := {&"blue": 0.03, &"yellow": 0.06, &"red": 0.08, &"black": 0.32}
 const DECOR_MAX := 600
 ## Bucket size (m) for the rocky ground patches of a chunk.
 const PATCH_CELL := 8.0
+## Half width (m) of a road's worn band: road-side decor starts here.
+const ROAD_EDGE := 2.6
+## Decor kinds with at least DECOR_SPLIT_MIN pieces in a chunk are drawn in
+## DECOR_CELLS x DECOR_CELLS groups (culled separately).
+const DECOR_CELLS := 4
+const DECOR_SPLIT_MIN := 40
 ## Decor meshes are centred: lift each kind so it stands on the ground.
 ## Decor kinds drawn as several meshes (same transforms).
 const DECOR_PARTS := {"oak": ["oak_trunk", "oak_crown"], "dead_tree": ["dead_tree"]}
@@ -84,20 +90,39 @@ static var camp_looks: Dictionary = {}
 static var camps: Array[Dictionary] = []
 static var ruin_sites: Dictionary = {} # visuals.json ruin_sites
 static var road_wagons: Dictionary = {} # visuals.json road_wagons
+## How small decor gathers (visuals.json "decor_layout"): per kind {group: [min, max] pieces
+## per spot, spread (m), near: anchor kinds (road, cliff, water, tree, rock), near_share,
+## near_dist: [min, max] metres from the anchor's edge}. Kinds without an entry scatter.
+static var decor_layout: Dictionary = {}
 const MODEL_ROOT := "res://assets/nature/"
 
 
 ## "rock#2" -> "rock".
 static func base_kind(part: String) -> String:
-	var i := part.find("#")
-	return part if i < 0 else part.substr(0, i)
+	var plain := part.get_slice("@", 0)
+	var i := plain.find("#")
+	return plain if i < 0 else plain.substr(0, i)
 
 
 ## Pure: everything needed to build sector `s` (safe on a worker thread).
 ## What the simulation placed in chunk `s` that shapes its looks: big rock formations
 ## ("sites": x, z, yaw, model, scale) and rocky ground patches ("ground": x, z, radius).
 static func chunk_extras(world: WorldState, s: Vector2i) -> Dictionary:
-	return {"sites": world.rock_sites.get(s, PackedFloat32Array()), "ground": world.rock_ground.get(s, PackedFloat32Array())}
+	var trees := PackedVector3Array() # x, trunk radius, z
+	var rocks := PackedVector3Array()
+	for uid: String in world.chunk_nodes.get(s, PackedStringArray()):
+		var st: ResourceNodeState = world.nodes.get(uid)
+		if st == null:
+			continue
+		var kind := String(st.def.id).get_slice("_t", 0)
+		if kind == "tree":
+			trees.append(Vector3(st.position.x, 0.7, st.position.z))
+		elif kind == "rock" or kind == "ore":
+			rocks.append(Vector3(st.position.x, 0.9, st.position.z))
+	var sites: PackedFloat32Array = world.rock_sites.get(s, PackedFloat32Array())
+	for k in range(0, sites.size(), 5):
+		rocks.append(Vector3(sites[k], 2.6 * sites[k + 4], sites[k + 1]))
+	return {"sites": sites, "ground": world.rock_ground.get(s, PackedFloat32Array()), "trees": trees, "rocks": rocks}
 
 
 ## Rocky ground (0-1) at a point from the patches bucketed in `cells` (ragged edges).
@@ -265,6 +290,7 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 	var wall_solids := PackedFloat32Array() # cliff wall segments: x, y, z, yaw, length
 	var feet: Array[PackedFloat32Array] = []
 	var feet_done := false
+	var anchors := {"tree": extras.get("trees", PackedVector3Array()), "rock": extras.get("rocks", PackedVector3Array())}
 	for kind: String in wanted:
 		var model: Dictionary = decor_models.get(kind, {})
 		var variants := maxi(1, (model.get("models", []) as Array).size())
@@ -328,11 +354,37 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 				wall_solids.append_array([f.x, feet[k][5], f.y, f.z, pitch])
 				placed += 1
 			count = 0
-		for k in count * (12 if on_water else 6 if on_shore else 1):
+		var layout: Dictionary = decor_layout.get(kind, {})
+		var group: Array = layout.get("group", [1, 1])
+		var spread := float(layout.get("spread", 0.0))
+		var near: Array = layout.get("near", [])
+		var near_share := float(layout.get("near_share", 1.0))
+		var near_dist: Array = layout.get("near_dist", [0.5, 3.0])
+		if not near.is_empty() and not feet_done and near.has("cliff"):
+			feet = _cliff_feet(heights, wet, n, rect.position)
+			feet_done = true
+		var centre := Vector2.ZERO
+		var left_in_group := 0
+		for k in count * (12 if on_water else 6 if on_shore else 3 if not near.is_empty() or group[1] > 1 else 1):
 			if placed >= count:
 				break
-			var x := rng.randf_range(rect.position.x, rect.end.x)
-			var z := rng.randf_range(rect.position.y, rect.end.y)
+			var x: float
+			var z: float
+			if left_in_group > 0:
+				# The rest of a group: around its centre, denser in the middle.
+				left_in_group -= 1
+				var a := rng.randf() * TAU
+				var d := spread * sqrt(rng.randf())
+				x = centre.x + cos(a) * d
+				z = centre.y + sin(a) * d
+				if not rect.has_point(Vector2(x, z)):
+					continue
+			else:
+				var c := _decor_spot(map, rect, rng, near, near_share, near_dist, anchors, feet)
+				x = c.x
+				z = c.y
+				centre = c
+				left_in_group = rng.randi_range(int(group[0]), int(group[1])) - 1
 			var p := Vector3(x, 0, z)
 			var y := 0.0
 			if on_water:
@@ -402,14 +454,28 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 		"layers0": layers0, "layers1": layers1, "water": water, "decor": decor, "solids": solids, "wall_solids": wall_solids,
 		"fence_solids": fence_solids, "fires": fires}
 	_mesh_arrays(out)
+	# Plentiful decor in DECOR_CELLS x DECOR_CELLS groups per chunk: the camera sees a
+	# small part of a chunk, and a multimesh is culled only as a whole.
+	for kind: String in decor.keys():
+		var all: Array = decor[kind]
+		if kind.contains("@") or all.size() < DECOR_SPLIT_MIN:
+			continue
+		decor.erase(kind)
+		var cell := map.chunk_size / DECOR_CELLS
+		for tr: Transform3D in all:
+			var g := clampi(int((tr.origin.z - rect.position.y) / cell), 0, DECOR_CELLS - 1) * DECOR_CELLS \
+				+ clampi(int((tr.origin.x - rect.position.x) / cell), 0, DECOR_CELLS - 1)
+			_add_decor(decor, "%s@%d" % [kind, g], tr)
 	# Decor as ready MultiMesh buffers: {part: PackedFloat32Array}.
 	var buffers := {}
 	for kind: String in decor:
 		var list: Array = decor[kind]
 		if list.is_empty():
 			continue
-		for part: String in DECOR_PARTS.get(kind, [kind]):
-			buffers[part] = _decor_buffer(part, list)
+		var plain := kind.get_slice("@", 0)
+		var group := kind.substr(plain.length())
+		for part: String in DECOR_PARTS.get(plain, [plain]):
+			buffers[part + group] = _decor_buffer(part, list)
 	out["decor_buffers"] = buffers
 	return out
 
@@ -474,7 +540,7 @@ static func _decor_buffer(kind: String, list: Array) -> PackedFloat32Array:
 	var buf := PackedFloat32Array()
 	buf.resize(list.size() * 12)
 	var model: Dictionary = decor_models.get(base_kind(kind), {})
-	var lift := float(model.get("lift", 0.0)) if not model.is_empty() else float(DECOR_LIFT.get(kind, 0.1))
+	var lift := float(model.get("lift", 0.0)) if not model.is_empty() else float(DECOR_LIFT.get(kind.get_slice("@", 0), 0.1))
 	for i in list.size():
 		var tr: Transform3D = list[i]
 		var o := tr.origin + Vector3(0, lift * tr.basis.y.length(), 0)
@@ -1149,6 +1215,46 @@ static func _camp_piece(map: WorldMap, rect: Rect2, decor: Dictionary, solids: P
 	if piece.has("fire"):
 		var f: Array = piece["fire"]
 		fires.append(p + basis * Vector3(float(f[0]), float(f[1]), float(f[2])))
+
+
+## A spot for a decor piece (or the centre of its group): with `near_share` chance next
+## to one of the `near` anchors (road edge, cliff foot, shore, tree trunk, rock), otherwise
+## anywhere in the chunk. Shores are checked by the caller (`shore` decor).
+static func _decor_spot(map: WorldMap, rect: Rect2, rng: RandomNumberGenerator, near: Array, near_share: float,
+		near_dist: Array, anchors: Dictionary, feet: Array[PackedFloat32Array]) -> Vector2:
+	var anywhere := Vector2(rng.randf_range(rect.position.x, rect.end.x), rng.randf_range(rect.position.y, rect.end.y))
+	if near.is_empty() or rng.randf() >= near_share:
+		return anywhere
+	var d := rng.randf_range(float(near_dist[0]), float(near_dist[1]))
+	var anchor := str(near[rng.randi() % near.size()])
+	match anchor:
+		"road":
+			# Walk from a random point to the nearest road and stop at its edge.
+			var rd := map.road_distance(anywhere)
+			if rd > 40.0:
+				return anywhere
+			var e := 0.5
+			var g := Vector2(map.road_distance(anywhere + Vector2(e, 0)) - rd, map.road_distance(anywhere + Vector2(0, e)) - rd)
+			if g.length() < 0.001:
+				return anywhere
+			return anywhere - g.normalized() * (rd - ROAD_EDGE - d)
+		"cliff":
+			if feet.is_empty():
+				return anywhere
+			var f: PackedFloat32Array = feet[rng.randi() % feet.size()]
+			var along := rng.randf_range(-0.5, 0.5) * f[4]
+			var side := Vector2(cos(f[2]), -sin(f[2]))
+			return Vector2(f[0], f[1]) + Vector2(sin(f[2]), cos(f[2])) * (d + 0.6) + side * along
+		"tree", "rock":
+			var list: PackedVector3Array = anchors.get(anchor, PackedVector3Array())
+			if list.is_empty():
+				return anywhere
+			var q := list[rng.randi() % list.size()]
+			var a := rng.randf() * TAU
+			return Vector2(q.x, q.z) + Vector2(cos(a), sin(a)) * (q.y + d)
+		"water":
+			return anywhere # shore decor finds water by trying more spots
+	return anywhere
 
 
 static func _add_decor(decor: Dictionary, key: String, tr: Transform3D) -> void:
