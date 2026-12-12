@@ -1898,6 +1898,35 @@ def goblin_spec():
     }
 
 
+# ---------------------------------------------------------------------------------------------------------
+# Shapes of armour: each returns pieces for a spec's "pieces" list. Points are side-view pixels (px to the
+# front is smaller), heights py and sideways px, like everything else in a spec.
+
+def visor(name, color, top, low, point, half, front, thick=4, bone="head"):
+    """A helmet's pointed front plate: two flat halves meeting in a ridge on the middle line. top, low: py of its
+    upper edge and of its lower edge at the sides; point: py the ridge reaches down to; half: sideways reach;
+    front: px of the ridge at the top, of its point (further forward: a beak) and of the side edge."""
+    return [{"name": name, "kind": "slab", "pts": [(front[0], top, 0), (front[2], top, half), (front[2] - 2, low, half + 2), (front[1], point, 0)],
+             "thick": thick, "color": color, "bone": bone, "mirror": True}]
+
+
+def ear_flaps(name, color, top, low, span, side, thick=4, bone="head"):
+    """A cap's flaps hanging straight down over the ears: span = (px front, px back), side = sideways px at the
+    top and at the bottom (they hang from the cap, they do not follow the neck)."""
+    return [{"name": name, "kind": "slab", "pts": [(span[0], top, side[0]), (span[1], top, side[0]), (span[1] - 3, low - 5, side[1]), (span[0] + 4, low, side[1])],
+             "thick": thick, "color": color, "bone": bone, "mirror": True}]
+
+
+def neck_guard(name, color, top, low, back, half, thick=4, bone="head"):
+    """A helmet's tail: a plate sweeping out and down from the back of the skull. top, low: py; back = (px at the
+    top, px at the lower edge); half = sideways reach at the top and at the lower edge. Three facets a side."""
+    (pa, pb), (ha, hb) = back, half
+    return [{"name": name, "kind": "slab", "pts": [(pa, top, 0), (pa - 6, top, 0.6 * ha), (pb - 8, low, 0.6 * hb), (pb, low, 0)],
+             "thick": thick, "color": color, "bone": bone, "mirror": True},
+            {"name": name, "kind": "slab", "pts": [(pa - 6, top, 0.6 * ha), (pa - 24, top - 2, ha), (pb - 30, low - 4, hb), (pb - 8, low, 0.6 * hb)],
+             "thick": thick, "color": color, "bone": bone, "mirror": True}]
+
+
 def player_spec():
     """The player's hero (ref_humanoid_gracz_b / _c.jpg) and three sets of armour, a piece for each of the game's
     slots (head, chest, hands, feet). The dressed sheets (ref_humanoid_gracz_a_*.jpg, _d_*.jpg) stand with
@@ -2048,8 +2077,9 @@ def player_spec():
             {"name": "undercloth", "kind": "layer", "on": "leg", "py": (746, 466), "grow": 0.011, "color": "cloth", "mirror": True},
             # --- leather
             {"name": "head_leather", "kind": "cowl", "on": "trunk", "cols": 13, "tip": 10, "color": "leather",
-             "levels": [(190, 100, 17), (150, 104, 13), (134, 108, 13), (131, 180, 13), (112, 180, 12), (99, 180, 9)]},
+             "levels": [(184, 100, 12), (150, 104, 13), (134, 108, 13), (131, 180, 13), (112, 180, 12), (99, 180, 9)]},
             {"name": "head_leather", "kind": "cowl", "on": "trunk", "cols": 13, "color": "leather_light", "levels": [(135, 180, 11), (124, 180, 11)]},
+            *ear_flaps("head_leather", "leather", 140, 192, (730, 784), (33.5, 34.5), thick=5),
             {"name": "head_leather", "kind": "layer", "on": "trunk", "py": (124, 95), "grow": 0.025, "lift": 0.006, "hw": 4, "color": "leather_dark", "cap": 0.4},
             {"name": "chest_leather", "kind": "layer", "on": "trunk", "py": (410, 218), "grow": 0.020, "color": "leather", "cap": 0.12},
             {"name": "chest_leather", "kind": "layer", "on": "trunk", "py": (218, 201), "grow": 0.016, "color": "leather_dark"},
@@ -2074,10 +2104,11 @@ def player_spec():
             {"name": "feet_leather", "kind": "layer", "on": "leg", "py": (634, 606), "grow": 0.031, "color": "leather_light", "mirror": True},
             {"name": "feet_leather", "kind": "layer", "on": "foot", "py": (782, 730), "grow": 0.010, "color": "leather_dark", "mirror": True, "cap": 0.6},
             # --- plate
-            {"name": "head_plate", "kind": "cowl", "on": "trunk", "cols": 13, "tip": 10, "color": "steel",
+            {"name": "head_plate", "kind": "cowl", "on": "trunk", "cols": 11, "tip": 10, "color": "steel",
              "levels": [(194, 70, 15), (184, 112, 10), (150, 112, 9.5), (136, 110, 9.5), (133, 180, 10), (112, 180, 9.5), (99, 180, 8)]},
             {"name": "head_plate", "kind": "layer", "on": "trunk", "py": (128, 95), "grow": 0.032, "lift": 0.006, "hw": 4, "color": "steel_light", "cap": 0.4},
-            {"name": "head_plate", "kind": "slab", "pts": [(700, 125, -17), (690, 136, 0), (700, 125, 17), (712, 118, 0)], "thick": 4, "color": "steel_dark", "bone": "head"},
+            *visor("head_plate", "steel_light", 113, 134, 147, 31, (707, 700, 716)),
+            *neck_guard("head_plate", "steel", 182, 203, (797, 813), (30, 38), thick=3),
             {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (392, 224), "grow": 0.032, "color": "steel", "cap": 0.12},
             {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (224, 203), "grow": 0.018, "color": "steel_dark"},
             {"name": "chest_plate", "kind": "rod", "pts": [(0, 252, 14, 3.5), (0, 305, 17, 5.5), (0, 380, 15, 3.5)], "color": "steel_light", "bone": "chest"},
