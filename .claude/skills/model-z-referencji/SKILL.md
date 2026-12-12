@@ -233,6 +233,7 @@ odwrotnym obrotem kości z klatki idle (poza spoczynkowa to A-poza), sprawdzaj w
 potem `wear shield_t5;pose attack 3;cam 2.5 270`. Kamera z góry skraca pion: pochodnia 50° w górę wygląda na poziomą (oglądaj z boku: `cam 2.5 270 10`).
 Pręt biegnący wzdłuż X (łęczysko kuszy, cięciwa) buduj `rod`, nie `tube` (ta trzyma X jako oś boczną).
 Długie bronie renderuj w arkuszu po jednym typie (`--only spear`), bo wiersze nachodzą na siebie.
+Obrys płaskiego narzędzia (nóż do skórowania, D-350) mierz z ikony, nie na oko: maska bez magenty, oś od głowicy do czubka, w ~40 przekrojach min/max odległości od osi → tabela stacji `(t, strona ostrza, grzbiet)` (`K_BLADE`, `K_HANDLE`). Za pierwszym razem wyszła sylwetka zgodna z arkuszem.
 Ogień, dym, iskry: nie modeluj ich w siatce (bryłowy płomień wygląda źle), daj efekt w grze (jak `TorchFire`:
 cząsteczki w przestrzeni świata, emiter co klatkę obracany pionowo, bo kierunek cząsteczek jest lokalny).
 

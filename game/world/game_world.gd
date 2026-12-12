@@ -1047,7 +1047,7 @@ const DEV_COMMANDS: PackedStringArray = ["groundtile", "tp", "speed", "pos", "gi
 
 func _register_dev_commands() -> void:
 	DevConsole.register("tp", _cmd_tp, "Teleport player", "<x> <z>")
-	DevConsole.register("pose", _cmd_pose, "Play a character animation in a loop (no argument = normal)", "[idle|walk|run|attack|spell|gather|mine|woodcut|hit|death] [tool tier 1-6]")
+	DevConsole.register("pose", _cmd_pose, "Play a character animation in a loop (no argument = normal)", "[idle|walk|run|attack|spell|gather|skin|mine|woodcut|hit|death] [tool tier 1-6]")
 	DevConsole.register("groundtile", _cmd_groundtile, "Size of the ground texture tile in metres (divides 96)", "[1|1.5|2|3|4|6|8|12]")
 	DevConsole.register("speed", _cmd_speed, "Get/set player move speed", "[value]")
 	DevConsole.register("pos", _cmd_pos, "Show player position and camera")

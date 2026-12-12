@@ -582,6 +582,203 @@ def dagger(tier):
     return sword(tier, "dagger")
 
 
+# --- skinning knife --------------------------------------------------------------------------------
+# Measured from concept-art/icon-sheets/skinning_knife.jpg (T1): stations (t, edge side, spine side) in units
+# of the whole length, t = 0 at the butt, 1 at the tip. A wide blade with a humped spine and an upswept belly,
+# a small bolster with a finger lug on the edge side, a handle a little shorter than the blade.
+K_LEN, K_GRIP, K_OFF = 0.36, 0.22, 0.03  # whole length (m), t of the grip middle, centre line shift
+K_HANDLE = [(-0.012, -0.075, 0.018), (0.0, -0.098, 0.036), (0.03, -0.112, 0.048), (0.08, -0.106, 0.047),
+            (0.14, -0.089, 0.053), (0.20, -0.089, 0.061), (0.26, -0.090, 0.061), (0.32, -0.083, 0.056),
+            (0.38, -0.080, 0.054)]
+K_BLADE = [(0.47, -0.095, 0.045), (0.50, -0.122, 0.044), (0.56, -0.129, 0.044), (0.62, -0.135, 0.050),
+           (0.68, -0.140, 0.062), (0.71, -0.141, 0.066), (0.75, -0.139, 0.056), (0.80, -0.131, 0.040),
+           (0.85, -0.116, 0.026), (0.90, -0.090, 0.016), (0.94, -0.058, 0.010), (0.97, -0.031, 0.006)]
+K_TIP = (1.0, -0.004)
+K_BOLSTER = (0.37, 0.47)
+K_HANDLE_WOOD = {1: ("9a7c56", "bea076", "d6bc94"), 2: ("9a7438", "c89c58", "e0bc78"), 3: ("6e4224", "9a6236", "b88050"),
+                 4: ("5a2616", "8a4228", "a65a36"), 5: ("3a2e28", "5a4a40", "72604e"), 6: ("8a8070", "b4aa9c", "cec6b8")}
+K_HANDLE_WOOD = {t: [hexc(h) for h in c] for t, c in K_HANDLE_WOOD.items()}
+K_EDGE = {1: METAL[1][3], 2: METAL[2][3], 3: hexc("8aa6d8"), 4: METAL[4][3], 5: METAL[5][3], 6: METAL[6][3]}
+K_FITTING = {1: METAL[1][:3], 2: [c * 1.35 for c in METAL[2][:3]], 3: GOLD, 4: GOLD, 5: METAL[4][:3], 6: METAL[4][:3]}
+K_THONG = {3: (LEATHER, LEATHER), 4: (LEATHER, [c * 1.45 for c in LEATHER]), 5: (LEATHER, [c * 1.45 for c in LEATHER]),
+           6: (PALE_WOOD, [c * 0.8 for c in PALE_WOOD])}
+
+
+def k_y(t):
+    return (t - K_GRIP) * K_LEN
+
+
+def k_z(v):
+    return (v + K_OFF) * K_LEN
+
+
+def k_at(table, t):
+    """(edge z, spine z) in metres at t, interpolated between stations."""
+    for (t0, e0, s0), (t1, e1, s1) in zip(table, table[1:]):
+        if t0 <= t <= t1:
+            f = (t - t0) / (t1 - t0)
+            return k_z(e0 + (e1 - e0) * f), k_z(s0 + (s1 - s0) * f)
+    raise ValueError(t)
+
+
+def k_handle(p, tier, squash=0.72):
+    wood = K_HANDLE_WOOD[tier]
+    pts, radii = [], []
+    for t, e, s in K_HANDLE:
+        pts.append(V((0, k_y(t), k_z((e + s) / 2))))
+        radii.append(max(0.004, (s - e) / 2 * K_LEN))
+    tube(p, pts, radii, 8, wood, squash=squash, phase=math.pi / 8)
+
+
+def k_ring(p, t0, t1, grow, pal, squash=0.72):
+    """A metal ring hugging the handle from t0 to t1."""
+    pts, radii = [], []
+    for t in (t0, (t0 + t1) / 2, t1):
+        e, s = k_at(K_HANDLE, t)
+        pts.append(V((0, k_y(t), (e + s) / 2)))
+        radii.append((s - e) / 2 + grow)
+    tube(p, pts, radii, 8, pal, squash=squash + grow * 4, phase=math.pi / 8)
+
+
+def k_side(t, squash=0.72):
+    """Distance of the handle's flat side from the middle (X) at t."""
+    e, s = k_at(K_HANDLE, t)
+    return (s - e) / 2 * squash * math.cos(math.pi / 8)
+
+
+def k_blade(p, tier):
+    """Single-edged blade: flat cheeks from the spine to the grind line, a bevel to the edge (edge colour),
+    closed to the tip."""
+    bm = p.bm
+    metal = METAL[tier]
+    shade = [metal[0], metal[1], metal[2]]
+    edge = K_EDGE[tier]
+    band_pal = [edge * 0.62, edge * 0.78, edge * 0.9]
+    rings = []
+    n = len(K_BLADE)
+    for i, (t, e, s) in enumerate(K_BLADE):
+        y, ze, zs = k_y(t), k_z(e), k_z(s)
+        ts = 0.0068 - 0.0036 * i / (n - 1)
+        zg = ze + (zs - ze) * 0.42
+        ring = [(ts, zs), (ts * 0.86, zg), (0.0011, ze), (-0.0011, ze), (-ts * 0.86, zg), (-ts, zs)]
+        rings.append([bm.verts.new(V((x, y, z))) for x, z in ring])
+    for i in range(n - 1):
+        a, b = rings[i], rings[i + 1]
+        for k in range(6):
+            f = bm.faces.new((a[k], a[(k + 1) % 6], b[(k + 1) % 6], b[k]))
+            p.face(f, band_pal if k in (1, 2, 3) else shade)
+    p.face(bm.faces.new(list(reversed(rings[0]))), shade)
+    tip = bm.verts.new(V((0, k_y(K_TIP[0]), k_z(K_TIP[1]))))
+    for k in range(6):
+        p.face(bm.faces.new((rings[-1][k], rings[-1][(k + 1) % 6], tip)), band_pal if k in (1, 2, 3) else shade)
+
+
+def k_cheek(t, f):
+    """Point on the blade's +X cheek at t, f of the way from the edge to the spine, and its half thickness."""
+    e, s = k_at(K_BLADE, t)
+    i = max(j for j, st in enumerate(K_BLADE) if st[0] <= t)
+    ts = 0.0068 - 0.0036 * i / (len(K_BLADE) - 1)
+    return V((0, k_y(t), e + (s - e) * f)), ts
+
+
+def k_bolster(p, tier):
+    pal = K_FITTING[tier]
+    t0, t1 = K_BOLSTER
+    y0, y1 = k_y(t0), k_y(t1)
+    e, s = k_at(K_HANDLE, K_HANDLE[-1][0])
+    half = (s - e) / 2 + 0.004
+    mid = (e + s) / 2
+    th = half * 0.76
+    pts = []
+    for y, grow in ((y0, 0.0), (y1, 0.002)):
+        for k in range(8):
+            a = math.pi / 8 + k * math.tau / 8
+            pts.append(V((math.cos(a) * (th + grow), y, mid - math.sin(a) * (half + grow))))
+    hull(p, pts, pal)
+    lug = k_z(-0.143)
+    hull(p, [V((sx * th * w, y, z)) for sx in (1, -1) for y, z, w in
+             ((y1 + 0.002, mid - half * 0.4, 0.9), (y1 + 0.003, lug + 0.008, 0.6), (y1 - 0.002, lug, 0.5),
+              (y1 - 0.009, lug + 0.006, 0.55), (y0 + 0.002, mid - half * 0.4, 0.9))],
+         pal)
+
+
+def k_rivet(p, t, pal, size=0.0045):
+    e, s = k_at(K_HANDLE, t)
+    x = k_side(t)
+    for sx in (1, -1):
+        gem(p, V((sx * x, k_y(t), (e + s) / 2)), size * 0.6, size, size, pal)
+
+
+def k_hole(p, t, lift=0.0):
+    """Lanyard hole near the butt: a dark disc on both flats (lift: on top of a cap)."""
+    bm = p.bm
+    e, s = k_at(K_HANDLE, t)
+    c = V((0, k_y(t), (e + s) / 2 + 0.002))
+    x = k_side(t) + 0.0012 + lift
+    dark = hexc("24160e")
+    for sx in (1, -1):
+        ring = [bm.verts.new(V((sx * x, c.y + math.cos(a) * 0.0065, c.z + math.sin(a) * 0.0065)))
+                for a in (k * math.tau / 8 for k in range(8))]
+        p.face(bm.faces.new(ring if sx > 0 else list(reversed(ring))), dark, jitter=0.0)
+
+
+def k_thong(p, tier, rng):
+    """Leather thong through the butt: a loop hanging off the edge side, a knot and two tails."""
+    a, b = K_THONG[tier]
+    braided = tier >= 4
+    e, s = k_at(K_HANDLE, 0.03)
+    c = V((0, k_y(0.03), (e + s) / 2))
+    loop = [c + V((0, -0.002, 0)), c + V((0, -0.022, -0.012)), c + V((0, -0.04, -0.03)), c + V((0, -0.044, -0.055))]
+    for sx in (1, -1):
+        pts = [q + V((sx * 0.0045 * (1 - i / 4), 0, 0)) for i, q in enumerate(loop)]
+        tube(p, pts, [0.0034] * len(pts), 5, (lambda i: a if i % 2 == 0 else b) if braided else (lambda i: a),
+             wobble=(lambda i, ang: 0.003 * math.cos(ang)) if braided else None)
+    knot = loop[-1] + V((0, 0.0, -0.006))
+    bead = METAL[4][:3] if tier >= 5 else a
+    gem(p, knot, 0.0075, 0.0075, 0.008, bead)
+    for k, (dy, dz) in enumerate(((0.008, -0.03), (-0.012, -0.028))):
+        tail = [knot, knot + V((0, dy * 0.5, dz * 0.5)), knot + V((0, dy, dz))]
+        tube(p, tail, [0.0032, 0.003, 0.0022], 4, a if k == 0 else b)
+
+
+def skinning_knife(tier):
+    rng = random.Random(600 + tier)
+    bm = bmesh.new()
+    p = Paint(bm, rng)
+    fit = K_FITTING[tier]
+    k_handle(p, tier)
+    k_blade(p, tier)
+    k_bolster(p, tier)
+    if tier in (2, 4, 5, 6):  # metal cap on the butt
+        k_ring(p, -0.012, 0.075, 0.0025, fit)
+    if tier in (1, 2):
+        k_hole(p, 0.035, 0.0032 if tier == 2 else 0.0)
+    if tier >= 3:
+        k_thong(p, tier, rng)
+    if tier == 4:
+        for t in (0.17, 0.29):
+            k_rivet(p, t, GOLD)
+    if tier == 5:
+        k_rivet(p, 0.25, METAL[4][:3])
+        for t, f, size in ((0.62, 0.62, 0.012), (0.74, 0.5, 0.009), (0.84, 0.55, 0.011), (0.69, 0.78, 0.006)):
+            c, ts = k_cheek(t, f)
+            for sx in (1, -1):
+                star(p, c + V((sx * (ts * 0.95 + 0.0006), 0, 0)), size, sx, GEM[5])
+    if tier == 6:
+        k_ring(p, 0.30, 0.34, 0.0018, fit)  # silver band under the bolster
+        e, s = k_at(K_HANDLE, 0.05)
+        for sx in (1, -1):  # shining gem on the butt cap
+            gem(p, V((sx * (k_side(0.05) + 0.004), k_y(0.05), (e + s) / 2)), 0.004, 0.008, 0.007, GEM[6], glow=True)
+        for t in (0.56, 0.61, 0.66, 0.71, 0.76, 0.81, 0.86):  # a line of glowing runes along the spine
+            c, ts = k_cheek(t, 0.7)
+            h = 0.007 if int(t * 100) % 2 else 0.0095
+            for sx in (1, -1):
+                x0, x1 = (ts, ts + 0.0016) if sx > 0 else (-ts - 0.0016, -ts)
+                hull(p, [V((x, c.y + dy, c.z + dz)) for x in (x0, x1) for dy in (-0.0035, 0.0035) for dz in (-h / 2, h / 2)],
+                     GEM[6], glow=True)
+    return bm
+
+
 # --- shield --------------------------------------------------------------------------------------
 # Built facing +X (front), top up (+Y), width along Z; the grip on the back is at the origin.
 SH_W, SH_TOP, SH_SIDE, SH_TIP = 0.23, 0.29, 0.02, -0.33
@@ -1416,6 +1613,7 @@ def book(tier):
 
 
 TOOLS = [("axe", axe), ("pickaxe", pickaxe), ("sickle", sickle), ("sword", sword), ("dagger", dagger),
+         ("skinning_knife", skinning_knife),
          ("shield", shield), ("torch", torch), ("book", book),
          ("battleaxe", battleaxe), ("hammer", hammer), ("spear", spear),
          ("bow", bow), ("crossbow", crossbow),
