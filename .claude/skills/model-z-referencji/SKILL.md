@@ -287,6 +287,15 @@ w rzucie z przodu model pokazuje tylne nogi w prześwicie, referencja nie – dr
 Drapieżnik ma oczy z przodu: `eye.front` = rozstaw w px z rzutu z przodu (bez tego oko ląduje na boku głowy i twarz jest „rybia”).
 Szczyt czaszki czytaj z rzutu z przodu (między uszami), bo z boku zasłania go ucho. Paczka weszła do gry w D-312; ciepłe brązy (niedźwiedź, żubr) gra przesyca do pomarańczu – paleta przez `muted(pal, 0.3)`. Skala w `visuals.json` mnoży się jeszcze przez tier potwora (+12% na tier), więc zwierzę od T4–T5 dostaje skalę poniżej 1. Kosmyki (`tufts`) rób szerokie, cienkie wyglądają jak kolce.
 
+## 5e. Humanoidy i pancerze (`gen_humanoids.py`, próba z goblinem, D-313)
+Referencja: dwa arkusze o **tym samym układzie** (prompty w `concept-art/prompty_referencji.md`, 4f): B = gołe ciało,
+A = ubrany, T-poza, widoki przód / lewy bok / tył. W T-pozie dłonie sąsiednich widoków zachodzą na siebie, więc
+`Ref` dostaje jawne kolumny (`columns`, `blank`). Ciało mierz z B, pancerz nakładaj `layer` na pierścienie ciała
+(grubość z A, gdzie kontur jest wolny). Wiersze głowy na wysokości uszu i nosa nie dostają flag odczytu (ucho i nos
+to osobne bryły). Przekrój głowy i klatki `boxy(2.5–2.7)`, nie elipsa: elipsa daje „jajko”. Twarz robią oczodół
+(ciemna płytka pod okiem), gruby łuk brwiowy, kości policzkowe i broda jako osobne wypukłości sadzane promieniem
+na skórze. Widok z góry z takich arkuszy jest w perspektywie: nie używaj go do pomiarów.
+
 ## 6. Po wszystkim
 
 `docs/ROADMAP.md` (odhacz), `docs/DECISIONS.md` (najwyższy numer `D-` czytaj z `origin/main` tuż przed wpisem,

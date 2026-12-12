@@ -487,7 +487,8 @@ def fit_trunk(rows, ref, sheet, spacing, tolerance):
     resampled every `spacing[bone]` sheet pixels; each station cuts the silhouette at right angles to the path
     and takes its top and bottom points from it (flags t / b allow it; a cut that lands far from the guess is
     another body part in the way and is replaced by its neighbours' correction). Widths: w = from the top view,
-    c = no wider than the outline from behind. f = the outline's width seen from the front at that height
+    c = no wider than the outline from behind, x = from the front view around the station's own middle (a
+    standing figure; a leg is also moved sideways to sit between its two edges). f = the outline's width seen from the front at that height
     (a neck), h = the hand width holds. Stations that say nothing new within `tolerance[bone]` sheet
     pixels are dropped, so detail stays where the outline has it. Returns (stations, report)."""
     k = sheet.k
@@ -530,7 +531,15 @@ def fit_trunk(rows, ref, sheet, spacing, tolerance):
     down = [reading(ref.first_exit("side", x["c"], -x["u"]), x["guess"][2] * k) if "b" in x["flags"] else None for x in st]
     wide = []
     for x in st:
-        got = [reading(ref.first_exit("top", x["c"], Vector((sign, 0, 0))), x["guess"][0] * k) for sign in (1, -1)] if "w" in x["flags"] else []
+        view = "top" if "w" in x["flags"] else "front" if "x" in x["flags"] else None
+        at = x["c"] + Vector((x["lat"], 0, 0))  # x: a standing figure, the width is in the front view
+        got = [reading(ref.first_exit(view, at, Vector((sign, 0, 0))), x["guess"][0] * k) for sign in (1, -1)] if view else []
+        if view == "front" and x["lat"] and any(got):  # a leg: keep it centred between its two edges
+            if all(got):
+                x["lat"] += (got[0] - got[1]) / 2
+            else:  # one edge only (the other leg or cloth is in the way): the width holds, the edge decides
+                x["lat"] += (got[0] - x["guess"][0] * k) if got[0] else -(got[1] - x["guess"][0] * k)
+                got = []
         got = [g for g in got if g]
         wide.append(sum(got) / len(got) if got else None)
     read = sum(v is not None for v in up + down + wide)

@@ -93,8 +93,11 @@ class View:
 
 
 class Ref:
-    def __init__(self, path, x0, metres_per_px, order=VIEW_ORDER):
-        """x0 and metres_per_px describe the side view on a sheet scaled to 2000 px width (see Sheet)."""
+    def __init__(self, path, x0, metres_per_px, order=VIEW_ORDER, columns=None, blank=()):
+        """x0 and metres_per_px describe the side view on a sheet scaled to 2000 px width (see Sheet).
+        columns: [(x0, x1)] per view of `order` when the views cannot be told apart by empty columns (a
+        T-pose: outstretched hands of one view reach over the next); blank: [(x0, y0, x1, y1)] boxes to
+        ignore (a neighbour's hand inside a view's columns). Both in pixels of the 2000 px wide sheet."""
         self.img = load_image(path)
         h, w = self.img.shape[:2]
         f = w / 2000.0
@@ -102,6 +105,8 @@ class Ref:
         self.bg = np.median(border, axis=0)
         raw = np.abs(self.img - self.bg).sum(axis=2) > 0.085
         raw &= box_sum(raw, 2) > 12  # drop specks
+        for bx0, by0, bx1, by1 in blank:
+            raw[int(by0 * f):int(by1 * f), int(bx0 * f):int(bx1 * f)] = False
         cols = raw.any(axis=0)
         runs, start = [], None
         for x in range(w):
@@ -113,6 +118,11 @@ class Ref:
                 elif x - start > w * 0.02:
                     runs.append([start, x])
                 start = None
+        if columns:
+            runs = []
+            for ca, cb in columns:
+                xs = np.where(cols[int(ca * f):int(cb * f)])[0]
+                runs.append([int(ca * f) + int(xs[0]), int(ca * f) + int(xs[-1]) + 1])
         while len(runs) < len(order):  # two views touch (antlers, a tail): cut the widest run at its thinnest column
             a, b = max(runs, key=lambda r: r[1] - r[0])
             lo, hi = a + (b - a) // 5, b - (b - a) // 5
