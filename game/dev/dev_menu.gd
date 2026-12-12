@@ -91,6 +91,8 @@ const SECTIONS := [
 		["Do żubrów T5", "tpcamp wisent 5"],
 		["Do hersztów T5", "tpcamp bandit_warrior 5"],
 		["Zabij potwory obok", "killnear"],
+		["Truchła do skórowania", "carcasses"],
+		["Nóż do skórowania T6", "knife 6"],
 	]],
 	["Świat i sektory", [
 		["Gdzie jestem (sektor)", "sector"],

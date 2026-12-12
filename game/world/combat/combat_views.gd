@@ -36,6 +36,7 @@ func _timed_process(delta: float) -> void:
 	MonsterView.watch = focus.global_position
 	for v: MonsterView in views.values():
 		v.selected = v.unit.id == selected_id
+		v.skinnable = not v.unit.alive and not world.carcass_of(v.unit.id).is_empty()
 		v.refresh(delta)
 
 

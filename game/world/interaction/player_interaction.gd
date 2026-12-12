@@ -1,7 +1,7 @@
 class_name PlayerInteraction
 extends Node
-## Player-side interaction flow: walk to a resource node or station, then
-## gather (repeating until depleted/full) or open the station's crafting.
+## Player-side interaction flow: walk to a resource node, carcass or station, then
+## gather (repeating until depleted/full), skin the carcass (once) or open the station's crafting.
 ## Gathering progresses on simulation ticks, so time scale applies.
 
 signal toast(text: String)
@@ -16,7 +16,7 @@ var world: WorldState
 var fx_parent: Node3D
 
 var mode: Mode = Mode.IDLE
-var _target: Node3D # ResourceNodeView or StationView
+var _target: Node3D # ResourceNodeView, CarcassView or StationView
 var _elapsed: float = 0.0
 var _duration: float = 1.0
 var _hint: String = ""
@@ -29,7 +29,7 @@ func _ready() -> void:
 
 ## Tap/click on a pickable collider. Returns true if it was interactive.
 func interact_with(collider: Object) -> bool:
-	if collider is ResourceNodeView or collider is StationView:
+	if collider is ResourceNodeView or collider is StationView or collider is CarcassView:
 		_approach(collider as Node3D)
 		return true
 	return false
@@ -56,8 +56,11 @@ func cancel() -> void:
 	_target = null
 
 
-## Tool type of the node being gathered (axe | pickaxe | sickle), &"" when not gathering.
+## Tool type of the node being gathered (axe | pickaxe | sickle; skinning_knife on a carcass),
+## &"" when not gathering.
 func gather_tool_type() -> StringName:
+	if mode == Mode.GATHER and _target is CarcassView:
+		return _knife_type()
 	if mode != Mode.GATHER or not (_target is ResourceNodeView):
 		return &""
 	return (_target as ResourceNodeView).state.def.tool_type
@@ -65,6 +68,9 @@ func gather_tool_type() -> StringName:
 
 ## Tier of the tool the player gathers with (the best one in the bag; 1 without one).
 func gather_tool_tier() -> int:
+	if mode == Mode.GATHER and _target is CarcassView:
+		var knife := Skinning.best_knife(world.player_inventory, _knife_type(), int((_target as CarcassView).carcass["tier"]))
+		return knife.tier if knife else 1
 	if mode != Mode.GATHER or not (_target is ResourceNodeView):
 		return 1
 	var tool := Gathering.best_tool(world.player_inventory, (_target as ResourceNodeView).state.def)
@@ -93,7 +99,47 @@ func _arrive() -> void:
 		_start_gather()
 
 
+func _knife_type() -> StringName:
+	return StringName(str(world.data.rules.get("skinning", {}).get("tool_type", "skinning_knife")))
+
+
+func _start_skin() -> void:
+	var c := (_target as CarcassView).carcass
+	var err := Skinning.check(world.player_inventory, c, _knife_type())
+	if not err.is_empty():
+		toast.emit(tr(err) % c["tier"] if err == "SKIN_ERR_NO_KNIFE" else tr(err))
+		mode = Mode.IDLE
+		_target = null
+		return
+	var knife := Skinning.best_knife(world.player_inventory, _knife_type(), int(c["tier"]))
+	_duration = Skinning.skin_time(float(c["skin_time"]), knife, int(c["tier"]), world.data.rule_float("tool_tier_speed_bonus", 0.15))
+	_elapsed = 0.0
+	mode = Mode.GATHER
+	gather_progress.emit(0.0, true)
+
+
+func _complete_skin() -> void:
+	var view := _target as CarcassView
+	var c := view.carcass
+	var err := Skinning.check(world.player_inventory, c, _knife_type())
+	if not err.is_empty():
+		toast.emit(tr(err) % c["tier"] if err == "SKIN_ERR_NO_KNIFE" else tr(err))
+		cancel()
+		return
+	var pos := view.global_position
+	var taken := world.skin_carcass(c, world.player_inventory)
+	var parts := PackedStringArray()
+	for id: StringName in taken:
+		parts.append("+%d %s" % [taken[id], Data.item_name(id)])
+	if not parts.is_empty():
+		FloatingText.spawn(fx_parent, pos + Vector3(0, 2.0, 0), "  ".join(parts))
+	cancel()
+
+
 func _start_gather() -> void:
+	if _target is CarcassView:
+		_start_skin()
+		return
 	var view := _target as ResourceNodeView
 	var err := Gathering.check(world.player_inventory, view.state)
 	if not err.is_empty():
@@ -109,6 +155,9 @@ func _start_gather() -> void:
 
 
 func _complete_gather() -> void:
+	if _target is CarcassView:
+		_complete_skin()
+		return
 	var view := _target as ResourceNodeView
 	var node := view.state
 	var inv := world.player_inventory
@@ -133,6 +182,9 @@ func _complete_gather() -> void:
 
 func _on_tick(_tick: int, dt: float) -> void:
 	if mode != Mode.GATHER:
+		return
+	if not is_instance_valid(_target) or (_target is CarcassView and not world.carcasses.has((_target as CarcassView).carcass)):
+		cancel() # the carcass rotted away (or someone else took it)
 		return
 	_elapsed += dt
 	gather_progress.emit(clampf(_elapsed / _duration, 0.0, 1.0), true)
@@ -171,6 +223,8 @@ func _update_hint() -> void:
 		var t := _nearest_in_range()
 		if t is ResourceNodeView:
 			key = "HUD_GATHER"
+		elif t is CarcassView:
+			key = "HUD_SKIN"
 		elif t is StationView:
 			key = "HUD_USE"
 	if key != _hint:
@@ -181,6 +235,8 @@ func _update_hint() -> void:
 func _range_for(target: Node3D) -> float:
 	if target is StationView:
 		return world.data.rule_float("station_range", 4.0)
+	if target is CarcassView:
+		return float(world.data.rules.get("skinning", {}).get("range", 2.6))
 	return world.data.rule_float("gather_range", 2.4)
 
 
@@ -193,7 +249,7 @@ func _in_range(target: Node3D) -> bool:
 func _nearest_in_range() -> Node3D:
 	var best: Node3D = null
 	var best_d := INF
-	for group: StringName in [&"stations", &"resource_nodes"]:
+	for group: StringName in [&"stations", &"resource_nodes", &"carcasses"]:
 		for n: Node in get_tree().get_nodes_in_group(group):
 			var t := n as Node3D
 			if t is ResourceNodeView and (t as ResourceNodeView).state.is_depleted():

@@ -108,6 +108,7 @@ Wcześnie, bo ułatwia testowanie każdego następnego etapu na telefonie.
 
 ## M8b: Tiery T1–T6 i nowe surowce ✅
 - [x] Nowe surowce: **włókno** (sierp → tkalnia → tkanina), **skóry surowe** z potworów i zwierzyny łownej (garbarnia → skóra garbowana, z niej zbroje skórzane), **zioła** (sierp; na razie na sprzedaż, pod alchemię)
+- [x] Skórowanie: zabite zwierzę leży jako truchło, skóry zdejmuje nóż do skórowania T1–T6 (nowe narzędzie, także dla symulowanych myśliwych) (D-344)
 - [x] Biomy dostają nowe surowce i zwierzynę: polany i bagna → włókno, zioła, jelenie; lasy → zioła, jelenie, niedźwiedzie; góry/śnieg → niedźwiedzie; pustynia → rzadkie zioła, hersztowie bandytów
 - [x] **Tiery T1–T6**: surowce, półprodukty, narzędzia (z nowym sierpem), bronie i zbroje z generatora `tools/gen_items.py`; potwory T4–T6 (obozy do T6), niedźwiedź od T4, herszt bandytów od T5, uciekający jeleń; wymagania specjalizacji rozłożone na 6 tierów (poziomy 0/10/30/50/70/90)
 - [x] Agenci: zbieracze włókna, zielarze, tkacze, garbarze; część agentów od razu na T4–T6; miasto kupuje półprodukty T1–T6 i zioła

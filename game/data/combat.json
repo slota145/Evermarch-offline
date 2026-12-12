@@ -2278,9 +2278,11 @@
    "respawn": 60,
    "shape": "wolf",
    "color": "4a4a58",
+   "skin_time": 3.0,
    "loot": [
     {
      "item": "hide",
+     "skin": true,
      "min": 1,
      "max": 2
     }
@@ -2305,9 +2307,11 @@
    "respawn": 90,
    "shape": "boar",
    "color": "7a5236",
+   "skin_time": 3.5,
    "loot": [
     {
      "item": "hide",
+     "skin": true,
      "min": 2,
      "max": 3
     }
@@ -2386,9 +2390,11 @@
    "respawn": 150,
    "shape": "bear",
    "color": "5a4030",
+   "skin_time": 5.0,
    "loot": [
     {
      "item": "hide",
+     "skin": true,
      "min": 3,
      "max": 4
     }
@@ -2414,9 +2420,11 @@
    "respawn": 180,
    "shape": "wisent",
    "color": "7a4f33",
+   "skin_time": 6.0,
    "loot": [
     {
      "item": "hide",
+     "skin": true,
      "min": 4,
      "max": 5
     }
@@ -2470,9 +2478,11 @@
    "respawn": 75,
    "shape": "deer",
    "color": "a07a50",
+   "skin_time": 3.5,
    "loot": [
     {
      "item": "hide",
+     "skin": true,
      "min": 1,
      "max": 2
     }
@@ -2498,9 +2508,11 @@
    "respawn": 50,
    "shape": "hare",
    "color": "a59078",
+   "skin_time": 2.0,
    "loot": [
     {
      "item": "hide",
+     "skin": true,
      "min": 1,
      "max": 1
     }

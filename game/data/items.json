@@ -690,6 +690,60 @@
   "tool_type": "sickle"
  },
  {
+  "id": "skinning_knife_t1",
+  "category": "tool",
+  "tier": 1,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 322,
+  "tool_type": "skinning_knife"
+ },
+ {
+  "id": "skinning_knife_t2",
+  "category": "tool",
+  "tier": 2,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 2440,
+  "tool_type": "skinning_knife"
+ },
+ {
+  "id": "skinning_knife_t3",
+  "category": "tool",
+  "tier": 3,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 11050,
+  "tool_type": "skinning_knife"
+ },
+ {
+  "id": "skinning_knife_t4",
+  "category": "tool",
+  "tier": 4,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 31200,
+  "tool_type": "skinning_knife"
+ },
+ {
+  "id": "skinning_knife_t5",
+  "category": "tool",
+  "tier": 5,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 85550,
+  "tool_type": "skinning_knife"
+ },
+ {
+  "id": "skinning_knife_t6",
+  "category": "tool",
+  "tier": 6,
+  "weight": 3.0,
+  "max_stack": 1,
+  "value": 232550,
+  "tool_type": "skinning_knife"
+ },
+ {
   "id": "sword_t1",
   "category": "weapon",
   "tier": 1,

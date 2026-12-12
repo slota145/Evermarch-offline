@@ -988,6 +988,132 @@
   "time": 3.0
  },
  {
+  "id": "skinning_knife_t1",
+  "station": "workbench",
+  "inputs": [
+   {
+    "item": "plank_t1",
+    "count": 1
+   },
+   {
+    "item": "bar_t1",
+    "count": 2
+   }
+  ],
+  "outputs": [
+   {
+    "item": "skinning_knife_t1",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "skinning_knife_t2",
+  "station": "workbench",
+  "inputs": [
+   {
+    "item": "plank_t2",
+    "count": 2
+   },
+   {
+    "item": "bar_t2",
+    "count": 4
+   }
+  ],
+  "outputs": [
+   {
+    "item": "skinning_knife_t2",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "skinning_knife_t3",
+  "station": "workbench",
+  "inputs": [
+   {
+    "item": "plank_t3",
+    "count": 3
+   },
+   {
+    "item": "bar_t3",
+    "count": 6
+   }
+  ],
+  "outputs": [
+   {
+    "item": "skinning_knife_t3",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "skinning_knife_t4",
+  "station": "workbench",
+  "inputs": [
+   {
+    "item": "plank_t4",
+    "count": 3
+   },
+   {
+    "item": "bar_t4",
+    "count": 6
+   }
+  ],
+  "outputs": [
+   {
+    "item": "skinning_knife_t4",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "skinning_knife_t5",
+  "station": "workbench",
+  "inputs": [
+   {
+    "item": "plank_t5",
+    "count": 3
+   },
+   {
+    "item": "bar_t5",
+    "count": 6
+   }
+  ],
+  "outputs": [
+   {
+    "item": "skinning_knife_t5",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
+  "id": "skinning_knife_t6",
+  "station": "workbench",
+  "inputs": [
+   {
+    "item": "plank_t6",
+    "count": 3
+   },
+   {
+    "item": "bar_t6",
+    "count": 6
+   }
+  ],
+  "outputs": [
+   {
+    "item": "skinning_knife_t6",
+    "count": 1
+   }
+  ],
+  "time": 3.0
+ },
+ {
   "id": "sword_t1",
   "station": "armory",
   "inputs": [

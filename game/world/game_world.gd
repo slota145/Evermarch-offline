@@ -39,6 +39,7 @@ var _map_task: int = -1
 var _map_image: Image
 var _aim_screen := Vector2.ZERO
 var _sack_views: Dictionary[int, SackView] = {}
+var _carcass_views: Dictionary[int, CarcassView] = {}
 var _zone: StringName = &""
 var _zone_sector: String = ""
 var _zone_biome: String = ""
@@ -144,6 +145,7 @@ func _ready() -> void:
 	world.player_died.connect(_on_player_died)
 	world.player_looted.connect(_on_player_looted)
 	world.sacks_changed.connect(_sync_sacks)
+	world.carcasses_changed.connect(_sync_carcasses)
 	world.city_grew.connect(_on_city_grew)
 	world.city_progressed.connect(_on_city_progressed)
 	world.sack_picked.connect(_on_sack_picked)
@@ -596,6 +598,22 @@ func _sync_sacks() -> void:
 			_sack_views.erase(id)
 
 
+func _sync_carcasses() -> void:
+	var alive: Dictionary[int, bool] = {}
+	for c in world.carcasses:
+		var id := int(c["id"])
+		alive[id] = true
+		if not _carcass_views.has(id):
+			var v := CarcassView.new()
+			v.setup(c)
+			add_child(v)
+			_carcass_views[id] = v
+	for id: int in _carcass_views.keys():
+		if not alive.has(id):
+			_carcass_views[id].queue_free()
+			_carcass_views.erase(id)
+
+
 func _on_sack_picked(items: Dictionary) -> void:
 	var parts := PackedStringArray()
 	for id: StringName in items:
@@ -1022,7 +1040,7 @@ const DEV_COMMANDS: PackedStringArray = ["groundtile", "tp", "speed", "pos", "gi
 	"silver", "market", "book", "skiptime", "traders", "marketreset",
 	"agents", "agent", "tpagent", "econ", "agentsim", "agentviews", "agentpanel",
 	"chars", "newchar", "switchchar", "activity", "invite", "dismiss", "party",
-	"god", "heal", "gear", "tpcamp", "tpmob", "killnear", "monsters",
+	"god", "heal", "gear", "tpcamp", "tpmob", "killnear", "monsters", "carcasses", "knife",
 	"zone", "tpzone", "pk", "mastery", "durability", "sack", "fighters", "bandit",
 	"sector", "tpsector", "worldmap", "camps", "tpruin", "tpwagon", "tpcity", "mount", "caravans", "wear", "potion", "goto", "town", "growth", "build", "upgrade", "gfx", "contracts", "contractsrefresh", "contractdone"]
 
@@ -1069,6 +1087,8 @@ func _register_dev_commands() -> void:
 	DevConsole.register("tpmob", _cmd_tpmob, "Teleport next to the nearest living monster of a kind", "<hare|deer|wolf|...>")
 	DevConsole.register("killnear", _cmd_killnear, "Kill monsters within 15 m (loot included)")
 	DevConsole.register("monsters", _cmd_monsters, "Monster camps and their state")
+	DevConsole.register("carcasses", _cmd_carcasses, "Carcasses waiting to be skinned")
+	DevConsole.register("knife", _cmd_knife, "Get a skinning knife", "[tier]")
 	DevConsole.register("zone", _cmd_zone, "Zone at the player's position and its rules")
 	DevConsole.register("tpzone", _cmd_tpzone, "Teleport into a zone", "<blue|yellow|red|black>")
 	DevConsole.register("pk", _cmd_pk, "World PK setting", "[full|no_player|off]")
@@ -1498,6 +1518,22 @@ func _cmd_killnear(_args: PackedStringArray) -> String:
 			world.combat._damage(world.player_unit, u, 1.0e9, "true", true)
 			n += 1
 	return "Killed %d" % n
+
+
+func _cmd_carcasses(_args: PackedStringArray) -> String:
+	var lines := PackedStringArray()
+	for c in world.carcasses:
+		var p: Vector3 = c["pos"]
+		lines.append("%s T%d %s at %.0f,%.0f, %ds left" % [c["monster"], c["tier"], c["items"], p.x, p.z,
+			int(c["expires"] - GameClock.sim_time)])
+	return "\n".join(lines) if not lines.is_empty() else "No carcasses"
+
+
+func _cmd_knife(args: PackedStringArray) -> String:
+	var tier := clampi(args[0].to_int(), 1, 6) if args.size() > 0 else 1
+	var id := StringName("skinning_knife_t%d" % tier)
+	world.player_inventory.add(id, 1)
+	return "Got %s" % Data.item_name(id)
 
 
 func _cmd_monsters(_args: PackedStringArray) -> String:

@@ -102,10 +102,15 @@ func test_kill_wolf_gives_loot_and_it_respawns() -> void:
 		w.combat.cast(&"player", &"sword_slash", t, wolf.id)
 	assert_false(wolf.alive, "wolf killed")
 	assert_true(w.player_unit.alive, "player survived a T1 wolf")
-	assert_true(w.player_inventory.count_of(&"hide_t1") > 0, "hide looted")
-	assert_true(loot.has(&"hide_t1"))
+	assert_false(loot.has(&"hide_t1"), "hides stay on the carcass (D-344)")
+	var c := w.carcass_of(wolf.id)
+	assert_false(c.is_empty(), "the wolf lies as a carcass")
+	assert_eq(Skinning.check(w.player_inventory, c, &"skinning_knife"), "", "start kit knife skins a T1 wolf")
+	w.skin_carcass(c, w.player_inventory)
+	assert_true(w.player_inventory.count_of(&"hide_t1") > 0, "hide skinned")
 	w.player_position = Vector3(0, 0.1, 6)
-	_step(w, gd.monsters[&"wolf"].respawn + 1.0, 0.5)
+	var lie := float(gd.rules.get("skinning", {}).get("carcass_seconds", 90.0))
+	_step(w, maxf(gd.monsters[&"wolf"].respawn, lie + 5.0) + 1.0, 0.5)
 	assert_true(wolf.alive, "respawned")
 
 
