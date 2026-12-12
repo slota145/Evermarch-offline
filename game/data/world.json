@@ -114,13 +114,14 @@
    "decor": {
     "cliff_wall_glade": 1600,
     "water_rock": 10,
-    "grass": 280,
-    "bush": 32,
-    "flower": 56,
-    "rock": 5,
+    "grass": 500,
+    "bush": 90,
+    "flower": 320,
+    "rock": 12,
     "stump": 4,
     "log": 4,
-    "mushroom": 10, "wildflowers": 120, "berry_bush": 30, "beehive": 6, "hay_sheaf": 10, "moss_boulder": 24, "big_rock": 5
+    "mushroom": 30, "wildflowers": 400, "berry_bush": 60, "beehive": 6, "hay_sheaf": 10, "moss_boulder": 24, "big_rock": 5,
+    "pebble": 200
    }
   },
   "F": {
@@ -144,13 +145,16 @@
    "decor": {
     "cliff_wall_forest": 1600,
     "water_rock": 12,
-    "grass": 160,
-    "bush": 80,
-    "fern": 120,
-    "mossy_rock": 24,
+    "grass": 300,
+    "bush": 160,
+    "fern": 500,
+    "mossy_rock": 30,
     "log": 8,
     "stump": 12,
-    "mushroom": 20, "hollow_log": 14, "toadstools": 30, "roots": 16, "anthill": 8, "bramble": 40, "big_rock_moss": 8
+    "mushroom": 80, "hollow_log": 14, "toadstools": 70, "roots": 30, "anthill": 8, "bramble": 100, "big_rock_moss": 8,
+    "pebble": 140,
+    "flower": 120,
+    "wildflowers": 120
    }
   },
   "H": {
@@ -174,11 +178,11 @@
    "decor": {
     "cliff_wall": 1600,
     "water_rock": 10,
-    "grass": 180,
-    "pebble": 96,
+    "grass": 360,
+    "pebble": 300,
     "bush": 14,
     "rock": 28,
-    "stump": 6, "heather": 60, "standing_stone": 6, "thistle": 40, "dwarf_pine": 14, "scree": 24, "big_rock": 14
+    "stump": 6, "heather": 220, "standing_stone": 6, "thistle": 140, "dwarf_pine": 14, "scree": 50, "big_rock": 14
    }
   },
   "S": {
@@ -202,10 +206,10 @@
    "signs": "signpost_snow",
    "decor": {
     "snow_wall": 1600,
-    "pebble": 120,
+    "pebble": 260,
     "snow_rock": 24,
     "snow_log": 8,
-    "snow_stump": 6, "snow_boulder": 20, "frozen_bush": 30, "ice_shards": 12, "snowdrift": 40, "cairn": 6, "big_rock_snow": 12
+    "snow_stump": 6, "snow_boulder": 20, "frozen_bush": 70, "ice_shards": 12, "snowdrift": 110, "cairn": 6, "big_rock_snow": 12
    }
   },
   "W": {
@@ -229,12 +233,12 @@
    "decor": {
     "cliff_wall_swamp": 1600,
     "reed": 240,
-    "grass": 120,
+    "grass": 220,
     "bush": 24,
     "lilypad": 70,
     "log": 12,
     "stump": 4,
-    "mossy_rock": 10, "cattails": 60, "snag": 14, "glow_stump": 12, "tussock": 50, "marsh_plant": 40, "big_rock_moss": 5
+    "mossy_rock": 10, "cattails": 60, "snag": 14, "glow_stump": 12, "tussock": 160, "marsh_plant": 140, "big_rock_moss": 5
    }
   },
   "D": {
@@ -258,9 +262,9 @@
    "decor": {
     "canyon_wall": 1600,
     "cactus": 28,
-    "pebble": 104,
-    "dry_bush": 56,
-    "desert_rock": 28, "bones": 8, "agave": 36, "prickly_pear": 30, "amphora": 5, "hoodoo": 12, "big_rock_sand": 10
+    "pebble_sand": 300,
+    "dry_bush": 140,
+    "desert_rock": 28, "bones": 8, "agave": 60, "prickly_pear": 30, "amphora": 5, "hoodoo": 12, "big_rock_sand": 10
    }
   }
  },
