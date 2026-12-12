@@ -96,6 +96,7 @@ Po zmianie `.glb` uruchom `godot --headless --path game --import`.
 | `game/assets/nature/details/PricklyPear_1-2.glb` (`gen_biome_details.py`, detal pustyni, referencja `concept-art/referencje/ref_detale_pustynia.jpg`, podgląd `concept-art/models/detale_pustynia_arkusz.png`) | opuncja z różowymi owocami | ~500 |
 | `game/assets/nature/details/Amphora_1-2.glb` (`gen_biome_details.py`, detal pustyni, referencja `concept-art/referencje/ref_detale_pustynia.jpg`, podgląd `concept-art/models/detale_pustynia_arkusz.png`) | rozbita gliniana amfora w piasku | ~250 |
 | `game/assets/nature/details/Hoodoo_1-2.glb` (`gen_biome_details.py`, detal pustyni, referencja `concept-art/referencje/ref_detale_pustynia.jpg`, podgląd `concept-art/models/detale_pustynia_arkusz.png`) | pasiasta skała z szyjką i czapą | ~580 |
+| `game/assets/nature/rocks_big/<Boulder,Cluster,Crag,Ledge,Ridge>[_Moss,_Snow,_Sand]_1-2.glb` (`gen_big_rocks.py`, referencja `concept-art/referencje/ref_duze_skaly.jpg`, podgląd `concept-art/models/duze_skaly_arkusz.png`; sylwetkę sprawdza `fit_silhouette.py`) | duże formacje skalne: głaz, skupisko, iglica, półka, grzbiet; szare, omszałe, ośnieżone, piaskowiec | ~400–1200 |
 
 Konwencje: płaskie cieniowanie, kolory w kolorach wierzchołków (atrybut `Col`, bez UV i tekstur),
 jeden materiał na obiekt (`Rock` / `Ore`) – w grze materiały i tak podmienia kod.

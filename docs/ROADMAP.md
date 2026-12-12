@@ -187,6 +187,7 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
     - [x] T1 rumianek (D-289) · [x] T2 szałwia (D-294) · [x] T3 dziurawiec (D-298) · [x] T4 arnika (D-306) · [x] T5 krwawnik księżycowy (D-303) · [x] T6 smoczy kwiat (D-310, serce świeci)
   - [x] **Kamień wg tieru** (`rock_t1..t6`), ten sam tok: referencja → model z kodu (3 stany) → zrzut:
     - [x] T1 wapień · [x] T2 piaskowiec · [x] T3 granit · [x] T4 bazalt · [x] T5 marmur · [x] T6 obsydian (D-327, pęknięcia obsydianu świecą)
+  - [x] **Duże formacje skalne** (D-354): pięć kształtów w czterech wersjach biomowych, `gen_big_rocks.py`. Złoża przy klifach i dużych skałach: osobny krok generowania świata.
   - [x] **Detale dekoracyjne biomów** (D-340), arkusz z pięcioma detalami na biom → modele z kodu (`gen_biome_details.py`) → zrzut:
     - [x] polany · [x] las (D-343) · [x] bagna · [x] śnieg (D-349) · [x] wyżyny · [x] pustynia (D-351)
   - [ ] **Własny model dla każdego materiału** (D-175): 6 metali, 6 drzew, 6 skał, 6 roślin włóknistych, 6 ziół
