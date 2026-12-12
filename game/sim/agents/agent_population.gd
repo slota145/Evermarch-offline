@@ -155,7 +155,7 @@ func _start_agent(a: Agent, k: int, t: float) -> void:
 		a.wallet.add(int(_f("merchant_silver_bonus", 0.0) * pow(2.0, a.tier - 1)))
 	if is_bandit(a):
 		a.tier = 3 # outlaws work the dangerous zones
-	if a.kind == &"gather":
+	if a.kind == &"gather" or a.kind == &"hunt":
 		var tool := _tool_for(a.tool_type, a.tier)
 		if tool != &"":
 			a.inventory.add(tool, 1)
@@ -203,6 +203,8 @@ func _apply_profession(a: Agent, prof: StringName) -> void:
 	if a.kind == &"gather":
 		var defs := data.nodes_by_shape(a.node_shape)
 		a.tool_type = defs[0].tool_type if not defs.is_empty() else &""
+	elif a.kind == &"hunt": # hides come off a carcass only with a skinning knife (D-345)
+		a.tool_type = _knife_type()
 
 
 func _add(a: Agent) -> void:
@@ -509,6 +511,13 @@ func _on_gathered(a: Agent, units: int) -> void:
 	totals["gathered"] += units
 	if a.owned:
 		return # the player's tools don't wear out (yet)
+	_wear_tool(a, units)
+
+
+## The agent's tool wears by `units` of work and breaks when used up.
+func _wear_tool(a: Agent, units: int) -> void:
+	if a.owned:
+		return # the player's tools don't wear out (yet)
 	a.tool_uses -= units
 	if a.tool_uses <= 0:
 		var tool := _best_tool(a)
@@ -517,6 +526,35 @@ func _on_gathered(a: Agent, units: int) -> void:
 			totals["tools_broken"] += 1
 			a.add_log(a.busy_until, "broke %s" % tool)
 		a.tool_uses = int(_f("tool_uses", 250)) if _best_tool(a) != &"" else 0
+
+
+## Item tool_type of skinning knives (rules.json skinning.tool_type).
+func _knife_type() -> StringName:
+	return StringName(str(data.rules.get("skinning", {}).get("tool_type", "skinning_knife")))
+
+
+## Tier of the agent's best tool (0 = none).
+func _tool_tier(a: Agent) -> int:
+	var tool := _best_tool(a)
+	return data.item(tool).tier if tool != &"" else 0
+
+
+## A hunter (or anyone) killed an animal: its hides (id -> count) go to the bag only with a
+## skinning knife of at least the animal's tier, which wears like a gatherer's tool. Returns
+## the hides taken.
+func take_skins(a: Agent, skins: Dictionary, tier: int) -> int:
+	if skins.is_empty():
+		return 0
+	var knife := _knife_type()
+	var inv_knife := Skinning.best_knife(a.inventory, knife, tier)
+	if inv_knife == null:
+		return 0
+	var n := 0
+	for id: StringName in skins:
+		n += int(skins[id]) - a.inventory.add(id, int(skins[id]))
+	if a.tool_type == knife:
+		_wear_tool(a, n)
+	return n
 
 
 ## Units of `item` that still fit (slots and weight).
@@ -589,6 +627,7 @@ func _do_market(a: Agent, t: float) -> void:
 		_gatherer_market(a, m, t)
 	elif a.kind == &"hunt":
 		_sell_resources(a, m, t)
+		_buy_tool(a, m, t)
 	elif a.kind == &"haul":
 		for id in _items_in_bag(a): # what came back unsold from the last trip
 			_dispose(a, m, id, a.inventory.count_of(id), t)
@@ -726,8 +765,14 @@ func _sell_resources(a: Agent, m: CityMarket, t: float) -> void:
 
 func _gatherer_market(a: Agent, m: CityMarket, t: float) -> void:
 	_sell_resources(a, m, t)
-	# Tool: without one the agent can't work, so it buys the best it can afford right
-	# away (city shop included). With a tool it upgrades only when clearly rich.
+	_buy_tool(a, m, t)
+	a.gather_pick = _best_gather_tier(a, m)
+
+
+## Tool (gatherers; hunters' skinning knife): without one the agent can't work, so it buys
+## the best it can afford right away (city shop included). With a tool it upgrades only when
+## clearly rich.
+func _buy_tool(a: Agent, m: CityMarket, t: float) -> void:
 	var have := _best_tool(a)
 	var have_tier := data.item(have).tier if have != &"" else 0
 	var bought := false
@@ -755,7 +800,6 @@ func _gatherer_market(a: Agent, m: CityMarket, t: float) -> void:
 			_acquire(a, m, want, 1, t, true)
 	if a.tool_uses <= 0 and _best_tool(a) != &"":
 		a.tool_uses = int(_f("tool_uses", 250))
-	a.gather_pick = _best_gather_tier(a, m)
 
 
 ## The tier (up to what the agent and its tool allow) that earns the most silver per
@@ -1507,16 +1551,18 @@ func _hunt_camps(a: Agent) -> Array[int]:
 	var camps := _camps(a.city)
 	var out: Array[int] = []
 	var bandit := is_bandit(a)
+	# Hunters go where their skinning knife still takes the hides (their own tier at most).
+	var want := clampi(_tool_tier(a), 1, a.tier) if a.tool_type != &"" else a.tier
 	for i in camps.size():
 		var c: Dictionary = camps[i]
 		if bandit:
 			if zones == null or zones.is_lawless(zones.zone_at(c["pos"])):
 				out.append(i)
-		elif int(c["tier"]) == a.tier:
+		elif int(c["tier"]) == want:
 			out.append(i)
 	if out.is_empty() and not bandit:
 		for i in camps.size():
-			if int(camps[i]["tier"]) <= a.tier:
+			if int(camps[i]["tier"]) <= want:
 				out.append(i)
 	return out
 
@@ -1573,6 +1619,11 @@ func _start_hunt_trip(a: Agent, t: float, camp_index: int) -> void:
 	for k in kills:
 		count += rng.randi_range(int(l.get("min", 1)), int(l.get("max", 1)))
 	count = mini(count, _free_units(a, item))
+	if bool(l.get("skin", false)): # hides need a skinning knife of the camp's tier
+		if Skinning.best_knife(a.inventory, _knife_type(), int(camp["tier"])) == null:
+			count = 0
+		else:
+			_wear_tool(a, count)
 	var silver := 0
 	for k in kills:
 		silver += rng.randi_range(def.silver_min, def.silver_max) * int(camp["tier"])

@@ -55,6 +55,10 @@ var _alert: bool = false
 var _idle_extra: Array = []
 var _extra_in: float = 6.0
 var _extra_anim: float = 0.0
+## Its carcass still waits for a skinning knife (CombatViews sets it): the body keeps lying.
+var skinnable: bool = false
+## Seconds the skinned / rotted body has been sinking into the ground.
+var _sink: float = 0.0
 ## Seconds since it died while this view watched (-1: alive, or was dead from the start).
 var _dead_for: float = -1.0
 var _seen_alive: bool = false
@@ -274,15 +278,26 @@ func refresh(delta: float) -> void:
 	_body.scale.y = (1.0 + 0.12 * (tier - 1)) * (0.85 if unit.casting_until > GameClock.sim_time else 1.0)
 
 
-## Dead: a model with a death clip falls and lies for CORPSE_SECONDS (no bars, no
-## name, cannot be picked), the others vanish at once.
+## Dead: a model with a death clip falls and lies for CORPSE_SECONDS, or as long as its
+## carcass waits to be skinned, then sinks into the ground (no bars, no name, cannot be
+## picked: the CarcassView is tapped instead); the others vanish at once.
 func _lie_dead(delta: float) -> void:
+	var has_death := _anim != null and _anim.has_animation(str(_anims.get("death", "")))
+	if not _seen_alive and skinnable and has_death and _dead_for < 0.0:
+		# Came into view already dead: lying where it fell, the fall already over.
+		visible = true
+		_seen_alive = true
+		position = Ground.at(unit.position)
+		_lie_dead(0.0)
+		_anim.seek(_anim.current_animation_length, true)
+		return
 	if not visible:
 		return
-	if not _seen_alive or _anim == null or not _anim.has_animation(str(_anims.get("death", ""))):
+	if not _seen_alive or not has_death:
 		visible = false
 		return
 	if _dead_for < 0.0:
+		_sink = 0.0
 		_dead_for = 0.0
 		_label.visible = false
 		_hp_back.visible = false
@@ -294,8 +309,11 @@ func _lie_dead(delta: float) -> void:
 			mi.material_overlay = null
 		_anim.play(str(_anims["death"]), 0.1)
 	_dead_for += delta
-	if _dead_for > CORPSE_SECONDS:
-		visible = false
+	if _dead_for > CORPSE_SECONDS and not skinnable:
+		_sink += delta
+		position.y -= delta * 0.5
+		if _sink > 1.6:
+			visible = false
 
 
 func _add_greybox(d: MonsterDef) -> float:

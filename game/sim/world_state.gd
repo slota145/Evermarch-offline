@@ -66,6 +66,11 @@ var wild_camps: Array[Dictionary] = []
 ## Dropped bags: {id, pos, items (id -> count), owner, expires}.
 var sacks: Array[Dictionary] = []
 var _next_sack: int = 1
+## Animals the player killed, lying with their hides until skinned (Skinning; not saved, like
+## monsters): {id, unit, monster, tier, pos, items (id -> count), skin_time, expires}.
+var carcasses: Array[Dictionary] = []
+var _carcass_by_unit: Dictionary[StringName, Dictionary] = {}
+var _next_carcass: int = 1
 var _next_node_check: float = 0.0
 var _node_list: Array[ResourceNodeState] = []
 const NODE_CHECK := 3.0
@@ -76,6 +81,8 @@ var _node_cursor: int = 0
 signal player_died(info: Dictionary)
 ## Sacks appeared / disappeared / changed.
 signal sacks_changed
+## Carcasses appeared / were skinned / rotted away.
+signal carcasses_changed
 ## A city finished a building (M10b) and reached `level`.
 signal city_grew(city: StringName, project: StringName, level: int)
 ## Goods were delivered to a city's construction.
@@ -211,17 +218,19 @@ func _on_combat_event(e: Dictionary) -> void:
 		player_position = Vector3(e["to"].x, player_position.y, e["to"].z)
 
 
-func _on_monster_killed(unit: Combatant, killer: StringName, loot: Dictionary, silver: int) -> void:
+func _on_monster_killed(unit: Combatant, killer: StringName, loot: Dictionary, silver: int, skins: Dictionary) -> void:
 	var p0 := Perf.now()
-	_monster_killed(unit, killer, loot, silver)
+	_monster_killed(unit, killer, loot, silver, skins)
 	Perf.add("zabicie potwora (łup, sława)", p0)
 
 
-func _monster_killed(unit: Combatant, killer: StringName, loot: Dictionary, silver: int) -> void:
+func _monster_killed(unit: Combatant, killer: StringName, loot: Dictionary, silver: int, skins: Dictionary) -> void:
 	var mult := zones.loot_mult(zones.zone_at(unit.position))
 	if mult != 1.0:
 		for id: StringName in loot:
 			loot[id] = ceili(int(loot[id]) * mult)
+		for id: StringName in skins:
+			skins[id] = ceili(int(skins[id]) * mult)
 	_award_fame(killer, Mastery.kill_fame(data, monsters.def_of(unit.id).fame, monsters.tier_of(unit.id)))
 	if killer == &"player":
 		contracts.on_kill(monsters.def_of(unit.id).id, monsters.tier_of(unit.id))
@@ -231,7 +240,10 @@ func _monster_killed(unit: Combatant, killer: StringName, loot: Dictionary, silv
 			for id: StringName in loot:
 				a.inventory.add(id, int(loot[id]))
 			a.wallet.add(silver)
+			population.take_skins(a, skins, monsters.tier_of(unit.id))
 		return
+	if not skins.is_empty():
+		add_carcass(unit.id, unit.position, monsters.def_of(unit.id), monsters.tier_of(unit.id), skins)
 	var got := {}
 	var lost := 0
 	for id: StringName in loot:
@@ -332,6 +344,58 @@ func drop_sack(pos: Vector3, inv: Inventory, owner: StringName) -> Dictionary:
 	sacks.append(sack)
 	sacks_changed.emit()
 	return sack
+
+
+## A dead animal with hides on it lies at `pos` for skinning.carcass_seconds.
+func add_carcass(unit_id: StringName, pos: Vector3, def: MonsterDef, tier: int, items: Dictionary) -> Dictionary:
+	var c := {"id": _next_carcass, "unit": unit_id, "monster": def.id, "tier": tier,
+		"pos": Vector3(pos.x, 0.0, pos.z), "items": items, "skin_time": maxf(0.5, def.skin_time),
+		"expires": sim_time + float(data.rules.get("skinning", {}).get("carcass_seconds", 90.0))}
+	_next_carcass += 1
+	carcasses.append(c)
+	if unit_id != &"":
+		_carcass_by_unit[unit_id] = c
+	carcasses_changed.emit()
+	return c
+
+
+## The carcass of a dead monster, or {} (none, skinned or rotted away).
+func carcass_of(unit_id: StringName) -> Dictionary:
+	return _carcass_by_unit.get(unit_id, {})
+
+
+## Skins `c` into `inv` (call Skinning.check first): its hides move to the bag and the carcass
+## is gone. Returns the items taken.
+func skin_carcass(c: Dictionary, inv: Inventory) -> Dictionary:
+	var taken := {}
+	var items: Dictionary = c["items"]
+	for id: StringName in items:
+		var moved := int(items[id]) - inv.add(id, int(items[id]))
+		if moved > 0:
+			taken[id] = moved
+	_remove_carcass(c)
+	return taken
+
+
+func _remove_carcass(c: Dictionary) -> void:
+	carcasses.erase(c)
+	if _carcass_by_unit.get(c["unit"], {}) == c:
+		_carcass_by_unit.erase(c["unit"])
+	carcasses_changed.emit()
+
+
+func clear_carcasses() -> void:
+	if carcasses.is_empty():
+		return
+	carcasses.clear()
+	_carcass_by_unit.clear()
+	carcasses_changed.emit()
+
+
+func _update_carcasses(now: float) -> void:
+	for c in carcasses.duplicate():
+		if c["expires"] <= now:
+			_remove_carcass(c)
 
 
 ## Moves what fits from a sack into `inv`; empty sacks disappear. Returns items taken.
@@ -729,6 +793,7 @@ func update(now: float) -> void:
 	_update_craft(now)
 	_update_combat(now)
 	_update_sacks(now)
+	_update_carcasses(now)
 	var p1 := Perf.now()
 	var t := econ_time
 	while t < now:
@@ -813,6 +878,7 @@ func _update_combat(now: float) -> void:
 		combat.now = now
 		monsters.reset_all()
 		fighters.reset_all(now)
+		clear_carcasses() # the animals are back on their feet
 		if player_unit.alive:
 			player_unit.hp = player_unit.max_hp
 		return
@@ -915,6 +981,7 @@ func apply_dict(d: Dictionary) -> void:
 	if seed_value != old_seed:
 		_create_markets()
 	sim_time = float(d.get("sim_time", 0.0))
+	clear_carcasses()
 	pk_mode = StringName(str(d.get("world", {}).get("pk_mode", "full")))
 	_sacks_from_list(d.get("sacks", []))
 	_combat_time = sim_time

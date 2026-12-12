@@ -302,6 +302,14 @@ Zwarta część z rysunkiem przodu i boku (hełm, kaptur, but; D-339): użyj `ca
 
 Części `carved` po bokach ciała (buty, D-342): `lat` + `mirror`; klucz `side` oznacza tu rysunek z boku, a nie stronę ciała. Ubranie pod spodem (spodnie) jest grubsze od ciała, do którego `carved` mierzy luz: `margin` musi być większy niż grubość tej warstwy, inaczej materiał prześwituje przez ścianki. Po każdej zmianie obejrzyj nogi z przodu i z tyłu.
 
+Kolor części `carved` z jej rysunków (D-344): `paint` + `bands` (pierścienie na granicach kolorów, bez nich cienkie paski rozmywają się na dużych ściankach). Próbka przy krawędzi rysunku i przy otworze twarzy łapie kontur i ciemne wnętrze: obszycia zostaw w stałym kolorze (`keep_edge`). Malowane ścianki nie łączą się przy redukcji, więc licz trójkąty po włączeniu.
+
+Kolor z arkusza całej postaci (D-346, `posed.paint`): surowy kolor na trójkąt daje plamy; zawsze wygładzaj między sąsiednimi ściankami i odrzucaj kolory dalekie od własnego (to sąsiednia część, bo sylwetki pokrywają się w ok. 87 %).
+
+Kontur płyt samym kolorem wierzchołków nie działa (D-347): przyciemnianie rogów ścianek jest niewidoczne albo brudzi całe części. Czytelna obwódka to cienki pasek geometrii albo osobna płyta z grubością; zaplanuj na nią trójkąty.
+
+Twarz człowieka ma sędziego (D-348): `--compare <katalog>` wypisuje oko, brew, usta, profil i zapisuje `<nazwa>_face_diff.png`. Uruchom go po każdej zmianie liczb twarzy; oko i brew są sprzężone (brew buduje się względem oka), więc poprawiaj jedno i sprawdzaj drugie.
+
 ## 6. Po wszystkim
 
 `docs/ROADMAP.md` (odhacz), `docs/DECISIONS.md` (najwyższy numer `D-` czytaj z `origin/main` tuż przed wpisem,

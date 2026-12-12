@@ -10,7 +10,7 @@ automatycznie wyciąć. Numerów tieru nie ma na ikonach, gra rysuje je sama.
 - Gotowe arkusze wrzuć do sesji (albo do `concept-art/icon-sheets/<id>.jpg`). Cięcie:
   `python3 tools/icons/slice_sheet.py concept-art/icon-sheets/ore.jpg ore` (id to nazwa z nagłówka
   zestawu bez `_t1–t6`), potem `godot --headless --path game --import`. Gra sama pokaże ikonę (D-195).
-- Gotowe: wszystkie 50 zestawów (300 ikon). Peleryny z wariantu rozłożonego płasko; nowe przedmioty dopisuj jako kolejne zestawy w tym samym stylu.
+- Gotowe: zestawy 1–50 (300 ikon); do zrobienia 51 (noże do skórowania). Peleryny z wariantu rozłożonego płasko; nowe przedmioty dopisuj jako kolejne zestawy w tym samym stylu.
 - Kostury z mocną poświatą (ogień, mróz, świętość) skrypt tnie w trybie `--glow` (lista `GLOW_SHEETS` w skrypcie, także dla pojedynczych tierów, np. mythrilowe T6 zbroi płytowej); dopisz tam nowy zestaw, jeśli jego poświata wyjdzie różowa lub fioletowa.
 - Mikstury z przezroczystym szkłem (lista `GLASS_SHEETS`) mają usuwany różowy odcień, który zostawia prześwitująca magenta.
 - Najpierw wygeneruj 2–3 zestawy na próbę (np. ruda, miecz, mikstura leczenia) i sprawdź, czy styl pasuje.
@@ -120,6 +120,17 @@ Item: A mining pickaxe with a wooden handle, shown diagonally. The 6 tiers, in o
 ```
 Game item icon sheet for a stylized fantasy MMO with a crafting economy. Exactly 6 separate icons arranged in a 3 x 2 grid of equal square cells, aspect ratio 3:2. Order: top row left to right = tier 1, 2, 3; bottom row left to right = tier 4, 5, 6. Each icon: one single object, centered, filling about 80% of its cell, three-quarter view, hand-painted stylized look with a slightly low-poly feel, bold readable silhouette, thin dark outline, soft light from the top-left, rich but not oversaturated colors. Background: flat solid pure magenta (#FF00FF) everywhere, no gradient, no shadow on the background, no frames, no borders, no grid lines, no text, no numbers, no letters. All 6 icons share the same style, camera angle, scale and lighting. Higher tiers look clearly more valuable: tier 1 plain and simple, tier 6 ornate, precious and magical.
 Item: A harvesting sickle with a curved blade and short wooden handle. The 6 tiers, in order: blade metal: copper (warm orange-brown), iron (dull grey), cobalt (deep blue), silverite (bright silver), stariron (dark violet-blue metal with tiny star sparkles), mythril (pale silvery-blue that glows softly).
+```
+
+### 51. skinning_knife_t1–t6 · Noże do skórowania
+
+Dopisany po zestawach 1–50 (D-345). Arkusz posłuży też jako referencja do modeli noży w dłoni
+(`tools/models/gen_held_items.py`), dlatego ostrze leży płasko do kamery i widać cały jego obrys. Cięcie:
+`python3 tools/icons/slice_sheet.py concept-art/icon-sheets/skinning_knife.jpg skinning_knife`.
+
+```
+Game item icon sheet for a stylized fantasy MMO with a crafting economy. Exactly 6 separate icons arranged in a 3 x 2 grid of equal square cells, aspect ratio 3:2. Order: top row left to right = tier 1, 2, 3; bottom row left to right = tier 4, 5, 6. Each icon: one single object, centered, filling about 80% of its cell, three-quarter view, hand-painted stylized look with a slightly low-poly feel, bold readable silhouette, thin dark outline, soft light from the top-left, rich but not oversaturated colors. Background: flat solid pure magenta (#FF00FF) everywhere, no gradient, no shadow on the background, no frames, no borders, no grid lines, no text, no numbers, no letters. All 6 icons share the same style, camera angle, scale and lighting. Higher tiers look clearly more valuable: tier 1 plain and simple, tier 6 ornate, precious and magical.
+Item: A hunter's skinning knife, shown diagonally with the tip pointing to the upper right and the flat of the blade facing the viewer, so the whole outline of the blade is visible. It is a work tool, not a weapon: a short, wide, single-edged blade with a deep curved belly and an upswept tip, a straight thick spine with a small notch for the thumb, no crossguard (only a small metal bolster), and a stout handle a little longer than the blade, ending in a rounded pommel with a hole for a leather thong. The blade must look clearly different from a dagger: wider, curved, one edge only. The 6 tiers, in order, blade metal and handle wood: copper blade (warm orange-brown) with a plain pale birch handle; iron blade (dull grey) with a light yellow pine handle; cobalt blade (deep blue) with a warm brown oak handle and a leather thong; silverite blade (bright silver) with a reddish-brown yew handle and brass rivets; stariron blade (dark violet-blue metal with tiny star sparkles) with a dark grey-brown ironwood handle and engraved fittings; mythril blade (pale silvery-blue that glows softly) with a pale silver ash handle, fine carved runes and a small gem in the pommel.
 ```
 
 ## Broń

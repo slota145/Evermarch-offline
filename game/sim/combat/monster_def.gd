@@ -16,8 +16,11 @@ var special_skill: StringName
 var respawn: float = 60.0
 var shape: StringName = &"wolf"
 var color: Color = Color.GRAY
-## [{item (without _tN), min, max}]
+## [{item (without _tN), min, max, skin}]; `skin`: stays on the carcass until someone skins it
+## with a knife (D-345), the rest goes straight to the killer.
 var loot: Array[Dictionary] = []
+## Seconds to skin it with a knife of its tier (0 = nothing to skin).
+var skin_time: float = 0.0
 var silver_min: int = 0
 var silver_max: int = 0
 ## Specialization experience for killing it (tier 1; scaled by tier).
@@ -44,6 +47,7 @@ static func from_dict(d: Dictionary) -> MonsterDef:
 	m.shape = StringName(str(d.get("shape", "wolf")))
 	m.color = Color(str(d.get("color", "808080")))
 	m.loot.assign(d.get("loot", []))
+	m.skin_time = float(d.get("skin_time", 0.0))
 	var s: Array = d.get("silver", [0, 0])
 	m.silver_min = int(s[0])
 	m.silver_max = int(s[1]) if s.size() > 1 else int(s[0])

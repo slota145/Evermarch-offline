@@ -205,6 +205,7 @@ func test_hunter_kills_monster_and_keeps_loot() -> void:
 	_park_monsters(w, wolf)
 	var a := _agent(w, &"hunter", 2, wolf.position + Vector3(6, 0, 0))
 	assert_true(a != null)
+	a.inventory.add(&"skinning_knife_t1", 1) # hides come off only with a knife (D-345)
 	_step(w, 0.3)
 	assert_true(w.fighters.units.has(a.id), "outside town: a combat unit")
 	_step(w, 40.0)

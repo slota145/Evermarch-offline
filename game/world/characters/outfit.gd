@@ -14,6 +14,8 @@ const LOOPED: Array[StringName] = [&"idle", &"walk", &"run", &"gather", &"mine",
 const STAFFS: Array[StringName] = [&"fire_staff", &"frost_staff", &"holy_staff", &"nature_staff"]
 ## Tools with a model in hand (assets/models/held_items.glb, tools/models/gen_held_items.py).
 const HELD_TOOLS: Array[StringName] = [&"axe", &"pickaxe", &"sickle"]
+## Tools shown with another item's model: the skinning knife uses the dagger's (D-345).
+const TOOL_LOOKS: Dictionary[StringName, StringName] = {&"skinning_knife": &"dagger"}
 const MAX_TOOL_TIER := 6
 ## Weapons with a model, and where each is carried outside a fight (CharacterModel.PLACES).
 const CARRY: Dictionary[StringName, StringName] = {
@@ -94,6 +96,8 @@ static func gather_clip(tool_type: StringName) -> StringName:
 
 ## Model of the tool held while gathering with `tool_type` of `tier` ("axe_t3"; &"" = bare hands).
 static func tool_node(tool_type: StringName, tier: int = 1) -> StringName:
+	if TOOL_LOOKS.has(tool_type):
+		return StringName("%s_t%d" % [TOOL_LOOKS[tool_type], clampi(tier, 1, MAX_TOOL_TIER)])
 	if tool_type in HELD_TOOLS:
 		return StringName("%s_t%d" % [tool_type, clampi(tier, 1, MAX_TOOL_TIER)])
 	return &""

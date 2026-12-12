@@ -69,6 +69,7 @@ PARTY_DISTANCE,%.0f m,%.0f m
 PARTY_BAG_SHORT,%.0f/%.0f kg,%.0f/%.0f kg
 CONTRACT_REMOTE_HINT,"Nowe zlecenia przyjmiesz, a gotowe oddasz przy tablicy ogłoszeń w mieście.","Take new contracts and hand in finished ones at a city notice board."
 HUD_GATHER,Zbieraj,Gather
+HUD_SKIN,Skóruj,Skin
 HUD_USE,Użyj,Use
 HUD_STOP,Przerwij,Stop
 HUD_SKILL_SOON,Umiejętność %d – dostępna od M7 (walka),Skill %d – available in M7 (combat)
@@ -77,6 +78,8 @@ ACTION_CANT_REACH,Nie da się tam dojść.,Can't get there.
 GATHER_ERR_DEPLETED,Ten surowiec jest wyczerpany. Odrośnie za jakiś czas.,This resource is depleted. It will regrow.
 GATHER_ERR_NO_TOOL,Potrzebujesz odpowiedniego narzędzia (min. ten sam tier).,You need the right tool (at least the same tier).
 GATHER_ERR_BAG_FULL,Torba jest pełna.,Your bag is full.
+SKIN_ERR_NO_KNIFE,Potrzebujesz noża do skórowania T%d lub lepszego.,You need a skinning knife T%d or better.
+CARCASS_LABEL,Do oskórowania,Ready to skin
 CRAFT_ERR_NOTHING,Nic do wytworzenia.,Nothing to craft.
 CRAFT_ERR_MISSING,Brakuje materiałów.,Missing materials.
 CRAFT_ERR_NO_SPACE,Brak miejsca w torbie.,Not enough bag space.
@@ -549,6 +552,12 @@ ITEM_SICKLE_T3,Sierp T3,Sickle T3
 ITEM_SICKLE_T4,Sierp T4,Sickle T4
 ITEM_SICKLE_T5,Sierp T5,Sickle T5
 ITEM_SICKLE_T6,Sierp T6,Sickle T6
+ITEM_SKINNING_KNIFE_T1,Nóż do skórowania T1,Skinning knife T1
+ITEM_SKINNING_KNIFE_T2,Nóż do skórowania T2,Skinning knife T2
+ITEM_SKINNING_KNIFE_T3,Nóż do skórowania T3,Skinning knife T3
+ITEM_SKINNING_KNIFE_T4,Nóż do skórowania T4,Skinning knife T4
+ITEM_SKINNING_KNIFE_T5,Nóż do skórowania T5,Skinning knife T5
+ITEM_SKINNING_KNIFE_T6,Nóż do skórowania T6,Skinning knife T6
 ITEM_SWORD_T4,Miecz T4,Sword T4
 ITEM_SWORD_T5,Miecz T5,Sword T5
 ITEM_SWORD_T6,Miecz T6,Sword T6

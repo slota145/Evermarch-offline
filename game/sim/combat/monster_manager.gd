@@ -5,8 +5,9 @@ extends RefCounted
 ## leash back home), deaths with loot and respawn timers. Monsters are not saved:
 ## camps start full when a world is loaded.
 
-## A monster died; `loot`: item id -> count, `silver`.
-signal killed(unit: Combatant, killer: StringName, loot: Dictionary, silver: int)
+## A monster died; `loot`: item id -> count, `silver`; `skins`: item id -> count left on the
+## carcass for a skinning knife (D-345).
+signal killed(unit: Combatant, killer: StringName, loot: Dictionary, silver: int, skins: Dictionary)
 
 var data: GameData
 var combat: CombatSystem
@@ -288,12 +289,16 @@ func _on_event(e: Dictionary) -> void:
 	var def: MonsterDef = m["def"]
 	m["respawn_at"] = combat.now + def.respawn
 	var loot := {}
+	var skins := {}
 	for l: Dictionary in def.loot:
 		var n := rng.randi_range(int(l.get("min", 1)), int(l.get("max", 1)))
 		if n > 0:
-			loot[StringName("%s_t%d" % [l["item"], m["tier"]])] = n
+			(skins if bool(l.get("skin", false)) else loot)[StringName("%s_t%d" % [l["item"], m["tier"]])] = n
+	if not skins.is_empty(): # the carcass lies there first: no new animal before it is gone
+		var lie := float(data.rules.get("skinning", {}).get("carcass_seconds", 90.0))
+		m["respawn_at"] = combat.now + maxf(def.respawn, lie + 5.0)
 	var silver := rng.randi_range(def.silver_min, def.silver_max) * int(m["tier"])
-	killed.emit(m["unit"], e.get("killer", &""), loot, silver)
+	killed.emit(m["unit"], e.get("killer", &""), loot, silver, skins)
 
 
 func tier_of(id: StringName) -> int:
