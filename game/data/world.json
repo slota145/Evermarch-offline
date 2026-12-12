@@ -203,9 +203,9 @@
     "water_rock": 10,
     "grass": 180,
     "pebble": 96,
-    "bush": 24,
-    "rock": 40,
-    "stump": 6
+    "bush": 14,
+    "rock": 28,
+    "stump": 6, "heather": 60, "standing_stone": 6, "thistle": 40, "dwarf_pine": 14, "scree": 24
    }
   },
   "S": {
@@ -311,10 +311,10 @@
    },
    "decor": {
     "canyon_wall": 1600,
-    "cactus": 40,
+    "cactus": 28,
     "pebble": 104,
     "dry_bush": 56,
-    "desert_rock": 36
+    "desert_rock": 28, "bones": 8, "agave": 36, "prickly_pear": 30, "amphora": 5, "hoodoo": 12
    }
   }
  },
