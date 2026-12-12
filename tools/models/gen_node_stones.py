@@ -566,7 +566,7 @@ def basalt(seed):
 # --- T5 marble -------------------------------------------------------------------------
 MA_ROCK = (V((0.50, 0.53, 0.60)), V((0.74, 0.76, 0.80)), V((0.86, 0.87, 0.90)))
 MA_BASE = (V((0.30, 0.31, 0.33)), V((0.48, 0.49, 0.51)), V((0.60, 0.61, 0.63)))
-MA_VEIN = V((0.60, 0.64, 0.73))
+MA_VEIN = V((0.65, 0.68, 0.74))
 MA_GOLD = V((0.86, 0.70, 0.32))
 
 
@@ -585,14 +585,59 @@ def monolith(bm, rng, base, w, d, h, yaw, lean=0.0, slant=0.0):
     return go.hull(bm, pts)
 
 
+def vein_path(bm, rng, a, b, n, width, color, wander=0.1, steps=6, shift=0.0, span=(0.0, 1.0)):
+    """A wandering vein from a to b on a surface with normal n: a ribbon thickest in the middle, fading to
+    nothing at both ends. shift moves it sideways (a second vein running along the first); returns its points."""
+    along = b - a
+    side = n.cross(along).normalized()
+    length = along.length
+    p1, p2 = rng.uniform(0, math.tau), rng.uniform(0, math.tau)
+    k1, k2 = rng.uniform(0.6, 1.0), rng.uniform(0.3, 0.6)
+    pts, prev = [], None
+    for i in range(steps + 1):
+        t = span[0] + (span[1] - span[0]) * i / steps
+        env = math.sin(math.pi * t)  # no wander at the face's edges
+        off = (math.sin(t * 5.0 + p1) * k1 + math.sin(t * 11.0 + p2) * k2) * wander * length * env + shift
+        c = a + along * t + side * off + n * 0.004
+        w = width * (0.15 + 0.85 * math.sin(math.pi * i / steps)) * rng.uniform(0.8, 1.15)
+        cur = (c - side * w, c + side * w)
+        if prev:
+            f = bm.faces.new([bm.verts.new(q) for q in (prev[0], prev[1], cur[1], cur[0])])
+            f.normal_update()
+            if f.normal.dot(n) < 0.0:
+                f.normal_flip()
+            gt.paint(bm, f, color)
+        prev = cur
+        pts.append(c)
+    return pts
+
+
+def edge_point(rng, face, index):
+    e = face.edges[index % len(face.edges)]
+    return e.verts[0].co.lerp(e.verts[1].co, rng.uniform(0.2, 0.8))
+
+
 def veins(bm, rng, faces, grey, gold, least=0.05):
-    """Marble veins: a grey line across each big face, now and then a thinner gold one."""
+    """Marble veining: on each big face a soft grey vein with a branch, and a fine gold thread beside it."""
     for f in list(faces):
-        if f.calc_area() < least or f.normal.z < -0.3:
+        area = f.calc_area()
+        if area < least or f.normal.z < -0.3:
             continue
-        crack(bm, rng, f, grey, 0.013)
-        if rng.random() < 0.65:
-            crack(bm, rng, f, gold, 0.008)
+        n, o = f.normal.copy(), f.calc_center_median()
+        count = len(f.edges)
+        i = rng.randrange(count)
+        a, b = edge_point(rng, f, i), edge_point(rng, f, i + count // 2)
+        a, b = o + (a - o) * 0.94, o + (b - o) * 0.94
+        size = math.sqrt(area)
+        w = min(0.02, size * 0.045)
+        pts = vein_path(bm, rng, a, b, n, w, grey, 0.07)
+        if area > 0.08:  # a branch leaving the main vein towards another edge
+            start = pts[rng.choice((2, 3, 4))]
+            end = edge_point(rng, f, i + rng.choice((1, count - 1)))
+            vein_path(bm, rng, start, start.lerp(o + (end - o) * 0.9, 0.85), n, w * 0.7, grey, 0.08, 4)
+        if rng.random() < 0.75:
+            lo = rng.uniform(0.05, 0.3)
+            vein_path(bm, rng, a, b, n, w * 0.42, gold, 0.07, 5, shift=rng.choice((-1, 1)) * w * 1.6, span=(lo, lo + rng.uniform(0.45, 0.65)))
 
 
 def marble(seed):
@@ -601,16 +646,16 @@ def marble(seed):
     spin = rng.uniform(0, math.tau)
     top = 0.1
     slabs = [  # (angle, distance, half width, half depth, height, yaw offset, lean, slant, kept when half)
-        (0.0, 0.0, rng.uniform(0.27, 0.31), 0.15, rng.uniform(1.05, 1.2), 0.0, rng.uniform(0.16, 0.26), rng.uniform(0.5, 0.8), 0.42),
-        (2.6, 0.25, 0.18, 0.13, rng.uniform(0.75, 0.9), rng.uniform(-0.3, 0.3), rng.uniform(0.08, 0.18), rng.uniform(0.3, 0.6), 0.0),
+        (0.0, 0.0, rng.uniform(0.29, 0.33), 0.17, rng.uniform(1.05, 1.2), 0.0, rng.uniform(0.16, 0.26), rng.uniform(0.5, 0.8), 0.42),
+        (2.6, 0.26, 0.2, 0.15, rng.uniform(0.75, 0.9), rng.uniform(-0.3, 0.3), rng.uniform(0.08, 0.18), rng.uniform(0.3, 0.6), 0.0),
     ]
     n = 5
     for i in range(n):
         a = 0.5 + i * math.tau / n + rng.uniform(-0.25, 0.25)
-        slabs.append((a, rng.uniform(0.31, 0.38), rng.uniform(0.15, 0.2), rng.uniform(0.13, 0.16), rng.uniform(0.38, 0.7),
+        slabs.append((a, rng.uniform(0.29, 0.35), rng.uniform(0.17, 0.21), rng.uniform(0.15, 0.18), rng.uniform(0.4, 0.72),
                       rng.uniform(-0.5, 0.5), rng.uniform(-0.08, 0.1), rng.uniform(-0.5, 0.5),
                       rng.uniform(0.28, 0.42) if i % 2 == 0 else 0.0))
-    rubble = [(rng.uniform(0, math.tau), rng.uniform(0.74, 0.86), rng.uniform(0.05, 0.085), rng.uniform(0, math.tau)) for _ in range(8)]
+    rubble = [(rng.uniform(0, math.tau), rng.uniform(0.84, 0.95), rng.uniform(0.05, 0.085), rng.uniform(0, math.tau)) for _ in range(8)]
     lying = (rng.uniform(0, math.tau), rng.uniform(0.2, 0.3), rng.uniform(0, math.tau))
 
     out = []
@@ -620,16 +665,30 @@ def marble(seed):
         faces, _ = disc(bm, random.Random(seed * 7 + 9), (0.0, 0.0), 0.0, 0.68, top + 0.04, 9)
         for f in faces:
             gt.paint(bm, f, shade(MA_BASE, f.normal, 0.08, r2, 0.6))
+        r4 = random.Random(seed * 7 + 6)  # chunky stones around the rim make the plinth ragged
+        for k in range(10):
+            a = k * math.tau / 10 + r4.uniform(-0.15, 0.15)
+            size = r4.uniform(0.13, 0.18)
+            for f in cham(bm, r4, gt.polar(a, r4.uniform(0.58, 0.66), size * 0.42), (size, size * 0.75, size * r4.uniform(0.42, 0.6)),
+                          a + math.pi / 2 + r4.uniform(-0.3, 0.3), size * 0.22):
+                gt.paint(bm, f, shade(MA_BASE, f.normal, 0.08, r4, 0.6))
         if stage == 2:  # the white floor left in the base
             faces, _ = disc(bm, random.Random(seed * 7 + 8), (0.0, 0.0), top - 0.02, 0.58, 0.1, 10)
             for f in faces:
                 gt.paint(bm, f, shade(MA_ROCK, f.normal, 0.04, r2, 0.6))
-            for k in range(5):  # veins across the floor
-                a = r2.uniform(0, math.tau)
-                b = a + r2.uniform(1.5, 2.7)
-                p0, p1 = gt.polar(a, 0.4, top + 0.08), gt.polar(b, 0.4, top + 0.08)
-                mid = p0.lerp(p1, r2.uniform(0.35, 0.65)) + V((r2.uniform(-0.06, 0.06), r2.uniform(-0.06, 0.06), 0))
-                strip(bm, [p0, mid, p1], V((0, 0, 1)), 0.014 if k < 3 else 0.009, MA_VEIN if k < 3 else MA_GOLD)
+            up = V((0, 0, 1))
+            run = r2.uniform(0, math.tau)
+            for k, off in enumerate((-0.24, 0.0, 0.25)):  # veins across the floor, side by side, each with a gold thread
+                d = run + r2.uniform(-0.25, 0.25)
+                mid = gt.polar(run + math.pi / 2, off + r2.uniform(-0.04, 0.04), top + 0.08)
+                reach = 0.42 if k == 1 else 0.3
+                p0, p1 = mid - gt.polar(d, reach, 0.0), mid + gt.polar(d, reach, 0.0)
+                pts = vein_path(bm, r2, p0, p1, up, 0.02, MA_VEIN, 0.06, 8)
+                if k != 1:  # a short branch towards the outside
+                    tip = pts[3] + gt.polar(run + math.pi / 2, math.copysign(0.13, off), 0.0) + gt.polar(d, 0.1, 0.0)
+                    vein_path(bm, r2, pts[3], tip, up, 0.012, MA_VEIN, 0.08, 4)
+                lo = r2.uniform(0.1, 0.35)
+                vein_path(bm, r2, p0, p1, up, 0.008, MA_GOLD, 0.06, 6, shift=r2.choice((-1, 1)) * 0.04, span=(lo, lo + 0.5))
         else:
             for a, dist, w, d, h, yaw, lean, slant, kept in slabs:
                 if stage == 1:
@@ -653,7 +712,7 @@ def marble(seed):
             faces = cham(bm, r2, gt.polar(a, d, size * 0.85), (size, size * 0.9, size * 0.85), yaw, size * 0.22)
             for f in faces:
                 gt.paint(bm, f, shade(MA_ROCK, f.normal, 0.04, r2, 0.5))
-            veins(bm, r2, faces, MA_VEIN, MA_GOLD, 0.012)
+            veins(bm, r2, faces, MA_VEIN, MA_GOLD, 0.03)
         out.append(bm)
     return out
 
