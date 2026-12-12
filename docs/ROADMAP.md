@@ -142,6 +142,7 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
 - [x] Narzędzie postaci: hełm, rękawica i but porównywane z rysunkami pojedynczych części (D-336)
 - [x] Narzędzie postaci: biblioteka kształtów zbroi (daszek, kołnierz karkowy, nauszniki) (D-338)
 - [x] Narzędzie postaci: hełm i kaptur wycinane wprost z rysunków przodu i boku (D-339)
+- [x] Narzędzie postaci: czepiec i buty trzech zestawów wycinane z rysunków, równe obszycie kaptura (D-342)
     - [ ] Postać gracza z kodu w grze zamiast dotychczasowego modelu (decyzja autora po próbie)
     - [ ] Wspólny szkielet czworonoga i animacje (spoczynek, chód, bieg, atak, trafienie, śmierć)
       - [x] Szkielet z generatora i klipy z tabel (`animal_rig.py`, `animal_clips.py`), zając T1: postój, kicanie, bieg, trafienie, śmierć; zabite zwierzę leży 6 s (D-314)
