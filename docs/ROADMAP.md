@@ -130,8 +130,21 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
     - [x] Narzędzie dopasowania do referencji (D-307): kontury z rzutów, dogęszczanie pierścieni, rzutowanie kolorów, raport pokrycia; zając przerobiony jako próba
     - [x] Narzędzie v2 (D-308): ciągła skóra tułów–szyja–głowa i nogi, gęsty skan głowy, elipsa oka, kolory strefami, sprawdzian w rzucie 55°; zając przerobiony ponownie
     - [x] Jeleń T2 (D-309): model z porożem, zastępuje jelenia i łanię Quaternius, na razie bez animacji
-    - [ ] Dzik T3, wilk T4, niedźwiedź T5, żubr T6: modele
+    - [x] Narzędzie: przepis na czworonoga z tabeli, pierwszy pomiar arkusza (`animal_propose.py`), arkusz paczki (`--pack`) (D-311)
+    - [x] Dzik T3, wilk T4, niedźwiedź T5, żubr T6 (D-311, D-312): modele w grze, żubr jako nowy potwór od T5; na razie bez animacji
+    - [x] Goblin (D-313…D-321): humanoid z kodu (`gen_humanoids.py`), 3 warianty ubioru na slot i 3 bronie losowane dla każdego potwora, obozy w lesie i na bagnach; na razie bez animacji
+    - [x] Goblin: szkielet humanoida i animacje z tabel (`humanoid_rig.py`, `humanoid_clips.py`): postój, chód, bieg, cios, trafienie, śmierć (D-322)
+    - [x] Goblin: ostrze od ciała, palce zaciśnięte na broni, tkanina idąca za nogami, ciemniejszy w grze (D-324)
+    - [x] Goblin: przycięcie trójkątów do budżetu 5000 (D-326)
+    - [ ] Goblin: przypinanie stóp do ziemi (poślizg w chodzie i biegu)
     - [ ] Wspólny szkielet czworonoga i animacje (spoczynek, chód, bieg, atak, trafienie, śmierć)
+      - [x] Szkielet z generatora i klipy z tabel (`animal_rig.py`, `animal_clips.py`), zając T1: postój, kicanie, bieg, trafienie, śmierć; zabite zwierzę leży 6 s (D-314)
+      - [x] Narzędzie sprawdzania animacji (`animal_check.py`: kontakt stóp, poślizg, wyprost nóg, stawy, skóra) i przypinanie stóp do ziemi; bieg i kicanie zająca poprawione (D-315)
+      - [ ] Zając: warianty postoju (słupek, skubanie trawy) i czujność przed ucieczką
+      - [x] Jeleń T2: postój, kłus, galop, trafienie, śmierć; kierunek zginania nóg kopytnych w danych (D-323)
+      - [x] Dzik T3: postój z ryciem, kłus, galop, atak szablami, trafienie, śmierć; nogi z dwóch części i miękki kark w narzędziu (D-325)
+      - [ ] Wilk T4, niedźwiedź T5, żubr T6 (z atakami)
+      - [ ] Druga tura: zamachy przed atakami specjalnymi (szarża dzika), warianty postoju, czujność
 - [ ] Drzewa, skały, żyły rudy, budynki miasta i stanowiska
   - [x] Ozdoby CC0: skały (zwykłe, z mchem, śnieżne, pustynne), kamyki, powalone kłody, pniaki, krzewy, kwiaty, paprocie, grzyby, kaktusy, lilie wodne; pałki wodne z kodu przy brzegu bagien
   - [x] Drzewa z modeli CC0 (liściaste, sosny, ośnieżone sosny, martwe drzewa) zamiast brył; kora odchudzona w Blenderze (D-189)
@@ -155,8 +168,8 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
     - [x] T1 len · [x] T2 konopie (D-275) · [x] T3 bawełna (D-276) · [x] T4 srebrna pokrzywa (D-281) · [x] T5 nocny jedwab (D-282) · [x] T6 gwiezdny len (D-285, serca kwiatów świecą)
   - [x] **Zioła wg tieru** (`herb_t1..t6`), ten sam tok co włókna:
     - [x] T1 rumianek (D-289) · [x] T2 szałwia (D-294) · [x] T3 dziurawiec (D-298) · [x] T4 arnika (D-306) · [x] T5 krwawnik księżycowy (D-303) · [x] T6 smoczy kwiat (D-310, serce świeci)
-  - [ ] **Kamień wg tieru** (`rock_t1..t6`), ten sam tok: referencja → model z kodu (3 stany) → zrzut:
-    - [ ] T1 wapień · [ ] T2 piaskowiec · [ ] T3 granit · [ ] T4 bazalt · [ ] T5 marmur · [ ] T6 obsydian
+  - [x] **Kamień wg tieru** (`rock_t1..t6`), ten sam tok: referencja → model z kodu (3 stany) → zrzut:
+    - [x] T1 wapień · [x] T2 piaskowiec · [x] T3 granit · [x] T4 bazalt · [x] T5 marmur · [x] T6 obsydian (D-327, pęknięcia obsydianu świecą)
   - [ ] **Własny model dla każdego materiału** (D-175): 6 metali, 6 drzew, 6 skał, 6 roślin włóknistych, 6 ziół
 - [ ] Założony ekwipunek widoczny na postaci (broń i tarcza w dłoniach, części zbroi, rękawice, peleryna/plecak; kolor/zdobienia wg tieru) – też u agentów
   - [x] Zbroja płytowa, skórzana i materiałowa (tors, rękawice, buty; hełm płytowy), części z różnych kompletów da się mieszać; siekiera i kilof w dłoniach przy pracy; agenci też (D-191, D-192)

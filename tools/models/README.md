@@ -51,8 +51,16 @@ Po zmianie `.glb` uruchom `godot --headless --path game --import`.
 | `game/assets/nature/plants/Arnica_1-3.glb`, `Arnica_Half_1-3.glb`, `Arnica_Empty_1-3.glb` (`gen_node_plants.py`, zioło T4, referencja `concept-art/referencje/ref_ziolo_t4_arnika.jpg`, podgląd `concept-art/models/arnika_arkusz.png`) | rozeta z wysokimi łodygami i dużymi pomarańczowymi kwiatami; w połowie ścięta; pieńki w rozecie i leżący kwiat | ~630–680 / ~360–450 / ~250 |
 | `game/assets/animals/hare.glb` (`gen_animals.py`, zając T1, referencja `concept-art/referencje/ref_zwierze_t1_zajac_a.jpg` i `_b.jpg`, podgląd `concept-art/models/zajac_arkusz.png`, `zajac_w_grze.jpg`; `--only hare --render arkusz.png` daje pięć widoków jak na referencji; `--compare katalog` liczy pokrycie konturów z referencją i rysuje różnice, a z plikiem `katalog/hare_old.glb` porównuje też ze starszym modelem; `--plain` buduje samo pierwsze przybliżenie; pomiary referencji w `animal_ref.py`, D-307) | tułów, szyja, głowa, uszy, nogi z trzech części, ogon jako osobne zamknięte bryły oznaczone nazwą kości, dopasowane do konturów z arkusza; kolory wierzchołków liniowe, rzutowane z referencji | ~2900 |
 | `game/assets/animals/deer.glb` (`gen_animals.py`, jeleń T2, referencja `concept-art/referencje/ref_zwierze_t2_jelen_a.jpg` i `_b.jpg`, podgląd `concept-art/models/jelen_arkusz.png`, `jelen_w_grze.jpg`, `jelen_porownanie.jpg`; `--only deer`) | Byk jelenia: tułów–szyja–głowa i nogi jako ciągłe skóry jak u zająca, poroże z rur (tyka + 5 odnóg), kolory strefami z progami ustawionymi pod fasetowane światło arkusza | ~2650 |
+| `game/assets/animals/boar.glb`, `wolf.glb`, `bear.glb`, `wisent.glb` (`gen_animals.py`, referencje `ref_zwierze_t3..t6_*_a.jpg`; D-311, D-312; arkusze `concept-art/models/zwierzeta_paczka.jpg`, `zwierzeta_glowy.jpg`, w grze `zwierzeta_w_grze.jpg`) | Tabele dla `quadruped`: dzik z grzywą i szablami, wilk z trójkątnymi uszami, kryzą i kitą, niedźwiedź z pazurami, żubr z rogami i brodą | ~2200 / 2000 / 2000 / 2450 |
+| goblin – w grze od D-321 (`--game game/assets/animals` zapisuje kopię ze szkieletem i klipami z `humanoid_rig.py` / `humanoid_clips.py`, `--anims arkusz.png` rysuje klatki klipów; D-322) (`gen_humanoids.py -- <katalog> [--only goblin] [--render arkusz.png] [--heads glowy.png] [--compare katalog] [--plain]`, referencje `concept-art/referencje/ref_humanoid_goblin_a.jpg` ubrany, `_b.jpg` ciało, `_c.jpg` zbliżenia; podgląd `concept-art/models/goblin_proba.jpg`; D-313, D-315, D-316, D-317, D-318, D-319, D-320; od D-320 po 3 warianty na slot + 3 bronie jako osobne węzły, tabela `slots`, podgląd `concept-art/models/goblin_ubior.jpg`) | Humanoid z tabeli (`goblin_spec`) w T-pozie: ciało z arkusza B, twarz jako jedna siatka z arkusza C (oceniana fragmentami: `--compare` zapisuje `goblin_face_diff.png`; pancerz tak samo: `goblin_gear_diff.png`), kolory próbkowane z arkuszy, dłoń-rękawiczka z kciukiem. Pancerz to nazwane części nałożone na pierścienie ciała; `goblin.glb` ma je jako osobne węzły (Body, Loincloth, Jerkin, Belt, Skirt, Cap, Pauldrons, Bracers, Wraps) | ciało ~3060, ubrany ~4440 po przycięciu `trim` (D-326) |
 | `game/assets/nature/plants/Yarrow_1-3.glb`, `Yarrow_Half_1-3.glb`, `Yarrow_Empty_1-3.glb` (`gen_node_plants.py`, zioło T5, referencja `concept-art/referencje/ref_ziolo_t5_krwawnik_ksiezycowy.jpg`, podgląd `concept-art/models/krwawnik_ksiezycowy_arkusz.png`) | ciemne pierzaste liście i blade tarcze kwiatów o świecących środkach (materiał „Glow”); w połowie ścięty; pieńki i leżąca tarcza | ~710 / ~460 / ~260 |
 | `game/assets/nature/plants/DragonFlower_1-3.glb`, `DragonFlower_Half_1-3.glb`, `DragonFlower_Empty_1-3.glb` (`gen_node_plants.py`, zioło T6, referencja `concept-art/referencje/ref_ziolo_t6_smoczy_kwiat.jpg`, podgląd `concept-art/models/smoczy_kwiat_arkusz.png`) | wielki płomienisty kwiat na łuskowatej łodydze ze świecącym sercem (materiał „Glow”); w połowie ścięty; niski pieniek z kołnierzem liści | ~880 / ~600 / ~235 |
+| `game/assets/nature/stones/Limestone_1-3.glb`, `Limestone_Half_1-3.glb`, `Limestone_Empty_1-3.glb` (`gen_node_stones.py`, kamień T1, referencja `concept-art/referencje/ref_kamien_t1_wapien.jpg`, podgląd `concept-art/models/wapien_arkusz.png`) | schodkowy stos kremowych płyt z amonitami; trzy dolne warstwy; spękana płyta z gruzem | ~700 / ~500–570 / ~450 |
+| `game/assets/nature/stones/Sandstone_1-3.glb`, `Sandstone_Half_1-3.glb`, `Sandstone_Empty_1-3.glb` (`gen_node_stones.py`, kamień T2, referencja `concept-art/referencje/ref_kamien_t2_piaskowiec.jpg`, podgląd `concept-art/models/piaskowiec_arkusz.png`) | grzybowata skałka z pasiastych warstw i stosik obok; trzy dolne warstwy; jedna warstwa z blokami | ~910 / ~590 / ~320 |
+| `game/assets/nature/stones/Granite_1-3.glb`, `Granite_Half_1-3.glb`, `Granite_Empty_1-3.glb` (`gen_node_stones.py`, kamień T3, referencja `concept-art/referencje/ref_kamien_t3_granit.jpg`, podgląd `concept-art/models/granit_arkusz.png`) | kostka 2×2×2 z bloków o ściętych krawędziach, plamki, odłamki wokół; dolna czwórka i jeden blok; cztery pieńki | ~1560–1650 / ~1380–1450 / ~1310–1440 |
+| `game/assets/nature/stones/Basalt_1-3.glb`, `Basalt_Half_1-3.glb`, `Basalt_Empty_1-3.glb` (`gen_node_stones.py`, kamień T4, referencja `concept-art/referencje/ref_kamien_t4_bazalt.jpg`, podgląd `concept-art/models/bazalt_arkusz.png`) | wiązka sześciokątnych słupów; nisko przycięte; sześciokątny bruk | ~1150–1350 / ~810–880 / ~1080–1200 |
+| `game/assets/nature/stones/Marble_1-3.glb`, `Marble_Half_1-3.glb`, `Marble_Empty_1-3.glb` (`gen_node_stones.py`, kamień T5, referencja `concept-art/referencje/ref_kamien_t5_marmur.jpg`, podgląd `concept-art/models/marmur_arkusz.png`) | pochylone białe bloki z szarymi i złotymi żyłkami na szarym cokole; niskie przycięte bloki; biała posadzka | ~1630 / ~1400 / ~1040 |
+| `game/assets/nature/stones/Obsidian_1-3.glb`, `Obsidian_Half_1-3.glb`, `Obsidian_Empty_1-3.glb` (`gen_node_stones.py`, kamień T6, referencja `concept-art/referencje/ref_kamien_t6_obsydian.jpg`, podgląd `concept-art/models/obsydian_arkusz.png`) | wachlarz czarnych kryształów na cokole z żarzącymi się pęknięciami (materiał „Glow”); ułamane pieńki; sieć pęknięć | ~1650–1800 / ~1100–1200 / ~1170–1260 |
 
 Konwencje: płaskie cieniowanie, kolory w kolorach wierzchołków (atrybut `Col`, bez UV i tekstur),
 jeden materiał na obiekt (`Rock` / `Ore`) – w grze materiały i tak podmienia kod.
@@ -118,6 +126,26 @@ widoki z czterech stron (`tripo_multiview.png`), potem: siatka low-poly → `uv_
   (`slots_sheet.png`, `slots_on_adventurer.png`, `slots_on_dwarf.png`); z `--poses` zbroja w pozach chodu i
   unoszenia rąk (`slots_poses.png`). `pauldron_before_after.png`: naramienniki przed (góra) i po usztywnieniu (dół);
   `pauldron_roll_fix.png`: prawy naramiennik przed (góra) i po (dół) poprawce skrętu kości.
+
+### Animacje zwierząt (D-314)
+
+Zwierzęta z `gen_animals.py` dostają szkielet i klipy przy eksporcie, jeśli mają wpis w `animal_clips.CLIPS`
+(na razie zając). `animal_rig.py` buduje szkielet z miejsc, w których generator dzieli skórę na kości, liczy wagi
+i wypieka klipy (klucz na każdej klatce, każda kość w każdym klipie, stopy stawiane na ziemi). Klipy to tabele
+w `animal_clips.py`: `(czas 0..1, (pochylenie, skręt, przechył))` w stopniach, w osiach modelu; opis znaków na
+górze obu plików. Podgląd: `--only hare --anims arkusz.png` (wiersz na klip, osiem chwil; drugi plik `_game`
+z kamery gry) albo `--only hare --movie katalog`, potem `tools/models/animal_movie.sh katalog nazwa` (mp4).
+W grze nazwy klipów wpisuje się w `visuals.json` → `monster_models.<kształt>.anims`.
+
+**Sprawdzanie ruchu (D-315):** `python3 tools/models/animal_check.py hare [katalog]` wypieka klipy, mierzy każdą
+klatkę i wypisuje OK / UWAGA / BŁĄD: kontakt stóp z ziemią, poślizg względem prędkości zwierzęcia w grze, faza
+lotu, długość kroku, wyprost i odchylenie nóg, stawy zginane w złą stronę, rozciągnięcie skóry, szarpnięcia.
+Cele gatunku: `animal_clips.EXPECT`. Dla klipów z ruchem zapisuje `<zwierzę>_<klip>_check.png` (przebieg po
+ziemi w prawdziwych odległościach, wykres chodu, krzywe). Praca nad klipem: zmiana w `animal_clips.py` →
+`animal_check.py` → poprawka wskazanej klatki. `stance` w klipie przypina stopy do ziemi na czas podporu
+(noga sama dobiera kąty), więc klucze nóg opisują tylko przenoszenie w powietrzu.
+Nowe zwierzę: tabela klipów + wpis w `CLIPS`, kierunek zginania stawów w `BEND` (łapa albo noga kopytna,
+D-323), cele w `EXPECT`. Zrobione: zając, jeleń, dzik (noga z dwóch części, `SOFT_NECK` dla grubego karku, D-325).
 
 ### Animacje (`animations/`)
 

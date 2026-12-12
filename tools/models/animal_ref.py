@@ -21,8 +21,12 @@ ROLES = ("main", "light", "warm", "shade", "dark")
 
 
 def load_image(path):
-    """sRGB values 0..1, shape (H, W, 3), row 0 at the top."""
-    import bpy
+    """sRGB values 0..1, shape (H, W, 3), row 0 at the top. Inside Blender or, for animal_propose.py, with PIL."""
+    try:
+        import bpy
+    except ImportError:
+        from PIL import Image
+        return np.asarray(Image.open(path).convert("RGB")).astype(np.float32) / 255.0
     img = bpy.data.images.load(path)
     w, h = img.size
     px = np.empty(w * h * 4, dtype=np.float32)
@@ -89,8 +93,11 @@ class View:
 
 
 class Ref:
-    def __init__(self, path, x0, metres_per_px, order=VIEW_ORDER):
-        """x0 and metres_per_px describe the side view on a sheet scaled to 2000 px width (see Sheet)."""
+    def __init__(self, path, x0, metres_per_px, order=VIEW_ORDER, columns=None, blank=()):
+        """x0 and metres_per_px describe the side view on a sheet scaled to 2000 px width (see Sheet).
+        columns: [(x0, x1)] per view of `order` when the views cannot be told apart by empty columns (a
+        T-pose: outstretched hands of one view reach over the next); blank: [(x0, y0, x1, y1)] boxes to
+        ignore (a neighbour's hand inside a view's columns). Both in pixels of the 2000 px wide sheet."""
         self.img = load_image(path)
         h, w = self.img.shape[:2]
         f = w / 2000.0
@@ -98,6 +105,8 @@ class Ref:
         self.bg = np.median(border, axis=0)
         raw = np.abs(self.img - self.bg).sum(axis=2) > 0.085
         raw &= box_sum(raw, 2) > 12  # drop specks
+        for bx0, by0, bx1, by1 in blank:
+            raw[int(by0 * f):int(by1 * f), int(bx0 * f):int(bx1 * f)] = False
         cols = raw.any(axis=0)
         runs, start = [], None
         for x in range(w):
@@ -109,6 +118,11 @@ class Ref:
                 elif x - start > w * 0.02:
                     runs.append([start, x])
                 start = None
+        if columns:
+            runs = []
+            for ca, cb in columns:
+                xs = np.where(cols[int(ca * f):int(cb * f)])[0]
+                runs.append([int(ca * f) + int(xs[0]), int(ca * f) + int(xs[-1]) + 1])
         while len(runs) < len(order):  # two views touch (antlers, a tail): cut the widest run at its thinnest column
             a, b = max(runs, key=lambda r: r[1] - r[0])
             lo, hi = a + (b - a) // 5, b - (b - a) // 5
@@ -146,15 +160,37 @@ class Ref:
         # Top view: as long as the side view, centred on the silhouette's own middle line. Generated sheets
         # rarely keep one scale between views: sideways the top view is stretched to be as wide as the
         # animal is in the front and back views, which share the side view's pose.
-        kt = top.mpp = (self.y_tail - self.y_nose) / (top.x1 - top.x0)
-        ys = np.where(self.mask[:, top.x0:top.x1])[0]
-        cy, tx0, y_nose = float(ys.mean()), top.x0, self.y_nose
-        rear = slice(top.x0 + int(0.5 * (top.x1 - top.x0)), top.x1)  # the body again: head and antlers are to the left
-        kw = top.mpp_side = (sum(widest) / 2.0) / float(self.mask[:, rear].sum(axis=0).max())
-        top.px = lambda p: (tx0 + (p[:, 1] - y_nose) / kt, cy + p[:, 0] / kw, p[:, 2])
+        widest = sum(widest) / 2.0
+        y_nose = self.y_nose
+        top.upright = (top.y1 - top.y0) > (top.x1 - top.x0)  # some sheets draw the top view with the head up
+        if top.upright:
+            kt = top.mpp = (self.y_tail - self.y_nose) / (top.y1 - top.y0)
+            xs = np.where(self.mask[top.y0:top.y1, top.x0:top.x1])[1]
+            cx, ty0 = top.x0 + float(xs.mean()), top.y0
+            rear = slice(top.y0 + int(0.5 * (top.y1 - top.y0)), top.y1)
+            kw = top.mpp_side = widest / float(self.mask[rear, top.x0:top.x1].sum(axis=1).max())
+            top.px = lambda p: (cx - p[:, 0] / kw, ty0 + (p[:, 1] - y_nose) / kt, p[:, 2])
+        else:
+            kt = top.mpp = (self.y_tail - self.y_nose) / (top.x1 - top.x0)
+            ys = np.where(self.mask[:, top.x0:top.x1])[0]
+            cy, tx0 = float(ys.mean()), top.x0
+            rear = slice(top.x0 + int(0.5 * (top.x1 - top.x0)), top.x1)  # the body: head and antlers are to the left
+            kw = top.mpp_side = widest / float(self.mask[:, rear].sum(axis=0).max())
+            top.px = lambda p: (tx0 + (p[:, 1] - y_nose) / kt, cy + p[:, 0] / kw, p[:, 2])
         self._roles = None
         # What counts as which kind of fur, against the commonest colour (brightness ratio, warmth difference).
         self.rules = {"light_lum": 1.2, "light_warm": 0.07, "warm": 0.11, "shade": 0.86, "dark": 0.45}
+
+    def colour(self, box):
+        """A part's own colour: the median of the silhouette's pixels inside a box (x0, y0, x1, y1; pixels of
+        the 2000 px wide sheet) without the darkest third (outlines, painted shadow). None when empty."""
+        f = self.img.shape[1] / 2000.0
+        x0, y0, x1, y1 = (int(v * f) for v in box)
+        pix = self.img[y0:y1, x0:x1][self.mask[y0:y1, x0:x1]]
+        if len(pix) < 8:
+            return None
+        lum = pix.mean(axis=1)
+        return tuple(float(v) for v in np.median(pix[lum >= np.percentile(lum, 35)], axis=0))
 
     def at(self, view, point):
         x, y, _ = self.views[view].px(np.array([point], dtype=np.float64))
@@ -283,6 +319,49 @@ class Ref:
         off = off[off > 0.02]  # not the nose
         lat = float(np.percentile(off, 90)) if len(off) > 6 else None
         return {"px": (xa + cx, ya + cy), "a": float(a), "b": float(b), "tilt": tilt, "ring": ring, "lat": lat}
+
+
+def blobs(img, box, target, tol, least=6):
+    """Patches of one colour (an eye, a tusk, a nose) inside a box (x0, y0, x1, y1; pixels of a 2000 px wide
+    sheet): pixels within `tol` of `target` on every channel, grouped when they touch. Largest first, each
+    {"x", "y": centre, "x0", "y0", "x1", "y1", "area", "rows": [(y, left, right)]} in pixels of the 2000 px wide
+    sheet."""
+    f = img.shape[1] / 2000.0
+    bx0, by0, bx1, by1 = (int(v * f) for v in box)
+    hit = np.abs(img[by0:by1, bx0:bx1, :3] - np.array(target)).max(axis=2) < tol
+    left = {(int(y), int(x)) for y, x in zip(*np.where(hit))}
+    out = []
+    while left:
+        stack, group = [left.pop()], []
+        while stack:
+            y, x = stack.pop()
+            group.append((y, x))
+            for q in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1), (y + 1, x + 1), (y - 1, x - 1), (y + 1, x - 1), (y - 1, x + 1)):
+                if q in left:
+                    left.remove(q)
+                    stack.append(q)
+        if len(group) >= least:
+            ys, xs = np.array(group).T
+            out.append({"x": (bx0 + xs.mean()) / f, "y": (by0 + ys.mean()) / f, "x0": (bx0 + xs.min()) / f, "x1": (bx0 + xs.max() + 1) / f,
+                        "y0": (by0 + ys.min()) / f, "y1": (by0 + ys.max() + 1) / f, "area": len(group) / f / f,
+                        "rows": [((by0 + y) / f, (bx0 + xs[ys == y].min()) / f, (bx0 + xs[ys == y].max() + 1) / f) for y in np.unique(ys)]})
+    return sorted(out, key=lambda g: -g["area"])
+
+
+def top_point(ref, view, lo, hi):
+    """The highest silhouette pixel inside a box of a view given by two world corners (an ear's tip), as a
+    world point in that view's plane (side: x = 0, front: y = 0); None when the box is empty."""
+    v = ref.views[view]
+    (xa, ya), (xb, yb) = ref.at(view, lo), ref.at(view, hi)
+    xa, xb, ya, yb = int(min(xa, xb)), int(max(xa, xb)), int(min(ya, yb)), int(max(ya, yb))
+    ys, xs = np.where(ref.mask[ya:yb, xa:xb])
+    if not len(ys):
+        return None
+    x, y = xa + float(xs[ys == ys.min()].mean()), ya + float(ys.min())
+    x0, y0 = ref.at(view, (0.0, 0.0, 0.0))
+    if view == "side":
+        return (0.0, (x - x0) * v.mpp, (y0 - y) * v.mpp)
+    return (abs(x - x0) * v.mpp, 0.0, (y0 - y) * v.mpp)
 
 
 def region(ref, tris, lo, hi, view="side"):

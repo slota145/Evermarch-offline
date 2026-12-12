@@ -151,9 +151,11 @@
     "wolf": 2,
     "boar": 1,
     "bandit": 1,
+    "goblin": 2,
     "deer": 2,
     "hare": 1,
-    "bear": 1
+    "bear": 1,
+    "wisent": 1
    },
    "fences": {"kind": "fence", "chance": 0.2},
    "decor": {
@@ -192,7 +194,8 @@
     "wolf": 1,
     "bandit": 2,
     "bear": 1,
-    "bandit_warrior": 1
+    "bandit_warrior": 1,
+    "wisent": 1
    },
    "fences": {"kind": "fence", "chance": 0.35},
    "decor": {
@@ -263,6 +266,7 @@
    "monsters": {
     "boar": 2,
     "bandit": 1,
+    "goblin": 2,
     "deer": 2
    },
    "fences": {"kind": "fence", "chance": 0.08},

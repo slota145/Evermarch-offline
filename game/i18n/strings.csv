@@ -314,6 +314,8 @@ MONSTER_BEAR,Niedźwiedź,Bear
 MONSTER_BANDIT_WARRIOR,Herszt bandytów,Bandit warlord
 MONSTER_DEER,Jeleń,Deer
 MONSTER_HARE,Zając,Hare
+MONSTER_WISENT,Żubr,Wisent
+MONSTER_GOBLIN,Goblin,Goblin
 SKILL_SWORD_AUTO,Cios mieczem,Sword strike
 SKILL_SWORD_SLASH,Cięcie,Slash
 SKILL_SWORD_BLEED,Krwawe cięcie,Bleeding cut
@@ -351,8 +353,12 @@ SKILL_WOLF_BITE,Ugryzienie,Bite
 SKILL_WOLF_POUNCE,Skok,Pounce
 SKILL_BOAR_GORE,Kły,Gore
 SKILL_BOAR_CHARGE,Szarża dzika,Boar charge
+SKILL_WISENT_GORE,Rogi,Horns
+SKILL_WISENT_CHARGE,Szarża żubra,Wisent charge
 SKILL_BANDIT_HIT,Cios,Hit
 SKILL_BANDIT_SMASH,Ciężki cios,Smash
+SKILL_GOBLIN_HIT,Cios,Hit
+SKILL_GOBLIN_LUNGE,Wypad,Lunge
 SKILL_BEAR_SWIPE,Cios łapą,Swipe
 SKILL_BEAR_MAUL,Szarpanie,Maul
 SKILL_WARRIOR_STRIKE,Cięcie,Strike

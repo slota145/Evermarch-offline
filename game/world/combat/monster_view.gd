@@ -5,6 +5,8 @@ extends StaticBody3D
 ## Pure presentation: follows its Combatant from the simulation.
 
 const BAR_WIDTH := 1.2
+## How long a dead animal with a death clip stays lying before it disappears.
+const CORPSE_SECONDS := 6.0
 
 var unit: Combatant
 var def: MonsterDef
@@ -13,7 +15,7 @@ var selected: bool = false:
 	set(v):
 		selected = v
 		if _ring:
-			_ring.visible = v
+			_ring.visible = v and _dead_for < 0.0
 
 var _body: Node3D
 var _hp_back: MeshInstance3D
@@ -29,7 +31,7 @@ var _mat: StandardMaterial3D
 ## when the next monster shows up stuttered on phones.
 static var _keep: Dictionary[String, Material] = {}
 ## {shape: {models: [file under res://assets/animals/], scale, anims: {idle, walk,
-## run, attack, hit}}}; set by GameWorld from data/visuals.json.
+## run, attack, hit, death}}}; set by GameWorld from data/visuals.json.
 static var models: Dictionary = {}
 const MODEL_ROOT := "res://assets/animals/"
 
@@ -41,6 +43,10 @@ var _model_meshes: Array[MeshInstance3D] = []
 var _last_pos: Vector3
 var _speed: float = 0.0
 var _hit_anim: float = 0.0
+var _swing_anim: float = 0.0
+## Seconds since it died while this view watched (-1: alive, or was dead from the start).
+var _dead_for: float = -1.0
+var _seen_alive: bool = false
 
 
 static func _hold(kind: String, m: Material) -> void:
@@ -129,6 +135,15 @@ func flash() -> void:
 	_hit_anim = 0.35
 
 
+## The monster used a skill: its attack clip plays once, also for blows without a cast time.
+func swing() -> void:
+	if _anim == null:
+		return
+	var clip := str(_anims.get("attack", ""))
+	if _anim.has_animation(clip):
+		_swing_anim = _anim.get_animation(clip).length
+
+
 static func _flash_overlay() -> Material:
 	if not _keep.has("flash"):
 		var m := StandardMaterial3D.new()
@@ -147,7 +162,8 @@ func _animate(delta: float) -> void:
 	if delta > 0.0:
 		_speed = lerpf(_speed, moved / delta, minf(1.0, delta * 6.0))
 	_hit_anim -= delta
-	if unit.casting_until > GameClock.sim_time:
+	_swing_anim -= delta
+	if unit.casting_until > GameClock.sim_time or _swing_anim > 0.0:
 		_play("attack", 0.1)
 	elif _hit_anim > 0.0 and _speed < 0.5:
 		_play("hit", 0.1)
@@ -160,9 +176,17 @@ func _animate(delta: float) -> void:
 
 
 func refresh(delta: float) -> void:
-	visible = unit.alive
 	if not unit.alive:
+		_lie_dead(delta)
 		return
+	if _dead_for >= 0.0 or not visible:
+		_dead_for = -1.0
+		visible = true
+		_label.visible = true
+		collision_layer = PhysicsLayers.MONSTER
+		position = Ground.at(unit.position)
+		_play("idle", 0.0)
+	_seen_alive = true
 	var p := Ground.at(unit.position)
 	position = position.lerp(p, minf(1.0, delta * 15.0)) if position.distance_to(p) < 4.0 else p
 	var f := unit.facing
@@ -190,6 +214,30 @@ func refresh(delta: float) -> void:
 	if _anim:
 		return
 	_body.scale.y = (1.0 + 0.12 * (tier - 1)) * (0.85 if unit.casting_until > GameClock.sim_time else 1.0)
+
+
+## Dead: a model with a death clip falls and lies for CORPSE_SECONDS (no bars, no
+## name, cannot be picked), the others vanish at once.
+func _lie_dead(delta: float) -> void:
+	if not visible:
+		return
+	if not _seen_alive or _anim == null or not _anim.has_animation(str(_anims.get("death", ""))):
+		visible = false
+		return
+	if _dead_for < 0.0:
+		_dead_for = 0.0
+		_label.visible = false
+		_hp_back.visible = false
+		_hp_fill.visible = false
+		_ring.visible = false
+		collision_layer = 0
+		_flashing = false
+		for mi in _model_meshes:
+			mi.material_overlay = null
+		_anim.play(str(_anims["death"]), 0.1)
+	_dead_for += delta
+	if _dead_for > CORPSE_SECONDS:
+		visible = false
 
 
 func _add_greybox(d: MonsterDef) -> float:
@@ -249,10 +297,12 @@ func _add_model(m: Dictionary, u: Combatant) -> float:
 	model.scale = Vector3.ONE * float(m.get("scale", 1.0))
 	model.rotation.y = PI # models look along +Z, views along -Z
 	_body.add_child(model)
+	if m.has("outfit"):
+		_dress(model, m["outfit"], u.id)
 	_find(model)
 	if bool(m.get("vertex_colors", false)):
 		for mi in _model_meshes:
-			mi.material_override = _painted()
+			mi.material_override = _painted(str(m.get("tint", "")))
 	_anims = m.get("anims", {})
 	_last_pos = u.position
 	_play("idle")
@@ -262,14 +312,40 @@ func _add_model(m: Dictionary, u: Combatant) -> float:
 	return clampf(aabb.size.y * float(m.get("scale", 1.0)), 0.6, 2.5)
 
 
+## A model made of named pieces (the goblin): keeps the pieces every monster
+## shows plus one choice per slot, drawn from the monster's own id so that it
+## looks the same every time it is shown.
+static func _dress(model: Node3D, outfit: Dictionary, id: Variant) -> void:
+	var worn: Dictionary[String, bool] = {}
+	for n: Variant in outfit.get("always", []):
+		worn[str(n)] = true
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(id)
+	var slots: Dictionary = outfit.get("slots", {})
+	for slot: String in slots:
+		var choices: Array = slots[slot]
+		if choices.is_empty():
+			continue
+		for n: Variant in choices[rng.randi() % choices.size()]:
+			worn[str(n)] = true
+	for piece in model.find_children("*", "MeshInstance3D", true, false):
+		if not worn.has(String(piece.name)):
+			piece.get_parent().remove_child(piece)
+			piece.free()
+
+
 ## One material for all models painted in vertex colours (tools/models/gen_animals.py).
-static func _painted() -> Material:
-	if not _keep.has("painted"):
+## tint: a colour the whole model is multiplied by (a pale model burns out in the game's sun).
+static func _painted(tint: String = "") -> Material:
+	var key := "painted" + tint
+	if not _keep.has(key):
 		var m := StandardMaterial3D.new()
 		m.vertex_color_use_as_albedo = true
 		m.roughness = 0.95
-		_keep["painted"] = m
-	return _keep["painted"]
+		if tint != "":
+			m.albedo_color = Color(tint)
+		_keep[key] = m
+	return _keep[key]
 
 
 ## Loads every animal model once at the start (loading one when the first
