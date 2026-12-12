@@ -276,7 +276,7 @@ Analiza różnic: `concept-art/README.md` („Biomy: co dzieli grę od tych graf
 
 ## W1: Większy świat i złoża przy skałach 🟪
 Ustalenia autora z 2026-12-12 (D-356…D-358). Kroki, każdy osobno grywalny:
-- [ ] **1. Chunki i sektory 320 m**: `WorldMap` rozdziela sektor (gra) od chunka 160 m (budowanie i ładowanie
+- [x] **1. Chunki i sektory 320 m**: `WorldMap` rozdziela sektor (gra) od chunka 160 m (budowanie i ładowanie
   terenu); miasta, drogi i odległości w danych przeskalowane; surowce i obozy ok. 2× na sektor
 - [ ] **2. Złoża przy skale**: rudy i kamień przy klifach (góra i stopa), duże formacje skalne stawiane przez
   symulację w obszarach dalekich od klifów; skaliste podłoże pod głazami i złożami

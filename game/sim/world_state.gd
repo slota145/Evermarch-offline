@@ -61,6 +61,8 @@ var pk_mode: StringName = &"full":
 var map: WorldMap
 ## Resource node ids per sector (Vector2i -> PackedStringArray), from WorldGen.
 var sector_nodes: Dictionary = {}
+## Node uids per chunk (Vector2i -> PackedStringArray): what the streamer shows with a chunk.
+var chunk_nodes: Dictionary = {}
 ## Monster camps in the wilds (WorldGen): {monster, tier, pos, count, wild}.
 var wild_camps: Array[Dictionary] = []
 ## Dropped bags: {id, pos, items (id -> count), owner, expires}.

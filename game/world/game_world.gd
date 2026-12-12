@@ -1817,8 +1817,8 @@ func _cmd_caravans(_args: PackedStringArray) -> String:
 
 func _cmd_tpruin(args: PackedStringArray) -> String:
 	var sites: Array[Vector3] = []
-	for y in world.map.sectors.y:
-		for x in world.map.sectors.x:
+	for y in world.map.chunks.y:
+		for x in world.map.chunks.x:
 			var site := SectorBuilder.ruin_site(world.map, Vector2i(x, y), world.seed_value)
 			if site != Vector3.INF:
 				sites.append(site)

@@ -15,6 +15,7 @@ static func populate(world: WorldState) -> void:
 	var ncfg: Dictionary = cfg.get("nodes", {})
 	var ccfg: Dictionary = cfg.get("camps", {})
 	world.sector_nodes.clear()
+	world.chunk_nodes.clear()
 	world.wild_camps.clear()
 	for sy in map.sectors.y:
 		for sx in map.sectors.x:
@@ -68,6 +69,10 @@ static func _place_nodes(world: WorldState, s: Vector2i, rng: RandomNumberGenera
 		var uid := "s%d_%d_%d" % [s.x, s.y, taken.size()]
 		world.add_node(uid, def, pos)
 		uids.append(uid)
+		var chunk := map.chunk_at(pos)
+		var in_chunk: PackedStringArray = world.chunk_nodes.get(chunk, PackedStringArray())
+		in_chunk.append(uid)
+		world.chunk_nodes[chunk] = in_chunk
 	world.sector_nodes[s] = uids
 
 

@@ -91,8 +91,8 @@ static func base_kind(part: String) -> String:
 
 ## Pure: everything needed to build sector `s` (safe on a worker thread).
 static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Dictionary, seed_value: int) -> Dictionary:
-	var rect := map.sector_rect(s)
-	var n := int(map.sector_size / STEP) + 1
+	var rect := map.chunk_rect(s)
+	var n := int(map.chunk_size / STEP) + 1
 	var heights := PackedFloat32Array()
 	var colors := PackedColorArray()
 	heights.resize(n * n)
@@ -157,7 +157,7 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 				pass # a lone blocked point between walkable ground stays a bump, not a spike
 			else:
 				heights[j * n + i] = top
-	var cn := int(map.sector_size / COLOR_STEP) + 1
+	var cn := int(map.chunk_size / COLOR_STEP) + 1
 	var coarse := PackedColorArray()
 	coarse.resize(cn * cn)
 	var lc := GROUND_LAYERS.size()
@@ -217,7 +217,7 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 					layers1[(j * n + i) * 4 + l - 4] = w
 	# Decor spots: {type: [Transform3D]}
 	var decor := {}
-	var biome := map.biome_of_sector(s)
+	var biome := map.biome_of_sector(map.sector_of_chunk(s))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([seed_value, "decor", s.x, s.y])
 	var wanted: Dictionary = biome.get("decor", {})
@@ -278,7 +278,7 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 				var pick := (big + rng.randi() % (variants - big)) if small else rng.randi() % big
 				# Walls are many and heavy: kept in CLIFF_CHUNKS x CLIFF_CHUNKS groups per
 				# sector, so the ones off screen are culled.
-				var cell := map.sector_size / CLIFF_CHUNKS
+				var cell := map.chunk_size / CLIFF_CHUNKS
 				var chunk := clampi(int((f.y - rect.position.y) / cell), 0, CLIFF_CHUNKS - 1) * CLIFF_CHUNKS \
 					+ clampi(int((f.x - rect.position.x) / cell), 0, CLIFF_CHUNKS - 1)
 				var key := "%s#%d@%d" % [kind, pick, chunk]
@@ -333,7 +333,7 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 	var water_types := PackedColorArray()
 	if water:
 		water_types.resize((WATER_GRID + 1) * (WATER_GRID + 1))
-		var cell := map.sector_size / WATER_GRID
+		var cell := map.chunk_size / WATER_GRID
 		for j in WATER_GRID + 1:
 			for i in WATER_GRID + 1:
 				var wb := map.biome_at(Vector3(rect.position.x + i * cell, 0, rect.position.y + j * cell))
@@ -535,12 +535,12 @@ static func _color(map: WorldMap, zones: ZoneMap, x: float, z: float, smp: Vecto
 static func build(data: Dictionary, world: WorldState, decor_colors: Dictionary) -> Node3D:
 	var root := Node3D.new()
 	var s: Vector2i = data["sector"]
-	root.name = "Sector_%s" % WorldMap.sector_name(s)
+	root.name = "Chunk_%d_%d" % [s.x, s.y]
 	if not data.has("verts"):
 		_mesh_arrays(data)
 	root.add_child(_terrain(data))
 	if data["water"]:
-		root.add_child(_water(world.map.sector_rect(s), data.get("water_types", PackedColorArray())))
+		root.add_child(_water(world.map.chunk_rect(s), data.get("water_types", PackedColorArray())))
 	var buffers: Dictionary = data.get("decor_buffers", {})
 	for part: String in buffers:
 		root.add_child(_multimesh(part.get_slice("@", 0), buffers[part], decor_colors)) # "kind#variant@chunk"
@@ -1016,7 +1016,7 @@ static func _near_road_bend(roads: Array[PackedVector2Array], q: Vector2, r: flo
 static func ruin_site(map: WorldMap, s: Vector2i, seed_value: int) -> Vector3:
 	if ruin_sites.is_empty():
 		return Vector3.INF
-	var rect := map.sector_rect(s)
+	var rect := map.chunk_rect(s)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([seed_value, "ruins", s.x, s.y])
 	var centre := rect.get_center()

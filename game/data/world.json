@@ -1,13 +1,15 @@
 {
- "sector_size": 160,
+ "sector_size": 320,
+ "_chunk_size": "Side (m) of a chunk: the piece of a sector that is built and streamed as one. Divides sector_size.",
+ "chunk_size": 160,
  "sectors": [
   8,
   8
  ],
  "_origin": "North-west corner (x, z) of the world; puts the first city in the middle of sector D4.",
  "origin": [
-  -560,
-  -590
+  -1120,
+  -1150
  ],
  "_map": "One letter per sector (biomes keys), row 0 = north (smallest z), column 0 = west.",
  "map": [
@@ -29,7 +31,7 @@
   "edge_bonus": 0.7
  },
  "_roads": "Polylines (x, z) kept free of water and mountains; lead to the sites of future cities.",
- "roads": [[[0, 4], [6, 40], [-30, 150], [-70, 300], [-50, 460], [-80, 600]], [[34, -30], [90, -60], [170, -180], [260, -300], [330, -420]], [[-34, -30], [-100, -20], [-200, 30], [-320, 40], [-426, 76]], [[6, 40], [110, 70], [240, 120], [400, 110], [526, 146]]],
+ "roads": [[[0, 4], [6, 40], [-60, 330], [-140, 630], [-100, 950], [-160, 1230]], [[34, -30], [180, -90], [340, -330], [520, -570], [660, -844]], [[-34, -30], [-200, -10], [-400, 90], [-640, 110], [-886, 182]], [[6, 40], [220, 170], [480, 270], [800, 250], [1086, 322]]],
  "noise": {
   "terrace_frequency": 0.008,
   "ramp_frequency": 0.045,
@@ -75,8 +77,8 @@
  },
  "camps": {
   "per_sector": [
-   3,
-   5
+   6,
+   10
   ],
   "min_city_distance": 90,
   "count": [
@@ -99,7 +101,7 @@
    "hills": 0.5,
    "mountains": 0.0,
    "water": 0.3,
-   "density": 120,
+   "density": 240,
    "tier_bonus": -0.3,
    "nodes": {
     "tree": 0.433,
@@ -138,7 +140,7 @@
    "hills": 0.6,
    "mountains": 0.0,
    "water": 0.22,
-   "density": 208,
+   "density": 416,
    "tier_bonus": 0.0,
    "nodes": {
     "tree": 0.75,
@@ -183,7 +185,7 @@
    "hills": 0.7,
    "mountains": 0.34,
    "water": 0.0,
-   "density": 110,
+   "density": 220,
    "tier_bonus": 0.4,
    "nodes": {
     "tree": 0.14,
@@ -222,7 +224,7 @@
    "hills": 0.6,
    "mountains": 0.4,
    "water": 0.21,
-   "density": 111,
+   "density": 222,
    "tier_bonus": 0.8,
    "nodes": {
     "tree": 0.27,
@@ -257,7 +259,7 @@
    "hills": 0.3,
    "mountains": 0.0,
    "water": 0.5,
-   "density": 111,
+   "density": 222,
    "tier_bonus": 0.4,
    "nodes": {
     "tree": 0.45,
@@ -299,7 +301,7 @@
    "hills": 0.6,
    "mountains": 0.24,
    "water": 0.19,
-   "density": 75,
+   "density": 150,
    "tier_bonus": 0.4,
    "nodes": {
     "tree": 0.08,

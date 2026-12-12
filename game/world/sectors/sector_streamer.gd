@@ -90,22 +90,22 @@ func _timed_process(delta: float) -> void:
 
 func _wanted(pos: Vector3) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
-	var c := world.map.sector_at(pos)
+	var c := world.map.chunk_at(pos)
 	for dy in range(-1, 2):
 		for dx in range(-1, 2):
 			var s := c + Vector2i(dx, dy)
-			if s.x < 0 or s.y < 0 or s.x >= world.map.sectors.x or s.y >= world.map.sectors.y:
+			if s.x < 0 or s.y < 0 or s.x >= world.map.chunks.x or s.y >= world.map.chunks.y:
 				continue
 			if _is_near(s, pos, LOAD_DIST):
 				out.append(s)
 	out.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
-		return world.map.sector_rect(a).get_center().distance_to(Vector2(pos.x, pos.z)) \
-			< world.map.sector_rect(b).get_center().distance_to(Vector2(pos.x, pos.z)))
+		return world.map.chunk_rect(a).get_center().distance_to(Vector2(pos.x, pos.z)) \
+			< world.map.chunk_rect(b).get_center().distance_to(Vector2(pos.x, pos.z)))
 	return out
 
 
 func _is_near(s: Vector2i, pos: Vector3, dist: float) -> bool:
-	var r := world.map.sector_rect(s)
+	var r := world.map.chunk_rect(s)
 	var p := Vector2(pos.x, pos.z)
 	var q := Vector2(clampf(p.x, r.position.x, r.end.x), clampf(p.y, r.position.y, r.end.y))
 	return p.distance_to(q) <= dist
@@ -148,12 +148,12 @@ func _add_pending_views(budget: int) -> void:
 	var pos := focus.global_position if focus else Vector3.ZERO
 	var order: Array = _pending_views.keys()
 	order.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
-		return world.map.sector_rect(a).get_center().distance_to(Vector2(pos.x, pos.z)) \
-			< world.map.sector_rect(b).get_center().distance_to(Vector2(pos.x, pos.z)))
+		return world.map.chunk_rect(a).get_center().distance_to(Vector2(pos.x, pos.z)) \
+			< world.map.chunk_rect(b).get_center().distance_to(Vector2(pos.x, pos.z)))
 	for s: Vector2i in order:
 		if budget <= 0:
 			return
-		var uids: PackedStringArray = world.sector_nodes.get(s, PackedStringArray())
+		var uids: PackedStringArray = world.chunk_nodes.get(s, PackedStringArray())
 		var from: int = _pending_views[s]
 		var next := SectorBuilder.add_node_views(loaded[s], world, uids, from, budget)
 		budget -= next - from

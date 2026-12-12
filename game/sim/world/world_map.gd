@@ -17,6 +17,10 @@ const ROAD_REACH := 24.0
 var data: GameData
 var cfg: Dictionary
 var sector_size: float = 160.0
+## A sector is built and streamed in square chunks of this side (m).
+var chunk_size: float = 160.0
+## Chunks across the whole world.
+var chunks := Vector2i.ZERO
 var sectors := Vector2i(8, 8)
 ## World rectangle on the ground (x, z): origin = north-west corner.
 var bounds := Rect2(-640, -640, 1280, 1280)
@@ -75,6 +79,8 @@ func _init(game_data: GameData, world_seed: int = 1) -> void:
 	sector_size = float(cfg.get("sector_size", 160.0))
 	var s: Array = cfg.get("sectors", [8, 8])
 	sectors = Vector2i(int(s[0]), int(s[1]))
+	chunk_size = float(cfg.get("chunk_size", sector_size))
+	chunks = sectors * roundi(sector_size / chunk_size)
 	var w := sectors.x * sector_size
 	var h := sectors.y * sector_size
 	var o: Array = cfg.get("origin", [-w / 2.0, -h / 2.0])
@@ -157,6 +163,21 @@ func sector_at(pos: Vector3) -> Vector2i:
 ## Ground rectangle (x, z) of a sector.
 func sector_rect(s: Vector2i) -> Rect2:
 	return Rect2(bounds.position + Vector2(s) * sector_size, Vector2(sector_size, sector_size))
+
+
+## The chunk (unit of building and streaming the terrain) a point lies in.
+func chunk_at(pos: Vector3) -> Vector2i:
+	return Vector2i(clampi(floori((pos.x - bounds.position.x) / chunk_size), 0, chunks.x - 1),
+		clampi(floori((pos.z - bounds.position.y) / chunk_size), 0, chunks.y - 1))
+
+
+## The sector a chunk belongs to.
+func sector_of_chunk(c: Vector2i) -> Vector2i:
+	return sector_at(Vector3(bounds.position.x + (c.x + 0.5) * chunk_size, 0, bounds.position.y + (c.y + 0.5) * chunk_size))
+
+
+func chunk_rect(c: Vector2i) -> Rect2:
+	return Rect2(bounds.position + Vector2(c) * chunk_size, Vector2(chunk_size, chunk_size))
 
 
 ## Short sector name for the map and HUD: column letter + row number ("E4").

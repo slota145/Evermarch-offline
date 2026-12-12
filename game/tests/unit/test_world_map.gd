@@ -17,8 +17,11 @@ func _generated(seed_value: int = 3) -> WorldState:
 func test_sectors_names_and_biomes() -> void:
 	var m := WorldMap.new(gd, 1)
 	assert_eq(m.sectors, Vector2i(8, 8))
-	assert_eq(m.bounds, Rect2(-560, -590, 1280, 1280))
 	var home: CityDef = gd.cities[&"dawnhold"]
+	var home_pos := home.center
+	assert_eq(m.bounds, Rect2(-1120, -1150, 2560, 2560))
+	assert_eq(m.chunks, Vector2i(16, 16), "a sector is 2 x 2 chunks")
+	assert_eq(m.sector_of_chunk(m.chunk_at(home_pos)), Vector2i(3, 3))
 	assert_eq(m.sector_at(home.center), Vector2i(3, 3), "the town sits in the middle of its sector")
 	assert_eq(m.sector_rect(Vector2i(3, 3)).get_center(), Vector2(home.center.x, home.center.z))
 	assert_eq(WorldMap.sector_name(Vector2i(3, 3)), "D4")
@@ -130,8 +133,8 @@ func test_terrain_is_deterministic_and_flat_in_town() -> void:
 	var home: CityDef = gd.cities[&"dawnhold"]
 	assert_almost_eq(a.height_at(home.center.x + 5, home.center.z), 0.0, 1e-4, "town is flat")
 	assert_true(a.is_walkable(WorldState.SPAWN))
-	assert_false(a.is_walkable(Vector3(-557, 0, 0)), "mountains rim the world")
-	assert_false(a.is_walkable(Vector3(800, 0, 0)), "outside")
+	assert_false(a.is_walkable(Vector3(-1117, 0, 0)), "mountains rim the world")
+	assert_false(a.is_walkable(Vector3(1600, 0, 0)), "outside")
 
 
 func test_route_goes_around_water_and_through_the_gate() -> void:
@@ -172,6 +175,7 @@ func test_world_gen_places_nodes_by_biome_and_distance() -> void:
 	var w := _generated()
 	assert_true(w.nodes.size() > 1200, "nodes: %d" % w.nodes.size())
 	assert_eq(w.sector_nodes.size(), 64)
+	assert_eq(w.chunk_nodes.size(), 256, "every chunk lists its nodes")
 	var near_tiers := 0.0
 	var near := 0
 	var far_tiers := 0.0

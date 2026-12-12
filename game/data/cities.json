@@ -22,12 +22,12 @@
   "layout": "standard",
   "layout_turn": 0,
   "gather_distance": [
-   80,
-   200,
-   330,
-   450,
-   560,
-   680
+   160,
+   400,
+   660,
+   900,
+   1120,
+   1360
   ],
   "demand_price": 0.95,
   "demand_per_day": {
@@ -256,18 +256,18 @@
    "fiber_t6": 1.1
   },
   "center": [
-   -460,
-   76
+   -920,
+   182
   ],
   "layout": "standard",
   "layout_turn": 1,
   "gather_distance": [
-   80,
-   200,
-   330,
-   450,
-   560,
-   680
+   160,
+   400,
+   660,
+   900,
+   1120,
+   1360
   ],
   "demand_price": 0.95,
   "demand_per_day": {
@@ -477,18 +477,18 @@
    "herb_t6": 1.2
   },
   "center": [
-   330,
-   -454
+   660,
+   -878
   ],
   "layout": "standard",
   "layout_turn": 2,
   "gather_distance": [
-   80,
-   200,
-   330,
-   450,
-   560,
-   680
+   160,
+   400,
+   660,
+   900,
+   1120,
+   1360
   ],
   "demand_price": 0.95,
   "demand_per_day": {
@@ -692,18 +692,18 @@
    "block_t6": 1.1
   },
   "center": [
-   560,
-   146
+   1120,
+   322
   ],
   "layout": "standard",
   "layout_turn": 3,
   "gather_distance": [
-   80,
-   200,
-   330,
-   450,
-   560,
-   680
+   160,
+   400,
+   660,
+   900,
+   1120,
+   1360
   ],
   "demand_price": 0.95,
   "demand_per_day": {
