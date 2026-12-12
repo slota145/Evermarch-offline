@@ -268,6 +268,9 @@ C = zbliżenia. W T-pozie dłonie sąsiednich widoków zachodzą na siebie, wię
   `ragged`, `wave`, `lean`, `flare`), `plate`, `pauldron`, `rod`. Każda ma `name` = osobny węzeł w `.glb`; zestawy w `sets`.
   Klapę wiszącą na spódnicy zaczynaj niżej i dalej od ciała niż spódnica, inaczej chowa się pod nią.
 - Dłoń to rękawiczka (kość `fingers`) i kciuk (`thumb`); przy każdej zmianie kości `joints` dodaje pierścienie pod zgięcie.
+Stopy (D-329): `stance={"leg": dict(span, mid, foot)}` w klipach chodu i biegu; kości nóg muszą się nazywać `leg_upper/_lower/_foot`.
+Przy budowie czytaj wiersz „toe slides”: ma być poniżej 1 cm. Krótkie nogi = krótki cykl (krok nie dłuższy niż ok. 0,9 długości nogi),
+inaczej stopa nie sięga punktu. Gdy przypięta stopa wisi, zwykle noga w powietrzu ryje ziemię i baker podnosi całe ciało.
 Trójkąty (D-326): `trim` łączy płaskie sąsiednie ściany tej samej części, kości i koloru po pomalowaniu (10° = ok. 20% mniej bez
 zmiany sylwetki i ocen); podgląd głów (`--heads`) po cięciu pokazuje fałszywe kolce przy szyi, bo ucina duże trójkąty po środku.
 Ostrze w dłoni (D-324, uwaga autora): w pozie T ma leżeć płasko, krawędzią od barku, wtedy przy opuszczonej ręce patrzy w dół
@@ -281,6 +284,21 @@ wg `outfit` w `visuals.json` (nazwy węzłów = nazwy części z wielkiej litery
 Warianty ubioru i bronie (D-320): nowy element to wiersze w `gear` z własną nazwą (= węzeł w `.glb`) i wpis w `slots`;
 zestaw pokazowy bez arkusza ma klucz `None` w `sets` (tylko rysowany). Opaska `band` musi objąć co najmniej dwa
 pierścienie ręki (min. ok. 14 px), inaczej `tube` się wywraca. Kolce i zęby pod futrem/tkaniną giną: wysuń je przed warstwę.
+Człowiek i zbroje (gracz, D-331): arkusze zbroi z Gemini wychodzą w pozie A mimo prośby o T, więc mierz tylko arkusz ciała, a zbroje ustawiaj na jego wymiarach.
+Na ciele z włosami czaszkę wpisuj ręcznie (obrys minus ok. 4 px), włosy to `cowl`. Twarz człowieka: `by_hand` (oczy za małe na szukanie po kolorze).
+Hełm, kaptur, włosy: `cowl` z poziomami `(py, pół łuku, grubość)`; 180 = dookoła, mniej = otwarte z przodu. Skórę pod ubraniem wydziel (`under`), inaczej komplet przekracza budżet.
+Arkusz `--render` rób osobnym uruchomieniem, nie razem z `--anims`/`--movie` (zostaje po nich płaszczyzna w kadrze).
+Głowa człowieka (uwaga autora, D-332): szerokości bierz z łysej głowy na zbliżeniach jako udział wysokości głowy; stała szerokość do żuchwy daje „kwadratową” głowę. Naramienniki rób `shell` (kopuła nad barkiem, wyraźnie większa niż bark), nie płaskim `pauldron`.
+
+Twarz człowieka malowana ze zbliżenia (D-333): pełne rzutowanie kolorów psuje twarz (kontur szczęki ląduje na brodzie jako ciemne pasy, światło na czole robi biały pas). Maluj tylko cienie od brwi do ust (`paint_below`, `paint_light`, `paint_gain`) i zawsze porównaj głowę przed i po w powiększeniu. Grubość zbroi nad ciałem bierz z pomiaru istniejącego modelu (płyta 6–7 cm, skóra ok. 5 cm, naramiennik 8–12 cm nad barkiem), nie na oko.
+
+Zbroja na arkuszu w innej pozie niż model (D-335): uruchom `gen_humanoids.py ... --posed <katalog>` (wymaga `spec["posed"]`): dostajesz różnice w cm na część ciała, obrazek różnic i render w pozie. Naramiennik sztywno przypięty do ramienia po opuszczeniu ręki sterczy w górę: dawaj mu `ride` ok. 0,45 i sprawdzaj w pozie, nie tylko w T.
+
+Części narysowane osobno (D-336): `--posed` porównuje też hełm, rękawicę i but z arkuszem „same elementy” (tylko kształt, bo każda część ma własną skalę). Opaski na ręce (`band`) obejmują tylko istniejące pierścienie ręki: dwie sąsiednie opaski muszą zachodzić na wspólny pierścień, inaczej zostaje dziura; zbyt krótka opaska wywraca generator.
+
+Kształty zbroi do ponownego użycia (D-338): `visor`, `neck_guard`, `ear_flaps` w `gen_humanoids.py` zwracają części do `pieces`. Nowy kształt głowy oglądaj na `--heads` w osobnym przebiegu (razem z `--posed` render głów się nie robi). Płyta odsunięta od głowy wygląda jak osobna deseczka: nauszniki trzymaj 3–4 px od powierzchni głowy.
+
+Zwarta część z rysunkiem przodu i boku (hełm, kaptur, but; D-339): użyj `carved` zamiast składać ją z poziomów `cowl` – autor widzi stożki i doklejone płytki. Pilnuj `clear` (poniżej tej wysokości skorupa nie ustępuje ciału, inaczej wyciągnięte ręce i barki ją rozdmuchują) i tego, że nos nie jest powodem do poszerzenia. Liczbę trójkątów reguluje `tol` (px) i `cols`.
 
 ## 6. Po wszystkim
 

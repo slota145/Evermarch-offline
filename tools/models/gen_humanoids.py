@@ -40,6 +40,7 @@ import animal_ref  # noqa: E402
 import gen_animals as ga  # noqa: E402
 import animal_rig  # noqa: E402
 import humanoid_clips  # noqa: E402
+import humanoid_pose  # noqa: E402
 import humanoid_rig  # noqa: E402
 
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
@@ -47,6 +48,7 @@ OUT = ARGS[0] if ARGS and not ARGS[0].startswith("--") else "build/humanoids"
 RENDER = ARGS[ARGS.index("--render") + 1] if "--render" in ARGS else ""
 HEADS = ARGS[ARGS.index("--heads") + 1] if "--heads" in ARGS else ""
 COMPARE = ARGS[ARGS.index("--compare") + 1] if "--compare" in ARGS else ""
+POSED = ARGS[ARGS.index("--posed") + 1] if "--posed" in ARGS else ""  # folder: the sets laid over their own sheets, posed like them
 ONLY = ARGS[ARGS.index("--only") + 1].split(",") if "--only" in ARGS else []
 PLAIN = "--plain" in ARGS
 NO_TRIM = "--no-trim" in ARGS  # keep every triangle (to see what the trimming costs)
@@ -74,6 +76,8 @@ class Builder(ga.Builder):
         self.tagged = self.bm.faces.layers.int.new("tagged")  # index into self.tags: pieces of gear judged on their own
         self.tags = [""]
         self.tag_now = 0
+        self.ride = self.bm.faces.layers.float.new("ride")  # share of its limb's turn a plate follows (0 = all of it)
+        self.ride_now = 0.0
 
     def part(self, name):
         if name not in self.pieces:
@@ -86,6 +90,7 @@ class Builder(ga.Builder):
             f[self.piece] = self.now
             f[self.feature] = self.mark
             f[self.tagged] = self.tag_now
+            f[self.ride] = self.ride_now
 
 
 FEATURES = ["", "eye", "nose", "tusk", "mouth", "brow", "rim"]
@@ -324,31 +329,38 @@ def ring_points(st, angles, profile, grow):
     return out
 
 
-def drape(b, tops, lengths, colors, bone, rows=3, flare=0.0, wave=0.0, lean=0.0, thick=0.007, ring=False):
+def drape(b, tops, lengths, colors, bone, rows=3, flare=0.0, wave=0.0, lean=0.0, thick=0.007, ring=False, hem=None, bow=0.0, oval=1.0,
+          hem_size=None, edge=None):
     """Cloth hanging from a line on the body: tops = [(point, outward direction)] along its upper edge,
     lengths = how far each column hangs (uneven lengths are the ragged hem). Columns swing out and in by
     `wave` (folds, growing towards the hem), flare pushes the hem out (a skirt), lean pulls it in towards the
-    legs. A closed shell with an inner side, so it has a back from every view. colors: (ridge, valley)."""
+    legs. A closed shell with an inner side, so it has a back from every view. colors: (ridge, valley).
+    hem: the lowest row's colour (a trim), hem_size its share of the length; edge: the colour of the two end
+    columns (the trim of an opening). bow: the flare comes early (a mantle lying on the shoulders); oval: share
+    of the flare that goes to the front and back (a mantle reaches further over the shoulders than over the chest)."""
     cols = len(tops)
     outer, inner = [], []
     for i, ((p, d), length) in enumerate(zip(tops, lengths)):
         fold = wave if i % 2 else -wave
         oc, ic = [], []
+        wide = flare * (1.0 - (1.0 - oval) * abs(d.y))
         for j in range(rows + 1):
-            t = j / rows
-            q = p + d * ((flare + fold - lean) * t) - Vector((0, 0, length * t))
+            t = j / rows if hem is None or hem_size is None else 1.0 if j == rows else j / (rows - 1) * (1.0 - hem_size)
+            q = p + d * ((wide * (t ** (1.0 / (1.0 + bow))) + (fold - lean) * t)) - Vector((0, 0, length * t))
             oc.append(b.bm.verts.new(q))
             ic.append(b.bm.verts.new(q - d * (thick * (1 - 0.6 * t))))
         outer.append(oc)
         inner.append(ic)
-    groups = [[], []]
+    groups = [[], [], [], []]
     for i in range(cols if ring else cols - 1):
         k = (i + 1) % cols
-        g = groups[i % 2]
+        ends = edge is not None and not ring and i in (0, cols - 2)
         for j in range(rows):
+            g = groups[2] if hem is not None and j == rows - 1 else groups[3] if ends else groups[i % 2]
             g += [b.bm.faces.new((outer[i][j], outer[k][j], outer[k][j + 1])), b.bm.faces.new((outer[i][j], outer[k][j + 1], outer[i][j + 1])),
                   b.bm.faces.new((inner[i][j], inner[k][j + 1], inner[k][j])), b.bm.faces.new((inner[i][j], inner[i][j + 1], inner[k][j + 1]))]
         for j in (0, rows):
+            g = groups[2] if hem is not None and j == rows else groups[i % 2]
             g += [b.bm.faces.new((outer[i][j], inner[i][j], inner[k][j])), b.bm.faces.new((outer[i][j], inner[k][j], outer[k][j]))]
     if not ring:
         for i in (0, cols - 1):
@@ -356,6 +368,187 @@ def drape(b, tops, lengths, colors, bone, rows=3, flare=0.0, wave=0.0, lean=0.0,
                 groups[0] += [b.bm.faces.new((outer[i][j], outer[i][j + 1], inner[i][j + 1])), b.bm.faces.new((outer[i][j], inner[i][j + 1], inner[i][j]))]
     b._tag(groups[0], colors[0], bone)
     b._tag(groups[1], colors[1], bone)
+    if groups[2]:
+        b._tag(groups[2], hem, bone)
+    if groups[3]:
+        b._tag(groups[3], edge, bone)
+
+
+def cowl(b, stations, levels, cols, color, profile_of, centre=90.0, tip=None, sink=0.004, mirror=False):
+    """A shell over part of a skin's rings: hair, an open-faced helmet, a hood. levels = [(height in metres,
+    half arc in degrees, thickness in metres)] from the lowest up: at each height the shell covers the ring
+    from `centre` (90 = the back) that far to both sides (180 = all round). tip: the crown is closed by a
+    point that much above the last ring. The inner side lies `sink` under the skin, so nothing shows through."""
+    outer, inner, bones = [], [], []
+    for height, half, grow in levels:
+        st = cut(stations, height)
+        angles = [centre - half + 2 * half * i / (cols - 1) for i in range(cols)]
+        shape = profile_of.get(st["bone"]) if profile_of else None
+        outer.append([b.bm.verts.new(p) for p, _ in ring_points(st, angles, shape, grow)])
+        inner.append([b.bm.verts.new(p) for p, _ in ring_points(st, angles, shape, -sink)])
+        bones.append(st["bone"])
+    last = cut(stations, levels[-1][0])
+    for i in range(len(levels) - 1):
+        faces = []
+        for j in range(cols - 1):
+            for ring, flip in ((outer, False), (inner, True)):
+                quad = [ring[i][j], ring[i][j + 1], ring[i + 1][j + 1], ring[i + 1][j]]
+                quad = quad[::-1] if flip else quad
+                faces += [b.bm.faces.new((quad[0], quad[1], quad[2])), b.bm.faces.new((quad[0], quad[2], quad[3]))]
+        for j in (0, cols - 1):  # the two ends of the arc
+            faces += [b.bm.faces.new((outer[i][j], inner[i][j], inner[i + 1][j])), b.bm.faces.new((outer[i][j], inner[i + 1][j], outer[i + 1][j]))]
+        b._tag(faces, color, bones[i])
+    faces = []
+    for j in range(cols - 1):
+        faces += [b.bm.faces.new((outer[0][j], inner[0][j], inner[0][j + 1])), b.bm.faces.new((outer[0][j], inner[0][j + 1], outer[0][j + 1]))]
+        if tip is None:
+            faces += [b.bm.faces.new((outer[-1][j], inner[-1][j + 1], inner[-1][j])), b.bm.faces.new((outer[-1][j], outer[-1][j + 1], inner[-1][j + 1]))]
+    if tip is not None:
+        c = mid(last)
+        top, low = b.bm.verts.new(c + Vector((0, 0, tip))), b.bm.verts.new(c - Vector((0, 0, sink)))
+        for j in range(cols - 1):
+            faces += [b.bm.faces.new((top, outer[-1][j], outer[-1][j + 1])), b.bm.faces.new((low, inner[-1][j + 1], inner[-1][j]))]
+        faces += [b.bm.faces.new((top, low, outer[-1][0])), b.bm.faces.new((low, inner[-1][0], outer[-1][0])),
+                  b.bm.faces.new((top, outer[-1][-1], low)), b.bm.faces.new((low, outer[-1][-1], inner[-1][-1]))]
+    b._tag(faces, color, bones[-1])
+
+
+def shell(b, levels, arc, cols, thick, color, bone, mirror=False):
+    """A curved plate over a limb that runs sideways (a shoulder plate, a lame): levels = [(centre, radius up,
+    radius front-back)] along the limb, the plate covers the arc (from, to) in degrees around it: 0 = the
+    front, 90 = the top, 180 = the back. Open underneath, `thick` deep, closed all round."""
+    outer, inner = [], []
+    for c, ru, rf in levels:
+        ring_o, ring_i = [], []
+        for j in range(cols):
+            a = math.radians(arc[0] + (arc[1] - arc[0]) * j / (cols - 1))
+            d = Vector((0, -math.cos(a), math.sin(a)))
+            for ring, cut_ in ((ring_o, 0.0), (ring_i, thick)):
+                q = c + Vector((0, d.y * (rf - cut_), d.z * (ru - cut_)))
+                ring.append(b.bm.verts.new(Vector((-q.x, q.y, q.z)) if mirror else q))
+        outer.append(ring_o)
+        inner.append(ring_i)
+    faces = []
+    n = len(levels)
+    for i in range(n - 1):
+        for j in range(cols - 1):
+            for ring, flip in ((outer, False), (inner, True)):
+                quad = [ring[i][j], ring[i][j + 1], ring[i + 1][j + 1], ring[i + 1][j]]
+                quad = quad[::-1] if flip else quad
+                faces += [b.bm.faces.new((quad[0], quad[1], quad[2])), b.bm.faces.new((quad[0], quad[2], quad[3]))]
+        for j in (0, cols - 1):
+            faces += [b.bm.faces.new((outer[i][j], inner[i][j], inner[i + 1][j])), b.bm.faces.new((outer[i][j], inner[i + 1][j], outer[i + 1][j]))]
+    for i in (0, n - 1):
+        for j in range(cols - 1):
+            faces += [b.bm.faces.new((outer[i][j], inner[i][j], inner[i][j + 1])), b.bm.faces.new((outer[i][j], inner[i][j + 1], outer[i][j + 1]))]
+    b._tag(faces, color, bone)
+
+
+def carved(b, front, side, z_top, z_low, y_back, colors, bones, tree, cols=12, power=2.3, tol=0.004, margin=0.012,
+           opening=None, split=None, thick=0.008, dense=64, clear=-1.0):
+    """A piece taken from its two drawings: front and side are masks of the piece drawn alone (each at its own
+    scale, the side one looking left). For every height the front drawing gives the width and the side one the
+    reach to the front and to the back, pixel by pixel; of the dense rings only those stay that the outline
+    needs (the rest lie within `tol` metres of a straight line between their neighbours). The piece stands
+    between z_top and z_low with its rearmost point at y_back, and never comes nearer than `margin` to what
+    `tree` holds (the head). opening: (z from, z to, half width) cut out of the front (a face looks out);
+    there the shell gets an inside. clear: only above this z does the piece make room (below a hood lies on the
+    shoulders, and outstretched arms are no reason to widen it). colors: (outside, edge, inside); bones: (upper, lower), split at z `split`."""
+    height = z_top - z_low
+
+    def spans(mask):
+        any_ = mask.any(axis=1)
+        first = np.where(any_, mask.argmax(axis=1), np.nan).astype(float)
+        last = np.where(any_, mask.shape[1] - 1 - mask[:, ::-1].argmax(axis=1), np.nan).astype(float)
+        rows = np.arange(len(first))
+        ok = np.isfinite(first)
+        return np.interp(rows, rows[ok], first[ok]), np.interp(rows, rows[ok], last[ok])
+
+    (ff, fl), (sf, sl) = spans(front), spans(side)
+    kf, ks = height / front.shape[0], height / side.shape[0]
+    levels = []
+    for i in range(dense + 1):
+        t = i / dense
+        rf, rs = min(front.shape[0] - 1, int(t * front.shape[0])), min(side.shape[0] - 1, int(t * side.shape[0]))
+        levels.append((t, (fl[rf] - ff[rf] + 1) / 2 * kf, y_back - (side.shape[1] - 1 - sf[rs]) * ks, y_back - (side.shape[1] - 1 - sl[rs]) * ks))
+    keep = [0, dense]
+
+    def worst(i0, i1):  # the level between two kept ones that a straight line misses most
+        out = (0.0, None)
+        for i in range(i0 + 1, i1):
+            u = (levels[i][0] - levels[i0][0]) / (levels[i1][0] - levels[i0][0])
+            miss = max(abs(levels[i][c] - (levels[i0][c] + (levels[i1][c] - levels[i0][c]) * u)) for c in (1, 2, 3))
+            out = max(out, (miss, i), key=lambda q: q[0])
+        return out
+    while True:
+        keep.sort()
+        miss, i = max((worst(a, c) for a, c in zip(keep, keep[1:])), key=lambda q: q[0])
+        if i is None or miss < tol:
+            break
+        keep.append(i)
+    rings, mids = [], []
+    for i in keep:
+        t, a, yf, yb = levels[i]
+        zz, cy, d = z_top - t * height, (yf + yb) / 2, (yb - yf) / 2
+        ring = []
+        axis = Vector((0, cy, zz))
+
+        def at(ang):
+            cx, sy = math.cos(ang), math.sin(ang)
+            return Vector((a * math.copysign(abs(cx) ** (2 / power), cx), cy + d * math.copysign(abs(sy) ** (2 / power), sy), zz))
+        for j in range(cols):
+            ang = -math.pi / 2 + 2 * math.pi * j / cols
+            p = at(ang)
+            grow = 1.0
+            for part in (-0.5, -0.25, 0.0, 0.25, 0.5):  # the head keeps its room, an ear between two corners too
+                out = at(ang + part * 2 * math.pi / cols) - axis
+                faces_out = opening and opening[1] <= zz <= opening[0] and out.y < 0 and abs(out.x) < 1.6 * opening[2]  # the nose is no reason
+                if tree and out.length > 1e-6 and zz > clear and not faces_out:
+                    hit = tree.ray_cast(axis + out.normalized() * 1.5, -out.normalized())[0]
+                    if hit:
+                        grow = max(grow, min(1.35, ((hit - axis).length + margin) / out.length))
+            ring.append(axis + (p - axis) * grow)
+        rings.append(ring)
+        mids.append((cy, zz))
+    verts = [[b.bm.verts.new(p) for p in ring] for ring in rings]
+    inner = [[b.bm.verts.new(p - (p - Vector((0, cy, zz))).normalized() * thick) for p in ring] for ring, (cy, zz) in zip(rings, mids)]
+    cut = set()
+    if opening:
+        for i in range(len(rings) - 1):
+            for j in range(cols):
+                c = (rings[i][j] + rings[i][(j + 1) % cols] + rings[i + 1][j] + rings[i + 1][(j + 1) % cols]) / 4
+                if opening[1] <= c.z <= opening[0] and abs(c.x) < opening[2] and c.y < (mids[i][0] + mids[i + 1][0]) / 2:
+                    cut.add((i, j))
+    groups = {}
+
+    def add(quad, color, bone, toward):  # a quad as two triangles that face `toward`
+        normal = (quad[1].co - quad[0].co).cross(quad[2].co - quad[0].co) + (quad[2].co - quad[0].co).cross(quad[3].co - quad[0].co)
+        if normal.dot(toward) < 0:
+            quad = quad[::-1]
+        groups.setdefault((colors.index(color), bone), []).extend([b.bm.faces.new((quad[0], quad[1], quad[2])), b.bm.faces.new((quad[0], quad[2], quad[3]))])
+    n = len(rings)
+    for i in range(n - 1):
+        bone = bones[0] if split is None or (mids[i][1] + mids[i + 1][1]) / 2 > split else bones[1]
+        axis = Vector((0, (mids[i][0] + mids[i + 1][0]) / 2, (mids[i][1] + mids[i + 1][1]) / 2))
+        for j in range(cols):
+            if (i, j) in cut:
+                continue
+            j1 = (j + 1) % cols
+            mid_q = (rings[i][j] + rings[i][j1] + rings[i + 1][j1] + rings[i + 1][j]) / 4
+            sides = (((i, j), (i, j1), (i - 1, j)), ((i + 1, j), (i + 1, j1), (i + 1, j)), ((i, j1), (i + 1, j1), (i, j1)), ((i, j), (i + 1, j), (i, (j - 1) % cols)))
+            edge = i == n - 2 or any(other in cut for _, _, other in sides)
+            add((verts[i][j], verts[i][j1], verts[i + 1][j1], verts[i + 1][j]), colors[1] if edge else colors[0], bone, mid_q - axis)
+            if opening and mids[i + 1][1] <= opening[0]:  # seen from inside through the opening and from below
+                add((inner[i][j], inner[i][j1], inner[i + 1][j1], inner[i + 1][j]), colors[2], bone, axis - mid_q)
+                for (ia, ja), (ib, jb), other in sides:  # the shell's thickness where it ends
+                    if other in cut or (other[0] == i + 1 and i + 1 == n - 1):
+                        add((verts[ia][ja], verts[ib][jb], inner[ib][jb], inner[ia][ja]), colors[1], bone, (rings[ia][ja] + rings[ib][jb]) / 2 - mid_q)
+    top = b.bm.verts.new(Vector((0, mids[0][0], rings[0][0].z)))
+    cap = [b.bm.faces.new((top, verts[0][j], verts[0][(j + 1) % cols])) for j in range(cols)]
+    groups.setdefault((0, bones[0]), []).extend(cap)
+    for (ci, bone), faces in groups.items():
+        b._tag(faces, colors[ci], bone)
+    return len(keep)
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -414,6 +607,14 @@ def measure_face(spec, refs, sheet, images):
     ref = refs.get("b")
     if not ref:
         return out, "face: hand numbers"
+    if "pupil" in face:
+        out["pupil"] = tuple(v * k for v in face["pupil"])
+    if face.get("by_hand"):  # features too small to find by colour (a human's eyes): only the side outline is read
+        big = images.get("c")
+        if big is not None and "c_eyes" in face:  # where the close-up's eyes are: the face is painted from it
+            (ax, ay), (bx, by) = face["c_eyes"]
+            out["judge"] = {"img": big, "origin": ((ax + bx) / 2, (ay + by) / 2), "s": 2 * out["eye"][0] / (bx - ax), "zero": out["eye"][1]}
+        return out, "face: hand numbers, %s read from sheet B" % ", ".join(outline_of(spec, ref, sheet, out, z))
     found = []
     view = ref.views["front"]
     x0, y0 = ref.at("front", (0.0, 0.0, 0.0))
@@ -565,21 +766,9 @@ def measure_face(spec, refs, sheet, images):
         out["nose_rows"] = sorted((up(y), max(origin[0] - left, right - origin[0]) * s) for y, left, right in g["rows"])
         out["nose"] = (max(r[1] for r in out["nose_rows"]), up(g["y0"]), up(g["y1"]))
         found.append("nose")
-    # The nose's tip: the foremost point of the side silhouette between the eyes and the mouth.
+    found += outline_of(spec, ref, sheet, out, z)
     side = ref.views["side"]
-    rows = range(int(side.y1 - out["eye"][1] / side.mpp), int(side.y1 - out["tusk"][1] / side.mpp))
-    firsts = [(int(np.argmax(ref.mask[y, side.x0:side.x1])) + side.x0, y) for y in rows if ref.mask[y, side.x0:side.x1].any()]
-    if firsts:
-        x, y = min(firsts)
-        out["tip"] = (x / scale, y / scale)
-        found.append("nose tip")
-    # The face's front line: the foremost point of the side silhouette on every row of the face.
     top, low = (int(side.y1 - z(py) / side.mpp) for py in face["rows"])
-    line = [((side.y1 - y) * side.mpp, (int(np.argmax(ref.mask[y, side.x0:side.x1])) + side.x0 - spec["sheet"][0] * scale) * side.mpp)
-            for y in range(top, low) if ref.mask[y, side.x0:side.x1].any()]
-    if len(line) > 8:
-        out["profile"] = sorted(line)
-        found.append("profile")
     # A drooping nose: rows under the tip where background shows between the hanging tip and the face.
     hang, off = [], spec["sheet"][0] * scale
     for y in range(int(out["tip"][1] * scale), low):
@@ -600,6 +789,28 @@ def measure_face(spec, refs, sheet, images):
     out["judge"] = {"img": img, "box": box, "s": s, "origin": origin, "zero": zero, "eyes": eyes, "tusks": tusks, "nose": nose[0] if nose else None,
                     "brows": brows if out["brow"] else None}
     return out, "face: %s read from sheet %s" % (", ".join(found), name)
+
+
+def outline_of(spec, ref, sheet, out, z):
+    """The nose's tip and the face's front line from the side silhouette, written into `out`."""
+    found, face = [], spec["face"]
+    scale = ref.img.shape[1] / 2000.0
+    # The nose's tip: the foremost point of the side silhouette between the eyes and the mouth.
+    side = ref.views["side"]
+    rows = range(int(side.y1 - out["eye"][1] / side.mpp), int(side.y1 - out["tusk"][1] / side.mpp))
+    firsts = [(int(np.argmax(ref.mask[y, side.x0:side.x1])) + side.x0, y) for y in rows if ref.mask[y, side.x0:side.x1].any()]
+    if firsts:
+        x, y = min(firsts)
+        out["tip"] = (x / scale, y / scale)
+        found.append("nose tip")
+    # The face's front line: the foremost point of the side silhouette on every row of the face.
+    top, low = (int(side.y1 - z(py) / side.mpp) for py in face["rows"])
+    line = [((side.y1 - y) * side.mpp, (int(np.argmax(ref.mask[y, side.x0:side.x1])) + side.x0 - spec["sheet"][0] * scale) * side.mpp)
+            for y in range(top, low) if ref.mask[y, side.x0:side.x1].any()]
+    if len(line) > 8:
+        out["profile"] = sorted(line)
+        found.append("profile")
+    return found
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -699,7 +910,9 @@ def face_patch(b, tree, feat, style, pal, skin, k, x0):
             ax_ = abs(c.x)
             # the skin keeps one colour; the close-up paints only the shadows that make the face: around the eyes
             # and under the brows, and around the mouth
-            wanted = c.z > ez - 2.2 * bh or (abs(c.z - mouth + feat["mouth_drop"] * min(ax_, 1.15 * m_half) ** 2) < 5 * k and ax_ < 1.3 * m_half)
+            wanted = style.get("paint_all") or c.z > ez - 2.2 * bh or (abs(c.z - mouth + feat["mouth_drop"] * min(ax_, 1.15 * m_half) ** 2) < 5 * k and ax_ < 1.3 * m_half)
+            if "paint_below" in style and c.z < mouth - style["paint_below"] * k:  # the chin: the close-up's outline would land on it
+                wanted = False
             got = paint_at(c.x, c.z) if paint_at and wanted and n.y < -0.3 else None  # only what looks to the front is on the close-up
             other = paint_at(-c.x, c.z) if got is not None else None
             if got is None:
@@ -709,7 +922,9 @@ def face_patch(b, tree, feat, style, pal, skin, k, x0):
             rim = min(half - abs(c.x), c.z - z_low, z_top - c.z) / (6 * k)
             # a real shadow or light is taken over, a brush stroke's small change of tone is not (it would chequer the cells)
             strong = (max(abs(v) for v in got - own) - style.get("paint_from", 0.08)) / 0.10
-            return own.lerp(got, max(0.0, min(1.0, rim, strong)))
+            if "paint_light" in style:  # a painted highlight is a stripe on flat cells: shadows only, lights capped
+                got = Vector([min(g, o + style["paint_light"]) for g, o in zip(got, own)])
+            return own.lerp(got, max(0.0, min(style.get("paint_gain", 1.0), rim, strong)))
         return colour
 
     def relief(x, height, zone, w=None, mid=True, above=0.0, at=None):
@@ -830,7 +1045,7 @@ def face_patch(b, tree, feat, style, pal, skin, k, x0):
                 key = ("nose", 2)
             elif j == j_mouth - 1 and side >= 1:
                 key = ("mouth", 4)
-            elif j == j_brow - 1 and side in (1, 2):  # under the ridge, over the eye
+            elif (j == j_brow - 1 or (style.get("brow_fill") and j < j_brow and zs[j] > zc - band - 0.5 * k)) and side in (1, 2):  # under the ridge, over the eye
                 key = ("shade", 5)
             else:
                 key = (None, 0)
@@ -907,7 +1122,7 @@ def humanoid(spec, refs=None, images=None, adjust=None):
     def col(name):
         return pal[name] if isinstance(name, str) else name
 
-    skin = spec["skin"](pal, z, k)
+    skin = spec["skin"](pal, z, k, body_ref) if spec.get("skin_from_sheet") else spec["skin"](pal, z, k)
     shapes = spec["shapes"]
     gap = spec.get("joint", 5) * k
 
@@ -972,7 +1187,7 @@ def humanoid(spec, refs=None, images=None, adjust=None):
     feat["mouth_half"] = (line["half"] if line else feat["mouth_half"]) * adj["mouth"][1]
     feat["mouth_drop"] = line["drop"] if line else 0.0
     feat["nose_gain"], feat["profile_gain"] = adj["nose"], adj["profile"]
-    line = feat.get("brow") or {"z": feat["eye"][1] + style["brow_at"] * feat["eye"][3], "in": 0.0, "out": 0.0, "t": 0.9 * feat["eye"][3], "reach": 1.2 * feat["eye"][2]}
+    line = feat.get("brow") or {"z": feat["eye"][1] + style["brow_at"] * feat["eye"][3], "in": 0.0, "out": 0.0, "t": style["brow_t"] * k if "brow_t" in style else 0.9 * feat["eye"][3], "reach": 1.2 * feat["eye"][2]}
     feat["brow_line"] = dict(line, z=line["z"] + adj["brow"][0], t=max(1.7 * k, line["t"] * adj["brow"][1]))
     b.feat = feat
     surface = face_patch(b, tree, feat, style, pal, skin, k, x0)
@@ -1029,7 +1244,7 @@ def humanoid(spec, refs=None, images=None, adjust=None):
         b.mark = 0
 
     # Pieces: the bare body's own cloth, then the gear
-    skins = {"trunk": trunk, "leg": leg}
+    skins = {"trunk": trunk, "leg": leg, "foot": foot}
     read = 0
     tuned = (adjust or {}).get("gear", {})
     for piece in spec["bare"] + spec["gear"]:
@@ -1060,12 +1275,38 @@ def humanoid(spec, refs=None, images=None, adjust=None):
             for mirror, s in both:
                 read += layer(b, skins[piece["on"]], lo, hi, piece["grow"], col(piece["color"]), gear_ref if piece.get("read") else None,
                               flare=piece.get("flare", 0.0), lift=piece.get("lift", 0.0), hw=piece["hw"] * k if "hw" in piece else None,
-                              cap=piece.get("cap", 0.05), n=12 if piece["on"] == "trunk" else 10, mirror=mirror, suffix=s,
+                              cap=piece.get("cap", 0.05), n=12 if piece["on"] == "trunk" else 8 if piece["on"] == "foot" else 10, mirror=mirror, suffix=s,
                               profiles=shapes if piece["on"] == "trunk" else None)
-        elif kind == "band":  # over the arm between two sideways distances
+        elif kind == "band":  # over the arm between two sideways distances; grow (a, b): wider towards the hand (a sleeve)
             rings = [x for x in arm if piece["lat"][0] * k <= x["c"].x <= piece["lat"][1] * k]
+            grow = piece["grow"]
+            if isinstance(grow, tuple):
+                span = max(1e-6, rings[-1]["c"].x - rings[0]["c"].x)
+                wide = [(grow[0] + (grow[1] - grow[0]) * (x["c"].x - rings[0]["c"].x) / span) * k for x in rings]
+                rings = [dict(x, ru=x["ru"] + g, rd=x["rd"] + g * piece.get("hang", 1.0), ry=x["ry"] + g) for x, g in zip(rings, wide)]
+                grow = 0.0
             for mirror, s in both:
-                tube(b, rings, col(piece["color"]), s, n=8, mirror=mirror, cap=0.05, grow=piece["grow"] * k)
+                tube(b, rings, col(piece["color"]), s, n=8, mirror=mirror, cap=piece.get("cap", 0.05), grow=grow * k)
+        elif kind == "shell":  # levels: [(sideways px, py, radius up px, radius front-back px)] around the column `px` of the side view
+            b.ride_now = piece.get("ride", 0.0)  # a shoulder plate rides the shoulder: it takes this share of the arm's turn
+            for mirror, s in both:
+                shell(b, [(P(piece["px"], py, lat), ru * k, rf * k) for lat, py, ru, rf in piece["levels"]], piece.get("arc", (-30, 210)), piece.get("cols", 7),
+                      piece.get("thick", 3) * k, col(piece["color"]), piece["bone"] + s, mirror=mirror)
+            b.ride_now = 0.0
+        elif kind == "carved":  # the piece's own two drawings give its shape (see carved)
+            where = os.path.join(ROOT, piece["sheet"])
+            lo_open = piece.get("opening")
+            kept = carved(b, humanoid_pose.drawing(where, piece["front"]), humanoid_pose.drawing(where, piece["side"]), z(piece["py"][0]), z(piece["py"][1]),
+                          (piece["back"] - x0) * k, [col(c) for c in piece["colors"]], piece["bones"], tree, cols=piece.get("cols", 12),
+                          power=piece.get("power", 2.3), tol=piece.get("tol", 1.5) * k, margin=piece.get("margin", 4) * k,
+                          opening=(z(lo_open[0]), z(lo_open[1]), lo_open[2] * k) if lo_open else None,
+                          split=z(piece["split"]) if "split" in piece else None, thick=piece.get("thick", 3) * k,
+                          clear=z(piece["clear"]) if "clear" in piece else -1.0)
+            b.notes.append("%s: carved from its drawings, %d rings kept" % (piece["name"], kept))
+        elif kind == "cowl":  # levels: [(py, half arc in degrees, thickness px)] from the lowest up
+            levels = [(z(py), half, grow * k) for py, half, grow in piece["levels"]]
+            cowl(b, skins[piece["on"]], levels, piece.get("cols", 12), col(piece["color"]), shapes if piece["on"] == "trunk" else None,
+                 centre=piece.get("centre", 90.0), tip=piece["tip"] * k if "tip" in piece else None)
         elif kind == "drape":
             st = cut(trunk, z(piece["py"]))
             centre, half = piece.get("arc", (0, 180))
@@ -1080,7 +1321,9 @@ def humanoid(spec, refs=None, images=None, adjust=None):
                 torn = 1 - piece.get("ragged", 0.0) * (b.rng.random() if i % 2 else 0.25 * b.rng.random())
                 lengths.append(piece["length"] * k * shape * torn)
             drape(b, tops, lengths, (col(piece["color"]), col(piece["fold"])), piece.get("bone", "hips"), rows=piece.get("rows", 3), flare=piece.get("flare", 0.0),
-                  wave=piece.get("wave", 0.0), lean=piece.get("lean", 0.0), ring=ring)
+                  wave=piece.get("wave", 0.0), lean=piece.get("lean", 0.0), ring=ring, hem=col(piece["hem"]) if "hem" in piece else None,
+                  bow=piece.get("bow", 0.0), oval=piece.get("oval", 1.0), hem_size=piece.get("hem_size"),
+                  edge=col(piece["edge"]) if "edge" in piece else None)
         elif kind == "plate":
             pts = piece["pts"]
             if piece["face"] == "side":  # points in side-view pixels, on the body's side
@@ -1113,6 +1356,12 @@ def humanoid(spec, refs=None, images=None, adjust=None):
                 half = normal * (piece["thick"] * k / 2)
                 plate(b, [q + half for q in pts], -2 * half, col(piece["color"]), piece["bone"] + (s if piece["bone"] + s in ga.BONES else ""))
     b.tag_now = 0
+    if spec.get("under"):  # what clothes cover is a piece of its own: the game hides it under them
+        b.part(spec["under"]["name"])
+        hidden = {i for i, n in enumerate(ga.BONES) if (n[:-2] if n.endswith(("_l", "_r")) else n) in spec["under"]["bones"]}
+        for f in b.bm.faces:
+            if f[b.piece] == 0 and f[b.bone] in hidden:
+                f[b.piece] = b.now
     b.notes.append("gear: %d thicknesses read from the dressed sheet" % read)
     b.notes.append("pieces: " + ", ".join(b.pieces))
     return b
@@ -1766,7 +2015,292 @@ def goblin_spec():
     }
 
 
-HUMANOIDS = {"goblin": goblin_spec}
+# ---------------------------------------------------------------------------------------------------------
+# Shapes of armour: each returns pieces for a spec's "pieces" list. Points are side-view pixels (px to the
+# front is smaller), heights py and sideways px, like everything else in a spec.
+
+def visor(name, color, top, low, point, half, front, thick=4, bone="head"):
+    """A helmet's pointed front plate: two flat halves meeting in a ridge on the middle line. top, low: py of its
+    upper edge and of its lower edge at the sides; point: py the ridge reaches down to; half: sideways reach;
+    front: px of the ridge at the top, of its point (further forward: a beak) and of the side edge."""
+    return [{"name": name, "kind": "slab", "pts": [(front[0], top, 0), (front[2], top, half), (front[2] - 2, low, half + 2), (front[1], point, 0)],
+             "thick": thick, "color": color, "bone": bone, "mirror": True}]
+
+
+def ear_flaps(name, color, top, low, span, side, thick=4, bone="head"):
+    """A cap's flaps hanging straight down over the ears: span = (px front, px back), side = sideways px at the
+    top and at the bottom (they hang from the cap, they do not follow the neck)."""
+    return [{"name": name, "kind": "slab", "pts": [(span[0], top, side[0]), (span[1], top, side[0]), (span[1] - 3, low - 5, side[1]), (span[0] + 4, low, side[1])],
+             "thick": thick, "color": color, "bone": bone, "mirror": True}]
+
+
+def neck_guard(name, color, top, low, back, half, thick=4, bone="head"):
+    """A helmet's tail: a plate sweeping out and down from the back of the skull. top, low: py; back = (px at the
+    top, px at the lower edge); half = sideways reach at the top and at the lower edge. Three facets a side."""
+    (pa, pb), (ha, hb) = back, half
+    return [{"name": name, "kind": "slab", "pts": [(pa, top, 0), (pa - 6, top, 0.6 * ha), (pb - 8, low, 0.6 * hb), (pb, low, 0)],
+             "thick": thick, "color": color, "bone": bone, "mirror": True},
+            {"name": name, "kind": "slab", "pts": [(pa - 6, top, 0.6 * ha), (pa - 24, top - 2, ha), (pb - 30, low - 4, hb), (pb - 8, low, 0.6 * hb)],
+             "thick": thick, "color": color, "bone": bone, "mirror": True}]
+
+
+def player_spec():
+    """The player's hero (ref_humanoid_gracz_b / _c.jpg) and three sets of armour, a piece for each of the game's
+    slots (head, chest, hands, feet). The dressed sheets (ref_humanoid_gracz_a_*.jpg, _d_*.jpg) stand with
+    lowered arms, so nothing is measured on them: the pieces are set by eye on the body's own numbers."""
+    def skin(pal, z, k, ref=None):
+        """The sheet's own painting (muscles, shadows) where a face looks at the front or the back view; both
+        halves of the body take the mean of the two sides, so the sheet's light from one side does not show.
+        A reading far from skin (an outline, the shorts, hair, the background) is not taken."""
+        def plain(c, n):
+            return pal["skin_light"] if n.z > 0.55 else pal["skin_dark"] if n.z < -0.45 else pal["skin"]
+        if ref is None:
+            return plain
+        f = ref.img.shape[1] / 2000.0
+        r = max(1, int(round(2.5 * f)))
+
+        def read(view, c):
+            x, y, _ = ref.views[view].px(np.array([tuple(c)], dtype=np.float64))
+            xi, yi = int(round(float(x[0]))), int(round(float(y[0])))
+            if not (r <= xi < ref.img.shape[1] - r and r <= yi < ref.img.shape[0] - r) or not ref.mask[yi - r:yi + r + 1, xi - r:xi + r + 1].all():
+                return None
+            got = Vector(np.median(ref.img[yi - r:yi + r + 1, xi - r:xi + r + 1, :3].reshape(-1, 3), axis=0))
+            return got if max(abs(v) for v in got - pal["skin"]) < 0.2 else None
+
+        def colour(c, n):
+            own = plain(c, n)
+            view = "front" if n.y < -0.4 else "back" if n.y > 0.4 else None
+            if view is None or c.z > z(200):  # the head has its own painting
+                return own
+            got = [v for v in (read(view, c), read(view, Vector((-c.x, c.y, c.z)))) if v is not None]
+            if not got:
+                return own
+            return own.lerp(sum(got, Vector((0, 0, 0))) / len(got), min(1.0, (abs(n.y) - 0.4) / 0.25))
+        return colour
+
+    def strap(py, bone):
+        return [{"name": "chest_leather", "kind": "rod", "pts": [(-21, py, 10, 3.2), (21, py, 10, 3.2)], "color": "leather_dark", "bone": bone},
+                {"name": "chest_leather", "kind": "plate", "face": "front", "pts": [(-7, py - 7), (7, py - 7), (7, py + 7), (-7, py + 7)], "out": 12, "thick": 3,
+                 "color": "iron", "bone": bone}]
+
+    thumb = [(742, 247, 245), (728, 252, 258), (718, 257, 268)]
+    return {
+        "sheets": {"b": "concept-art/referencje/ref_humanoid_gracz_b.jpg", "c": "concept-art/referencje/ref_humanoid_gracz_c.jpg"},
+        "sheet": (750, 0.0026),  # 1.8 m tall
+        "ground": 782.0,
+        "columns": {"b": [(0, 670), (670, 830), (830, 1490), (1490, 2000)]},
+        "blank": {"b": [(1350, 330, 1490, 560)]},  # the top view's hand under the back view's
+        "head": ((690, 88), (800, 198)),
+        "pal": {
+            "skin": "dba47e", "skin_light": "e6b78e", "skin_dark": ("=skin", 0.86), "shade": "4a3024", "cheek": ("=skin", 1.04), "nose": "dfa880",
+            "mouth": "a9705a", "eye": "e6ddd0", "pupil": "4a2f1f", "tooth": "e6dcb8", "ear_in": ("=skin", 0.84),
+            "hair": "664630", "shorts": "645649", "cloth": "5a4c41", "iron": "6e6f72",
+            "leather": "88563a", "leather_dark": "6a4633", "leather_light": "a26c48", "glove": "70482f",
+            "steel": "98a0a4", "steel_light": "bcc3c6", "steel_dark": "6f767b", "strap": "785845",
+            "robe": "3f547a", "robe_light": "4c648c", "robe_dark": "344566", "sand": "c3ad89", "sand_dark": "a18e6d", "bronze": "b08a45",
+        },
+        "skin": skin, "skin_from_sheet": True,
+        "shapes": {"head": boxy(2.05), "chest": boxy(2.6), "spine": boxy(2.4), "hips": boxy(2.4)},
+        "spacing": {"hips": 17, "spine": 17, "chest": 17, "neck": 10, "head": 9, "leg_upper": 18, "leg_lower": 15, "foot": 14},
+        "tolerance": {"hips": 3.0, "spine": 3.0, "chest": 3.0, "neck": 2.5, "head": 2.0, "leg_upper": 3.0, "leg_lower": 2.5, "foot": 2.5},
+        "joint": 7,
+        # Hips to the top of the head: [px, py, half width, back, front, flags, bone]. The head is the bald skull
+        # (the sheet's outline minus the hair), by hand.
+        "trunk": [
+            [746, 486, 50, 30, 30, "", "hips"],
+            [748, 462, 74, 44, 44, "tbx", "hips"],
+            [748, 430, 70, 49, 49, "tbx", "hips"],
+            [743, 395, 63, 45, 45, "tbx", "spine"],
+            [741, 360, 58, 41, 41, "tbx", "spine"],
+            [743, 330, 60, 44, 44, "tbx", "spine"],
+            [747, 300, 71, 50, 50, "tbx", "chest"],
+            [752, 272, 78, 52, 51, "tb", "chest"],
+            [757, 246, 76, 44, 42, "", "chest"],
+            [760, 224, 56, 33, 30, "", "chest"],
+            [759, 212, 30, 29, 28, "", "neck"],
+            [757, 200, 27, 27, 27, "tb", "neck"],
+            [744, 193, 11, 30, 33, "", "head"],
+            [742, 186, 19, 35, 36, "", "head"],
+            [741, 176, 26, 36, 38, "", "head"],
+            [740, 164, 29, 37, 39, "", "head"],
+            [741.5, 152, 30, 41, 40.5, "", "head"],
+            [744.5, 140, 30.5, 42, 42.5, "", "head"],
+            [745, 128, 30.5, 40.5, 41, "", "head"],
+            [745, 116, 28.5, 38.5, 39, "", "head"],
+            [744.5, 108, 25, 33, 33.5, "", "head"],
+            [745.5, 100, 17.5, 24, 23.5, "", "head"],
+            [746, 95.5, 9, 11, 11, "", "head"],
+        ],
+        # Hip to ankle: [px, py, half width, front, back, flags, bone, sideways]
+        "leg": [
+            [746, 466, 35, 36, 36, "", "leg_upper", 40],
+            [747, 540, 30, 32, 33, "tbx", "leg_upper", 45],
+            [749, 585, 24, 26, 26, "tbx", "leg_lower", 46],
+            [764, 632, 26, 26, 30, "tbx", "leg_lower", 51],
+            [766, 690, 19, 21, 21, "tbx", "leg_lower", 54],
+            [766, 735, 18, 20, 20, "tbx", "leg_lower", 55],
+            [766, 756, 18, 20, 20, "", "leg_lower", 55],
+        ],
+        # Heel to toes, one shape: [px, height above the ground, half width, up, down, flags, bone, sideways]
+        "foot": [
+            [789, 14, 14, 12, 14, "", "foot", 55],
+            [768, 22, 19, 22, 22, "", "foot", 55],
+            [740, 16, 21, 15, 16, "t", "foot", 57],
+            [712, 11, 23, 10, 11, "t", "foot", 60],
+            [692, 8, 22, 7, 8, "", "foot", 62],
+            [684, 7, 18, 5, 6, "", "foot", 62],
+        ],
+        # Shoulder to fingertips: [sideways px, py, side-view px, radius up, down, front-back, flags, bone]
+        "arm": [
+            [62, 243, 758, 26, 26, 24, "", "arm_upper"],
+            [89, 238, 758, 28, 27, 25, "", "arm_upper"],
+            [113, 243, 757, 22, 22, 21, "v", "arm_upper"],
+            [137, 243, 757, 19.5, 19.5, 19, "v", "arm_upper"],
+            [152, 243, 756, 18.5, 18.5, 18, "v", "arm_lower"],
+            [173, 243, 755, 23, 23, 20, "v", "arm_lower"],
+            [200, 242, 754, 18, 18, 16, "v", "arm_lower"],
+            [226, 242, 753, 12.5, 12.5, 14, "v", "arm_lower"],
+            [236, 243, 753, 9, 9, 16, "", "hand"],
+            [255, 244, 752, 8, 8, 20, "", "hand"],
+            [272, 245, 752, 7, 7, 20, "", "fingers"],
+            [295, 246, 752, 6, 6, 18, "", "fingers"],
+            [311, 247, 752, 4, 4, 12, "", "fingers"],
+        ],
+        "hand": {"thumb": [q + (r,) for q, r in zip(thumb, (7.0, 6.0, 4.5))]},
+        "ear": {"base": (753, 168, 28), "tip": (757, 141, 35), "facing": (1.0, -0.45, 0.0), "width": 13, "depth": 5,
+                "colors": {"back": "skin", "rim": "skin", "inside": "ear_in", "tip": "skin"},
+                "shape": [(0.0, 0.45), (0.2, 0.7), (0.5, 0.95), (0.8, 1.0), (1.0, 0.55)]},
+        "face": {
+            "by_hand": True, "tusks": False, "paint": True, "paint_all": True, "paint_from": 0.03, "brush": 2.5, "paint_below": 7, "paint_light": 0.03, "paint_gain": 0.8,
+            "c_eyes": ((192.5, 276.0), (305.0, 276.0)),  # the eyes' middles on the close-up (px of the 2000 px wide sheet C)
+            # pixels of the side sheet: eye (sideways, py, half width, half height), "tusk" places the mouth (its half width / 1.75,
+            # py of the line + 1.5), nose (half width, py of the bridge, py of its underside), its tip, the iris
+            "eye": (14.7, 147, 7.2, 2.7), "tusk": (6.9, 176.7, 174, 1.0), "nose": (7.2, 149, 167), "tip": (695, 165), "pupil": (0.0, 0.0, 2.5),
+            "slant": 0.0, "eye_size": 1.0, "lash": 0.7,
+            "half": 27, "rows": (126, 196), "step": 4.0, "brow": 2.0, "brow_at": 4.1, "brow_t": 4.7, "brow_fill": True, "cheek": 1.5, "merge": 10,
+            "profile": [(126, 704), (136, 701), (144, 703), (152, 700), (160, 696), (164, 694), (168, 697), (172, 702), (180, 704), (188, 705), (196, 708)],
+        },
+        "under": {"name": "skin", "bones": ["hips", "spine", "chest", "arm_upper", "arm_lower", "leg_upper", "leg_lower"]},
+        "bare": [
+            {"name": "shorts", "kind": "layer", "on": "trunk", "py": (494, 388), "grow": 0.007, "color": "shorts"},
+            {"name": "shorts", "kind": "layer", "on": "leg", "py": (508, 462), "grow": 0.008, "color": "shorts", "mirror": True},
+            {"name": "hair", "kind": "cowl", "on": "trunk", "cols": 13, "tip": 8, "color": "hair",
+             "levels": [(174, 46, 3), (160, 62, 3.5), (146, 70, 4), (141, 112, 4), (124, 118, 4.5), (119, 180, 5.5), (108, 180, 4.5), (98, 180, 4)]},
+        ],
+        "gear": [
+            # what is worn under every armour
+            {"name": "undercloth", "kind": "layer", "on": "trunk", "py": (480, 204), "grow": 0.005, "color": "cloth"},
+            {"name": "undercloth", "kind": "band", "lat": (60, 234), "grow": 1.8, "color": "cloth", "mirror": True},
+            {"name": "undercloth", "kind": "layer", "on": "leg", "py": (746, 466), "grow": 0.011, "color": "cloth", "mirror": True},
+            # --- leather
+            {"name": "head_leather", "kind": "cowl", "on": "trunk", "cols": 13, "tip": 10, "color": "leather",
+             "levels": [(184, 100, 12), (150, 104, 13), (134, 108, 13), (131, 180, 13), (112, 180, 12), (99, 180, 9)]},
+            {"name": "head_leather", "kind": "cowl", "on": "trunk", "cols": 13, "color": "leather_light", "levels": [(135, 180, 11), (124, 180, 11)]},
+            *ear_flaps("head_leather", "leather", 140, 192, (730, 784), (33.5, 34.5), thick=5),
+            {"name": "head_leather", "kind": "layer", "on": "trunk", "py": (124, 95), "grow": 0.025, "lift": 0.006, "hw": 4, "color": "leather_dark", "cap": 0.4},
+            {"name": "chest_leather", "kind": "layer", "on": "trunk", "py": (410, 218), "grow": 0.020, "color": "leather", "cap": 0.12},
+            {"name": "chest_leather", "kind": "layer", "on": "trunk", "py": (218, 201), "grow": 0.016, "color": "leather_dark"},
+            {"name": "chest_leather", "kind": "drape", "py": 404, "grow": 0.023, "arc": (90, 168), "cols": 12, "length": 98, "flare": 0.06, "wave": 0.004,
+             "rows": 3, "color": "leather", "fold": "leather_dark"},
+            {"name": "chest_leather", "kind": "layer", "on": "trunk", "py": (412, 394), "grow": 0.027, "color": "leather_dark"},
+            {"name": "chest_leather", "kind": "plate", "face": "front", "pts": [(-10, 392), (10, 392), (10, 414), (-10, 414)], "out": 13, "thick": 3,
+             "color": "iron", "bone": "spine"},
+            # shoulder caps: a stiff flap over the shoulder with a darker rolled edge
+            {"name": "chest_leather", "kind": "shell", "px": 757, "levels": [(54, 244, 24, 38), (72, 240, 31, 47), (100, 241, 32, 48), (126, 246, 27, 42)],
+             "arc": (-12, 192), "thick": 4, "ride": 0.45, "color": "leather_light", "bone": "arm_upper", "mirror": True},
+            {"name": "chest_leather", "kind": "shell", "px": 757, "levels": [(121, 245, 30, 45), (132, 248, 28, 43)],
+             "arc": (-14, 194), "thick": 4, "ride": 0.45, "color": "leather_dark", "bone": "arm_upper", "mirror": True},
+            {"name": "chest_leather", "kind": "band", "lat": (62, 128), "grow": 4.5, "color": "leather", "mirror": True},
+            {"name": "chest_leather", "kind": "band", "lat": (112, 130), "grow": 6.0, "color": "leather_dark", "mirror": True},
+        ] + strap(292, "chest") + strap(338, "spine") + [
+            {"name": "hands_leather", "kind": "band", "lat": (186, 313), "grow": 2.5, "color": "glove", "mirror": True, "cap": 0.6},
+            {"name": "hands_leather", "kind": "band", "lat": (186, 232), "grow": (10.0, 5.5), "color": "leather", "mirror": True},
+            {"name": "hands_leather", "kind": "band", "lat": (210, 232), "grow": 8.0, "color": "leather_dark", "mirror": True},
+            {"name": "hands_leather", "kind": "stick", "pts": [q + (r,) for q, r in zip(thumb, (9.5, 8.5, 7.0))], "color": "glove", "bone": "thumb", "mirror": True},
+            {"name": "feet_leather", "kind": "layer", "on": "leg", "py": (756, 612), "grow": 0.016, "color": "leather", "mirror": True},
+            {"name": "feet_leather", "kind": "layer", "on": "leg", "py": (634, 606), "grow": 0.031, "color": "leather_light", "mirror": True},
+            {"name": "feet_leather", "kind": "layer", "on": "foot", "py": (782, 730), "grow": 0.010, "color": "leather_dark", "mirror": True, "cap": 0.6},
+            # --- plate
+            {"name": "head_plate", "kind": "carved", "sheet": "concept-art/referencje/ref_humanoid_gracz_d_plyty.jpg", "front": ("top", 0), "side": ("top", 1),
+             "py": (84, 200), "back": 816, "colors": ("steel", "steel_light", "steel_dark"), "bones": ("head", "head"),
+             "opening": (140, 205, 23), "cols": 10, "tol": 3.0, "margin": 7, "clear": 196},
+            *visor("head_plate", "steel_light", 116, 136, 147, 33, (699, 692, 712)),
+            {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (392, 224), "grow": 0.032, "color": "steel", "cap": 0.12},
+            {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (224, 203), "grow": 0.018, "color": "steel_dark"},
+            {"name": "chest_plate", "kind": "rod", "pts": [(0, 252, 14, 3.5), (0, 305, 17, 5.5), (0, 380, 15, 3.5)], "color": "steel_light", "bone": "chest"},
+            {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (414, 396), "grow": 0.036, "color": "strap"},
+            {"name": "chest_plate", "kind": "plate", "face": "front", "pts": [(-9, 395), (9, 395), (9, 415), (-9, 415)], "out": 16, "thick": 3,
+             "color": "iron", "bone": "spine"},
+            {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (436, 412), "grow": 0.038, "color": "steel"},
+            {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (458, 432), "grow": 0.043, "color": "steel_dark"},
+            {"name": "chest_plate", "kind": "drape", "py": 452, "grow": 0.047, "arc": (90, 164), "cols": 13, "length": 46, "flare": 0.010, "rows": 1,
+             "color": "steel", "fold": "steel_dark"},
+            {"name": "chest_plate", "kind": "layer", "on": "trunk", "py": (392, 340), "grow": 0.036, "color": "steel_light"},
+            # shoulder plates: a big dome from the neck over the shoulder, a dark rim and two lames down the arm
+            {"name": "chest_plate", "kind": "shell", "px": 757, "levels": [(46, 246, 24, 38), (62, 240, 34, 52), (88, 240, 38, 57), (112, 244, 34, 52), (132, 250, 27, 42)],
+             "arc": (-28, 208), "thick": 4, "ride": 0.45, "cols": 6, "color": "steel_light", "bone": "arm_upper", "mirror": True},
+            {"name": "chest_plate", "kind": "shell", "px": 757, "levels": [(125, 246, 32, 47), (137, 251, 29, 44)],
+             "arc": (-30, 210), "thick": 4, "ride": 0.45, "cols": 4, "color": "steel_dark", "bone": "arm_upper", "mirror": True},
+            {"name": "chest_plate", "kind": "shell", "px": 757, "levels": [(132, 246, 34, 38), (150, 246, 30, 34)],
+             "arc": (-34, 214), "thick": 3, "cols": 5, "color": "steel", "ride": 0.7, "bone": "arm_upper", "mirror": True},
+            {"name": "chest_plate", "kind": "shell", "px": 757, "levels": [(146, 245, 30, 34), (162, 245, 27, 30)],
+             "arc": (-34, 214), "thick": 3, "cols": 5, "color": "steel_light", "bone": "arm_upper", "mirror": True},
+            {"name": "chest_plate", "kind": "band", "lat": (158, 176), "grow": 7.5, "color": "steel_dark", "mirror": True},
+            {"name": "hands_plate", "kind": "band", "lat": (184, 242), "grow": (8.5, 5.0), "color": "steel", "mirror": True},
+            {"name": "hands_plate", "kind": "band", "lat": (184, 204), "grow": 9.5, "color": "steel_dark", "mirror": True},
+            {"name": "hands_plate", "kind": "band", "lat": (224, 313), "grow": 3.2, "color": "steel_light", "mirror": True, "cap": 0.6},
+            {"name": "hands_plate", "kind": "stick", "pts": [q + (r,) for q, r in zip(thumb, (10.0, 9.0, 7.5))], "color": "steel", "bone": "thumb", "mirror": True},
+            {"name": "feet_plate", "kind": "layer", "on": "leg", "py": (756, 606), "grow": 0.012, "color": "steel", "mirror": True},
+            {"name": "feet_plate", "kind": "layer", "on": "leg", "py": (618, 556), "grow": 0.026, "color": "steel_light", "mirror": True, "cap": 0.25},
+            {"name": "feet_plate", "kind": "layer", "on": "foot", "py": (782, 730), "grow": 0.011, "color": "steel_dark", "mirror": True, "cap": 0.6},
+            # --- robe
+            {"name": "head_robe", "kind": "carved", "sheet": "concept-art/referencje/ref_humanoid_gracz_d_szata.jpg", "front": ("top", 0), "side": ("top", 1),
+             "py": (80, 266), "back": 824, "colors": ("robe_light", "sand", "robe_dark"), "bones": ("head", "chest"), "split": 205,
+             "opening": (124, 205, 25), "cols": 12, "tol": 3.0, "margin": 6, "clear": 196},
+            {"name": "chest_robe", "kind": "layer", "on": "trunk", "py": (480, 214), "grow": 0.019, "color": "robe", "cap": 0.1},
+            {"name": "chest_robe", "kind": "band", "lat": (62, 222), "grow": (4.0, 15.0), "hang": 1.6, "color": "robe", "mirror": True},
+            {"name": "chest_robe", "kind": "band", "lat": (203, 224), "grow": (15.5, 17.0), "hang": 1.55, "color": "sand", "mirror": True},
+            {"name": "chest_robe", "kind": "drape", "py": 406, "grow": 0.022, "arc": (90, 166), "cols": 18, "length": 226, "flare": 0.12, "oval": 0.55, "wave": 0.006,
+             "rows": 5, "color": "robe", "fold": "robe_dark", "hem": "sand", "hem_size": 0.09, "edge": "sand"},
+            {"name": "chest_robe", "kind": "layer", "on": "trunk", "py": (416, 386), "grow": 0.027, "color": "sand"},
+            {"name": "chest_robe", "kind": "plate", "face": "front", "pts": [(-8, 394), (0, 389), (8, 394), (8, 406), (0, 411), (-8, 406)], "out": 13, "thick": 3,
+             "color": "bronze", "bone": "spine"},
+            {"name": "chest_robe", "kind": "plate", "face": "front", "pts": [(11, 410), (24, 410), (22, 474), (13, 474)], "out": 12, "thick": 2.5,
+             "color": "sand_dark", "bone": "hips"},
+            {"name": "hands_robe", "kind": "band", "lat": (198, 264), "grow": 2.2, "color": "sand", "mirror": True},
+            {"name": "feet_robe", "kind": "layer", "on": "leg", "py": (756, 706), "grow": 0.012, "color": "robe", "mirror": True},
+            {"name": "feet_robe", "kind": "layer", "on": "leg", "py": (730, 716), "grow": 0.018, "color": "sand", "mirror": True},
+            {"name": "feet_robe", "kind": "layer", "on": "foot", "py": (782, 730), "grow": 0.010, "color": "robe_dark", "mirror": True, "cap": 0.6},
+        ],
+        # The armour's sheets are drawn with the arms lowered: the figure is posed like them and laid over
+        # (--posed). The angles are found by trying, in this order.
+        "posed": {"sheets": {"leather": "concept-art/referencje/ref_humanoid_gracz_a_skora.jpg",
+                             "plate": "concept-art/referencje/ref_humanoid_gracz_a_plyty.jpg",
+                             "robe": "concept-art/referencje/ref_humanoid_gracz_a_szata.jpg"},
+                  # the pieces drawn alone: where each stands on its sheet (row, place in it) and how it is looked at
+                  "pieces": {"leather": "concept-art/referencje/ref_humanoid_gracz_d_skora.jpg",
+                             "plate": "concept-art/referencje/ref_humanoid_gracz_d_plyty.jpg",
+                             "robe": "concept-art/referencje/ref_humanoid_gracz_d_szata.jpg"},
+                  "table": [("helmet front", ("top", 0), "front", "head", False), ("helmet side", ("top", 1), "side", "head", False),
+                            ("glove back", ("bottom", -4), "hand_back", "hands", True), ("glove side", ("bottom", -3), "hand_side", "hands", True),
+                            ("boot side", ("bottom", -2), "side", "feet", True), ("boot front", ("bottom", -1), "front", "feet", True)],
+                  "start": {"arm_upper": (0, 0, 50), "arm_lower": (0, -10, 0)},
+                  "search": [("arm_upper", 2, range(30, 71, 5)), ("leg_upper", 2, range(-8, 9, 2)),
+                             ("arm_upper", 2, range(30, 71, 5))]},
+        "sets": {"body": ("b", ["body", "skin", "shorts", "hair"]),
+                 "leather": (None, ["body", "undercloth", "head_leather", "chest_leather", "hands_leather", "feet_leather"]),
+                 "plate": (None, ["body", "undercloth", "head_plate", "chest_plate", "hands_plate", "feet_plate"]),
+                 "robe": (None, ["body", "undercloth", "head_robe", "chest_robe", "hands_robe", "feet_robe"])},
+        "cloth": ["chest_leather", "chest_plate", "chest_robe"],
+        "anim_set": "plate",
+        "speeds": {"run": 5.0, "walk": 1.9},  # CharacterModel.CLIP_SPEED
+        "trim": 10.0,
+        "slots": {"head": [["head_leather"], ["head_plate"], ["head_robe"]], "chest": [["chest_leather"], ["chest_plate"], ["chest_robe"]],
+                  "hands": [["hands_leather"], ["hands_plate"], ["hands_robe"]], "feet": [["feet_leather"], ["feet_plate"], ["feet_robe"]]},
+    }
+
+
+HUMANOIDS = {"goblin": goblin_spec, "player": player_spec}
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -1898,7 +2432,7 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     mat = ga.material("Humanoid")
     os.makedirs(os.path.abspath(OUT), exist_ok=True)
-    rows, head = [], None
+    rows, head, posed_rows = [], None, []
     for name, make in HUMANOIDS.items():
         if ONLY and name not in ONLY:
             continue
@@ -1907,13 +2441,17 @@ def main():
         refs, images = {}, {}
         if not PLAIN:
             for key in "ba":
-                refs[key] = animal_ref.Ref(os.path.join(ROOT, spec["sheets"][key]), x0, k, order=("front", "side", "back", "top"),
-                                           columns=spec["columns"][key], blank=spec["blank"][key])
+                if key in spec["sheets"]:
+                    refs[key] = animal_ref.Ref(os.path.join(ROOT, spec["sheets"][key]), x0, k, order=("front", "side", "back", "top"),
+                                               columns=spec["columns"][key], blank=spec["blank"][key])
             if "c" in spec["sheets"]:
                 images["c"] = animal_ref.load_image(os.path.join(ROOT, spec["sheets"]["c"]))
         if COMPARE:
             os.makedirs(COMPARE, exist_ok=True)
-        builder, report, found = fit_face(spec, refs, images, path=os.path.join(COMPARE, name + "_face_diff.png") if COMPARE else None)
+        if spec["face"].get("by_hand"):  # nothing to judge the face by
+            builder, report, found = humanoid(spec, refs, images), [], {}
+        else:
+            builder, report, found = fit_face(spec, refs, images, path=os.path.join(COMPARE, name + "_face_diff.png") if COMPARE else None)
         notes = ["face " + line for line in report]
         if spec.get("judge") and refs:
             builder.bm.free()
@@ -1933,27 +2471,63 @@ def main():
             o.select_set(True)
         bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, name + ".glb"), export_format="GLB", use_selection=True,
                                   export_yup=True, export_colors=True, export_normals=True, export_texcoords=False, export_apply=True)
-        if GAME and name in humanoid_clips.CLIPS:  # the game's copy: skeleton, clips, every piece on the same armature
+        if (GAME or (POSED and spec.get("posed"))) and name in humanoid_clips.CLIPS:  # the game's copy: skeleton, clips, every piece on the same armature
             clips = humanoid_clips.CLIPS[name]
             pts = humanoid_rig.joints_of(spec, ground)
             arm = humanoid_rig.rig(name.capitalize(), pts)
             loose = spec.get("loose", {})
             humanoid_rig.attach(arm, parts["body"], ga.BONES, pts)  # alone at first: the feet are set on the ground by the body
-            actions = animal_rig.animate(arm, clips)
+            speeds = spec.get("speeds") or ga.game_speeds(name)  # the game's run and walk, model metres a second
+            actions = animal_rig.animate(arm, clips, speeds)
+            for clip, (slide, high) in humanoid_rig.slip(arm, actions, clips, speeds).items():
+                print("%-10s %s at %.2f m/s: toe slides %.1f cm, hangs up to %.1f cm above its place" % (name, clip, speeds[clip], 100 * slide, 100 * high))
             for piece, o in parts.items():
                 if piece != "body":
                     humanoid_rig.attach(arm, o, ga.BONES, pts, loose=loose.get("share", 0.0) if piece in loose.get("pieces", []) else 0.0,
                                         cloth=piece in spec.get("cloth", []))
             print("%-10s bones: %d  clips: %s" % (name, len(arm.data.bones), ", ".join(
                 "%s %.2fs" % (n, a.frame_range[1] / animal_rig.FPS) for n, a in actions.items())))
-            bpy.ops.object.select_all(action="DESELECT")
-            for o in list(parts.values()) + [arm]:
-                o.select_set(True)
-            os.makedirs(os.path.abspath(GAME), exist_ok=True)
-            bpy.ops.export_scene.gltf(filepath=os.path.join(GAME, name + ".glb"), export_format="GLB", use_selection=True,
-                                      export_yup=True, export_colors=True, export_normals=True, export_texcoords=False,
-                                      export_apply=False, export_animation_mode="NLA_TRACKS", export_force_sampling=True,
-                                      export_animations=True, export_optimize_animation_size=True)
+            if GAME:
+                bpy.ops.object.select_all(action="DESELECT")
+                for o in list(parts.values()) + [arm]:
+                    o.select_set(True)
+                os.makedirs(os.path.abspath(GAME), exist_ok=True)
+                bpy.ops.export_scene.gltf(filepath=os.path.join(GAME, name + ".glb"), export_format="GLB", use_selection=True,
+                                          export_yup=True, export_colors=True, export_normals=True, export_texcoords=False,
+                                          export_apply=False, export_animation_mode="NLA_TRACKS", export_force_sampling=True,
+                                          export_animations=True, export_optimize_animation_size=True)
+            if POSED and spec.get("posed"):  # sheets drawn in another pose: the figure is posed like them and laid over
+                os.makedirs(POSED, exist_ok=True)
+                for label, sheet in spec["posed"]["sheets"].items():
+                    group = [parts[n] for n in spec["sets"][label][1] if n in parts]
+                    drawn = humanoid_pose.figures(os.path.join(ROOT, sheet))
+                    angles, _ = humanoid_pose.fit(arm, group, drawn, spec["posed"]["start"], spec["posed"]["search"])
+                    humanoid_pose.pose(arm, angles)
+                    scores, lines, picture = humanoid_pose.report(humanoid_pose.posed_tris(group), drawn)
+                    print("%-10s %-8s posed (%s): %s  mean %.1f%%" % (
+                        name, label, ", ".join("%s %s" % (b, "/".join("%g" % v for v in a)) for b, a in angles.items()),
+                        "  ".join("%s %.1f%%" % (v, 100 * x) for v, x in scores.items()), 100 * sum(scores.values()) / len(scores)))
+                    for line in lines:
+                        print("  " + line)
+                    animal_ref.save_image(os.path.join(POSED, "%s_%s_posed.png" % (name, label)), picture)
+                    dg = bpy.context.evaluated_depsgraph_get()
+                    frozen = []
+                    for o in group:  # the set as it stands in the drawing's pose, for a sheet to look at
+                        c = bpy.data.objects.new(o.name + "_posed", bpy.data.meshes.new_from_object(o.evaluated_get(dg)))
+                        bpy.context.collection.objects.link(c)
+                        frozen.append(c)
+                    posed_rows.append(frozen)
+                animal_rig.reset(arm)
+                bpy.context.view_layer.update()
+                for label, sheet in spec["posed"].get("pieces", {}).items():  # helmet, glove, boot against their own drawings
+                    table = [(what, where, look, "%s_%s" % (slot, label), left) for what, where, look, slot, left in spec["posed"]["table"]]
+                    found, picture = humanoid_pose.pieces(os.path.join(ROOT, sheet), table,
+                                                          lambda n: humanoid_pose.posed_tris([parts[n]]) if n in parts else None)
+                    print("%-10s %-8s pieces: mean overlap %.1f%%" % (name, label, 100 * sum(f[1] for f in found) / len(found)))
+                    for what, score, drawn, model, quarters in found:
+                        print("  %-12s overlap %5.1f%%  width:height drawn %.2f, model %.2f  wider than drawn, top to bottom: %s" % (
+                            what, 100 * score, drawn, model, "  ".join("%+3.0f%%" % (100 * q) for q in quarters)))
+                    animal_ref.save_image(os.path.join(POSED, "%s_%s_pieces.png" % (name, label)), picture)
             if ANIMS or MOVIE:
                 shown = spec["sets"][spec.get("anim_set", "dressed")][1]
                 whole = humanoid_rig.joined([parts[n] for n in shown if n in parts], name + "_anim")
@@ -1965,6 +2539,8 @@ def main():
                 animal_rig.render_sheet(ANIMS, whole, arm, actions, clips)
                 animal_rig.render_sheet(ANIMS.replace(".png", "_front.png"), whole, arm, actions, clips,
                                         view=Matrix.Rotation(math.radians(-35), 4, "Z"))
+                for clip, speed in speeds.items():
+                    animal_rig.render_travel(ANIMS.replace(".png", "_%s_travel.png" % clip), whole, arm, actions[clip], True, speed)
             if ANIMS or MOVIE:
                 bpy.data.objects.remove(whole)
         for label, (key, names) in spec["sets"].items():
@@ -1987,7 +2563,11 @@ def main():
                 animal_ref.save_image(os.path.join(COMPARE, "%s_%s_diff.png" % (name, label)), picture)
         (ax, ay), (bx, by) = spec["head"]
         head = ((ground - by) * k, Vector((0, -0.03, (ground - (ay + by) / 2) * k)))
-    if HEADS:
+    if posed_rows:
+        for o in bpy.data.objects:  # the T-posed pieces stand in the middle of the frame
+            o.hide_render = o.type == "MESH"
+        render(os.path.join(POSED, "posed.png"), posed_rows)
+    elif HEADS:
         render(HEADS, rows, head=head)
     elif RENDER:
         render(RENDER, rows)

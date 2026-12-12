@@ -10,12 +10,18 @@ import bmesh
 import bpy
 from mathutils import Vector
 
+import animal_rig
+
+DEBUG = False
+animal_rig.BEND.setdefault("leg_lower", -10)  # a knee: the lower leg folds back
+
 PARENT = {"root": None, "spine": "root", "chest": "spine", "neck": "chest", "head": "neck", "ear_l": "head", "ear_r": "head"}
 for _side in ("_l", "_r"):
     PARENT.update({"arm_upper" + _side: "chest", "arm_lower" + _side: "arm_upper" + _side, "hand" + _side: "arm_lower" + _side,
                    "fingers" + _side: "hand" + _side, "thumb" + _side: "hand" + _side, "leg_upper" + _side: "root",
-                   "leg_lower" + _side: "leg_upper" + _side, "foot" + _side: "leg_lower" + _side})
-BONE_OF = {"hips": "root"}  # the builder's name for a face's bone -> the armature's
+                   "leg_lower" + _side: "leg_upper" + _side, "leg_foot" + _side: "leg_lower" + _side})
+# The builder's name for a face's bone -> the armature's (animal_rig pins a leg by the names <pair>_upper / _lower / _foot)
+BONE_OF = {"hips": "root", "foot_l": "leg_foot_l", "foot_r": "leg_foot_r"}
 SEAT = {"arm_upper": 0.45, "leg_upper": 0.5}  # share of the limb's first bone that fades into the body
 CLOTH = 0.8  # how much of a thigh's swing the hem of a skirt takes
 RIGID = ("hand", "fingers", "thumb")  # what these carry (a weapon) does not bend
@@ -41,8 +47,8 @@ def joints_of(spec, ground):
     pts["root"] = pts.pop("hips")
     legs = chain([(r[6], point(r[0], r[1], r[7])) for r in spec["leg"]])
     toes = spec["foot"][-1]
-    legs["foot"] = (legs["leg_lower"][1], point(toes[0], ground - toes[1], toes[7]))
-    legs["leg_lower"] = (legs["leg_lower"][0], legs["foot"][0])
+    legs["leg_foot"] = (legs["leg_lower"][1], point(toes[0], ground - toes[1], toes[7]))
+    legs["leg_lower"] = (legs["leg_lower"][0], legs["leg_foot"][0])
     pts["root"] = (Vector((0, pts["root"][0].y, legs["leg_upper"][0].z + 0.02)), pts["root"][1])
     arms = chain([(r[7], point(r[2], r[1], r[0])) for r in spec["arm"]])
     thumb = spec["hand"]["thumb"]
@@ -64,6 +70,8 @@ def weights(obj, names, pts, loose=0.0, cloth=False, passes=3):
     bm.from_mesh(obj.data)
     layer = bm.faces.layers.int["bone"]
     bm.verts.index_update()
+    ride = bm.faces.layers.float.get("ride")  # a plate's own share of its limb's turn (a shoulder plate rides the shoulder)
+    rides = [max((f[ride] for f in v.link_faces), default=0.0) if ride else 0.0 for v in bm.verts]
     acc = [dict() for _ in bm.verts]
     for f in bm.faces:
         name, area = names[f[layer]], f.calc_area()
@@ -94,7 +102,9 @@ def weights(obj, names, pts, loose=0.0, cloth=False, passes=3):
             base = name[:-2]
             if base in SEAT and name in pts:
                 above = PARENT[name]
-                if loose:
+                if rides[v.index] > 0.0:
+                    keep = rides[v.index]
+                elif loose:
                     keep = loose
                 else:
                     a, b = pts[name]
@@ -164,3 +174,36 @@ def joined(objects, name):
     bpy.ops.object.join()
     copies[0].name = name
     return copies[0]
+
+
+def slip(arm, actions, clips, speeds):
+    """How far the pinned toes slide over the ground and how high they hang, for every clip with a stance:
+    {clip: (slide in metres, highest toe in metres)} over the left leg's span."""
+    out = {}
+    scene = bpy.context.scene
+    for name, speed in speeds.items():
+        clip = clips.get(name)
+        if not clip or "stance" not in clip or name not in actions:
+            continue
+        animal_rig.reset(arm)
+        arm.animation_data.action = actions[name]
+        frames = int(actions[name].frame_range[1])
+        t0, t1 = clip["stance"]["leg"]["span"]
+        spots, heights = [], []
+        for f in range(frames):
+            t = f / frames
+            if not t0 + 0.04 <= t <= t1 - 0.04:
+                continue
+            scene.frame_set(f)
+            toe = arm.pose.bones["leg_foot_l"].tail
+            spots.append(toe.y - speed * clip["length"] * t)
+            if DEBUG:
+                b = arm.pose.bones
+                print("   %s f%02d t%.2f toe y %.3f z %.3f  ankle z %.3f  hip z %.3f  other toe z %.3f" % (name, f, t, toe.y, toe.z, b["leg_foot_l"].head.z, b["leg_upper_l"].head.z, b["leg_foot_r"].tail.z))
+            heights.append(toe.z)
+        if spots:
+            out[name] = (max(spots) - min(spots), max(heights) - arm.data.bones["leg_foot_l"].tail_local.z)
+    arm.animation_data.action = None
+    animal_rig.reset(arm)
+    scene.frame_set(0)
+    return out

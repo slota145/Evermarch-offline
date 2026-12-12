@@ -51,6 +51,8 @@ func test_monster_model_files_and_clips() -> void:
 				fights = true
 		for k: String in ["idle", "walk", "run"] + (["attack"] if fights else []):
 			assert_true(anims.has(k), "%s anim %s" % [shape, k])
+		if anims.has("special"): # played over a cast: needs the moment of its blow
+			assert_true(float(m.get("special_strike", 0.0)) > 0.0, "%s special_strike" % shape)
 
 
 func test_monster_outfit_pieces_exist() -> void:

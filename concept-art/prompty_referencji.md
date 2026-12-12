@@ -1773,6 +1773,170 @@ Same flat-shaded low-poly hand-painted look, warm sunlight from the upper left. 
 background, no ground, no scenery, no text, no labels, no numbers, no arrows, no watermark.
 ```
 
+### ref_humanoid_gracz: postać gracza i trzy zbroje (próba)
+
+> Po próbie (D-331): arkusze zbroi wyszły z opuszczonymi rękami (poza A), mimo prośby o pozę T. Do budowy wystarczyły, ale nie da się ich mierzyć;
+> przy kolejnych zbrojach warto dopisać na początku promptu „arms exactly horizontal, as on the attached sheet” i odrzucać arkusze w pozie A.
+
+Kolejność: najpierw **ciało** (arkusz B, to ono jest bazą, bo na nim leżą wszystkie zbroje), potem zbliżenia
+ciała (C), a na końcu po jednym arkuszu na zbroję (A_skora, A_plyty, A_szata), każdy z dołączonym gotowym
+arkuszem B. Zbroje mają te same cztery części co w grze: głowa, tułów, dłonie, stopy. Lekcje z goblina wpisane
+w prompty: szerokie odstępy między widokami (ręce w pozie T nie mogą wchodzić na sąsiedni widok), ta sama skala
+i pozycje na wszystkich arkuszach, duża i prosta twarz, palce złączone.
+Pliki: `ref_humanoid_gracz_b.jpg`, `_c.jpg`, `_a_skora.jpg`, `_a_plyty.jpg`, `_a_szata.jpg`, opcjonalnie `_d_<zbroja>.jpg`.
+
+Arkusz B, ciało (dołącz `biomy/15_biom_las.jpg`):
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE character
+from that world: the player's hero, a young adult human man, for a cozy fantasy MMO seen from a top-down
+3/4 camera. This sheet shows only the BARE BODY: it is the base that every armour set will be put on.
+
+The character: 1.8 m tall, heroic but friendly proportions, slightly stylized: head a little larger than
+in life (about one seventh of the height), broad shoulders, sturdy neck, strong forearms, large hands,
+slim waist, solid legs, large feet. Simple readable face: strong jaw, straight nose, thick eyebrows,
+large dark-brown eyes, closed mouth, small ears close to the head. Short brown hair as ONE chunky
+cap-like shape that follows the skull closely (no loose strands, no fringe over the eyes). Light warm
+skin. He wears only plain dark grey-brown shorts reaching mid-thigh. Bare feet with the toes together,
+hands with the four fingers held together like a mitten and the thumb apart.
+
+Pose, identical in every view: a neutral T-pose for 3D rigging. He stands upright, feet flat on the
+ground and shoulder width apart so the legs do not touch, both arms stretched out horizontally to the
+sides at shoulder height with straight elbows, palms down, fingers straight and together, head level,
+looking straight ahead, mouth closed. Perfectly symmetrical left and right. No action, no weapon, no
+turned head, no bent knees.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes, big flat-shaded facets, simple
+colour zones, no fine texture, no body hair, no veins, no tattoos, no scars, no gradients, limited
+palette (3 skin tones, 2 browns for the hair, 1 grey-brown for the shorts, 1 dark brown for eyes and
+eyebrows), warm sunlight from the upper left, soft shading. Plain mid grey background, no ground, no
+grass, no scenery, no shadows on the floor, no text, no labels, no watermark, no other characters.
+
+Layout, four views of the SAME body in one very wide row, all at exactly the same scale, flat
+orthographic views without perspective distortion. Leave a clear empty gap of background between
+neighbouring views: no hand, arm or foot of one view may touch or overlap another view. The feet of all
+standing views are on the same horizontal line.
+1. front view (straight on, eye level),
+2. left side view (exact profile, facing left; the outstretched arm points at the viewer),
+3. back view (straight from behind, eye level),
+4. top view (straight down from above, head in the middle, face towards the bottom of the picture).
+```
+Arkusz C, zbliżenia ciała (dołącz gotowy `ref_humanoid_gracz_b.jpg`):
+```
+The attached image is a model reference sheet of a stylized low-poly human hero in a T-pose. Create a
+second sheet with close-up detail views of EXACTLY the same character: the same shapes, proportions,
+facets, colours and art style. Do not redesign anything, only show the parts larger and clearer so a 3D
+modeller can build them.
+
+Layout, eight close-ups in a grid of 4 columns and 2 rows, each part large and fully visible, flat
+orthographic views, nothing overlapping:
+1. the head from the front, eye level: eyes, eyebrows, nose, mouth, ears, hairline,
+2. the head in exact left side profile, mouth closed,
+3. the head from behind,
+4. the same head completely BALD (the hair removed, the skull shape visible) from the front and in
+   left side profile,
+5. the head from above (face towards the bottom of the picture) and one eye with its eyebrow enlarged,
+6. one hand from above (back of the hand) and from the side, fingers together, thumb apart,
+7. one foot from the side, from above and from the front,
+8. the bare torso from the front and from the left side, from the neck to the hips, arms cut off at the
+   shoulders, showing the shape of the chest, the waist and the shoulders.
+
+Same flat-shaded low-poly hand-painted look, warm sunlight from the upper left. Plain mid grey
+background, no ground, no scenery, no text, no labels, no numbers, no arrows, no watermark.
+```
+Arkusz A, zbroja (dołącz gotowy `ref_humanoid_gracz_b.jpg`). Trzy osobne generacje: ten sam prompt, w miejscu
+`[ARMOUR]` wklej jeden z trzech opisów spod spodu:
+```
+The attached image is a model reference sheet of a stylized low-poly human hero in a T-pose, bare body.
+Create a new sheet of EXACTLY the same man, the same body, proportions, face, pose, scale and art style,
+now wearing one complete armour set. Do not change the body under the armour: the armour is added on
+top of it as thick separate layers with visible edges and steps between the layers.
+
+The armour set has exactly four pieces, each clearly separate from the others, with a strip of bare
+skin or plain undercloth visible between them where they meet:
+[ARMOUR]
+Under the armour he wears a plain dark grey-brown long-sleeved shirt and trousers that follow the body
+closely. The face stays fully visible. No cape, no backpack, no shield, no weapon, empty open hands.
+Both sides are identical: the same piece on the left and on the right.
+
+Pose, identical in every view: the same neutral T-pose, upright, feet shoulder width apart, both arms
+stretched out horizontally with straight elbows, palms down, fingers together, head level, mouth
+closed, perfectly symmetrical.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes, big flat-shaded facets, armour
+built from a few large simple pieces, no fine texture, no patterns, no engraving, no stitches, no
+rivets smaller than a fingertip, no gradients, limited palette, warm sunlight from the upper left, soft
+shading. Plain mid grey background, no ground, no scenery, no shadows on the floor, no text, no labels,
+no watermark, no other characters.
+
+Layout, five views of the SAME character in one very wide row, the first four at exactly the same
+scale and in the same order as on the attached sheet, flat orthographic views without perspective
+distortion. Leave a clear empty gap of background between neighbouring views: no hand, arm or foot of
+one view may touch or overlap another view. The feet of all standing views are on the same horizontal
+line.
+1. front view (straight on, eye level),
+2. left side view (exact profile, facing left; the outstretched arm points at the viewer),
+3. back view (straight from behind, eye level),
+4. top view (straight down from above, head in the middle, face towards the bottom of the picture),
+5. view from above at 55 degrees, as the game camera sees it, the character turned three-quarters.
+```
+`[ARMOUR]` dla skóry (`_a_skora`):
+```
+- HEAD: a brown boiled-leather cap that covers the top and back of the head and the ears, with a
+  thicker rolled rim and a short neck flap; the face is open.
+- CHEST: a brown leather jerkin with short shoulder flaps that end above the elbows, a raised collar,
+  two wide straps across the front with square iron buckles, a wide belt, and a short leather skirt of
+  four broad flaps over the hips.
+- HANDS: leather gloves with wide stiff cuffs that reach half way up the forearm, one strap each.
+- FEET: leather boots up to just below the knee with a folded top and a thick sole.
+Palette: 3 browns for the leather, 1 dark iron grey for buckles, 1 grey-brown for the undercloth.
+```
+`[ARMOUR]` dla płyt (`_a_plyty`):
+```
+- HEAD: an open-faced steel helmet: a rounded skull with a raised ridge from front to back, cheek
+  plates and a neck guard; the face is open.
+- CHEST: a steel breastplate and backplate with a raised middle ridge, a steel collar, two large
+  rounded shoulder plates of two overlapping bands each, upper-arm plates down to the elbow, and a
+  skirt of three overlapping steel bands over the hips, on a wide leather belt.
+- HANDS: steel gauntlets with flared cuffs that reach half way up the forearm, the fingers covered by
+  one plate like a mitten.
+- FEET: steel greaves and boots up to the knee with a rounded knee plate and a broad toe cap.
+Palette: 3 steel greys (light, middle, dark), 1 brown for belts and straps, 1 grey-brown for the
+undercloth.
+```
+`[ARMOUR]` dla szaty (`_a_szata`):
+```
+- HEAD: a deep-blue cloth hood that covers the top and back of the head and the ears and ends in a
+  short mantle lying over the shoulders, with a lighter thick hem; the face is open.
+- CHEST: a deep-blue robe: close on the chest, wide loose sleeves that end at the wrists, and a skirt
+  that falls to mid-shin, open at the front below the belt so the legs can move; a wide lighter trim
+  along the front opening and the hems; a broad cloth sash around the waist with one round bronze clasp.
+- HANDS: short cloth wrist wraps and fingerless gloves in the lighter trim colour.
+- FEET: soft ankle-high cloth shoes with a thick sole, tied with one band.
+Palette: 2 deep blues for the cloth, 1 pale sand colour for trims, wraps and sash, 1 bronze for the
+clasp, 1 grey-brown for the undercloth.
+```
+Arkusz D, części zbroi osobno (opcjonalny, bardzo pomaga; dołącz gotowy arkusz A tej zbroi), po jednym na zbroję:
+```
+The attached image is a model reference sheet of a stylized low-poly hero wearing an armour set of four
+pieces: head, chest, hands, feet. Create a sheet that shows EXACTLY the same four pieces alone, taken
+off, with no body inside: the same shapes, proportions, facets, colours and art style. Do not redesign
+anything, only show the pieces larger and clearer so a 3D modeller can build them.
+
+Layout, eight views in a grid of 4 columns and 2 rows, each piece large and fully visible, flat
+orthographic views, nothing overlapping:
+1. the head piece from the front,          2. the head piece from the left side,
+3. the chest piece from the front, arms out as in a T-pose,
+4. the chest piece from the left side,
+5. the chest piece from behind,
+6. one shoulder / sleeve part enlarged, from the front and from above, showing how thick it is at its
+   edges,
+7. one hand piece from above and from the side,
+8. one foot piece from the left side and from the front.
+
+Same flat-shaded low-poly hand-painted look, warm sunlight from the upper left. Plain mid grey
+background, no ground, no scenery, no text, no labels, no numbers, no arrows, no watermark.
+```
+
 ## 5. Tekstury terenu (widok prosto z góry)
 
 Dla tekstur użyj **innego bloku stylu** zamiast tego powyżej:
