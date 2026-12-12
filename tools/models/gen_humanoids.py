@@ -64,6 +64,9 @@ class Builder(ga.Builder):
         self.feature = self.bm.faces.layers.int.new("feature")  # index into FEATURES: what the fragments are judged by
         self.mark = 0
         self.calm = 4e-4
+        self.tagged = self.bm.faces.layers.int.new("tagged")  # index into self.tags: pieces of gear judged on their own
+        self.tags = [""]
+        self.tag_now = 0
 
     def part(self, name):
         if name not in self.pieces:
@@ -75,13 +78,16 @@ class Builder(ga.Builder):
         for f in faces:
             f[self.piece] = self.now
             f[self.feature] = self.mark
+            f[self.tagged] = self.tag_now
 
 
-FEATURES = ["", "eye", "nose", "tusk", "mouth"]
+FEATURES = ["", "eye", "nose", "tusk", "mouth", "brow"]
 # A fragment passes when its mask overlaps the reference's by at least this much (intersection over union).
 # Small fragments lose a lot to one pixel of offset, so their bars are lower; the face's side profile is a big
 # clean outline and must be nearly exact.
-PASS = {"eye": 0.60, "nose": 0.75, "tusk": 0.55, "mouth": 0.45, "profile": 0.93}
+# "brow" is the shadow under the brow ridge; "eye_clear" is the share of the eye that lies clear of that shadow
+# (an eye must sit under its brow, not on it).
+PASS = {"eye": 0.60, "nose": 0.75, "tusk": 0.55, "mouth": 0.45, "brow": 0.45, "eye_clear": 0.90, "profile": 0.93}
 
 
 def mid(st):
@@ -430,6 +436,43 @@ def measure_face(spec, refs, sheet, images):
     out["eye"] = ((eyes[1]["x"] - eyes[0]["x"]) / 2 * s, zero, (axes[0][0] + axes[1][0]) / 2 * s, (axes[0][1] + axes[1][1]) / 2 * s)
     out["eye_tilt"] = (axes[1][2], axes[0][2])  # the figure's left eye (right in the picture), then its right eye
     found.append("eyes")
+    # The brow: the dark shadow right above each eye. Its upper edge is the ridge's underside (a line that may
+    # slant), its thickness how far the ridge hangs over the eye.
+    fp = img.shape[1] / 2000.0
+    dim = img[:, :, :3].max(axis=2) < face.get("brow_dark", face["dark"])
+    brows, pts, thick = [], [], []
+    for g in eyes:
+        cols = []
+        tops = {}
+        for y, left, right in g["rows"]:
+            for x in range(int(left * fp), int(right * fp)):
+                tops.setdefault(x, int(y * fp))
+        for x in sorted(tops):
+            y, gap, yt, yb = tops[x] - 1, 0, None, None
+            while y > 0 and gap <= 3 * fp:
+                if dim[y, x]:
+                    yt, gap = y, 0
+                    yb = y + 1 if yb is None else yb
+                else:
+                    gap += 1
+                y -= 1
+            if yt is not None and yb - yt >= 2 and tops[x] - yb <= 3 * fp:
+                cols.append((x, yt, tops[x]))
+        if cols:
+            usual = float(np.median([yb - yt for x, yt, yb in cols]))
+            cols = [(x, max(yt, int(yb - 1.6 * usual)), yb) for x, yt, yb in cols]  # a wrinkle above is not the shadow
+            brows.append(cols)
+            pts += [(abs(x / fp - origin[0]) * s, up(yt / fp)) for x, yt, yb in cols]
+            thick += [(yb - yt) / fp * s for x, yt, yb in cols]
+    out["brow"] = None
+    if len(brows) == 2 and len(pts) >= 12:
+        lat_ = out["eye"][0]
+        ax, bz = np.array([p[0] for p in pts]), np.array([p[1] for p in pts])
+        near = np.abs(ax - lat_) < 0.35 * (ax.max() - ax.min())
+        zc = float(np.median(bz[near]))
+        slope = [float(np.polyfit(ax[m], bz[m], 1)[0]) if m.sum() >= 4 else 0.0 for m in (ax < lat_, ax > lat_)]
+        out["brow"] = {"z": zc, "in": -slope[0], "out": slope[1], "t": float(np.median(thick)), "reach": float((ax.max() - ax.min()) / 2)}
+        found.append("brows")
     low = (box[0], max(g["y1"] for g in eyes) + (eyes[0]["y1"] - eyes[0]["y0"]), box[2], box[3])  # below the eyes
     tusks = pair(img, low, "tusk", 6)
     if tusks:
@@ -476,20 +519,31 @@ def measure_face(spec, refs, sheet, images):
     out["hang"] = sorted(hang) if len(hang) >= 3 else None
     if out["hang"]:
         found.append("nose droop")
-    out["judge"] = {"img": img, "box": box, "s": s, "origin": origin, "zero": zero, "eyes": eyes, "tusks": tusks, "nose": nose[0] if nose else None}
+    out["judge"] = {"img": img, "box": box, "s": s, "origin": origin, "zero": zero, "eyes": eyes, "tusks": tusks, "nose": nose[0] if nose else None,
+                    "brows": brows if out["brow"] else None}
     return out, "face: %s read from sheet %s" % (", ".join(found), name)
 
 
 # ---------------------------------------------------------------------------------------------------------
 
+def face_line(feat):
+    """The face's front line in the side view as (z, y) arrays; under a drooping nose tip it is the face behind
+    the tip, not the tip."""
+    hang = feat.get("hang")
+    behind = {round(h[0] * 1e4): h[3] for h in hang} if hang else {}
+    pz = np.array([p[0] for p in feat["profile"]])
+    return pz, np.array([behind.get(round(p[0] * 1e4), p[1]) for p in feat["profile"]])
+
+
 def face_patch(b, tree, feat, style, pal, skin, k, x0):
     """The whole face as ONE mesh: a grid seated on the head's skin by rays from the front and pushed out by a
-    relief. Along the middle line the relief is the side silhouette itself (brow, nose, lips, chin); sideways
-    it reaches as far as the nose is wide on that row (sheet C), elsewhere a share of the eyes' distance.
-    Brow ridge and cheekbones are bumps of the same surface; the eye sockets and the mouth are what is left
-    between them, so nothing has to sink below the skull. The grid's columns follow the nose's edge from row
-    to row, so the edge is a line of the mesh and not a staircase. Returns surface(x, z) for what sits on the
-    face (eyeballs, tusks)."""
+    relief. Along the middle line the relief is the side silhouette itself (brow, nose, lips, chin). Sideways it
+    has four zones: above the brow line it runs across the whole face (the brow ridge, a shelf over the eyes),
+    between brow and nose only the nose's bridge stands out (so the eyes lie in sockets under the ridge), the
+    nose is as wide as the sheet paints it on each row, below it the lips. The brow line is measured (it may
+    slant) and one row of the grid runs along it; the cells right under it are the ridge's shadow. Columns run
+    along the nose's edge and through the eyes. Flat cells are merged afterwards. Returns surface(x, z) for
+    what sits on the face (eyeballs, tusks)."""
     lat, ez, a, bh = feat["eye"]
     nw, n_top, n_low = feat["nose"]
     t_lat, t_base, t_tip, t_r = feat["tusk"]
@@ -497,10 +551,10 @@ def face_patch(b, tree, feat, style, pal, skin, k, x0):
     half, step = style["half"] * k, style["step"] * k
     z_top, z_low = ((b.sheet.ground - py) * k for py in style["rows"])
     hang = feat.get("hang")
-    behind = {round(h[0] * 1e4): h[3] for h in hang} if hang else {}  # under a drooping tip the face's line lies behind it
-    pz = np.array([p[0] for p in feat["profile"]])
-    py_ = np.array([behind.get(round(p[0] * 1e4), p[1]) for p in feat["profile"]])
+    pz, py_ = face_line(feat)
     rows_w = feat["nose_rows"]
+    brow = feat["brow_line"]  # {"z": at the eye's middle, "in" / "out": drop per metre towards the nose / the ear, "t", "reach"}
+    zc, band, reach_b = brow["z"], brow["t"], brow["reach"]
 
     def skin_y(x, height):
         hit = tree.ray_cast(Vector((x, -2.0, height)), Vector((0, 1, 0)))[0]
@@ -518,41 +572,49 @@ def face_patch(b, tree, feat, style, pal, skin, k, x0):
     if hang:
         z_bot, z_a = hang[0][0], hang[-1][0] + 0.4 * k
         n_low = z_a
-    ridge, cheek_z = ez + style["brow_at"] * bh, ez - 3.6 * bh
+    cheek_z = ez - 3.6 * bh
 
     def nose_w(height):
         w = float(np.interp(height, [r[0] for r in rows_w], [r[1] for r in rows_w])) if rows_w else nw
         return max(2.5 * k, w * feat["nose_gain"])
 
-    def reach(height, w=None):
-        """(how far the middle line's relief reaches sideways, how boxy its cross-section is, its fullness)"""
-        if n_low <= height <= n_top:
-            return w or nose_w(height), 2.0, 0.7
-        if height > n_top:
-            return 1.9 * lat, 4.0, 1.0
-        return 1.6 * t_lat, 3.0, 1.0
+    bridge = nose_w(n_top)
 
-    def relief(x, height, w=None, mid=True):
+    def brow_z(ax):
+        """Height of the brow line at a distance from the middle line."""
+        ax = min(max(ax, bridge), half)
+        return zc - (brow["in"] * (lat - ax) if ax < lat else brow["out"] * (ax - lat))
+
+    def warp(ax, height):
+        """Rows near the brow bend to run along it."""
+        return (brow_z(ax) - zc) * max(0.0, 1.0 - abs(height - zc) / (10 * k))
+
+    def relief(x, height, zone, w=None, mid=True, above=0.0):
+        """zone: "brow", "bridge", "nose" or "lip"; above: how far over the brow line (brow zone)."""
         ax = abs(x)
-        w, p, e = reach(height, w)
+        w, p, e = {"brow": (1.9 * lat, 4.0, 1.0), "bridge": (bridge, 2.0, 0.7), "nose": (w or nose_w(height), 2.0, 0.7), "lip": (0.95 * half, 2.2, 1.0)}[zone]
         u = ax / w
         r = middle(height) * feat["profile_gain"] * (1 - u ** p) ** e if mid and u < 1 else 0.0
-        if ax > 0.25 * lat:  # brow ridge over each eye
-            r += style["brow"] * k * math.exp(-((height - ridge) / (3.2 * k)) ** 2) * min(1.0, (ax - 0.25 * lat) / (0.3 * lat), max(0.0, (half - ax) / (0.3 * lat)))
+        if zone == "brow":  # the ridge: highest a little over its underside, fading upwards
+            r += style["brow"] * k * math.exp(-((above - 2.5 * k) / (4 * k)) ** 2) * max(0.0, min(1.0, (ax - 0.2 * lat) / (0.3 * lat), (half - ax) / (0.3 * lat)))
         r += style["cheek"] * k * math.exp(-(((ax - 1.15 * lat) / (1.5 * a)) ** 2 + ((height - cheek_z) / (1.6 * a)) ** 2))
         return r
 
+    def zone_at(ax, height):
+        return "brow" if height >= brow_z(ax) else "bridge" if height > n_top else "nose" if height >= n_low else "lip"
+
     def surface(x, height, out=0.0):
         y0 = skin_y(x, height)
-        return Vector((x, (y0 if y0 is not None else -0.16) - relief(x, height) - out * k, height))
+        ax = abs(x)
+        return Vector((x, (y0 if y0 is not None else -0.16) - relief(x, height, zone_at(ax, height), above=height - brow_z(ax)) - out * k, height))
 
     count = int(round((z_top - z_low) / step))
-    keys = [mouth + 1.8 * k, mouth - 1.8 * k, tip_z, n_low, n_low + 1.2 * k, ridge, ridge + 3.5 * k, ridge - 3.5 * k, ez, ez - 1.4 * bh]
+    keys = [mouth + 1.8 * k, mouth - 1.8 * k, tip_z, n_low, n_low + 1.2 * k, zc, zc - band, zc + 4 * k, ez - 1.4 * bh]
     zs = sorted([z_low + (z_top - z_low) * j / count for j in range(count + 1)] + [v for v in keys if z_low < v < z_top])
     kept = []
     for v in zs:  # a key row replaces a plain one next to it
         if kept and v - kept[-1] < 1.6 * k:
-            if any(abs(v - q) < 1e-9 for q in keys):
+            if any(abs(v - q) < 1e-9 for q in keys) and not any(abs(kept[-1] - q) < 1e-9 for q in (zc, zc - band)):
                 kept[-1] = v
             continue
         kept.append(v)
@@ -576,41 +638,47 @@ def face_patch(b, tree, feat, style, pal, skin, k, x0):
         apex = len(low_rows) + 2
         rows = low_rows + path + high_rows
         # at the nose's edge those rows squeeze in above the apex, together with the rows just over it
-        span = [n for n, r in enumerate(rows) if n > apex and r[0] < z_a + 12 * k]
+        span = [n for n, r in enumerate(rows) if n > apex and r[0] < min(z_a + 12 * k, zc - band - 2 * k)]
         for m, n in enumerate(span):
             rows[n][1] = z_a + 0.6 * k + (rows[span[-1]][0] - z_a - 0.6 * k) * m / max(1, len(span) - 1)
     zs = [r[1] for r in rows]
-    # Columns: the middle line, half the nose, the nose's edge, then evenly out to the rim. The edge runs
-    # smoothly from row to row (also above and below the nose, where it only guides the columns).
+    j_brow = min(range(len(zs)), key=lambda n: abs(zs[n] - zc))  # the row that runs along the brow line
+    # Columns: the middle line, most of the nose, the nose's edge, the eye's inner end, its middle, its outer
+    # end, the rim. The nose's edge runs smoothly from row to row.
     plain = 0.8 * float(np.mean([nose_w(v) for v in zs if n_low <= v <= n_top] or [nw]))
     guide = [nose_w(r[0]) if r[3] else plain for r in rows]
     for _ in range(2):
         guide = [guide[0]] + [0.25 * guide[n - 1] + 0.5 * guide[n] + 0.25 * guide[n + 1] for n in range(1, len(guide) - 1)] + [guide[-1]]
-    outer = style["columns"]
-    nx = 2 + outer
+    nx = 6
     grid, where = [], []
     for j, height in enumerate(zs):
         g = guide[j]
-        right = [0.6 * g, g] + [g + (half - g) * (n + 1) / outer for n in range(outer)]
+        inner = max(g + 1.5 * k, lat - reach_b)
+        outer_ = min(max(lat + reach_b, inner + 3 * k), half - 1.5 * k)
+        right = [0.6 * g, g, inner, (inner + outer_) / 2, outer_, half]
         xs = [-x for x in reversed(right)] + [0.0] + right
+        zm, _, mid, nose = rows[j]
         row = []
         for i, x in enumerate(xs):
-            y0 = skin_y(x, height)
+            ax = abs(x)
+            z = height + warp(ax, height)
+            y0 = skin_y(x, z)
             if y0 is None:
                 row.append(None)
                 continue
             edge = max(0.0, min(1.0, (nx - abs(i - nx)) / 1.5, j / 2.0, (len(zs) - 1 - j) / 2.0))  # fades into the skin at its rim
-            zm, _, mid, nose = rows[j]
-            u = abs(x) / g
+            zone = "brow" if j >= j_brow else "bridge" if height > n_top else "lip"
             if nose:  # the nose may droop: its middle hangs lower than its edge
+                u = ax / g
                 fall = (1 - u ** 2) ** 0.7 if u < 1 else 0.0
-                z = height + (zm - height) * ((1 - u ** 4) ** 0.6 if u < 1 else 0.0)
+                z += (zm - height) * ((1 - u ** 4) ** 0.6 if u < 1 else 0.0)
                 y0 = skin_y(x, z) or y0
-                r = mid * feat["profile_gain"] * fall + relief(x, z, mid=False)
+                r = mid * feat["profile_gain"] * fall + relief(x, z, "nose", mid=False)
+                if j >= j_brow:  # a nose that starts between the brows: the ridge runs on beside it
+                    r = max(r, relief(x, z, "brow", above=zs[j] - zc))
             else:
-                z, r = height, relief(x, height)
-            y = y0 - r * edge - 0.0008
-            row.append(b.bm.verts.new(Vector((x, y, z))))
+                r = relief(x, z, zone, above=zs[j] - zc)
+            row.append(b.bm.verts.new(Vector((x, y0 - r * edge - 0.0008, z))))
         grid.append(row)
         where.append(xs)
     groups, edges = {}, {}
@@ -620,12 +688,13 @@ def face_patch(b, tree, feat, style, pal, skin, k, x0):
             if None in quad:
                 continue
             cx, cz = (where[j][i] + where[j][i + 1] + where[j + 1][i] + where[j + 1][i + 1]) / 4, (zs[j] + zs[j + 1]) / 2
-            if rows[j + 1][3] and (rows[j][3] or j == apex) and nx - 2 <= i <= nx + 1:
+            side = min(i, 2 * nx - 1 - i)  # 0 at the rim .. nx - 1 next to the middle line
+            if rows[j + 1][3] and (rows[j][3] or j == apex) and side >= nx - 2:
                 key = ("nose", 2)
             elif abs(cz - mouth) < 1.9 * k and abs(cx) < feat["mouth_half"]:
                 key = ("mouth", 4)
-            elif ((abs(cx) - lat) / (1.35 * a)) ** 2 + ((cz - ez) / (1.6 * bh)) ** 2 < 1:
-                key = ("skin_dark", 0)
+            elif j == j_brow - 1 and side in (1, 2):  # under the ridge, over the eye
+                key = ("shade", 5)
             else:
                 key = (None, 0)
             # the same diagonals on both halves of the face, mirrored
@@ -639,9 +708,25 @@ def face_patch(b, tree, feat, style, pal, skin, k, x0):
     back = [b.bm.faces.new((p, q, inner)) for (p, q), n in edges.items() if n == 1]
     b.mark = 0
     b._tag(back, pal["skin"], "head")
+    # Plain skin: neighbouring cells that lie in one plane become one face (fewer triangles on forehead and cheeks).
+    flat = groups.pop((None, 0), [])
+    if flat and style.get("merge", 0):
+        own = set(flat)
+        before = len(flat)
+        for f in flat:
+            f[b.feature] = 99
+        inside = [e for e in {e for f in flat for e in f.edges} if all(f in own for f in e.link_faces)]
+        verts = [v for v in {v for f in flat for v in f.verts} if all(f in own for f in v.link_faces)]
+        b.bm.normal_update()
+        bmesh.ops.dissolve_limit(b.bm, angle_limit=math.radians(style["merge"]), use_dissolve_boundaries=False, verts=verts, edges=inside)
+        bmesh.ops.triangulate(b.bm, faces=[f for f in b.bm.faces if f[b.feature] == 99 and len(f.verts) > 3])
+        flat = [f for f in b.bm.faces if f[b.feature] == 99]
+        b.notes.append("face: %d plain triangles merged into %d" % (before, len(flat)))
+    # the body's painting by direction (dark undersides, light tops) would stripe the face's small steps
+    b._tag(flat, lambda c, n: skin(c, Vector((n.x, n.y, min(0.5, max(-0.4, n.z))))), "head")
     for (name, mark), faces in groups.items():
         b.mark = mark
-        b._tag(faces, pal[name] if name else skin, "head")
+        b._tag(faces, pal[name], "head")
     b.mark = 0
     return surface
 
@@ -673,6 +758,25 @@ def humanoid(spec, refs=None, images=None, adjust=None):
 
     trunk, report = ga.fit_trunk(spec["trunk"], body_ref, sheet, spec["spacing"], spec["tolerance"])
     b.notes.append(report)
+    # The skull may not stand in front of the face's line: the face's mesh only adds to it.
+    feat, face_note = measure_face(spec, refs, sheet, images)
+    pz, py_ = face_line(feat)
+    pulled = 0
+    for _ in range(3):
+        for st, nxt in zip(trunk, trunk[1:] + [None]):
+            if st["bone"] != "head":
+                continue
+            for f in ((0.0,) if nxt is None or nxt["bone"] != "head" else (0.0, 0.25, 0.5, 0.75)):
+                p = st["B"] if not f else st["B"].lerp(nxt["B"], f)
+                if not pz[0] + 8 * k <= p.z <= pz[-1] - 8 * k:  # the face's mesh fades out at its rim
+                    continue
+                short = float(np.interp(p.z, pz, py_)) + 0.4 * k - p.y
+                if short > 1e-5:
+                    st["B"].y += short
+                    if f:
+                        nxt["B"].y += short
+                    pulled += 1
+    b.notes.append("skull: %d corrections to keep it behind the face's line" % pulled)
     trunk = joints(trunk, gap)
     b.skin(trunk, skin, n=12, cap=0.35, profiles=shapes)
     leg, report = ga.fit_trunk(spec["leg"], body_ref, sheet, spec["spacing"], spec["tolerance"])
@@ -699,11 +803,10 @@ def humanoid(spec, refs=None, images=None, adjust=None):
     # Face: measured on the sheets, corrected by the judge's last round, built as one mesh on the skin
     tree = BVHTree.FromBMesh(b.bm)
     b.sheet = sheet
-    feat, note = measure_face(spec, refs, sheet, images)
-    b.notes.append(note)
+    b.notes.append(face_note)
     style = spec["face"]
-    adj = dict({"eye": (0.0, 0.0, style["eye_size"], style["eye_size"]), "tusk": (0.0, 0.0, 1.0, 1.0), "nose": 1.0, "mouth": (0.0, 1.0), "profile": 1.0},
-               **(adjust or {}))
+    adj = dict({"eye": (0.0, 0.0, style["eye_size"], style["eye_size"]), "tusk": (0.0, 0.0, 1.0, 1.0), "nose": 1.0, "mouth": (0.0, 1.0), "profile": 1.0,
+                "brow": (0.0, 1.0)}, **(adjust or {}))
     lat, ez, a, bh = feat["eye"]
     feat["eye"] = (lat + adj["eye"][0], ez + adj["eye"][1], a * adj["eye"][2], bh * adj["eye"][3])  # the sheet shows the iris: the eye is larger
     t_lat, t_base, t_tip, t_r = feat["tusk"]
@@ -712,6 +815,8 @@ def humanoid(spec, refs=None, images=None, adjust=None):
     feat["mouth_z"] = t_base - 1.5 * k + adj["mouth"][0]  # under the tusks' roots as first measured
     feat["mouth_half"] *= adj["mouth"][1]
     feat["nose_gain"], feat["profile_gain"] = adj["nose"], adj["profile"]
+    line = feat.get("brow") or {"z": feat["eye"][1] + style["brow_at"] * feat["eye"][3], "in": 0.0, "out": 0.0, "t": 0.9 * feat["eye"][3], "reach": 1.2 * feat["eye"][2]}
+    feat["brow_line"] = dict(line, z=line["z"] + adj["brow"][0], t=max(1.7 * k, line["t"] * adj["brow"][1]))
     b.feat = feat
     surface = face_patch(b, tree, feat, style, pal, skin, k, x0)
 
@@ -737,9 +842,27 @@ def humanoid(spec, refs=None, images=None, adjust=None):
     # Pieces: the bare body's own cloth, then the gear
     skins = {"trunk": trunk, "leg": leg}
     read = 0
+    tuned = (adjust or {}).get("gear", {})
     for piece in spec["bare"] + spec["gear"]:
         b.part(piece["name"])
         kind = piece["kind"]
+        tag = piece.get("tag", "")
+        if tag and tag not in b.tags:
+            b.tags.append(tag)
+        b.tag_now = b.tags.index(tag)
+        fix = tuned.get(tag)
+        if fix:  # the gear judge's corrections: {"scale", "shift": (side px, py, sideways px), "length"}
+            piece = dict(piece)
+            if kind == "pauldron":
+                piece.update({key: piece[key] * fix.get("scale", 1.0) for key in ("along", "across", "height")})
+                piece["at"] = tuple(v + d for v, d in zip(piece["at"], fix.get("shift", (0, 0, 0))))
+                turn, (nx_, ny_, nz_) = -fix.get("turn", 0.0), piece["axis"]  # the picture's y runs down
+                piece["axis"] = (nx_ * math.cos(turn) - nz_ * math.sin(turn), ny_, nx_ * math.sin(turn) + nz_ * math.cos(turn))
+            elif kind == "drape":
+                piece["length"] = piece["length"] * fix.get("length", 1.0)
+                piece["py"] = piece["py"] + fix.get("top", 0.0)
+            elif kind == "layer":
+                piece["grow"] = max(0.004, piece["grow"] + fix.get("grow", 0.0))
         both = ((False, "_l"), (True, "_r")) if piece.get("mirror") else ((False, ""),)
         if kind == "layer":
             lo, hi = sorted(z(v) for v in piece["py"])
@@ -785,6 +908,7 @@ def humanoid(spec, refs=None, images=None, adjust=None):
                          [col(c) for c in piece["colors"]], piece["bone"] + s, mirror=mirror)
         elif kind == "rod":  # [(sideways px, py, px out of the front surface, radius px)]
             tube(b, rod([(face(u * k, z(py), out), r * k) for u, py, out, r in piece["pts"]], piece["bone"]), col(piece["color"]), n=piece.get("n", 4), cap=0.5)
+    b.tag_now = 0
     b.notes.append("gear: %d thicknesses read from the dressed sheet" % read)
     b.notes.append("pieces: " + ", ".join(b.pieces))
     return b
@@ -849,6 +973,13 @@ def judge(b, spec, refs, path=None):
         clip[:, left:right_] = True
     if ctx["nose"]:
         want["nose"] = patch("nose", [ctx["nose"]], mirror=True)
+    if ctx.get("brows"):
+        shade = np.zeros(sub.shape[:2], dtype=bool)
+        for cols in ctx["brows"]:
+            for x, yt, yb in cols:
+                if 0 <= x - x0 < shade.shape[1]:
+                    shade[max(0, yt - y0):max(0, yb - y0), x - x0] = True
+        want["brow"] = shade
     scores, fix, lines = {}, {}, []
     picture = np.full(sub.shape[:2] + (3,), 0.93, dtype=np.float32)
     picture[ids >= 0] = (0.84, 0.84, 0.84)
@@ -874,7 +1005,13 @@ def judge(b, spec, refs, path=None):
         picture[got & ref_mask] = (0.45, 0.45, 0.45)
         picture[ref_mask & ~got] = (0.9, 0.2, 0.15)
         picture[got & ~ref_mask] = (0.15, 0.35, 0.95)
-        if key in ("eye", "tusk"):
+        if key == "brow":  # an eye sits under its brow: how much of the model's eye is clear of the sheet's shadow
+            eye = seen == FEATURES.index("eye")
+            scores["eye_clear"] = 1.0 - float((eye & ref_mask).sum()) / max(1.0, float(eye.sum()))
+            a, c = boxes(got), boxes(ref_mask)
+            if a and c:
+                fix[key] = (((a[0][1] + a[1][1]) - (c[0][1] + c[1][1])) / 2 * m, (c[0][3] + c[1][3]) / (a[0][3] + a[1][3]))
+        elif key in ("eye", "tusk"):
             a, c = boxes(got), boxes(ref_mask)
             if a and c:
                 dx = ((c[1][0] - c[0][0]) - (a[1][0] - a[0][0])) / 2 * m      # further apart
@@ -931,6 +1068,9 @@ def corrected(adjust, fix, style, damp=0.7):
     if "mouth" in fix:
         old = adjust.get("mouth", (0.0, 1.0))
         new["mouth"] = (old[0] + damp * fix["mouth"][0], old[1] * fix["mouth"][1] ** damp)
+    if "brow" in fix:
+        old = adjust.get("brow", (0.0, 1.0))
+        new["brow"] = (old[0] + damp * fix["brow"][0], old[1] * min(1.5, max(0.67, fix["brow"][1])) ** damp)
     # The profile is measured, not tuned: where it fails the mesh cannot follow the line (see the picture).
     return new
 
@@ -943,15 +1083,16 @@ def fit_face(spec, refs, images, rounds=6, path=None):
         b = humanoid(spec, refs, images, adjust)
         scores, fix, lines = judge(b, spec, refs)
         if not scores:
-            return b, lines
+            return b, lines, adjust
         mean = sum(scores.values()) / len(scores)
         failed = [key for key, value in scores.items() if value < PASS[key]]
         report.append("round %d: %s  mean %.1f%%%s" % (n + 1, "  ".join("%s %.1f%%" % (key, 100 * v) for key, v in scores.items()), 100 * mean,
                                                        "" if failed else "  all pass"))
-        if best is None or mean > best[0] + 0.002:
+        rank = (-len(failed), mean)  # fewer failing fragments first, then the mean
+        if best is None or rank > (best[0][0], best[0][1] + 0.002):
             if best:
                 best[1].bm.free()
-            best, stale = (mean, b, dict(adjust)), 0
+            best, stale = (rank, b, dict(adjust)), 0
         else:
             b.bm.free()
             stale += 1
@@ -962,6 +1103,157 @@ def fit_face(spec, refs, images, rounds=6, path=None):
         adjust = corrected(adjust, fix, spec["face"])
     b = best[1]
     scores, fix, lines = judge(b, spec, refs, path)
+    return b, report + ["best:"] + ["  " + line for line in lines], best[2]
+
+
+def spread(seed, allowed, steps=10000):
+    """Grow a mask through `allowed` pixels, one pixel a step (all that is connected, by default)."""
+    m = seed.copy()
+    for _ in range(steps):
+        g = m.copy()
+        g[1:] |= m[:-1]
+        g[:-1] |= m[1:]
+        g[:, 1:] |= m[:, :-1]
+        g[:, :-1] |= m[:, 1:]
+        g &= allowed | m
+        if (g == m).all():
+            break
+        m = g
+    return m
+
+
+def judge_gear(b, spec, refs, pal, path=None):
+    """Pieces of gear one by one against the dressed sheet, like the face's fragments: where the sheet paints
+    the piece's colours (inside the silhouette, around where the model has the piece) against where the model
+    shows the piece, in every view of its row of spec["judge"]. Returns ({tag: overlap}, corrections, report
+    lines). Colours are compared by hue (a painted facet is lighter or darker than the sampled colour)."""
+    ref, table = refs.get("a"), spec.get("judge", [])
+    if not ref or not table:
+        return {}, {}, []
+    worn = {b.pieces.index(n) for n in spec["sets"]["dressed"][1] if n in b.pieces}
+    tris, tags = [], []
+    for f in b.bm.faces:
+        if f[b.piece] in worn:
+            vs = [tuple(v.co) for v in f.verts]
+            for n in range(1, len(vs) - 1):
+                tris.append((vs[0], vs[n], vs[n + 1]))
+                tags.append(f[b.tagged])
+    tris, tags = np.array(tris), np.array(tags)
+    img = ref.img[:, :, :3]
+    total = img.sum(axis=2) + 1e-6
+    hue = img / total[:, :, None]
+    fpx = ref.img.shape[1] / 2000.0
+    scores, fix, lines, tiles = {}, {}, [], []
+    seen = {}
+    for row in table:
+        tag = row["tag"]
+        if tag not in b.tags:
+            continue
+        index = b.tags.index(tag)
+        like = np.zeros(img.shape[:2], dtype=bool)
+        for name in row["colors"]:
+            c = np.array(pal[name][:3])
+            like |= (np.abs(hue - c / (c.sum() + 1e-6)).max(axis=2) < row.get("tol", 0.035)) & (total > 0.45 * c.sum()) & (total < 1.7 * c.sum())
+        like &= ref.mask
+        ink = ref.mask & (total < 0.8)  # the drawing's dark outline belongs to the piece it runs around
+        parts, boxes = [], {}
+        for name in row["views"]:
+            v = ref.views[name]
+            if name not in seen:
+                seen[name] = animal_ref.raster(v, tris, ref.mask.shape)
+            ids = seen[name]
+            got = np.where(ids >= 0, tags[np.maximum(ids, 0)], -1) == index
+            ys, xs = np.where(got)
+            if not len(ys):
+                continue
+            pad = int(max(8 * fpx, 0.3 * max(xs.max() - xs.min(), ys.max() - ys.min())))
+            cut_ = (slice(max(0, ys.min() - pad), ys.max() + pad), slice(max(v.x0, xs.min() - pad), min(v.x1, xs.max() + pad)))
+            have = got[cut_]
+            near = spread(have, np.ones_like(have), int(round(3 * fpx)))
+            want = spread(like[cut_] & near, like[cut_])  # only what touches the model's piece: the same colour elsewhere is another thing
+            want = spread(want, ink[cut_], int(round(2.5 * fpx)))
+            want &= spread(have, np.ones_like(have), int(round(row.get("reach", 7) * fpx)))  # an ear of the same colour is not the cap
+            both = float((want & have).sum())
+            parts.append((name, both / max(1.0, float((want | have).sum()))))
+            cx = ref.at(name, (0.0, 0.0, 0.0))[0] - cut_[1].start
+            def box(m):
+                yy, xx = np.where(m)
+                if len(yy) < 6:
+                    return None
+                ax = np.abs(xx - cx) if name != "side" else xx + 0.0
+                turn = 0.5 * math.atan2(2 * float(np.cov(ax, yy)[0, 1]), float(ax.var() - yy.var()))  # its long axis in the picture
+                return (float(ax.mean()), float(yy.mean()), float(len(yy)), float(yy.max() - yy.min() + 1.0), float(yy.min()), turn)
+            boxes[name] = (box(have), box(want))
+            tile = np.full(want.shape + (3,), 0.93, dtype=np.float32)
+            tile[ref.mask[cut_]] = (0.84, 0.84, 0.84)
+            tile[want & have] = (0.45, 0.45, 0.45)
+            tile[want & ~have] = (0.9, 0.2, 0.15)
+            tile[have & ~want] = (0.15, 0.35, 0.95)
+            tiles.append(tile)
+        if not parts:
+            continue
+        scores[tag] = sum(v for _, v in parts) / len(parts)
+        bar = row.get("bar", 0.6)
+        lines.append("%-10s %5.1f%%  (bar %2.0f%%)  %s   [%s]" % (tag, 100 * scores[tag], 100 * bar, "ok" if scores[tag] >= bar else "FAILS",
+                                                                "  ".join("%s %.0f%%" % (name, 100 * v) for name, v in parts)))
+        front, side = boxes.get("front"), boxes.get("side")
+        if front and front[0] and front[1]:
+            have, want = front
+            out = {"scale": min(1.25, max(0.8, math.sqrt(want[2] / have[2]))), "length": min(1.3, max(0.77, want[3] / have[3])),
+                   "shift": [0.0, (want[1] - have[1]) / fpx, (want[0] - have[0]) / fpx], "top": (want[4] - have[4]) / fpx, "turn": want[5] - have[5],
+                   "grow": (math.sqrt(want[2] / have[2]) - 1.0) * math.sqrt(have[2] / math.pi) * ref.views["front"].mpp}
+            if side and side[0] and side[1]:
+                out["shift"][0] = (side[1][0] - side[0][0]) / fpx
+            fix[tag] = out
+    if path and tiles:
+        h = max(t.shape[0] for t in tiles)
+        sheet = np.full((h, sum(t.shape[1] + 6 for t in tiles), 3), 1.0, dtype=np.float32)
+        x = 0
+        for t in tiles:
+            sheet[:t.shape[0], x:x + t.shape[1]] = t
+            x += t.shape[1] + 6
+        animal_ref.save_image(path, np.repeat(np.repeat(sheet, 2, axis=0), 2, axis=1))
+    return scores, fix, lines
+
+
+def fit_gear(spec, refs, images, adjust, rounds=5, path=None):
+    """The same loop for the gear: build, judge every tagged piece, correct size and place (pauldrons) or
+    length (cloth), build again; stops like fit_face. Returns the best builder and the report."""
+    bars = {row["tag"]: row.get("bar", 0.6) for row in spec.get("judge", [])}
+    pal = palette(spec, refs)[0]
+    adjust, best, report, stale = dict(adjust), None, [], 0
+    for n in range(rounds):
+        b = humanoid(spec, refs, images, adjust)
+        scores, fix, lines = judge_gear(b, spec, refs, pal)
+        if not scores:
+            return b, lines
+        mean = sum(scores.values()) / len(scores)
+        failed = [key for key, value in scores.items() if value < bars[key]]
+        report.append("round %d: %s  mean %.1f%%%s" % (n + 1, "  ".join("%s %.1f%%" % (key, 100 * v) for key, v in scores.items()), 100 * mean,
+                                                       "" if failed else "  all pass"))
+        rank = (-len(failed), mean)
+        if best is None or rank > (best[0][0], best[0][1] + 0.002):
+            if best:
+                best[1].bm.free()
+            best, stale = (rank, b), 0
+        else:
+            b.bm.free()
+            stale += 1
+        if not failed or stale >= 2:
+            if failed:
+                report.append("stopped: two rounds without progress (going round in circles); still failing: " + ", ".join(failed))
+            break
+        gear = {key: dict(value) for key, value in adjust.get("gear", {}).items()}
+        for tag in failed:
+            if tag in fix:
+                old = gear.get(tag, {"scale": 1.0, "length": 1.0, "shift": (0.0, 0.0, 0.0), "top": 0.0, "grow": 0.0, "turn": 0.0})
+                gear[tag] = {"scale": old["scale"] * fix[tag]["scale"] ** 0.7, "length": old["length"] * fix[tag]["length"] ** 0.7,
+                             "shift": tuple(o + 0.7 * d for o, d in zip(old["shift"], fix[tag]["shift"])),
+                             "top": old["top"] + 0.7 * fix[tag]["top"], "grow": old["grow"] + 0.7 * fix[tag]["grow"],
+                             "turn": old["turn"] + 0.7 * fix[tag]["turn"]}
+        adjust = dict(adjust, gear=gear)
+    b = best[1]
+    scores, fix, lines = judge_gear(b, spec, refs, pal, path)
     return b, report + ["best:"] + ["  " + line for line in lines]
 
 
@@ -990,7 +1282,7 @@ def goblin_spec():
         "blank": {"b": [], "a": [(1140, 420, 1262, 560)]},  # the top view's hand under the back view's
         "head": ((540, 200), (720, 350)),
         "pal": {
-            "skin": ("9da44c", B, (372, 368, 420, 388)), "skin_light": ("b3b661", B, (255, 440, 295, 470)), "skin_dark": ("=skin", 0.8),
+            "skin": ("9da44c", B, (372, 368, 420, 388)), "skin_light": ("b3b661", B, (255, 440, 295, 470)), "skin_dark": ("=skin", 0.8), "shade": ("=skin", 0.5),
             "cheek": ("=skin", 1.08), "knee": ("b09a5a", B, (218, 583, 236, 598)), "ear_in": ("c08a66", B, (178, 262, 212, 282)),
             "nose": ("c79370", B, (270, 292, 281, 310)), "mouth": "4a4a2a", "eye": "e2a31c", "pupil": "3a1c0c", "tooth": "e6dcb8", "nail": "b9a769",
             "cloth": ("5d4030", B, (255, 510, 295, 560)), "cloth_dark": ("=cloth", 0.82),
@@ -1071,7 +1363,7 @@ def goblin_spec():
             "eye": (24, 278, 8.5, 5.3), "tusk": (17, 324, 306, 3.8), "nose": (11.5, 272, 312), "tip": (549, 311),
             "slant": -0.35, "eye_size": 1.35,
             # the face's one mesh: half width, rows (top, bottom) and grid step in px; heights of its bumps and dents in px
-            "half": 38, "rows": (250, 347), "step": 5.5, "columns": 4, "brow": 5.5, "brow_at": 2.1, "cheek": 3.5,
+            "half": 38, "rows": (250, 347), "step": 5.5, "brow": 4.0, "brow_at": 1.6, "cheek": 3.5, "merge": 10, "brow_dark": 0.30,
             # the face's front line without a sheet: (py, px) of the side view
             "profile": [(238, 584), (252, 578), (265, 573), (278, 574), (295, 560), (311, 549), (314, 571), (320, 573), (330, 576), (340, 580), (347, 590)],
         },
@@ -1091,18 +1383,21 @@ def goblin_spec():
              "color": "iron", "bone": "hips"},
             {"name": "belt", "kind": "plate", "face": "front", "pts": [(-13, 489), (13, 489), (13, 507), (-13, 507)], "out": 9, "thick": 2.5,
              "color": "leather_dark", "bone": "hips"},
-            {"name": "skirt", "kind": "drape", "py": 499, "grow": 0.014, "cols": 20, "length": 46, "ragged": 0.5, "flare": 0.026, "wave": 0.006,
+            # the skirt hangs at the sides; front and back are left to the red flap
+            {"name": "skirt", "kind": "drape", "py": 499, "grow": 0.014, "arc": (0, 60), "cols": 8, "length": 46, "ragged": 0.5, "flare": 0.026, "wave": 0.006,
              "color": "skirt", "fold": "skirt_dark"},
-            {"name": "skirt", "kind": "drape", "py": 510, "grow": 0.034, "arc": (-90, 30), "cols": 7, "length": 96, "point": 0.5, "ragged": 0.2,
-             "wave": 0.006, "lean": 0.05, "rows": 4, "color": "red", "fold": "red_dark"},
-            {"name": "skirt", "kind": "drape", "py": 510, "grow": 0.034, "arc": (90, 30), "cols": 7, "length": 92, "point": 0.5, "ragged": 0.2,
-             "wave": 0.006, "lean": 0.05, "rows": 4, "color": "red_dark", "fold": "red"},
-            {"name": "cap", "kind": "layer", "on": "trunk", "py": (262, 215), "grow": 0.011, "lift": 0.018, "color": "crown", "read": True, "cap": 0.4},
-            {"name": "cap", "kind": "layer", "on": "trunk", "py": (264, 247), "grow": 0.019, "color": "iron", "read": True},
-            {"name": "cap", "kind": "layer", "on": "trunk", "py": (250, 215), "grow": 0.026, "lift": 0.018, "hw": 8, "color": "iron_light", "cap": 0.4},
-            {"name": "cap", "kind": "plate", "face": "side", "pts": [(612, 258), (641, 258), (641, 318), (627, 336), (612, 318)], "out": -2, "thick": 5,
+            {"name": "skirt", "kind": "drape", "py": 499, "grow": 0.014, "arc": (180, 60), "cols": 8, "length": 46, "ragged": 0.5, "flare": 0.026, "wave": 0.006,
+             "color": "skirt", "fold": "skirt_dark"},
+            {"name": "skirt", "tag": "flap", "kind": "drape", "py": 504, "grow": 0.018, "arc": (-90, 32), "cols": 7, "length": 96, "point": 0.5, "ragged": 0.2,
+             "wave": 0.006, "lean": 0.015, "rows": 4, "color": "red", "fold": "red_dark"},
+            {"name": "skirt", "tag": "flap", "kind": "drape", "py": 504, "grow": 0.018, "arc": (90, 32), "cols": 7, "length": 92, "point": 0.5, "ragged": 0.2,
+             "wave": 0.006, "lean": 0.015, "rows": 4, "color": "red_dark", "fold": "red"},
+            {"name": "cap", "tag": "cap", "kind": "layer", "on": "trunk", "py": (262, 215), "grow": 0.011, "lift": 0.018, "color": "crown", "read": True, "cap": 0.4},
+            {"name": "cap", "tag": "cap", "kind": "layer", "on": "trunk", "py": (264, 247), "grow": 0.019, "color": "iron", "read": True},
+            {"name": "cap", "tag": "cap", "kind": "layer", "on": "trunk", "py": (250, 215), "grow": 0.026, "lift": 0.018, "hw": 8, "color": "iron_light", "cap": 0.4},
+            {"name": "cap", "tag": "cap", "kind": "plate", "face": "side", "pts": [(612, 258), (641, 258), (641, 318), (627, 336), (612, 318)], "out": -2, "thick": 5,
              "color": "leather_dark", "bone": "head", "mirror": True},
-            {"name": "pauldrons", "kind": "pauldron", "at": (659, 371, 64), "axis": (0.5, 0, 0.87), "along": 41, "across": 45, "height": 25,
+            {"name": "pauldrons", "tag": "pauldrons", "kind": "pauldron", "at": (659, 371, 64), "axis": (0.5, 0, 0.87), "along": 41, "across": 45, "height": 25,
              "colors": ("iron_light", "iron", "iron_light", "iron_dark"), "bone": "arm_upper", "mirror": True},
             {"name": "bracers", "kind": "band", "lat": (135, 182), "grow": 4, "color": "leather_dark", "mirror": True},
             {"name": "bracers", "kind": "band", "lat": (135, 147), "grow": 6.5, "color": "leather_light", "mirror": True},
@@ -1110,6 +1405,13 @@ def goblin_spec():
             {"name": "wraps", "kind": "layer", "on": "leg", "py": (656, 604), "grow": 0.008, "color": "wrap", "read": True, "mirror": True},
             {"name": "wraps", "kind": "layer", "on": "leg", "py": (623, 613), "grow": 0.012, "color": "wrap_dark", "mirror": True},
             {"name": "wraps", "kind": "layer", "on": "leg", "py": (645, 635), "grow": 0.012, "color": "wrap_dark", "mirror": True},
+        ],
+        # Gear judged piece by piece on the dressed sheet: its tag, the palette colours the sheet paints it with, the views
+        "judge": [
+            {"tag": "cap", "colors": ["crown", "iron", "leather_dark"], "views": ["front", "side", "back"], "bar": 0.60},
+            {"tag": "pauldrons", "colors": ["iron", "iron_light", "iron_dark"], "views": ["front", "side", "back"], "bar": 0.60},
+            # (a thin cloth seen edge-on is a few pixels: the side view says nothing about it)
+            {"tag": "flap", "colors": ["red", "red_dark"], "views": ["front", "back"], "bar": 0.55, "tol": 0.025},
         ],
         # What is worn together: the rows of the preview and the two comparisons with the sheets
         "sets": {"body": ("b", ["body", "loincloth"]), "dressed": ("a", ["body", "belt", "jerkin", "skirt", "cap", "pauldrons", "bracers", "wraps"])},
@@ -1228,8 +1530,13 @@ def main():
                 images["c"] = animal_ref.load_image(os.path.join(ROOT, spec["sheets"]["c"]))
         if COMPARE:
             os.makedirs(COMPARE, exist_ok=True)
-        builder, report = fit_face(spec, refs, images, path=os.path.join(COMPARE, name + "_face_diff.png") if COMPARE else None)
-        builder.notes += ["face " + line for line in report]
+        builder, report, found = fit_face(spec, refs, images, path=os.path.join(COMPARE, name + "_face_diff.png") if COMPARE else None)
+        notes = ["face " + line for line in report]
+        if spec.get("judge") and refs:
+            builder.bm.free()
+            builder, report = fit_gear(spec, refs, images, found, path=os.path.join(COMPARE, name + "_gear_diff.png") if COMPARE else None)
+            notes += ["gear " + line for line in report]
+        builder.notes += notes
         ground = builder.ground
         whole = builder.finish(name.capitalize(), mat)
         for note in builder.notes:
