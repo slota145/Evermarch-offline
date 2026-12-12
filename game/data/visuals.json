@@ -152,7 +152,7 @@
 		"boar": {"models": ["boar.glb"], "scale": 1.1, "vertex_colors": true, "anims": {}},
 		"bear": {"models": ["bear.glb"], "scale": 0.8, "vertex_colors": true, "anims": {}},
 		"wisent": {"models": ["wisent.glb"], "scale": 0.72, "vertex_colors": true, "anims": {}},
-		"deer": {"models": ["deer.glb"], "scale": 1.1, "vertex_colors": true, "anims": {}},
+		"deer": {"models": ["deer.glb"], "scale": 1.1, "vertex_colors": true, "anims": {"idle": "idle", "walk": "walk", "run": "run", "hit": "hit", "death": "death"}},
 		"hare": {"models": ["hare.glb"], "scale": 1.4, "vertex_colors": true, "anims": {"idle": "idle", "walk": "walk", "run": "run", "hit": "hit", "death": "death"}}
 	}
 }

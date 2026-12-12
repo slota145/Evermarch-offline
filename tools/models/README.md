@@ -138,6 +138,8 @@ Cele gatunku: `animal_clips.EXPECT`. Dla klipów z ruchem zapisuje `<zwierzę>_<
 ziemi w prawdziwych odległościach, wykres chodu, krzywe). Praca nad klipem: zmiana w `animal_clips.py` →
 `animal_check.py` → poprawka wskazanej klatki. `stance` w klipie przypina stopy do ziemi na czas podporu
 (noga sama dobiera kąty), więc klucze nóg opisują tylko przenoszenie w powietrzu.
+Nowe zwierzę: tabela klipów + wpis w `CLIPS`, kierunek zginania stawów w `BEND` (łapa albo noga kopytna,
+D-321), cele w `EXPECT`. Zrobione: zając, jeleń.
 
 ### Animacje (`animations/`)
 

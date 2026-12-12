@@ -65,6 +65,8 @@ def weights(bm, bone_layer, names, joints, passes=4):
         acc = new
     rump, chest = Vector(joints["spine"][0]), Vector(joints["chest"][0])
     axis = chest - rump
+    throat = Vector(joints["neck"][0])
+    neck = Vector(joints["neck"][1]) - throat
     for v in bm.verts:
         w = acc[v.index]
         if "spine" in w:
@@ -73,6 +75,11 @@ def weights(bm, bone_layer, names, joints, passes=4):
             share = share * share * (3 - 2 * share)
             w["root"] = w.get("root", 0.0) + w["spine"] * (1 - share)
             w["spine"] *= share
+        if "neck" in w and neck.length > 0.2:  # a long neck bends along its length, not in one crease at its base
+            share = min(1.0, max(0.0, (v.co - throat).dot(neck) / neck.length_squared / 0.7))
+            share = share * share * (3 - 2 * share)
+            w["chest"] = w.get("chest", 0.0) + w["neck"] * (1 - share)
+            w["neck"] *= share
         for name in list(w):  # the top of a leg stays seated in the body: it fades into the bone above it
             if name.startswith(("front_upper", "hind_upper")) and name in joints:
                 a, b = Vector(joints[name][0]), Vector(joints[name][1])
@@ -91,6 +98,8 @@ def rig(obj, joints, vertex_weights):
     """Armature for obj (bones from joints), vertex groups from vertex_weights. Returns the armature object."""
     pts = skeleton_points(joints)
     print("  joints (m): " + "  ".join("%s %.2f/%.2f/%.2f" % (n, *pts[n][0]) for n in PARENT if n in pts and not n.endswith("_r")))
+    print("  legs at rest (degrees behind straight down, length cm): " + "  ".join("%s %.0f° %.0f" % (
+        n, _flat(pts[n][1] - pts[n][0]), 100 * (pts[n][1] - pts[n][0]).length) for n in PARENT if n in pts and n.endswith("_l") and "ear" not in n))
     data = bpy.data.armatures.new(obj.name + "_Rig")
     arm = bpy.data.objects.new(obj.name + "_Rig", data)
     bpy.context.collection.objects.link(arm)
@@ -306,8 +315,7 @@ def _stance(arm, clip, t, speed, root_rest):
             lift += _flat(ft.bone.tail_local - ft.bone.head_local) + 90.0  # 0 = the foot as it stands in the model
             heel = math.radians(lift - 90.0)
             hock = toe - c * Vector((0, math.sin(heel), -math.cos(heel)))
-            rest_line = _flat(lo.bone.tail_local - up.bone.head_local)
-            knee_front = _flat(up.bone.tail_local - up.bone.head_local) < rest_line
+            knee_front = BEND[pair + "_lower"] < 0  # the lower leg folds back: the joint above it goes forward
             jobs.append((up, lo, ft, a, b, hock, lift - 90.0, knee_front, min(1.0, (u + 0.08) / 0.2, (1.08 - u) / 0.2)))
     if not jobs:
         return []
@@ -447,6 +455,10 @@ def _stage(width, height, ortho, cam_z):
     return cam
 
 
+# Which way the leg joints bend in life, as a pitch of the bone below the joint (animal_clips.BEND, set per
+# animal by the generator): the stance solver and the check tool tell a natural bend from a broken one by it.
+BEND = {"front_lower": 25, "front_foot": -25, "hind_lower": -10, "hind_foot": 10}
+
 SIDE_VIEW = Matrix.Rotation(math.radians(-90), 4, "Z")
 GAME_VIEW = Matrix.Rotation(math.radians(55), 4, "X") @ Matrix.Rotation(math.radians(-50), 4, "Z")
 
@@ -547,7 +559,7 @@ def measure(obj, arm, actions, clips):
         frames = int(action.frame_range[1]) if name != "rest" else 0
         if name == "rest":  # ...with the joints a little bent the way they bend in life, to know that way
             for b in bones:
-                bend = {"front_lower": 25, "front_foot": -25, "hind_lower": -10, "hind_foot": 10}.get(b.name[:-2])
+                bend = BEND.get(b.name[:-2])
                 if bend:
                     r = b.bone.matrix_local.to_3x3()
                     b.rotation_quaternion = (r.inverted() @ _delta(bend, 0, 0) @ r).to_quaternion()

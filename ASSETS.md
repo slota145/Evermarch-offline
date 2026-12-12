@@ -12,7 +12,7 @@ zmieniać i rozpowszechniać, także komercyjnie, bez podawania autora. Mimo to 
 Własne modele (nie z paczek):
 - `assets/animals/hare.glb`: zając, generator `tools/models/gen_animals.py` (referencja autora `concept-art/referencje/ref_zwierze_t1_zajac_a.jpg`, `_b.jpg`); szkielet i animacje z kodu: `animal_rig.py`, `animal_clips.py` (D-314).
 - `assets/animals/boar.glb`, `wolf.glb`, `bear.glb`, `wisent.glb`: dzik, wilk, niedźwiedź, żubr, generator `tools/models/gen_animals.py` (referencje autora `concept-art/referencje/ref_zwierze_t3..t6_*_a.jpg`, `_b.jpg`; D-312). Wilk z paczki Quaternius (Ultimate Animated Animal Pack) został usunięty: w `assets/animals/` nie ma już cudzych modeli.
-- `assets/animals/deer.glb`: jeleń, generator `tools/models/gen_animals.py` (referencja autora `concept-art/referencje/ref_zwierze_t2_jelen_a.jpg`, `_b.jpg`).
+- `assets/animals/deer.glb`: jeleń, generator `tools/models/gen_animals.py` (referencja autora `concept-art/referencje/ref_zwierze_t2_jelen_a.jpg`, `_b.jpg`); szkielet i animacje z kodu jak u zająca (D-321).
 - `assets/models/ore_node.glb`: żyła rudy, generator `tools/models/gen_ore_node.py`.
 - `assets/models/held_items.glb`: siekiery, kilofy, sierpy, miecze, sztylety, tarcze, pochodnie, księgi, topory bojowe, młoty, włócznie, łuki i kusze T1–T6 w dłoniach postaci, generator `tools/models/gen_held_items.py`
   (praca własna projektu, wzorowana na naszych ikonkach przedmiotów). Zastępują siekierę i kilof z Tripo w `human.glb`.
