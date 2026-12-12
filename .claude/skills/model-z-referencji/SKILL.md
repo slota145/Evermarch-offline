@@ -306,6 +306,8 @@ Kolor części `carved` z jej rysunków (D-344): `paint` + `bands` (pierścienie
 
 Kolor z arkusza całej postaci (D-346, `posed.paint`): surowy kolor na trójkąt daje plamy; zawsze wygładzaj między sąsiednimi ściankami i odrzucaj kolory dalekie od własnego (to sąsiednia część, bo sylwetki pokrywają się w ok. 87 %).
 
+Kontur płyt samym kolorem wierzchołków nie działa (D-347): przyciemnianie rogów ścianek jest niewidoczne albo brudzi całe części. Czytelna obwódka to cienki pasek geometrii albo osobna płyta z grubością; zaplanuj na nią trójkąty.
+
 ## 6. Po wszystkim
 
 `docs/ROADMAP.md` (odhacz), `docs/DECISIONS.md` (najwyższy numer `D-` czytaj z `origin/main` tuż przed wpisem,
