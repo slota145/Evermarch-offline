@@ -1,0 +1,62 @@
+# Raport ekonomii (2026-12-12, mapa W1 z 6 miastami)
+
+Narzędzie: `GODOT=<ścieżka> tools/econ_report.sh [days=30] [after=7] [units=600] [cache=<plik>]`
+(skrypt `game/tests/econ_report.gd`, nie trafia do eksportu). Świat seed 1, 30 dni w trybie abstrakcyjnym
+(gracz daleko), ok. 2 minuty; każdy scenariusz gracza ok. 1 minuty (porównanie z kopią kontrolną tego samego świata).
+
+## 1. Stan gospodarki po 30 dniach
+
+| dzień | agenci | srebro agentów | transakcje | miasta zapłaciły | zebrane | wytworzone | przewiezione | utrzymanie |
+|---|---|---|---|---|---|---|---|---|
+| 1  | 200 | 3,1 mln  | 7,5 tys.  | 3,7 mln   | 107 tys.  | 23 tys.  | 10 tys.  | 0 |
+| 10 | 248 | 21,1 mln | 84 tys.   | 37,1 mln  | 619 tys.  | 230 tys. | 53 tys.  | 5,2 mln |
+| 30 | 248 | 49,6 mln | 223 tys.  | 128,3 mln | 1,53 mln  | 622 tys. | 147 tys. | 42,7 mln |
+
+Cena (średnia z 3 dni) jako ułamek ceny bazowej miasta, przykładowo Dawnhold:
+
+| linia | T1 | T2 | T3 | T4 |
+|---|---|---|---|---|
+| kłoda | 0,68 | 0,49 | – | – |
+| kamień | 0,48 | 0,35 | 0,24 | 0,14 |
+| ruda | 0,50 | 0,35 | 0,28 | 0,18 |
+| włókno | 0,26 | – | – | – |
+| skóra surowa | 3,89 | 0,17 | – | – |
+| deski / bloki / sztabki / tkanina | ~1,4 | ~1,4 | ~1,4 | ~1,1–1,4 |
+| skóra wyprawiona | 3,66 | 1,40 | – | – |
+
+Wnioski:
+1. **Inflacja.** Miasta drukują ok. 4,3 mln srebra dziennie, utrzymanie zabiera ok. 1,4 mln; srebro agentów rośnie
+   o ok. 1 mln dziennie (średnio 200 tys. na agenta po 30 dniach) i nie stabilizuje się.
+2. **Półprodukty stoją na suficie skupu miasta (1,4×).** Popyt miast (np. 800 desek/dzień) nie jest zaspokajany,
+   więc skup ciągle podnosi cenę do maksimum. Wąskim gardłem są rzemieślnicy, nie surowce.
+3. **Surowce są tanie (0,2–0,5×), a wyższe tiery tańsze od niższych.** Nadmiar surowców; na T3+ prawie nikt nie kupuje
+   (zrzut 600 rudy T3 w Stonewatch: przez dobę sprzedało się 46 sztuk).
+4. **Skóra T1 brakuje (3–4×), włókna jest za dużo (0,15×).** W Sunreach, Mirefen i Stonewatch skóra i skóra wyprawiona
+   nie są w ogóle handlowane.
+5. **Bogaci i biedni:** hutnicy (śr. 619 tys.), tracze (453 tys.), kamieniarze (385 tys.); narzędziowcy (143),
+   alchemicy (44), hodowcy (883) i rozbójnicy (0) są praktycznie bez grosza.
+6. **Biomy nie działają poza ekranem.** Zbieracze w trybie abstrakcyjnym „zbierają” każdy kształt węzła przy każdym
+   mieście (`_start_trip` bierze dystans z `cities.json`, nie z mapy), więc ruda jest w Dawnhold, a drewno w Sunreach.
+   Ścisły podział surowców na biomy (D-362) widać tylko w okolicy gracza.
+
+## 2. Ingerencja gracza (od dnia 30, 600 sztuk, cena względem kopii kontrolnej)
+
+Gracz przez godzinę co 10 minut bierze z rynku, co jest (kupno do 2× ceny / sprzedaż od 0,5× ceny), a resztę
+wystawia jako zlecenie (kupno po 1,25× / sprzedaż po 0,8×).
+
+| scenariusz | od ręki w godzinę | reszta | efekt na cenę: 6 h / 1 d / 3 d / 7 d |
+|---|---|---|---|
+| wykup 600 kłód T2 (Dawnhold) | 196 szt., śr. 39 (cena 38) | 404 kupione w dobę; razem 45,6/szt. | +32% / 0% / −5% / −5% |
+| wykup 600 rudy T2 (Dawnhold) | 150 szt., śr. 49 (cena 50) | 450 kupione w dobę; razem 60/szt. | +12% / +17% / 0% / +13% |
+| zrzut 600 kłód T2 (Dawnhold) | 34 szt. po 29 | 566 sprzedane w dobę; razem 28,8/szt. (0,75×) | −11% / −3% / +8% / +2% |
+| zrzut 600 rudy T3 (Stonewatch) | 0 szt. | 46 sprzedane, 554 wróciło | −9% / −9% / +2% / +13% |
+| zrzut 600 sztabek T2 (Dawnhold) | 128 szt. po 529 | 472 sprzedane w dobę; razem 468/szt. (0,79×) | −16% / 0% / 0% / 0% |
+
+Wnioski:
+1. **Rynek jest płytki od ręki** (ok. 100–200 sztuk T2 w godzinę), ale **bez dna w ciągu doby**: zlecenie na 400–600
+   sztuk wypełnia się w dzień, bo boty (FakeTraders) dosypują towar i zlecenia bez końca.
+2. **Wpływ gracza jest mały i krótki:** najwyżej +32% / −16% na kilka godzin, po dobie ceny wracają do normy;
+   na sąsiednie miasto i na półprodukty wpływu nie ma. Spekulacja (wykup i czekanie na wzrost) się nie opłaca,
+   monopolu zrobić się nie da. Powód: cena botów co krok wraca do bazowej (2%), a wpływ transakcji gracza jest
+   obcięty do ±25% na jedno wypełnienie.
+3. Zrzut kosztuje gracza ok. 20–25% wartości (sprzedaż poniżej ceny + podatek), wykup ok. +20%.

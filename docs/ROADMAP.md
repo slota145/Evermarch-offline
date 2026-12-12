@@ -289,8 +289,10 @@ Ustalenia autora z 2026-12-12 (D-356…D-358, D-360…D-362). Kroki, każdy osob
 - [x] **3b. Surowce w skupiskach** (D-367): skupiska 4–10 węzłów jednego rodzaju, ciągi złóż wzdłuż klifów,
   jedna żyła na formację; tier najczęściej −1 lub tier sektora, rzadko +1; ciemniejsza ziemia pod polami roślin
 - [ ] **Do zrobienia później (prośba autora, 2026-12-12):**
-  - [ ] **Testy ekonomii po W1**: przyspieszona symulacja (np. 30 dni) na nowej mapie; czy symulowani gracze radzą sobie
+  - [x] **Testy ekonomii po W1**: przyspieszona symulacja (np. 30 dni) na nowej mapie; czy symulowani gracze radzą sobie
     z dwa razy większymi odległościami i brakiem surowców przy mieście (łańcuchy wytwarzania, ceny, handel między miastami)
+    oraz wpływ gracza (wykup i zrzut dużych ilości). Narzędzie `tools/econ_report.sh`, wyniki w `docs/ECONOMY_REPORT.md`
+  - [ ] **Poprawki ekonomii po raporcie**: biomy w zbieraniu poza ekranem, inflacja, ceny surowców, wpływ gracza na rynek
   - [ ] **Wybór startu**: gracz przy tworzeniu postaci wybiera miasto (a więc biom i dostępne surowce), w którym zaczyna
 
 ## M9a: Nowe bronie ✅
