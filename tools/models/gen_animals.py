@@ -54,6 +54,7 @@ PACK = ARGS[ARGS.index("--pack") + 1] if "--pack" in ARGS else ""
 HEADS = ARGS[ARGS.index("--heads") + 1] if "--heads" in ARGS else ""
 ANIMS = ARGS[ARGS.index("--anims") + 1] if "--anims" in ARGS else ""  # contact sheet of the clips
 MOVIE = ARGS[ARGS.index("--movie") + 1] if "--movie" in ARGS else ""  # folder for the clips' frames
+CHECK = ARGS[ARGS.index("--check") + 1] if "--check" in ARGS else ""  # folder for animal_check.py: numbers and travel strips
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 SUN = Vector((-0.45, -0.5, 0.74)).normalized()
@@ -1687,6 +1688,21 @@ def build(name, mat, fitted, label=None):
     return o, tris, ref
 
 
+def game_speeds(name):
+    """How fast the animal moves in the game, in the MODEL's metres a second: {"run": .., "walk": ..}.
+    From game/data: combat.json (speed; wandering is 0.45 of it, see MonsterManager._idle) over the model's
+    scale in visuals.json."""
+    import json
+    with open(os.path.join(ROOT, "game/data/combat.json")) as fh:
+        monsters = [m for m in json.load(fh)["monsters"] if m.get("shape") == name]
+    with open(os.path.join(ROOT, "game/data/visuals.json")) as fh:
+        scale = float(json.load(fh)["monster_models"].get(name, {}).get("scale", 1.0))
+    if not monsters:
+        return {}
+    speed = float(monsters[0]["speed"])
+    return {"run": speed / scale, "walk": 0.45 * speed / scale}
+
+
 BUILT = {}  # name -> its Builder (joints and weights for the skeleton)
 
 
@@ -1705,7 +1721,7 @@ def main():
         clips = animal_clips.CLIPS.get(name)
         if clips:  # skeleton and clips (D-314); the others stand still until theirs are made
             arm = animal_rig.rig(o, BUILT[name].joints, BUILT[name].weights)
-            actions = animal_rig.animate(arm, clips)
+            actions = animal_rig.animate(arm, clips, game_speeds(name))
             arm.select_set(True)
             print("%-12s bones: %d  clips: %s" % (o.name, len(arm.data.bones), ", ".join(
                 "%s %.2fs" % (n, a.frame_range[1] / animal_rig.FPS) for n, a in actions.items())))
@@ -1713,6 +1729,19 @@ def main():
                                   export_yup=True, export_colors=True, export_normals=True, export_texcoords=False,
                                   export_apply=not clips, export_animation_mode="NLA_TRACKS", export_force_sampling=True,
                                   export_animations=bool(clips), export_optimize_animation_size=True)
+        if clips and CHECK:
+            import json
+            os.makedirs(CHECK, exist_ok=True)
+            data = {"name": name, "length": o.dimensions.y, "clips": animal_rig.measure(o, arm, actions, clips)}
+            speeds = game_speeds(name)
+            for clip, speed in speeds.items():
+                if clip in actions:
+                    data["clips"][clip]["speed"] = speed
+                    animal_rig.render_travel(os.path.join(CHECK, "%s_%s_travel.png" % (name, clip)), o, arm, actions[clip],
+                                             clips[clip].get("loop", False), speed)
+            with open(os.path.join(CHECK, name + ".json"), "w") as fh:
+                json.dump(data, fh)
+            return
         if clips and (ANIMS or MOVIE):
             if ANIMS:
                 animal_rig.render_sheet(ANIMS, o, arm, actions, clips)

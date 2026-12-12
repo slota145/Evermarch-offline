@@ -131,6 +131,14 @@ górze obu plików. Podgląd: `--only hare --anims arkusz.png` (wiersz na klip, 
 z kamery gry) albo `--only hare --movie katalog`, potem `tools/models/animal_movie.sh katalog nazwa` (mp4).
 W grze nazwy klipów wpisuje się w `visuals.json` → `monster_models.<kształt>.anims`.
 
+**Sprawdzanie ruchu (D-315):** `python3 tools/models/animal_check.py hare [katalog]` wypieka klipy, mierzy każdą
+klatkę i wypisuje OK / UWAGA / BŁĄD: kontakt stóp z ziemią, poślizg względem prędkości zwierzęcia w grze, faza
+lotu, długość kroku, wyprost i odchylenie nóg, stawy zginane w złą stronę, rozciągnięcie skóry, szarpnięcia.
+Cele gatunku: `animal_clips.EXPECT`. Dla klipów z ruchem zapisuje `<zwierzę>_<klip>_check.png` (przebieg po
+ziemi w prawdziwych odległościach, wykres chodu, krzywe). Praca nad klipem: zmiana w `animal_clips.py` →
+`animal_check.py` → poprawka wskazanej klatki. `stance` w klipie przypina stopy do ziemi na czas podporu
+(noga sama dobiera kąty), więc klucze nóg opisują tylko przenoszenie w powietrzu.
+
 ### Animacje (`animations/`)
 
 Klipy Tripo nałożone (retarget) na szkielet ciała `body_rigged.glb`, każdy jako osobny plik w `clips/`

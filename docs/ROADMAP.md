@@ -134,6 +134,7 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
     - [x] Dzik T3, wilk T4, niedźwiedź T5, żubr T6 (D-311, D-312): modele w grze, żubr jako nowy potwór od T5; na razie bez animacji
     - [ ] Wspólny szkielet czworonoga i animacje (spoczynek, chód, bieg, atak, trafienie, śmierć)
       - [x] Szkielet z generatora i klipy z tabel (`animal_rig.py`, `animal_clips.py`), zając T1: postój, kicanie, bieg, trafienie, śmierć; zabite zwierzę leży 6 s (D-314)
+      - [x] Narzędzie sprawdzania animacji (`animal_check.py`: kontakt stóp, poślizg, wyprost nóg, stawy, skóra) i przypinanie stóp do ziemi; bieg i kicanie zająca poprawione (D-315)
       - [ ] Zając: warianty postoju (słupek, skubanie trawy) i czujność przed ucieczką
       - [ ] Jeleń T2, dzik T3, wilk T4, niedźwiedź T5, żubr T6 (z atakami i zamachami przed atakiem specjalnym)
 - [ ] Drzewa, skały, żyły rudy, budynki miasta i stanowiska

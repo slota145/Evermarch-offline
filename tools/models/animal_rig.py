@@ -19,7 +19,7 @@ for _side in "lr":
     PARENT.update({"front_upper_" + _side: "chest", "front_lower_" + _side: "front_upper_" + _side,
                    "front_foot_" + _side: "front_lower_" + _side, "hind_upper_" + _side: "root",
                    "hind_lower_" + _side: "hind_upper_" + _side, "hind_foot_" + _side: "hind_lower_" + _side})
-SEAT = 0.5  # share of an upper leg, from its joint down, that fades into the body
+SEAT = 0.65  # share of an upper leg, from its joint down, that fades into the body
 SPINE_PIVOT = 0.4  # where the back bends, as a share of the way from the rump to the chest
 
 
@@ -182,20 +182,21 @@ def _tracks(clip, bones):
     return out
 
 
-def bake(arm, name, clip):
-    """One clip as an action on the armature, a key on every frame."""
+def bake(arm, name, clip, speed=None):
+    """One clip as an action on the armature, a key on every frame. speed: how fast the animal moves while
+    the clip plays (model metres a second): with it the clip's "stance" pins the feet to the ground."""
     frames = max(2, int(round(clip["length"] * FPS)))
     loop = clip.get("loop", False)
-    action = bpy.data.actions.new(name)
     arm.animation_data_create()
-    arm.animation_data.action = action
+    arm.animation_data.action = None
     rest = {b.name: b.matrix_local.to_3x3() for b in arm.data.bones}
     tracks = _tracks(clip, rest)
     for pb in arm.pose.bones:
         pb.rotation_mode = "QUATERNION"
-    for name in rest:  # every bone is keyed in every clip: none keeps the pose of the clip played before
-        tracks.setdefault((name, "rot"), ([(0.0, (0.0, 0.0, 0.0))], 0.0))
+    for bone in rest:  # every bone is keyed in every clip: none keeps the pose of the clip played before
+        tracks.setdefault((bone, "rot"), ([(0.0, (0.0, 0.0, 0.0))], 0.0))
     tracks.setdefault(("root", "loc"), ([(0.0, (0.0, 0.0, 0.0))], 0.0))
+    poses = []
     for f in range(frames + 1):
         t = f / frames
         for (bone, channel), (keys, lag) in tracks.items():
@@ -205,12 +206,23 @@ def bake(arm, name, clip):
             if channel == "rot":
                 r = rest[bone]
                 pb.rotation_quaternion = (r.inverted() @ _delta(*v) @ r).to_quaternion()
-                pb.keyframe_insert("rotation_quaternion", frame=f)
             elif channel == "loc":
                 pb.location = rest[bone].inverted() @ Vector(v)
-                pb.keyframe_insert("location", frame=f)
             elif channel == "scale":
                 pb.scale = v
+        if speed and clip.get("stance"):
+            _stance(arm, clip, t, speed, rest["root"])
+        poses.append({pb.name: (pb.rotation_quaternion.copy(), pb.location.copy(), pb.scale.copy()) for pb in arm.pose.bones})
+    action = bpy.data.actions.new(name)
+    arm.animation_data.action = action
+    scaled = {bone for bone, channel in tracks if channel == "scale"}
+    for f, pose in enumerate(poses):
+        for pb in arm.pose.bones:
+            pb.rotation_quaternion, pb.location, pb.scale = pose[pb.name]
+            pb.keyframe_insert("rotation_quaternion", frame=f)
+            if pb.name == "root":
+                pb.keyframe_insert("location", frame=f)
+            if pb.name in scaled:
                 pb.keyframe_insert("scale", frame=f)
     _plant(arm, action, frames, rest["root"])
     for fc in action.fcurves:  # neighbouring quaternions on the same side, straight lines between frames
@@ -220,6 +232,71 @@ def bake(arm, name, clip):
     action.frame_range = (0, frames)
     action.use_frame_range = True
     return action
+
+
+def _flat(v):
+    """Angle of a direction in the side plane, degrees behind straight down."""
+    return math.degrees(math.atan2(v.y, -v.z))
+
+
+def _aim(pb, angle):
+    """Turns a pose bone about the model's sideways axis until it points `angle` degrees behind straight down."""
+    base = (pb.parent.matrix @ pb.parent.bone.matrix_local.inverted() @ pb.bone.matrix_local).to_3x3()
+    turn = Matrix.Rotation(math.radians(angle - _flat(base @ Vector((0, 1, 0)))), 3, "X")
+    pb.rotation_quaternion = (base.inverted() @ turn @ base).to_quaternion()
+    bpy.context.view_layer.update()
+
+
+def _stance(arm, clip, t, speed, root_rest):
+    """Feet on the ground stay on the ground: clip["stance"] = {"hind": dict(span=(from, to), mid=.., foot=(a, b))}.
+    Over `span` of the clip the toe is pinned to a point of the ground that passes under the body at `speed`
+    (`mid`: where the toe is at the middle of the span, metres behind the hip joint), the foot goes from `a` to
+    `b` degrees of heel lift (0 = flat), and the upper and lower leg take the angles that reach it; the body
+    comes down as far as the legs need. Keys of those bones only count outside the span (and blend in at its
+    ends). The right leg follows by the clip's "lag"."""
+    bones = arm.pose.bones
+    jobs = []
+    for pair, spec in clip["stance"].items():
+        for side in "lr":
+            lag = clip.get("lag", {}).get(pair, 0.0) if side == "r" else 0.0
+            t0, t1 = spec["span"]
+            u = ((t - lag - t0) % 1.0) / (t1 - t0)
+            if u > 1.0:
+                continue
+            up, lo, ft = (bones["%s_%s_%s" % (pair, part, side)] for part in ("upper", "lower", "foot"))
+            a, b, c = (Vector((0, x.bone.tail_local.y - x.bone.head_local.y, x.bone.tail_local.z - x.bone.head_local.z)).length for x in (up, lo, ft))
+            lift = spec["foot"][0] + (spec["foot"][1] - spec["foot"][0]) * u * u
+            toe = Vector((0, up.bone.head_local.y + spec.get("mid", 0.0) + speed * clip["length"] * (t1 - t0) * (u - 0.5), ft.bone.tail_local.z))
+            heel = math.radians(lift - 90.0)
+            hock = toe - c * Vector((0, math.sin(heel), -math.cos(heel)))
+            rest_line = _flat(lo.bone.tail_local - up.bone.head_local)
+            knee_front = _flat(up.bone.tail_local - up.bone.head_local) < rest_line
+            jobs.append((up, lo, ft, a, b, hock, lift - 90.0, knee_front, min(1.0, (u + 0.08) / 0.2, (1.08 - u) / 0.2)))
+    if not jobs:
+        return
+    bpy.context.view_layer.update()
+    drop = 0.0
+    for up, lo, ft, a, b, hock, _, _, _ in jobs:
+        d, reach = hock - up.head, 0.985 * (a + b)
+        d.x = 0.0
+        if d.length > reach and abs(d.y) < reach:
+            drop = min(drop, hock.z + math.sqrt(reach * reach - d.y * d.y) - up.head.z)
+    if drop < 0.0:
+        bones["root"].location = bones["root"].location + root_rest.inverted() @ Vector((0, 0, drop))
+        bpy.context.view_layer.update()
+    for up, lo, ft, a, b, hock, foot_angle, knee_front, weight in jobs:
+        keyed = [x.rotation_quaternion.copy() for x in (up, lo, ft)]
+        d = hock - up.head
+        d.x = 0.0
+        reach = min(d.length, a + b - 1e-4)
+        bend = math.degrees(math.acos(max(-1.0, min(1.0, (a * a + reach * reach - b * b) / (2 * a * reach)))))
+        _aim(up, _flat(d) - bend if knee_front else _flat(d) + bend)
+        _aim(lo, _flat(Vector((0, hock.y - lo.head.y, hock.z - lo.head.z))))
+        _aim(ft, foot_angle)
+        if weight < 1.0:  # ease between the keyed swing and the pinned stance
+            for x, q in zip((up, lo, ft), keyed):
+                x.rotation_quaternion = q.slerp(x.rotation_quaternion, weight)
+            bpy.context.view_layer.update()
 
 
 def _plant(arm, action, frames, root_rest):
@@ -266,12 +343,14 @@ def reset(arm):
         pb.scale = (1, 1, 1)
 
 
-def animate(arm, clips):
-    """Bakes every clip and lays them on NLA tracks (one glTF animation each). Returns {name: action}."""
+def animate(arm, clips, speeds=None):
+    """Bakes every clip and lays them on NLA tracks (one glTF animation each). Returns {name: action}.
+    speeds: {clip: the animal's speed while it plays, model metres a second} for the clips that travel."""
     actions = {}
     for name, clip in clips.items():
         reset(arm)
-        actions[name] = bake(arm, name, clip)
+        bpy.context.view_layer.update()
+        actions[name] = bake(arm, name, clip, (speeds or {}).get(name))
     arm.animation_data.action = None
     reset(arm)
     for name, action in actions.items():
@@ -396,3 +475,138 @@ def render_movie(folder, obj, arm, actions, clips):
                 bpy.data.objects.remove(o)
             bpy.data.meshes.remove(mesh)
     print("frames in", folder)
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Measurements for tools/models/animal_check.py
+
+LEGS = [pair + side for pair in ("front", "hind") for side in ("_l", "_r")]
+
+
+def measure(obj, arm, actions, clips):
+    """Every frame of every clip in numbers: {clip: {loop, frames, legs: {leg: {low, toe_y, toe_z, reach, lean,
+    knee, hock}}, root_z, head_z, head_pitch, stretch, stretch_at, turn: {bone: fastest deg/s},
+    jolt: {bone: biggest change of speed between frames, deg/s}}}.
+    low = lowest point of the foot (m), toe_y = how far back the toe is, reach = hip-to-toe distance as a share
+    of the leg's length, lean = degrees that line points behind straight down, knee / hock = the joints' inner
+    angles, stretch = longest edge against its rest length. The clip "rest" is the model's own pose."""
+    import numpy as np
+    scene = bpy.context.scene
+    names = {g.index: g.name for g in obj.vertex_groups}
+    rest_co = np.array([tuple(v.co) for v in obj.data.vertices])
+    edges = np.array([tuple(e.vertices) for e in obj.data.edges])
+    rest_len = np.linalg.norm(rest_co[edges[:, 0]] - rest_co[edges[:, 1]], axis=1)
+    edges, rest_len = edges[rest_len > 0.01], rest_len[rest_len > 0.01]  # tiny edges say nothing
+    main = [max(v.groups, key=lambda g: g.weight) for v in obj.data.vertices]
+    main = [names[g.group] for g in main]
+    feet = {leg: [i for i, n in enumerate(main) if n == leg.replace("_", "_foot_")] for leg in LEGS}
+    bones = arm.pose.bones
+
+    def angle(a, b):
+        return math.degrees(a.angle(b)) if a.length > 1e-6 and b.length > 1e-6 else 180.0
+
+    out = {}
+    rest_action = bpy.data.actions.new("rest")  # the model as built: what the joints are measured against
+    for name, action in [("rest", rest_action)] + list(actions.items()):
+        reset(arm)
+        arm.animation_data.action = action
+        loop = bool(clips.get(name, {}).get("loop"))
+        frames = int(action.frame_range[1]) if name != "rest" else 0
+        if name == "rest":  # ...with the joints a little bent the way they bend in life, to know that way
+            for b in bones:
+                bend = {"front_lower": 25, "front_foot": -25, "hind_lower": -10, "hind_foot": 10}.get(b.name[:-2])
+                if bend:
+                    r = b.bone.matrix_local.to_3x3()
+                    b.rotation_quaternion = (r.inverted() @ _delta(bend, 0, 0) @ r).to_quaternion()
+        clip = {"loop": loop, "frames": frames, "fps": FPS, "root_z": [], "head_z": [], "head_pitch": [], "stretch": [],
+                "stretch_at": [], "legs": {leg: {k: [] for k in ("low", "toe_y", "toe_z", "reach", "lean", "knee", "hock")} for leg in LEGS}}
+        turns = {b.name: [] for b in bones}
+        for f in range(frames + (0 if loop else 1)):
+            scene.frame_set(f)
+            mesh = obj.evaluated_get(bpy.context.evaluated_depsgraph_get()).data
+            co = np.empty(len(mesh.vertices) * 3)
+            mesh.vertices.foreach_get("co", co)
+            co = co.reshape(-1, 3)
+            for leg in LEGS:
+                pair, side = leg.split("_")
+                up, lo, ft = (bones["%s_%s_%s" % (pair, part, side)] for part in ("upper", "lower", "foot"))
+                hip, knee, hock, toe = up.head.copy(), lo.head.copy(), ft.head.copy(), ft.tail.copy()
+                d = clip["legs"][leg]
+                d["low"].append(float(co[feet[leg], 2].min()))
+                d["toe_y"].append(toe.y)
+                d["toe_z"].append(toe.z)
+                d["reach"].append((toe - hip).length / (up.length + lo.length + ft.length))
+                d["lean"].append(math.degrees(math.atan2(toe.y - hip.y, hip.z - toe.z)))
+                # signed: a joint that bends the wrong way changes sign against the rest pose
+                side_axis = up.parent.matrix.to_3x3() @ up.parent.bone.matrix_local.to_3x3().inverted() @ Vector((1, 0, 0))
+                d["knee"].append(math.copysign(angle(hip - knee, hock - knee), (hip - knee).cross(hock - knee).dot(side_axis) or 1.0))
+                d["hock"].append(math.copysign(angle(knee - hock, toe - hock), (knee - hock).cross(toe - hock).dot(side_axis) or 1.0))
+            clip["root_z"].append(bones["root"].head.z)
+            clip["head_z"].append(bones["head"].head.z)
+            nose = bones["head"].tail - bones["head"].head
+            clip["head_pitch"].append(math.degrees(math.atan2(nose.z, -nose.y)))
+            ratio = np.linalg.norm(co[edges[:, 0]] - co[edges[:, 1]], axis=1) / rest_len
+            worst = int(ratio.argmax())
+            clip["stretch"].append(float(ratio[worst]))
+            clip["stretch_at"].append("%s / %s" % (main[edges[worst, 0]], main[edges[worst, 1]]))
+            for b in bones:
+                turns[b.name].append(b.matrix.to_quaternion())
+        clip["turn"], clip["jolt"] = {}, {}
+        for bone, qs in turns.items():
+            pairs = list(zip(qs, qs[1:] + ([qs[0]] if loop else [])))
+            speed = [math.degrees(a.rotation_difference(b).angle) * FPS for a, b in pairs] or [0.0]
+            speed = [min(s, 360 * FPS - s) for s in speed]
+            steps = list(zip(speed, speed[1:] + ([speed[0]] if loop else [])))
+            clip["turn"][bone] = max(speed)
+            clip["jolt"][bone] = max([abs(a - b) for a, b in steps] or [0.0])
+        out[name] = clip
+    arm.animation_data.action = None
+    reset(arm)
+    scene.frame_set(0)
+    return out
+
+
+def render_travel(path, obj, arm, action, loop, speed, cycles=2, per_cycle=3):
+    """The clip as it crosses the ground at `speed` (model metres a second), seen from its left: `per_cycle`
+    moments of a cycle at their true places, in two strips half a step apart so that bodies do not hide each
+    other. The line is the ground, marked every 0.5 m."""
+    scene = bpy.context.scene
+    frames = int(action.frame_range[1])
+    seconds = frames / FPS
+    reset(arm)
+    arm.animation_data.action = action
+    obj.hide_render = True
+    length = max(speed * seconds * cycles, obj.dimensions.y) + obj.dimensions.y * 1.6
+    strip = max(obj.dimensions) * 1.45
+    made = []
+    for row in (0, 1):
+        for i in range(cycles * per_cycle + (1 if loop else 0)):
+            t = (i + 0.5 * row) / per_cycle  # in cycles
+            if not loop and t > 1:
+                continue
+            f = (t % 1.0 if loop else t) * frames
+            scene.frame_set(int(f), subframe=f - int(f))
+            mesh = bpy.data.meshes.new_from_object(obj.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+            o = bpy.data.objects.new("travel", mesh)
+            bpy.context.collection.objects.link(o)
+            o.matrix_world = Matrix.Translation((length / 2 - obj.dimensions.y - speed * seconds * t, 0, -row * strip)) @ SIDE_VIEW
+            made.append(o)
+        bpy.ops.mesh.primitive_cube_add(size=1.0)
+        line = bpy.context.active_object
+        line.matrix_world = Matrix.Translation((0, 0.3, -row * strip - 0.004)) @ Matrix.Diagonal((length, 0.01, 0.008, 1))
+        made.append(line)
+        for k in range(int(length / 0.5) + 1):
+            bpy.ops.mesh.primitive_cube_add(size=1.0)
+            tick = bpy.context.active_object
+            tick.matrix_world = Matrix.Translation((length / 2 - k * 0.5, 0.3, -row * strip - 0.03)) @ Matrix.Diagonal((0.008, 0.01, 0.05, 1))
+            made.append(tick)
+    _stage(2400, int(2400 * 2 * strip / length), length, strip * 0.42 - strip / 2)
+    scene.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+    for o in made:
+        bpy.data.objects.remove(o)
+    for o in [x for x in bpy.data.objects if x.type in ("LIGHT", "CAMERA")]:
+        bpy.data.objects.remove(o)
+    obj.hide_render = False
+    arm.animation_data.action = None
+    reset(arm)
