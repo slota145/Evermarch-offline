@@ -43,6 +43,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import animal_ref  # noqa: E402
 import animal_clips  # noqa: E402
 import horse_tack  # noqa: E402
+import ox_tack  # noqa: E402
 import animal_rig  # noqa: E402
 
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
@@ -1626,6 +1627,108 @@ def horse(seed=7, ref=None):
     return quadruped(horse_spec(), ref)
 
 
+OX = {
+    "body": rgb("b46c42"), "body2": rgb("a6623e"), "top": rgb("c27e52"), "shade": rgb("7e4e36"), "light": rgb("c9a888"),
+    "muzzle": rgb("cdb08f"), "nose": rgb("4e423d"), "leg": rgb("5a3f31"), "hock": rgb("b8987a"), "hoof": rgb("4a413c"),
+    "horn": rgb("ddcfb4"), "horn_tip": rgb("5a504a"), "switch": rgb("3e2a20"), "ear_in": rgb("c98f6c"),
+    "white": rgb("f0ece6"), "eye": rgb("1a1210"), "black": rgb("231f1c"),
+}
+OX = muted(OX, 0.1)
+OX_SHEET = (310, 621, 0.0044)
+
+
+def ox_spec(pal=None):
+    """The pack ox (mount, D-378): red-brown by default; tiers change the coat (OX_COATS) and the tack in the game."""
+    def fur(b, pal):
+        def color(c, n):
+            px, py = on_sheet(OX_SHEET, c)
+            if px < 80:
+                return pal["muzzle"]  # pale muzzle around the dark nose
+            if n.z < -0.5 and px > 300:
+                return pal["light"]  # cream belly
+            if px > 215 and px < 300 and py > 455:
+                return pal["light"] if py > 480 or b.rng.random() < 0.5 else pal["shade"]  # brisket and dewlap
+            if 150 < px < 300 and py < 470 and b.rng.random() < min(1.0, (300 - px) / 70.0):
+                return pal["shade"]  # the dark neck fading out over the shoulders
+            if n.z > 0.55 and 290 < px < 540:
+                return pal["top"] if b.rng.random() < 0.4 else pal["body"]  # the back catches the light
+            return pal["body"] if b.rng.random() < 0.6 else pal["body2"]
+        return color
+
+    def leg_fur(b, pal):
+        def color(c, n):
+            if c.z < 0.06:
+                return pal["hoof"]
+            if c.z < 0.5:
+                return pal["hock"] if c.y > 0 and n.y > 0.3 else pal["leg"]  # pale backs of the hind cannons
+            return pal["body"] if b.rng.random() < 0.6 else pal["body2"]
+        return color
+
+    def extras(b, ctx, mirror):
+        pal, P, k = ctx["pal"], ctx["P"], ctx["k"]
+        # Long horns: sideways out of the poll, a little forward, then up (front and top views of ref_wierzchowiec_wol_a).
+        horn(b, ctx, [[138, 312, 26, 20], [136, 311, 55, 18], [129, 307, 80, 15], [119, 297, 100, 12], [108, 283, 112, 9]], pal["horn"], mirror, n=7)
+        horn(b, ctx, [[108, 283, 112, 9], [98, 266, 118, 5.5], [93, 255, 120, 1.5]], pal["horn_tip"], mirror, n=6)
+        if not mirror:  # the curly forelock between the horns
+            tuft(b, P(114, 322), Vector((0, -0.9, -0.4)), 14 * k, 14 * k, pal["body2"], "head")
+
+    return dict(
+        seed=8, sheet=OX_SHEET, pal=pal or OX, paint=False, fur=fur, leg_fur=leg_fur, extras=extras,
+        trunk=[
+            [543, 398, 30, 28, 56, "", "spine"], [530, 385, 48, 52, 88, "t", "spine"], [489, 414, 72, 92, 92, "tbw", "spine"],
+            [452, 412, 78, 90, 90, "tbw", "spine"], [415, 414, 80, 88, 90, "tbw", "spine"], [378, 415, 85, 88, 90, "tbw", "spine"],
+            [342, 415, 86, 89, 88, "tbw", "spine"], [305, 410, 80, 94, 92, "tbw", "chest"], [268, 412, 80, 102, 100, "tb", "chest"],
+            [233, 410, 72, 102, 104, "tb", "neck"], [195, 398, 68, 98, 90, "b", "neck"], [162, 372, 58, 80, 62, "b", "neck"],
+            [140, 364, 46, 68, 60, "b", "head"], [115, 378, 36, 52, 52, "tb", "head"], [90, 400, 31, 33, 32, "tb", "head"],
+            [68, 406, 27, 17, 17, "tb", "head"], [57, 407, 15, 10, 10, "", "head"]],
+        legs=[
+            dict(name="front_upper", n=8, recentre=True, wview="front", rows=[
+                [262, 470, 38, 30, 38, 38, ""], [262, 520, 37, 22, 26, 26, ""], [265, 545, 36, 19, 20, 20, "tb"]]),
+            dict(name="front_lower", n=6, recentre=True, wview="front", rows=[
+                [266, 570, 36, 15, 17, 17, "tbi"], [263, 594, 36, 15, 17, 17, "tbi"]]),
+            dict(name="front_foot", n=6, wview="front", rows=[[260, 604, 37, 17, 18, 16, "t"], [255, 618, 37, 20, 24, 18, "t"]]),
+            dict(name="hind_upper", n=8, wview="back", rows=[
+                [505, 430, 39, 40, 55, 50, ""], [500, 480, 40, 30, 40, 36, ""], [508, 528, 39, 22, 25, 24, "o"], [510, 553, 39, 18, 20, 20, "tbo"]]),
+            dict(name="hind_lower", n=6, recentre=True, wview="back", rows=[
+                [508, 573, 39, 15, 16, 16, "tbo"], [502, 594, 39, 15, 16, 16, "tbo"]]),
+            dict(name="hind_foot", n=6, wview="back", rows=[[497, 604, 40, 17, 18, 16, "t"], [491, 618, 40, 20, 24, 18, "t"]]),
+        ],
+        spacing={"spine": 26, "chest": 20, "neck": 16, "head": 10}, tolerance={"spine": 3.5, "chest": 3.0, "neck": 2.5, "head": 1.5},
+        profiles={"spine": barrel, "chest": barrel, "head": muzzle},
+        shade=(), hand=("foot", "lower", "upper"),
+        rules={"light_warm": 9.0, "light_lum": 9.0, "warm": 9.0, "shade": 0.62, "dark": 0.25},
+        eye=dict(guess={"px": (110, 356), "a": 6, "b": 5, "ring": 8}, box=((98, 368), (124, 344)), colors=("black", "eye", "white"), glint=1.6),
+        nose=dict(r=13, h=5, color="nose", at=(-1, 0), normal=(0, -1, 0.1)),
+        tail=dict(rows=[[541, 337, 8, 8, 8, ""], [551, 384, 6, 7, 7, "tb"], [554, 440, 6, 7, 7, "tb"], [556, 482, 10, 12, 12, "tb"],
+                        [560, 515, 12, 14, 14, "tb"], [564, 538, 3, 4, 4, ""]],
+                  color=lambda b, pal: (lambda c, n: pal["switch"] if c.z < (OX_SHEET[1] - 478) * OX_SHEET[2] else pal["body2"])),
+        ear=dict(base=(158, 342, 40), tip=(162, 338, 88), facing=(0.0, -0.95, 0.2), width=17, depth=7,
+                 colors={"back": "body2", "rim": "shade", "inside": "ear_in", "tip": "body2"}),
+        zones={"main": ["body", "body", "body2"], "light": "light", "warm": "top", "shade": "shade", "dark": "black"},
+    )
+
+
+def _ox_coat(body, body2, top, shade, light, muzzle, nose, leg, hock, ear_in, switch):
+    pal = dict(OX)
+    pal.update({k: rgb(v) for k, v in dict(body=body, body2=body2, top=top, shade=shade, light=light, muzzle=muzzle, nose=nose, leg=leg,
+                                           hock=hock, ear_in=ear_in, switch=switch).items()})
+    return muted(pal, 0.1)
+
+
+# Coats by tier (ref_wierzchowiec_wol_c.jpg): the red-brown above is T1. The same mesh in each palette.
+OX_COATS = {
+    "tan": _ox_coat("c49a6a", "b58a5e", "d0a878", "9a7550", "dcc6a4", "e0ccb0", "4e423d", "7a5a40", "cbb08c", "d2a582", "5a4030"),
+    "white": _ox_coat("e1d4bc", "d6c8ae", "ebe0ca", "c8b89c", "efe6d4", "f0e8da", "6a5a52", "b8a68c", "e6dcc8", "e4b8a0", "c0ae92"),
+    "grey": _ox_coat("8e867c", "807870", "9e968c", "5e5852", "b0aaa0", "c8c0b4", "3a3634", "3e3834", "7a746c", "a08a80", "2e2a28"),
+    "black": _ox_coat("332e2b", "2b2725", "3e3835", "2a2522", "4a423c", "c9a59a", "5a4a48", "232020", "3a3432", "5a4440", "1c1a19"),
+    "cream": _ox_coat("e0dcd2", "d6d1c6", "eae6dc", "dcc48e", "ece8de", "e8b8a8", "8a6a62", "c2b6a8", "e2dccf", "e8b49c", "d2c8b4"),
+}
+
+
+def ox(seed=8, ref=None):
+    return quadruped(ox_spec(), ref)
+
+
 # name: (builder, reference sheet, x0 and metres per pixel of its side view, head box in sheet pixels for the report)
 ANIMALS = {"hare": (hare, "concept-art/referencje/ref_zwierze_t1_zajac_a.jpg", 270, 0.00136, ((63, 478), (210, 303))),
            "deer": (deer, "concept-art/referencje/ref_zwierze_t2_jelen_a.jpg", 350, 0.0031, ((55, 385), (200, 268))),
@@ -1633,9 +1736,10 @@ ANIMALS = {"hare": (hare, "concept-art/referencje/ref_zwierze_t1_zajac_a.jpg", 2
            "wolf": (wolf, "concept-art/referencje/ref_zwierze_t4_wilk_a.jpg", 340, 0.0024, ((55, 370), (200, 230))),
            "bear": (bear, "concept-art/referencje/ref_zwierze_t5_niedzwiedz_a.jpg", 290, 0.0044, ((50, 450), (200, 300))),
            "wisent": (wisent, "concept-art/referencje/ref_zwierze_t6_zubr_a.jpg", 350, 0.0043, ((55, 520), (200, 265))),
-           "horse": (horse, "concept-art/referencje/ref_wierzchowiec_kon_a.jpg", 340, 0.0044, ((55, 365), (190, 200)))}
+           "horse": (horse, "concept-art/referencje/ref_wierzchowiec_kon_a.jpg", 340, 0.0044, ((55, 365), (190, 200))),
+           "ox": (ox, "concept-art/referencje/ref_wierzchowiec_wol_a.jpg", 310, 0.0044, ((50, 440), (175, 250)))}
 # Animals that are in the game: a run without --only writes only these (a new one waits here until wired in).
-IN_GAME = ("hare", "deer", "boar", "wolf", "bear", "wisent", "horse")
+IN_GAME = ("hare", "deer", "boar", "wolf", "bear", "wisent", "horse", "ox")
 
 
 def render(path, objects):
@@ -1811,7 +1915,7 @@ def build(name, mat, fitted, label=None):
 
 
 # Mounts are no monsters: their speeds come from the rider (player move_speed 5.5 x the item's ride_speed).
-MOUNT_SPEEDS = {"horse": {"run": 9.6, "walk": 3.5}}
+MOUNT_SPEEDS = {"horse": {"run": 9.6, "walk": 3.5}, "ox": {"run": 6.4, "walk": 2.8}}
 
 
 def game_speeds(name):
@@ -1831,21 +1935,25 @@ def game_speeds(name):
     return {"run": speed / scale, "walk": 0.45 * speed / scale}
 
 
+# Mounts: name -> (spec(palette), coats by tier T2..T6, tack module with tack(src, light, tier, material, arm)).
+MOUNTS = {"horse": (horse_spec, HORSE_COATS, horse_tack), "ox": (ox_spec, OX_COATS, ox_tack)}
+
 BUILT = {}  # name -> its Builder (joints and weights for the skeleton)
 
 
-def mount_dress(o, arm, mat):
-    """The horse's coats (Horse_<coat>: the same mesh in another palette) and tack (Tack_T1..T6), all on its
+def mount_dress(name, o, arm, mat):
+    """A mount's coats (<Name>_<coat>: the same mesh in another palette) and tack (Tack_T1..T6), all on its
     skeleton; the game shows one coat and one tack by the mount's tier (visuals.json mount_models)."""
+    spec, coats, tack_maker = MOUNTS[name]
     made = []
-    make, sheet, x0, k, _ = ANIMALS["horse"]
+    make, sheet, x0, k, _ = ANIMALS[name]
     ref = animal_ref.Ref(os.path.join(ROOT, sheet), x0, k)
-    for coat, pal in HORSE_COATS.items():
-        b = quadruped(horse_spec(pal), ref)
+    for coat, pal in coats.items():
+        b = quadruped(spec(pal), ref)
         other = b.finish("Coat_tmp", mat, ref, getattr(b, "zones", None))
         c = o.copy()
         c.data = o.data.copy()
-        c.name = c.data.name = "Horse_" + coat
+        c.name = c.data.name = o.name + "_" + coat
         bpy.context.collection.objects.link(c)
         src, dst = other.data.color_attributes["Col"].data, c.data.color_attributes["Col"].data
         if len(src) != len(dst):
@@ -1860,7 +1968,7 @@ def mount_dress(o, arm, mat):
     def light(color, n):
         return linear(color * (0.86 + 0.2 * max(0.0, n.dot(SUN)) + 0.06 * n.z))
     for tier in range(1, 7):
-        t = horse_tack.tack(o, light, tier, mat, arm)
+        t = tack_maker.tack(o, light, tier, mat, arm)
         print("  %s: %d tris" % (t.name, sum(len(p.vertices) - 2 for p in t.data.polygons)))
         made.append(t)
     if TACK:
@@ -1870,7 +1978,7 @@ def mount_dress(o, arm, mat):
 
 def tack_sheet(path, horse, dressed):
     """The six tiers in two rows like ref_wierzchowiec_kon_c.jpg: coat T1..T6 with its tack."""
-    coats = [horse] + [c for c in dressed if c.name.startswith("Horse_")]
+    coats = [horse] + [c for c in dressed if c.name.startswith(horse.name + "_")]
     tacks = [c for c in dressed if c.name.startswith("Tack_")]
     scene = bpy.context.scene
     shown = []
@@ -1941,8 +2049,8 @@ def main():
             arm = animal_rig.rig(o, BUILT[name].joints, skin)
             animal_rig.SOLES = animal_rig.soles(o, arm, animal_clips.SOLE_PIN[name]) if name in animal_clips.SOLE_PIN else {}
             actions = animal_rig.animate(arm, clips, game_speeds(name))
-            if name == "horse":
-                tiers = mount_dress(o, arm, mat)
+            if name in MOUNTS:
+                tiers = mount_dress(name, o, arm, mat)
                 for c in tiers:
                     c.select_set(True)
             arm.select_set(True)

@@ -333,6 +333,7 @@ w widoku z góry). Grzbiet szyi pod grzywą maluj kolorem grzywy (`_crest_line`)
 Siad jeźdźca (D-377): odchylenie ud (`roll` w `leg_upper`) NIE jest lustrzane jak u rąk – obie nogi szły w tę
 samą stronę. Zamiast kątów przypnij kostki (`pin` z `at` i `lift`), kolana znajdą się same. Kołysanie daje
 kość grzbietu konia (`MountView.seat_transform`); ruch sprawdzaj sondą jadącą po trasie, nie zrzutem w miejscu.
+Wół (D-378): rogi bez flagi `t` na stacjach szyi/głowy pod nimi – cięcie sylwetki łapało róg i robiło płetwę na karku. Skorupy pasków na dużych ścianach (wół) wychodzą poszarpane: pasek, popręg, kantar rób jako taśmę w przekroju ciała (`ox_tack._strap`). Klipy żubra zwijały krótkie nogi woła pod brzuch (przednie kopyta w powietrzu) – kopytne z nogą z trzech części startuj od klipów konia. Nowy wierzchowiec: wpis w `MOUNTS` (`gen_animals.py`), moduł rzędu z `tack()`, `mount_models` w `visuals.json`.
 
 ## 6. Po wszystkim
 
