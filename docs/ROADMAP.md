@@ -154,7 +154,10 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
 - [x] Poprawki postaci w grze: kostur i włócznia pionowo, klip kuszy, jaśniejsza skóra, usterki klipów (D-366)
 - [ ] Ładniejsi ludzie i zbroje (D-380)
   - [x] Próbka: ciało ze wzorca w kodzie (proporcje w stylu Albion) + komplet płytowy ze sztywnych części z fazą, porównanie z obecnym (`tools/models/gen_human.py`, `concept-art/models/czlowiek_probka_*.jpg`; klipy gracza do dostrojenia pod nowe proporcje: 7 z 18 przechodzi kontrolę)
-  - [ ] Decyzja autora po próbce; potem skóra i szata tą metodą, ciało gracza, symulowanych graczy i bandytów
+  - [x] Decyzja autora po próbce: metoda tak, proporcje nie; styl heroiczny (D-382)
+  - [ ] Referencje od autora wg `prompty_referencji.md` rozdz. 4j: ciało, zbliżenia, komplet płytowy, części
+  - [ ] Ciało w proporcjach heroicznych mierzone z arkusza, płytówka z arkusza, gładkie cieniowanie z ostrymi brzegami, klipy dostrojone
+  - [ ] Potem skóra i szata tą metodą, drabinka tierów, ciało gracza, symulowanych graczy i bandytów
 - [x] Wierzchowce z kodu: koń i wół, tier po rzędzie i maści (D-373)
   - [x] Prompty referencji A/B/C (`prompty_referencji.md`, rozdz. 4i)
   - [x] Referencje od autora: `ref_wierzchowiec_kon_a/b/c.jpg`, `ref_wierzchowiec_wol_a/b/c.jpg`

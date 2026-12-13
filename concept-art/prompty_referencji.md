@@ -2446,6 +2446,176 @@ Same flat-shaded low-poly hand-painted look, warm sunlight from the upper left. 
 background, no ground, no scenery, no text, no labels, no numbers, no arrows, no watermark.
 ```
 
+## 4j. Ludzie i zbroje w stylu heroicznym (D-382)
+
+Po próbce D-380 autor odrzucił „dziecięce” proporcje (duża głowa, krótkie wąskie ręce) i chce postaci jak
+w grach MMO z kamerą z góry w stylu heroicznym: **mała głowa, bardzo szerokie barki, duże dłonie i stopy, długie
+mocne ręce**, a na zbroi **przerysowane końcówki** (naramienniki, rękawice, cholewy), długi tabard lub fartuch do
+kolan w kolorze akcentu, jasna lamówka na każdej krawędzi blachy. Projekt ma być nasz własny: w promptach opisujemy
+styl słowami, nie podajemy nazwy cudzej gry i nie dołączamy jej zrzutów.
+
+Lekcja z D-331: generator ignoruje pozę T i rysuje pozę A. Prosimy więc od razu o **pozę A z rękami 45°** (tak samo
+na każdym arkuszu); model i tak budujemy w pozie T, ręce z arkusza obracam przy pomiarach.
+
+Kolejność (na początek jeden typ zbroi: płyty):
+1. `ref_czlowiek_cialo_a.jpg` – ciało, cztery widoki (dołącz `biomy/15_biom_las.jpg` jako wzór kolorów świata),
+2. `ref_czlowiek_cialo_b.jpg` – zbliżenia: głowa, dłoń, stopa, tułów (dołącz arkusz 1),
+3. `ref_czlowiek_plyty_a.jpg` – komplet płytowy na tym samym ciele, pięć widoków (dołącz arkusz 1),
+4. `ref_czlowiek_plyty_b.jpg` – części zbroi osobno: hełm, naramiennik, rękawica, but, napierśnik (dołącz arkusz 3),
+5. później: `ref_czlowiek_plyty_tiery.jpg` – drabinka T1–T6 tej samej zbroi (dołącz arkusz 3).
+
+Odrzucaj arkusz, gdy: widoki mają różną skalę albo stopy na różnej wysokości, ręce jednego widoku wchodzą na
+sąsiedni, poza różni się między widokami, głowa jest duża (więcej niż ok. 1/7 wzrostu), coś jest ucięte.
+
+### Arkusz 1: ciało (`ref_czlowiek_cialo_a.jpg`, dołącz `biomy/15_biom_las.jpg`)
+```
+Use the attached image only as the colour and lighting reference of the game world. Create a model
+reference sheet of ONE character: the player's hero, an adult human man, for a fantasy MMO seen from a
+top-down 3/4 camera. This sheet shows only the BODY: it is the base every armour set will be built on.
+
+Body proportions, heroic and strongly stylized, like a comic-book warrior, NOT cute and NOT chibi:
+- total height 8 heads: the head is SMALL compared to the body,
+- very broad shoulders, about 3 head-widths across, strong trapezius muscles, thick neck,
+- big deep chest, clear V-shape down to a narrow waist and slim hips,
+- long, thick, muscular arms: the hanging fingertips would reach the middle of the thigh,
+  big forearms, LARGE hands (a hand is as long as the face),
+- long strong legs, big calves, LARGE feet,
+- simple angular face: square jaw, straight nose, heavy brow, small eyes, short dark-brown hair as one
+  chunky cap-like shape close to the skull, light warm skin.
+He wears only plain dark grey-brown shorts reaching mid-thigh and a plain sleeveless undershirt of the
+same colour that follows the body tightly. Bare feet, toes together; four fingers held together like a
+mitten, thumb apart.
+
+Pose, identical in every view: a symmetrical A-pose for 3D rigging. Standing upright, feet flat on the
+ground and a little wider than the hips so the legs do not touch, arms straight and lowered to exactly
+45 degrees from the body, palms facing down and slightly back, head level, looking straight ahead,
+mouth closed. No action, no weapon, no turned head, no bent knees.
+
+Art style: stylized low-poly 3D game character with smooth shading: large clean simple planes and a few
+crisp sharp edges, clear readable masses, no fine texture, no skin pores, no body hair, no veins, no
+tattoos, no scars. Flat colour zones with a soft vertical gradient (a little darker towards the feet),
+limited palette. Warm sunlight from the upper left, soft shading. Plain mid grey background, no ground,
+no scenery, no shadows on the floor, no text, no labels, no watermark, no other characters.
+
+Layout: four views of the SAME body in one very wide row, all at exactly the same scale, flat
+orthographic views without perspective distortion, a clear empty gap of background between
+neighbouring views (no hand, arm or foot of one view may touch another view), the feet of all standing
+views on the same horizontal line:
+1. front view (straight on, eye level),
+2. left side view (exact profile, facing left),
+3. back view (straight from behind, eye level),
+4. top view (straight down from above, head in the middle, face towards the bottom of the picture).
+```
+
+### Arkusz 2: zbliżenia ciała (`ref_czlowiek_cialo_b.jpg`, dołącz arkusz 1)
+```
+The attached image is a model reference sheet of a stylized low-poly human hero in an A-pose. Create a
+second sheet with close-up views of EXACTLY the same character: the same shapes, proportions, planes,
+colours and art style. Do not redesign anything, only show the parts larger and clearer so a 3D modeller
+can build them.
+
+Layout: eight close-ups in a grid of 4 columns and 2 rows, each part large and fully visible, flat
+orthographic views, nothing overlapping:
+1. the head from the front, eye level: eyes, eyebrows, nose, mouth, ears, hairline,
+2. the head in exact left side profile, mouth closed,
+3. the head from behind and from above (face towards the bottom of the picture),
+4. the same head completely BALD, from the front and in left side profile,
+5. one hand from above (back of the hand) and from the side, fingers together, thumb apart,
+6. the same hand closed into a fist, from the side and from the front,
+7. one foot from the side, from above and from the front,
+8. the torso from the front and from the left side, from the neck to the hips, arms cut off at the
+   shoulders, showing the shoulders, the chest and the narrow waist.
+
+Smooth-shaded stylized low-poly look, warm sunlight from the upper left. Plain mid grey background, no
+ground, no scenery, no text, no labels, no numbers, no arrows, no watermark.
+```
+
+### Arkusz 3: komplet płytowy (`ref_czlowiek_plyty_a.jpg`, dołącz arkusz 1)
+```
+The attached image is a model reference sheet of a stylized heroic human body in an A-pose. Create a new
+sheet of EXACTLY the same man (the same body, proportions, face, pose, scale and art style) now wearing a
+complete set of a soldier's plate armour of our own design. Do not shrink or change the body: the armour
+is built on top of it as thick separate rigid pieces with visible edges and steps between them.
+
+The armour, chunky and heroic, with OVERSIZED extremities so it reads well from a top-down camera:
+- helmet: a rounded open-faced steel helmet with a low central ridge from front to back, a short
+  pointed brim over the eyes, a nose guard and two cheek plates; the face below the eyes stays visible,
+- breastplate: one big rounded plate with a central vertical ridge, covering the chest and the belly,
+  a matching backplate,
+- pauldrons: very large rounded shoulder guards, each one big domed plate with two smaller overlapping
+  plates under it, reaching down to the middle of the upper arm and standing well out from the shoulder,
+- arms: the upper arm in the dark cloth sleeve of the undershirt, a plate elbow guard, a long plate
+  forearm guard that widens towards the wrist,
+- gauntlets: large plate gauntlets with a big flared cuff, plates over the back of the hand, fingers in
+  three overlapping plates,
+- waist: a wide brown leather belt with a large square steel buckle,
+- tabard: a knee-long cloth tabard of deep blue cloth hanging from under the breastplate at the front
+  and at the back, split at the sides, with a light trim along its edges; under it two rows of short
+  plate tassets over the hips,
+- legs: dark brown trousers, plate knee guards with a small side wing, plate greaves covering the
+  shin and the calf,
+- boots: big plate boots with a wide flared cuff below the knee and a broad pointed toe cap.
+Colours, only four: dark blue-grey steel for the plates, a LIGHT pale-steel trim (a thick bevelled rim)
+along EVERY edge of every plate, deep blue cloth, brown leather; the undershirt sleeves and trousers dark
+grey-brown. Both sides are identical. No cape, no backpack, no shield, no weapon, empty open hands, no
+emblem, no text.
+
+Pose, identical in every view: the same symmetrical A-pose as on the attached sheet, arms at 45 degrees,
+feet a little wider than the hips, head level, mouth closed.
+
+Art style: stylized low-poly 3D game asset with smooth shading: large clean simple planes and crisp
+sharp edges at the plate rims, armour built from a few big simple pieces, flat colour zones with a soft
+vertical gradient (darker towards the feet), no fine texture, no scratches, no engraving, no stitches,
+rivets only as a few large round heads. Warm sunlight from the upper left. Plain mid grey background, no
+ground, no scenery, no shadows on the floor, no text, no labels, no watermark, no other characters.
+
+Layout: five views of the SAME character in one very wide row, the first four at exactly the same scale
+and in the same order as on the attached sheet, flat orthographic views without perspective distortion,
+a clear empty gap of background between neighbouring views, the feet of all standing views on the same
+horizontal line:
+1. front view (straight on, eye level),
+2. left side view (exact profile, facing left),
+3. back view (straight from behind, eye level),
+4. top view (straight down from above, head in the middle, face towards the bottom of the picture),
+5. view from above at 55 degrees, as the game camera sees it, the character turned three-quarters.
+```
+
+### Arkusz 4: części zbroi osobno (`ref_czlowiek_plyty_b.jpg`, dołącz arkusz 3)
+```
+The attached image is a model reference sheet of a stylized hero in a set of plate armour. Create a
+second sheet showing the armour PIECES on their own, without the body, so a 3D modeller can build each
+one. EXACTLY the same design, shapes, proportions, colours, trims and art style; do not redesign anything.
+
+Layout: a grid of 5 rows, one piece per row, each piece shown in the listed views side by side, all
+views of one piece at the same scale, flat orthographic views, nothing overlapping:
+1. the helmet: front, left side, back, top,
+2. the left pauldron (all its plates together): front, left side (from outside), top,
+3. the left gauntlet with the forearm guard and the elbow guard, the hand flat: top, left side, palm
+   side,
+4. the left boot with the greave and the knee guard: front, left side, back,
+5. the breastplate and backplate with the belt and the tassets (no tabard): front, left side, top.
+
+Smooth-shaded stylized low-poly look, crisp light trim on every plate edge, warm sunlight from the upper
+left. Plain mid grey background, no ground, no text, no labels, no numbers, no arrows, no watermark.
+```
+
+### Arkusz 5 (później): drabinka tierów (`ref_czlowiek_plyty_tiery.jpg`, dołącz arkusz 3)
+```
+The attached image is a model reference sheet of a stylized hero in a soldier's plate armour. Create a
+sheet showing how this armour line looks at six quality tiers, T1 to T6, from left to right, each on
+EXACTLY the same body, in the same A-pose, at the same scale, front view only, the same family of
+shapes and silhouette on every tier, so a player recognises the line at once:
+T1 padded brown cloth coat with only a simple iron helmet and iron shoulder plates, no trim,
+T2 more iron plates added (breastplate, greaves), dull grey, no trim,
+T3 the full set as on the attached sheet in plain iron, thin dark trim, a short faded cloth tabard,
+T4 exactly the attached sheet: blue-grey steel, light steel trim, deep blue tabard,
+T5 polished bright steel, brass trim, bigger pauldrons with a second ridge, a red tabard,
+T6 dark blackened steel with thick gold trim, the largest pauldrons and gauntlet cuffs, a crest on the
+   helmet, a deep crimson tabard with a gold border.
+Same smooth-shaded stylized low-poly look and lighting. Plain mid grey background, a small "T1".."T6"
+label under each figure and no other text, no watermark.
+```
+
 ## 5. Tekstury terenu (widok prosto z góry)
 
 Dla tekstur użyj **innego bloku stylu** zamiast tego powyżej:
