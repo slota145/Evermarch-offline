@@ -6,6 +6,7 @@ down. "lag": the right leg of a pair follows the left one by that share of the c
 "stance": when the feet stand on the ground (animal_rig._stance pins them there; the leg keys then describe
 the swing through the air only). Check every change with tools/models/animal_check.py.
 """
+import copy
 
 # Hare: it never fights, so no attack. Moves in hops (both hind legs push together).
 HARE = {
@@ -778,7 +779,31 @@ WISENT = {
     }),
 }
 
-CLIPS = {"hare": HARE, "deer": DEER, "boar": BOAR, "wolf": WOLF, "bear": BEAR, "wisent": WISENT}
+# Horse (mount, D-373): legs of three parts like the deer's, so its clips start from the deer's. The rider sits
+# on the spine, so the back stays calmer than the deer's in the gallop; "buck" throws the rider off (the game
+# plays it when a hit unseats the player).
+HORSE = {name: copy.deepcopy(DEER[name]) for name in ("idle", "walk", "run", "hit", "graze")}
+for _name, _bone, _factor in (("run", "spine", 0.5), ("run", "root", 0.6), ("run", "chest", 0.5), ("run", "root@loc", 0.45),
+                              ("graze", "chest", 0.35)):  # a big long body: less bounce, the neck alone reaches the grass
+    HORSE[_name]["keys"][_bone] = [(t, tuple(v * _factor for v in r)) for t, r in HORSE[_name]["keys"][_bone]]
+# Long legs over a long stride: the body sinks smoothly while a pair stands, or the stance drops it in one frame.
+HORSE["run"]["keys"]["root@loc"] = [(0.0, (0, 0, 0.0)), (0.15, (0, 0, 0.02)), (0.3, (0, 0, -0.01)), (0.42, (0, 0, -0.045)),
+                                    (0.52, (0, 0, -0.05)), (0.64, (0, 0, -0.035)), (0.8, (0, 0, -0.045)), (0.9, (0, 0, -0.03))]
+HORSE["buck"] = dict(length=0.9, keys={
+    "root@loc": [(0.0, (0, 0, 0)), (0.15, (0, 0.02, 0.02)), (0.35, (0, -0.04, 0.07)), (0.55, (0, -0.02, 0.02)), (0.8, (0, 0, 0)), (1.0, (0, 0, 0))],
+    "root": [(0.0, (0, 0, 0)), (0.15, (6, 0, 0)), (0.35, (-16, 0, 3)), (0.55, (-6, 0, 0)), (0.8, (1, 0, 0)), (1.0, (0, 0, 0))],
+    "neck": [(0.0, (0, 0, 0)), (0.15, (8, 0, 0)), (0.35, (-30, 6, 0)), (0.6, (-10, 0, 0)), (1.0, (0, 0, 0))],
+    "head": [(0.0, (0, 0, 0)), (0.15, (6, 0, 0)), (0.35, (-12, 0, 0)), (0.6, (4, 0, 0)), (1.0, (0, 0, 0))],
+    "ear": [(0.0, (0, 0, 0)), (0.12, (-40, 0, 0)), (0.7, (-40, 0, 0)), (1.0, (0, 0, 0))],
+    "tail": [(0.0, (0, 0, 0)), (0.2, (-30, 0, 0)), (0.35, (-80, 0, 0)), (0.6, (-40, 0, 0)), (1.0, (0, 0, 0))],
+    "front_upper": [(0.0, (0, 0, 0)), (0.15, (8, 0, 0)), (0.35, (-12, 0, 0)), (0.6, (-4, 0, 0)), (1.0, (0, 0, 0))],
+    "front_lower": [(0.0, (0, 0, 0)), (0.15, (-20, 0, 0)), (0.35, (-6, 0, 0)), (1.0, (0, 0, 0))],
+    "hind_upper": [(0.0, (0, 0, 0)), (0.15, (14, 0, 0)), (0.35, (-48, 0, 0)), (0.55, (-14, 0, 0)), (0.8, (2, 0, 0)), (1.0, (0, 0, 0))],
+    "hind_lower": [(0.0, (0, 0, 0)), (0.15, (30, 0, 0)), (0.35, (-6, 0, 0)), (0.55, (20, 0, 0)), (1.0, (0, 0, 0))],
+    "hind_foot": [(0.0, (0, 0, 0)), (0.15, (-20, 0, 0)), (0.35, (-30, 0, 0)), (0.55, (-10, 0, 0)), (1.0, (0, 0, 0))],
+})
+
+CLIPS = {"hare": HARE, "deer": DEER, "boar": BOAR, "wolf": WOLF, "bear": BEAR, "wisent": WISENT, "horse": HORSE}
 
 # Which way the leg joints bend in life: a pitch of the bone below the joint that bends it a little the natural
 # way (animal_rig.BEND). A paw (hare) and a hoofed leg (deer) differ: see the notes above each animal.
@@ -788,7 +813,7 @@ SOFT_NECK = {"boar": 14, "wolf": 6, "wisent": 10}
 # The same for the wrist / ankle of thick legs: passes for each (upper, lower) pair.
 SOFT_LEGS = {"bear": 5, "wisent": 3}
 
-HOOFED = {"deer", "boar"}
+HOOFED = {"deer", "boar", "horse"}
 SOLE_WALKERS = {"bear"}  # the paw lies forward at rest and folds back when carried: the wrist / ankle bends both ways  # a hoof stands tipped forward and folds back: its joint bends both ways
 # Animals whose hoof or paw reaches past the end of its bone: the stance pins the front end of the sole (animal_rig.soles).
 SOLE_PIN = {"bear": 0.03, "wisent": 0.012}  # how low a vertex must lie to count as the sole (m)
@@ -800,6 +825,7 @@ BEND = {
     "bear": {"front_lower": 20, "hind_lower": 20},
     "wisent": {"front_lower": -25, "hind_lower": 20},
     "deer": {"front_lower": -25, "front_foot": -20, "hind_lower": 20, "hind_foot": -20},
+    "horse": {"front_lower": -25, "front_foot": -20, "hind_lower": 20, "hind_foot": -20},
 }
 
 # What animal_check.py holds the clips against (the rest it measures without asking). flight: share of the
@@ -828,6 +854,10 @@ EXPECT = {
     "wisent": {
         "walk": dict(flight=(0.0, 0.3), stride=(0.35, 0.9)),
         "run": dict(flight=(0.15, 0.55), hind_reach=0.93, hind_lean=22, front_lean=20, stride=(0.9, 1.7)),
+    },
+    "horse": {
+        "walk": dict(flight=(0.0, 0.3), stride=(0.6, 1.2)),
+        "run": dict(flight=(0.2, 0.6), hind_reach=0.93, hind_lean=30, front_lean=25, stride=(1.4, 2.6)),
     },
     "deer": {
         # A trot: two short moments in the air a cycle, about a body length covered.

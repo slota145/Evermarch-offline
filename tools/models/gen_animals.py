@@ -1513,13 +1513,94 @@ def wisent(seed=6, ref=None):
     return quadruped(wisent_spec(), ref)
 
 
+HORSE = {
+    "body": rgb("9c5c37"), "body2": rgb("a8693f"), "top": rgb("b07448"), "shade": rgb("7a4428"), "mane": rgb("34302c"), "mane2": rgb("46413b"),
+    "leg": rgb("3a332d"), "hoof": rgb("5c554e"), "nose": rgb("4f4540"), "white": rgb("f0ece6"), "eye": rgb("1a1210"), "black": rgb("231f1c"),
+    "light": rgb("b8794b"), "ear_in": rgb("6e3f27"),
+}
+HORSE = muted(HORSE, 0.1)
+HORSE_SHEET = (340, 696, 0.0044)
+
+
+def horse_spec():
+    """The riding horse (D-373): one coat here; tiers change the coat and the tack in the game."""
+    def fur(b, pal):
+        def color(c, n):
+            px, py = on_sheet(HORSE_SHEET, c)
+            if px < 84:
+                return pal["nose"]  # dark muzzle
+            if 100 < px < 118 and 250 < py < 278 and abs(c.x) < 0.03 and n.y < -0.3:
+                return pal["white"]  # the star on the forehead
+            if n.z < -0.45 and px > 250:
+                return pal["shade"]  # belly
+            if n.z > 0.5 and 330 < px < 560:
+                return pal["top"] if b.rng.random() < 0.4 else pal["body2"]  # the back catches the light
+            return pal["body"] if b.rng.random() < 0.6 else pal["body2"]
+        return color
+
+    def leg_fur(b, pal):
+        return lambda c, n: pal["hoof"] if c.z < 0.085 else (pal["leg"] if c.z < 0.58 else (pal["body"] if b.rng.random() < 0.6 else pal["body2"]))
+
+    def extras(b, ctx, mirror):
+        pal, P, k = ctx["pal"], ctx["P"], ctx["k"]
+        if mirror:
+            return
+        # The mane falls on the left side of the neck in big locks; the forelock hangs between the ears.
+        tufts(b, ctx, [[180, 252, 58, 17, (0.6, 0.1, -0.8)], [198, 262, 70, 19, (0.6, 0.15, -0.8)], [218, 274, 76, 20, (0.6, 0.2, -0.8)],
+                       [238, 287, 78, 20, (0.6, 0.25, -0.78)], [258, 300, 74, 19, (0.6, 0.3, -0.78)], [278, 313, 60, 17, (0.55, 0.35, -0.78)],
+                       [298, 324, 40, 14, (0.5, 0.4, -0.8)]], pal["mane"], False)
+        tufts(b, ctx, [[208, 266, 52, 14, (0.5, 0.2, -0.85)], [248, 292, 56, 14, (0.5, 0.25, -0.85)], [288, 318, 40, 12, (0.45, 0.35, -0.85)]],
+              pal["mane2"], False)
+        tuft(b, P(150, 232), Vector((0, -0.55, -1)), 36 * k, 14 * k, pal["mane"], "head")
+
+    return dict(
+        seed=7, sheet=HORSE_SHEET, pal=HORSE, paint=False, fur=fur, leg_fur=leg_fur, extras=extras,
+        trunk=[
+            [566, 402, 40, 40, 40, "", "spine"], [545, 405, 62, 60, 62, "t", "spine"], [505, 412, 80, 78, 80, "tbw", "spine"],
+            [465, 410, 82, 79, 79, "tbw", "spine"], [425, 412, 78, 75, 75, "tbw", "spine"], [385, 420, 80, 77, 80, "tbw", "spine"],
+            [345, 423, 78, 80, 81, "tbw", "spine"], [305, 415, 76, 90, 90, "tbw", "chest"], [265, 405, 70, 95, 95, "b", "chest"],
+            [235, 362, 42, 42, 40, "b", "neck"], [210, 310, 36, 36, 36, "b", "neck"], [185, 268, 34, 32, 36, "b", "neck"],
+            [160, 262, 32, 30, 40, "tb", "head"], [130, 285, 30, 28, 36, "tb", "head"], [102, 308, 26, 24, 32, "tb", "head"],
+            [82, 326, 22, 18, 26, "tb", "head"], [68, 338, 14, 12, 14, "", "head"]],
+        legs=[
+            dict(name="front_upper", n=8, recentre=True, wview="front", rows=[
+                [270, 470, 40, 30, 38, 38, ""], [271, 520, 39, 22, 24, 24, ""], [272, 560, 38, 17, 17, 17, "tb"]]),
+            dict(name="front_lower", n=6, recentre=True, wview="front", rows=[
+                [274, 600, 37, 12, 13, 13, "tbi"], [275, 640, 37, 13, 14, 14, "tbi"]]),
+            dict(name="front_foot", n=6, wview="front", rows=[[271, 664, 38, 16, 17, 15, "t"], [263, 692, 38, 22, 28, 18, "t"]]),
+            dict(name="hind_upper", n=8, wview="back", rows=[
+                [515, 425, 40, 40, 60, 50, ""], [508, 480, 42, 30, 40, 36, ""], [522, 525, 40, 20, 24, 24, "o"], [532, 560, 39, 16, 18, 18, "tbo"]]),
+            dict(name="hind_lower", n=6, recentre=True, wview="back", rows=[
+                [534, 600, 38, 12, 13, 13, "tbo"], [533, 640, 38, 13, 14, 14, "tbo"]]),
+            dict(name="hind_foot", n=6, wview="back", rows=[[528, 664, 39, 16, 17, 15, "t"], [518, 692, 39, 22, 28, 18, "t"]]),
+        ],
+        spacing={"spine": 26, "chest": 20, "neck": 14, "head": 10}, tolerance={"spine": 3.5, "chest": 3.0, "neck": 2.5, "head": 1.5},
+        profiles={"spine": barrel, "chest": barrel, "head": muzzle},
+        shade=(), hand=("foot", "lower", "upper"),
+        rules={"light_warm": 9.0, "light_lum": 9.0, "warm": 9.0, "shade": 0.62, "dark": 0.25},
+        eye=dict(guess={"px": (125, 279), "a": 7, "b": 6, "ring": 9}, box=((110, 292), (142, 266)), colors=("black", "eye", "white"), glint=1.6),
+        nose=dict(r=9, h=3, color="nose", at=(-2, 0), normal=(0, -1, 0.15)),
+        tail=dict(rows=[[560, 354, 10, 10, 10, ""], [582, 382, 14, 16, 16, "tb"], [596, 425, 17, 20, 20, "tb"], [604, 475, 18, 21, 21, "tb"],
+                        [608, 530, 16, 19, 19, "tb"], [614, 580, 11, 12, 12, "tb"], [622, 608, 3, 4, 4, ""]], color=lambda b, pal: (lambda c, n: pal["mane"] if b.rng.random() < 0.7 else pal["mane2"])),
+        crest=dict(under=[[165, 250, 4], [200, 266, 18], [240, 289, 20], [280, 312, 16], [312, 330, 3]], width=18, colors=("mane", "mane2"), beside=(12,)),
+        ear=dict(base=(152, 240, 22), tip=(137, 203, 30), facing=(0.2, -0.95, 0.1), width=14, depth=7,
+                 colors={"back": "body2", "rim": "shade", "inside": "ear_in", "tip": "body2"}),
+        zones={"main": ["body", "body", "body2"], "light": "light", "warm": "top", "shade": "shade", "dark": "black"},
+    )
+
+
+def horse(seed=7, ref=None):
+    return quadruped(horse_spec(), ref)
+
+
 # name: (builder, reference sheet, x0 and metres per pixel of its side view, head box in sheet pixels for the report)
 ANIMALS = {"hare": (hare, "concept-art/referencje/ref_zwierze_t1_zajac_a.jpg", 270, 0.00136, ((63, 478), (210, 303))),
            "deer": (deer, "concept-art/referencje/ref_zwierze_t2_jelen_a.jpg", 350, 0.0031, ((55, 385), (200, 268))),
            "boar": (boar, "concept-art/referencje/ref_zwierze_t3_dzik_a.jpg", 330, 0.0029, ((55, 500), (250, 290))),
            "wolf": (wolf, "concept-art/referencje/ref_zwierze_t4_wilk_a.jpg", 340, 0.0024, ((55, 370), (200, 230))),
            "bear": (bear, "concept-art/referencje/ref_zwierze_t5_niedzwiedz_a.jpg", 290, 0.0044, ((50, 450), (200, 300))),
-           "wisent": (wisent, "concept-art/referencje/ref_zwierze_t6_zubr_a.jpg", 350, 0.0043, ((55, 520), (200, 265)))}
+           "wisent": (wisent, "concept-art/referencje/ref_zwierze_t6_zubr_a.jpg", 350, 0.0043, ((55, 520), (200, 265))),
+           "horse": (horse, "concept-art/referencje/ref_wierzchowiec_kon_a.jpg", 340, 0.0044, ((55, 365), (190, 200)))}
 # Animals that are in the game: a run without --only writes only these (a new one waits here until wired in).
 IN_GAME = ("hare", "deer", "boar", "wolf", "bear", "wisent")
 
@@ -1696,11 +1777,17 @@ def build(name, mat, fitted, label=None):
     return o, tris, ref
 
 
+# Mounts are no monsters: their speeds come from the rider (player move_speed 5.5 x the item's ride_speed).
+MOUNT_SPEEDS = {"horse": {"run": 9.6, "walk": 3.5}}
+
+
 def game_speeds(name):
     """How fast the animal moves in the game, in the MODEL's metres a second: {"run": .., "walk": ..}.
     From game/data: combat.json (speed; wandering is 0.45 of it, see MonsterManager._idle) over the model's
     scale in visuals.json."""
     import json
+    if name in MOUNT_SPEEDS:
+        return dict(MOUNT_SPEEDS[name])
     with open(os.path.join(ROOT, "game/data/combat.json")) as fh:
         monsters = [m for m in json.load(fh)["monsters"] if m.get("shape") == name]
     with open(os.path.join(ROOT, "game/data/visuals.json")) as fh:
