@@ -65,6 +65,9 @@
   wystawić zleceń ponad stan skarbca. Srebro tworzą już tylko dopływ do skarbców i łupy z potworów.
   Od D-370 agent liczy wygładzony dzienny dochód (`stats.income`, przy opłacie utrzymania), a `_consider_career`
   przy wizycie na rynku przenosi źle zarabiających do najlepiej płatnego zawodu miasta (`career_board`, cache na dzień).
+  D-371: `_min_ask` (dolna cena surowca u zbieraczy i myśliwych), `_acquire(..., max_price)` (rzemieślnik płaci do
+  wartości produktu minus marża), `_camp_value` / `_kill_rate` (wybór obozu przez myśliwego), `_cheapest_craft` (praca
+  dorywcza, gdy nie stać na jedno wytworzenie).
 - Test `test_agents::test_economy_30_days`: 30 dni gry bez ekranu (~10 s), sprawdza że rynek żyje,
   ceny i ilość srebra mają granice.
 

@@ -123,3 +123,31 @@ Przykładowe ceny w srebrze (średnia z 3 dni; „--” = brak handlu w tym czas
 - Zostało: włókno 7–27 srebra (baza 30–90), skóra T1 47–110 (baza 40) przy skórze T2 po 12–49 (baza 110), handel
   towarami T4–T6 praktycznie nie istnieje, a kilofy kupuje się prawie wyłącznie w sklepie miejskim po 2× ceny bazowej
   (narzędziowcy nie zarabiają).
+
+## 6. Po D-371 (2026-12-13): skóra, włókno, T4–T6
+
+Srebro symulowanych graczy ok. 25 mln, skarbce 11 mln, miasta urosły do 248 mieszkańców. Myśliwych 29 (średnio 84 tys.
+srebra), garbarzy 9 (32 tys.; wcześniej 7 osób po ok. 100–2400 srebra).
+
+| | baza | Dawnhold | Frostpeak | Mirefen | Stonewatch | Sunreach | Thornwood |
+|---|---|---|---|---|---|---|---|
+| skóra T1 | 40 | 42 | 95 | 97 | 59 | -- | 62 |
+| skóra T2 | 110 | 41 | 171 | 109 | 78 | -- | 96 |
+| skóra wyprawiona T1 | 90 | 137 | 201 | 205 | 162 | -- | 158 |
+| skóra wyprawiona T2 | 350 | 601 | 582 | 486 | -- | -- | 481 |
+| skóra wyprawiona T3 | 1075 | 1477 | 1744 | -- | -- | -- | -- |
+| włókno T1 | 30 | 11 | 32 | 11 | 43 | 11 | 16 |
+| ruda T1 | 40 | 57 | 15 | 42 | 21 | 26 | 47 |
+| ruda T2 | 120 | 67 | 43 | 68 | 52 | 43 | 69 |
+| ruda T3 | 320 | 333 | -- | -- | 118 | 36 | 293 |
+| kłoda T4 | 680 | 411 | -- | -- | -- | -- | -- |
+| kilof T1 | 550 (sklep 1100) | 74 | 1100 | -- | 1100 | 1100 | -- |
+| kilof T2 | 4000 (sklep 8000) | 8000 | 8000 | 8000 | 8000 | 8000 | 8000 |
+| kilof T3 | 18000 (sklep 32400) | -- | 32400 | -- | 32400 | 32400 | -- |
+| kilof T4 | 48850 (sklep 78160) | -- | -- | -- | 78160 | -- | -- |
+
+- Skóra i skóra wyprawiona znowu są w handlu (wcześniej w połowie miast wcale), a towary T4 pojawiają się na rynku.
+- Włókno w Dawnhold, Mirefen i Sunreach stoi na dolnej cenie zbieraczy (ok. 11; baza z mnożnikiem miasta), w pozostałych blisko bazy.
+- Próba z sufitem skupu 2,5×: skóra jeszcze droższa, ale skarbce wydawały wszystko na skup i miasta przestały rosnąć (200 mieszkańców
+  przez 30 dni); zostało 1,8×.
+- Zostało: narzędziowcy (średnio ok. 1300 srebra), kilofy T2+ prawie tylko ze sklepu, T5–T6 bez handlu, tanie deski w Dawnhold.

@@ -46,6 +46,7 @@
   "player_order_hours": 24,
   "history_bucket_seconds": 600,
   "history_buckets": 48,
+  "city_max_ratio": 1.8,
   "treasury": {
    "start_days": 3.0,
    "comfort_days": 1.0,

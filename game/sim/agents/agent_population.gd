@@ -562,12 +562,32 @@ func _after_trade(a: Agent, t: float) -> void:
 
 ## Out of silver and unable to work (no tool / nothing to craft): needs an odd job.
 func _is_stuck(a: Agent) -> bool:
-	if a.wallet.silver >= 150 or not a.orders.is_empty() or a.kind == &"hunt":
+	if a.kind == &"hunt" or (not a.orders.is_empty() and a.kind != &"craft"):
+		return false
+	# Crafters need the price of one craft, not just pocket money: without it they
+	# would sit idle forever (D-371).
+	var need := 150.0
+	if a.kind == &"craft" and _markets.has(a.city):
+		need = maxf(need, _cheapest_craft(a, _markets[a.city]) * 1.2)
+	if a.wallet.silver >= need:
 		return false
 	if a.kind == &"gather":
 		return _best_tool(a) == &"" or _free_units(a, _gather_item(a)) < 5
 	var r: RecipeDef = data.recipes.get(a.plan_recipe)
 	return r == null or Crafting.max_craftable(a.inventory, r) == 0
+
+
+## Silver for the inputs of the agent's cheapest recipe at its believed prices.
+func _cheapest_craft(a: Agent, m: CityMarket) -> float:
+	var best := INF
+	for r in data.recipes_for_station(a.station):
+		if data.item(r.outputs.keys()[0]).tier > a.tier:
+			continue
+		var cost := 0.0
+		for id: StringName in r.inputs:
+			cost += _belief(a, m, id) * r.inputs[id]
+		best = minf(best, cost)
+	return best if best < INF else 0.0
 
 
 func _go_offline(a: Agent, t: float, seconds: float) -> void:
@@ -1075,10 +1095,15 @@ func _crafter_market(a: Agent, m: CityMarket, t: float) -> void:
 	for id: StringName in r.inputs:
 		unit_cost += _belief(a, m, id) * r.inputs[id]
 	var batch := mini(int(_f("max_batch", 12)), floori(a.wallet.silver * 0.8 / maxf(1.0, unit_cost)))
+	# A very profitable recipe lets the crafter pay more than it believes the inputs
+	# cost, keeping a margin (D-371): scarce inputs get bid up instead of never bought.
+	var out_id: StringName = r.outputs.keys()[0]
+	var value := maxf(_belief(a, m, out_id), m.book.best_buy(out_id)) * r.outputs[out_id]
+	var stretch := value / maxf(1.0, unit_cost) / (1.0 + _f("craft_min_margin", 0.15))
 	for id: StringName in r.inputs:
 		var need := r.inputs[id] * batch - a.inventory.count_of(id)
 		if need > 0:
-			_acquire(a, m, id, need, t, true)
+			_acquire(a, m, id, need, t, true, _belief(a, m, id) * stretch if stretch > 1.0 else 0.0)
 
 
 ## Most profitable affordable recipe of the agent's station (null = none).
@@ -1114,13 +1139,13 @@ func _review_orders(a: Agent, m: CityMarket, t: float) -> void:
 			_nudge(a, o.item, 1.04 if not o.is_buy() else 0.97)
 			a.orders.erase(oid)
 		elif not in_book:
-			_nudge(a, o.item, 0.93 if not o.is_buy() else 1.06)
+			_nudge(a, o.item, 0.93 if not o.is_buy() else _f("rebid_up", 1.1))
 			a.orders.erase(oid)
 		elif t - o.created > _f("reprice_seconds", 1500.0):
 			var filled_part := o.amount < o.initial
 			m.cancel_order(a.id, oid, a.inventory)
 			if not filled_part:
-				_nudge(a, o.item, 0.94 if not o.is_buy() else 1.06)
+				_nudge(a, o.item, 0.94 if not o.is_buy() else _f("rebid_up", 1.1))
 			a.orders.erase(oid)
 
 
@@ -1129,7 +1154,7 @@ func _dispose(a: Agent, m: CityMarket, item: StringName, count: int, t: float) -
 	count = mini(count, a.inventory.count_of(item))
 	if count <= 0 or _open_orders(a, item, false) >= 2:
 		return
-	var b := _belief(a, m, item)
+	var b := maxf(_belief(a, m, item), _min_ask(a, item))
 	var bid := m.book.best_buy(item)
 	if bid >= b * 0.97:
 		var r := m.sell(a.id, a.inventory, item, count, maxi(1, roundi(b * 0.97)), true)
@@ -1144,23 +1169,41 @@ func _dispose(a: Agent, m: CityMarket, item: StringName, count: int, t: float) -
 	if ask > 0 and ask <= price:
 		price = maxi(maxi(1, roundi(b * 0.9)), ask - 1)
 	if not a.wallet.can_pay(m.fee_for(price * count)):
-		# No silver for the order fee: take whatever reasonable bids there are.
-		var r2 := m.sell(a.id, a.inventory, item, count, maxi(1, roundi(b * 0.6)), true)
+		# No silver for the order fee: take whatever reasonable bids there are, then
+		# list as much as the fee allows (a poor gatherer with a bag of T4 still sells).
+		var floor_price := maxi(1, roundi(maxf(b * 0.6, _min_ask(a, item))))
+		var r2 := m.sell(a.id, a.inventory, item, count, floor_price, true)
 		a.stats["earned"] += int(r2["silver"])
-		return
+		count -= int(r2["filled"])
+		while count > 0 and not a.wallet.can_pay(m.fee_for(price * count)):
+			count = count / 2
+		if count <= 0:
+			return
 	var res := m.sell(a.id, a.inventory, item, count, price, false, _f("order_hours", 6.0) * 3600.0)
 	if res["order"]:
 		a.orders[res["order"].id] = res["order"]
 	a.stats["earned"] += int(res["silver"])
 
 
+## Lowest price a gatherer or hunter takes for its raw goods (D-371): below it the
+## work does not pay, so it keeps the goods (and may change trade, D-370).
+func _min_ask(a: Agent, item: StringName) -> float:
+	if a.kind != &"gather" and a.kind != &"hunt":
+		return 0.0
+	var def := data.item(item)
+	if def == null or def.category != &"resource":
+		return 0.0
+	return data.cities[a.city].base_price(def) * _f("min_ask_ratio", 0.5)
+
+
 ## Buys `need` units: cheap asks right away, the rest as a buy order (if `order`).
 ## Returns true if anything was bought or ordered.
-func _acquire(a: Agent, m: CityMarket, item: StringName, need: int, t: float, order: bool) -> bool:
+func _acquire(a: Agent, m: CityMarket, item: StringName, need: int, t: float, order: bool, max_price: float = 0.0) -> bool:
 	if need <= 0 or _open_orders(a, item, true) > 0:
 		return false
 	var b := _belief(a, m, item)
-	var limit := maxi(1, ceili(b * 1.08))
+	# `max_price`: what the input is still worth to a crafter (D-371); asks up to it are taken.
+	var limit := maxi(1, ceili(maxf(b * 1.08, max_price)))
 	var q := m.book.quote(item, true, need, limit)
 	var got := 0
 	if int(q["amount"]) > 0 and a.wallet.can_pay(q["total"]):
@@ -1175,6 +1218,8 @@ func _acquire(a: Agent, m: CityMarket, item: StringName, need: int, t: float, or
 		var bid := m.book.best_buy(item)
 		if bid > 0 and bid >= price:
 			price = mini(bid + 1, maxi(1, roundi(b * 1.05)))
+		if max_price > 0.0: # a profitable recipe bids closer to what the input is worth
+			price = maxi(price, mini(roundi(max_price * _f("craft_bid_share", 0.85)), bid + 1 if bid > 0 else roundi(max_price)))
 		if a.wallet.can_pay(price * rest + m.fee_for(price * rest)):
 			var res := m.buy(a.id, a.inventory, item, rest, price, false, _f("order_hours", 6.0) * 3600.0)
 			if res["order"]:
@@ -1787,10 +1832,20 @@ func _hunt_camps(a: Agent) -> Array[int]:
 	var bandit := is_bandit(a)
 	# Hunters go where their skinning knife still takes the hides (their own tier at most).
 	var want := clampi(_tool_tier(a), 1, a.tier) if a.tool_type != &"" else a.tier
+	var m: CityMarket = _markets.get(a.city)
+	var best_value := 0.0
 	for i in camps.size():
 		var c: Dictionary = camps[i]
 		if bandit:
 			if zones == null or zones.is_lawless(zones.zone_at(c["pos"])):
+				out.append(i)
+		elif int(c["tier"]) <= want and m:
+			# Hunters go where the loot is worth most at their believed prices (D-371).
+			var v := _camp_value(a, m, c)
+			if v > best_value * 1.05:
+				best_value = v
+				out = [i]
+			elif v >= best_value * 0.95:
 				out.append(i)
 		elif int(c["tier"]) == want:
 			out.append(i)
@@ -1799,6 +1854,25 @@ func _hunt_camps(a: Agent) -> Array[int]:
 			if int(camps[i]["tier"]) <= want:
 				out.append(i)
 	return out
+
+
+## Expected silver of one kill at a camp: loot at the agent's beliefs plus coins.
+func _camp_value(a: Agent, m: CityMarket, c: Dictionary) -> float:
+	var def: MonsterDef = data.monsters.get(c["monster"])
+	if def == null:
+		return 0.0
+	var tier := int(c["tier"])
+	var v := (def.silver_min + def.silver_max) * 0.5 * tier
+	for l: Dictionary in def.loot:
+		var id := StringName("%s_t%d" % [l["item"], tier])
+		if data.items.has(id):
+			v += _belief(a, m, id) * (float(l.get("min", 1)) + float(l.get("max", 1))) * 0.5
+	return v * _kill_rate(def)
+
+
+## Kills per trip compared with an average monster: weak game dies faster.
+func _kill_rate(def: MonsterDef) -> float:
+	return clampf(_hf("ref_hp", 500.0) / maxf(1.0, def.hp), _hf("kill_rate_min", 0.4), _hf("kill_rate_max", 3.0))
 
 
 func _start_hunt(a: Agent, t: float) -> void:
@@ -1846,7 +1920,7 @@ func _start_hunt_trip(a: Agent, t: float, camp_index: int) -> void:
 	if def == null or def.loot.is_empty():
 		_set_task(a, &"wait", t, _f("wait_seconds", 240.0))
 		return
-	var kills := rng.randi_range(int(_hf("trip_kills_min", 2)), int(_hf("trip_kills_max", 7)))
+	var kills := maxi(1, roundi(rng.randi_range(int(_hf("trip_kills_min", 2)), int(_hf("trip_kills_max", 7))) * _kill_rate(def)))
 	var l: Dictionary = def.loot[0]
 	var item := StringName("%s_t%d" % [l["item"], camp["tier"]])
 	var count := 0

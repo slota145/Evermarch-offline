@@ -14,7 +14,8 @@ const STEP_SECONDS := 300.0
 ## never reprices everything in one frame.
 const SLICES := 6
 const MIN_RATIO := 0.6
-const MAX_RATIO := 1.4
+## Default top of the city's price for scarce goods (rules.json market.city_max_ratio).
+const MAX_RATIO := 1.8
 
 var enabled: bool = true
 var next_step: float = 0.0
@@ -27,11 +28,13 @@ var _city: CityDef
 var _data: GameData
 var _orders: Dictionary[StringName, MarketOrder] = {}
 var _slice: int = 0
+var _max_ratio: float = MAX_RATIO
 
 
 func _init(city: CityDef, data: GameData) -> void:
 	_city = city
 	_data = data
+	_max_ratio = float(data.market_rules().get("city_max_ratio", MAX_RATIO))
 	for id: StringName in city.demand_per_day:
 		wanted[id] = city.demand_per_day[id] * 0.25
 		ratio[id] = city.demand_price
@@ -74,9 +77,9 @@ func step(m: CityMarket, t: float, slice: int = -1) -> void:
 		if prev and bought >= prev.initial and prev.initial > 0:
 			ratio[id] = maxf(MIN_RATIO, ratio[id] * 0.98)
 		elif wanted[id] > daily * 0.5:
-			ratio[id] = minf(MAX_RATIO, ratio[id] * 1.02)
+			ratio[id] = minf(_max_ratio, ratio[id] * 1.02)
 		elif prev and bought == 0:
-			ratio[id] = minf(MAX_RATIO, ratio[id] * 1.005)
+			ratio[id] = minf(_max_ratio, ratio[id] * 1.005)
 		wanted[id] = minf(daily, wanted[id] + daily * STEP_SECONDS / 86400.0)
 		var amount := floori(wanted[id])
 		if amount <= 0:
@@ -139,7 +142,7 @@ func load_dict(d: Dictionary, book: OrderBook = null) -> void:
 	var r: Dictionary = d.get("ratio", {})
 	for id: StringName in wanted:
 		wanted[id] = float(w.get(String(id), wanted[id]))
-		ratio[id] = clampf(float(r.get(String(id), ratio[id])), MIN_RATIO, MAX_RATIO)
+		ratio[id] = clampf(float(r.get(String(id), ratio[id])), MIN_RATIO, _max_ratio)
 	_orders.clear()
 	if book:
 		var o: Dictionary = d.get("orders", {})

@@ -296,8 +296,9 @@ Ustalenia autora z 2026-12-12 (D-356…D-358, D-360…D-362). Kroki, każdy osob
     - [x] biomy w zbieraniu poza ekranem: wyprawy do prawdziwych węzłów, zbieracze tego, co rośnie przy mieście
     - [x] skarbiec miasta: skup płacony z podatków, opłat i utrzymania zamiast dodruku srebra (D-369)
     - [x] ceny surowców: symulowani gracze zmieniają zawód, gdy praca się nie opłaca (D-370)
-    - [ ] zostało: nadmiar włókna, brak skóry T1 (myśliwi przynoszą głównie T2), handel T4–T6 prawie nie istnieje,
-      narzędzia kupowane tylko w sklepie miejskim
+    - [x] skóra, włókno, T4–T6, pułapka biedy rzemieślników (D-371)
+    - [ ] zostało: narzędziowcy wciąż mało zarabiają (kilofy T2+ prawie tylko ze sklepu), handel T5–T6 nie istnieje,
+      tanie deski w Dawnhold
     - wpływ gracza na rynek: zostaje jak jest (autor)
   - [ ] **Wybór startu**: gracz przy tworzeniu postaci wybiera miasto (a więc biom i dostępne surowce), w którym zaczyna
 

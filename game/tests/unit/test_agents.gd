@@ -153,3 +153,47 @@ func test_poor_trade_switches_to_the_best_paying_one() -> void:
 	# Not again within a few days.
 	moved.stats["income"] = 0
 	assert_false(pop._consider_career(moved, m, t + 3600.0))
+
+
+## D-371: gatherers keep raw goods rather than sell them for next to nothing, and a
+## poor gatherer still lists what the order fee allows.
+func test_gatherer_keeps_a_floor_and_lists_what_it_can_afford() -> void:
+	var w := WorldState.create_new(gd, 2)
+	var pop := w.population
+	var a: Agent = null
+	for x in pop.agents:
+		if x.profession == &"miner" and not x.owned:
+			a = x
+			break
+	var m: CityMarket = w.markets[a.city]
+	var base := gd.cities[a.city].base_price(gd.item(&"ore_t2"))
+	for oid: int in a.orders.keys():
+		m.cancel_order(a.id, oid, a.inventory)
+	a.orders.clear()
+	a.inventory.clear()
+	a.inventory.add(&"ore_t2", 40)
+	m.npc_order(true, &"ore_t2", maxi(1, roundi(base * 0.2)), 40, 3600.0, w.sim_time)
+	a.beliefs[&"ore_t2"] = base * 0.2
+	a.wallet.silver = 100000
+	pop._dispose(a, m, &"ore_t2", 40, w.sim_time)
+	assert_eq(a.inventory.count_of(&"ore_t2"), 0, "listed")
+	for o: MarketOrder in a.orders.values():
+		assert_true(o.price >= roundi(base * 0.5) - 1, "asks at least half the base price (%d)" % o.price)
+	assert_eq(m.book.best_buy(&"ore_t2"), maxi(1, roundi(base * 0.2)), "the cheap bid was not taken")
+	# A poor gatherer lists part of a valuable bag instead of nothing.
+	var b: Agent = null
+	for x in pop.agents:
+		if x.kind == &"gather" and x != a and not x.owned:
+			b = x
+			break
+	var bm: CityMarket = w.markets[b.city]
+	for oid: int in b.orders.keys():
+		bm.cancel_order(b.id, oid, b.inventory)
+	b.orders.clear()
+	b.inventory.clear()
+	b.inventory.add(&"log_t4", 100)
+	b.wallet.silver = 300
+	pop._dispose(b, bm, &"log_t4", 100, w.sim_time)
+	var listed := 100 - b.inventory.count_of(&"log_t4")
+	assert_true(listed > 0 and listed < 100, "listed %d of 100" % listed)
+	assert_true(b.wallet.silver >= 0)
