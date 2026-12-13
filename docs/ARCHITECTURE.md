@@ -147,7 +147,7 @@ torbie, specjalizacje w oknie umiejętności, naprawa w zbrojowni, PK w menu pau
   granice), `sample(x, z)` → wysokość / góry / woda, przejezdność, `route(from, to)` – A* po
   siatce 4 m (`AStarGrid2D`, współdzielona dla ziarna) z wygładzaniem, przez bramy miast.
 - `sim/world/WorldGen`: węzły surowców per sektor i dzikie obozy, deterministycznie z ziarna (obozy samej zwierzyny,
-  D-380: `_place_game_camps`, osobne przejście z własnym ziarnem, dopisane na koniec `wild_camps`);
+  D-381: `_place_game_camps`, osobne przejście z własnym ziarnem, dopisane na koniec `wild_camps`);
   `WorldState.generate_world()` (wywoływane przez scenę świata przed wczytaniem zapisu) ustawia
   `map`, `sector_nodes`, `wild_camps` i podpina mapę do agentów (`route`) i potworów (omijanie
   wody, usypianie dalekich).

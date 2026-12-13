@@ -364,7 +364,7 @@ static func _place_camps(world: WorldState, s: Vector2i, rng: RandomNumberGenera
 	return out
 
 
-## Extra camps of game only (hides), so hunting doesn't bring more bandits (D-380).
+## Extra camps of game only (hides), so hunting doesn't bring more bandits (D-381).
 ## A pass of its own after all sectors, with its own random stream: node layouts and
 ## the indices of the older camps stay as they were in existing saves.
 static func _place_game_camps(world: WorldState, ccfg: Dictionary) -> void:

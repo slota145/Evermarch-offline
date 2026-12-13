@@ -245,7 +245,7 @@ Ceny T1 po 30 dniach (× bazy, sześć miast): ruda 0,76–0,99, sztabka 0,82–
 - Odpływ wyhamowuje wzrost, ale go nie zatrzymuje całkiem; docelowe duże ujścia to siedziby gracza i gildii, okręty
   i kolonizacja drugiego kontynentu (plan autora).
 
-## 11. Więcej skór (D-380, 2026-12-13)
+## 11. Więcej skór (D-381, 2026-12-13)
 
 Zwierzyny ze skórą w świecie: 1066 sztuk zamiast 546 (teraz we wszystkich 6 biomach). Wirtualny myśliwy: skóra T1 w 5 s
 zamiast 15; widoczny: 4–12 zabitych zwierząt na wyprawę zamiast 2–7. Po 30 dniach wirtualni myśliwi zdobyli 223 tys. skór

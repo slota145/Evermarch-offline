@@ -369,7 +369,7 @@ func test_gatherers_follow_the_biomes_of_their_city() -> void:
 	assert_true(no_tool * 10 <= gatherers, "gatherers with a tool for their trade: %d of %d" % [gatherers - no_tool, gatherers])
 
 
-## D-380: extra camps of game in every biome, after the older camps, without moving nodes.
+## D-381: extra camps of game in every biome, after the older camps, without moving nodes.
 func test_game_camps_add_hides_everywhere_without_moving_the_old_world() -> void:
 	var w := _generated()
 	var biomes := {}
