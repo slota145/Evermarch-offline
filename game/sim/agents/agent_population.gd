@@ -855,8 +855,11 @@ func _finish_craft(a: Agent, t: float) -> void:
 	if r == null:
 		return
 	var n := mini(a.task_amount, Crafting.max_craftable(a.inventory, r))
-	var rate := _markets[a.city].growth.craft_return(r.station) if _markets.has(a.city) else 0.0
+	var m: CityMarket = _markets.get(a.city)
+	var rate := m.growth.craft_return(r.station) if m else 0.0
 	if n > 0 and Crafting.craft(a.inventory, r, n, rate, rng.randf()).is_empty():
+		if m:
+			m.charge_station(a.wallet, r, n, true)
 		var made: int = r.outputs.values()[0] * n
 		a.stats["crafted"] += made
 		totals["crafted"] += made
@@ -1098,7 +1101,7 @@ func _crafter_market(a: Agent, m: CityMarket, t: float) -> void:
 			_dispose(a, m, id, extra, t)
 	if r == null:
 		return
-	var unit_cost := 0.0
+	var unit_cost := float(m.station_fee_for(r))
 	for id: StringName in r.inputs:
 		unit_cost += _belief(a, m, id) * r.inputs[id]
 	var batch := mini(int(_f("max_batch", 12)), floori(a.wallet.silver * 0.8 / maxf(1.0, unit_cost)))
@@ -1129,7 +1132,7 @@ func _choose_recipe(a: Agent, m: CityMarket) -> RecipeDef:
 		var unsold := _unsold(a, out_id)
 		if unsold >= 2 and unsold * value / r.outputs[out_id] > stock_cap:
 			continue
-		var cost := 0.0
+		var cost := float(m.station_fee_for(r))
 		for id: StringName in r.inputs:
 			cost += _belief(a, m, id) * r.inputs[id]
 		var batch := mini(int(_f("max_batch", 12)), floori(a.wallet.silver * 0.8 / maxf(1.0, cost)))
@@ -1216,7 +1219,7 @@ func _input_cost(a: Agent, m: CityMarket, item: StringName) -> float:
 	for r in data.recipes_for_station(a.station):
 		if not r.outputs.has(item):
 			continue
-		var cost := 0.0
+		var cost := float(m.station_fee_for(r))
 		for id: StringName in r.inputs:
 			cost += _belief(a, m, id) * r.inputs[id]
 		return cost / maxf(1.0, r.outputs[item])

@@ -221,6 +221,8 @@ func _build_ui() -> void:
 	craft_panel.return_rate = world.workshop_return
 	craft_panel.time_mult = world.workshop_time_mult
 	craft_panel.station_level = world.workshop_level
+	craft_panel.station_fee = func(rid: StringName) -> int: return world.station_fee(rid)
+	craft_panel.silver = func() -> int: return world.player_wallet.silver
 	craft_panel.craft_requested.connect(func(rid: StringName, n: int) -> void:
 		var err := world.start_craft(rid, n, GameClock.sim_time)
 		if not err.is_empty():
@@ -1074,6 +1076,7 @@ func _register_dev_commands() -> void:
 	DevConsole.register("econ", _cmd_econ, "Economy totals")
 	DevConsole.register("treasury", _cmd_treasury, "City treasuries; add silver to one (negative = take)", "[city amount]")
 	DevConsole.register("virtual", _cmd_virtual, "Virtual players (other sessions) of a city, or on/off", "[city|on|off]")
+	DevConsole.register("sinks", _cmd_sinks, "Silver leaving the game per city; set the station fee / burned tax share", "[fee <0..1>|tax <0..1>]")
 	DevConsole.register("agentsim", _cmd_agentsim, "Simulated players on/off", "[on|off]")
 	DevConsole.register("agentviews", _cmd_agentviews, "Show simulated players in the world on/off", "[on|off]")
 	DevConsole.register("agentpanel", _cmd_agentpanel, "Open the simulated players panel")
@@ -1376,6 +1379,24 @@ func _cmd_virtual(args: PackedStringArray) -> String:
 		if g.city == city:
 			lines.append("%s T%d ×%d · silver %d · %d/day each · %s" % [
 				g.profession, g.tier, g.members, g.wallet.silver, roundi(g.income), g.recipe if g.recipe != &"" else "-"])
+	return "\n".join(lines)
+
+
+func _cmd_sinks(args: PackedStringArray) -> String:
+	if args.size() >= 2 and args[0] in ["fee", "tax"]:
+		for m: CityMarket in world.markets.values():
+			if args[0] == "fee":
+				m.station_fee = maxf(0.0, args[1].to_float())
+			else:
+				m.tax_burn_share = clampf(args[1].to_float(), 0.0, 1.0)
+	var lines: Array[String] = []
+	var total := 0
+	for m: CityMarket in world.markets.values():
+		total += int(m.totals.get("burned", 0))
+		lines.append("%s: burned %d (stations %d) · treasury %d (%d%%)" % [m.city.id, m.totals.get("burned", 0),
+			m.totals.get("station_fees", 0), m.treasury, roundi(m.treasury_fill() * 100.0)])
+	var m0: CityMarket = world.markets.values()[0]
+	lines.push_front("silver burned: %d · station fee %d%% · burned tax %d%%" % [total, roundi(m0.station_fee * 100.0), roundi(m0.tax_burn_share * 100.0)])
 	return "\n".join(lines)
 
 

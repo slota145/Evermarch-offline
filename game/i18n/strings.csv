@@ -83,6 +83,8 @@ CARCASS_LABEL,Do oskórowania,Ready to skin
 CRAFT_ERR_NOTHING,Nic do wytworzenia.,Nothing to craft.
 CRAFT_ERR_MISSING,Brakuje materiałów.,Missing materials.
 CRAFT_ERR_NO_SPACE,Brak miejsca w torbie.,Not enough bag space.
+CRAFT_ERR_NO_FEE,Nie stać cię na opłatę za warsztat.,You can't pay the workshop fee.
+CRAFT_FEE,opłata %d srebra,fee %d silver
 CRAFT_DONE,Wytworzono: %s,Crafted: %s
 CRAFT_MAX,Maks.,Max
 MENU_OVERWRITE_SAVE,Rozpocząć nową grę? Obecny zapis zostanie nadpisany.,Start a new game? Your current save will be overwritten.

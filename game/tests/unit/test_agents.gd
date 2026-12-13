@@ -217,7 +217,12 @@ func test_crafter_sells_no_cheaper_than_its_inputs_and_skips_a_glut() -> void:
 	a.beliefs[&"bar_t1"] = 150.0
 	a.beliefs[&"pickaxe_t1"] = 50.0
 	var cost := pop._input_cost(a, m, &"pickaxe_t1")
-	assert_almost_eq(cost, 3 * pop._belief(a, m, &"plank_t1") + 2 * pop._belief(a, m, &"bar_t1"), 20.0) # beliefs drift a little on each read
+	var fee := 0
+	for r: RecipeDef in gd.recipes.values():
+		if r.outputs.has(&"pickaxe_t1"):
+			fee = m.station_fee_for(r)
+	assert_true(fee > 0, "the workshop fee counts as a cost")
+	assert_almost_eq(cost, 3 * pop._belief(a, m, &"plank_t1") + 2 * pop._belief(a, m, &"bar_t1") + fee, 20.0) # beliefs drift a little on each read
 	a.inventory.add(&"pickaxe_t1", 3)
 	pop._dispose(a, m, &"pickaxe_t1", 3, w.sim_time)
 	assert_false(a.orders.is_empty(), "listed")

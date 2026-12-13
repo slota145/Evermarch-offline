@@ -43,6 +43,8 @@
  "market": {
   "setup_fee": 0.015,
   "sales_tax": 0.04,
+  "tax_burn_share": 0.25,
+  "station_fee": 0.05,
   "player_order_hours": 24,
   "history_bucket_seconds": 600,
   "history_buckets": 48,
@@ -51,7 +53,9 @@
    "start_days": 3.0,
    "comfort_days": 1.0,
    "income_days": 0.02,
-   "empty_price": 0.6
+   "empty_price": 0.6,
+   "cap_days": 3.0,
+   "overflow_decay": 0.3
   },
   "npc": {
    "step_seconds": 20,

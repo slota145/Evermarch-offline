@@ -42,7 +42,8 @@ var growth: CityGrowth
 var player_wallet: Wallet
 var now: float = 0.0
 ## Economy counters since the world started (for the dev view).
-var totals: Dictionary = {"trades": 0, "volume": 0, "fees": 0, "taxes": 0, "city_paid": 0, "treasury_in": 0}
+var totals: Dictionary = {"trades": 0, "volume": 0, "fees": 0, "taxes": 0, "city_paid": 0, "treasury_in": 0,
+	"station_fees": 0, "burned": 0}
 ## Silver of the city (D-369): pays the city's buy orders; may dip below 0 by the
 ## fills of orders placed while it still had money (CityBuyer stops buying then).
 var treasury: int = 0
@@ -55,6 +56,10 @@ var _income_time: float = -INF
 
 var setup_fee: float = 0.015
 var sales_tax: float = 0.04
+## Share of the sales tax that leaves the game instead of filling the treasury (D-378).
+var tax_burn_share: float = 0.0
+## Station usage fee: share of the base value of what is crafted; burned (D-378).
+var station_fee: float = 0.0
 var player_order_life: float = 86400.0
 var _bucket_seconds: float = 600.0
 var _bucket_count: int = 48
@@ -72,6 +77,8 @@ func _init(city_def: CityDef, game_data: GameData, wallet: Wallet, world_seed: i
 	var r := game_data.market_rules()
 	setup_fee = float(r.get("setup_fee", setup_fee))
 	sales_tax = float(r.get("sales_tax", sales_tax))
+	tax_burn_share = clampf(float(r.get("tax_burn_share", 0.0)), 0.0, 1.0)
+	station_fee = float(r.get("station_fee", 0.0))
 	player_order_life = float(r.get("player_order_hours", 24.0)) * 3600.0
 	_bucket_seconds = float(r.get("history_bucket_seconds", _bucket_seconds))
 	_bucket_count = int(r.get("history_buckets", _bucket_count))
@@ -142,6 +149,41 @@ func fund(silver: int) -> void:
 	totals["treasury_in"] += silver
 
 
+## Silver leaving the game (station fees, burned taxes, treasury overflow).
+func burn(silver: int) -> void:
+	if silver > 0:
+		totals["burned"] += silver
+
+
+## Usage fee of `times` batches of a recipe at this city's station: a share of the
+## base value of the outputs (D-378).
+func station_fee_for(r: RecipeDef, times: int = 1) -> int:
+	if r == null or times <= 0 or station_fee <= 0.0:
+		return 0
+	var value := 0.0
+	for id: StringName in r.outputs:
+		var def := data.item(id)
+		if def:
+			value += city.base_price(def) * r.outputs[id]
+	return ceili(value * station_fee * times)
+
+
+## Takes the station fee of `times` batches from `wallet` and burns it.
+## False (nothing paid) when the wallet can't cover it; `partial` takes what there is
+## instead (simulated crafters must never get stuck holding inputs).
+func charge_station(wallet: Wallet, r: RecipeDef, times: int = 1, partial: bool = false) -> bool:
+	var fee := station_fee_for(r, times)
+	if partial:
+		fee = mini(fee, wallet.silver)
+	if fee <= 0:
+		return true
+	if not wallet.pay(fee):
+		return false
+	totals["station_fees"] += fee
+	burn(fee)
+	return true
+
+
 ## Pays out of the treasury, at most what it holds. Returns the silver paid.
 func spend(silver: int) -> int:
 	var paid := clampi(silver, 0, maxi(0, treasury))
@@ -164,8 +206,18 @@ func _add_income(t: float) -> void:
 		_income_time = minf(now, t)
 	if t <= _income_time:
 		return
-	_income_carry += demand_value * _treasury_rule("income_days", 0.02) * (t - _income_time) / 86400.0
+	var days := (t - _income_time) / 86400.0
+	_income_carry += demand_value * _treasury_rule("income_days", 0.02) * days
 	_income_time = t
+	# Silver above `cap_days` of demand slowly leaves the game (the city spends it on
+	# guards, walls, feasts...): a thermostat for the money supply (D-378).
+	var cap_days := _treasury_rule("cap_days", -1.0)
+	var cap := demand_value * cap_days
+	if cap_days >= 0.0 and treasury > cap:
+		var gone := roundi((treasury - cap) * (1.0 - exp(-_treasury_rule("overflow_decay", 0.0) * days)))
+		if gone > 0:
+			treasury -= gone
+			burn(gone)
 	if _income_carry >= 1.0:
 		var n := floori(_income_carry)
 		_income_carry -= n
@@ -454,7 +506,9 @@ func _settle(fills: Array[Dictionary], taker: MarketOrder, inv: Inventory, at: f
 		if seller or s.owner == CITY:
 			var tax := tax_for(value)
 			totals["taxes"] += tax
-			fund(tax)
+			var gone := roundi(tax * tax_burn_share)
+			burn(gone)
+			fund(tax - gone)
 		if seller:
 			var tax := tax_for(value)
 			seller.add(value - tax)

@@ -15,6 +15,10 @@ var repair_cost: Callable
 ## workshop level); set by the world: func(station) -> float.
 var return_rate: Callable
 var time_mult: Callable
+## (recipe id) -> silver the station charges per batch (D-378).
+var station_fee: Callable
+## () -> the player's silver.
+var silver: Callable
 ## Workshop level of a station here: func(station) -> int.
 var station_level: Callable
 
@@ -160,12 +164,17 @@ func _make_row(r: RecipeDef) -> Control:
 	inputs.add_theme_color_override("font_color", Color("b8e0a8") if ok else Color("e0a898"))
 	info.add_child(inputs)
 	var secs: float = r.time * (time_mult.call(station) if time_mult.is_valid() else 1.0)
+	var fee: int = station_fee.call(r.id) if station_fee.is_valid() else 0
 	var time_l := Label.new()
 	time_l.text = tr("CRAFT_TIME") % ("%.1f" % secs)
+	if fee > 0:
+		time_l.text += "  ·  " + tr("CRAFT_FEE") % fee
 	time_l.add_theme_font_size_override("font_size", 14)
 	time_l.add_theme_color_override("font_color", Color("a0a8b8"))
 	info.add_child(time_l)
 	var max_n := Crafting.max_craftable(inventory, r)
+	if fee > 0 and silver.is_valid():
+		max_n = mini(max_n, floori(float(silver.call()) / fee))
 	var one := Button.new()
 	one.text = "×1"
 	one.custom_minimum_size = Vector2(72, 56)

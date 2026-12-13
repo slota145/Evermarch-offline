@@ -223,3 +223,24 @@ Monety z przygód 98 mln w 30 dni, zużyty sprzęt 24,6 tys. sztuk.
   które przy pełnym skupie gromadzą srebro. Jeśli ceny zaczną rosnąć w dłuższych przebiegach, potrzebny będzie odpływ
   (np. naprawy sprzętu lub opłaty za wejście do lochów).
 - Narzędziowcy i płatnerze wciąż dość biedni (widoczni ok. 2–10 tys. srebra); deski T1–T3 tanie w Dawnhold i Thornwood.
+
+## 10. Odpływ srebra (D-378, 2026-12-13)
+
+Opłata za warsztat 5% wartości produktu, ćwierć podatku od sprzedaży znika, nadwyżka skarbca ponad 3 dni popytu ubywa
+(ok. 26% dziennie). Po 30 dniach: transakcji 574 tys., srebro wszystkich 101 mln (bez odpływu 132 mln), z gry zniknęło
+31,6 mln (z tego 24,4 mln opłaty za warsztaty). Przedłużenie do 50 dni: przyrost srebra spada z ok. 3 mln dziennie
+do 1,0 mln (dni 30–40) i 0,6 mln (dni 40–50); skarbce zatrzymują się na ok. 28 mln.
+
+| dzień | agenci | wirtualni | skarbce | razem |
+|---|---|---|---|---|
+| 10 | 31 mln | 29 mln | 3 mln | 62 mln |
+| 30 | 46 mln | 39 mln | 16 mln | 101 mln |
+| 40 | 45 mln | 39 mln | 28 mln | 111 mln |
+| 50 | 49 mln | 43 mln | 26 mln | 118 mln |
+
+Ceny T1 po 30 dniach (× bazy, sześć miast): ruda 0,76–0,99, sztabka 0,82–1,38, deska 0,93–1,35, skóra wyprawiona 1,37–1,88.
+
+- Próba z połową podatku spalaną: srebro 95 mln, ale skarbce puste (miasta kupują po ×0,65–0,7), ruda i sztabki T1 spadły
+  do 0,5–0,7×. Za dużo odpływu naraz, stąd 25%.
+- Odpływ wyhamowuje wzrost, ale go nie zatrzymuje całkiem; docelowe duże ujścia to siedziby gracza i gildii, okręty
+  i kolonizacja drugiego kontynentu (plan autora).

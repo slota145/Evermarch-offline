@@ -552,12 +552,20 @@ func workshop_return(station: StringName) -> float:
 
 ## Starts crafting `times` batches of a recipe at its station (one batch per recipe
 ## time x the workshop's multiplier). Returns "" or an error key.
+## Silver the local station charges for one batch of a recipe (D-378).
+func station_fee(recipe_id: StringName, times: int = 1) -> int:
+	var m: CityMarket = markets.get(nearest_city(player_position))
+	return m.station_fee_for(data.recipes.get(recipe_id), times) if m else 0
+
+
 func start_craft(recipe_id: StringName, times: int, t: float) -> String:
 	var r: RecipeDef = data.recipes.get(recipe_id)
 	if r == null or times <= 0:
 		return "CRAFT_ERR_NOTHING"
 	if Crafting.max_craftable(player_inventory, r) < 1:
 		return "CRAFT_ERR_MISSING"
+	if not player_wallet.can_pay(station_fee(recipe_id)):
+		return "CRAFT_ERR_NO_FEE"
 	var batch := maxf(0.2, r.time * workshop_time_mult(r.station))
 	craft_job = {"recipe": recipe_id, "station": r.station, "city": nearest_city(player_position), "left": times,
 		"done": 0, "batch": batch, "next_at": t + batch}
@@ -587,7 +595,11 @@ func _update_craft(now: float) -> void:
 		return
 	var r: RecipeDef = data.recipes[craft_job["recipe"]]
 	var rate := workshop_return(r.station)
+	var m: CityMarket = markets.get(craft_job["city"])
 	while not craft_job.is_empty() and now >= float(craft_job["next_at"]):
+		if m and not player_wallet.can_pay(m.station_fee_for(r)):
+			cancel_craft("CRAFT_ERR_NO_FEE")
+			return
 		var before := {}
 		for id: StringName in r.inputs:
 			before[id] = player_inventory.count_of(id)
@@ -595,6 +607,8 @@ func _update_craft(now: float) -> void:
 		if not err.is_empty():
 			cancel_craft(err)
 			return
+		if m:
+			m.charge_station(player_wallet, r)
 		var back := 0
 		for id: StringName in r.inputs:
 			back += player_inventory.count_of(id) - (int(before[id]) - r.inputs[id])

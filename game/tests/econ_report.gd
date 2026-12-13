@@ -68,7 +68,11 @@ func _economy_line(w: WorldState, d: int) -> void:
 	var trades := 0
 	var paid := 0
 	var treasury := 0
+	var burned := 0
+	var station := 0
 	for m: CityMarket in w.markets.values():
+		burned += int(m.totals.get("burned", 0))
+		station += int(m.totals.get("station_fees", 0))
 		trades += int(m.totals["trades"])
 		paid += int(m.totals["city_paid"])
 		treasury += m.treasury
@@ -77,6 +81,7 @@ func _economy_line(w: WorldState, d: int) -> void:
 	print("day %2d: agents %d, silver %d, virtual silver %d, treasuries %d, all silver %d, trades %d, city paid %d, gathered %d, crafted %d, hauled %d, upkeep %d" % [
 		d, w.population.agents.size(), w.population.total_silver(), vs, treasury, w.population.total_silver() + vs + treasury, trades, paid,
 		t["gathered"], t["crafted"], t["hauled"], t["upkeep"]])
+	print("        burned %d (station fees %d)" % [burned, station])
 	if int(t.get("careers", 0)) > 0:
 		print("        career changes so far: %d" % int(t["careers"]))
 

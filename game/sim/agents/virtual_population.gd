@@ -395,6 +395,7 @@ func _craft(g: VirtualGroup, m: CityMarket, hours: float, t: float) -> void:
 	var cap := maxi(1, floori(g.members * hours * _f("crafts_per_member_hour", 4.0)))
 	var n := mini(cap, Crafting.max_craftable(g.stock, r))
 	if n > 0 and Crafting.craft(g.stock, r, n, m.growth.craft_return(r.station), rng.randf()).is_empty():
+		m.charge_station(g.wallet, r, n, true)
 		var made: int = r.outputs.values()[0] * n
 		g.stats["made"] += made
 		totals["made"] += made
@@ -411,8 +412,9 @@ func _craft(g: VirtualGroup, m: CityMarket, hours: float, t: float) -> void:
 			_buy_input(g, m, id, need, m.reference_price(id) * stretch, t)
 
 
+## Inputs at market prices plus the station fee of one batch.
 func _inputs_cost(m: CityMarket, r: RecipeDef) -> float:
-	var cost := 0.0
+	var cost := float(m.station_fee_for(r))
 	for id: StringName in r.inputs:
 		cost += m.reference_price(id) * r.inputs[id]
 	return cost

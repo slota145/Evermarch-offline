@@ -83,6 +83,10 @@
   D-376: grupy `adventure` (poszukiwacze przygód): komplet `kit` (broń, hełm, napierśnik, buty, mikstury) w `tools`,
   zużycie `slot_wear`, monety wg `_adventure_income` (koszt zużycia kompletu × `adventure_income_ratio`), zakupy
   `_buy_gear` (najtańsze oferty względem bazy, reszta jako zlecenie kupna). Nie liczą się do popytu miasta ani zmian zawodu.
+- Odpływ srebra (D-378), w `CityMarket`: `station_fee_for(recipe, n)` / `charge_station(wallet, recipe, n)` (opłata
+  warsztatu, `market.station_fee`; płacą `WorldState._update_craft`, `AgentPopulation._finish_craft`,
+  `VirtualPopulation._craft`), `burn(silver)` liczy srebro znikające z gry w `totals["burned"]`; część podatku
+  (`tax_burn_share`) i nadwyżka skarbca ponad `treasury.cap_days` (`overflow_decay`, w `_add_income`) też tam trafiają.
 - Test `test_agents::test_economy_30_days`: 30 dni gry bez ekranu (~10 s), sprawdza że rynek żyje,
   ceny i ilość srebra mają granice.
 

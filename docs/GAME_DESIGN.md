@@ -61,6 +61,12 @@ rzadkie surowce (kryształy, esencje) z lochów i stref ryzyka.
 6. **Wojna**: machiny oblężnicze, fortyfikacje, wyposażenie na bitwy o sektory.
 7. **Utrzymanie**: naprawy ekwipunku, paliwo do warsztatów, podatki/czynsze, jedzenie (buffy).
 
+### Ujścia srebra
+Srebro też musi znikać, inaczej ceny rosną bez końca. Dziś (D-378): opłata za warsztat (5% wartości produktu),
+ćwierć podatku od sprzedaży, nadwyżka skarbców miast. Główne ujścia docelowo: **instancjonowane siedziby gracza
+i gildii** z rozbudową i mechanikami, **budowa okrętów**, **kolonizacja drugiego kontynentu** (bogatego w surowce
+i niebezpiecznego), luksusy i prestiż.
+
 ### Rynek
 - Każde miasto ma **osobny rynek** (brak globalnego), więc różnice cen między miastami tworzą handel.
 - Zlecenia kupna i sprzedaży z cenami, ilościami, czasem wygaśnięcia; prowizja i podatek miasta.

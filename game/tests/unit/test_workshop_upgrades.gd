@@ -98,6 +98,12 @@ func test_player_crafting_takes_time() -> void:
 	var stopped: Array = []
 	w.craft_stopped.connect(func(reason: String) -> void: stopped.append(reason))
 	var t := w.sim_time
+	var fee := w.station_fee(r.id)
+	assert_true(fee > 0, "the station charges a fee")
+	var silver := w.player_wallet.silver
+	w.player_wallet.silver = 0
+	assert_eq(w.start_craft(r.id, 3, t), "CRAFT_ERR_NO_FEE")
+	w.player_wallet.silver = silver
 	assert_eq(w.start_craft(r.id, 3, t), "")
 	w.update(t + r.time * 0.5)
 	assert_eq(w.player_inventory.count_of(out), before, "nothing before the batch time")
@@ -109,6 +115,7 @@ func test_player_crafting_takes_time() -> void:
 	assert_eq(w.player_inventory.count_of(out), before + r.outputs[out] * 3)
 	assert_eq(stopped, [""], "finished")
 	assert_true(w.craft_job.is_empty())
+	assert_eq(w.player_wallet.silver, silver - fee * 3, "paid the fee per batch")
 
 
 func test_upgraded_workshop_is_faster_and_walking_away_stops() -> void:

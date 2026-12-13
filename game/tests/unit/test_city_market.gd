@@ -128,7 +128,9 @@ func test_city_buys_from_its_treasury() -> void:
 	var r := m.player_sell(inv, id, 5, 1, true)
 	assert_eq(r["filled"], 5)
 	var tax := m.tax_for(bid * 5)
-	assert_eq(m.treasury, start - bid * 5 + tax, "the city paid the goods and kept the tax")
+	var burned := roundi(tax * m.tax_burn_share)
+	assert_eq(m.treasury, start - bid * 5 + tax - burned, "the city paid the goods and kept part of the tax")
+	assert_eq(int(m.totals["burned"]), burned, "the rest of the tax left the game")
 	# Fees go to the treasury too.
 	inv.add(&"log_t1", 10)
 	var before := m.treasury
@@ -162,3 +164,34 @@ func test_treasury_survives_save() -> void:
 	var copy := CityMarket.new(m.city, gd, Wallet.new(0), 1)
 	copy.load_dict(m.to_dict())
 	assert_eq(copy.treasury, 12345)
+
+
+func test_station_fee_is_a_share_of_the_output_value_and_is_burned() -> void:
+	m.station_fee = 0.05
+	var r: RecipeDef = gd.recipes_for_station(&"smelter")[0]
+	var out_id: StringName = r.outputs.keys()[0]
+	var expected := ceili(m.city.base_price(gd.item(out_id)) * r.outputs[out_id] * 0.05 * 3)
+	assert_eq(m.station_fee_for(r, 3), expected)
+	var treasury := m.treasury
+	assert_true(m.charge_station(wallet, r, 3))
+	assert_eq(wallet.silver, 1000 - expected)
+	assert_eq(m.treasury, treasury, "the fee doesn't go to the treasury")
+	assert_eq(int(m.totals["burned"]), expected)
+	var poor := Wallet.new(0)
+	assert_false(m.charge_station(poor, r, 3), "can't pay: nothing charged")
+
+
+func test_treasury_overflow_leaves_the_game_slowly() -> void:
+	var cap := m.demand_value * 3.0 # rules: cap_days 3
+	m.update(0.0)
+	m.treasury = roundi(cap * 2.0)
+	m.update(86400.0)
+	var income := m.demand_value * 0.02
+	var expected := cap * 2.0 + income - cap * (1.0 - exp(-0.3))
+	assert_almost_eq(float(m.treasury), expected, cap * 0.01, "about 26% of the surplus is gone in a day")
+	assert_true(int(m.totals["burned"]) > 0)
+	# Below the cap nothing is burned.
+	m.treasury = roundi(cap * 0.5)
+	var burned := int(m.totals["burned"])
+	m.update(2.0 * 86400.0)
+	assert_eq(int(m.totals["burned"]), burned)
