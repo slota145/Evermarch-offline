@@ -152,6 +152,12 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
 - [x] Próbna postać: narzędzia w dłoniach obrócone ostrzem od postaci, cięciwa łuku po stronie postaci; `--check` mierzy to wskaźnikiem `edge` (D-355)
 - [x] Nowa postać w grze (gracz, symulowani gracze, ekran postaci) i bandyci z tym samym modelem w czarnych pancerzach (D-359)
 - [x] Poprawki postaci w grze: kostur i włócznia pionowo, klip kuszy, jaśniejsza skóra, usterki klipów (D-366)
+- [ ] Wierzchowce z kodu: koń i wół, tier po rzędzie i maści (D-373)
+  - [x] Prompty referencji A/B/C (`prompty_referencji.md`, rozdz. 4i)
+  - [ ] Referencje od autora: `ref_wierzchowiec_kon_a/b/c.jpg`, `ref_wierzchowiec_wol_a/b/c.jpg`
+  - [ ] Modele (`gen_animals.py`), rząd T1–T6 jako osobne węzły, maść z danych
+  - [ ] Szkielet i klipy: postój, stęp, galop (koń), chód (wół), trafienie, zrzucenie; sprawdzenie `animal_check.py`
+  - [ ] W grze zamiast szarych brył, potem postać siedząca w siodle
     - [ ] Postać gracza z kodu w grze zamiast dotychczasowego modelu (decyzja autora po próbie)
     - [ ] Wspólny szkielet czworonoga i animacje (spoczynek, chód, bieg, atak, trafienie, śmierć)
       - [x] Szkielet z generatora i klipy z tabel (`animal_rig.py`, `animal_clips.py`), zając T1: postój, kicanie, bieg, trafienie, śmierć; zabite zwierzę leży 6 s (D-314)

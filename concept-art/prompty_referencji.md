@@ -2002,6 +2002,193 @@ Same flat-shaded low-poly hand-painted look, warm sunlight from the upper left. 
 background, no ground, no scenery, no text, no labels, no numbers, no arrows, no watermark.
 ```
 
+## 4i. Wierzchowce: koń i wół T1–T6 (robione kodem w Blenderze, z kośćmi i animacjami, D-373)
+
+Dwa modele (koń, wół), tier widać po **rzędzie** (siodło, derka, juki, pancerz) i **maści**. Każdy wierzchowiec
+to **trzy obrazki**: arkusz A (zwierzę bez rzędu z pięciu stron, poza neutralna pod szkielet), arkusz B
+(zbliżenia) i arkusz C (drabinka tierów: sześć razy to samo zwierzę z boku, każde w innym rzędzie i maści).
+Do promptu A dołącz `biomy/15_biom_las.jpg` (styl). Do promptów B i C dołącz **gotowy arkusz A** tego
+zwierzęcia. Zapisuj jako `ref_wierzchowiec_<nazwa>_a.jpg`, `_b.jpg`, `_c.jpg`.
+
+### ref_wierzchowiec_kon: koń wierzchowy (szybki, mało udźwigu)
+Arkusz A (dołącz `biomy/15_biom_las.jpg`):
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE animal
+from that world: a stylized riding horse (the player's fast mount) for a cozy fantasy MMO seen from a
+top-down 3/4 camera. The other animals of this world are a hare, a red deer stag, a wild boar, a grey
+wolf, a brown bear, a wisent and a sturdy draft ox, so this one must be recognisable at once by its
+silhouette alone, also when seen small from above.
+
+The animal: about 2.4 m long and 1.6 m high at the withers, so that a 1.8 m tall human rider sits with
+the hips at about 1.5 m. Strong and compact, slightly exaggerated: arched muscular neck held up at about
+50 degrees, a clear wither, a straight short back where a saddle will sit, round powerful hindquarters,
+deep chest, long straight legs with clear knee and hock joints, small hooves with a slight flare. Neat
+wedge-shaped head with big nostrils, large dark eyes on the sides, ears pointing up and forward. A long
+mane falling on the left side of the neck in four or five big angular locks, a forelock between the
+ears, a long full tail hanging down to the hocks. Coat in clear colour zones: warm bay brown body, darker
+brown shading on the back and the upper legs, black mane, tail and lower legs ("black points"), a small
+white star on the forehead, dark grey hooves, dark muzzle.
+NO saddle, NO bridle, NO tack of any kind: the bare animal.
+
+Pose, identical in every view: a neutral standing pose for 3D rigging. The animal stands still on all
+four legs on flat ground, legs straight down under the body and slightly apart so that all four legs are
+separately visible and do not overlap or touch, head and neck in the natural relaxed position looking
+straight ahead, mouth closed, tail hanging free and not touching the legs. Perfectly symmetrical left
+and right except the mane. No walking, no running, no turned head, no action.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes, slightly exaggerated proportions,
+big flat-shaded facets, hair shown only as a few large angular locks and colour zones (no individual
+hairs, no fine texture, no gradients), limited palette (2 bay browns and 1 dark brown for the coat, 1
+black for mane, tail and lower legs, 1 white for the star, 1 dark grey for the hooves), warm sunlight
+from the upper left, soft shading. Plain mid grey background, no ground, no grass, no scenery, no
+shadows on the floor, no text, no labels, no watermark, no other animals, no humans.
+
+Layout, five views of the SAME animal in one wide row, same scale, whole animal visible in each, flat
+orthographic views without perspective distortion:
+1. left side view (exact profile, head to the left),
+2. front view (straight on, eye level),
+3. back view (straight from behind, eye level),
+4. top view (straight down from above, head to the left),
+5. view from above at 55 degrees, as the game camera sees it, the animal turned three-quarters.
+```
+Arkusz B (dołącz gotowy `ref_wierzchowiec_kon_a.jpg`):
+```
+The attached image is a model reference sheet of a stylized low-poly horse. Create a second sheet with
+close-up detail views of EXACTLY the same horse: the same shapes, proportions, facets, colours and art
+style. Do not redesign anything, only show the parts larger and clearer so a 3D modeller can build them.
+
+Layout, six close-ups in a grid of 3 columns and 2 rows, each part large and fully visible, flat
+orthographic views:
+1. the head in exact side profile, mouth closed, ears up, forelock,
+2. the head from the front: ears, forelock, eyes, nostrils, the white star,
+3. the neck from the side with the mane cut into big angular locks, and the mane from above,
+4. one front leg from the side: shoulder, knee, fetlock, hoof; plus the hoof from below,
+5. one hind leg from the side: the hock bent backwards, fetlock, hoof,
+6. the hindquarters from the side and from behind with the tail cut into big angular locks.
+
+Same flat-shaded low-poly hand-painted look, warm sunlight from the upper left. Plain mid grey
+background, no ground, no scenery, no text, no labels, no numbers, no arrows, no watermark.
+```
+Arkusz C (dołącz gotowy `ref_wierzchowiec_kon_a.jpg`):
+```
+The attached image is a model reference sheet of a stylized low-poly horse. Create a sheet that shows
+EXACTLY the same horse (same shape, proportions, facets and art style) six times, in exact left side
+profile, head to the left, all at the same scale in two rows of three, each wearing a different tack and
+coat colour. They are the six tiers of the same mount in a fantasy MMO, from a cheap farm horse to a
+noble's war horse; each tier must be recognisable from above by the tack alone. No rider.
+
+1. Tier 1: bay coat, black mane. A folded brown wool blanket with a simple flat leather pad on top, a
+   rope halter, one rope rein.
+2. Tier 2: chestnut red coat, same-colour mane. A plain brown leather saddle with stirrups on a short
+   beige saddle cloth, a simple leather bridle with a bit and reins.
+3. Tier 3: dun coat (sand yellow), black mane and lower legs. A leather saddle on a long green saddle
+   cloth with a pale border, two leather saddlebags behind the saddle, a bedroll on top of them.
+4. Tier 4: black coat and mane. A dark leather saddle with brass fittings, a deep red saddle cloth with
+   gold trim reaching half way down the flanks, a breast strap across the chest with a round brass
+   medallion, a decorated bridle.
+5. Tier 5: dapple grey coat, dark grey mane. Studded brown leather barding: a quilted leather cover on
+   the neck and the hindquarters with rows of steel studs, a steel face plate on the front of the head,
+   a steel-cornered saddle, a blue and white saddle cloth.
+6. Tier 6: white coat, silver-white mane and tail. Polished steel plate barding: articulated plates on
+   the neck crest, a chest plate, a full face plate with a small crest, a steel-framed saddle with a high
+   back, a long royal blue caparison with gold trim hanging from under the saddle to above the knees,
+   gold trim on the plates. The legs stay free so the horse can run.
+
+Every piece of tack is made of big chunky flat-shaded facets, thick enough to read from far away (no
+thin straps thinner than a finger of the horse's head width, no fine ornaments). Same flat-shaded low-poly
+hand-painted look, warm sunlight from the upper left. Plain mid grey background, no ground, no scenery,
+no text, no labels, no numbers, no arrows, no watermark.
+```
+
+### ref_wierzchowiec_wol: wół juczny (wolny, dużo udźwigu)
+Arkusz A (dołącz `biomy/15_biom_las.jpg`):
+```
+Use the attached image only as the art style reference. Create a model reference sheet of ONE animal
+from that world: a stylized draft ox (the player's slow but very strong pack and riding mount) for a
+cozy fantasy MMO seen from a top-down 3/4 camera. The other animals of this world are a hare, a red deer
+stag, a wild boar, a grey wolf, a brown bear, a wild wisent with a shaggy hump and a riding horse, so
+this one must be recognisable at once by its silhouette alone, also when seen small from above (NOT a
+wisent: no hump, no shaggy cape, a tame farm animal).
+
+The animal: about 2.6 m long and 1.55 m high at the withers, broad and heavy, wider than the horse. A
+long straight wide back where a big pack saddle and a rider will sit, a deep barrel-shaped belly, a
+large dewlap hanging under the neck and chest, a short thick neck carried low and forward, a big blocky
+head with a broad flat forehead, a wide pale muzzle, calm half-closed eyes, ears sticking out sideways
+below two long horns that grow sideways and curve forward and up (wide lyre shape). Thick short legs
+with big cloven hooves, a thin tail with a dark tuft reaching the hocks. Short smooth coat in clear
+colour zones: warm reddish brown body, darker brown shading on the neck and shoulders, cream belly,
+inner legs and muzzle ring, dark brown lower legs, near-black hooves and nose, horns pale bone with dark
+tips.
+NO yoke, NO pack, NO harness, NO tack of any kind: the bare animal.
+
+Pose, identical in every view: a neutral standing pose for 3D rigging. The animal stands still on all
+four legs on flat ground, legs straight down under the body and slightly apart so that all four legs are
+separately visible and do not overlap or touch, head and neck in the natural relaxed position looking
+straight ahead, mouth closed, tail hanging free and not touching the legs. Perfectly symmetrical left
+and right. No walking, no running, no turned head, no action.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes, slightly exaggerated proportions,
+big flat-shaded facets, coat shown only as colour zones and a few large facets (no individual hairs, no
+fine texture, no gradients), limited palette (2 reddish browns and 1 dark brown for the coat, 1 cream
+for belly and muzzle, 1 near-black for hooves and nose, 1 bone and 1 dark grey for the horns), warm
+sunlight from the upper left, soft shading. Plain mid grey background, no ground, no grass, no scenery,
+no shadows on the floor, no text, no labels, no watermark, no other animals, no humans.
+
+Layout, five views of the SAME animal in one wide row, same scale, whole animal visible in each, flat
+orthographic views without perspective distortion:
+1. left side view (exact profile, head to the left),
+2. front view (straight on, eye level),
+3. back view (straight from behind, eye level),
+4. top view (straight down from above, head to the left),
+5. view from above at 55 degrees, as the game camera sees it, the animal turned three-quarters.
+```
+Arkusz B (dołącz gotowy `ref_wierzchowiec_wol_a.jpg`):
+```
+The attached image is a model reference sheet of a stylized low-poly ox. Create a second sheet with
+close-up detail views of EXACTLY the same ox: the same shapes, proportions, facets, colours and art
+style. Do not redesign anything, only show the parts larger and clearer so a 3D modeller can build them.
+
+Layout, six close-ups in a grid of 3 columns and 2 rows, each part large and fully visible, flat
+orthographic views:
+1. the head in exact side profile, mouth closed, with horn, ear and dewlap start,
+2. the head from the front: both horns, ears, forehead, muzzle,
+3. the head from above, showing the lyre curve of the horns,
+4. one front leg from the side with the dewlap above it, and the cloven hoof from below,
+5. one hind leg from the side: the hock, the cloven hoof,
+6. the hindquarters from behind with the tail and its tuft.
+
+Same flat-shaded low-poly hand-painted look, warm sunlight from the upper left. Plain mid grey
+background, no ground, no scenery, no text, no labels, no numbers, no arrows, no watermark.
+```
+Arkusz C (dołącz gotowy `ref_wierzchowiec_wol_a.jpg`):
+```
+The attached image is a model reference sheet of a stylized low-poly ox. Create a sheet that shows
+EXACTLY the same ox (same shape, proportions, facets and art style) six times, in exact left side
+profile, head to the left, all at the same scale in two rows of three, each wearing a different pack
+saddle and coat colour. They are the six tiers of the same pack mount in a fantasy MMO, from a farmer's
+ox to a merchant guild's armoured carrier; each tier must be recognisable from above by the load and
+tack alone. Every pack saddle has a flat seat on top for one rider. No rider.
+
+1. Tier 1: reddish brown coat. A folded grey wool blanket tied with a rope around the belly, one cloth
+   sack hanging on each side, a rope halter.
+2. Tier 2: light fawn coat. A wooden pack frame on a brown blanket, two big sacks on each side, a
+   leather halter with a lead rope.
+3. Tier 3: cream white coat. A wooden pack frame with two wooden crates on the sides, a rolled tent and
+   a cooking pot tied on top behind the seat, green blanket.
+4. Tier 4: grey coat with darker head. A large leather-covered pack frame with brass corners, two
+   brass-studded chests on the sides, a red and yellow striped blanket, tassels on the halter.
+5. Tier 5: black coat. A heavy frame of dark wood and iron bands, iron-bound chests, a thick quilted
+   leather cover on the neck, brass caps on the horn tips, a padded seat.
+6. Tier 6: white coat with a golden-cream head. A steel-reinforced pack frame with polished plates on
+   the sides, locked steel chests, a steel plate on the forehead between the horns, a deep blue
+   caparison with gold trim, gold caps on the horns.
+
+Every piece of tack and load is made of big chunky flat-shaded facets, thick enough to read from far
+away (no thin straps, no fine ornaments). Same flat-shaded low-poly hand-painted look, warm sunlight
+from the upper left. Plain mid grey background, no ground, no scenery, no text, no labels, no numbers,
+no arrows, no watermark.
+```
+
 ## 4f. Humanoidy i pancerze (próba narzędzia `gen_animals.py` na postaci dwunożnej)
 
 Cel wyglądu: czytelna, dobrze zbudowana bryła z dużych płaskich ścianek i prostych stref koloru (bez
