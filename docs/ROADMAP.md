@@ -152,6 +152,9 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
 - [x] Próbna postać: narzędzia w dłoniach obrócone ostrzem od postaci, cięciwa łuku po stronie postaci; `--check` mierzy to wskaźnikiem `edge` (D-355)
 - [x] Nowa postać w grze (gracz, symulowani gracze, ekran postaci) i bandyci z tym samym modelem w czarnych pancerzach (D-359)
 - [x] Poprawki postaci w grze: kostur i włócznia pionowo, klip kuszy, jaśniejsza skóra, usterki klipów (D-366)
+- [ ] Ładniejsi ludzie i zbroje (D-380)
+  - [ ] Próbka: ciało ze wzorca w kodzie (proporcje w stylu Albion) + komplet płytowy ze sztywnych części z fazą, porównanie z obecnym
+  - [ ] Decyzja autora po próbce; potem skóra i szata tą metodą, ciało gracza, symulowanych graczy i bandytów
 - [x] Wierzchowce z kodu: koń i wół, tier po rzędzie i maści (D-373)
   - [x] Prompty referencji A/B/C (`prompty_referencji.md`, rozdz. 4i)
   - [x] Referencje od autora: `ref_wierzchowiec_kon_a/b/c.jpg`, `ref_wierzchowiec_wol_a/b/c.jpg`
