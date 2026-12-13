@@ -199,3 +199,27 @@ srebro widocznych graczy 32 mln, wirtualnych 21 mln, skarbce prawie puste (skup 
 - Próby: 150 wirtualnych na miasto z popytem ×4,8 i skarbcem zasilonym na start 3 dniami popytu dawały wyższe ceny,
   ale 4× więcej srebra u graczy; bez zasilenia skarbce pustoszały już po 5 dniach.
 - Wniosek: brakuje wirtualnych konsumentów (poszukiwacze przygód zużywający broń, zbroje, mikstury, narzędzia).
+
+## 9. Wirtualni poszukiwacze przygód i płatnerze (D-376, 2026-12-13)
+
+100 poszukiwaczy przygód na miasto zużywa sprzęt (0,2 sztuki części dziennie) i kupuje go na rynku. Po 30 dniach:
+transakcji 590 tys., skarbce 43 mln (4 z 6 miast kupują po pełnej cenie), srebro wszystkich 132 mln (start 46 mln).
+Monety z przygód 98 mln w 30 dni, zużyty sprzęt 24,6 tys. sztuk.
+
+| | baza | Dawnhold | Frostpeak | Mirefen | Stonewatch | Sunreach | Thornwood |
+|---|---|---|---|---|---|---|---|
+| ruda T1 | 40 | 72 | 60 | 67 | 63 | 59 | 55 |
+| sztabka T1 | 100 | 175 | 153 | 162 | 164 | 167 | 147 |
+| sztabka T3 | 1150 | 715 | 689 | 867 | 662 | 1235 | 1403 |
+| deska T1 | 80 | 37 | 81 | 77 | 64 | 100 | 46 |
+| deska T6 | 19300 | 6702 | 16789 | 22219 | 26855 | 27461 | 23432 |
+| skóra wyprawiona T2 | 350 | 839 | 795 | 633 | 717 | 843 | 559 |
+| napierśnik płytowy T1 | 750 (sklep 1500) | -- | 808 | 1500 | 840 | 774 | 1493 |
+| mikstura leczenia T2 | 138 | 248 | 148 | 20 | 188 | 229 | 48 |
+
+- Popyt na sprzęt podniósł łańcuch metalu: ruda i sztabki T1 powyżej bazy (wcześniej 0,3–0,5×), skarbce znów pełne.
+- Skóra wyprawiona droga (1,6–2,7×): zbroje skórzane ją zużywają.
+- Do obserwacji: srebro rośnie o ok. 3 mln dziennie (monety z przygód). Część trafia do skarbców (podatek od bogactwa),
+  które przy pełnym skupie gromadzą srebro. Jeśli ceny zaczną rosnąć w dłuższych przebiegach, potrzebny będzie odpływ
+  (np. naprawy sprzętu lub opłaty za wejście do lochów).
+- Narzędziowcy i płatnerze wciąż dość biedni (widoczni ok. 2–10 tys. srebra); deski T1–T3 tanie w Dawnhold i Thornwood.

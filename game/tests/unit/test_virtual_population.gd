@@ -86,3 +86,34 @@ func test_a_glut_stops_gathering() -> void:
 	before = g.stock.count_of(item)
 	v._gather(g, m, 1.0, w.sim_time)
 	assert_true(g.stock.count_of(item) > before, "gathers again once the stock is gone")
+
+
+func test_adventurers_earn_wear_out_gear_and_buy_on_the_market() -> void:
+	var w := WorldState.create_new(gd, 8)
+	var v := w.virtual
+	var g: VirtualGroup = null
+	for x in v.groups:
+		if x.kind == VirtualPopulation.ADVENTURE and x.tier == 1:
+			g = x
+			break
+	assert_true(g != null, "a T1 adventurer group")
+	var m: CityMarket = w.markets[g.city]
+	assert_eq(v._owned(g, "weapon"), g.members, "they start with a weapon each")
+	# Lose all weapons: earning drops, and they buy new ones from a cheap seller.
+	for id: StringName in g.tools.keys():
+		if v._slot_of(gd.item(id)) == "weapon":
+			g.tools.erase(id)
+	var sword := &"sword_t1"
+	var base := gd.cities[g.city].base_price(gd.item(sword))
+	m.npc_order(false, sword, roundi(base * 0.9), g.members, 3600.0, w.sim_time)
+	g.wallet.silver = 1000000
+	var before := g.wallet.silver
+	v._adventure(g, m, 2.0, w.sim_time)
+	assert_true(v._owned(g, "weapon") > 0, "bought weapons on the market")
+	assert_true(int(g.stats["earned"]) > 0, "earned coins")
+	assert_true(g.wallet.silver < before, "paid for the gear")
+	# Wear: a day of fighting uses up kit items.
+	var used := int(v.totals["gear_used"])
+	for i in 12:
+		v._adventure(g, m, 2.0, w.sim_time)
+	assert_true(int(v.totals["gear_used"]) > used, "gear wears out")

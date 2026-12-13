@@ -129,6 +129,12 @@
    "weight": 2,
    "kind": "craft",
    "station": "alchemy"
+  },
+  {
+   "id": "armorer",
+   "weight": 3,
+   "kind": "craft",
+   "station": "armory"
   }
  ],
  "names": [
@@ -246,7 +252,15 @@
   "buy_hours": 3,
   "stock_value_per_member": 2000,
   "career_move_share": 0.1,
-  "skip": ["breeder"]
+  "skip": ["breeder"],
+  "adventurers_per_city": 100,
+  "kit": {"weapon": 0.2, "head": 0.2, "chest": 0.2, "feet": 0.2, "potion": 1.0},
+  "adventure_income_ratio": 1.5,
+  "adventure_base_share": 0.3,
+  "adventure_spend_share": 0.7,
+  "potion_stock_days": 2,
+  "gear_max_ratio": 2.1,
+  "gear_bid_ratio": 1.1
  },
  "hunt": {
   "stock_cap": 200,

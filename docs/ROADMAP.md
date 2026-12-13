@@ -311,7 +311,8 @@ Ustalenia autora z 2026-12-12 (D-356…D-358, D-360…D-362). Kroki, każdy osob
     - wpływ gracza na rynek: zostaje jak jest (autor)
   - [ ] **Wirtualni gracze „innych sesji”** (ankieta: D-375):
     - [x] grupy zbieraczy, myśliwych i rzemieślników w każdym mieście, handel przez księgi zleceń, zmiana zawodu
-    - [ ] wirtualni kupcy między miastami, wirtualni poszukiwacze przygód (popyt na broń, zbroje, mikstury)
+    - [x] wirtualni poszukiwacze przygód (popyt na broń, zbroje, mikstury) i zawód płatnerza (D-376)
+    - [ ] wirtualni kupcy między miastami; obserwować przyrost srebra (ok. 3 mln/dzień, monety z przygód)
   - [ ] **Wybór startu**: gracz przy tworzeniu postaci wybiera miasto (a więc biom i dostępne surowce), w którym zaczyna
 
 ## M9a: Nowe bronie ✅

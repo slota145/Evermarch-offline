@@ -16,8 +16,10 @@ var wallet := Wallet.new()
 var stock: Inventory
 ## Units gathered since the last tool wore out (tools are real items in the stock).
 var wear: float = 0.0
-## Working tools (id -> count), kept out of the warehouse slots.
+## Working tools / adventurers' gear (id -> count), kept out of the warehouse slots.
 var tools: Dictionary[StringName, int] = {}
+## Adventurers: wear carried over per kit slot (0..1 of an item).
+var slot_wear: Dictionary = {}
 ## Recipe the crafters work on (empty = none).
 var recipe: StringName = &""
 ## Open order ids in the city's book.
@@ -37,7 +39,7 @@ func to_dict() -> Dictionary:
 	return {
 		"id": String(id), "city": String(city), "profession": String(profession), "kind": String(kind),
 		"tier": tier, "members": members, "planned": planned, "silver": wallet.silver,
-		"stock": _stock_counts(), "wear": wear, "tools": _str_keys(tools), "recipe": String(recipe), "orders": order_ids.duplicate(),
+		"stock": _stock_counts(), "wear": wear, "tools": _str_keys(tools), "slot_wear": slot_wear.duplicate(), "recipe": String(recipe), "orders": order_ids.duplicate(),
 		"next_step": next_step, "income": income, "silver_mark": silver_mark, "stats": stats.duplicate(),
 	}
 
@@ -57,6 +59,7 @@ func load_dict(d: Dictionary) -> void:
 		stock.add(StringName(item), int(st[item]))
 	wear = float(d.get("wear", 0.0))
 	tools.clear()
+	slot_wear = (d.get("slot_wear", {}) as Dictionary).duplicate()
 	var tl: Dictionary = d.get("tools", {})
 	for k: String in tl:
 		tools[StringName(k)] = int(tl[k])
