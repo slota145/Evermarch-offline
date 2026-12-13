@@ -63,6 +63,8 @@
   agentów (`fund`) i mały dzienny dopływ (`_add_income`); wydatki to skup, projekty rozbudowy i praca dorywcza
   (`spend`). `CityBuyer.treasury_mult` obniża cenę skupu przy pustoszejącym skarbcu, `_budget` nie pozwala
   wystawić zleceń ponad stan skarbca. Srebro tworzą już tylko dopływ do skarbców i łupy z potworów.
+  Od D-370 agent liczy wygładzony dzienny dochód (`stats.income`, przy opłacie utrzymania), a `_consider_career`
+  przy wizycie na rynku przenosi źle zarabiających do najlepiej płatnego zawodu miasta (`career_board`, cache na dzień).
 - Test `test_agents::test_economy_30_days`: 30 dni gry bez ekranu (~10 s), sprawdza że rynek żyje,
   ceny i ilość srebra mają granice.
 

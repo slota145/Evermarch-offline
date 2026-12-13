@@ -295,7 +295,9 @@ Ustalenia autora z 2026-12-12 (D-356…D-358, D-360…D-362). Kroki, każdy osob
   - [ ] **Poprawki ekonomii po raporcie** (ankieta: D-368):
     - [x] biomy w zbieraniu poza ekranem: wyprawy do prawdziwych węzłów, zbieracze tego, co rośnie przy mieście
     - [x] skarbiec miasta: skup płacony z podatków, opłat i utrzymania zamiast dodruku srebra (D-369)
-    - [ ] ceny surowców (tanie surowce, półprodukty na suficie skupu, brak skóry T1): po skarbcu nowy raport
+    - [x] ceny surowców: symulowani gracze zmieniają zawód, gdy praca się nie opłaca (D-370)
+    - [ ] zostało: nadmiar włókna, brak skóry T1 (myśliwi przynoszą głównie T2), handel T4–T6 prawie nie istnieje,
+      narzędzia kupowane tylko w sklepie miejskim
     - wpływ gracza na rynek: zostaje jak jest (autor)
   - [ ] **Wybór startu**: gracz przy tworzeniu postaci wybiera miasto (a więc biom i dostępne surowce), w którym zaczyna
 

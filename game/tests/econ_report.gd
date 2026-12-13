@@ -15,6 +15,8 @@ var after: int = 7
 var units: int = 600
 var cache: String = ""
 var scenarios: bool = true
+## Lines printed in silver (base / market price per city), e.g. abs=ore,pickaxe
+var abs_lines: PackedStringArray = []
 
 
 func _init() -> void:
@@ -27,6 +29,7 @@ func _init() -> void:
 				"units": units = kv[1].to_int()
 				"cache": cache = kv[1]
 				"scenarios": scenarios = kv[1] != "0"
+				"abs": abs_lines = kv[1].split(",")
 	gd = GameData.load_from_dir()
 	var started := Time.get_ticks_msec()
 	var w: WorldState
@@ -45,6 +48,8 @@ func _init() -> void:
 			FileAccess.open(cache, FileAccess.WRITE).store_string(JSON.stringify(w.to_dict()))
 	_city_tables(w)
 	_agents_table(w)
+	for line in abs_lines:
+		_abs_table(w, line)
 	if not scenarios:
 		quit()
 		return
@@ -71,6 +76,8 @@ func _economy_line(w: WorldState, d: int) -> void:
 	print("day %2d: agents %d, silver %d, treasuries %d, all silver %d, trades %d, city paid %d, gathered %d, crafted %d, hauled %d, upkeep %d" % [
 		d, w.population.agents.size(), w.population.total_silver(), treasury, w.population.total_silver() + treasury, trades, paid,
 		t["gathered"], t["crafted"], t["hauled"], t["upkeep"]])
+	if int(t.get("careers", 0)) > 0:
+		print("        career changes so far: %d" % int(t["careers"]))
 
 
 ## Price of every raw / refined line T1..T6 as a ratio of the city's base price
@@ -235,3 +242,22 @@ func _refined_of(item: StringName) -> StringName:
 		if s.begins_with(RAW[i] + "_") and i < REFINED.size():
 			return StringName(REFINED[i] + s.substr(s.find("_")))
 	return &""
+
+
+## Silver prices of one line T1..T6: base price of the first city, then the 3-day
+## average in every city ("--" = not traded) and the city shop price if it sells it.
+func _abs_table(w: WorldState, line: String) -> void:
+	print("\n--- %s in silver: base | " % line + " | ".join(GameData.sorted_ids(w.markets.keys()).map(func(c: StringName) -> String: return String(c))) + " ---")
+	for tier in range(1, 7):
+		var id := StringName("%s_t%d" % [line, tier])
+		if not gd.items.has(id):
+			continue
+		var cells: Array[String] = []
+		var first: CityDef = gd.cities[GameData.sorted_ids(w.markets.keys())[0]]
+		cells.append("%d" % roundi(gd.item(id).value))
+		for cid in GameData.sorted_ids(w.markets.keys()):
+			var m: CityMarket = w.markets[cid]
+			var avg := m.history_of(id).average(w.sim_time, 3 * DAY)
+			cells.append("%d" % roundi(avg) if avg > 0.0 else "--")
+		var shop: float = gd.cities[GameData.sorted_ids(w.markets.keys())[0]].shop.get(id, 0.0)
+		print("T%d  %s%s" % [tier, " | ".join(cells), ("   (shop %d)" % roundi(first.base_price(gd.item(id)) * shop)) if shop > 0.0 else ""])

@@ -96,3 +96,30 @@ Raport liczy teraz świat z wygenerowaną mapą, tak jak gra (wcześniej bez map
   a sztabki spadły do 0,3–0,5× ceny bazowej.
 - Bez zmian zostają: tanie surowce (zwłaszcza wyższe tiery), brak skóry T1 (2,7–3,9×), nadmiar włókna (0,14–0,35×),
   biedni narzędziowcy, alchemicy i rozbójnicy. To następny krok.
+
+## 5. Po D-370 (2026-12-13): zmiana zawodu
+
+160 zmian zawodu w 30 dni. W każdym zawodzie zostaje co najmniej 40% planowanej obsady miasta (bez tego w świecie
+bez mapy znikał handel kamieniem). Po 30 dniach: górnicy 20 → 25, hutnicy 19 → 24, tracze 19 → 28, myśliwi 19 → 24,
+zielarze 6 → 14; zbieracze włókna 14 → 8, alchemicy 13 → 7, narzędziowcy 14 → 7, garbarze 13 → 7.
+
+Przykładowe ceny w srebrze (średnia z 3 dni; „--” = brak handlu w tym czasie):
+
+| | baza | Dawnhold | Frostpeak | Mirefen | Stonewatch | Sunreach | Thornwood |
+|---|---|---|---|---|---|---|---|
+| ruda T1 | 40 | 48 | 43 | 49 | 39 | 39 | -- |
+| ruda T2 | 120 | 98 | -- | 98 | -- | -- | 102 |
+| ruda T3 | 320 | 207 | -- | -- | -- | -- | 70 |
+| ruda T4–T6 | 860 / 2300 / 6200 | -- | -- | -- | -- | -- | -- |
+| sztabka T1 | 100 | 129 | 106 | 141 | 110 | 116 | 146 |
+| sztabka T2 | 380 | 400 | 445 | 395 | 440 | 447 | 460 |
+| kilof T1 | 550 (sklep 1100) | 1100 | 1002 | -- | 1100 | 1100 | -- |
+| kilof T2 | 4000 (sklep 8000) | 8000 | 8000 | 8000 | 8000 | 8000 | 8000 |
+| kilof T3 | 18000 (sklep 32400) | -- | 32400 | -- | -- | -- | -- |
+| kilof T4–T6 | 48850 / 134350 / 365700 (sklep ×1,5–1,6) | -- | -- | -- | -- | -- | -- |
+
+- Przed zmianą zawodu (D-369) ruda T2 kosztowała 48–64, a teraz ok. 100 (baza 120); ruda T1 jest przy cenie bazowej,
+  sztabki T1–T2 nieco powyżej.
+- Zostało: włókno 7–27 srebra (baza 30–90), skóra T1 47–110 (baza 40) przy skórze T2 po 12–49 (baza 110), handel
+  towarami T4–T6 praktycznie nie istnieje, a kilofy kupuje się prawie wyłącznie w sklepie miejskim po 2× ceny bazowej
+  (narzędziowcy nie zarabiają).

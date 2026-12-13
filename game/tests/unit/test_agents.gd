@@ -120,3 +120,36 @@ func _expected_agents() -> int:
 	for c: CityDef in gd.cities.values():
 		n += c.agents if c.agents >= 0 else int(gd.agents["per_city"])
 	return n
+
+
+## D-370: a simulated player whose trade has not paid for days moves to the trade
+## that pays best in its city; the last member of a trade stays.
+func test_poor_trade_switches_to_the_best_paying_one() -> void:
+	var w := WorldState.create_new(gd, 2)
+	var pop := w.population
+	pop._cfg["career_switch_chance"] = 1.0
+	pop._cfg["career_keep_share"] = 0.0
+	var city: StringName = pop.agents[0].city
+	var t := 10.0 * 86400.0
+	var weavers: Array[Agent] = []
+	for a in pop.agents:
+		if a.city != city or a.owned:
+			continue
+		a.stats["career_day"] = 0
+		a.stats["income"] = 5000 if a.profession == &"hunter" else 400
+		if a.profession == &"weaver":
+			a.stats["income"] = 0
+			weavers.append(a)
+	assert_true(weavers.size() >= 2, "city has weavers")
+	var m: CityMarket = w.markets[city]
+	for a in weavers:
+		pop._consider_career(a, m, t)
+	var left := weavers.filter(func(a: Agent) -> bool: return a.profession == &"weaver").size()
+	assert_eq(left, 1, "the last weaver stays")
+	var moved: Agent = weavers.filter(func(a: Agent) -> bool: return a.profession != &"weaver")[0]
+	assert_eq(moved.profession, &"hunter")
+	assert_eq(moved.kind, &"hunt")
+	assert_true(moved.inventory.count_of(StringName("%s_t%d" % [moved.tool_type, moved.tier])) == 1, "got a knife")
+	# Not again within a few days.
+	moved.stats["income"] = 0
+	assert_false(pop._consider_career(moved, m, t + 3600.0))

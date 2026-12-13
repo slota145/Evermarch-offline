@@ -39,7 +39,7 @@ var by_id: Dictionary[StringName, Agent] = {}
 var enabled: bool = true
 var rng := RandomNumberGenerator.new()
 ## Counters since the world started (dev view).
-var totals: Dictionary = {"upkeep": 0, "wages": 0, "tools_broken": 0, "gathered": 0, "crafted": 0, "hauled": 0}
+var totals: Dictionary = {"upkeep": 0, "wages": 0, "tools_broken": 0, "gathered": 0, "crafted": 0, "hauled": 0, "careers": 0}
 
 var _nodes: Dictionary[String, ResourceNodeState]
 var _markets: Dictionary[StringName, CityMarket]
@@ -68,6 +68,8 @@ var wild_camps: Array[Dictionary] = []
 var _camp_cache: Dictionary = {} # city -> Array[Dictionary]
 var _reach: Dictionary = {} # city -> {node id: metres} (see gather_reach)
 var _reach_nodes: int = -1
+var _career_cache: Dictionary = {}
+var _plan_cache: Dictionary = {}
 var _hunt_cfg: Dictionary = {}
 
 
@@ -131,8 +133,15 @@ func grow_city(city_id: StringName, t: float) -> int:
 		plan[prof] = plan.get(prof, 0) + 1
 	var names: Array = _cfg.get("names", [])
 	var added := 0
+	# Careers (D-370) move people between trades: only the city's total grows.
+	var have_total := 0
+	for prof: StringName in have:
+		have_total += have[prof]
+	var room := _city_agents(city_id) - have_total
 	for prof: StringName in plan:
 		for k in range(have.get(prof, 0), plan[prof]):
+			if added >= room:
+				break
 			top += 1
 			var a := _new_agent(StringName("a%d" % top), prof, city_id)
 			a.display_name = str(names[(top - 1) % names.size()]) if not names.is_empty() else "Agent"
@@ -287,16 +296,108 @@ func fit_professions_to_map() -> int:
 	return changed
 
 
-## Swaps a gatherer's profession and its tool for one of the new kind (same tier).
+## Swaps the profession; gatherers and hunters get a tool of the new kind (same tier).
 func _retrain(a: Agent, prof: StringName) -> void:
-	var old := _best_tool(a)
+	var old := _best_tool(a) if a.tool_type != &"" else &""
 	if old != &"":
 		a.inventory.remove(old, a.inventory.count_of(old))
 	_apply_profession(a, prof)
 	a.gather_pick = 0
-	var tool := _tool_for(a.tool_type, a.tier)
-	if tool != &"":
-		a.inventory.add(tool, 1)
+	a.plan_recipe = &""
+	if a.kind == &"gather" or a.kind == &"hunt":
+		var tool := _tool_for(a.tool_type, a.tier)
+		if tool != &"":
+			a.inventory.add(tool, 1)
+			a.tool_uses = int(_f("tool_uses", 250))
+
+
+# --- Careers (D-370) ------------------------------------------------------------------
+
+## Professions a simulated player may move between (not merchants, bandits, breeders).
+func _career_open(prof: StringName) -> bool:
+	var p: Dictionary = _professions.get(prof, {})
+	return ["gather", "craft", "hunt"].has(str(p.get("kind", ""))) and not bool(p.get("pk", false)) \
+		and not bool(p.get("no_career", false))
+
+
+## How many of `prof` the city's profession plan has.
+func _planned(city_id: StringName, prof: StringName) -> int:
+	var key := "%s:%d" % [city_id, _city_agents(city_id)]
+	if not _plan_cache.has(key):
+		var plan: Dictionary = {}
+		for p in _profession_plan(_city_agents(city_id), city_id):
+			plan[p] = int(plan.get(p, 0)) + 1
+		_plan_cache[key] = plan
+	return int((_plan_cache[key] as Dictionary).get(prof, 0))
+
+
+## {profession: [members, avg daily income]} of a city's free simulated players
+## (cached for one day).
+func career_board(city_id: StringName, t: float) -> Dictionary:
+	var day := floori(t / 86400.0)
+	var key := "%s@%d" % [city_id, day]
+	if _career_cache.has(key):
+		return _career_cache[key]
+	var out: Dictionary = {}
+	for a in agents:
+		if a.city != city_id or a.owned or not _career_open(a.profession):
+			continue
+		var row: Array = out.get(a.profession, [0, 0.0])
+		row[0] += 1
+		row[1] += float(a.stats.get("income", 0))
+		out[a.profession] = row
+	for prof in out:
+		out[prof][1] = out[prof][1] / out[prof][0]
+	_career_cache.clear()
+	_career_cache[key] = out
+	return out
+
+
+## A simulated player whose work has paid badly for days moves to the best-paying
+## open profession of its city (a gatherer only to resources that grow nearby).
+## The last member of a profession stays, so every trade keeps a price signal.
+func _consider_career(a: Agent, m: CityMarket, t: float) -> bool:
+	if a.owned or party.has(a.id) or not _career_open(a.profession):
+		return false
+	var day := floori(t / 86400.0)
+	if day - int(a.stats.get("career_day", 0)) < int(_f("career_min_days", 4.0)):
+		return false
+	var board := career_board(a.city, t)
+	var mine: Array = board.get(a.profession, [1, 0.0])
+	if int(mine[0]) <= maxi(1, ceili(_planned(a.city, a.profession) * _f("career_keep_share", 0.4))):
+		return false # every trade keeps a core, so no production chain dies out
+	var own := float(a.stats.get("income", 0))
+	var best: StringName = &""
+	var best_income := -INF
+	for prof: StringName in board:
+		if prof == a.profession or not _career_open(prof):
+			continue
+		if str(_professions[prof].get("kind", "")) == "gather" and not shape_is_local(a.city, StringName(str(_professions[prof].get("node_shape", "")))):
+			continue
+		if float(board[prof][1]) > best_income:
+			best_income = float(board[prof][1])
+			best = prof
+	if best == &"" or best_income < _f("career_min_gain", 300.0) + own * _f("career_gain_ratio", 2.0):
+		return false
+	if rng.randf() >= _f("career_switch_chance", 0.25):
+		a.stats["career_day"] = day # thought about it; asks again in a few days
+		return false
+	for oid: int in a.orders.keys():
+		m.cancel_order(a.id, oid, a.inventory)
+	a.orders.clear()
+	var old := a.profession
+	_retrain(a, best)
+	for id in _items_in_bag(a): # stock of the old trade is sold off
+		if data.item(id).category != &"tool":
+			_dispose(a, m, id, a.inventory.count_of(id), t)
+	a.stats["career_day"] = day
+	a.stats["income"] = roundi(best_income * 0.5)
+	board[old][0] -= 1
+	var row: Array = board[best]
+	row[0] += 1
+	totals["careers"] = int(totals.get("careers", 0)) + 1
+	a.add_log(t, "new trade: %s -> %s" % [old, best])
+	return true
 
 
 func _new_agent(id: StringName, prof: StringName, city_id: StringName) -> Agent:
@@ -746,6 +847,7 @@ func _do_market(a: Agent, t: float) -> void:
 	m.take_claims_of(a.id, a.inventory)
 	_review_orders(a, m, t)
 	_pay_upkeep(a, t)
+	_consider_career(a, m, t)
 	if a.kind == &"gather":
 		_gatherer_market(a, m, t)
 	elif a.kind == &"hunt":
@@ -1132,6 +1234,12 @@ func _pay_upkeep(a: Agent, t: float) -> void:
 	var cost := mini(a.wallet.silver, roundi((_f("upkeep_per_day", 80.0) + luxury) * days))
 	a.wallet.pay(cost)
 	totals["upkeep"] += cost
+	# Daily income (silver earned minus spent), smoothed: what careers are judged by.
+	var net: int = int(a.stats["earned"]) - int(a.stats["spent"])
+	var today := float(net - int(a.stats.get("net_mark", net))) / days
+	a.stats["net_mark"] = net
+	var keep := pow(1.0 - _f("career_income_weight", 0.3), days)
+	a.stats["income"] = roundi(float(a.stats.get("income", today)) * keep + today * (1.0 - keep))
 	var home: CityMarket = _markets.get(a.city)
 	if home: # upkeep (food, rent, luxury) is spent in town and taxed into the treasury
 		home.fund(roundi(cost * _f("upkeep_to_treasury", 1.0)))
@@ -1754,6 +1862,7 @@ func _start_hunt_trip(a: Agent, t: float, camp_index: int) -> void:
 	for k in kills:
 		silver += rng.randi_range(def.silver_min, def.silver_max) * int(camp["tier"])
 	a.wallet.add(silver)
+	a.stats["earned"] += silver
 	a.in_world = false
 	var minutes := rng.randf_range(_hf("trip_minutes_min", 20.0), _hf("trip_minutes_max", 45.0))
 	_set_task(a, &"trip", t, minutes * 60.0, String(item), count)
