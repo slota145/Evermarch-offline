@@ -153,7 +153,7 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
 - [x] Nowa postać w grze (gracz, symulowani gracze, ekran postaci) i bandyci z tym samym modelem w czarnych pancerzach (D-359)
 - [x] Poprawki postaci w grze: kostur i włócznia pionowo, klip kuszy, jaśniejsza skóra, usterki klipów (D-366)
 - [ ] Ładniejsi ludzie i zbroje (D-380)
-  - [ ] Próbka: ciało ze wzorca w kodzie (proporcje w stylu Albion) + komplet płytowy ze sztywnych części z fazą, porównanie z obecnym
+  - [x] Próbka: ciało ze wzorca w kodzie (proporcje w stylu Albion) + komplet płytowy ze sztywnych części z fazą, porównanie z obecnym (`tools/models/gen_human.py`, `concept-art/models/czlowiek_probka_*.jpg`; klipy gracza do dostrojenia pod nowe proporcje: 7 z 18 przechodzi kontrolę)
   - [ ] Decyzja autora po próbce; potem skóra i szata tą metodą, ciało gracza, symulowanych graczy i bandytów
 - [x] Wierzchowce z kodu: koń i wół, tier po rzędzie i maści (D-373)
   - [x] Prompty referencji A/B/C (`prompty_referencji.md`, rozdz. 4i)
