@@ -27,6 +27,7 @@ static func populate(world: WorldState) -> void:
 			var camps := _place_camps(world, s, rng, ccfg)
 			world.wild_camps.append_array(camps)
 			_place_nodes(world, s, rng, ncfg, camps)
+	_place_game_camps(world, ccfg)
 
 
 static func _place_nodes(world: WorldState, s: Vector2i, rng: RandomNumberGenerator, ncfg: Dictionary, camps: Array[Dictionary]) -> void:
@@ -357,14 +358,43 @@ static func _free_spot(world: WorldState, pos: Vector3, ncfg: Dictionary) -> boo
 
 static func _place_camps(world: WorldState, s: Vector2i, rng: RandomNumberGenerator, ccfg: Dictionary) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var map := world.map
-	var biome := map.biome_of_sector(s)
-	var monsters: Dictionary = biome.get("monsters", {})
-	if monsters.is_empty():
-		return out
-	var rect := map.sector_rect(s).grow(-12.0)
+	var biome := world.map.biome_of_sector(s)
 	var per: Array = ccfg.get("per_sector", [1, 2])
-	var want := rng.randi_range(int(per[0]), int(per[1]))
+	_add_camps(world, s, rng, ccfg, biome.get("monsters", {}), rng.randi_range(int(per[0]), int(per[1])), out)
+	return out
+
+
+## Extra camps of game only (hides), so hunting doesn't bring more bandits (D-380).
+## A pass of its own after all sectors, with its own random stream: node layouts and
+## the indices of the older camps stay as they were in existing saves.
+static func _place_game_camps(world: WorldState, ccfg: Dictionary) -> void:
+	var map := world.map
+	var rng := RandomNumberGenerator.new()
+	for sy in map.sectors.y:
+		for sx in map.sectors.x:
+			var s := Vector2i(sx, sy)
+			var biome := map.biome_of_sector(s)
+			var game: Array = biome.get("game_camps", [0, 0])
+			if int(game[1]) <= 0:
+				continue
+			rng.seed = hash([world.seed_value, "game", sx, sy])
+			var rect := map.sector_rect(s)
+			var near: Array[Dictionary] = []
+			for c: Dictionary in world.wild_camps:
+				if rect.has_point(Vector2((c["pos"] as Vector3).x, (c["pos"] as Vector3).z)):
+					near.append(c)
+			var before := near.size()
+			_add_camps(world, s, rng, ccfg, biome.get("game", {}), rng.randi_range(int(game[0]), int(game[1])), near)
+			world.wild_camps.append_array(near.slice(before))
+
+
+## Places up to `count` more camps of the `monsters` weights into `out` (spaced apart).
+static func _add_camps(world: WorldState, s: Vector2i, rng: RandomNumberGenerator, ccfg: Dictionary, monsters: Dictionary, count: int, out: Array[Dictionary]) -> void:
+	if monsters.is_empty() or count <= 0:
+		return
+	var map := world.map
+	var rect := map.sector_rect(s).grow(-12.0)
+	var want := out.size() + count
 	var top := int(ccfg.get("max_tier", GameData.MAX_TIER))
 	var counts: Array = ccfg.get("count", [2, 4])
 	var attempts := 0
@@ -392,7 +422,6 @@ static func _place_camps(world: WorldState, s: Vector2i, rng: RandomNumberGenera
 			continue
 		var monster := StringName(_pick(allowed, rng))
 		out.append({"monster": monster, "tier": tier, "pos": pos, "count": rng.randi_range(int(counts[0]), int(counts[1])), "wild": true})
-	return out
 
 
 static func _pick(weights: Dictionary, rng: RandomNumberGenerator) -> String:

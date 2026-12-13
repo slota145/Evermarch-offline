@@ -307,6 +307,7 @@ Ustalenia autora z 2026-12-12 (D-356…D-358, D-360…D-362). Kroki, każdy osob
     - [x] ceny surowców: symulowani gracze zmieniają zawód, gdy praca się nie opłaca (D-370)
     - [x] skóra, włókno, T4–T6, pułapka biedy rzemieślników (D-371)
     - [x] rynek narzędzi, T5–T6, zalegający towar (D-372)
+    - [x] za mało skór: szybsze łowy i obozy zwierzyny w każdym biomie (D-380)
     - [ ] zostało: włókno tanie w Dawnhold, Mirefen i Thornwood (tkanina z bandytów), biedni alchemicy
     - wpływ gracza na rynek: zostaje jak jest (autor)
   - [ ] **Wirtualni gracze „innych sesji”** (ankieta: D-375):

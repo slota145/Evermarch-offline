@@ -244,3 +244,20 @@ Ceny T1 po 30 dniach (× bazy, sześć miast): ruda 0,76–0,99, sztabka 0,82–
   do 0,5–0,7×. Za dużo odpływu naraz, stąd 25%.
 - Odpływ wyhamowuje wzrost, ale go nie zatrzymuje całkiem; docelowe duże ujścia to siedziby gracza i gildii, okręty
   i kolonizacja drugiego kontynentu (plan autora).
+
+## 11. Więcej skór (D-380, 2026-12-13)
+
+Zwierzyny ze skórą w świecie: 1066 sztuk zamiast 546 (teraz we wszystkich 6 biomach). Wirtualny myśliwy: skóra T1 w 5 s
+zamiast 15; widoczny: 4–12 zabitych zwierząt na wyprawę zamiast 2–7. Po 30 dniach wirtualni myśliwi zdobyli 223 tys. skór
+(wcześniej 44 tys.), a ich liczba wzrosła przez zmiany zawodu z 31 do 64.
+
+| × bazy (sześć miast) | przed | po |
+|---|---|---|
+| skóra surowa T1 | 1,46–2,13 | 0,95–1,27 |
+| skóra surowa T2 | 1,55–2,33 | 0,46–0,89 |
+| skóra wyprawiona T1 | 1,37–1,88 | 0,97–1,59 |
+| skóra wyprawiona T2 | 1,80–2,15 | 0,92–1,19 |
+
+- Pierwsza próba (7 s na skórę T1) obniżyła głównie T2; T1 zeszła dopiero przy 5 s.
+- Skóra surowa T2 jest teraz tania (0,5–0,9×); jeśli to zostanie, można zwolnić łowy T2 z 7 s do ok. 9 s.
+- Włókno dalej tanie (0,2–0,5× w T2): tkanina przychodzi też z bandytów.

@@ -367,3 +367,28 @@ func test_gatherers_follow_the_biomes_of_their_city() -> void:
 			gatherers += 1
 		assert_true(local > 0 and far * 3 <= local, "%s: %d local / %d far gatherers" % [cid, local, far])
 	assert_true(no_tool * 10 <= gatherers, "gatherers with a tool for their trade: %d of %d" % [gatherers - no_tool, gatherers])
+
+
+## D-380: extra camps of game in every biome, after the older camps, without moving nodes.
+func test_game_camps_add_hides_everywhere_without_moving_the_old_world() -> void:
+	var w := _generated()
+	var biomes := {}
+	var hides := 0
+	for c in w.wild_camps:
+		var def: MonsterDef = gd.monsters[c["monster"]]
+		if not def.loot.is_empty() and bool(def.loot[0].get("skin", false)):
+			hides += 1
+			biomes[w.map.biome_of_sector(w.map.sector_at(c["pos"])).get("id", "")] = true
+	assert_eq(biomes.size(), w.map.cfg["biomes"].size(), "game lives in every biome: %s" % [biomes.keys()])
+	# Without the game pass the old camps and all nodes are exactly as before.
+	var old := WorldState.create_new(gd, w.seed_value)
+	old.map = WorldMap.new(gd, w.seed_value)
+	old.map._biomes = old.map._biomes.duplicate(true) # don't touch the shared game data
+	for b: Dictionary in old.map._biomes.values():
+		b["game_camps"] = [0, 0]
+	WorldGen.populate(old)
+	assert_true(w.wild_camps.size() > old.wild_camps.size() + 50, "%d > %d" % [w.wild_camps.size(), old.wild_camps.size()])
+	for i in old.wild_camps.size():
+		assert_eq(w.wild_camps[i]["pos"], old.wild_camps[i]["pos"])
+	assert_eq(w.nodes.keys(), old.nodes.keys())
+	assert_eq(w.nodes["s0_0_1"].position, old.nodes["s0_0_1"].position)
