@@ -194,6 +194,10 @@
   "Dobiesław"
  ],
  "warmup_hours": 12,
+ "tier_shift": 5,
+ "craft_min_ask": 1.0,
+ "craft_stock_value": 5000,
+ "craft_stock_share": 0.5,
  "odd_job_wage_per_hour": 120,
  "tier_pattern": [
   2,
@@ -230,6 +234,7 @@
   "gather_burst": 2
  },
  "hunt": {
+  "stock_cap": 200,
   "patrol_legs_min": 3,
   "patrol_legs_max": 7,
   "patrol_wait": 12,

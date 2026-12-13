@@ -68,6 +68,9 @@
   D-371: `_min_ask` (dolna cena surowca u zbieraczy i myśliwych), `_acquire(..., max_price)` (rzemieślnik płaci do
   wartości produktu minus marża), `_camp_value` / `_kill_rate` (wybór obozu przez myśliwego), `_cheapest_craft` (praca
   dorywcza, gdy nie stać na jedno wytworzenie).
+  D-372: `_input_cost` (rzemieślnik nie sprzedaje poniżej kosztu składników), `_unsold` (zapas w torbie i zleceniach:
+  limit wartości zapasu w `_choose_recipe`, przecena łupu w `_camp_value`), `tier_shift` w `_start_agent`; `CityBuyer`
+  kupuje towar o popycie poniżej 1/dzień, gdy uzbiera się sztuka.
 - Test `test_agents::test_economy_30_days`: 30 dni gry bez ekranu (~10 s), sprawdza że rynek żyje,
   ceny i ilość srebra mają granice.
 

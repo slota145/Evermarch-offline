@@ -80,7 +80,8 @@ func step(m: CityMarket, t: float, slice: int = -1) -> void:
 			ratio[id] = minf(_max_ratio, ratio[id] * 1.02)
 		elif prev and bought == 0:
 			ratio[id] = minf(_max_ratio, ratio[id] * 1.005)
-		wanted[id] = minf(daily, wanted[id] + daily * STEP_SECONDS / 86400.0)
+		# Rare goods (under one a day) still get bought once a whole unit has piled up.
+		wanted[id] = minf(maxf(daily, 1.0), wanted[id] + daily * STEP_SECONDS / 86400.0)
 		var amount := floori(wanted[id])
 		if amount <= 0:
 			continue

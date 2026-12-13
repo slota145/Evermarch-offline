@@ -197,3 +197,35 @@ func test_gatherer_keeps_a_floor_and_lists_what_it_can_afford() -> void:
 	var listed := 100 - b.inventory.count_of(&"log_t4")
 	assert_true(listed > 0 and listed < 100, "listed %d of 100" % listed)
 	assert_true(b.wallet.silver >= 0)
+
+
+func test_crafter_sells_no_cheaper_than_its_inputs_and_skips_a_glut() -> void:
+	var w := WorldState.create_new(gd, 3)
+	var pop := w.population
+	var a: Agent = null
+	for x in pop.agents:
+		if x.profession == &"toolsmith" and not x.owned:
+			a = x
+			break
+	var m: CityMarket = w.markets[a.city]
+	for oid: int in a.orders.keys():
+		m.cancel_order(a.id, oid, a.inventory)
+	a.orders.clear()
+	a.inventory.clear()
+	a.wallet.silver = 100000
+	a.beliefs[&"plank_t1"] = 100.0
+	a.beliefs[&"bar_t1"] = 150.0
+	a.beliefs[&"pickaxe_t1"] = 50.0
+	var cost := pop._input_cost(a, m, &"pickaxe_t1")
+	assert_almost_eq(cost, 3 * pop._belief(a, m, &"plank_t1") + 2 * pop._belief(a, m, &"bar_t1"), 20.0) # beliefs drift a little on each read
+	a.inventory.add(&"pickaxe_t1", 3)
+	pop._dispose(a, m, &"pickaxe_t1", 3, w.sim_time)
+	assert_false(a.orders.is_empty(), "listed")
+	for o: MarketOrder in a.orders.values():
+		assert_true(o.price >= floori(cost), "asks at least the input cost (%d < %d)" % [o.price, cost])
+	# A big unsold stock of one product: the crafter makes something else.
+	a.wallet.silver = 1000
+	a.inventory.add(&"pickaxe_t1", 30)
+	for i in 20:
+		var r := pop._choose_recipe(a, m)
+		assert_true(r == null or not r.outputs.has(&"pickaxe_t1"), "no more pickaxes while 33 are unsold")

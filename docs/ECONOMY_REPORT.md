@@ -151,3 +151,25 @@ srebra), garbarzy 9 (32 tys.; wcześniej 7 osób po ok. 100–2400 srebra).
 - Próba z sufitem skupu 2,5×: skóra jeszcze droższa, ale skarbce wydawały wszystko na skup i miasta przestały rosnąć (200 mieszkańców
   przez 30 dni); zostało 1,8×.
 - Zostało: narzędziowcy (średnio ok. 1300 srebra), kilofy T2+ prawie tylko ze sklepu, T5–T6 bez handlu, tanie deski w Dawnhold.
+
+## 7. Po D-372 (2026-12-13): narzędzia, T5–T6, zalegający towar
+
+Srebro symulowanych graczy ok. 23 mln (część przeszła do skarbców: 15 mln). Narzędziowcy średnio 3,7 tys. srebra
+(było ok. 600–1300), garbarze 16 tys. (12 osób), myśliwi 70 tys.
+
+| | baza | Dawnhold | Frostpeak | Mirefen | Stonewatch | Sunreach | Thornwood |
+|---|---|---|---|---|---|---|---|
+| kilof T1 | 550 (sklep 1100) | 311 | 330 | 421 | 488 | 674 | 501 |
+| kilof T2 | 4000 (sklep 8000) | 8000 | 3516 | -- | 7323 | 8000 | 5974 |
+| kilof T5 | 134350 (sklep 201525) | -- | 201525 | -- | -- | -- | -- |
+| deska T1 | 80 | 71 | 37 | 48 | 52 | 118 | 27 |
+| deska T2 | 300 | 378 | 273 | 202 | 169 | 289 | 126 |
+| deska T5 | 7070 | 10535 | 13060 | 5910 | 7902 | 12163 | 3978 |
+| skóra T1 | 40 | 102 | -- | 106 | -- | -- | 61 |
+| skóra wyprawiona T1 | 90 | 200 | 236 | 207 | -- | 215 | 294 |
+| włókno T1 | 30 | 17 | 44 | 11 | 45 | -- | 15 |
+
+- Kilofy T1 robione przez narzędziowców są tańsze od sklepu, a T2 w połowie miast też już od graczy.
+- Deski T5 handlowane we wszystkich miastach; T6 wciąż prawie bez handlu (popyt miasta 2 sztuki dziennie).
+- Deski w Dawnhold wróciły do bazy, tanie są teraz w Thornwood (najwięcej drwali).
+- Zostało: włókno tanie w trzech miastach (tkanina z bandytów konkuruje z tkaczami), biedni alchemicy (ok. 460 srebra).

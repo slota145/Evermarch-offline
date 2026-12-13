@@ -297,8 +297,8 @@ Ustalenia autora z 2026-12-12 (D-356…D-358, D-360…D-362). Kroki, każdy osob
     - [x] skarbiec miasta: skup płacony z podatków, opłat i utrzymania zamiast dodruku srebra (D-369)
     - [x] ceny surowców: symulowani gracze zmieniają zawód, gdy praca się nie opłaca (D-370)
     - [x] skóra, włókno, T4–T6, pułapka biedy rzemieślników (D-371)
-    - [ ] zostało: narzędziowcy wciąż mało zarabiają (kilofy T2+ prawie tylko ze sklepu), handel T5–T6 nie istnieje,
-      tanie deski w Dawnhold
+    - [x] rynek narzędzi, T5–T6, zalegający towar (D-372)
+    - [ ] zostało: włókno tanie w Dawnhold, Mirefen i Thornwood (tkanina z bandytów), biedni alchemicy
     - wpływ gracza na rynek: zostaje jak jest (autor)
   - [ ] **Wybór startu**: gracz przy tworzeniu postaci wybiera miasto (a więc biom i dostępne surowce), w którym zaczyna
 

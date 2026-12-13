@@ -154,7 +154,10 @@ func grow_city(city_id: StringName, t: float) -> int:
 ## (`k`: its index among the city's agents of that profession).
 func _start_agent(a: Agent, k: int, t: float) -> void:
 	var pattern: Array = _cfg.get("tier_pattern", [1])
-	a.tier = clampi(int(pattern[k % pattern.size()]), 1, GameData.MAX_TIER)
+	# Each profession starts at its own place in the pattern (D-372): the first members of
+	# different trades get different tiers, so even a small city has T5–T6 producers.
+	var shift := _professions.keys().find(a.profession) * int(_f("tier_shift", 0))
+	a.tier = clampi(int(pattern[(k + maxi(0, shift)) % pattern.size()]), 1, GameData.MAX_TIER)
 	a.wallet.silver = rng.randi_range(int(_f("start_silver_min", 500)), int(_f("start_silver_max", 1500)))
 	var ang := rng.randf() * TAU
 	a.spot = Vector3(cos(ang), 0, sin(ang)) * rng.randf_range(3.2, 4.5)
@@ -562,7 +565,11 @@ func _after_trade(a: Agent, t: float) -> void:
 
 ## Out of silver and unable to work (no tool / nothing to craft): needs an odd job.
 func _is_stuck(a: Agent) -> bool:
-	if a.kind == &"hunt" or (not a.orders.is_empty() and a.kind != &"craft"):
+	if a.kind == &"hunt":
+		# A broke hunter with a full bag can't pay a listing fee nor carry more (D-372).
+		return a.orders.is_empty() and a.wallet.silver < 150 \
+				and a.inventory.load_ratio() > _hf("bag_return_ratio", 0.7)
+	if not a.orders.is_empty() and a.kind != &"craft":
 		return false
 	# Crafters need the price of one craft, not just pocket money: without it they
 	# would sit idle forever (D-371).
@@ -1117,6 +1124,11 @@ func _choose_recipe(a: Agent, m: CityMarket) -> RecipeDef:
 		if data.item(out_id).tier > a.tier:
 			continue
 		var value := maxf(_belief(a, m, out_id), m.book.best_buy(out_id)) * r.outputs[out_id]
+		# Silver already stuck in unsold stock of the product: make something else (D-372).
+		var stock_cap := maxf(_f("craft_stock_value", 5000.0), a.wallet.silver * _f("craft_stock_share", 0.5))
+		var unsold := _unsold(a, out_id)
+		if unsold >= 2 and unsold * value / r.outputs[out_id] > stock_cap:
+			continue
 		var cost := 0.0
 		for id: StringName in r.inputs:
 			cost += _belief(a, m, id) * r.inputs[id]
@@ -1154,7 +1166,7 @@ func _dispose(a: Agent, m: CityMarket, item: StringName, count: int, t: float) -
 	count = mini(count, a.inventory.count_of(item))
 	if count <= 0 or _open_orders(a, item, false) >= 2:
 		return
-	var b := maxf(_belief(a, m, item), _min_ask(a, item))
+	var b := maxf(_belief(a, m, item), _min_ask(a, m, item))
 	var bid := m.book.best_buy(item)
 	if bid >= b * 0.97:
 		var r := m.sell(a.id, a.inventory, item, count, maxi(1, roundi(b * 0.97)), true)
@@ -1171,7 +1183,7 @@ func _dispose(a: Agent, m: CityMarket, item: StringName, count: int, t: float) -
 	if not a.wallet.can_pay(m.fee_for(price * count)):
 		# No silver for the order fee: take whatever reasonable bids there are, then
 		# list as much as the fee allows (a poor gatherer with a bag of T4 still sells).
-		var floor_price := maxi(1, roundi(maxf(b * 0.6, _min_ask(a, item))))
+		var floor_price := maxi(1, roundi(maxf(b * 0.6, _min_ask(a, m, item))))
 		var r2 := m.sell(a.id, a.inventory, item, count, floor_price, true)
 		a.stats["earned"] += int(r2["silver"])
 		count -= int(r2["filled"])
@@ -1187,13 +1199,37 @@ func _dispose(a: Agent, m: CityMarket, item: StringName, count: int, t: float) -
 
 ## Lowest price a gatherer or hunter takes for its raw goods (D-371): below it the
 ## work does not pay, so it keeps the goods (and may change trade, D-370).
-func _min_ask(a: Agent, item: StringName) -> float:
+func _min_ask(a: Agent, m: CityMarket, item: StringName) -> float:
+	if a.kind == &"craft":
+		return _input_cost(a, m, item) * _f("craft_min_ask", 1.0)
 	if a.kind != &"gather" and a.kind != &"hunt":
 		return 0.0
 	var def := data.item(item)
 	if def == null or def.category != &"resource":
 		return 0.0
 	return data.cities[a.city].base_price(def) * _f("min_ask_ratio", 0.5)
+
+
+## What the inputs of one unit of `item` cost the crafter at its beliefs (0 = it
+## doesn't make it): a crafter does not sell its work below that (D-372).
+func _input_cost(a: Agent, m: CityMarket, item: StringName) -> float:
+	for r in data.recipes_for_station(a.station):
+		if not r.outputs.has(item):
+			continue
+		var cost := 0.0
+		for id: StringName in r.inputs:
+			cost += _belief(a, m, id) * r.inputs[id]
+		return cost / maxf(1.0, r.outputs[item])
+	return 0.0
+
+
+## Units of `item` the agent still has to sell (in the bag and listed).
+func _unsold(a: Agent, item: StringName) -> int:
+	var n := a.inventory.count_of(item)
+	for o: MarketOrder in a.orders.values():
+		if o.item == item and not o.is_buy():
+			n += o.amount
+	return n
 
 
 ## Buys `need` units: cheap asks right away, the rest as a buy order (if `order`).
@@ -1866,7 +1902,11 @@ func _camp_value(a: Agent, m: CityMarket, c: Dictionary) -> float:
 	for l: Dictionary in def.loot:
 		var id := StringName("%s_t%d" % [l["item"], tier])
 		if data.items.has(id):
-			v += _belief(a, m, id) * (float(l.get("min", 1)) + float(l.get("max", 1))) * 0.5
+			# Tanners' bids count (D-372); a pile the hunter can't sell is worth little.
+			var price := maxf(_belief(a, m, id), m.book.best_buy(id))
+			if _unsold(a, id) > int(_hf("stock_cap", 200)):
+				price *= 0.1
+			v += price * (float(l.get("min", 1)) + float(l.get("max", 1))) * 0.5
 	return v * _kill_rate(def)
 
 
