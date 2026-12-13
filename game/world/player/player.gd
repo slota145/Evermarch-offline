@@ -28,10 +28,11 @@ var walkable: Callable
 
 var _follower := PathFollower.new()
 var _body: Node3D
-## Rider meshes (lifted while mounted) and the greybox mount under them.
+## Rider meshes (lifted while mounted) and the mount under them.
 var _rider: Node3D
-var _mount: Node3D
+var _mount: MountView
 var _mount_kind: StringName = &""
+var _mount_tier: int = 0
 var model: CharacterModel
 ## Set by the world each frame: work / skill clip and tool (&"" = none), dead.
 var action_clip: StringName = &""
@@ -169,6 +170,8 @@ func _process(delta: float) -> void:
 		clip = &"death"
 	elif _mount_kind != &"":
 		clip = &"idle"
+		if _mount:
+			_mount.animate(speed)
 	elif action_clip != &"" and (clip == &"idle" or action_tool == &""):
 		clip = action_clip
 		tool = action_tool
@@ -188,38 +191,23 @@ func _process(delta: float) -> void:
 		model.hold_at(forced_at)
 
 
-## Shows the rider on a greybox mount (`kind`: horse | ox) or on foot (&"").
-func set_mount(kind: StringName) -> void:
-	if kind == _mount_kind:
+## Hips of the rider's model above its feet (metres): the rider is lifted so they rest on the saddle.
+const RIDER_HIPS := 0.9
+
+
+## Shows the rider on a mount (`kind`: horse | ox, its item `tier` picks coat and tack) or on foot (&"").
+func set_mount(kind: StringName, tier: int = 1) -> void:
+	if kind == _mount_kind and tier == _mount_tier:
 		return
 	_mount_kind = kind
+	_mount_tier = tier
 	if _mount:
 		_mount.queue_free()
 		_mount = null
-	_rider.position.y = 0.0
+	_rider.position = Vector3.ZERO
 	if kind == &"":
 		return
-	var ox := kind == &"ox"
-	var color := Color("5e4a3a") if ox else Color("7a5230")
-	_mount = Node3D.new()
+	_mount = MountView.new()
 	_body.add_child(_mount)
-	var torso := Vector3(1.0, 0.9, 1.9) if ox else Vector3(0.6, 0.75, 1.7)
-	_mount_box(torso, Vector3(0, 0.55 + torso.y / 2.0, 0), color)
-	_mount_box(Vector3(0.5, 0.5, 0.5) if ox else Vector3(0.32, 0.6, 0.55),
-		Vector3(0, 1.1, -1.1) if ox else Vector3(0, 1.45, -1.0), color.darkened(0.15))
-	for x in [-1, 1]:
-		for z in [-1, 1]:
-			_mount_box(Vector3(0.16, 0.6, 0.16), Vector3(x * torso.x * 0.35, 0.3, z * torso.z * 0.35), color.darkened(0.3))
-	_rider.position.y = 0.55 + torso.y - 0.5
-
-
-func _mount_box(size: Vector3, pos: Vector3, color: Color) -> void:
-	var box := BoxMesh.new()
-	box.size = size
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	box.material = mat
-	var m := MeshInstance3D.new()
-	m.mesh = box
-	m.position = pos
-	_mount.add_child(m)
+	_mount.setup(kind, tier)
+	_rider.position = _mount.seat - Vector3(0, RIDER_HIPS, 0)

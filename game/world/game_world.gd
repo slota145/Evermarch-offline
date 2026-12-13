@@ -105,6 +105,7 @@ func _ready() -> void:
 		camps.append_array(world.data.cities[id].camps)
 	SectorBuilder.camps = camps
 	MonsterView.models = world.data.visuals.get("monster_models", {})
+	MountView.models = world.data.visuals.get("mount_models", {})
 	ResourceNodeView.models = world.data.visuals.get("node_models", {})
 	MonsterView.preload_models()
 	streamer = SectorStreamer.new()
@@ -355,7 +356,7 @@ func _update_combat_hud() -> void:
 		var pid := eq.potions[i]
 		hud.set_potion_state(i, _potion_label(pid), world.player_inventory.count_of(pid) if pid != &"" else 0,
 			world.potion_cooldown_left(i, t))
-	player.set_mount(mount.mount_type if mount and world.riding.mounted else &"")
+	player.set_mount(mount.mount_type if mount and world.riding.mounted else &"", mount.tier if mount else 1)
 	_update_player_action(u, t)
 
 

@@ -42,6 +42,7 @@ from mathutils import Matrix, Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import animal_ref  # noqa: E402
 import animal_clips  # noqa: E402
+import horse_tack  # noqa: E402
 import animal_rig  # noqa: E402
 
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
@@ -54,6 +55,7 @@ PACK = ARGS[ARGS.index("--pack") + 1] if "--pack" in ARGS else ""
 HEADS = ARGS[ARGS.index("--heads") + 1] if "--heads" in ARGS else ""
 ANIMS = ARGS[ARGS.index("--anims") + 1] if "--anims" in ARGS else ""  # contact sheet of the clips
 MOVIE = ARGS[ARGS.index("--movie") + 1] if "--movie" in ARGS else ""  # folder for the clips' frames
+TACK = ARGS[ARGS.index("--tack") + 1] if "--tack" in ARGS else ""  # horse: the six tiers side by side (coat + tack)
 CHECK = ARGS[ARGS.index("--check") + 1] if "--check" in ARGS else ""  # folder for animal_check.py: numbers and travel strips
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -1522,8 +1524,25 @@ HORSE = muted(HORSE, 0.1)
 HORSE_SHEET = (340, 696, 0.0044)
 
 
-def horse_spec():
-    """The riding horse (D-373): one coat here; tiers change the coat and the tack in the game."""
+def _coat(body, body2, top, shade, mane, mane2, leg, nose, light, ear_in, hoof="5c554e"):
+    pal = dict(HORSE)
+    pal.update({k: rgb(v) for k, v in dict(body=body, body2=body2, top=top, shade=shade, mane=mane, mane2=mane2, leg=leg,
+                                           nose=nose, light=light, ear_in=ear_in, hoof=hoof).items()})
+    return muted(pal, 0.1)
+
+
+# Coats by tier (ref_wierzchowiec_kon_c.jpg): the bay above is T1. The same mesh is built again in each palette.
+HORSE_COATS = {
+    "chestnut": _coat("a64d2a", "b25834", "bd643b", "7c341b", "9a4424", "ad532d", "8a3c20", "5e3426", "c97a4c", "6e2e1a"),
+    "dun": _coat("c9a46c", "d2ae76", "dab882", "9e7b48", "2e2a26", "403a33", "2f2925", "4a4038", "e2c48e", "8e6a3c"),
+    "black": _coat("2a2724", "33302c", "3d3935", "1e1c1a", "1c1a18", "2a2724", "232120", "2c2826", "4a453f", "3a3330"),
+    "dapple": _coat("a9aaa7", "8c8d8a", "bdbebb", "727370", "3a3a3a", "4c4c4a", "5e5f5d", "4a4846", "c8c9c5", "6e6868"),
+    "white": _coat("d6d4ce", "ccc9c2", "e0ded8", "aeaaa2", "cfccc5", "bab6ae", "c4c0b8", "776e6a", "e6e4de", "a89088", "6a645e"),
+}
+
+
+def horse_spec(pal=None):
+    """The riding horse (D-373): the bay coat by default; tiers change the coat (HORSE_COATS) and the tack in the game."""
     def fur(b, pal):
         def color(c, n):
             px, py = on_sheet(HORSE_SHEET, c)
@@ -1554,7 +1573,7 @@ def horse_spec():
         tuft(b, P(150, 232), Vector((0, -0.55, -1)), 36 * k, 14 * k, pal["mane"], "head")
 
     return dict(
-        seed=7, sheet=HORSE_SHEET, pal=HORSE, paint=False, fur=fur, leg_fur=leg_fur, extras=extras,
+        seed=7, sheet=HORSE_SHEET, pal=pal or HORSE, paint=False, fur=fur, leg_fur=leg_fur, extras=extras,
         trunk=[
             [566, 402, 40, 40, 40, "", "spine"], [545, 405, 62, 60, 62, "t", "spine"], [505, 412, 80, 78, 80, "tbw", "spine"],
             [465, 410, 82, 79, 79, "tbw", "spine"], [425, 412, 78, 75, 75, "tbw", "spine"], [385, 420, 80, 77, 80, "tbw", "spine"],
@@ -1602,7 +1621,7 @@ ANIMALS = {"hare": (hare, "concept-art/referencje/ref_zwierze_t1_zajac_a.jpg", 2
            "wisent": (wisent, "concept-art/referencje/ref_zwierze_t6_zubr_a.jpg", 350, 0.0043, ((55, 520), (200, 265))),
            "horse": (horse, "concept-art/referencje/ref_wierzchowiec_kon_a.jpg", 340, 0.0044, ((55, 365), (190, 200)))}
 # Animals that are in the game: a run without --only writes only these (a new one waits here until wired in).
-IN_GAME = ("hare", "deer", "boar", "wolf", "bear", "wisent")
+IN_GAME = ("hare", "deer", "boar", "wolf", "bear", "wisent", "horse")
 
 
 def render(path, objects):
@@ -1801,6 +1820,89 @@ def game_speeds(name):
 BUILT = {}  # name -> its Builder (joints and weights for the skeleton)
 
 
+def mount_dress(o, arm, mat):
+    """The horse's coats (Horse_<coat>: the same mesh in another palette) and tack (Tack_T1..T6), all on its
+    skeleton; the game shows one coat and one tack by the mount's tier (visuals.json mount_models)."""
+    made = []
+    make, sheet, x0, k, _ = ANIMALS["horse"]
+    ref = animal_ref.Ref(os.path.join(ROOT, sheet), x0, k)
+    for coat, pal in HORSE_COATS.items():
+        b = quadruped(horse_spec(pal), ref)
+        other = b.finish("Coat_tmp", mat, ref, getattr(b, "zones", None))
+        c = o.copy()
+        c.data = o.data.copy()
+        c.name = c.data.name = "Horse_" + coat
+        bpy.context.collection.objects.link(c)
+        src, dst = other.data.color_attributes["Col"].data, c.data.color_attributes["Col"].data
+        if len(src) != len(dst):
+            raise RuntimeError("coat %s: the mesh came out different (%d / %d corners)" % (coat, len(src), len(dst)))
+        for a, d in zip(src, dst):
+            d.color = a.color
+        mesh = other.data
+        bpy.data.objects.remove(other)
+        bpy.data.meshes.remove(mesh)
+        made.append(c)
+
+    def light(color, n):
+        return linear(color * (0.86 + 0.2 * max(0.0, n.dot(SUN)) + 0.06 * n.z))
+    for tier in range(1, 7):
+        t = horse_tack.tack(o, light, tier, mat, arm)
+        print("  %s: %d tris" % (t.name, sum(len(p.vertices) - 2 for p in t.data.polygons)))
+        made.append(t)
+    if TACK:
+        tack_sheet(TACK, o, made)
+    return made
+
+
+def tack_sheet(path, horse, dressed):
+    """The six tiers in two rows like ref_wierzchowiec_kon_c.jpg: coat T1..T6 with its tack."""
+    coats = [horse] + [c for c in dressed if c.name.startswith("Horse_")]
+    tacks = [c for c in dressed if c.name.startswith("Tack_")]
+    scene = bpy.context.scene
+    shown = []
+    scene.frame_set(0)
+    for i, (coat, tack) in enumerate(zip(coats, tacks)):
+        dx, dz = (i % 3) * 3.0, -(i // 3) * 2.6
+        for src in (coat, tack):
+            m = bpy.data.meshes.new_from_object(src.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+            c = bpy.data.objects.new(src.name + "_shot", m)
+            c.matrix_world = Matrix.Translation((dx, 0, dz)) @ Matrix.Rotation(math.radians(-90), 4, "Z")
+            bpy.context.collection.objects.link(c)
+            shown.append(c)
+    hidden = [ob for ob in bpy.context.scene.objects if ob not in shown and ob.type == "MESH"]
+    for ob in hidden:
+        ob.hide_render = True
+    world = bpy.data.worlds.new("W")
+    world.use_nodes = True
+    world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.42, 0.42, 0.42, 1)
+    scene.world = world
+    sun = bpy.data.objects.new("Sun", bpy.data.lights.new("Sun", "SUN"))
+    sun.data.energy = 2.6
+    sun.rotation_euler = (math.radians(55), 0, math.radians(-35))
+    bpy.context.collection.objects.link(sun)
+    cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam"))
+    cam.data.type = "ORTHO"
+    cam.data.ortho_scale = 9.4
+    cam.location = (3.0, -20, -0.2)
+    cam.rotation_euler = (math.radians(90), 0, 0)
+    bpy.context.collection.objects.link(cam)
+    scene.camera = cam
+    scene.render.engine = "CYCLES"
+    scene.cycles.samples = 24
+    scene.cycles.use_denoising = False
+    scene.cycles.device = "CPU"
+    scene.view_settings.view_transform = "Standard"
+    scene.render.resolution_x, scene.render.resolution_y = 2400, 1500
+    scene.render.filepath = os.path.abspath(path)
+    bpy.ops.render.render(write_still=True)
+    for ob in shown:
+        bpy.data.objects.remove(ob)
+    for ob in hidden:
+        ob.hide_render = False
+    bpy.data.objects.remove(sun)
+    bpy.data.objects.remove(cam)
+
+
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     mat = material("Animal")
@@ -1825,6 +1927,10 @@ def main():
             arm = animal_rig.rig(o, BUILT[name].joints, skin)
             animal_rig.SOLES = animal_rig.soles(o, arm, animal_clips.SOLE_PIN[name]) if name in animal_clips.SOLE_PIN else {}
             actions = animal_rig.animate(arm, clips, game_speeds(name))
+            if name == "horse":
+                tiers = mount_dress(o, arm, mat)
+                for c in tiers:
+                    c.select_set(True)
             arm.select_set(True)
             print("%-12s bones: %d  clips: %s" % (o.name, len(arm.data.bones), ", ".join(
                 "%s %.2fs" % (n, a.frame_range[1] / animal_rig.FPS) for n, a in actions.items())))

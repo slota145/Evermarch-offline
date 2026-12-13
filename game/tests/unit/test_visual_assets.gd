@@ -75,6 +75,30 @@ func test_monster_outfit_pieces_exist() -> void:
 			scene.free()
 
 
+func test_mount_models_have_coats_tack_and_clips() -> void:
+	var models: Dictionary = _visuals().get("mount_models", {})
+	assert_true(models.has("horse"))
+	for kind: String in models:
+		var m: Dictionary = models[kind]
+		var file := "res://assets/animals/" + str(m.get("model", ""))
+		assert_true(FileAccess.file_exists(file), "%s: %s" % [kind, file])
+		var scene := (load(file) as PackedScene).instantiate()
+		var coats: Array = m.get("coats", [])
+		assert_eq(coats.size(), 6, "%s: a coat per tier" % kind)
+		for n: Variant in coats:
+			assert_true(scene.find_child(str(n), true, false) is MeshInstance3D, "%s: coat %s" % [kind, n])
+		for tier in range(1, 7):
+			var tack := str(m.get("tack", "")) % tier
+			assert_true(scene.find_child(tack, true, false) is MeshInstance3D, "%s: tack %s" % [kind, tack])
+		var players := scene.find_children("*", "AnimationPlayer", true, false)
+		assert_true(not players.is_empty(), "%s: animated" % kind)
+		for k: String in ["idle", "walk", "run"]:
+			var clip := str((m.get("anims", {}) as Dictionary).get(k, ""))
+			assert_true(not players.is_empty() and (players[0] as AnimationPlayer).has_animation(clip), "%s: clip %s" % [kind, k])
+		assert_eq((m.get("seat", []) as Array).size(), 2, "%s: seat" % kind)
+		scene.free()
+
+
 func test_biome_decor_kinds_known() -> void:
 	var gd := GameData.load_from_dir()
 	var models: Dictionary = gd.visuals.get("decor_models", {})

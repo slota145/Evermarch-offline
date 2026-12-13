@@ -319,6 +319,16 @@ Klipy postaci na miejscu (D-353, `humanoid_clips.py`): stopy przypinaj `pin`, d�
 Obrót narzędzia w pięści (D-355): strona robocza = kierunek knykci (`edge_axis`), `hold` sam obraca pięść wokół trzonka tak, by patrzyła od postaci (ostrze, żeleźce, grzbiet łuku; cięciwa do postaci); `--check` pokazuje `edge off N`. Nowe narzędzie modeluj tą stroną w kierunku knykci, a w podglądzie (`humanoid_rebake.py`, `PROPS`) daj atrapę z wyraźną stroną roboczą, bo na patyku obrotu nie widać.
 Postać w grze (D-366): ciemne kolory wierzchołków (skóra, szare spodnie) gra zgniata tonem do bordo i czerni, a odbicie nieba barwi je na fioletowo. Nie przemalowuj modelu: materiał postaci ma mały połysk (`metallic_specular` 0,15) i `DIFFUSE_LAMBERT_WRAP`, a komplety rozjaśnia `character_paint` w `visuals.json`. Kuszę, kostur i włócznię trzymają osobne klipy (`crossbow`, `*_pole`); kierunek celowania dłoni daje kanał `hand_r@edge`, a dwie ręce na jednym przedmiocie bez `hands` oznacz `together=True`.
 
+## 5e. Wierzchowce i rząd (koń, D-374)
+Zwierzę z arkusza jak T1–T6, ale **ostatni segment nogi (kopyto) musi mieć co najmniej dwa wiersze**: z jednym
+noga kończy się środkiem pierścienia kilka cm nad ziemią, a kopyto nie dostaje własnej kości (porównanie
+`--compare` pokazuje wtedy całe kopyto na czerwono, `animal_check` – „nigdy nie dotyka ziemi”). Rząd i pancerz:
+`horse_tack.py` – skorupy (`shell`: ściany konia w obszarze odsunięte po normalnych, wagi wierzchołka spod spodu;
+lamówka to pasek `lip` wzdłuż brzegu, nie kolor brzegowych ścian – duże trójkąty dawały szachownicę),
+zwisające sukno jako prostokątne panele (`_panel`), siodło jako bryła z łukowym przekrojem (skorupa podniesiona
+funkcją robiła „rogi”). Maści: ta sama siatka zbudowana drugi raz inną paletą i przepisane kolory (topologia
+identyczna, bo losowanie nie zależy od palety). Arkusz rzędu: `--tack <png>`.
+
 ## 6. Po wszystkim
 
 `docs/ROADMAP.md` (odhacz), `docs/DECISIONS.md` (najwyższy numer `D-` czytaj z `origin/main` tuż przed wpisem,

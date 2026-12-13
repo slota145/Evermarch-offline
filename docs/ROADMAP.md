@@ -155,9 +155,12 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
 - [ ] Wierzchowce z kodu: koń i wół, tier po rzędzie i maści (D-373)
   - [x] Prompty referencji A/B/C (`prompty_referencji.md`, rozdz. 4i)
   - [x] Referencje od autora: `ref_wierzchowiec_kon_a/b/c.jpg`, `ref_wierzchowiec_wol_a/b/c.jpg`
-  - [ ] Modele (`gen_animals.py`), rząd T1–T6 jako osobne węzły, maść z danych
-  - [ ] Szkielet i klipy: postój, stęp, galop (koń), chód (wół), trafienie, zrzucenie; sprawdzenie `animal_check.py`
-  - [ ] W grze zamiast szarych brył, potem postać siedząca w siodle
+  - [x] Koń: model (`gen_animals.py`), rząd T1–T6 jako osobne siatki (`horse_tack.py`), 6 maści; wybór wg tieru z danych (D-374)
+  - [ ] Wół: model, rząd T1–T6, maści
+  - [x] Koń: szkielet i klipy (postój, kłus, galop, trafienie, skubanie, stawanie dęba), `animal_check.py` bez błędów (D-374)
+  - [ ] Wół: szkielet i klipy
+  - [x] Koń w grze zamiast szarych brył (`MountView`, `visuals.json` → `mount_models`) (D-374)
+  - [ ] Postać siedząca w siodle
     - [ ] Postać gracza z kodu w grze zamiast dotychczasowego modelu (decyzja autora po próbie)
     - [ ] Wspólny szkielet czworonoga i animacje (spoczynek, chód, bieg, atak, trafienie, śmierć)
       - [x] Szkielet z generatora i klipy z tabel (`animal_rig.py`, `animal_clips.py`), zając T1: postój, kicanie, bieg, trafienie, śmierć; zabite zwierzę leży 6 s (D-314)
