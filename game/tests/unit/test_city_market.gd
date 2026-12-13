@@ -112,3 +112,53 @@ func test_market_save_roundtrip() -> void:
 	assert_eq(copy.player_orders().size(), 1)
 	assert_eq(copy.claims[&"bar_t1"], 3)
 	assert_eq(copy.traders.rng.state, m.traders.rng.state)
+
+
+## D-369: the city pays its demand out of a treasury that taxes and fees fill.
+func test_city_buys_from_its_treasury() -> void:
+	assert_true(m.treasury > 0 and m.demand_value > 0.0, "a city starts with silver")
+	assert_almost_eq(m.treasury_fill(), 1.0, 0.001)
+	var start := m.treasury
+	m.buyer.enabled = true
+	m.buyer.step(m, 0.0) # places the demand orders
+	var id: StringName = m.city.demand_per_day.keys()[0]
+	var bid := m.book.best_buy(id)
+	assert_true(bid > 0, "city bids on %s" % id)
+	inv.add(id, 5)
+	var r := m.player_sell(inv, id, 5, 1, true)
+	assert_eq(r["filled"], 5)
+	var tax := m.tax_for(bid * 5)
+	assert_eq(m.treasury, start - bid * 5 + tax, "the city paid the goods and kept the tax")
+	# Fees go to the treasury too.
+	inv.add(&"log_t1", 10)
+	var before := m.treasury
+	var r2 := m.player_sell(inv, &"log_t1", 10, 50, false)
+	assert_eq(m.treasury, before + int(r2["fee"]))
+
+
+func test_empty_treasury_buys_cheaper_then_stops() -> void:
+	m.buyer.enabled = true
+	m.buyer.step(m, 0.0)
+	var id: StringName = m.city.demand_per_day.keys()[0]
+	var full_bid := m.book.best_buy(id)
+	var fresh := CityMarket.new(m.city, gd, Wallet.new(0), 1)
+	fresh.traders.enabled = false
+	fresh.treasury = roundi(fresh.demand_value * 0.3)
+	fresh.buyer.step(fresh, 0.0)
+	var low_bid := fresh.book.best_buy(id)
+	assert_true(low_bid > 0 and low_bid < full_bid, "low treasury bids less (%d < %d)" % [low_bid, full_bid])
+	var broke := CityMarket.new(m.city, gd, Wallet.new(0), 1)
+	broke.traders.enabled = false
+	broke.treasury = 0
+	broke.buyer.step(broke, 0.0)
+	assert_eq(broke.book.best_buy(id), 0, "an empty treasury places no orders")
+	# Daily income refills it slowly.
+	broke.update(86400.0)
+	assert_almost_eq(float(broke.treasury), broke.demand_value * 0.02, broke.demand_value * 0.002)
+
+
+func test_treasury_survives_save() -> void:
+	m.treasury = 12345
+	var copy := CityMarket.new(m.city, gd, Wallet.new(0), 1)
+	copy.load_dict(m.to_dict())
+	assert_eq(copy.treasury, 12345)

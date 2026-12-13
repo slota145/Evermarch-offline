@@ -3,7 +3,7 @@ extends SceneTree
 ## per-city prices, then measures how a player's big buy-out / dump of one item moves
 ## its price and how fast it recovers, against a control copy of the same world.
 ## Run: tools/econ_report.sh  (godot --headless --path game -s res://tests/econ_report.gd)
-## Args after "--": days=30 after=7 units=600 cache=<file> (reuse the simulated days)
+## Args after "--": days=30 after=7 units=600 cache=<file> (reuse the simulated days) scenarios=0 (prices only)
 
 const DAY := 86400.0
 const RAW := ["log", "stone", "ore", "fiber", "hide", "herb"]
@@ -14,6 +14,7 @@ var days: int = 30
 var after: int = 7
 var units: int = 600
 var cache: String = ""
+var scenarios: bool = true
 
 
 func _init() -> void:
@@ -25,6 +26,7 @@ func _init() -> void:
 				"after": after = kv[1].to_int()
 				"units": units = kv[1].to_int()
 				"cache": cache = kv[1]
+				"scenarios": scenarios = kv[1] != "0"
 	gd = GameData.load_from_dir()
 	var started := Time.get_ticks_msec()
 	var w: WorldState
@@ -36,13 +38,16 @@ func _init() -> void:
 		w.generate_world() # as the game does: nodes, camps, gatherers by biome
 		for d in range(1, days + 1):
 			w.update(d * DAY)
-			if d == 1 or d % 10 == 0:
+			if d == 1 or d % 5 == 0:
 				_economy_line(w, d)
 		print("\n%d days simulated in %.1f s" % [days, (Time.get_ticks_msec() - started) / 1000.0])
 		if cache != "":
 			FileAccess.open(cache, FileAccess.WRITE).store_string(JSON.stringify(w.to_dict()))
 	_city_tables(w)
 	_agents_table(w)
+	if not scenarios:
+		quit()
+		return
 	var save := w.to_dict()
 	print("\n=== PLAYER INTERVENTION (from day %d, %d units, compared with a control copy) ===" % [days, units])
 	_scenario(save, &"dawnhold", &"log_t2", true)
@@ -57,12 +62,14 @@ func _init() -> void:
 func _economy_line(w: WorldState, d: int) -> void:
 	var trades := 0
 	var paid := 0
+	var treasury := 0
 	for m: CityMarket in w.markets.values():
 		trades += int(m.totals["trades"])
 		paid += int(m.totals["city_paid"])
+		treasury += m.treasury
 	var t := w.population.totals
-	print("day %2d: agents %d, silver %d, trades %d, city paid %d, gathered %d, crafted %d, hauled %d, upkeep %d" % [
-		d, w.population.agents.size(), w.population.total_silver(), trades, paid,
+	print("day %2d: agents %d, silver %d, treasuries %d, all silver %d, trades %d, city paid %d, gathered %d, crafted %d, hauled %d, upkeep %d" % [
+		d, w.population.agents.size(), w.population.total_silver(), treasury, w.population.total_silver() + treasury, trades, paid,
 		t["gathered"], t["crafted"], t["hauled"], t["upkeep"]])
 
 
@@ -72,8 +79,8 @@ func _city_tables(w: WorldState) -> void:
 	for cid: StringName in w.markets:
 		var m: CityMarket = w.markets[cid]
 		var city: CityDef = gd.cities[cid]
-		print("\n--- %s: trades %d, book %d orders, fees %d, taxes %d, city paid %d ---" % [
-			cid, m.totals["trades"], m.book.size(), m.totals["fees"], m.totals["taxes"], m.totals["city_paid"]])
+		print("\n--- %s: trades %d, book %d orders, fees %d, taxes %d, city paid %d, treasury %d (buys at x%.2f) ---" % [
+			cid, m.totals["trades"], m.book.size(), m.totals["fees"], m.totals["taxes"], m.totals["city_paid"], m.treasury, m.buyer.treasury_mult(m)])
 		var jobs: Dictionary = {}
 		for a in w.population.agents:
 			if a.city == cid and a.kind == &"gather":

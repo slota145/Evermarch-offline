@@ -5,9 +5,10 @@ extends RefCounted
 ## Order owners:
 ## - accounts with real money (the player, simulated players): registered with
 ##   register_account(); their silver and goods move for real;
-## - CITY (the city's own demand, see CityBuyer) and NPC (fake traders, M4): unlimited
-##   silver and goods. Silver the city pays is created (faucet), goods it buys are
-##   consumed (sink).
+## - CITY (the city's own demand, see CityBuyer; building projects, CityGrowth): pays
+##   from the city treasury (D-369), which taxes, setup fees, the shop and agents'
+##   upkeep fill, plus a small daily income; goods it buys are consumed (sink);
+## - NPC (fake traders, M4, off by default): unlimited silver and goods.
 ##
 ## Money flow for an account:
 ## - sell order: items leave the bag when placed; silver (minus sales tax) goes
@@ -41,7 +42,14 @@ var growth: CityGrowth
 var player_wallet: Wallet
 var now: float = 0.0
 ## Economy counters since the world started (for the dev view).
-var totals: Dictionary = {"trades": 0, "volume": 0, "fees": 0, "taxes": 0, "city_paid": 0}
+var totals: Dictionary = {"trades": 0, "volume": 0, "fees": 0, "taxes": 0, "city_paid": 0, "treasury_in": 0}
+## Silver of the city (D-369): pays the city's buy orders; may dip below 0 by the
+## fills of orders placed while it still had money (CityBuyer stops buying then).
+var treasury: int = 0
+## Daily value of the city's demand at base prices (sizes the treasury).
+var demand_value: float = 0.0
+var _income_carry: float = 0.0
+var _income_time: float = -INF
 
 var setup_fee: float = 0.015
 var sales_tax: float = 0.04
@@ -70,6 +78,10 @@ func _init(city_def: CityDef, game_data: GameData, wallet: Wallet, world_seed: i
 	growth = CityGrowth.new(city_def, game_data)
 	growth.completed.connect(func(_p: StringName) -> void: apply_growth())
 	apply_growth()
+	for id: StringName in city_def.demand_per_day:
+		if game_data.items.has(id):
+			demand_value += city_def.demand_per_day[id] * city_def.base_price(game_data.item(id))
+	treasury = roundi(demand_value * _treasury_rule("start_days", 3.0))
 
 
 ## Fees follow the city's buildings (a warehouse lowers them).
@@ -89,6 +101,7 @@ func register_account(owner: StringName, wallet: Wallet) -> void:
 ## Advances the market to time `t` (fake traders, city demand, expiries).
 ## Emits `changed` only when something happened.
 func update(t: float) -> void:
+	_add_income(t)
 	var steps := traders.update(self, t)
 	steps += buyer.update(self, t)
 	steps += growth.update(self, t)
@@ -111,6 +124,44 @@ func expire_until(t: float) -> int:
 # --- Orders for accounts ---------------------------------------------------------
 
 ## Fee for resting an order of this total value.
+## Silver flowing into the treasury (taxes, fees, upkeep...).
+func fund(silver: int) -> void:
+	if silver <= 0:
+		return
+	treasury += silver
+	totals["treasury_in"] += silver
+
+
+## Pays out of the treasury, at most what it holds. Returns the silver paid.
+func spend(silver: int) -> int:
+	var paid := clampi(silver, 0, maxi(0, treasury))
+	treasury -= paid
+	return paid
+
+
+## 0..1: how full the treasury is against `comfort_days` of demand.
+func treasury_fill() -> float:
+	var comfort := demand_value * _treasury_rule("comfort_days", 1.0)
+	return clampf(float(treasury) / comfort, 0.0, 1.0) if comfort > 0.0 else 1.0
+
+
+func _treasury_rule(key: String, default: float) -> float:
+	return float((data.market_rules().get("treasury", {}) as Dictionary).get(key, default))
+
+
+func _add_income(t: float) -> void:
+	if _income_time == -INF: # first update: count from the market's clock
+		_income_time = minf(now, t)
+	if t <= _income_time:
+		return
+	_income_carry += demand_value * _treasury_rule("income_days", 0.02) * (t - _income_time) / 86400.0
+	_income_time = t
+	if _income_carry >= 1.0:
+		var n := floori(_income_carry)
+		_income_carry -= n
+		treasury += n
+
+
 func fee_for(value: int) -> int:
 	return ceili(value * setup_fee) if value > 0 else 0
 
@@ -338,7 +389,8 @@ func to_dict() -> Dictionary:
 		if not account_claims[owner].is_empty():
 			acc[String(owner)] = _str_keys(account_claims[owner])
 	return {"orders": book.to_list(), "next_id": book.next_id, "history": hist, "claims": _str_keys(claims),
-		"account_claims": acc, "traders": traders.to_dict(), "buyer": buyer.to_dict(), "growth": growth.to_dict(), "totals": totals.duplicate(), "now": now}
+		"account_claims": acc, "traders": traders.to_dict(), "buyer": buyer.to_dict(), "growth": growth.to_dict(), "totals": totals.duplicate(), "now": now,
+		"treasury": treasury, "income_time": _income_time if _income_time > -INF else now}
 
 
 func load_dict(d: Dictionary) -> void:
@@ -361,6 +413,8 @@ func load_dict(d: Dictionary) -> void:
 	for k: String in tot:
 		totals[k] = int(tot[k])
 	now = float(d.get("now", now))
+	treasury = int(d.get("treasury", treasury)) # older saves: a fresh treasury
+	_income_time = float(d.get("income_time", now))
 
 
 # --- Internals -----------------------------------------------------------------
@@ -382,12 +436,18 @@ func _settle(fills: Array[Dictionary], taker: MarketOrder, inv: Inventory, at: f
 		totals["volume"] += value
 		var seller: Wallet = accounts.get(s.owner)
 		var buyer_wallet: Wallet = accounts.get(b.owner)
+		if b.owner == CITY:
+			treasury -= value
+			totals["city_paid"] += value
+		if s.owner == CITY: # the city shop
+			fund(value - tax_for(value))
+		if seller or s.owner == CITY:
+			var tax := tax_for(value)
+			totals["taxes"] += tax
+			fund(tax)
 		if seller:
 			var tax := tax_for(value)
 			seller.add(value - tax)
-			totals["taxes"] += tax
-			if b.owner == CITY:
-				totals["city_paid"] += value
 			if s == taker:
 				res["earned"] += value - tax
 				res["sold"] += n
@@ -433,6 +493,7 @@ func _deliver(owner: StringName, item: StringName, n: int, inv: Inventory) -> vo
 func _burn_fee(wallet: Wallet, fee: int) -> void:
 	wallet.pay(fee)
 	totals["fees"] += fee
+	fund(fee)
 
 
 func _claims_of(owner: StringName) -> Dictionary:

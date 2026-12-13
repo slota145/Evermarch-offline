@@ -148,6 +148,7 @@ static func economy_summary(w: WorldState) -> String:
 		p["gathered"], p["crafted"], p["tools_broken"], p["upkeep"], p["wages"]])
 	for m: CityMarket in w.markets.values():
 		var t := m.totals
-		lines.append("Rynek %s: transakcje %d · obrót %d · miasto zapłaciło +%d · opłaty −%d · podatki −%d" % [
-			m.city.id, t["trades"], t["volume"], t["city_paid"], t["fees"], t["taxes"]])
+		lines.append("Rynek %s: transakcje %d · obrót %d · miasto zapłaciło +%d · opłaty −%d · podatki −%d · skarbiec %d (%d%%, wpływy %d)" % [
+			m.city.id, t["trades"], t["volume"], t["city_paid"], t["fees"], t["taxes"],
+			m.treasury, roundi(m.treasury_fill() * 100.0), t.get("treasury_in", 0)])
 	return "\n".join(lines)

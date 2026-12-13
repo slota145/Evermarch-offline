@@ -10,7 +10,7 @@
  "gather_max_reach": 1500.0,
  "trip_detour": 1.25,
  "luxury_threshold": 4000,
- "luxury_rate_per_day": 0.05,
+ "luxury_rate_per_day": 0.15,
  "online_hours_min": 1.5,
  "online_hours_max": 3.5,
  "offline_hours_min": 2.0,

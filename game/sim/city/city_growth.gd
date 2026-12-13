@@ -337,6 +337,9 @@ func step(m: CityMarket, t: float) -> void:
 			continue
 		_update_price(m, id)
 		var amount := mini(left, maxi(1, ceili(p["cost"][id] * order_share)))
+		amount = mini(amount, maxi(0, m.treasury) / maxi(1, price(id))) # paid by the treasury (D-369)
+		if amount <= 0:
+			continue
 		var o := MarketOrder.create(MarketOrder.OrderSide.BUY, id, price(id), amount, CityMarket.CITY, t, STEP_SECONDS * 2.0)
 		var fills := m.book.submit(o, true)
 		m._settle(fills, o, null, t)

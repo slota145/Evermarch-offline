@@ -397,6 +397,9 @@ func _advance(a: Agent, t: float) -> void:
 			end_fight(a, t, false)
 		&"work":
 			var wage := roundi(_f("odd_job_wage_per_hour", 120.0) * (a.task_amount / 3600.0))
+			var home: CityMarket = _markets.get(a.city)
+			if home: # the city pays the odd jobs from its treasury (D-369)
+				wage = home.spend(wage)
 			a.wallet.add(wage)
 			totals["wages"] += wage
 			a.add_log(t, "odd job +%d" % wage)
@@ -1129,6 +1132,9 @@ func _pay_upkeep(a: Agent, t: float) -> void:
 	var cost := mini(a.wallet.silver, roundi((_f("upkeep_per_day", 80.0) + luxury) * days))
 	a.wallet.pay(cost)
 	totals["upkeep"] += cost
+	var home: CityMarket = _markets.get(a.city)
+	if home: # upkeep (food, rent, luxury) is spent in town and taxed into the treasury
+		home.fund(roundi(cost * _f("upkeep_to_treasury", 1.0)))
 
 
 func _items_in_bag(a: Agent) -> Array[StringName]:

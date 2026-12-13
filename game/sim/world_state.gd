@@ -640,6 +640,7 @@ func deliver_to_project(item: StringName, amount: int) -> Dictionary:
 	var unit := m.growth.price(item)
 	player_inventory.remove(item, n)
 	player_wallet.add(unit * n)
+	m.treasury -= unit * n # the city pays (D-369)
 	m.growth.deliver(item, n)
 	return {"error": "", "delivered": n, "silver": unit * n}
 

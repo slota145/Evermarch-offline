@@ -46,6 +46,12 @@
   "player_order_hours": 24,
   "history_bucket_seconds": 600,
   "history_buckets": 48,
+  "treasury": {
+   "start_days": 3.0,
+   "comfort_days": 1.0,
+   "income_days": 0.02,
+   "empty_price": 0.6
+  },
   "npc": {
    "step_seconds": 20,
    "orders_per_step": 6,

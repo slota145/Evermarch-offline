@@ -1071,6 +1071,7 @@ func _register_dev_commands() -> void:
 	DevConsole.register("agent", _cmd_agent, "Inspect a simulated player", "<id>")
 	DevConsole.register("tpagent", _cmd_tpagent, "Teleport next to a simulated player", "<id>")
 	DevConsole.register("econ", _cmd_econ, "Economy totals")
+	DevConsole.register("treasury", _cmd_treasury, "City treasuries; add silver to one (negative = take)", "[city amount]")
 	DevConsole.register("agentsim", _cmd_agentsim, "Simulated players on/off", "[on|off]")
 	DevConsole.register("agentviews", _cmd_agentviews, "Show simulated players in the world on/off", "[on|off]")
 	DevConsole.register("agentpanel", _cmd_agentpanel, "Open the simulated players panel")
@@ -1349,6 +1350,17 @@ func _cmd_tpagent(args: PackedStringArray) -> String:
 
 func _cmd_econ(_args: PackedStringArray) -> String:
 	return AgentPanel.economy_summary(world)
+
+
+func _cmd_treasury(args: PackedStringArray) -> String:
+	if args.size() >= 2 and world.markets.has(StringName(args[0])) and args[1].is_valid_int():
+		var m: CityMarket = world.markets[StringName(args[0])]
+		m.treasury += args[1].to_int()
+	var lines: Array[String] = []
+	for id in GameData.sorted_ids(world.markets.keys()):
+		var m: CityMarket = world.markets[id]
+		lines.append("%s: %d (%d%% of a day of demand, skup ×%.2f)" % [id, m.treasury, roundi(m.treasury_fill() * 100.0), m.buyer.treasury_mult(m)])
+	return "\n".join(lines)
 
 
 func _cmd_agentsim(args: PackedStringArray) -> String:

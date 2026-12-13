@@ -54,11 +54,10 @@ wystawia jako zlecenie (kupno po 1,25× / sprzedaż po 0,8×).
 
 Wnioski:
 1. **Rynek jest płytki od ręki** (ok. 100–200 sztuk T2 w godzinę), ale **bez dna w ciągu doby**: zlecenie na 400–600
-   sztuk wypełnia się w dzień, bo boty (FakeTraders) dosypują towar i zlecenia bez końca.
+   sztuk wypełnia się w dzień, bo symulowani gracze stale wystawiają nowy towar (boty rynkowe FakeTraders są wyłączone).
 2. **Wpływ gracza jest mały i krótki:** najwyżej +32% / −16% na kilka godzin, po dobie ceny wracają do normy;
    na sąsiednie miasto i na półprodukty wpływu nie ma. Spekulacja (wykup i czekanie na wzrost) się nie opłaca,
-   monopolu zrobić się nie da. Powód: cena botów co krok wraca do bazowej (2%), a wpływ transakcji gracza jest
-   obcięty do ±25% na jedno wypełnienie.
+   monopolu zrobić się nie da. Powód: wielu symulowanych graczy szybko odpowiada na wyższą cenę.
 3. Zrzut kosztuje gracza ok. 20–25% wartości (sprzedaż poniżej ceny + podatek), wykup ok. +20%.
 
 ## 3. Po D-368 (2026-12-13): zbieracze według biomów, raport z mapą
@@ -81,3 +80,19 @@ Raport liczy teraz świat z wygenerowaną mapą, tak jak gra (wcześniej bez map
 - Wpływ gracza na ceny jak wcześniej (zgodnie z decyzją autora): kilka do kilkunastu procent, a zmiany kupców
   między miastami dokładają szumu.
 - Bez zmian: inflacja (srebro agentów 47 mln po 30 dniach), tanie surowce, brak skóry T1. Następny krok: skarbiec miasta.
+
+## 4. Po D-369 (2026-12-13): skarbiec miasta
+
+| dzień | srebro agentów | skarbce | razem | miasta zapłaciły (narastająco) |
+|---|---|---|---|---|
+| 1  | 3,0 mln  | 25,6 mln | 28,6 mln | 3,5 mln |
+| 10 | 18,5 mln | 12,1 mln | 30,6 mln | 40,5 mln |
+| 20 | 21,6 mln | 11,2 mln | 32,8 mln | 90,7 mln |
+| 30 | 20,6 mln | 14,3 mln | 34,9 mln | 135,6 mln |
+
+- **Inflacja zatrzymana:** srebro agentów stoi od ok. 15. dnia; razem przybywa ok. 0,2 mln dziennie (dopływ do skarbców + łupy).
+- Skarbce Dawnhold, Frostpeak, Stonewatch i Sunreach skupują po pełnej cenie; Mirefen (0,88×) i Thornwood (0,80×) są niżej.
+- Pierwsza próba (podatek od luksusu 5%, skarbiec na 1,5 dnia) opróżniała skarbce: miasta skupowały po 0,6–0,74×,
+  a sztabki spadły do 0,3–0,5× ceny bazowej.
+- Bez zmian zostają: tanie surowce (zwłaszcza wyższe tiery), brak skóry T1 (2,7–3,9×), nadmiar włókna (0,14–0,35×),
+  biedni narzędziowcy, alchemicy i rozbójnicy. To następny krok.

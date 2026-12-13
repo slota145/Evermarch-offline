@@ -294,7 +294,7 @@ Ustalenia autora z 2026-12-12 (D-356…D-358, D-360…D-362). Kroki, każdy osob
     oraz wpływ gracza (wykup i zrzut dużych ilości). Narzędzie `tools/econ_report.sh`, wyniki w `docs/ECONOMY_REPORT.md`
   - [ ] **Poprawki ekonomii po raporcie** (ankieta: D-368):
     - [x] biomy w zbieraniu poza ekranem: wyprawy do prawdziwych węzłów, zbieracze tego, co rośnie przy mieście
-    - [ ] skarbiec miasta: skup płacony z podatków, opłat i utrzymania zamiast dodruku srebra
+    - [x] skarbiec miasta: skup płacony z podatków, opłat i utrzymania zamiast dodruku srebra (D-369)
     - [ ] ceny surowców (tanie surowce, półprodukty na suficie skupu, brak skóry T1): po skarbcu nowy raport
     - wpływ gracza na rynek: zostaje jak jest (autor)
   - [ ] **Wybór startu**: gracz przy tworzeniu postaci wybiera miasto (a więc biom i dostępne surowce), w którym zaczyna

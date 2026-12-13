@@ -1,8 +1,8 @@
 class_name CityBuyer
 extends RefCounted
 ## The city's own demand (data: cities.json demand_per_day). Keeps one buy order
-## per demanded item on its market. Silver it pays is created and goods it buys
-## are consumed: the main source of money and sink of goods until cities grow (M9).
+## per demanded item on its market. It pays from the city treasury (D-369) and the
+## goods it buys are consumed: the main buyer of refined goods.
 ## The price adapts: unmet demand raises it, quick fills lower it.
 ## Also runs the city shop (cities.json "shop"): a standing sell order of basic
 ## goods at a high fixed price, so the economy never runs out of starter tools.
@@ -81,7 +81,11 @@ func step(m: CityMarket, t: float, slice: int = -1) -> void:
 		var amount := floori(wanted[id])
 		if amount <= 0:
 			continue
-		var price := maxi(1, roundi(_city.base_price(_data.item(id)) * ratio[id]))
+		# The treasury pays (D-369): a low treasury buys cheaper, an empty one stops.
+		var price := maxi(1, roundi(_city.base_price(_data.item(id)) * ratio[id] * treasury_mult(m)))
+		amount = mini(amount, floori(_budget(m) / price))
+		if amount <= 0:
+			continue
 		var o := MarketOrder.create(MarketOrder.OrderSide.BUY, id, price, amount, CityMarket.CITY, t, STEP_SECONDS * 2.0)
 		var fills := m.book.submit(o, true)
 		m._settle(fills, o, null, t)
@@ -89,6 +93,21 @@ func step(m: CityMarket, t: float, slice: int = -1) -> void:
 			_orders[id] = o
 		else:
 			wanted[id] = maxf(0.0, wanted[id] - amount)
+
+
+## Price multiplier from the treasury: 1 when it holds `comfort_days` of demand,
+## down to `empty_price` when it is empty.
+func treasury_mult(m: CityMarket) -> float:
+	var low := m._treasury_rule("empty_price", 0.6)
+	return lerpf(low, 1.0, m.treasury_fill())
+
+
+## Treasury silver not yet promised to the city's open buy orders.
+func _budget(m: CityMarket) -> float:
+	var held := 0
+	for o: MarketOrder in _orders.values():
+		held += o.price * o.amount
+	return maxf(0.0, m.treasury - held)
 
 
 func _restock_shop(m: CityMarket, t: float) -> void:
