@@ -281,3 +281,11 @@ func test_body_skill_follows_caster_who_moves_while_casting() -> void:
 	var origin: Vector3 = hits[0]["origin"]
 	assert_true(origin.distance_to(Vector3(far.x, 0, far.z)) > 5.0, "swing leaves from the new position")
 	assert_true((hits[0]["targets"] as Array).has(wolf.id), "and hits the wolf")
+
+
+## D-383: cloth comes only from the loom; humanoids drop coins.
+func test_no_enemy_drops_cloth() -> void:
+	for id: StringName in gd.monsters:
+		for l: Dictionary in gd.monsters[id].loot:
+			assert_true(String(l["item"]) != "cloth", "%s drops cloth" % id)
+	assert_true(gd.monsters[&"bandit"].silver_max > 0, "bandits still carry coins")

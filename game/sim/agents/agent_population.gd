@@ -1960,16 +1960,18 @@ func _patrol(a: Agent, t: float) -> void:
 func _start_hunt_trip(a: Agent, t: float, camp_index: int) -> void:
 	var camp: Dictionary = _camps(a.city)[camp_index]
 	var def: MonsterDef = data.monsters.get(camp["monster"])
-	if def == null or def.loot.is_empty():
+	if def == null or (def.loot.is_empty() and def.silver_max <= 0):
 		_set_task(a, &"wait", t, _f("wait_seconds", 240.0))
 		return
 	var kills := maxi(1, roundi(rng.randi_range(int(_hf("trip_kills_min", 2)), int(_hf("trip_kills_max", 7))) * _kill_rate(def)))
-	var l: Dictionary = def.loot[0]
-	var item := StringName("%s_t%d" % [l["item"], camp["tier"]])
+	# Humanoids drop only coins (no cloth since D-383).
+	var l: Dictionary = def.loot[0] if not def.loot.is_empty() else {}
+	var item := StringName("%s_t%d" % [l["item"], camp["tier"]]) if not l.is_empty() else &""
 	var count := 0
-	for k in kills:
-		count += rng.randi_range(int(l.get("min", 1)), int(l.get("max", 1)))
-	count = mini(count, _free_units(a, item))
+	if not l.is_empty():
+		for k in kills:
+			count += rng.randi_range(int(l.get("min", 1)), int(l.get("max", 1)))
+		count = mini(count, _free_units(a, item))
 	if bool(l.get("skin", false)): # hides need a skinning knife of the camp's tier
 		if Skinning.best_knife(a.inventory, _knife_type(), int(camp["tier"])) == null:
 			count = 0

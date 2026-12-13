@@ -2336,13 +2336,7 @@
    "respawn": 120,
    "shape": "bandit",
    "color": "8c3b3b",
-   "loot": [
-    {
-     "item": "cloth",
-     "min": 1,
-     "max": 2
-    }
-   ],
+   "loot": [],
    "silver": [
     15,
     45
@@ -2363,13 +2357,7 @@
    "respawn": 90,
    "shape": "goblin",
    "color": "9da44c",
-   "loot": [
-    {
-     "item": "cloth",
-     "min": 1,
-     "max": 1
-    }
-   ],
+   "loot": [],
    "silver": [
     5,
     25
@@ -2450,13 +2438,7 @@
    "respawn": 160,
    "shape": "bandit",
    "color": "5a2a2a",
-   "loot": [
-    {
-     "item": "cloth",
-     "min": 1,
-     "max": 3
-    }
-   ],
+   "loot": [],
    "silver": [
     40,
     120

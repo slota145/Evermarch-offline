@@ -261,3 +261,8 @@ zamiast 15; widoczny: 4–12 zabitych zwierząt na wyprawę zamiast 2–7. Po 30
 - Pierwsza próba (7 s na skórę T1) obniżyła głównie T2; T1 zeszła dopiero przy 5 s.
 - Skóra surowa T2 jest teraz tania (0,5–0,9×); jeśli to zostanie, można zwolnić łowy T2 z 7 s do ok. 9 s.
 - Włókno dalej tanie (0,2–0,5× w T2): tkanina przychodzi też z bandytów.
+
+## 12. Tkanina tylko z krosna (D-383, 2026-12-13)
+
+Przeciwnicy nie upuszczają tkaniny. Po 30 dniach: włókno T1 0,43–0,89×, T2 0,37–0,70× (wcześniej 0,17–0,50×), tkanina T1–T2
+0,83–1,54×. Srebro wszystkich 94 mln, transakcji 515 tys.
