@@ -65,7 +65,7 @@ func step(m: CityMarket, t: float, slice: int = -1) -> void:
 		i += 1
 		if slice >= 0 and i % SLICES != slice:
 			continue
-		var daily := _city.demand_per_day[id]
+		var daily := _city.demand_per_day[id] * m.demand_mult
 		var prev: MarketOrder = _orders.get(id)
 		var bought := 0
 		if prev:

@@ -34,6 +34,8 @@ var nodes: Dictionary[String, ResourceNodeState] = {}
 var player_wallet: Wallet
 var markets: Dictionary[StringName, CityMarket] = {}
 var population: AgentPopulation
+## Players of "other sessions": never in the 3D world, trade on the markets (D-375).
+var virtual: VirtualPopulation
 ## City contracts on the notice boards (M10c).
 var contracts: ContractBoard
 ## The player's crafting in progress (M10d): {recipe, station, city, left, done, batch, next_at} or {}.
@@ -126,6 +128,7 @@ func _create_markets() -> void:
 		markets[id].growth.station_upgraded.connect(func(st: StringName, lvl: int) -> void: station_upgraded.emit(id, st, lvl))
 	population = AgentPopulation.new(data, nodes, markets, seed_value)
 	population.player_wallet = player_wallet
+	virtual = VirtualPopulation.new(data, population, markets, seed_value)
 	contracts = ContractBoard.new(data, markets, seed_value)
 	contracts.resident_name = _resident_name
 	zones = ZoneMap.new(data)
@@ -163,6 +166,7 @@ func generate_world() -> void:
 	# Fresh population: gatherers settle where their resource grows (a loaded save
 	# replaces the agents right after this anyway).
 	population.fit_professions_to_map()
+	virtual.populate(econ_time) # groups follow the biomes too
 
 
 ## Hands the map and the wild camps to the systems that move units around.
@@ -815,6 +819,7 @@ func update(now: float) -> void:
 		for m: CityMarket in markets.values():
 			m.update(t)
 		population.update(t, detailed)
+		virtual.update(t)
 	contracts.update(now)
 	Perf.add("sim: gospodarka i agenci", p1)
 	econ_time = maxf(econ_time, now)
@@ -920,6 +925,7 @@ func _warm_up(at: float) -> void:
 		m.growth.next_step = start
 		m.now = start
 	population.populate(start)
+	virtual.populate(start)
 	econ_time = start
 	update(at)
 
@@ -952,6 +958,7 @@ func to_dict() -> Dictionary:
 		"nodes": node_states,
 		"markets": market_states,
 		"agents": population.to_dict(),
+		"virtual": virtual.to_dict(),
 		"contracts": contracts.to_dict(),
 		"econ_time": econ_time,
 		"world": {"pk_mode": String(pk_mode)},
@@ -1028,6 +1035,7 @@ func apply_dict(d: Dictionary) -> void:
 	else:
 		population.load_dict(saved_agents)
 		econ_time = float(d.get("econ_time", sim_time))
+		virtual.load_dict(d.get("virtual", {}), econ_time)
 		population.ensure_professions(econ_time)
 	var saved_nodes: Dictionary = d.get("nodes", {})
 	for uid: String in nodes:

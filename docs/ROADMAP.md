@@ -309,6 +309,9 @@ Ustalenia autora z 2026-12-12 (D-356…D-358, D-360…D-362). Kroki, każdy osob
     - [x] rynek narzędzi, T5–T6, zalegający towar (D-372)
     - [ ] zostało: włókno tanie w Dawnhold, Mirefen i Thornwood (tkanina z bandytów), biedni alchemicy
     - wpływ gracza na rynek: zostaje jak jest (autor)
+  - [ ] **Wirtualni gracze „innych sesji”** (ankieta: D-375):
+    - [x] grupy zbieraczy, myśliwych i rzemieślników w każdym mieście, handel przez księgi zleceń, zmiana zawodu
+    - [ ] wirtualni kupcy między miastami, wirtualni poszukiwacze przygód (popyt na broń, zbroje, mikstury)
   - [ ] **Wybór startu**: gracz przy tworzeniu postaci wybiera miasto (a więc biom i dostępne surowce), w którym zaczyna
 
 ## M9a: Nowe bronie ✅

@@ -1073,6 +1073,7 @@ func _register_dev_commands() -> void:
 	DevConsole.register("tpagent", _cmd_tpagent, "Teleport next to a simulated player", "<id>")
 	DevConsole.register("econ", _cmd_econ, "Economy totals")
 	DevConsole.register("treasury", _cmd_treasury, "City treasuries; add silver to one (negative = take)", "[city amount]")
+	DevConsole.register("virtual", _cmd_virtual, "Virtual players (other sessions) of a city, or on/off", "[city|on|off]")
 	DevConsole.register("agentsim", _cmd_agentsim, "Simulated players on/off", "[on|off]")
 	DevConsole.register("agentviews", _cmd_agentviews, "Show simulated players in the world on/off", "[on|off]")
 	DevConsole.register("agentpanel", _cmd_agentpanel, "Open the simulated players panel")
@@ -1361,6 +1362,20 @@ func _cmd_treasury(args: PackedStringArray) -> String:
 	for id in GameData.sorted_ids(world.markets.keys()):
 		var m: CityMarket = world.markets[id]
 		lines.append("%s: %d (%d%% of a day of demand, skup ×%.2f)" % [id, m.treasury, roundi(m.treasury_fill() * 100.0), m.buyer.treasury_mult(m)])
+	return "\n".join(lines)
+
+
+func _cmd_virtual(args: PackedStringArray) -> String:
+	var v := world.virtual
+	if not args.is_empty() and args[0] in ["on", "off"]:
+		v.enabled = args[0] == "on"
+		return "virtual players: %s" % ("on" if v.enabled else "off")
+	var city := StringName(args[0]) if not args.is_empty() else world.nearest_city(world.player_position)
+	var lines: Array[String] = ["virtual players of %s: %d (%s)" % [city, v.city_members(city), "on" if v.enabled else "off"]]
+	for g in v.groups:
+		if g.city == city:
+			lines.append("%s T%d ×%d · silver %d · %d/day each · %s" % [
+				g.profession, g.tier, g.members, g.wallet.silver, roundi(g.income), g.recipe if g.recipe != &"" else "-"])
 	return "\n".join(lines)
 
 

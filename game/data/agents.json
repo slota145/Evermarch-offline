@@ -233,6 +233,21 @@
   "leader_still_seconds": 1.5,
   "gather_burst": 2
  },
+ "virtual": {
+  "enabled": true,
+  "per_city": 100,
+  "tier_weights": [0.4, 0.27, 0.16, 0.09, 0.05, 0.03],
+  "demand_share": 0.35,
+  "treasury_days": 1.0,
+  "work_share": 0.012,
+  "units_per_trip": 60,
+  "hunt_seconds_per_hide": [15, 20, 28, 38, 50, 65],
+  "crafts_per_member_hour": 4,
+  "buy_hours": 3,
+  "stock_value_per_member": 2000,
+  "career_move_share": 0.1,
+  "skip": ["breeder"]
+ },
  "hunt": {
   "stock_cap": 200,
   "patrol_legs_min": 3,

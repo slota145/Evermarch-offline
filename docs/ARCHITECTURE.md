@@ -71,6 +71,15 @@
   D-372: `_input_cost` (rzemieślnik nie sprzedaje poniżej kosztu składników), `_unsold` (zapas w torbie i zleceniach:
   limit wartości zapasu w `_choose_recipe`, przecena łupu w `_camp_value`), `tier_shift` w `_start_agent`; `CityBuyer`
   kupuje towar o popycie poniżej 1/dzień, gdy uzbiera się sztuka.
+- **Wirtualni gracze** (D-375, `sim/agents/virtual_population.gd`, `virtual_group.gd`): gracze „innych sesji”,
+  których nie ma w świecie 3D. Grupa = miasto × zawód × tier (`VirtualGroup`: liczba członków, wspólny portfel,
+  magazyn `Inventory`, narzędzia jako liczniki). Krok co 2 h gry: zbieracze i myśliwi wytwarzają surowiec wg
+  czasu zbierania węzła i odległości (jak wyprawy agentów, `work_share`), zużywają i kupują narzędzia;
+  rzemieślnicy wybierają najbardziej opłacalną recepturę, kupują składniki, wytwarzają; wszyscy sprzedają przez
+  prawdziwą księgę zleceń (opłaty, podatki, dolne ceny jak u agentów). Raz dziennie utrzymanie do skarbca i
+  zmiana zawodu: część członków najgorzej płatnej grupy tieru przechodzi do najlepiej płatnej (z udziałem w srebrze).
+  Popyt miasta (`CityMarket.set_demand_mult`) rośnie z liczbą wirtualnych (`demand_share`). Zapis: `virtual` w zapisie
+  świata; starszy zapis dostaje nowe grupy. Ustawienia: `agents.json` → `virtual`. Dev: `virtual [miasto|on|off]`.
 - Test `test_agents::test_economy_30_days`: 30 dni gry bez ekranu (~10 s), sprawdza że rynek żyje,
   ceny i ilość srebra mają granice.
 

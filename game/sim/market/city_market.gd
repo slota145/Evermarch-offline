@@ -48,6 +48,8 @@ var totals: Dictionary = {"trades": 0, "volume": 0, "fees": 0, "taxes": 0, "city
 var treasury: int = 0
 ## Daily value of the city's demand at base prices (sizes the treasury).
 var demand_value: float = 0.0
+## City demand multiplier (set_demand_mult).
+var demand_mult: float = 1.0
 var _income_carry: float = 0.0
 var _income_time: float = -INF
 
@@ -78,10 +80,18 @@ func _init(city_def: CityDef, game_data: GameData, wallet: Wallet, world_seed: i
 	growth = CityGrowth.new(city_def, game_data)
 	growth.completed.connect(func(_p: StringName) -> void: apply_growth())
 	apply_growth()
-	for id: StringName in city_def.demand_per_day:
-		if game_data.items.has(id):
-			demand_value += city_def.demand_per_day[id] * city_def.base_price(game_data.item(id))
+	set_demand_mult(1.0)
 	treasury = roundi(demand_value * _treasury_rule("start_days", 3.0))
+
+
+## Scales the city's own demand (CityBuyer) and the treasury's yardstick, e.g. to the
+## virtual population living in the city (D-375).
+func set_demand_mult(mult: float) -> void:
+	demand_mult = maxf(0.0, mult)
+	demand_value = 0.0
+	for id: StringName in city.demand_per_day:
+		if data.items.has(id):
+			demand_value += city.demand_per_day[id] * demand_mult * city.base_price(data.item(id))
 
 
 ## Fees follow the city's buildings (a warehouse lowers them).
