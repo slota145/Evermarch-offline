@@ -1541,6 +1541,18 @@ HORSE_COATS = {
 }
 
 
+HORSE_CREST = [[150, 244, 4], [165, 250, 10], [200, 266, 18], [240, 289, 20], [280, 312, 16], [312, 330, 3]]
+
+
+def _crest_line(px):
+    """Height (sheet py) of the top of the horse's neck at px, from the crest's hand line."""
+    pts = HORSE_CREST
+    for (x0, y0, _), (x1, y1, _) in zip(pts, pts[1:]):
+        if x0 <= px <= x1:
+            return y0 + (y1 - y0) * (px - x0) / (x1 - x0)
+    return pts[0][1] if px < pts[0][0] else pts[-1][1]
+
+
 def horse_spec(pal=None):
     """The riding horse (D-373): the bay coat by default; tiers change the coat (HORSE_COATS) and the tack in the game."""
     def fur(b, pal):
@@ -1550,6 +1562,8 @@ def horse_spec(pal=None):
                 return pal["nose"]  # dark muzzle
             if 100 < px < 118 and 250 < py < 278 and abs(c.x) < 0.03 and n.y < -0.3:
                 return pal["white"]  # the star on the forehead
+            if 150 < px < 318 and n.z > 0.2 and py < _crest_line(px) + 22:
+                return pal["mane"] if b.rng.random() < 0.6 else pal["mane2"]  # the mane's roots cover the top of the neck
             if n.z < -0.45 and px > 250:
                 return pal["shade"]  # belly
             if n.z > 0.5 and 330 < px < 560:
@@ -1601,7 +1615,7 @@ def horse_spec(pal=None):
         nose=dict(r=9, h=3, color="nose", at=(-2, 0), normal=(0, -1, 0.15)),
         tail=dict(rows=[[560, 354, 10, 10, 10, ""], [582, 382, 14, 16, 16, "tb"], [596, 425, 17, 20, 20, "tb"], [604, 475, 18, 21, 21, "tb"],
                         [608, 530, 16, 19, 19, "tb"], [614, 580, 11, 12, 12, "tb"], [622, 608, 3, 4, 4, ""]], color=lambda b, pal: (lambda c, n: pal["mane"] if b.rng.random() < 0.7 else pal["mane2"])),
-        crest=dict(under=[[165, 250, 4], [200, 266, 18], [240, 289, 20], [280, 312, 16], [312, 330, 3]], width=18, colors=("mane", "mane2"), beside=(12,)),
+        crest=dict(under=HORSE_CREST, width=26, colors=("mane", "mane2"), beside=(14,)),
         ear=dict(base=(152, 240, 22), tip=(137, 203, 30), facing=(0.2, -0.95, 0.1), width=14, depth=7,
                  colors={"back": "body2", "rim": "shade", "inside": "ear_in", "tip": "body2"}),
         zones={"main": ["body", "body", "body2"], "light": "light", "warm": "top", "shade": "shade", "dark": "black"},

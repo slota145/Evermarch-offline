@@ -328,6 +328,8 @@ lamówka to pasek `lip` wzdłuż brzegu, nie kolor brzegowych ścian – duże t
 zwisające sukno jako prostokątne panele (`_panel`), siodło jako bryła z łukowym przekrojem (skorupa podniesiona
 funkcją robiła „rogi”). Maści: ta sama siatka zbudowana drugi raz inną paletą i przepisane kolory (topologia
 identyczna, bo losowanie nie zależy od palety). Arkusz rzędu: `--tack <png>`.
+Grzywa z góry: samo ostrze `crest` to z kamery cienka kreska, a grzbiet szyi wychodzi „łysy” (autor wypatrzył
+w widoku z góry). Grzbiet szyi pod grzywą maluj kolorem grzywy (`_crest_line`), ostrze szerokie (26 px).
 
 ## 6. Po wszystkim
 
