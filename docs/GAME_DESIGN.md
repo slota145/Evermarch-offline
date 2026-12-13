@@ -62,7 +62,7 @@ rzadkie surowce (kryształy, esencje) z lochów i stref ryzyka.
 7. **Utrzymanie**: naprawy ekwipunku, paliwo do warsztatów, podatki/czynsze, jedzenie (buffy).
 
 ### Ujścia srebra
-Srebro też musi znikać, inaczej ceny rosną bez końca. Dziś (D-378): opłata za warsztat (5% wartości produktu),
+Srebro też musi znikać, inaczej ceny rosną bez końca. Dziś (D-379): opłata za warsztat (5% wartości produktu),
 ćwierć podatku od sprzedaży, nadwyżka skarbców miast. Główne ujścia docelowo: **instancjonowane siedziby gracza
 i gildii** z rozbudową i mechanikami, **budowa okrętów**, **kolonizacja drugiego kontynentu** (bogatego w surowce
 i niebezpiecznego), luksusy i prestiż.

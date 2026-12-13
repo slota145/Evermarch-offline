@@ -224,7 +224,7 @@ Monety z przygód 98 mln w 30 dni, zużyty sprzęt 24,6 tys. sztuk.
   (np. naprawy sprzętu lub opłaty za wejście do lochów).
 - Narzędziowcy i płatnerze wciąż dość biedni (widoczni ok. 2–10 tys. srebra); deski T1–T3 tanie w Dawnhold i Thornwood.
 
-## 10. Odpływ srebra (D-378, 2026-12-13)
+## 10. Odpływ srebra (D-379, 2026-12-13)
 
 Opłata za warsztat 5% wartości produktu, ćwierć podatku od sprzedaży znika, nadwyżka skarbca ponad 3 dni popytu ubywa
 (ok. 26% dziennie). Po 30 dniach: transakcji 574 tys., srebro wszystkich 101 mln (bez odpływu 132 mln), z gry zniknęło

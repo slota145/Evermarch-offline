@@ -201,8 +201,11 @@ class Tack:
 
     def top_z(self, y):
         """Height of the back at y (the middle line)."""
-        near = [p.z for i, p in enumerate(self.co) if abs(p.y - y) < 0.05 and abs(p.x) < 0.06 and self.main[i] in ("root", "spine", "chest")]
-        return max(near)
+        for reach, wide in ((0.05, 0.06), (0.08, 0.12), (0.12, 0.2)):  # sparse rings (the ox): look further along and aside
+            near = [p.z for i, p in enumerate(self.co) if abs(p.y - y) < reach and abs(p.x) < wide and self.main[i] in ("root", "spine", "chest")]
+            if near:
+                return max(near)
+        raise ValueError("no back at y=%.2f" % y)
 
     def finish(self, name, material, arm):
         bm = self.bm

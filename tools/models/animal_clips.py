@@ -803,17 +803,25 @@ HORSE["buck"] = dict(length=0.9, keys={
     "hind_foot": [(0.0, (0, 0, 0)), (0.15, (-20, 0, 0)), (0.35, (-30, 0, 0)), (0.55, (-10, 0, 0)), (1.0, (0, 0, 0))],
 })
 
-CLIPS = {"hare": HARE, "deer": DEER, "boar": BOAR, "wolf": WOLF, "bear": BEAR, "wisent": WISENT, "horse": HORSE}
+# Pack ox (mount, D-378): hoofed legs of three parts like the horse's, so its clips start from the horse's
+# (the wisent's charge folds the short legs up under the body); a heavier body bounces less.
+OX = {name: copy.deepcopy(HORSE[name]) for name in HORSE}
+for _name, _bone, _factor in (("run", "spine", 0.7), ("run", "chest", 0.7), ("buck", "neck", 0.55), ("buck", "root", 0.7),
+                              ("run", "front_lower", 0.7), ("run", "front_foot", 0.6), ("run", "hind_foot", 0.6),
+                              ("idle", "neck", 0.4), ("hit", "neck", 0.4), ("graze", "neck", 0.45), ("graze", "chest", 0.8)):  # a short thick neck
+    OX[_name]["keys"][_bone] = [(t, tuple(v * _factor for v in r)) for t, r in OX[_name]["keys"][_bone]]
+
+CLIPS = {"hare": HARE, "deer": DEER, "boar": BOAR, "wolf": WOLF, "bear": BEAR, "wisent": WISENT, "horse": HORSE, "ox": OX}
 
 # Which way the leg joints bend in life: a pitch of the bone below the joint that bends it a little the natural
 # way (animal_rig.BEND). A paw (hare) and a hoofed leg (deer) differ: see the notes above each animal.
 # Extra blur passes of the chest / neck / head weights (animal_rig.soften) for a short thick neck.
-SOFT_NECK = {"boar": 14, "wolf": 6, "wisent": 10}
+SOFT_NECK = {"boar": 14, "wolf": 6, "wisent": 10, "ox": 12}
 
 # The same for the wrist / ankle of thick legs: passes for each (upper, lower) pair.
-SOFT_LEGS = {"bear": 5, "wisent": 3}
+SOFT_LEGS = {"bear": 5, "wisent": 3, "ox": 3}
 
-HOOFED = {"deer", "boar", "horse"}
+HOOFED = {"deer", "boar", "horse", "ox"}
 SOLE_WALKERS = {"bear"}  # the paw lies forward at rest and folds back when carried: the wrist / ankle bends both ways  # a hoof stands tipped forward and folds back: its joint bends both ways
 # Animals whose hoof or paw reaches past the end of its bone: the stance pins the front end of the sole (animal_rig.soles).
 SOLE_PIN = {"bear": 0.03, "wisent": 0.012}  # how low a vertex must lie to count as the sole (m)
@@ -826,6 +834,7 @@ BEND = {
     "wisent": {"front_lower": -25, "hind_lower": 20},
     "deer": {"front_lower": -25, "front_foot": -20, "hind_lower": 20, "hind_foot": -20},
     "horse": {"front_lower": -25, "front_foot": -20, "hind_lower": 20, "hind_foot": -20},
+    "ox": {"front_lower": -25, "front_foot": -20, "hind_lower": 20, "hind_foot": -20},
 }
 
 # What animal_check.py holds the clips against (the rest it measures without asking). flight: share of the
@@ -858,6 +867,10 @@ EXPECT = {
     "horse": {
         "walk": dict(flight=(0.0, 0.3), stride=(0.6, 1.2)),
         "run": dict(flight=(0.2, 0.6), hind_reach=0.93, hind_lean=30, front_lean=25, stride=(1.4, 2.6)),
+    },
+    "ox": {
+        "walk": dict(flight=(0.0, 0.3), stride=(0.35, 0.9)),
+        "run": dict(flight=(0.15, 0.55), hind_reach=0.93, hind_lean=22, front_lean=20, stride=(0.9, 1.7)),
     },
     "deer": {
         # A trot: two short moments in the air a cycle, about a body length covered.

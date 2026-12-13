@@ -552,7 +552,7 @@ func workshop_return(station: StringName) -> float:
 
 ## Starts crafting `times` batches of a recipe at its station (one batch per recipe
 ## time x the workshop's multiplier). Returns "" or an error key.
-## Silver the local station charges for one batch of a recipe (D-378).
+## Silver the local station charges for one batch of a recipe (D-379).
 func station_fee(recipe_id: StringName, times: int = 1) -> int:
 	var m: CityMarket = markets.get(nearest_city(player_position))
 	return m.station_fee_for(data.recipes.get(recipe_id), times) if m else 0

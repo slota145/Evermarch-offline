@@ -56,9 +56,9 @@ var _income_time: float = -INF
 
 var setup_fee: float = 0.015
 var sales_tax: float = 0.04
-## Share of the sales tax that leaves the game instead of filling the treasury (D-378).
+## Share of the sales tax that leaves the game instead of filling the treasury (D-379).
 var tax_burn_share: float = 0.0
-## Station usage fee: share of the base value of what is crafted; burned (D-378).
+## Station usage fee: share of the base value of what is crafted; burned (D-379).
 var station_fee: float = 0.0
 var player_order_life: float = 86400.0
 var _bucket_seconds: float = 600.0
@@ -156,7 +156,7 @@ func burn(silver: int) -> void:
 
 
 ## Usage fee of `times` batches of a recipe at this city's station: a share of the
-## base value of the outputs (D-378).
+## base value of the outputs (D-379).
 func station_fee_for(r: RecipeDef, times: int = 1) -> int:
 	if r == null or times <= 0 or station_fee <= 0.0:
 		return 0
@@ -210,7 +210,7 @@ func _add_income(t: float) -> void:
 	_income_carry += demand_value * _treasury_rule("income_days", 0.02) * days
 	_income_time = t
 	# Silver above `cap_days` of demand slowly leaves the game (the city spends it on
-	# guards, walls, feasts...): a thermostat for the money supply (D-378).
+	# guards, walls, feasts...): a thermostat for the money supply (D-379).
 	var cap_days := _treasury_rule("cap_days", -1.0)
 	var cap := demand_value * cap_days
 	if cap_days >= 0.0 and treasury > cap:

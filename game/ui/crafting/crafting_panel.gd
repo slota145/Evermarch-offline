@@ -15,7 +15,7 @@ var repair_cost: Callable
 ## workshop level); set by the world: func(station) -> float.
 var return_rate: Callable
 var time_mult: Callable
-## (recipe id) -> silver the station charges per batch (D-378).
+## (recipe id) -> silver the station charges per batch (D-379).
 var station_fee: Callable
 ## () -> the player's silver.
 var silver: Callable

@@ -78,6 +78,7 @@ func test_monster_outfit_pieces_exist() -> void:
 func test_mount_models_have_coats_tack_and_clips() -> void:
 	var models: Dictionary = _visuals().get("mount_models", {})
 	assert_true(models.has("horse"))
+	assert_true(models.has("ox"))
 	for kind: String in models:
 		var m: Dictionary = models[kind]
 		var file := "res://assets/animals/" + str(m.get("model", ""))
