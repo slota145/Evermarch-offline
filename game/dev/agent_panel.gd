@@ -146,6 +146,11 @@ static func economy_summary(w: WorldState) -> String:
 	var p := w.population.totals
 	lines.append("Zebrano %d · wytworzono %d · zepsute narzędzia %d · utrzymanie −%d · praca dorywcza +%d" % [
 		p["gathered"], p["crafted"], p["tools_broken"], p["upkeep"], p["wages"]])
+	if not w.virtual.groups.is_empty():
+		var v := w.virtual.totals
+		lines.append("Wirtualni gracze (inne sesje): %d w %d grupach · srebro %d · wytworzyli %d · zmiany zawodu %d · utrzymanie −%d" % [
+			w.virtual.groups.reduce(func(s: int, g: VirtualGroup) -> int: return s + g.members, 0), w.virtual.groups.size(),
+			w.virtual.total_silver(), v["made"], v["moved"], v["upkeep"]])
 	for m: CityMarket in w.markets.values():
 		var t := m.totals
 		lines.append("Rynek %s: transakcje %d · obrót %d · miasto zapłaciło +%d · opłaty −%d · podatki −%d · skarbiec %d (%d%%, wpływy %d)" % [

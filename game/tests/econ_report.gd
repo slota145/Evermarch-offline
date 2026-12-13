@@ -73,8 +73,9 @@ func _economy_line(w: WorldState, d: int) -> void:
 		paid += int(m.totals["city_paid"])
 		treasury += m.treasury
 	var t := w.population.totals
-	print("day %2d: agents %d, silver %d, treasuries %d, all silver %d, trades %d, city paid %d, gathered %d, crafted %d, hauled %d, upkeep %d" % [
-		d, w.population.agents.size(), w.population.total_silver(), treasury, w.population.total_silver() + treasury, trades, paid,
+	var vs := w.virtual.total_silver()
+	print("day %2d: agents %d, silver %d, virtual silver %d, treasuries %d, all silver %d, trades %d, city paid %d, gathered %d, crafted %d, hauled %d, upkeep %d" % [
+		d, w.population.agents.size(), w.population.total_silver(), vs, treasury, w.population.total_silver() + vs + treasury, trades, paid,
 		t["gathered"], t["crafted"], t["hauled"], t["upkeep"]])
 	if int(t.get("careers", 0)) > 0:
 		print("        career changes so far: %d" % int(t["careers"]))
@@ -134,6 +135,25 @@ func _agents_table(w: WorldState) -> void:
 	for p in keys:
 		var v: Array = prof[p]
 		print("%-11s %3d  avg %7d  min %7d  max %7d" % [p, v[0], v[1] / v[0], v[2], v[3]])
+	if w.virtual.groups.is_empty():
+		return
+	var vp: Dictionary = {}
+	for g in w.virtual.groups:
+		var p := String(g.profession)
+		if not vp.has(p):
+			vp[p] = [0, 0, 0.0, 0]
+		vp[p][0] += g.members
+		vp[p][1] += g.wallet.silver
+		vp[p][2] += g.income * g.members
+		vp[p][3] += int(g.stats["made"])
+	print("\n--- virtual players by profession: members, silver per member, income per member/day, made ---")
+	var vk := vp.keys()
+	vk.sort()
+	for p in vk:
+		var v: Array = vp[p]
+		var n := maxi(1, v[0])
+		print("%-11s %4d  silver %7d  income %7d  made %8d" % [p, v[0], v[1] / n, roundi(v[2] / n), v[3]])
+	print("virtual totals: %s" % w.virtual.totals)
 
 
 func _load(save: Dictionary) -> WorldState:

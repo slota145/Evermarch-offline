@@ -173,3 +173,29 @@ Srebro symulowanych graczy ok. 23 mln (część przeszła do skarbców: 15 mln).
 - Deski T5 handlowane we wszystkich miastach; T6 wciąż prawie bez handlu (popyt miasta 2 sztuki dziennie).
 - Deski w Dawnhold wróciły do bazy, tanie są teraz w Thornwood (najwięcej drwali).
 - Zostało: włókno tanie w trzech miastach (tkanina z bandytów konkuruje z tkaczami), biedni alchemicy (ok. 460 srebra).
+
+## 8. Wirtualni gracze „innych sesji” (D-375, 2026-12-13)
+
+Na każde miasto 100 wirtualnych graczy (zbieracze, myśliwi, rzemieślnicy) w grupach miasto × zawód × tier,
+handlujących przez prawdziwe księgi zleceń; popyt miasta ×1,9. Po 30 dniach: transakcji 456 tys. (po D-372: 349 tys.),
+srebro widocznych graczy 32 mln, wirtualnych 21 mln, skarbce prawie puste (skup ×0,6). Symulacja 30 dni ok. 385 s
+(bez wirtualnych ok. 300 s).
+
+| | baza | Dawnhold | Frostpeak | Mirefen | Stonewatch | Sunreach | Thornwood |
+|---|---|---|---|---|---|---|---|
+| ruda T1 | 40 | 33 | 16 | 36 | 16 | 15 | 29 |
+| ruda T4 | 860 | 376 | 384 | 451 | 310 | 468 | -- |
+| deska T1 | 80 | 23 | 74 | 25 | 49 | 34 | 23 |
+| deska T5 | 7070 | 8852 | 12853 | 7170 | 12379 | 14553 | 12726 |
+| deska T6 | 19300 | 28874 | 28450 | 15878 | -- | 23591 | -- |
+| skóra T1 | 40 | 64 | 59 | 55 | 52 | 60 | 50 |
+| skóra wyprawiona T2 | 350 | 460 | 500 | 428 | 428 | 415 | 368 |
+| kilof T1 | 550 (sklep 1100) | 306 | 290 | 286 | 411 | 506 | 728 |
+
+- Rynek jest głębszy: T5–T6 (deski, sztabki, skóra) w handlu w większości miast, skóra i skóra wyprawiona blisko bazy.
+- Surowce (ruda, kłody, włókno) i półprodukty T1–T4 stoją na dolnych cenach: wirtualni produkują, a jedynym
+  konsumentem jest skup miasta, ograniczony skarbcem (wszystkie skarbce puste, skup po 0,6×).
+- Narzędziowcy znów biedni (widoczni średnio ok. 660 srebra): konkurencja wirtualnych narzędziowców przy tanich składnikach.
+- Próby: 150 wirtualnych na miasto z popytem ×4,8 i skarbcem zasilonym na start 3 dniami popytu dawały wyższe ceny,
+  ale 4× więcej srebra u graczy; bez zasilenia skarbce pustoszały już po 5 dniach.
+- Wniosek: brakuje wirtualnych konsumentów (poszukiwacze przygód zużywający broń, zbroje, mikstury, narzędzia).
