@@ -3,6 +3,12 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-13: Gospodarka po raporcie
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-368 | **Poprawki ekonomii po raporcie: najpierw biomy i handel, wpływ gracza bez zmian, potem skarbiec miasta.** (1) Z dala od gracza (tryb abstrakcyjny) zbieracze chodzą tam, gdzie ich surowiec naprawdę rośnie: długość wyprawy to odległość miasta od 8. najbliższego węzła tego rodzaju i tieru na mapie × 1,25 (objazdy); rodzaj dalej niż 1500 m jest dla miasta niedostępny i wyprawa bierze najwyższy niższy tier. (2) Plan zawodów jest per miasto: zbieracze surowca, który nie rośnie przy mieście (T1–T2 bliżej niż 300 m), dostają 15% zwykłej wagi, a ich udział przechodzi na lokalne surowce (liczba zbieraczy w mieście bez zmian); świeża populacja przekwalifikowuje się po wygenerowaniu mapy (narzędzie nowego zawodu, ten sam tier). Brakujące surowce dowożą kupcy. Liczby w `agents.json` (`local_reach`, `far_gatherer_weight`, `reach_rank`, `gather_max_reach`, `trip_detour`). (3) Wpływ dużego wykupu/zrzutu gracza na ceny zostaje jak jest (najwyżej ok. +30% / −15% na kilka godzin). (4) Następny krok: miasta płacą za skup z własnego skarbca zasilanego podatkami, opłatami i utrzymaniem (koniec dodruku srebra), z małym stałym dopływem. Raport: `tools/econ_report.sh` liczy teraz świat z mapą, jak gra | Raport ekonomii (`docs/ECONOMY_REPORT.md`): poza ekranem każde miasto miało każdy surowiec, więc podział na biomy (D-362) nie działał; inflacja ok. 1 mln srebra/dzień | Autor (ankieta) |
+
 ## 2026-12-11: Wozy przy drogach
 
 | # | Decyzja | Uzasadnienie | Źródło |

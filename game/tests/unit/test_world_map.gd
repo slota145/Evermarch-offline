@@ -328,3 +328,37 @@ func test_saved_node_state_survives_with_generated_world() -> void:
 	loaded.apply_dict(SaveMigrations.migrate(saved))
 	assert_eq(loaded.nodes[uid].charges, left)
 	assert_eq(loaded.wild_camps.size(), w.wild_camps.size())
+
+
+## D-368: off screen, gatherers walk to where their resource really grows, and a city's
+## gatherers are mostly of the kinds that grow nearby.
+func test_gatherers_follow_the_biomes_of_their_city() -> void:
+	var w := _generated(1)
+	var pop := w.population
+	var ore1: NodeDef = null
+	var tree1: NodeDef = null
+	for n in gd.nodes_by_shape(&"tree"):
+		if n.tier == 1:
+			tree1 = n
+	for n in gd.nodes_by_shape(&"ore"):
+		if n.tier == 1:
+			ore1 = n
+	# Thornwood stands in the forest, Stonewatch in the highlands.
+	assert_true(pop.gather_reach(&"thornwood", ore1) > 3.0 * pop.gather_reach(&"thornwood", tree1), "ore is far from the forest city")
+	assert_true(pop.gather_reach(&"stonewatch", tree1) > pop.gather_reach(&"stonewatch", ore1), "ore is near the highland city")
+	assert_true(pop.shape_is_local(&"thornwood", &"tree") and not pop.shape_is_local(&"thornwood", &"ore"))
+	for cid: StringName in gd.cities:
+		var local := 0
+		var far := 0
+		for a in pop.agents:
+			if a.city != cid or a.kind != &"gather":
+				continue
+			if pop.shape_is_local(cid, a.node_shape):
+				local += 1
+			else:
+				far += 1
+			var tools := 0
+			for t in range(1, 7):
+				tools += a.inventory.count_of(StringName("%s_t%d" % [a.tool_type, t]))
+			assert_true(tools > 0, "%s (%s) has a tool for its trade" % [a.id, a.profession])
+		assert_true(local > 0 and far * 3 <= local, "%s: %d local / %d far gatherers" % [cid, local, far])

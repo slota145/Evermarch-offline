@@ -49,6 +49,11 @@
 - Poziomy szczegółowości v1: **szczegółowy** (normalna gra: zbieracze chodzą do prawdziwych węzłów
   i je wyczerpują; widok `AgentView` tylko w promieniu 45 m od gracza) i **abstrakcyjny**
   (przewijanie czasu, rozgrzewka świata: cała wyprawa to jedno zdarzenie z wyliczonym wynikiem).
+  Od D-368 abstrakcyjna wyprawa idzie tam, gdzie surowiec naprawdę rośnie: `AgentPopulation.gather_reach`
+  to odległość miasta od 8. najbliższego węzła danego rodzaju na mapie (bez mapy: `cities.json` → `gather_distance`;
+  dalej niż `gather_max_reach` = rodzaj niedostępny, wyprawa bierze niższy tier). `WorldState.generate_world`
+  woła `fit_professions_to_map`: zbieracze świeżej populacji przechodzą do zawodów, których surowiec rośnie przy
+  mieście (plan zawodów per miasto, `far_gatherer_weight`), resztę dowożą kupcy.
   Ruch po trasach z `WorldMap.route` (od M8a omija wodę i góry; od M10a przez najbliższą bramę i wokół budynków miasta: `CityNav`).
 - `WorldState.update` przesuwa gospodarkę (rynki + agenci) odcinkami po 60 s (`ECON_SLICE`), więc
   przy długim przewijaniu zdarzenia zostają mniej więcej w kolejności czasu.

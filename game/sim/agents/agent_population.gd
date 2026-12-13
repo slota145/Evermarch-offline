@@ -66,6 +66,8 @@ var map: WorldMap
 ## Wild monster camps (WorldGen); hunters use those near their city.
 var wild_camps: Array[Dictionary] = []
 var _camp_cache: Dictionary = {} # city -> Array[Dictionary]
+var _reach: Dictionary = {} # city -> {node id: metres} (see gather_reach)
+var _reach_nodes: int = -1
 var _hunt_cfg: Dictionary = {}
 
 
@@ -93,7 +95,7 @@ func populate(t: float) -> void:
 	var n := 0
 	for city_id in GameData.sorted_ids(_markets.keys()):
 		var per_prof: Dictionary[StringName, int] = {}
-		for prof: StringName in _profession_plan(_city_agents(city_id)):
+		for prof: StringName in _profession_plan(_city_agents(city_id), city_id):
 			n += 1
 			per_prof[prof] = per_prof.get(prof, 0) + 1
 			var name := str(names[(n - 1) % names.size()]) if not names.is_empty() else "Agent"
@@ -125,7 +127,7 @@ func grow_city(city_id: StringName, t: float) -> int:
 		if String(a.id).begins_with("a"):
 			top = maxi(top, String(a.id).substr(1).to_int())
 	var plan: Dictionary[StringName, int] = {}
-	for prof in _profession_plan(_city_agents(city_id)):
+	for prof in _profession_plan(_city_agents(city_id), city_id):
 		plan[prof] = plan.get(prof, 0) + 1
 	var names: Array = _cfg.get("names", [])
 	var added := 0
@@ -170,20 +172,131 @@ func _start_agent(a: Agent, k: int, t: float) -> void:
 	_add(a)
 
 
-## Professions for `count` agents, in proportion to their weights.
-func _profession_plan(count: int) -> Array[StringName]:
+## Professions for `count` agents of `city_id`, in proportion to their weights.
+## With a world map, gatherers of what grows near the city get the far ones' share
+## (the gatherers' total stays the same): cities specialise by biome (D-368).
+func _profession_plan(count: int, city_id: StringName = &"") -> Array[StringName]:
 	var out: Array[StringName] = []
+	var weights := _plan_weights(city_id)
 	var total := 0.0
-	for p: Dictionary in _professions.values():
-		total += float(p.get("weight", 1.0))
+	for w: float in weights.values():
+		total += w
 	if total <= 0.0:
 		return out
 	var acc := 0.0
 	for id: StringName in _professions:
-		acc += float(_professions[id].get("weight", 1.0))
+		acc += weights[id]
 		while out.size() < roundi(count * acc / total):
 			out.append(id)
 	return out
+
+
+func _plan_weights(city_id: StringName) -> Dictionary[StringName, float]:
+	var out: Dictionary[StringName, float] = {}
+	var gather_total := 0.0
+	var local_total := 0.0
+	for id: StringName in _professions:
+		var p: Dictionary = _professions[id]
+		var w := float(p.get("weight", 1.0))
+		out[id] = w
+		if str(p.get("kind", "")) == "gather":
+			gather_total += w
+			var near := shape_is_local(city_id, StringName(str(p.get("node_shape", ""))))
+			out[id] = w * (1.0 if near else _f("far_gatherer_weight", 0.15))
+			local_total += out[id]
+	if local_total > 0.0 and gather_total > 0.0:
+		for id: StringName in out:
+			if str(_professions[id].get("kind", "")) == "gather":
+				out[id] *= gather_total / local_total
+	return out
+
+
+## True when nodes of `shape` (T1 or T2) grow close to the city (always true without a map).
+func shape_is_local(city_id: StringName, shape: StringName) -> bool:
+	if _nodes.is_empty() or not data.cities.has(city_id):
+		return true
+	var near := _f("local_reach", 300.0)
+	for n in data.nodes_by_shape(shape):
+		if n.tier <= 2 and gather_reach(city_id, n) <= near:
+			return true
+	return false
+
+
+## Distance (m) from the city to where its gatherers find a patch of `node`: the
+## `reach_rank`-th nearest node of that kind on the map. Without a map: cities.json
+## gather_distance. INF when the kind does not grow within gather_max_reach.
+func gather_reach(city_id: StringName, node: NodeDef) -> float:
+	var city: CityDef = data.cities.get(city_id)
+	if city == null:
+		return INF
+	if _nodes.is_empty():
+		return city.gather_distance[clampi(node.tier, 1, city.gather_distance.size()) - 1]
+	if _reach_nodes != _nodes.size():
+		_reach.clear()
+		_reach_nodes = _nodes.size()
+	if not _reach.has(city_id):
+		_reach[city_id] = _compute_reach(city)
+	return float((_reach[city_id] as Dictionary).get(node.id, INF))
+
+
+func _compute_reach(city: CityDef) -> Dictionary:
+	var dists: Dictionary = {}
+	for n: ResourceNodeState in _nodes.values():
+		var d := Vector2(n.position.x - city.center.x, n.position.z - city.center.z).length()
+		if not dists.has(n.def.id):
+			dists[n.def.id] = PackedFloat32Array()
+		var arr: PackedFloat32Array = dists[n.def.id]
+		arr.append(d)
+		dists[n.def.id] = arr
+	var rank := int(_f("reach_rank", 8.0))
+	var max_reach := _f("gather_max_reach", 1500.0)
+	var out: Dictionary = {}
+	for id: StringName in dists:
+		var arr: PackedFloat32Array = dists[id]
+		arr.sort()
+		var r := float(arr[mini(rank, arr.size()) - 1])
+		if r <= max_reach:
+			out[id] = r
+	return out
+
+
+## After the map is made: gatherers of a fresh population move to the professions
+## of their city's plan (what grows nearby). Returns how many changed.
+func fit_professions_to_map() -> int:
+	var changed := 0
+	for city_id in GameData.sorted_ids(_markets.keys()):
+		var want: Dictionary[StringName, int] = {}
+		for prof in _profession_plan(_city_agents(city_id), city_id):
+			want[prof] = want.get(prof, 0) + 1
+		var spare: Array[Agent] = []
+		var have: Dictionary[StringName, int] = {}
+		for a in agents:
+			if a.city != city_id or a.owned or a.kind != &"gather":
+				continue
+			have[a.profession] = have.get(a.profession, 0) + 1
+			if have[a.profession] > want.get(a.profession, 0):
+				spare.append(a)
+		for prof: StringName in want:
+			if str(_professions[prof].get("kind", "")) != "gather":
+				continue
+			while have.get(prof, 0) < want[prof] and not spare.is_empty():
+				var a: Agent = spare.pop_back()
+				_retrain(a, prof)
+				have[prof] = have.get(prof, 0) + 1
+				changed += 1
+	return changed
+
+
+## Swaps a gatherer's profession and its tool for one of the new kind (same tier).
+func _retrain(a: Agent, prof: StringName) -> void:
+	var old := _best_tool(a)
+	if old != &"":
+		a.inventory.remove(old, a.inventory.count_of(old))
+	_apply_profession(a, prof)
+	a.gather_pick = 0
+	var tool := _tool_for(a.tool_type, a.tier)
+	if tool != &"":
+		a.inventory.add(tool, 1)
 
 
 func _new_agent(id: StringName, prof: StringName, city_id: StringName) -> Agent:
@@ -470,13 +583,20 @@ func _after_gather(a: Agent, t: float) -> void:
 		_travel(a, t, _market_pos(a), "market")
 
 
+## The kind an abstract trip goes for: the agent's tier, else the highest lower tier
+## that grows within reach of its city (null when none does).
+func _trip_node(a: Agent) -> NodeDef:
+	var tier := _gather_tier(a)
+	var best: NodeDef = null
+	for n in data.nodes_by_shape(a.node_shape):
+		if n.tier <= tier and (best == null or n.tier > best.tier) and gather_reach(a.city, n) < INF:
+			best = n
+	return best
+
+
 ## Abstract trip: walk out, gather until the bag is full, come back. One event.
 func _start_trip(a: Agent, t: float) -> void:
-	var tier := _gather_tier(a)
-	var node: NodeDef = null
-	for n in data.nodes_by_shape(a.node_shape):
-		if n.tier == tier:
-			node = n
+	var node := _trip_node(a)
 	var tool := _best_tool(a)
 	if node == null or tool == &"":
 		_set_task(a, &"wait", t, _f("wait_seconds", 240.0))
@@ -488,7 +608,7 @@ func _start_trip(a: Agent, t: float) -> void:
 		_set_task(a, &"wait", t, _f("wait_seconds", 240.0))
 		return
 	var speed := _f("move_speed", 4.5)
-	var dist: float = data.cities[a.city].gather_distance[tier - 1]
+	var dist := gather_reach(a.city, node) * _f("trip_detour", 1.25)
 	var gathers := float(units) / node.yield_count
 	var gt := Gathering.gather_time(node, data.item(tool), data.rule_float("tool_tier_speed_bonus", 0.15))
 	var walking := 2.0 * dist / speed + gathers / node.charges * 10.0 / speed
@@ -809,15 +929,15 @@ func _best_gather_tier(a: Agent, m: CityMarket) -> int:
 	if tool == &"":
 		return 0
 	var cap := mini(a.tier, data.item(tool).tier)
-	var dists: Array[float] = data.cities[a.city].gather_distance
 	var speed := _f("move_speed", 4.5)
 	var best := cap
 	var best_rate := 0.0
 	for n in data.nodes_by_shape(a.node_shape):
-		if n.tier > cap:
+		var reach := gather_reach(a.city, n)
+		if n.tier > cap or reach == INF:
 			continue
 		var per_unit := Gathering.gather_time(n, data.item(tool), data.rule_float("tool_tier_speed_bonus", 0.15)) / n.yield_count
-		per_unit += 2.0 * dists[mini(n.tier, dists.size()) - 1] / speed / 40.0 # walking, ~40 units a trip
+		per_unit += 2.0 * reach * _f("trip_detour", 1.25) / speed / 40.0 # walking, ~40 units a trip
 		var rate := _belief(a, m, n.item) / per_unit
 		if rate > best_rate:
 			best_rate = rate
@@ -1698,7 +1818,7 @@ func ensure_professions(t: float) -> void:
 	var names: Array = _cfg.get("names", [])
 	for city_id in GameData.sorted_ids(_markets.keys()):
 		var plan: Dictionary[StringName, int] = {}
-		for prof in _profession_plan(_city_agents(city_id)):
+		for prof in _profession_plan(_city_agents(city_id), city_id):
 			plan[prof] = plan.get(prof, 0) + 1
 		for prof: StringName in plan:
 			if have.get("%s:%s" % [city_id, prof], 0) > 0:

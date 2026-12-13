@@ -60,3 +60,24 @@ Wnioski:
    monopolu zrobić się nie da. Powód: cena botów co krok wraca do bazowej (2%), a wpływ transakcji gracza jest
    obcięty do ±25% na jedno wypełnienie.
 3. Zrzut kosztuje gracza ok. 20–25% wartości (sprzedaż poniżej ceny + podatek), wykup ok. +20%.
+
+## 3. Po D-368 (2026-12-13): zbieracze według biomów, raport z mapą
+
+Raport liczy teraz świat z wygenerowaną mapą, tak jak gra (wcześniej bez mapy). Zbieracze w mieście:
+
+| miasto | drwale | kamieniarze-zbieracze | górnicy | zbieracze włókna | zielarze |
+|---|---|---|---|---|---|
+| Dawnhold (polana) | 12 | 1 | 2 | 6 | 1 |
+| Thornwood (las) | 7 | 1 | 1 | 3 | 2 |
+| Mirefen (bagno) | 7 | 1 | 1 | 3 | 2 |
+| Frostpeak (śnieg) | 4 | 4 | 5 | 0 | 1 |
+| Stonewatch (wyżyny) | 4 | 4 | 6 | 0 | 0 |
+| Sunreach (pustynia) | 4 | 3 | 5 | 2 | 0 |
+
+- **Przewozy kupców wzrosły o 73%** (254 tys. sztuk w 30 dni wobec 147 tys.), a transakcji jest o 25% więcej.
+- Pojawiły się różnice cen między miastami: bloki kamienne w Dawnhold i Mirefen 1,5–1,9× (kamień jest daleko),
+  w miastach skalnych 1,4×; kamień T1 w miastach skalnych ok. 1,0×, w leśnych 0,8×.
+- Od ręki w Dawnhold da się kupić 533 kłody T2 (miejscowe drewno), ale tylko 92 rudy T2 (rudę trzeba przywieźć).
+- Wpływ gracza na ceny jak wcześniej (zgodnie z decyzją autora): kilka do kilkunastu procent, a zmiany kupców
+  między miastami dokładają szumu.
+- Bez zmian: inflacja (srebro agentów 47 mln po 30 dniach), tanie surowce, brak skóry T1. Następny krok: skarbiec miasta.

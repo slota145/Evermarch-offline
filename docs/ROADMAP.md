@@ -292,7 +292,11 @@ Ustalenia autora z 2026-12-12 (D-356…D-358, D-360…D-362). Kroki, każdy osob
   - [x] **Testy ekonomii po W1**: przyspieszona symulacja (np. 30 dni) na nowej mapie; czy symulowani gracze radzą sobie
     z dwa razy większymi odległościami i brakiem surowców przy mieście (łańcuchy wytwarzania, ceny, handel między miastami)
     oraz wpływ gracza (wykup i zrzut dużych ilości). Narzędzie `tools/econ_report.sh`, wyniki w `docs/ECONOMY_REPORT.md`
-  - [ ] **Poprawki ekonomii po raporcie**: biomy w zbieraniu poza ekranem, inflacja, ceny surowców, wpływ gracza na rynek
+  - [ ] **Poprawki ekonomii po raporcie** (ankieta: D-368):
+    - [x] biomy w zbieraniu poza ekranem: wyprawy do prawdziwych węzłów, zbieracze tego, co rośnie przy mieście
+    - [ ] skarbiec miasta: skup płacony z podatków, opłat i utrzymania zamiast dodruku srebra
+    - [ ] ceny surowców (tanie surowce, półprodukty na suficie skupu, brak skóry T1): po skarbcu nowy raport
+    - wpływ gracza na rynek: zostaje jak jest (autor)
   - [ ] **Wybór startu**: gracz przy tworzeniu postaci wybiera miasto (a więc biom i dostępne surowce), w którym zaczyna
 
 ## M9a: Nowe bronie ✅

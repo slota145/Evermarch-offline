@@ -160,6 +160,9 @@ func generate_world() -> void:
 	zones.map = map
 	WorldGen.populate(self)
 	_attach_map()
+	# Fresh population: gatherers settle where their resource grows (a loaded save
+	# replaces the agents right after this anyway).
+	population.fit_professions_to_map()
 
 
 ## Hands the map and the wild camps to the systems that move units around.

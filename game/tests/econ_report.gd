@@ -33,6 +33,7 @@ func _init() -> void:
 		print("loaded day %.0f from %s" % [w.sim_time / DAY, cache])
 	else:
 		w = WorldState.create_new(gd, 1)
+		w.generate_world() # as the game does: nodes, camps, gatherers by biome
 		for d in range(1, days + 1):
 			w.update(d * DAY)
 			if d == 1 or d % 10 == 0:
@@ -73,6 +74,11 @@ func _city_tables(w: WorldState) -> void:
 		var city: CityDef = gd.cities[cid]
 		print("\n--- %s: trades %d, book %d orders, fees %d, taxes %d, city paid %d ---" % [
 			cid, m.totals["trades"], m.book.size(), m.totals["fees"], m.totals["taxes"], m.totals["city_paid"]])
+		var jobs: Dictionary = {}
+		for a in w.population.agents:
+			if a.city == cid and a.kind == &"gather":
+				jobs[a.profession] = int(jobs.get(a.profession, 0)) + 1
+		print("gatherers: %s" % jobs)
 		print("          " + "      ".join(["T1", "T2", "T3", "T4", "T5", "T6"]))
 		for line in RAW + REFINED:
 			var cells := []
@@ -118,6 +124,7 @@ func _agents_table(w: WorldState) -> void:
 
 func _load(save: Dictionary) -> WorldState:
 	var w := WorldState.new(gd)
+	w.generate_world()
 	w.apply_dict(SaveMigrations.migrate(save.duplicate(true)))
 	return w
 
