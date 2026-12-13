@@ -330,7 +330,7 @@ funkcją robiła „rogi”). Maści: ta sama siatka zbudowana drugi raz inną p
 identyczna, bo losowanie nie zależy od palety). Arkusz rzędu: `--tack <png>`.
 Grzywa z góry: samo ostrze `crest` to z kamery cienka kreska, a grzbiet szyi wychodzi „łysy” (autor wypatrzył
 w widoku z góry). Grzbiet szyi pod grzywą maluj kolorem grzywy (`_crest_line`), ostrze szerokie (26 px).
-Siad jeźdźca (D-376): odchylenie ud (`roll` w `leg_upper`) NIE jest lustrzane jak u rąk – obie nogi szły w tę
+Siad jeźdźca (D-377): odchylenie ud (`roll` w `leg_upper`) NIE jest lustrzane jak u rąk – obie nogi szły w tę
 samą stronę. Zamiast kątów przypnij kostki (`pin` z `at` i `lift`), kolana znajdą się same. Kołysanie daje
 kość grzbietu konia (`MountView.seat_transform`); ruch sprawdzaj sondą jadącą po trasie, nie zrzutem w miejscu.
 

@@ -80,6 +80,9 @@
   zmiana zawodu: część członków najgorzej płatnej grupy tieru przechodzi do najlepiej płatnej (z udziałem w srebrze).
   Popyt miasta (`CityMarket.set_demand_mult`) rośnie z liczbą wirtualnych (`demand_share`). Zapis: `virtual` w zapisie
   świata; starszy zapis dostaje nowe grupy. Ustawienia: `agents.json` → `virtual`. Dev: `virtual [miasto|on|off]`.
+  D-376: grupy `adventure` (poszukiwacze przygód): komplet `kit` (broń, hełm, napierśnik, buty, mikstury) w `tools`,
+  zużycie `slot_wear`, monety wg `_adventure_income` (koszt zużycia kompletu × `adventure_income_ratio`), zakupy
+  `_buy_gear` (najtańsze oferty względem bazy, reszta jako zlecenie kupna). Nie liczą się do popytu miasta ani zmian zawodu.
 - Test `test_agents::test_economy_30_days`: 30 dni gry bez ekranu (~10 s), sprawdza że rynek żyje,
   ceny i ilość srebra mają granice.
 

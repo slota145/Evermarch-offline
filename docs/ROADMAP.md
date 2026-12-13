@@ -160,7 +160,7 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
   - [x] Koń: szkielet i klipy (postój, kłus, galop, trafienie, skubanie, stawanie dęba), `animal_check.py` bez błędów (D-374)
   - [ ] Wół: szkielet i klipy
   - [x] Koń w grze zamiast szarych brył (`MountView`, `visuals.json` → `mount_models`) (D-374)
-  - [x] Postać siedząca w siodle: klipy `ride` / `ride_run`, jeździec na kości grzbietu konia (D-376)
+  - [x] Postać siedząca w siodle: klipy `ride` / `ride_run`, jeździec na kości grzbietu konia (D-377)
     - [ ] Postać gracza z kodu w grze zamiast dotychczasowego modelu (decyzja autora po próbie)
     - [ ] Wspólny szkielet czworonoga i animacje (spoczynek, chód, bieg, atak, trafienie, śmierć)
       - [x] Szkielet z generatora i klipy z tabel (`animal_rig.py`, `animal_clips.py`), zając T1: postój, kicanie, bieg, trafienie, śmierć; zabite zwierzę leży 6 s (D-314)
@@ -311,7 +311,8 @@ Ustalenia autora z 2026-12-12 (D-356…D-358, D-360…D-362). Kroki, każdy osob
     - wpływ gracza na rynek: zostaje jak jest (autor)
   - [ ] **Wirtualni gracze „innych sesji”** (ankieta: D-375):
     - [x] grupy zbieraczy, myśliwych i rzemieślników w każdym mieście, handel przez księgi zleceń, zmiana zawodu
-    - [ ] wirtualni kupcy między miastami, wirtualni poszukiwacze przygód (popyt na broń, zbroje, mikstury)
+    - [x] wirtualni poszukiwacze przygód (popyt na broń, zbroje, mikstury) i zawód płatnerza (D-376)
+    - [ ] wirtualni kupcy między miastami; obserwować przyrost srebra (ok. 3 mln/dzień, monety z przygód)
   - [ ] **Wybór startu**: gracz przy tworzeniu postaci wybiera miasto (a więc biom i dostępne surowce), w którym zaczyna
 
 ## M9a: Nowe bronie ✅

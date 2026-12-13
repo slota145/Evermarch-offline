@@ -9,6 +9,7 @@ extends RefCounted
 ## Settings: agents.json "virtual".
 
 const STEP := 7200.0
+const ADVENTURE := &"adventure"
 const CATCH_UP_GUARD := 12 * 40
 
 var data: GameData
@@ -17,13 +18,15 @@ var enabled: bool = true
 var groups: Array[VirtualGroup] = []
 var by_id: Dictionary[StringName, VirtualGroup] = {}
 var rng := RandomNumberGenerator.new()
-var totals := {"made": 0, "moved": 0, "upkeep": 0, "tools_used": 0}
+var totals := {"made": 0, "moved": 0, "upkeep": 0, "tools_used": 0, "coins": 0, "gear_used": 0}
 
 var _markets: Dictionary[StringName, CityMarket]
 var _cfg: Dictionary = {}
 var _career_day: Dictionary[StringName, int] = {}
 ## Cities whose treasury already got the start silver (populate runs again after the map is made).
 var _topped: Dictionary[StringName, bool] = {}
+## Gear items per "tier:slot" (adventurers' kit).
+var _slot_cache: Dictionary[String, Array] = {}
 
 
 func _init(game_data: GameData, population: AgentPopulation, markets: Dictionary[StringName, CityMarket], seed_value: int) -> void:
@@ -76,6 +79,21 @@ func populate(t: float) -> void:
 				g.members = n
 				g.planned = n
 				_start_group(g, t)
+		# Adventurers (D-376): the buyers of weapons, armour and potions.
+		var adv := int(_f("adventurers_per_city", 0))
+		for i in tier_w.size():
+			var n := roundi(adv * float(tier_w[i]) / tier_total)
+			if n <= 0:
+				continue
+			var g := VirtualGroup.new(data)
+			g.id = StringName("v_%s_adventurer_%d" % [city_id, i + 1])
+			g.city = city_id
+			g.profession = &"adventurer"
+			g.kind = ADVENTURE
+			g.tier = i + 1
+			g.members = n
+			g.planned = n
+			_start_group(g, t)
 	_apply_demand(true)
 
 
@@ -85,7 +103,14 @@ func _start_group(g: VirtualGroup, t: float) -> void:
 		each += int(pop._f("crafter_silver_bonus", 0.0) * pow(2.0, g.tier - 1))
 	g.wallet.silver = each * g.members
 	g.silver_mark = 0
-	if g.kind != &"craft":
+	if g.kind == ADVENTURE:
+		# They arrive equipped (one kit each), worn to different degrees.
+		for slot: String in _kit():
+			var items := _slot_items(g.tier, slot)
+			if not items.is_empty():
+				g.tools[items[0]] = int(g.tools.get(items[0], 0)) + g.members * (_potion_days() if slot == "potion" else 1)
+			g.slot_wear[slot] = rng.randf()
+	elif g.kind != &"craft":
 		var tool := pop._tool_for(_tool_type(g), g.tier)
 		if tool != &"":
 			g.tools[tool] = g.members
@@ -155,7 +180,7 @@ func _apply_demand(top_up: bool = false) -> void:
 func city_members(city_id: StringName) -> int:
 	var n := 0
 	for g in groups:
-		if g.city == city_id:
+		if g.city == city_id and g.kind != ADVENTURE:
 			n += g.members
 	return n
 
@@ -194,7 +219,9 @@ func _step(g: VirtualGroup, t: float) -> void:
 	_shelve_tools(g)
 	var hours := STEP / 3600.0
 	if g.members > 0:
-		if g.kind == &"craft":
+		if g.kind == ADVENTURE:
+			_adventure(g, m, hours, t)
+		elif g.kind == &"craft":
 			_craft(g, m, hours, t)
 		else:
 			_gather(g, m, hours, t)
@@ -320,6 +347,11 @@ func _gather(g: VirtualGroup, m: CityMarket, hours: float, t: float) -> void:
 func _shelve_tools(g: VirtualGroup) -> void:
 	if g.kind == &"craft":
 		return
+	if g.kind == ADVENTURE:
+		for id: StringName in g.stock_counts():
+			if _slot_of(data.item(id)) != "":
+				g.tools[id] = int(g.tools.get(id, 0)) + g.stock.remove(id, g.stock.count_of(id))
+		return
 	var tt := _tool_type(g)
 	for id: StringName in g.stock_counts():
 		var def := data.item(id)
@@ -431,6 +463,8 @@ func _buy_input(g: VirtualGroup, m: CityMarket, item: StringName, need: int, lim
 
 ## What the group puts on the market: its products (not its tools or crafting inputs).
 func _sells(g: VirtualGroup, item: StringName) -> bool:
+	if g.kind == ADVENTURE:
+		return false
 	var def := data.item(item)
 	if def == null or def.tool_type == _tool_type(g) and g.kind != &"craft":
 		return false
@@ -488,6 +522,153 @@ func _order(g: VirtualGroup, m: CityMarket, is_buy: bool, item: StringName, n: i
 		g.order_ids.append(o.id)
 
 
+# --- Adventurers (D-376) --------------------------------------------------------------
+
+## Kit slots and how many of each a member uses up a day (agents.json virtual.kit).
+func _kit() -> Dictionary:
+	return _cfg.get("kit", {})
+
+
+## Days of potions an adventurer keeps at hand.
+func _potion_days() -> int:
+	return maxi(1, roundi(float(_kit().get("potion", 1.0)) * _f("potion_stock_days", 2.0)))
+
+
+func _slot_of(def: ItemDef) -> String:
+	if def == null:
+		return ""
+	if def.category == &"weapon":
+		return "weapon"
+	if def.category == &"potion":
+		return "potion"
+	if def.category == &"armor" and _kit().has(String(def.slot)):
+		return String(def.slot)
+	return ""
+
+
+## Items that fill `slot` at `tier`, sorted by id (deterministic).
+func _slot_items(tier: int, slot: String) -> Array:
+	var key := "%d:%s" % [tier, slot]
+	if not _slot_cache.has(key):
+		var out: Array = []
+		for def: ItemDef in data.items.values():
+			if def.tier == tier and _slot_of(def) == slot:
+				out.append(def.id)
+		out.sort()
+		_slot_cache[key] = out
+	return _slot_cache[key]
+
+
+## Gear of a slot the group holds (its tier or better).
+func _owned(g: VirtualGroup, slot: String) -> int:
+	var n := 0
+	for id: StringName in g.tools:
+		var def := data.item(id)
+		if def and def.tier >= g.tier and _slot_of(def) == slot:
+			n += g.tools[id]
+	return n
+
+
+## Silver a fully equipped member earns a day: what the kit wears out at base
+## prices × `adventure_income_ratio` (coins, loot, contracts; a faucet).
+func _adventure_income(tier: int) -> float:
+	var cost := 0.0
+	for slot: String in _kit():
+		var items := _slot_items(tier, slot)
+		if items.is_empty():
+			continue
+		var v := 0.0
+		for id: StringName in items:
+			v += data.item(id).value
+		cost += float(_kit()[slot]) * v / items.size()
+	return cost * _f("adventure_income_ratio", 1.5)
+
+
+## Adventurers go out with what they have, wear it down, earn by how well equipped
+## they are and buy replacements on the market (D-376).
+func _adventure(g: VirtualGroup, m: CityMarket, hours: float, t: float) -> void:
+	var kit := _kit()
+	var cover_sum := 0.0
+	for slot: String in kit:
+		var rate := float(kit[slot]) * hours / 24.0
+		var owned := _owned(g, slot)
+		var cover := clampf(float(owned) / g.members, 0.0, 1.0) if slot != "potion" \
+				else clampf(float(owned) / maxf(1.0, g.members * rate), 0.0, 1.0)
+		cover_sum += cover
+		g.slot_wear[slot] = float(g.slot_wear.get(slot, 0.0)) + g.members * cover * rate
+		while g.slot_wear[slot] >= 1.0 and _use_up(g, slot):
+			g.slot_wear[slot] -= 1.0
+		g.slot_wear[slot] = minf(g.slot_wear[slot], 1.0)
+	var kit_share := cover_sum / maxf(1.0, kit.size())
+	var base := _f("adventure_base_share", 0.3)
+	var coins := roundi(g.members * _adventure_income(g.tier) * hours / 24.0 * (base + (1.0 - base) * kit_share))
+	g.wallet.add(coins)
+	g.stats["earned"] += coins
+	totals["coins"] = int(totals.get("coins", 0)) + coins
+	var budget := g.wallet.silver * _f("adventure_spend_share", 0.7)
+	for slot: String in kit:
+		var want := g.members * (_potion_days() if slot == "potion" else 1) - _owned(g, slot)
+		if want > 0:
+			budget = _buy_gear(g, m, slot, want, budget, t)
+
+
+## Removes one item of `slot` (lowest tier first). False when there is none.
+func _use_up(g: VirtualGroup, slot: String) -> bool:
+	var best: StringName = &""
+	for id: StringName in g.tools:
+		var def := data.item(id)
+		if def and def.tier >= g.tier and _slot_of(def) == slot and (best == &"" or def.tier < data.item(best).tier):
+			best = id
+	if best == &"":
+		return false
+	g.tools[best] -= 1
+	if g.tools[best] <= 0:
+		g.tools.erase(best)
+	totals["gear_used"] = int(totals.get("gear_used", 0)) + 1
+	return true
+
+
+## Buys gear of a slot: the cheapest asks (against base value) up to `gear_max_ratio`,
+## the rest as a buy order so crafters see the demand. Returns the budget left.
+func _buy_gear(g: VirtualGroup, m: CityMarket, slot: String, want: int, budget: float, t: float) -> float:
+	var items := _slot_items(g.tier, slot)
+	if items.is_empty():
+		return budget
+	var city: CityDef = data.cities[g.city]
+	var offers: Array = []
+	for id: StringName in items:
+		var ask := m.book.best_sell(id)
+		if ask > 0:
+			offers.append([float(ask) / city.base_price(data.item(id)), id])
+	offers.sort()
+	for o: Array in offers:
+		if want <= 0 or budget <= 0.0:
+			break
+		var id: StringName = o[1]
+		var limit := roundi(city.base_price(data.item(id)) * _f("gear_max_ratio", 2.1))
+		var q := m.book.quote(id, true, want, limit)
+		var n := mini(int(q["amount"]), floori(budget / maxf(1.0, float(q["worst_price"]))))
+		if n <= 0:
+			continue
+		var r := m.buy(g.id, g.stock, id, n, int(q["worst_price"]), true)
+		want -= int(r["filled"])
+		budget -= int(r["silver"])
+		g.stats["spent"] += int(r["silver"])
+	_shelve_tools(g)
+	if want <= 0:
+		return budget
+	for id: StringName in items:
+		if _open(g, m, id, true) > 0:
+			return budget # one standing order per slot
+	var pick: StringName = items[rng.randi() % items.size()]
+	var price := roundi(minf(m.reference_price(pick), city.base_price(data.item(pick)) * _f("gear_bid_ratio", 1.1)))
+	var k := mini(want, floori(budget / maxf(1.0, price * 1.05)))
+	if k > 0:
+		_order(g, m, true, pick, k, price, t)
+		budget -= price * k
+	return budget
+
+
 # --- Upkeep and careers ----------------------------------------------------------------
 
 func _upkeep(g: VirtualGroup, m: CityMarket) -> void:
@@ -508,7 +689,7 @@ func _upkeep(g: VirtualGroup, m: CityMarket) -> void:
 func _careers(city_id: StringName) -> void:
 	var by_tier: Dictionary[int, Array] = {}
 	for g in groups:
-		if g.city == city_id:
+		if g.city == city_id and g.kind != ADVENTURE:
 			if not by_tier.has(g.tier):
 				by_tier[g.tier] = []
 			by_tier[g.tier].append(g)
