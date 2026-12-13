@@ -169,9 +169,13 @@ func _process(delta: float) -> void:
 	if dead:
 		clip = &"death"
 	elif _mount_kind != &"":
-		clip = &"idle"
+		clip = &"ride"
 		if _mount:
 			_mount.animate(speed)
+			if _mount.gait == "run":
+				clip = &"ride_run"
+			var at := _mount.seat_transform()
+			_rider.transform = Transform3D(at.basis, at.origin - at.basis.y * RIDER_HIPS)
 	elif action_clip != &"" and (clip == &"idle" or action_tool == &""):
 		clip = action_clip
 		tool = action_tool
@@ -192,7 +196,7 @@ func _process(delta: float) -> void:
 
 
 ## Hips of the rider's model above its feet (metres): the rider is lifted so they rest on the saddle.
-const RIDER_HIPS := 0.9
+const RIDER_HIPS := 0.95
 
 
 ## Shows the rider on a mount (`kind`: horse | ox, its item `tier` picks coat and tack) or on foot (&"").
@@ -204,7 +208,7 @@ func set_mount(kind: StringName, tier: int = 1) -> void:
 	if _mount:
 		_mount.queue_free()
 		_mount = null
-	_rider.position = Vector3.ZERO
+	_rider.transform = Transform3D()
 	if kind == &"":
 		return
 	_mount = MountView.new()

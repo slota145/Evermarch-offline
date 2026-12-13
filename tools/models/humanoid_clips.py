@@ -357,6 +357,39 @@ def _pole(base):
     return clip
 
 
+# In the saddle (D-375): the hips stay where they stand (the game puts them on the horse's back and the horse's
+# spine carries them), the thighs go forward and apart round the barrel, the shins hang to the stirrups, heels
+# down; both fists closed on the reins in front of the belly. The horse's own gait rocks the rider; these clips
+# only breathe (ride) or lean into the gallop with a small give at the hips (ride_run).
+SADDLE_LEGS = {
+    "leg_upper": [(0.0, (50, 0, 0))],
+    "leg_lower": [(0.0, (-60, 0, 0))],
+    "leg_foot": [(0.0, (10, 0, 0))],
+}
+# The ankles round the horse's barrel (about 0.3 m either side of its spine below the saddle): out to the sides,
+# a little forward, 0.7 m under the hips; the knees find their own way forward and out.
+SADDLE_PIN = {"leg_l": dict(at=(0.22, -0.10), lift=0.25, toe=8), "leg_r": dict(at=(-0.22, -0.10), lift=0.25, toe=8)}
+REINS = {"fingers_r": [(0.0, (0, 0, -80))], "fingers_l": [(0.0, (0, 0, 80))], "arm_lower": [(0.0, (0, -60, 0))]}
+PLAYER.update({
+    "ride": dict(length=3.0, loop=True, carried=True, pin=SADDLE_PIN, elbow={"l": (1.0, 0.3, -0.6), "r": (-1.0, 0.3, -0.6)}, keys=dict({
+        "root": [(0.0, (-4, 0, 0)), (0.5, (-3, 0, 0))],
+        "spine": [(0.0, (-1, 0, 0)), (0.25, (-2, 0, 0)), (0.5, (-1, 0, 0)), (0.75, (-2, 0, 0))],
+        "chest@scale": [(0.0, (1, 1, 1)), (0.25, (1.02, 1, 1.02)), (0.5, (1, 1, 1)), (0.75, (1.02, 1, 1.02))],
+        "neck": [(0.0, (2, 0, 0)), (0.4, (2, 8, 0)), (0.6, (2, 8, 0)), (0.8, (2, 0, 0))],
+        "head": [(0.0, (2, 0, 0)), (0.4, (2, 8, 0)), (0.6, (2, 8, 0)), (0.8, (2, 0, 0))],
+        "hand_r@reach": [(0.0, (-0.12, -0.34, 1.12)), (0.5, (-0.12, -0.33, 1.13))],
+        "hand_l@reach": [(0.0, (0.12, -0.34, 1.12)), (0.5, (0.12, -0.33, 1.13))],
+    }, **SADDLE_LEGS, **REINS)),
+    "ride_run": dict(length=0.5, loop=True, carried=True, pin=SADDLE_PIN, elbow={"l": (1.0, 0.3, -0.6), "r": (-1.0, 0.3, -0.6)}, keys=dict({
+        "root": [(0.0, (-14, 0, 0)), (0.5, (-17, 0, 0))],
+        "spine": [(0.0, (-4, 0, 0)), (0.5, (-6, 0, 0))],
+        "chest": [(0.0, (-3, 0, 0)), (0.5, (-4, 0, 0))],
+        "neck": [(0.0, (10, 0, 0)), (0.5, (12, 0, 0))],
+        "head": [(0.0, (10, 0, 0)), (0.5, (12, 0, 0))],
+        "hand_r@reach": [(0.0, (-0.12, -0.36, 1.1)), (0.5, (-0.12, -0.37, 1.08))],
+        "hand_l@reach": [(0.0, (0.12, -0.36, 1.1)), (0.5, (0.12, -0.37, 1.08))],
+    }, **SADDLE_LEGS, **REINS)),
+})
 PLAYER.update({base + "_pole": _pole(base) for base in ("idle", "walk", "run")})
 for _clip in PLAYER.values():
     _clip["keys"].setdefault("fingers_r", [(0.0, (0, 0, -34))])

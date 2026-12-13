@@ -160,7 +160,7 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
   - [x] Koń: szkielet i klipy (postój, kłus, galop, trafienie, skubanie, stawanie dęba), `animal_check.py` bez błędów (D-374)
   - [ ] Wół: szkielet i klipy
   - [x] Koń w grze zamiast szarych brył (`MountView`, `visuals.json` → `mount_models`) (D-374)
-  - [ ] Postać siedząca w siodle
+  - [x] Postać siedząca w siodle: klipy `ride` / `ride_run`, jeździec na kości grzbietu konia (D-376)
     - [ ] Postać gracza z kodu w grze zamiast dotychczasowego modelu (decyzja autora po próbie)
     - [ ] Wspólny szkielet czworonoga i animacje (spoczynek, chód, bieg, atak, trafienie, śmierć)
       - [x] Szkielet z generatora i klipy z tabel (`animal_rig.py`, `animal_clips.py`), zając T1: postój, kicanie, bieg, trafienie, śmierć; zabite zwierzę leży 6 s (D-314)

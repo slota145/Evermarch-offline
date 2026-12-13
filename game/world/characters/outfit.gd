@@ -10,7 +10,7 @@ extends RefCounted
 const SLOTS: Array[StringName] = [&"head", &"chest", &"hands", &"feet"]
 const TYPES: Array[StringName] = [&"plate", &"leather", &"cloth"]
 ## Clips that repeat (the rest play once).
-const LOOPED: Array[StringName] = [&"idle", &"walk", &"run", &"gather", &"mine", &"woodcut", &"skin"]
+const LOOPED: Array[StringName] = [&"idle", &"walk", &"run", &"gather", &"mine", &"woodcut", &"skin", &"ride", &"ride_run"]
 ## Armor type of each set of pieces in the model.
 const SETS: Dictionary[String, StringName] = {"leather": &"leather", "plate": &"plate", "robe": &"cloth"}
 const STAFFS: Array[StringName] = [&"fire_staff", &"frost_staff", &"holy_staff", &"nature_staff"]
