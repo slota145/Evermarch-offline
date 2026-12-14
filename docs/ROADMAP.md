@@ -305,7 +305,7 @@ każdy krok osobno grywalny, zrzut z telefonu (`tools/probe/shot.sh`) przed i po
 - [ ] **2. Miasta**: budynki i stanowiska zamiast brył, wg `08_miasto.jpg` i `05_kuznia.jpg`. Tok jak przy drzewach:
   prompt referencji → referencja od autora → model z kodu → zrzut. Najpierw rynek i jeden warsztat (kuźnia),
   potem pozostałe stanowiska, domy, mury i bramy, fontanna, kramy; poziomy rozbudowy miasta (M10) widoczne na budynkach
-  - [x] Sposób budowy: zestaw części + generator z planów w danych, jedna siatka na budynek (D-393)
+  - [x] Sposób budowy: zestaw części + generator z planów w danych, jedna siatka na budynek (D-394)
   - [x] Prompty referencji: ściany, otwory, dachy, kuźnia, rynek, rekwizyty (`prompty_referencji.md`, rozdz. 4k)
   - [ ] Referencje od autora → części z kodu → generator → kuźnia (zbrojownia) i rynek w grze → reszta
 - [ ] **3. Cząsteczki i detale biomów**: płatki śniegu, pył na pustyni, motyle na polanach, świecące grzyby na bagnach,

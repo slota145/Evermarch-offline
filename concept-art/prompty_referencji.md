@@ -2616,7 +2616,7 @@ Same smooth-shaded stylized low-poly look and lighting. Plain mid grey backgroun
 label under each figure and no other text, no watermark.
 ```
 
-## 4k. Miasta: zestaw części budynków, kuźnia i rynek (robione kodem w Blenderze, D-393)
+## 4k. Miasta: zestaw części budynków, kuźnia i rynek (robione kodem w Blenderze, D-394)
 
 Budynki składa generator z **zestawu części** w jednym stylu (ściana z muru pruskiego, okno, drzwi, dach, komin,
 cokół…) według planów w danych, z celowymi nierównościami. Budynki ważne dla gry (kuźnia, rynek, fontanna, brama)
