@@ -28,6 +28,8 @@ Własne modele (nie z paczek):
   budowany z kodu `tools/models/gen_human.py` + `human_plates.py` + `human_set_plate.py` według arkuszy autora
   `concept-art/referencje/ref_czlowiek_cialo_a/b.jpg` i `ref_czlowiek_plyty_a/b.jpg` (wygenerowanych przez autora
   w Gemini z naszych promptów, `concept-art/prompty_referencji.md` rozdz. 4j). Praca własna projektu.
+  Komplety skórzany i szaty maga tą samą metodą (`human_set_leather.py`, `human_set_robe.py`, D-396, D-397)
+  według arkuszy autora `ref_czlowiek_skora_a/b.jpg` i `ref_czlowiek_szata_a/b.jpg` (rozdz. 4l i 4m).
 - Pałki wodne (trzcina na bagnach) budowane w kodzie: `SectorBuilder._cattail_mesh`.
 
 ## Tekstury gruntu (własne)

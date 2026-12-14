@@ -338,7 +338,7 @@ def sleeves(s, fig):
                 far=0.2, closed=True, smooth=1)
     top_sleeve = s.plate("Chest", "arm_upper_l", arm, look="ivory", closed=True, thick=0.005, rims=(), pair=True, weights=lambda o: under_cape(fig, o))
     s.grow("topped", "cuffed", [top_sleeve])  # the forearm's sleeve laps over the upper one at the elbow: no gap when it bends
-    fore = s.fit(ring_rays(fig.elbow, fig.wrist, [-0.17, 0.25, 0.55, (lower - 0.050) / lower], RING, matrix=lo), tree="topped", far=0.2, closed=True, smooth=1,
+    fore = s.fit(ring_rays(fig.elbow, fig.wrist, [-0.13, 0.25, 0.55, (lower - 0.050) / lower], RING, matrix=lo), tree="topped", far=0.2, closed=True, smooth=1,
                  gap=lambda i, j: (0.005, 0.013, 0.015, 0.016)[i])
     sleeve = s.plate("Chest", "arm_lower_l", fore, look="ivory", closed=True, thick=0.005, rims=("last",), pair=True, weights=fig.soft)
     s.grow("sleeved", "cuffed", [sleeve])
