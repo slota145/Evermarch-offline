@@ -274,7 +274,7 @@ def mantle(s, fig, under):
     grid = s.fit(rays, gap=lambda i, j: 0.008 + 0.014 * smooth((cols[j] - 34.0) / 40.0), design=lambda i, j: far[i][j], tree="upper", far=0.45, smooth=1, on="chest")
 
     def worn(o):
-        share = 0.45 * smooth((np.abs(hm.points(o)[:, 0]) - 0.22) / 0.12)
+        share = 0.70 * smooth((np.abs(hm.points(o)[:, 0]) - 0.22) / 0.14)
         fig.blend(o, {"chest": 1.0 - share, "arm_upper_l": share})
     look = lambda i, j: "gold" if i == 4 or j == 0 else "violet"
     cape = s.plate("Chest", "chest", grid, look=look, thick=0.008, back=True, rims=("first", "last", "left"), pair=True, weights=worn)
