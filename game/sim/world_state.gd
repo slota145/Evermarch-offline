@@ -221,7 +221,7 @@ func respawn_player(t: float) -> void:
 	# Respawn in the nearest city.
 	var city: CityDef = data.cities.get(nearest_city(player_position))
 	if city:
-		player_position = city.station_pos(&"market") + Vector3(0, SPAWN.y, 3)
+		player_position = market_spot(city)
 	player_unit.position = player_position
 
 
@@ -673,7 +673,23 @@ func home_city() -> StringName:
 	return ids[0] if not ids.is_empty() else &""
 
 
-## New character with the start kit at the spawn point. While another character
+## Where a new character of `city` appears: the classic spawn in the start city,
+## else in front of the city's market (D-384).
+func start_position(city: StringName) -> Vector3:
+	var def: CityDef = data.cities.get(city)
+	if def == null or city == home_city():
+		return SPAWN
+	return market_spot(def)
+
+
+## On the market square, a few metres in front of the market's door (markets of
+## turned layouts face other ways; a fixed +z offset stood inside the building).
+func market_spot(city: CityDef) -> Vector3:
+	var front: Vector3 = city.station_front.get(&"market", Vector3(0, 0, 1))
+	return city.station_pos(&"market") + front * 6.0 + Vector3(0, SPAWN.y, 0)
+
+
+## New character with the start kit at the spawn point of the chosen city (look "city"). While another character
 ## is active, the new one starts living in the world (resting). Null if slots are full.
 func create_character(look: Dictionary, t: float) -> PlayerCharacter:
 	if characters.size() >= max_characters():
@@ -684,7 +700,9 @@ func create_character(look: Dictionary, t: float) -> PlayerCharacter:
 		n += 1
 	ch.id = StringName("c%d" % n)
 	ch.apply_look(look)
-	ch.position = SPAWN + Vector3(n - 1, 0, 0)
+	var city := StringName(str(look.get("city", "")))
+	ch.home = city if markets.has(city) else home_city()
+	ch.position = start_position(ch.home) + Vector3(n - 1, 0, 0)
 	ch.created_at = t
 	for e: Dictionary in data.rules.get("start_kit", []):
 		ch.inventory.add(StringName(e["item"]), int(e.get("count", 1)))
@@ -775,6 +793,7 @@ static func summaries_from_save(d: Dictionary) -> Array[Dictionary]:
 			"height": float(cd.get("height", 1.0)), "build": float(cd.get("build", 1.0)),
 			"portrait": clampi(int(cd.get("portrait", 1)), 1, PlayerCharacter.PORTRAITS),
 			"equipment": (cd.get("equipment", {}) as Dictionary).duplicate(),
+			"home": StringName(str(cd.get("home", ""))),
 		})
 	return out
 
@@ -1035,7 +1054,7 @@ func apply_dict(d: Dictionary) -> void:
 	_activate(active if active else characters[0])
 	var home: CityDef = data.cities.get(nearest_city(player_position))
 	if home and home.is_inside(player_position) and home.nav().is_blocked(player_position):
-		player_position = home.station_pos(&"market") + Vector3(0, SPAWN.y, 3) # saved inside a (new) building
+		player_position = market_spot(home) # saved inside a (new) building
 	player_unit.position = player_position
 	player_wallet.silver = int(p.get("silver", 0))
 	player_wallet.changed.emit()

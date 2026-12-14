@@ -76,9 +76,10 @@ func test_hunter_needs_a_knife_for_hides() -> void:
 	for slot in hunter.inventory.slots.duplicate():
 		if not slot.is_empty() and gd.item(slot["id"]).tool_type == &"skinning_knife":
 			hunter.inventory.remove(slot["id"], int(slot["count"]))
+	var had := hunter.inventory.count_of(&"hide_t1") # hides from the warm-up
 	assert_eq(w.population.take_skins(hunter, {&"hide_t1": 2}, 1), 0)
-	assert_eq(hunter.inventory.count_of(&"hide_t1"), 0)
+	assert_eq(hunter.inventory.count_of(&"hide_t1"), had)
 	hunter.inventory.add(&"skinning_knife_t1", 1)
 	assert_eq(w.population.take_skins(hunter, {&"hide_t1": 2}, 1), 2)
-	assert_eq(hunter.inventory.count_of(&"hide_t1"), 2)
+	assert_eq(hunter.inventory.count_of(&"hide_t1"), had + 2)
 	assert_eq(w.population.take_skins(hunter, {&"hide_t3": 2}, 3), 0, "T1 knife can't skin a T3 animal")

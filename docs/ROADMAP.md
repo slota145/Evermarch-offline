@@ -325,7 +325,7 @@ Ustalenia autora z 2026-12-12 (D-356…D-358, D-360…D-362). Kroki, każdy osob
   - [ ] **Główne ujścia srebra na później** (plan autora, D-379): instancjonowane siedziby gracza i gildii
     z rozbudową (M11), budowa okrętów (M13), kolonizacja drugiego kontynentu (bogatego w surowce, niebezpiecznego),
     luksusy i prestiż (domy, dekoracje, tytuły)
-  - [ ] **Wybór startu**: gracz przy tworzeniu postaci wybiera miasto (a więc biom i dostępne surowce), w którym zaczyna
+  - [x] **Wybór startu**: gracz przy tworzeniu postaci wybiera miasto (a więc biom i dostępne surowce), w którym zaczyna (D-384)
 
 ## M9a: Nowe bronie ✅
 - [x] 7 nowych typów broni (topór bojowy, sztylet, włócznia, kusza, kostur mrozu, kostur natury, młot) z własnymi umiejętnościami i specjalizacjami, T1–T6

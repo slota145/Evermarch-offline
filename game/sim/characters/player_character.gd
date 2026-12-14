@@ -22,6 +22,8 @@ var position: Vector3 = Vector3(0, 0.1, 6)
 var inventory: Inventory
 var activity: StringName = &"rest"
 var created_at: float = 0.0
+## City the character started in (D-384).
+var home: StringName = &""
 var equipment: Equipment
 ## Chosen skill per weapon type and button: "sword.q" -> skill id.
 var skill_choices: Dictionary = {}
@@ -61,7 +63,7 @@ func to_dict() -> Dictionary:
 		"id": String(id), "name": display_name, "color": color.to_html(false),
 		"height": height, "build": build, "portrait": portrait,
 		"position": [position.x, position.y, position.z],
-		"inventory": inventory.to_dict(), "activity": String(activity), "created_at": created_at,
+		"inventory": inventory.to_dict(), "activity": String(activity), "created_at": created_at, "home": String(home),
 		"equipment": equipment.to_dict(), "skills": skill_choices.duplicate(),
 		"wear": equipment.wear_to_dict(), "mastery": mastery.to_dict(),
 	}
@@ -77,6 +79,7 @@ func load_dict(d: Dictionary) -> void:
 	var act := StringName(str(d.get("activity", "rest")))
 	activity = act if ACTIVITIES.has(act) else &"rest"
 	created_at = float(d.get("created_at", 0.0))
+	home = StringName(str(d.get("home", "")))
 	equipment.load_dict(d.get("equipment", {}))
 	skill_choices = (d.get("skills", {}) as Dictionary).duplicate()
 	equipment.wear_load_dict(d.get("wear", {}))

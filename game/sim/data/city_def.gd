@@ -37,6 +37,8 @@ var tier_growth: float = 1.0
 var agents: int = -1
 ## Monster camps around the city: {monster, tier, pos (absolute world x, z), count}.
 var camps: Array[Dictionary] = []
+## What the character creator shows (D-384): {biome, resources: [kind...], difficulty 1..2}.
+var start_info: Dictionary = {}
 
 var _nav: CityNav
 
@@ -46,6 +48,7 @@ static func from_dict(d: Dictionary, layouts: Dictionary = {}) -> CityDef:
 	var c := CityDef.new()
 	c.id = StringName(d["id"])
 	c.price_mod = d.get("price_mod", {})
+	c.start_info = d.get("start", {})
 	c.center = _v(d.get("center", [0, 0]))
 	c.half_size = float(d.get("half_size", 12.0))
 	c.gates = [_v(d.get("gate", [0, c.half_size]))]

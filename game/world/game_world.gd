@@ -1082,7 +1082,7 @@ func _register_dev_commands() -> void:
 	DevConsole.register("agentpanel", _cmd_agentpanel, "Open the simulated players panel")
 	DevConsole.register("chars", _cmd_chars, "List the player's characters")
 	DevConsole.register("charscreen", _cmd_charscreen, "Open the character screen (over the pause menu)", "[new = the creator]")
-	DevConsole.register("newchar", _cmd_newchar, "Create a character (stays in the world)", "[name]")
+	DevConsole.register("newchar", _cmd_newchar, "Create a character (stays in the world), optionally starting in a city", "[name] [city]")
 	DevConsole.register("switchchar", _cmd_switchchar, "Play another character", "<id>")
 	DevConsole.register("activity", _cmd_activity, "Set what an inactive character does", "<id> <rest|tree|rock|ore>")
 	DevConsole.register("invite", _cmd_invite, "Invite to party (near = closest agent)", "<id|near> [pay|silver/h]")
@@ -1433,10 +1433,14 @@ func _cmd_charscreen(args: PackedStringArray) -> String:
 func _cmd_newchar(args: PackedStringArray) -> String:
 	var names: Array = Data.gd.rules.get("characters", {}).get("default_names", ["Wędrowiec"])
 	var colors: Array = Data.gd.rules.get("characters", {}).get("colors", ["3d6fb6"])
-	var look := {"name": " ".join(args) if not args.is_empty() else str(names[randi() % names.size()]),
-		"color": str(colors[randi() % colors.size()]), "height": randf_range(0.9, 1.1), "build": randf_range(0.85, 1.2)}
+	var words := Array(args)
+	var city := ""
+	if not words.is_empty() and Data.gd.cities.has(StringName(str(words[-1]))):
+		city = str(words.pop_back()) # last word naming a city: start there (D-384)
+	var look := {"name": " ".join(words) if not words.is_empty() else str(names[randi() % names.size()]),
+		"color": str(colors[randi() % colors.size()]), "height": randf_range(0.9, 1.1), "build": randf_range(0.85, 1.2), "city": city}
 	var ch := world.create_character(look, GameClock.sim_time)
-	return "Created %s (%s)" % [ch.display_name, ch.id] if ch else "No free character slot"
+	return "Created %s (%s) in %s" % [ch.display_name, ch.id, ch.home] if ch else "No free character slot"
 
 
 func _cmd_switchchar(args: PackedStringArray) -> String:

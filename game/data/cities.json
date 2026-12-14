@@ -1,6 +1,7 @@
 [
  {
   "id": "dawnhold",
+  "start": {"biome": "glade", "resources": ["fiber", "log", "hide"], "difficulty": 1},
   "price_mod": {
    "log_t1": 0.8,
    "plank_t1": 0.9,
@@ -283,6 +284,7 @@
  },
  {
   "id": "thornwood",
+  "start": {"biome": "forest", "resources": ["log", "herb", "hide"], "difficulty": 2},
   "price_mod": {
    "log_t1": 0.8,
    "plank_t1": 0.9,
@@ -540,6 +542,7 @@
  },
  {
   "id": "frostpeak",
+  "start": {"biome": "snow", "resources": ["ore", "stone", "herb"], "difficulty": 2},
   "price_mod": {
    "log_t1": 1.2,
    "plank_t1": 1.1,
@@ -797,6 +800,7 @@
  },
  {
   "id": "stonewatch",
+  "start": {"biome": "highlands", "resources": ["stone", "ore", "hide"], "difficulty": 2},
   "price_mod": {
    "log_t1": 1.2,
    "plank_t1": 1.1,
@@ -1054,6 +1058,7 @@
  },
  {
   "id": "mirefen",
+  "start": {"biome": "swamp", "resources": ["herb", "log", "fiber"], "difficulty": 2},
   "price_mod": {
    "log_t1": 0.8,
    "plank_t1": 0.9,
@@ -1311,6 +1316,7 @@
  },
  {
   "id": "sunreach",
+  "start": {"biome": "desert", "resources": ["stone", "ore", "fiber"], "difficulty": 2},
   "price_mod": {
    "log_t1": 1.2,
    "plank_t1": 1.1,
