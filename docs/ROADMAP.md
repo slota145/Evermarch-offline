@@ -325,7 +325,7 @@ każdy krok osobno grywalny, zrzut z telefonu (`tools/probe/shot.sh`) przed i po
   - [ ] Rynek (hala targowa) z arkuszy `ref_rynek_a/b`
   - [ ] Części z arkuszy zestawu (`ref_miasto_sciany/otwory/dachy`) → pozostałe stanowiska i domy z planów
   - [ ] Rekwizyty i fontanna (`ref_miasto_rekwizyty`), mury i bramy
-  - [ ] Wnętrze kuźni, do którego się wchodzi (kolizje per ściana, słupy wiaty), mniejszy szyld nad budynkiem z modelem
+  - [ ] Wnętrze kuźni, do którego się wchodzi (kolizje per ściana), mniejszy szyld nad budynkiem z modelem
 - [ ] **3. Cząsteczki i detale biomów**: płatki śniegu, pył na pustyni, motyle na polanach, świecące grzyby na bagnach,
   kryształy i sople w górach; liście na ziemi w lesie, kępy przy brzegach; mostki i kładki nad wodą, czaszki na pustyni,
   menhiry na wyżynach

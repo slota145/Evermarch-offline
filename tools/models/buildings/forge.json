@@ -71,7 +71,6 @@
     {"kind": "wall", "_what": "front wall right of the gate, the round corner and the east wall stepping up to the back post", "stones": {"course": [0.31, 0.4], "length": [0.45, 0.8], "cap": [0.42, 0.7]}, "path": [["=gate_x+gate_w/2+0.5", "=-D/2+0.24"], ["=W/2-0.24", "=-D/2+0.24"], ["=W/2-0.24", "=yb-post/2-0.02"]], "round": 0.85, "thick": "=wall_t+0.02", "top": [[0, "=east_low"], ["=-east_flat-4*stair", "=east_low+(east_high-east_low)*0.2"], ["=-east_flat-3*stair", "=east_low+(east_high-east_low)*0.4"], ["=-east_flat-2*stair", "=east_low+(east_high-east_low)*0.6"], ["=-east_flat-stair", "=east_low+(east_high-east_low)*0.8"], ["=-east_flat", "=east_high"]], "cap": 0.3, "plaster": {"left": "=floor+0.8", "right": 1.3}, "foot": {"left": "=floor"}, "ends": "none"},
     {"kind": "steps", "x": ["=gate_x-1.0", "=gate_x+1.0"], "back": "=-D/2+0.02", "treads": 2, "rise": "=floor/3", "run": 0.28, "widen": 0.13},
     {"kind": "hearth", "x": "=hx", "wall": "=wall_in", "outer": "=wall_out", "floor": "=floor", "table": [0.94, "=table_d", 0.76], "body": ["=hood_a", "=hood_d", "=hood_top"], "arch": [1.1, "=floor+0.76+0.8"], "ring": 0.22, "niche": [0.62, 0.34], "shaft": ["=shaft_a", "=shaft_a-0.045", "=shaft_foot", "=chimney_top-0.30", "=D/2-shaft_back", "=D/2-shaft_back-2*shaft_a"], "cap": ["=shaft_a+0.03", 0.3], "buttress": ["=butt_a", 0.12, "=butt_top"], "plinth": ["=butt_a+0.14", 0.22, 0.38]},
-    {"kind": "shed", "rect": ["=-W/2-shed_w+0.2", "=shed_y0", "=-W/2+0.28", "=shed_y1"], "eave": "=shed_eave", "ridge": "=shed_ridge", "high": "n", "posts": [["=-W/2-shed_w+0.34", "=shed_y0+0.12"], ["=-W/2-shed_w+0.34", "=shed_y1-0.1"], ["=-W/2-0.36", "=shed_y0+0.12"], ["=-W/2-0.36", "=shed_y1-0.1"]], "braces": [["=-W/2-shed_w+0.34", "=shed_y0+0.12", "=-W/2", "=shed_y0+0.12"], ["=-W/2-0.36", "=shed_y0+0.12", "=-W/2-shed_w", "=shed_y0+0.12"]], "tile": [0.2, 0.28], "rows": 5},
     {"kind": "anvil", "at": [0.45, -1.35, "=floor"], "yaw": 0, "scale": 1.2, "size": 1.0, "stump": [0.37, 0.36]},
     {"kind": "trough", "at": [1.95, -0.15, "=floor"], "size": [0.86, 1.6, 0.56]},
     {"kind": "bucket", "_what": "a pail of water by the trough", "at": [1.85, 0.98, "=floor"], "size": [0.15, 0.25], "tools": 0, "fill": "water"},
@@ -126,7 +125,7 @@
             ]
           ]
         ],
-        "_ignore": "the sheet draws the lean-to against the back wall; the model follows the main view and the concept (a roof on posts west of the frame)"
+        "_ignore": "the sheets draw a lean-to here; the author dropped it (2026-12-14), so this part of the drawing is left out"
       },
       {
         "name": "east",
@@ -153,7 +152,7 @@
             ]
           ]
         ],
-        "_ignore": "the sheet's lean-to lies along the west beam in the back bay; the model follows the main view"
+        "_ignore": "the sheets draw a lean-to here; the author dropped it (2026-12-14), so this part of the drawing is left out"
       },
       {
         "name": "main",
