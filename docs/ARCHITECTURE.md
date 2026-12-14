@@ -218,7 +218,7 @@ torbie, specjalizacje w oknie umiejętności, naprawa w zbrojowni, PK w menu pau
   (`SectorBuilder._model_mesh`: kolory wierzchołków, powierzchnia `Glow`), `places(path)` puste węzły pliku: `Anchor_door`,
   `Anchor_sign`, `Anchor_fire`, `Anchor_smoke` i `Solid_<n>` (pudła kolizji: środek + skala = połowa rozmiaru), `turn_to(front)`
   obrót przodu modelu (+Z) do frontu działki. `StationView.setup(..., front)` stawia model kotwicą `door` na punkcie drzwi
-  działki, dodaje kolizje z pudeł, szyld, światło paleniska (`OmniLight3D` bez cieni; `energy` w dzień × `night` po zmroku przez
+  działki, rysuje siatkę `<Nazwa>_Far` od `far` m od kamery (domyślnie 45) i rzuca cień siatką `<Nazwa>_Shadow` (D-402), dodaje kolizje z pudeł, szyld, światło paleniska (`OmniLight3D` bez cieni; `energy` w dzień × `night` po zmroku przez
   `WorldLighting.daylight`) i dym (`CPUParticles3D`). Stacja bez wpisu (albo `buildings greybox`) zostaje szarą bryłą.
   Modele powstają poza grą: `tools/models/gen_buildings.py` z planów `tools/models/buildings/*.json` (opis w `tools/models/README.md`);
   test `test_visual_assets` pilnuje, że każdy model ma kotwice i pudła, a punkt drzwi jest wolny.

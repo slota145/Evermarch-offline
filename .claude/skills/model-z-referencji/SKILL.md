@@ -415,7 +415,8 @@ Budynek to **plan** (`tools/models/buildings/<nazwa>.json`) składany z zestawu 
    nie mogą jej zasłaniać (pilnuje tego `test_visual_assets`). Oglądaj w południe, o zmierzchu i w nocy.
 9. **Koszt mierz, nie zgaduj**: `buildings greybox` kontra `buildings models` w `tools/probe/shot.sh` na trzech
    jakościach (`PROBE_PRE="gfx quality low"`...). Cienie liczą siatkę jeszcze raz albo dwa; automatyczne LOD-y Godota
-   nie upraszczają muru z osobnych kamieni.
+   nie upraszczają muru z osobnych kamieni, dlatego generator robi własne `_Far` i `_Shadow` (D-402); nowy element,
+   którego cień lub sylwetkę widać (cienkie belki, łuki), dopisz do `SHADOW_KINDS`.
 
 ## 6. Po wszystkim
 

@@ -12,6 +12,12 @@ const SMOKE_DRAW_DISTANCE := 70.0
 static var models: Dictionary = {}
 ## Dev (`buildings greybox`): draw every station as a greybox house.
 static var use_models: bool = true
+## Distance (m from the camera) where a model's far mesh takes over; a "station_models"
+## entry's "far" overrides it. Dev `buildings far <m>` (0 = far mesh everywhere).
+static var far_distance: float = 45.0
+## Dev (`buildings shadow full|proxy`): the full mesh casts the shadow instead of its shadow mesh.
+static var full_shadow: bool = false
+const FAR_MARGIN := 3.0
 static var _smoke_material: StandardMaterial3D
 
 var station_id: StringName
@@ -71,6 +77,30 @@ func _setup_model(def: Dictionary, model: Dictionary, front: Vector3, label: Str
 	inst.mesh = model["mesh"]
 	inst.transform = place
 	add_child(inst)
+	# Far mesh beyond `far`, shadow mesh in place of the full mesh's shadow (D-402).
+	var far: float = float(def.get("far", far_distance))
+	if model.get("far") != null:
+		var lo := MeshInstance3D.new()
+		lo.name = "Far"
+		lo.mesh = model["far"]
+		lo.transform = place
+		lo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		lo.visibility_range_begin = far
+		lo.visibility_range_begin_margin = FAR_MARGIN
+		add_child(lo)
+		if far <= 0.0:
+			inst.visible = false
+		else:
+			inst.visibility_range_end = far
+			inst.visibility_range_end_margin = FAR_MARGIN
+	if model.get("shadow") != null and not full_shadow:
+		inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var sh := MeshInstance3D.new()
+		sh.name = "Shadow"
+		sh.mesh = model["shadow"]
+		sh.transform = place
+		sh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		add_child(sh)
 	for box: AABB in model["solids"]:
 		var shape := BoxShape3D.new()
 		shape.size = box.size

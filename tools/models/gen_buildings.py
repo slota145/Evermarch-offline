@@ -18,7 +18,8 @@ The .glb goes to game/assets/models/buildings/<name>.glb: mesh "<Name>" (materia
 vertex colours "Col" as sRGB values: the painted colours of the sheets turned into what the game's light shows
 as them, see building_colours.py; --sheet-colours keeps the sheets' own, for a look outside the game),
 front towards -Y in Blender = +Z in the game, standing on the ground,
-x = 0 and y = 0 at the middle of its frame), an empty "Anchor_<name>" per anchor and an empty "Solid_<n>" per
+x = 0 and y = 0 at the middle of its frame), meshes "<Name>_Far" (level 0, painted: seen from afar) and
+"<Name>_Shadow" (boxes and timber frame: casts the shadow), an empty "Anchor_<name>" per anchor and an empty "Solid_<n>" per
 solid (at the box's middle, its scale = half the box's size). The game reads them in world/sectors/building_model.gd.
 """
 import json
@@ -70,8 +71,13 @@ def resolve(raw, dims=None):
     return plan
 
 
-def build(plan, level=2):
-    """The building's mesh (unpainted) as a Kit."""
+# Parts drawn as they are in the far and shadow meshes: thin timber whose outline and shadow show (the frame's arches);
+# everything else casts the shadow of its boxes (level 0).
+SHADOW_KINDS = {"post": 1, "beam": 1, "brace": 1}
+
+
+def build(plan, level=2, levels=None):
+    """The building's mesh (unpainted) as a Kit. levels: {part kind: level} overriding `level`."""
     import building_parts
     import building_props
     from building_kit import Kit
@@ -81,16 +87,13 @@ def build(plan, level=2):
     for part in plan["parts"]:
         if part.get("off"):
             continue
-        kinds[part["kind"]](kit, part, level)
+        kinds[part["kind"]](kit, part, (levels or {}).get(part["kind"], level))
     return kit
 
 
-def export(kit, plan, path, ao=True, game=True):
-    """game: the painted colours are turned into the ones the game's light shows as them (building_colours.py);
-    without it the file carries the sheets' colours, as the judge paints them."""
-    import bpy
-    from building_kit import GLOW, materials
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+def paint(kit, ao=True, game=True, quiet=False):
+    """Vertex colours; game: turned into the ones the game's light shows as the sheets' (building_colours.py)."""
+    from building_kit import GLOW
     kit.paint(**({} if ao else {"rays": 0}))
     if game:
         import building_colours
@@ -98,12 +101,32 @@ def export(kit, plan, path, ao=True, game=True):
         if table.ok:
             kit.recolour(table.to_game)
             new = sorted({r.partition("~")[0] for r in kit.roles} - set(table.roles) - set(GLOW))
-            if new:
+            if new and not quiet:
                 print("not on the colour chart yet (the grey curve alone is used): %s; run tools/models/building_colours.sh" % ", ".join(new))
-        else:
+        elif not quiet:
             print("no tools/models/building_colours.json: the sheets' colours go into the file; run tools/models/building_colours.sh")
+
+
+def export(kit, plan, path, ao=True, game=True, extras=True):
+    """game: the painted colours are turned into the ones the game's light shows as them (building_colours.py);
+    without it the file carries the sheets' colours, as the judge paints them. extras: also "<Name>_Far" (the
+    massing, level 0, painted: drawn from afar) and "<Name>_Shadow" (boxes and the timber frame: casts the
+    building's shadow in place of the full mesh)."""
+    import bpy
+    from building_kit import materials
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    paint(kit, ao, game)
     name = plan["name"].capitalize()
-    obj = kit.finish(name, materials())
+    mats = materials()
+    obj = kit.finish(name, mats)
+    sizes = {}
+    if extras:
+        far = build(plan, 0, SHADOW_KINDS)
+        paint(far, ao, game, quiet=True)
+        sizes["far"] = far.finish(name + "_Far", mats)
+        shadow = build(plan, 0, SHADOW_KINDS)
+        paint(shadow, False, False, quiet=True)
+        sizes["shadow"] = shadow.finish(name + "_Shadow", mats)
     for key, at in plan.get("anchors", {}).items():
         e = bpy.data.objects.new("Anchor_" + key, None)
         e.location = at
@@ -119,7 +142,8 @@ def export(kit, plan, path, ao=True, game=True):
     tris = sum(len(p.vertices) - 2 for p in obj.data.polygons)
     lo = [min(v.co[i] for v in obj.data.vertices) for i in range(3)]
     hi = [max(v.co[i] for v in obj.data.vertices) for i in range(3)]
-    print("%s: %d triangles, x %.2f..%.2f  y %.2f..%.2f  z %.2f..%.2f -> %s" % (name, tris, lo[0], hi[0], lo[1], hi[1], lo[2], hi[2], path))
+    more = "".join(", %s %d" % (k, sum(len(p.vertices) - 2 for p in o.data.polygons)) for k, o in sizes.items())
+    print("%s: %d triangles%s, x %.2f..%.2f  y %.2f..%.2f  z %.2f..%.2f -> %s" % (name, tris, more, lo[0], hi[0], lo[1], hi[1], lo[2], hi[2], path))
     return obj
 
 

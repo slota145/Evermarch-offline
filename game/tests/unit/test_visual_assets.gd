@@ -136,6 +136,10 @@ func test_station_models_have_their_places() -> void:
 		assert_true(anchors.has("door") and anchors.has("sign"), "%s: door and sign anchors" % station)
 		var solids: Array = places.get("solids", [])
 		assert_true(not solids.is_empty(), "%s: something to walk into" % station)
+		var base := str(places.get("base", ""))
+		var meshes: PackedStringArray = places.get("meshes", PackedStringArray())
+		assert_true(base != "", "%s: the building's own mesh" % station)
+		assert_true(meshes.has(base + "_Far") and meshes.has(base + "_Shadow"), "%s: far and shadow meshes (gen_buildings.py)" % station)
 		if def.has("light"):
 			assert_true(anchors.has("fire"), "%s: a light needs the fire anchor" % station)
 		if bool(def.get("smoke", false)):

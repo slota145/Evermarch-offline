@@ -100,7 +100,7 @@ Po zmianie `.glb` uruchom `godot --headless --path game --import`.
 | `game/assets/nature/details/Amphora_1-2.glb` (`gen_biome_details.py`, detal pustyni, referencja `concept-art/referencje/ref_detale_pustynia.jpg`, podgląd `concept-art/models/detale_pustynia_arkusz.png`) | rozbita gliniana amfora w piasku | ~250 |
 | `game/assets/nature/details/Hoodoo_1-2.glb` (`gen_biome_details.py`, detal pustyni, referencja `concept-art/referencje/ref_detale_pustynia.jpg`, podgląd `concept-art/models/detale_pustynia_arkusz.png`) | pasiasta skała z szyjką i czapą | ~580 |
 | `game/assets/nature/rocks_big/<Boulder,Cluster,Crag,Ledge,Ridge>[_Moss,_Snow,_Sand]_1-2.glb` (`gen_big_rocks.py`, referencja `concept-art/referencje/ref_duze_skaly.jpg`, podgląd `concept-art/models/duze_skaly_arkusz.png`; sylwetkę sprawdza `fit_silhouette.py`) | duże formacje skalne: głaz, skupisko, iglica, półka, grzbiet; szare, omszałe, ośnieżone, piaskowiec | ~400–1200 |
-| `game/assets/models/buildings/forge.glb` (`gen_buildings.py -- forge`, plan `tools/models/buildings/forge.json`, referencje `concept-art/referencje/ref_kuznia_a.jpg` i `_b.jpg`, arkusz `concept-art/models/kuznia_arkusz.jpg`, w grze `kuznia_w_grze.jpg`; D-400) | Kuźnia (stacja `armory`): siatka `Forge` (materiały `Painted` i `Glow`), puste węzły `Anchor_door/sign/fire/smoke`, `Solid_0-1`. Opis narzędzia niżej: „Budynki miast” | ~11 960 (bez wiaty, decyzja autora) |
+| `game/assets/models/buildings/forge.glb` (`gen_buildings.py -- forge`, plan `tools/models/buildings/forge.json`, referencje `concept-art/referencje/ref_kuznia_a.jpg` i `_b.jpg`, arkusz `concept-art/models/kuznia_arkusz.jpg`, w grze `kuznia_w_grze.jpg`; D-400) | Kuźnia (stacja `armory`): siatka `Forge` (materiały `Painted` i `Glow`), puste węzły `Anchor_door/sign/fire/smoke`, `Solid_0-1`. Opis narzędzia niżej: „Budynki miast” | ~11 960 (bez wiaty, decyzja autora); `Forge_Far` i `Forge_Shadow` po ~2 120 |
 
 Konwencje: płaskie cieniowanie, kolory w kolorach wierzchołków (atrybut `Col`, bez UV i tekstur),
 jeden materiał na obiekt (`Rock` / `Ore`) – w grze materiały i tak podmienia kod.
@@ -116,7 +116,7 @@ magentowym tle, przy każdym szary manekin 1,8 m, osobno widoki z kamery gry.
 | `building_ref.py` | skaner arkusza: wycina rzuty, bierze skalę z manekina, obrysy w metrach, kładzie model na rysunek |
 | `building_kit.py` | zestaw: mur z kamieni, belki, tynk, łupek, posadzka, schody, okucia; `PALETTE` = barwy arkusza; ton na ścianę, cień na rogach, AO z promieni |
 | `building_parts.py`, `building_props.py` | części budynku (ściany, słupy, belki, zastrzały, palenisko, wiata, schody) i wyposażenie (kowadło, koryto, miechy, stojaki, sztaby) |
-| `gen_buildings.py` | plan → `.glb`: siatka, `Anchor_*` (drzwi, szyld, ogień, dym), `Solid_*` (pudła kolizji) |
+| `gen_buildings.py` | plan → `.glb`: siatka, wersja daleka `_Far`, siatka cieniowa `_Shadow`, `Anchor_*` (drzwi, szyld, ogień, dym), `Solid_*` (pudła kolizji) |
 | `building_check.py` | sędzia: model na rysunkach, liczby i nakładki; dopasowanie wymiarów planu |
 | `building_colours.py`, `.sh`, `.json` | tablica barw: barwy arkusza przeliczone na kolory, które światło gry pokaże tak samo |
 
@@ -149,8 +149,9 @@ materiału do `PALETTE`, potem wyeksportuj budynki od nowa. `gen_buildings.py --
 
 **Budżet.** Budynek ważny (kuźnia, rynek) do ok. 13 tys. trójkątów, zwykły dom do ok. 6 tys. Kuźnia ma 12,6 tys.; w grze
 to +12,6 tys. trójkątów na klatkę na jakości niskiej, +25 tys. na średniej i +38–50 tys. na wysokiej (przebiegi cieni).
-Wersji dalekiej i lekkiej bryły do cieni generator jeszcze nie robi (następny krok, ROADMAP G3 p. 2); automatyczne LOD-y
-Godota nie upraszczają muru z osobnych kamieni.
+Generator zapisuje też `<Nazwa>_Far` (bryła z poziomu 0 + belkowanie, od 45 m od kamery) i `<Nazwa>_Shadow` (to samo, tylko
+do cieni): z nimi kuźnia kosztuje +14 tys. na średniej i +18 tys. na wysokiej (D-402). Automatyczne LOD-y Godota nie
+upraszczają muru z osobnych kamieni, więc stąd własne wersje. Części, które w obu mają zostać pełne: `SHADOW_KINDS` w `gen_buildings.py`.
 
 ## Eksperyment: postać modułowa (poza grą)
 

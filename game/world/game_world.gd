@@ -1113,7 +1113,7 @@ func _register_dev_commands() -> void:
 	DevConsole.register("potion", _cmd_potion, "Get potions and put them in a quick slot", "<heal|energy|resist|might|swift|cleanse> [tier] [slot 1|2]")
 	DevConsole.register("goto", _cmd_goto, "Teleport to a building's door in the nearest city", "<station|market|bank|plot id|site>")
 	DevConsole.register("town", _cmd_town, "Nearest city's layout: lots, plots, gates")
-	DevConsole.register("buildings", _cmd_buildings, "Town buildings as painted models or greybox houses; 'model' draws a station with another file of assets/models/buildings (none = greybox); no argument = which stations have a model", "[models|greybox|model <station> <file.glb|none>]")
+	DevConsole.register("buildings", _cmd_buildings, "Town buildings as painted models or greybox houses; 'model' draws a station with another file of assets/models/buildings (none = greybox); 'far' where the far mesh takes over; 'shadow' which mesh casts the shadow; no argument = which stations have a model", "[models|greybox|model <station> <file.glb|none>|far <m>|shadow full|proxy]")
 	DevConsole.register("contracts", _cmd_contracts, "Contracts: the player's and the offers per city")
 	DevConsole.register("contractsrefresh", _cmd_contracts_refresh, "New offers on every board now")
 	DevConsole.register("contractdone", _cmd_contract_done, "Fill the player's contracts (hunts done, goods put in the bag)")
@@ -1719,14 +1719,19 @@ func _cmd_buildings(args: PackedStringArray) -> String:
 				StationView.models[args[1]] = {"model": args[2]}
 		elif args[0] in ["models", "greybox"]:
 			StationView.use_models = args[0] == "models"
+		elif args[0] == "far" and args.size() >= 2 and args[1].is_valid_float():
+			StationView.far_distance = maxf(0.0, args[1].to_float())
+		elif args[0] == "shadow" and args.size() >= 2 and args[1] in ["full", "proxy"]:
+			StationView.full_shadow = args[1] == "full"
 		else:
-			return "Usage: buildings [models|greybox|model <station> <file.glb|none>]"
+			return "Usage: buildings [models|greybox|model <station> <file.glb|none>|far <metres, 0 = far mesh everywhere>|shadow full|proxy]"
 		for id: StringName in world.data.cities:
 			_rebuild_town(id)
 	var names := PackedStringArray()
 	for id: String in StationView.models:
 		names.append("%s (%s)" % [id, str((StationView.models[id] as Dictionary).get("model", "?"))])
-	return "Buildings: %s. Models: %s" % ["models" if StationView.use_models else "greybox", ", ".join(names) if not names.is_empty() else "none"]
+	return "Buildings: %s, far mesh from %.0f m, shadow %s. Models: %s" % ["models" if StationView.use_models else "greybox",
+		StationView.far_distance, "full" if StationView.full_shadow else "proxy", ", ".join(names) if not names.is_empty() else "none"]
 
 
 func _cmd_town(_args: PackedStringArray) -> String:

@@ -318,8 +318,8 @@ każdy krok osobno grywalny, zrzut z telefonu (`tools/probe/shot.sh`) przed i po
   - [x] Kuźnia (zbrojownia w każdym z sześciu miast) z arkuszy autora w grze: model, kolizje, światło i dym paleniska (D-400;
     `concept-art/models/kuznia_arkusz.jpg`, `kuznia_w_grze.jpg`). Rzuty miernicze: pokrycie obrysów średnio 0,948
     (próg 0,90). W trybie dev `buildings [models|greybox|model <stacja> <plik>]`, `cam <odległość> [obrót] [pochylenie] [dx dz]`
-  - [ ] **Następny krok: wersja daleka i lekka bryła do cieni z generatora** (kuźnia kosztuje +25 tys. trójkątów
-    na klatkę na jakości średniej, automatyczne LOD-y tu nie działają), zanim przybędzie budynków
+  - [x] Wersja daleka i siatka cieniowa z generatora (D-402): kuźnia na jakości wysokiej +18 tys. trójkątów na klatkę
+    zamiast +48 tys., na średniej +14 tys. zamiast +24 tys.
   - [ ] Kamień jak na arkuszach: obłe, nieregularne kamienie zamiast ciosanych bloków (zestaw części, dotyczy
     wszystkich budynków); przy okazji większy łuk i mocniejszy żar paleniska, sztaby w piramidę
   - [ ] Rynek (hala targowa) z arkuszy `ref_rynek_a/b`
