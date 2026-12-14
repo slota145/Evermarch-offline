@@ -101,6 +101,7 @@ Po zmianie `.glb` uruchom `godot --headless --path game --import`.
 | `game/assets/nature/details/Hoodoo_1-2.glb` (`gen_biome_details.py`, detal pustyni, referencja `concept-art/referencje/ref_detale_pustynia.jpg`, podgląd `concept-art/models/detale_pustynia_arkusz.png`) | pasiasta skała z szyjką i czapą | ~580 |
 | `game/assets/nature/rocks_big/<Boulder,Cluster,Crag,Ledge,Ridge>[_Moss,_Snow,_Sand]_1-2.glb` (`gen_big_rocks.py`, referencja `concept-art/referencje/ref_duze_skaly.jpg`, podgląd `concept-art/models/duze_skaly_arkusz.png`; sylwetkę sprawdza `fit_silhouette.py`) | duże formacje skalne: głaz, skupisko, iglica, półka, grzbiet; szare, omszałe, ośnieżone, piaskowiec | ~400–1200 |
 | `game/assets/models/buildings/forge.glb` (`gen_buildings.py -- forge`, plan `tools/models/buildings/forge.json`, referencje `concept-art/referencje/ref_kuznia_a.jpg` i `_b.jpg`, arkusz `concept-art/models/kuznia_arkusz.jpg`, w grze `kuznia_w_grze.jpg`; D-400) | Kuźnia (stacja `armory`): siatka `Forge` (materiały `Painted` i `Glow`), puste węzły `Anchor_door/sign/fire/smoke`, `Solid_0-1`. Opis narzędzia niżej: „Budynki miast” | ~18 020 (obły kamień, D-403; bez wiaty, decyzja autora); `Forge_Far` i `Forge_Shadow` po ~2 120 |
+| `game/assets/models/buildings/market.glb` (`gen_buildings.py -- market`, plan `tools/models/buildings/market.json`, referencje `concept-art/referencje/ref_rynek_a.jpg` i `_b.jpg`, arkusz `concept-art/models/rynek_arkusz.jpg`, w grze `rynek_w_grze.jpg`; D-408) | Hala targowa (stacja `market`): siatka `Market`, puste węzły `Anchor_door/sign`, `Solid_0`. Dach dwuspadowy z łupka, szczyty z ryglem, wieżyczka, markizy, lada i towary | ~18 540; `Market_Far` i `Market_Shadow` po ~1 760 |
 
 Konwencje: płaskie cieniowanie, kolory w kolorach wierzchołków (atrybut `Col`, bez UV i tekstur),
 jeden materiał na obiekt (`Rock` / `Ore`) – w grze materiały i tak podmienia kod.
@@ -115,7 +116,7 @@ magentowym tle, przy każdym szary manekin 1,8 m, osobno widoki z kamery gry.
 |---|---|
 | `building_ref.py` | skaner arkusza: wycina rzuty, bierze skalę z manekina, obrysy w metrach, kładzie model na rysunek |
 | `building_kit.py` | zestaw: mur z kamieni (domyślnie obłe, `stone_style="round"`, D-403; `"dressed"` = ciosane bloki), belki, tynk, łupek, posadzka, schody, okucia; `PALETTE` = barwy arkusza; ton na ścianę, cień na rogach, AO z promieni |
-| `building_parts.py`, `building_props.py` | części budynku (ściany, słupy, belki, zastrzały, palenisko, wiata, schody) i wyposażenie (kowadło, koryto, miechy, stojaki, sztaby) |
+| `building_parts.py`, `building_props.py` | części budynku (ściany, słupy, belki, zastrzały, palenisko, wiata, schody; od rynku: podest `plinth`, dach dwuspadowy `gable_roof`, szczyt z ryglem `gable_end`, wieżyczka `cupola`, markiza `awning`, szyld `hanging_sign`) i wyposażenie (kowadło, koryto, miechy, stojaki, sztaby; od rynku: lada, kramy, stół, skrzynki z towarem, worki, beczki, garnki, chleb, waga, kosze) |
 | `gen_buildings.py` | plan → `.glb`: siatka, wersja daleka `_Far`, siatka cieniowa `_Shadow`, `Anchor_*` (drzwi, szyld, ogień, dym), `Solid_*` (pudła kolizji) |
 | `building_check.py` | sędzia: model na rysunkach, liczby i nakładki; dopasowanie wymiarów planu |
 | `building_colours.py`, `.sh`, `.json` | tablica barw: barwy arkusza przeliczone na kolory, które światło gry pokaże tak samo |
@@ -147,11 +148,11 @@ zrzut na rendererze telefonu, czyta go i poprawia kolory, aż ekran pokazuje cel
 materiału do `PALETTE`, potem wyeksportuj budynki od nowa. `gen_buildings.py --sheet-colours` zostawia barwy arkusza
 (podgląd poza grą).
 
-**Budżet.** Budynek ważny (kuźnia, rynek) do ok. 13 tys. trójkątów, zwykły dom do ok. 6 tys. Kuźnia ma 12,6 tys.; w grze
-to +12,6 tys. trójkątów na klatkę na jakości niskiej, +25 tys. na średniej i +38–50 tys. na wysokiej (przebiegi cieni).
+**Budżet.** Budynek ważny (kuźnia, rynek) do ok. 18 tys. trójkątów, zwykły dom do ok. 6 tys. Kuźnia ma 18,0 tys., rynek 18,5 tys.;
+w grze to ok. +18 tys. trójkątów na klatkę na jakości niskiej, +20 tys. na średniej i +24 tys. na wysokiej (D-403, D-408).
 Generator zapisuje też `<Nazwa>_Far` (bryła z poziomu 0 + belkowanie, od 45 m od kamery) i `<Nazwa>_Shadow` (to samo, tylko
-do cieni): z nimi kuźnia kosztuje +14 tys. na średniej i +18 tys. na wysokiej (D-402). Automatyczne LOD-y Godota nie
-upraszczają muru z osobnych kamieni, więc stąd własne wersje. Części, które w obu mają zostać pełne: `SHADOW_KINDS` w `gen_buildings.py`.
+do cieni, D-402). Automatyczne LOD-y Godota nie upraszczają muru z osobnych kamieni, więc stąd własne wersje. Części, które
+w obu mają zostać pełne: `SHADOW_KINDS` w `gen_buildings.py`.
 
 ## Eksperyment: postać modułowa (poza grą)
 

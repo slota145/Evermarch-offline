@@ -611,5 +611,333 @@ def fire(kit, p, level):
             kit.face([c - side * 0.45 + UP * 0.02, c + side * 0.45 + UP * 0.02, mid + side * 0.3, c + UP * h * 0.62 + lean, mid - side * 0.3], "fire_core", 1.0)
 
 
+# -- the market hall: stepped base, gable roof, half-timbered gables, a lantern on the ridge ---------------------
+def plinth(kit, p, level):
+    """A base of stone steps all round: rings: [[half x, half y, top z, run], ...] from the outermost in; every ring
+    is a row of blocks `run` deep whose tops are the tread; inside the last ring a floor of flags at its top.
+    cell: size of the flags, block: [min, max] length of the blocks."""
+    rings = p["rings"]
+    lo, hi = p.get("block", (0.5, 0.8))
+    rng = kit.rng
+    for hx, hy, top, run in rings:
+        if level == 0:
+            kit.box((-hx, -hy, 0.0), (hx, hy, top), "stone", skip="b")
+            continue
+        sides = [  # (start, end, inward): the long sides run the full length, the short ones fit between them
+            (V((-hx, -hy, 0)), V((hx, -hy, 0)), V((0, 1, 0))),
+            (V((hx, hy, 0)), V((-hx, hy, 0)), V((0, -1, 0))),
+            (V((hx, -hy + run, 0)), V((hx, hy - run, 0)), V((-1, 0, 0))),
+            (V((-hx, hy - run, 0)), V((-hx, -hy + run, 0)), V((1, 0, 0))),
+        ]
+        for a, b, inward in sides:
+            total = (b - a).length
+            axis = (b - a).normalized()
+            yaw = math.atan2(axis.y, axis.x)
+            u = 0.0
+            while u < total - 0.02:
+                w = rng.uniform(lo, hi)
+                if total - (u + w) < lo * 0.6:
+                    w = total - u
+                c = a + axis * (u + w / 2.0) + inward * (run / 2.0)
+                kit.block(c, (w - 0.02, run - 0.02, top + rng.uniform(-0.008, 0.008)), "stone", yaw=yaw, chamfer=0.03, jitter=0.006)
+                u += w
+    hx, hy, top, run = rings[-1]
+    platform(kit, {"rect": [-hx + run - 0.01, -hy + run - 0.01, hx - run + 0.01, hy - run + 0.01], "z": top,
+                   "cell": p.get("cell", 0.5)}, level)
+
+
+def _roof_z(p, y):
+    """z of the roof's top surface at y (no sag) for a gable roof plan."""
+    return p["eave"] + (p["y"] - abs(y)) * (p["ridge"] - p["eave"]) / p["y"]
+
+
+def gable_roof(kit, p, level):
+    """A slate roof with two slopes and gables at x = +-x. x: half its length (the gables' overhang included),
+    y: half its width at the eaves, eave / ridge: z of the eaves and of the ridge at the gables, sag: how far the
+    ridge dips in the middle, tile: [min, max] width of the slates, ridge_over: how far the ridge beam runs past
+    the gables, verge: [width, height] of the boards under the slates' edge along the gables."""
+    hx, hy, eave, ridge = p["x"], p["y"], p["eave"], p["ridge"]
+    sag = p.get("sag", 0.0)
+    rise = ridge - eave
+    depth = math.hypot(hy, rise)
+    if level == 0:
+        for sy in (-1.0, 1.0):  # each slope a thin slab
+            a, b = V((-hx, sy * hy, eave)), V((hx, sy * hy, eave))
+            c, d = V((hx, 0.0, ridge)), V((-hx, 0.0, ridge))
+            q = [a, b, c, d] if sy < 0 else [b, a, d, c]
+            kit.face(q, "slate")
+            kit.face([v - UP * 0.12 for v in reversed(q)], "timber")
+        for sx in (-1.0, 1.0):
+            tri = [V((sx * hx, -hy, eave)), V((sx * hx, hy, eave)), V((sx * hx, 0.0, ridge))]
+            kit.face(tri if sx > 0 else list(reversed(tri)), "slate")
+        return
+    tile = tuple(p.get("tile", (0.26, 0.38)))
+    for sy in (-1.0, 1.0):
+        origin = V((-hx, sy * hy, eave)) if sy < 0 else V((hx, hy, eave))
+        along = V((1, 0, 0)) if sy < 0 else V((-1, 0, 0))
+        up_slope = V((0.0, -sy * hy, rise)).normalized()
+        kit.slates(origin, along, up_slope, 2 * hx, depth + 0.04, "slate", tile=tile, rows=p.get("rows"), sag=sag, sag_at="ridge",
+                   lift=p.get("lift", 0.04), thick=0.07)
+
+    def ridge_at(x):
+        return ridge - sag * math.sin(math.pi * (x + hx) / (2 * hx))
+
+    n = max(4, int(round(2 * hx / p.get("cap", 0.42))))  # the ridge: a row of capping tiles over the joint,
+    for k in range(n):                                      # each lapping the next, then the beam's ends
+        x0, x1 = -hx + 2 * hx * k / n - 0.03, -hx + 2 * hx * (k + 1) / n + 0.03
+        a, b = V((x0, 0.0, ridge_at(x0) + 0.07)), V((x1, 0.0, ridge_at(x1) + 0.05))
+        kit.beam([a, b], 0.34, 0.13, "slate", chamfer=0.4, wobble=0.0, ends=(True, k == n - 1), end_role="slate",
+                 tone=kit.rng.uniform(0.85, 1.1))
+    over = p.get("ridge_over", 0.35)
+    for sx in (-1.0, 1.0):
+        kit.beam([V((sx * (hx - 0.25), 0.0, ridge - 0.04)), V((sx * (hx + over), 0.0, ridge + 0.05))], 0.2, 0.22, "timber")
+    vw, vh = p.get("verge", (0.16, 0.22))
+    for sx in (-1.0, 1.0):  # the verge boards under the slates' edge
+        xv = sx * (hx - vw / 2.0 - 0.02)
+        for sy in (-1.0, 1.0):
+            foot = V((xv, sy * (hy + 0.05), eave - 0.12))
+            head = V((xv, 0.0, ridge - 0.1))
+            kit.beam([foot, head], vw, vh, "timber", ends=(True, False))
+
+
+def gable_end(kit, p, level):
+    """The half-timbered gable over a row of posts at x: a tie beam on the posts (y = +-span), rafters up to the
+    ridge under the roof, a king post with a block over the ridge, a collar at `collar`, two curved braces from
+    the tie beam to the king post, plaster between them. roof: the gable_roof's {y, eave, ridge}; tie: [top z,
+    height], side: +1 seen from +x (east), -1 from -x (west)."""
+    x, span = p["x"], p["span"]
+    roof = p["roof"]
+    tie_top, tie_h = p["tie"]
+    side = p.get("side", 1.0 if x > 0 else -1.0)
+    t = p.get("timber", 0.24)
+    zc = p.get("collar", tie_top + 1.3)
+    ridge = roof["ridge"]
+    k = (roof["ridge"] - roof["eave"]) / roof["y"]
+    foot_y = span + 0.12
+    drop = roof["eave"] + (roof["y"] - foot_y) * k - tie_top  # rafters run this far under the roof's top
+    raf = lambda y: roof["eave"] + (roof["y"] - abs(y)) * k - drop  # top of a rafter at y
+    if level == 0:
+        tri = [V((x, -foot_y, tie_top)), V((x, foot_y, tie_top)), V((x, 0.0, raf(0.0)))]
+        kit.face(tri if side > 0 else list(reversed(tri)), "plaster")
+        kit.face(list(reversed(tri)) if side > 0 else tri, "plaster")
+        kit.box((x - t / 2, -foot_y, tie_top - tie_h), (x + t / 2, foot_y, tie_top), "timber")
+        return
+    up = V((1, 0, 0))
+    kit.beam([V((x, -foot_y - 0.1, tie_top - tie_h / 2)), V((x, foot_y + 0.1, tie_top - tie_h / 2))], t + 0.02, tie_h, "timber")
+    for sy in (-1.0, 1.0):  # end blocks of the tie beam over the posts
+        c = V((x, sy * (span + 0.02), tie_top - tie_h - 0.01))
+        kit.block(c, (t + 0.08, 0.32, tie_h + 0.06), "timber", chamfer=0.03, jitter=0.004, tone=0.92)
+    for sy in (-1.0, 1.0):  # rafters
+        a = V((x, sy * foot_y, tie_top - 0.02))
+        b = V((x, 0.0, raf(0.0) - t * 0.3))
+        kit.beam([a, a.lerp(b, 0.5), b], t, t, "timber", ends=(False, False))
+    top = raf(0.0)
+    kit.beam([V((x, 0.0, tie_top)), V((x, 0.0, top + 0.05))], t, t, "timber", up=V((0, 1, 0)), ends=(False, True))
+    kit.block(V((x, 0.0, ridge - 0.12)), (t + 0.1, t + 0.12, 0.45), "timber", chamfer=0.03, jitter=0.004, tone=0.95)  # over the ridge
+    cy = (top - zc) / k  # the collar ends on the rafters
+    kit.beam([V((x, -cy, zc)), V((x, cy, zc))], t * 0.8, t * 0.8, "timber", ends=(False, False))
+    for sy in (-1.0, 1.0):  # curved braces bowed outwards, from the tie beam up to the king post under the collar
+        low = V((x, sy * span * 0.78, tie_top))
+        high = V((x, sy * t * 0.5, zc - 0.25))
+        kit.brace(low, high, t * 0.85, t * 0.85, sag=0.34, segs=6, up=V((x, sy * span * 0.78, zc - 0.25)))
+    if level < 2:
+        return
+    # plaster just behind the timbers' faces, outside and inside
+    for face, off in ((side, 0.07), (-side, 0.07)):
+        px = x + face * (t / 2.0 - off)
+        if face > 0:
+            point = lambda s, z, px=px: V((px, s, z))
+        else:
+            point = lambda s, z, px=px: V((px, -s, z))
+        kit.patches(point, -foot_y, foot_y, tie_top, top, "plaster", cell=0.55, relief=0.008,
+                    top=lambda s: max(tie_top + 0.02, raf(s) - 0.02))
+
+
+def _boards(kit, a, b, z0, z1, n, role="wood", out=None, gap=0.012):
+    """Upright boards across a face from a to b (seen from outside a is left), from z0 to z1."""
+    a, b = V(a), V(b)
+    out = out or (b - a).cross(UP).normalized() * -1.0
+    for i in range(n):
+        p0, p1 = a.lerp(b, i / n), a.lerp(b, (i + 1) / n)
+        d = (p1 - p0).normalized() * gap / 2.0
+        t = kit.rng.uniform(0.88, 1.1)
+        lo, hi = z0 + kit.rng.uniform(0.0, 0.02), z1 - kit.rng.uniform(0.0, 0.02)
+        q = [p0 + d, p1 - d, p1 - d, p0 + d]
+        kit.face([V((q[0].x, q[0].y, lo)) + out * 0.01, V((q[1].x, q[1].y, lo)) + out * 0.01, V((q[2].x, q[2].y, hi)) + out * 0.01,
+                  V((q[3].x, q[3].y, hi)) + out * 0.01], role, t, [0.85, 0.85, 1.0, 1.0])
+
+
+def _pyramid(kit, cx, cy, z0, half, tip, role="slate", rows=6, flare=0.18):
+    """A square spire of slates: four faces from a base half-width `half` at z0 to a point at `tip`, the lowest
+    row flared out by `flare`, every row a ring of tiles lifted over the one below."""
+    rng = kit.rng
+    c = V((cx, cy, 0.0))
+    corners = [V((-1, -1, 0)), V((1, -1, 0)), V((1, 1, 0)), V((-1, 1, 0))]
+
+    def ring(t):  # half width and z at share t of the height (0 = eave, 1 = tip)
+        w = half * (1.0 - t) * (1.0 + flare * (1.0 - t) ** 3)
+        return w, z0 + (tip - z0) * (t - 0.12 * flare * (1.0 - t) ** 2 * t * 4)
+
+    for r in range(rows):
+        t0, t1 = r / rows, min(1.0, (r + 1.15) / rows)
+        w0, za = ring(t0)
+        w1, zb = ring(t1)
+        for i in range(4):
+            ca, cb = corners[i], corners[(i + 1) % 4]
+            n = max(1, int(round(2 * w0 / 0.24)))
+            for j in range(n):
+                u0, u1 = j / n, (j + 1) / n
+                lo = [c + (ca.lerp(cb, u) * w0) for u in (u0, u1)]
+                hi = [c + (ca.lerp(cb, u) * w1) for u in (u0, u1)]
+                drop = rng.uniform(-0.02, 0.0)
+                out = (ca + cb).normalized() * 0.03
+                p = [V((lo[0].x, lo[0].y, za + drop)) + out, V((lo[1].x, lo[1].y, za + drop)) + out, V((hi[1].x, hi[1].y, zb)), V((hi[0].x, hi[0].y, zb))]
+                tone = rng.uniform(0.84, 1.14)
+                kit.face(p, role, tone, [0.86, 0.86, 1.0, 1.0])
+                kit.face([V((p[0].x, p[0].y, p[0].z - 0.04)), V((p[1].x, p[1].y, p[1].z - 0.04)), p[1], p[0]], role, tone * 0.62)
+    for i in range(4):  # slate caps along the hips, following the spire's curve
+        pts = []
+        for k in range(rows + 1):
+            w, z = ring(min(1.0, k / rows))
+            pts.append(c + corners[i] * w + V((0, 0, z + 0.035)))
+        for q0, q1 in zip(pts, pts[1:]):
+            kit.bar(q0, q1, 0.06, 0.05, role, tone=0.8)
+    w0, za = ring(0.0)  # the underside
+    kit.face([c + corners[i] * w0 + V((0, 0, za - 0.04)) for i in (3, 2, 1, 0)], "timber", 0.7)
+
+
+def cupola(kit, p, level):
+    """A lantern on the ridge: a boarded box (half width `half`, from z0 up to `body`), four posts up to `top`
+    with arches between them, a slate spire (eave half width `spire`, point at `tip`) and a knob on it."""
+    cx, cy = p.get("at", (0.0, 0.0))
+    a, z0, body, top, tip = p["half"], p["z0"], p["body"], p["top"], p["tip"]
+    sp = p["spire"]
+    if level == 0:
+        kit.box((cx - a, cy - a, z0), (cx + a, cy + a, top), "wood")
+        _pyramid(kit, cx, cy, top, sp, tip, rows=1, flare=0.0)
+        return
+    c = [V((cx + sx * a, cy + sy * a, 0)) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    for i in range(4):  # boarded sides
+        _boards(kit, c[i], c[(i + 1) % 4], z0, body, 5)
+    kit.face([V((q.x, q.y, body)) for q in c], "wood", 0.7)  # the floor of the open part
+    post = p.get("post", 0.12)
+    for q in c:  # corner posts
+        inward = (V((cx, cy, 0)) - q).normalized() * (post * 0.5)
+        kit.beam([V((q.x, q.y, z0)) + inward, V((q.x, q.y, top)) + inward], post, post, "timber", up=V((0, 1, 0)), ends=(False, True))
+    for z, h in ((body, 0.12), (top, 0.1)):  # rails round the box's top and under the spire
+        for i in range(4):
+            q0, q1 = c[i], c[(i + 1) % 4]
+            out = (q1 - q0).cross(UP).normalized() * -0.03
+            d = (q1 - q0).normalized() * 0.04
+            kit.beam([V((q0.x, q0.y, z)) + out - d, V((q1.x, q1.y, z)) + out + d], 0.1, h, "timber")
+    if level >= 2:
+        for i in range(4):  # an arch on every side: two braces meeting under the rail
+            q0, q1 = c[i], c[(i + 1) % 4]
+            mid = q0.lerp(q1, 0.5)
+            d = (q1 - q0).normalized()
+            for q, s in ((q0, 1.0), (q1, -1.0)):
+                low = V((q.x, q.y, top - 0.36)) + d * s * post * 0.6
+                kit.brace(low, V((mid.x, mid.y, top - 0.08)), 0.06, 0.07, sag=0.3, segs=4)
+    _pyramid(kit, cx, cy, top + 0.04, sp, tip, rows=p.get("rows", 5), flare=p.get("flare", 0.2))
+    if level >= 2:
+        kit.tube([V((cx, cy, tip - 0.08)), V((cx, cy, tip + 0.12))], 0.035, "iron", sides=5)
+
+
+def awning(kit, p, level):
+    """A striped cloth awning over a stall: a, b: [x, y, z] the ends of its top edge on the building (seen from
+    outside a is left), out: how far it reaches, fall: how far its outer edge is lower, valance: the hanging
+    border with scallops, stripes: how many, colours: [role, role] in turn, struts: iron arms from the building
+    to its outer edge, starting `strut` below the top."""
+    a, b = v3(p["a"]), v3(p["b"])
+    reach, fall = p.get("out", 0.85), p.get("fall", 0.4)
+    val = p.get("valance", 0.26)
+    n = p.get("stripes", 9)
+    roles = p.get("colours", ["cloth_red", "cloth"])
+    along = (b - a).normalized()
+    out = UP.cross(along).normalized() * -1.0  # away from the building, to the viewer
+    if out.dot(V((0.0, 0.0, 0.0)) - (a + b) / 2.0) > 0.0:
+        out = -out
+    if level == 0:
+        q = [a, b, b + out * reach - UP * fall, a + out * reach - UP * fall]
+        kit.face(q, roles[0])
+        kit.face(list(reversed(q)), roles[0])
+        return
+    rng = kit.rng
+    bulge = 0.05
+    for i in range(n):  # stripes; each a strip from the top edge out and down, then its scalloped border
+        role = roles[i % len(roles)]
+        u0, u1 = i / n, (i + 1) / n
+        t0, t1 = a.lerp(b, u0), a.lerp(b, u1)
+        mid = lambda t: t + out * reach * 0.5 - UP * (fall * 0.5 - bulge)
+        e0, e1 = t0 + out * reach - UP * fall, t1 + out * reach - UP * fall
+        tone = rng.uniform(0.96, 1.04)
+        strip = [[t0, t1, mid(t1), mid(t0)], [mid(t0), mid(t1), e1, e0]]
+        for q, sh in zip(strip, ([1.0, 1.0, 1.04, 1.04], [1.04, 1.04, 0.96, 0.96])):
+            kit.face(q, role, tone, sh)
+            kit.face(list(reversed(q)), role, tone * 0.72)
+        d0, d1 = e0 - UP * val * 0.62, e1 - UP * val * 0.62
+        arc = [d0.lerp(d1, k / 4.0) - UP * val * 0.38 * math.sin(math.pi * k / 4.0) for k in range(5)]
+        border = [e0, e1] + arc[::-1]  # the border with its scallop, an outline seen from outside
+        if (border[1] - border[0]).cross(border[2] - border[0]).dot(out) < 0:
+            border.reverse()
+        kit.face(border, role, tone * 0.95)
+        kit.face(list(reversed(border)), role, tone * 0.7)
+    kit.tube([a - along * 0.06 + out * reach - UP * fall, b + along * 0.06 + out * reach - UP * fall], 0.025, "timber", sides=5)
+    kit.tube([a - along * 0.06, b + along * 0.06], 0.03, "timber", sides=5)
+    st = p.get("strut")
+    if st:
+        for t in (a, b):  # iron arms under its ends
+            kit.bar(t - UP * st + out * 0.03, t + out * reach - UP * fall, 0.03, 0.03, "iron")
+
+
+def hanging_sign(kit, p, level):
+    """A board on an iron arm: at: [x, y, z] where the arm leaves the wall, dir: the arm's direction [x, y],
+    reach: its length, board: [width, height], hang: how far below the arm the board's top is."""
+    at = v3(p["at"])
+    d = V((p["dir"][0], p["dir"][1], 0.0)).normalized()
+    reach = p.get("reach", 0.9)
+    bw, bh = p.get("board", (0.7, 0.45))
+    hang = p.get("hang", 0.18)
+    if level == 0:
+        return
+    side = d.cross(UP).normalized()
+    tip = at + d * reach
+    kit.bar(at, tip, 0.035, 0.035, "iron")
+    kit.bar(at - UP * 0.32, at + d * reach * 0.45, 0.028, 0.028, "iron")  # the stay
+    kit.tube([tip, tip + d * 0.08 + UP * 0.06, tip + UP * 0.12, tip - d * 0.02 + UP * 0.1], 0.016, "iron", sides=4)  # scroll
+    mid = at + d * (reach * 0.55)
+    top, bottom = mid - UP * hang, mid - UP * (hang + bh)
+    half = d * (bw / 2.0)
+    for s in (-1.0, 1.0):  # rings holding it
+        kit.bar(mid + half * 0.7 * s, top + half * 0.7 * s, 0.014, 0.014, "iron")
+    for face in (1.0, -1.0):  # the board: three planks, its bottom edge curved, painted both sides
+        n = side * (0.03 * face)
+        for k in range(3):
+            z1 = top.z - bh * k / 3.0
+            z0 = top.z - bh * (k + 1) / 3.0
+            pts = []
+            for j in range(5):
+                u = -1.0 + 2.0 * j / 4.0
+                dip = 0.0 if k < 2 else 0.08 * (1.0 - u * u)
+                pts.append((mid + half * u + n).copy())
+                pts[-1].z = z0 - dip
+            upper = []
+            for j in range(5):
+                u = -1.0 + 2.0 * j / 4.0
+                q = (mid + half * u + n).copy()
+                q.z = z1
+                upper.append(q)
+            tone = kit.rng.uniform(0.9, 1.08)
+            for j in range(4):
+                q = [pts[j], pts[j + 1], upper[j + 1], upper[j]]
+                if (q[1] - q[0]).cross(q[3] - q[0]).dot(n) < 0:
+                    q.reverse()
+                kit.face(q, "wood", tone)
+    for k in (0.0,):
+        rim = [mid + half * u - UP * hang for u in (-1.0, 1.0)]
+        kit.face([rim[0] - side * 0.03, rim[1] - side * 0.03, rim[1] + side * 0.03, rim[0] + side * 0.03], "wood", 0.8)
+
+
 PARTS = {"wall": wall, "pillar": pillar, "platform": platform, "steps": steps, "post": post, "beam": beam, "brace": brace,
-         "shed": shed, "hearth": hearth, "fire": fire}
+         "shed": shed, "hearth": hearth, "fire": fire, "plinth": plinth, "gable_roof": gable_roof, "gable_end": gable_end,
+         "cupola": cupola, "awning": awning, "hanging_sign": hanging_sign}

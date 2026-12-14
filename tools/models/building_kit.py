@@ -53,6 +53,16 @@ PALETTE = {
     "dark": (0.06, 0.05, 0.05),
     "bark": (0.48, 0.35, 0.27),
     "ore": (0.30, 0.24, 0.22),
+    "cloth": (0.88, 0.81, 0.69),
+    "cloth_red": (0.75, 0.37, 0.32),
+    "cloth_teal": (0.33, 0.50, 0.50),
+    "clay": (0.66, 0.40, 0.26),
+    "bread": (0.74, 0.50, 0.29),
+    "apple": (0.72, 0.18, 0.13),
+    "turnip": (0.62, 0.58, 0.36),
+    "grain": (0.80, 0.68, 0.45),
+    "straw": (0.66, 0.52, 0.32),
+    "brass": (0.62, 0.48, 0.26),
 }
 GLOW = ("fire", "fire_core", "ember", "hearth_lit")  # roles drawn with the "Glow" material: no shadows on them, own light
 NO_AO = GLOW + ("water",)
@@ -601,11 +611,14 @@ class Kit:
                     self.face([b, c, d], role, t * rng.uniform(0.96, 1.04))
 
     def slates(self, origin, along, up_slope, length, depth, role="slate", rows=None, tile=(0.26, 0.4), lift=0.035,
-               ragged=0.04, thick=0.035, under="timber", tone=(0.84, 1.14), sag=0.0, edge_roles=True):
+               ragged=0.04, thick=0.035, under="timber", tone=(0.84, 1.14), sag=0.0, edge_roles=True, sag_at="eave",
+               sides=True):
         """A roof slope of slate tiles. origin: the lower left corner of the slope (at the eave, seen from
         outside), along: unit vector along the eave, up_slope: unit vector up the slope; length along the
         eave, depth up the slope. Tiles lie in rows, each row's lower edge lifted over the row below, widths
-        and lower edges uneven. sag: how far the middle of the slope hangs (m). The underside is one face."""
+        and lower edges uneven. sag: how far the middle of the slope hangs (m), most at the eave or, with
+        sag_at="ridge", at the ridge (a roof whose ridge bows down). sides: close the slope's ends and top edge.
+        The underside is one face."""
         rng = self.rng
         along, up_slope = V(along).normalized(), V(up_slope).normalized()
         n = along.cross(up_slope).normalized()
@@ -613,11 +626,12 @@ class Kit:
         step = depth / rows
 
         def at(u, v, h=0.0):
-            dip = -sag * math.sin(math.pi * clamp01(u / length)) * (0.4 + 0.6 * (1.0 - v / depth))
+            share = clamp01(v / depth) if sag_at == "ridge" else 0.4 + 0.6 * (1.0 - v / depth)
+            dip = -sag * math.sin(math.pi * clamp01(u / length)) * share
             return V(origin) + along * u + up_slope * v + n * h + UP * dip
 
         for r in range(rows):
-            v0, v1 = r * step, (r + 1) * step + step * 0.12
+            v0, v1 = r * step, (r + 1) * step + step * (0.3 if self.stone_style == "round" else 0.12)
             u = -rng.uniform(0.0, tile[0] * 0.5) if r % 2 else 0.0
             while u < length - 1e-6:
                 w = rng.uniform(*tile)
@@ -628,17 +642,29 @@ class Kit:
                     drop = rng.uniform(-ragged, ragged) if r > 0 else rng.uniform(-ragged, 0.0)
                     lo = v0 + drop
                     t = rng.uniform(*tone)
-                    p = [at(a, lo, lift), at(b, lo, lift), at(b, v1, 0.004), at(a, v1, 0.004)]
-                    self.face(p, role, t, [0.86, 0.86, 1.0, 1.0])
-                    self.face([at(a, lo, lift - thick), at(b, lo, lift - thick), p[1], p[0]], role, t * 0.62)  # the tile's thick lower edge
+                    c = min(0.3 * (b - a), 0.3 * (v1 - lo), rng.uniform(0.022, 0.04)) if self.stone_style == "round" else 0.0
+                    if c > 0.01:  # worn lower corners: the slate reads thick and rounded like the sheets'
+                        hl = lift + (0.004 - lift) * c / (v1 - lo)
+                        p = [at(a + c, lo, lift), at(b - c, lo, lift), at(b, lo + c, hl), at(b, v1, 0.004), at(a, v1, 0.004), at(a, lo + c, hl)]
+                        self.face(p, role, t, [0.86, 0.86, 0.9, 1.0, 1.0, 0.9])
+                        e = [at(a, lo + c, hl - thick), at(a + c, lo, lift - thick), at(b - c, lo, lift - thick), at(b, lo + c, hl - thick)]
+                        self.face([e[0], e[1], e[2], e[3], p[2], p[1], p[0], p[5]], role, t * 0.62)  # the thick lower edge
+                    else:
+                        p = [at(a, lo, lift), at(b, lo, lift), at(b, v1, 0.004), at(a, v1, 0.004)]
+                        self.face(p, role, t, [0.86, 0.86, 1.0, 1.0])
+                        self.face([at(a, lo, lift - thick), at(b, lo, lift - thick), p[1], p[0]], role, t * 0.62)  # the tile's thick lower edge
                 u += w
                 if b >= length:
                     break
         # the sides (gable ends) and the underside
-        self.face([at(0, 0, -thick), at(0, 0, lift), at(0, depth, lift), at(0, depth, -thick)], role, 0.7)
-        self.face([at(length, 0, -thick), at(length, depth, -thick), at(length, depth, lift), at(length, 0, lift)], role, 0.7)
-        self.face([at(0, depth, -thick), at(length, depth, -thick), at(length, depth, lift), at(0, depth, lift)], role, 0.7)
-        self.face([at(0, 0, -thick), at(0, depth, -thick), at(length, depth, -thick), at(length, 0, -thick)], under, 0.8)
+        if sides:
+            self.face([at(0, 0, -thick), at(0, 0, lift), at(0, depth, lift), at(0, depth, -thick)], role, 0.7)
+            self.face([at(length, 0, -thick), at(length, depth, -thick), at(length, depth, lift), at(length, 0, lift)], role, 0.7)
+            self.face([at(0, depth, -thick), at(length, depth, -thick), at(length, depth, lift), at(0, depth, lift)], role, 0.7)
+        k = max(1, int(round(length / 1.0)))  # the underside follows the sag
+        for i in range(k):
+            a, b = length * i / k, length * (i + 1) / k
+            self.face([at(a, 0, -thick), at(a, depth, -thick), at(b, depth, -thick), at(b, 0, -thick)], under, 0.8)
 
     def steps(self, x0, x1, y_back, treads, rise, run, role="stone", widen=0.12):
         """Stone steps running down towards -y from y_back: `treads` slabs, the lowest the widest."""

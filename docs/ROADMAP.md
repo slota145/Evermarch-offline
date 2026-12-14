@@ -323,7 +323,7 @@ każdy krok osobno grywalny, zrzut z telefonu (`tools/probe/shot.sh`) przed i po
   - [x] Kamień jak na arkuszach (D-403): obłe, nieregularne kamienie zamiast ciosanych bloków w całym zestawie części
     (mur, komin, palenisko, posadzka, korona muru); kuźnia 18,0 tys. trójkątów
   - [ ] Palenisko kuźni: większy łuk i mocniejszy żar, sztaby w piramidę
-  - [ ] Rynek (hala targowa) z arkuszy `ref_rynek_a/b`
+  - [x] Rynek (hala targowa) z arkuszy `ref_rynek_a/b` (D-408)
   - [ ] Części z arkuszy zestawu (`ref_miasto_sciany/otwory/dachy`) → pozostałe stanowiska i domy z planów
   - [ ] Rekwizyty i fontanna (`ref_miasto_rekwizyty`), mury i bramy
   - [ ] Wnętrze kuźni, do którego się wchodzi (kolizje per ściana), mniejszy szyld nad budynkiem z modelem

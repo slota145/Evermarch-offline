@@ -382,6 +382,237 @@ def ring(kit, p, level):
         kit.bar(V((0.0, -0.04, 0.1)), V((0.0, -0.04, 0.0)), 0.03, 0.03, "iron", up=V((0, 1, 0)))
 
 
+# -- the market's stalls and goods ------------------------------------------------------------------------------
+def _boards_box(kit, x0, x1, y0, y1, z0, z1, role="wood", width=0.16, faces="senw"):
+    """A box of upright boards (its sides; top and bottom left out): every board its own tone, darker at its foot."""
+    rng = kit.rng
+    sides = {"s": (V((x0, y0, 0)), V((x1, y0, 0))), "e": (V((x1, y0, 0)), V((x1, y1, 0))),
+             "n": (V((x1, y1, 0)), V((x0, y1, 0))), "w": (V((x0, y1, 0)), V((x0, y0, 0)))}
+    for key in faces:
+        a, b = sides[key]
+        n = max(1, int(round((b - a).length / width)))
+        for i in range(n):
+            p0, p1 = a.lerp(b, i / n), a.lerp(b, (i + 1) / n)
+            t = rng.uniform(0.86, 1.1)
+            kit.face([V((p0.x, p0.y, z0)), V((p1.x, p1.y, z0)), V((p1.x, p1.y, z1 - rng.uniform(0, 0.01))), V((p0.x, p0.y, z1))],
+                     role, t, [0.78, 0.78, 1.0, 1.0])
+
+
+def _slab(kit, x0, x1, y0, y1, z0, z1, role="timber", planks=3, along_x=True):
+    """A thick top of a few planks."""
+    rng = kit.rng
+    for i in range(planks):
+        if along_x:
+            a, b = y0 + (y1 - y0) * i / planks, y0 + (y1 - y0) * (i + 1) / planks
+            kit.box((x0 + rng.uniform(-0.01, 0.01), a + 0.004, z0), (x1 + rng.uniform(-0.01, 0.01), b - 0.004, z1 + rng.uniform(-0.004, 0.004)),
+                    role, rng.uniform(0.9, 1.1), skip="b")
+        else:
+            a, b = x0 + (x1 - x0) * i / planks, x0 + (x1 - x0) * (i + 1) / planks
+            kit.box((a + 0.004, y0, z0), (b - 0.004, y1, z1), role, rng.uniform(0.9, 1.1), skip="b")
+
+
+def _lump(kit, c, size, role, tone=1.0, sides=5, flat=0.7):
+    """A small round thing (an apple, a loaf, a turnip): a ring of `sides` points and a top and bottom point."""
+    rng = kit.rng
+    sx, sy, sz = size
+    turn = rng.uniform(0, math.tau)
+    ring = [c + V((math.cos(turn + math.tau * i / sides) * sx, math.sin(turn + math.tau * i / sides) * sy, sz * 0.45)) for i in range(sides)]
+    top, bot = c + V((0, 0, sz)), c + V((0, 0, sz * 0.02))
+    for i in range(sides):
+        j = (i + 1) % sides
+        kit.face([ring[i], ring[j], top], role, tone * rng.uniform(0.95, 1.12), [0.9, 0.9, 1.08])
+        kit.face([ring[j], ring[i], bot], role, tone * 0.7)
+
+
+def stone_counter(kit, p, level):
+    """A counter of stones under a plank top: size [length (x), depth (y), height], over: how far the top runs past."""
+    ln, dp, h = p.get("size", (3.0, 0.5, 0.95))
+    over = p.get("over", 0.07)
+    top = p.get("top", 0.1)
+    with _at(kit, p):
+        x0, x1, y0, y1 = -ln / 2, ln / 2, -dp / 2, dp / 2
+        if level == 0:
+            kit.box((x0, y0, 0.0), (x1, y1, h), "stone", skip="b")
+            return
+        zt = h - top
+        crs, lng = (0.2, 0.26), (0.26, 0.44)
+        kit.masonry(lambda s, z: V((s, y0, z)), x0, x1, 0.0, zt, "stone", crs, lng)
+        kit.masonry(lambda s, z: V((-s, y1, z)), -x1, -x0, 0.0, zt, "stone", crs, lng)
+        kit.masonry(lambda s, z: V((x1, s, z)), y0, y1, 0.0, zt, "stone", crs, (dp * 0.9, dp * 1.1))
+        kit.masonry(lambda s, z: V((x0, -s, z)), -y1, -y0, 0.0, zt, "stone", crs, (dp * 0.9, dp * 1.1))
+        _slab(kit, x0 - over, x1 + over, y0 - over, y1 + over, zt, h, "timber", planks=2)
+
+
+def stall(kit, p, level):
+    """A boarded counter: size [length (x), depth (y), height], top: thickness of its top (it runs past by `over`)."""
+    ln, dp, h = p.get("size", (1.8, 0.6, 0.9))
+    over, top = p.get("over", 0.06), p.get("top", 0.07)
+    with _at(kit, p):
+        x0, x1, y0, y1 = -ln / 2, ln / 2, -dp / 2, dp / 2
+        if level == 0:
+            kit.box((x0, y0, 0.0), (x1, y1, h), "wood", skip="b")
+            return
+        _boards_box(kit, x0, x1, y0, y1, 0.0, h - top, "wood")
+        _slab(kit, x0 - over, x1 + over, y0 - over, y1 + over, h - top, h, "timber", planks=2)
+        kit.bar(V((x0, y0 - 0.02, 0.1)), V((x1, y0 - 0.02, 0.1)), 0.04, 0.09, "timber")  # a rail along its front
+
+
+def table(kit, p, level):
+    """A plank table on four legs: size [length (x), depth (y), height]."""
+    ln, dp, h = p.get("size", (1.4, 0.7, 0.8))
+    if level < 2:
+        return
+    with _at(kit, p):
+        x0, x1, y0, y1 = -ln / 2, ln / 2, -dp / 2, dp / 2
+        _slab(kit, x0, x1, y0, y1, h - 0.06, h, "timber", planks=3)
+        for x in (x0 + 0.08, x1 - 0.08):
+            for y in (y0 + 0.08, y1 - 0.08):
+                kit.bar(V((x, y, 0.0)), V((x, y, h - 0.06)), 0.07, 0.07, "timber", up=V((0, 1, 0)))
+        kit.bar(V((x0 + 0.08, y0 + 0.08, 0.2)), V((x1 - 0.08, y0 + 0.08, 0.2)), 0.04, 0.05, "timber")
+
+
+def crate(kit, p, level):
+    """A slatted crate: size [x, y, z], fill: apples | turnips | none (open, heaped) or a lid."""
+    sx, sy, sz = p.get("size", (0.55, 0.42, 0.38))
+    if level < 2:
+        return
+    fill = p.get("fill", "none")
+    with _at(kit, p):
+        x0, x1, y0, y1 = -sx / 2, sx / 2, -sy / 2, sy / 2
+        _boards_box(kit, x0, x1, y0, y1, 0.0, sz, "wood", width=sz / 3.0)
+        for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)):  # corner battens
+            kit.bar(V((x, y, 0.0)), V((x, y, sz + 0.005)), 0.045, 0.045, "timber", up=V((0, 1, 0)))
+        for a, b in ((V((x0 + 0.03, y0 - 0.012, 0.03)), V((x1 - 0.03, y0 - 0.012, sz - 0.03))),
+                     (V((x1 + 0.012, y0 + 0.03, 0.03)), V((x1 + 0.012, y1 - 0.03, sz - 0.03)))):
+            kit.bar(a, b, 0.05, 0.02, "timber")
+        if fill == "none":
+            _slab(kit, x0 + 0.01, x1 - 0.01, y0 + 0.01, y1 - 0.01, sz - 0.02, sz + 0.02, "wood", planks=3)
+            return
+        role = {"apples": "apple", "turnips": "turnip", "bread": "bread"}.get(fill, fill)
+        kit.face(_quad(x0 + 0.02, x1 - 0.02, y0 + 0.02, y1 - 0.02, sz - 0.04), "dark", 1.0)
+        rng = kit.rng
+        r = 0.07 if role != "bread" else 0.1
+        nx, ny = max(2, int((sx - 0.06) / (2 * r))), max(2, int((sy - 0.06) / (2 * r)))
+        for i in range(nx):
+            for j in range(ny):
+                c = V((x0 + 0.03 + (i + 0.5) * (sx - 0.06) / nx + rng.uniform(-0.01, 0.01),
+                       y0 + 0.03 + (j + 0.5) * (sy - 0.06) / ny + rng.uniform(-0.01, 0.01), sz - 0.06 + rng.uniform(0, 0.03)))
+                _lump(kit, c, (r, r, r * 1.7), role, sides=5)
+
+
+def sack(kit, p, level):
+    """A full sack tied at the neck, or open with grain showing: size [radius, height], open: bool."""
+    r, h = p.get("size", (0.22, 0.48))
+    if level < 2:
+        return
+    with _at(kit, p):
+        rng = kit.rng
+        sides = 7
+        prof = [(0.0, 0.82), (h * 0.12, 1.0), (h * 0.5, 1.02), (h * 0.78, 0.7), (h * 0.88, 0.32)]
+        if p.get("open"):
+            prof = [(0.0, 0.85), (h * 0.15, 1.02), (h * 0.6, 1.0), (h * 0.8, 0.86), (h * 0.9, 0.92)]
+        wob = [1.0 + rng.uniform(-0.08, 0.08) for _ in range(sides)]
+        rings = [[V((math.cos(math.tau * i / sides) * r * k * wob[i], math.sin(math.tau * i / sides) * r * k * wob[i] * 0.88, z)) for i in range(sides)]
+                 for z, k in prof]
+        for a, b in zip(rings, rings[1:]):
+            for i in range(sides):
+                j = (i + 1) % sides
+                kit.face([a[i], a[j], b[j], b[i]], "sack", rng.uniform(0.9, 1.08), [0.82, 0.82, 1.0, 1.0])
+        last = rings[-1]
+        if p.get("open"):
+            kit.face([V((q.x * 0.95, q.y * 0.95, q.z - 0.01)) for q in last], "grain", 1.0)
+            _lump(kit, V((0, 0, last[0].z - 0.03)), (r * 0.6, r * 0.55, 0.08), "grain", sides=5)
+        else:
+            tie = [V((q.x * 0.6, q.y * 0.6, h * 0.92)) for q in last]
+            for i in range(sides):
+                j = (i + 1) % sides
+                kit.face([last[i], last[j], tie[j], tie[i]], "sack", 0.85)
+            _lump(kit, V((0, 0, h * 0.9)), (r * 0.32, r * 0.3, h * 0.16), "sack", tone=1.05, sides=5)
+
+
+def barrel(kit, p, level):
+    """A barrel standing on end: size [radius, height], hoops of iron, a lid of boards."""
+    r, h = p.get("size", (0.26, 0.62))
+    if level < 2:
+        return
+    with _at(kit, p):
+        sides = 9
+        prof = [(0.0, 0.86), (h * 0.5, 1.0), (h, 0.86)]
+        for (za, ka), (zb, kb) in zip(prof, prof[1:]):
+            _round(kit, za, zb, r * ka, r * kb, "wood", sides=sides)
+        for z in (h * 0.14, h * 0.86):
+            k = 0.86 + 0.14 * (1.0 - abs(z - h / 2.0) / (h / 2.0))
+            _round(kit, z - 0.025, z + 0.025, r * k + 0.012, r * k + 0.012, "iron", sides=sides)
+        _round(kit, h, h + 0.005, r * 0.86, r * 0.84, "wood", top=1.0, top_role="timber_end", sides=sides)
+
+
+def pot(kit, p, level):
+    """A clay jug or pot: size [radius, height], neck: the neck's share of the radius."""
+    r, h = p.get("size", (0.12, 0.3))
+    neck = p.get("neck", 0.5)
+    if level < 2:
+        return
+    with _at(kit, p):
+        rng = kit.rng
+        sides = 7
+        prof = [(0.0, 0.6), (h * 0.42, 1.0), (h * 0.78, neck), (h * 0.92, neck * 0.92), (h, neck * 1.15)]
+        rings = [[V((math.cos(math.tau * i / sides) * r * k, math.sin(math.tau * i / sides) * r * k, z)) for i in range(sides)] for z, k in prof]
+        tone = rng.uniform(0.9, 1.08)
+        for n, (a, b) in enumerate(zip(rings, rings[1:])):
+            for i in range(sides):
+                j = (i + 1) % sides
+                kit.face([a[i], a[j], b[j], b[i]], "clay", tone * (0.85 if n == 0 else 1.0), [0.86, 0.86, 1.0, 1.0])
+        kit.face([V((q.x * 0.8, q.y * 0.8, h - 0.02)) for q in rings[-1]], "dark", 1.0)
+
+
+def loaves(kit, p, level):
+    """Loaves of bread lying on something: count, spread [x, y], size: a loaf's length."""
+    if level < 2:
+        return
+    n = p.get("count", 4)
+    wx, wy = p.get("spread", (0.5, 0.3))
+    ln = p.get("size", 0.26)
+    with _at(kit, p):
+        rng = kit.rng
+        for i in range(n):
+            c = V((rng.uniform(-wx / 2, wx / 2), rng.uniform(-wy / 2, wy / 2), 0.0))
+            _lump(kit, c, (ln / 2, ln * 0.3, ln * 0.38), "bread", sides=6)
+
+
+def scales(kit, p, level):
+    """A balance: a post on a foot, a beam across, two pans hanging from it. size: the beam's length."""
+    if level < 2:
+        return
+    w = p.get("size", 0.42)
+    with _at(kit, p):
+        kit.box((-0.09, -0.07, 0.0), (0.09, 0.07, 0.04), "timber")
+        kit.bar(V((0, 0, 0.04)), V((0, 0, 0.46)), 0.025, 0.025, "brass", up=V((0, 1, 0)))
+        kit.bar(V((-w / 2, 0, 0.42)), V((w / 2, 0, 0.42)), 0.022, 0.02, "brass")
+        for sx in (-1.0, 1.0):
+            x = sx * w * 0.46
+            for dy in (-0.05, 0.05):
+                kit.bar(V((x, 0, 0.41)), V((x, dy, 0.17)), 0.008, 0.008, "brass")
+            _round(kit, 0.13, 0.17, 0.05, 0.085, "brass", sides=6, top=1.0)
+
+
+def baskets(kit, p, level):
+    """Round wicker baskets heaped with bread: count in a row along x, size [radius, height], gap."""
+    if level < 2:
+        return
+    r, h = p.get("size", (0.18, 0.16))
+    n = p.get("count", 2)
+    with _at(kit, p):
+        for i in range(n):
+            x = (i - (n - 1) / 2.0) * (2 * r + p.get("gap", 0.06))
+            with kit.place((x, 0.0, 0.0)):
+                rim = _round(kit, 0.0, h, r * 0.8, r, "straw", sides=8)
+                kit.face([V((q.x * 0.95, q.y * 0.95, h - 0.02)) for q in rim], "dark", 1.0)
+                for k in range(4):
+                    a = math.tau * k / 4.0 + 0.4
+                    _lump(kit, V((math.cos(a) * r * 0.4, math.sin(a) * r * 0.4, h - 0.06)), (r * 0.45, r * 0.3, r * 0.5), p.get("fill", "bread"), sides=5)
+
+
 PARTS = {"anvil": anvil, "trough": trough, "bellows": bellows, "ingots": ingots, "sword_rack": sword_rack, "bucket": bucket,
          "tool_rack": tool_rack, "tongs_board": tongs_board, "hook_rod": hook_rod, "leaning_tools": leaning_tools,
-         "brazier": brazier, "basket": basket, "ring": ring}
+         "brazier": brazier, "basket": basket, "ring": ring, "stone_counter": stone_counter, "stall": stall, "table": table,
+         "crate": crate, "sack": sack, "barrel": barrel, "pot": pot, "loaves": loaves, "scales": scales, "baskets": baskets}

@@ -1,0 +1,896 @@
+{
+  "name": "market",
+  "seed": 11,
+  "_about": "The market hall (station 'market') from concept-art/referencje/ref_rynek_a.jpg and _b.jpg. An open timber hall of six posts on a stepped stone base, a steep slate roof whose ridge dips in the middle, half-timbered gables, a boarded lantern with a slate spire on the ridge. x = 0, y = 0: the middle of the hall; the front (the long side with the red awning) faces -y.",
+  "dims": {
+    "L": 2.72,
+    "S": 1.87,
+    "post": 0.32,
+    "found_w": 0.52,
+    "found_h": 0.85,
+    "base_x": 3.47,
+    "base_y": 2.5,
+    "step": 0.15,
+    "run1": 0.25,
+    "run2": 0.3,
+    "plate_top": 3.05,
+    "plate_h": 0.22,
+    "tie_top": 3.27,
+    "tie_h": 0.24,
+    "roof_x": 3.22,
+    "roof_y": 2.4,
+    "eave": 3.05,
+    "ridge": 6.12,
+    "sag": 0.22,
+    "collar": 4.6,
+    "lantern": 0.48,
+    "lantern_foot": 5.3,
+    "lantern_body": 6.3,
+    "lantern_top": 6.98,
+    "spire": 0.56,
+    "tip": 8.2,
+    "brace_z": 2.3,
+    "brace_run": 0.7
+  },
+  "fit": {
+    "massing": [
+      "base_x",
+      "base_y",
+      "roof_x",
+      "roof_y",
+      "eave",
+      "ridge",
+      "tip"
+    ],
+    "structure": [
+      "L",
+      "S",
+      "plate_top",
+      "tie_top",
+      "lantern",
+      "lantern_body",
+      "lantern_top",
+      "spire",
+      "collar"
+    ]
+  },
+  "palette": {
+    "slate": [
+      0.4,
+      0.42,
+      0.47
+    ],
+    "cloth": [
+      0.88,
+      0.81,
+      0.69
+    ],
+    "cloth_red": [
+      0.75,
+      0.37,
+      0.32
+    ],
+    "cloth_teal": [
+      0.33,
+      0.5,
+      0.5
+    ],
+    "plaster": [
+      0.8,
+      0.7,
+      0.55
+    ],
+    "stone": [
+      0.58,
+      0.53,
+      0.48
+    ],
+    "floor": [
+      0.6,
+      0.55,
+      0.48
+    ]
+  },
+  "parts": [
+    {
+      "kind": "plinth",
+      "rings": [
+        [
+          "=base_x",
+          "=base_y",
+          "=step",
+          "=run1"
+        ],
+        [
+          "=base_x-run1",
+          "=base_y-run1",
+          "=2*step",
+          "=run2"
+        ]
+      ],
+      "cell": 0.5,
+      "block": [
+        0.6,
+        0.95
+      ]
+    },
+    {
+      "kind": "post",
+      "at": [
+        "=-L",
+        "=-S"
+      ],
+      "size": "=post",
+      "top": "=plate_top",
+      "found": [
+        "=found_w",
+        "=found_h"
+      ]
+    },
+    {
+      "kind": "post",
+      "at": [
+        0.0,
+        "=-S"
+      ],
+      "size": "=post",
+      "top": "=plate_top",
+      "found": [
+        "=found_w",
+        "=found_h"
+      ]
+    },
+    {
+      "kind": "post",
+      "at": [
+        "=L",
+        "=-S"
+      ],
+      "size": "=post",
+      "top": "=plate_top",
+      "found": [
+        "=found_w",
+        "=found_h"
+      ]
+    },
+    {
+      "kind": "post",
+      "at": [
+        "=-L",
+        "=S"
+      ],
+      "size": "=post",
+      "top": "=plate_top",
+      "found": [
+        "=found_w",
+        "=found_h"
+      ]
+    },
+    {
+      "kind": "post",
+      "at": [
+        0.0,
+        "=S"
+      ],
+      "size": "=post",
+      "top": "=plate_top",
+      "found": [
+        "=found_w",
+        "=found_h"
+      ]
+    },
+    {
+      "kind": "post",
+      "at": [
+        "=L",
+        "=S"
+      ],
+      "size": "=post",
+      "top": "=plate_top",
+      "found": [
+        "=found_w",
+        "=found_h"
+      ]
+    },
+    {
+      "kind": "beam",
+      "a": [
+        "=-L",
+        "=-S",
+        "=plate_top"
+      ],
+      "b": [
+        "=L",
+        "=-S",
+        "=plate_top"
+      ],
+      "section": [
+        0.28,
+        "=plate_h"
+      ],
+      "over": 0.3
+    },
+    {
+      "kind": "beam",
+      "a": [
+        "=-L",
+        "=S",
+        "=plate_top"
+      ],
+      "b": [
+        "=L",
+        "=S",
+        "=plate_top"
+      ],
+      "section": [
+        0.28,
+        "=plate_h"
+      ],
+      "over": 0.3
+    },
+    {
+      "kind": "brace",
+      "post": [
+        "=-L+post/2",
+        "=-S",
+        "=brace_z"
+      ],
+      "beam": [
+        "=-L+post/2+brace_run",
+        "=-S",
+        "=plate_top-plate_h"
+      ],
+      "thick": 0.24,
+      "depth": 0.18
+    },
+    {
+      "kind": "brace",
+      "post": [
+        "=-post/2",
+        "=-S",
+        "=brace_z"
+      ],
+      "beam": [
+        "=-post/2-brace_run",
+        "=-S",
+        "=plate_top-plate_h"
+      ],
+      "thick": 0.24,
+      "depth": 0.18
+    },
+    {
+      "kind": "brace",
+      "post": [
+        "=post/2",
+        "=-S",
+        "=brace_z"
+      ],
+      "beam": [
+        "=post/2+brace_run",
+        "=-S",
+        "=plate_top-plate_h"
+      ],
+      "thick": 0.24,
+      "depth": 0.18
+    },
+    {
+      "kind": "brace",
+      "post": [
+        "=L-post/2",
+        "=-S",
+        "=brace_z"
+      ],
+      "beam": [
+        "=L-post/2-brace_run",
+        "=-S",
+        "=plate_top-plate_h"
+      ],
+      "thick": 0.24,
+      "depth": 0.18
+    },
+    {
+      "kind": "brace",
+      "post": [
+        "=-L+post/2",
+        "=S",
+        "=brace_z"
+      ],
+      "beam": [
+        "=-L+post/2+brace_run",
+        "=S",
+        "=plate_top-plate_h"
+      ],
+      "thick": 0.24,
+      "depth": 0.18
+    },
+    {
+      "kind": "brace",
+      "post": [
+        "=-post/2",
+        "=S",
+        "=brace_z"
+      ],
+      "beam": [
+        "=-post/2-brace_run",
+        "=S",
+        "=plate_top-plate_h"
+      ],
+      "thick": 0.24,
+      "depth": 0.18
+    },
+    {
+      "kind": "brace",
+      "post": [
+        "=post/2",
+        "=S",
+        "=brace_z"
+      ],
+      "beam": [
+        "=post/2+brace_run",
+        "=S",
+        "=plate_top-plate_h"
+      ],
+      "thick": 0.24,
+      "depth": 0.18
+    },
+    {
+      "kind": "brace",
+      "post": [
+        "=L-post/2",
+        "=S",
+        "=brace_z"
+      ],
+      "beam": [
+        "=L-post/2-brace_run",
+        "=S",
+        "=plate_top-plate_h"
+      ],
+      "thick": 0.24,
+      "depth": 0.18
+    },
+    {
+      "kind": "brace",
+      "post": [
+        "=L",
+        "=-S+post/2",
+        "=brace_z"
+      ],
+      "beam": [
+        "=L",
+        "=-S+post/2+brace_run",
+        "=tie_top-tie_h"
+      ],
+      "thick": 0.24,
+      "depth": 0.18
+    },
+    {
+      "kind": "brace",
+      "post": [
+        "=L",
+        "=S-post/2",
+        "=brace_z"
+      ],
+      "beam": [
+        "=L",
+        "=S-post/2-brace_run",
+        "=tie_top-tie_h"
+      ],
+      "thick": 0.24,
+      "depth": 0.18
+    },
+    {
+      "kind": "brace",
+      "post": [
+        "=-L",
+        "=-S+post/2",
+        "=brace_z"
+      ],
+      "beam": [
+        "=-L",
+        "=-S+post/2+brace_run",
+        "=tie_top-tie_h"
+      ],
+      "thick": 0.24,
+      "depth": 0.18
+    },
+    {
+      "kind": "brace",
+      "post": [
+        "=-L",
+        "=S-post/2",
+        "=brace_z"
+      ],
+      "beam": [
+        "=-L",
+        "=S-post/2-brace_run",
+        "=tie_top-tie_h"
+      ],
+      "thick": 0.24,
+      "depth": 0.18
+    },
+    {
+      "kind": "gable_end",
+      "x": "=L",
+      "span": "=S",
+      "tie": [
+        "=tie_top",
+        "=tie_h"
+      ],
+      "collar": "=collar",
+      "roof": {
+        "y": "=roof_y",
+        "eave": "=eave",
+        "ridge": "=ridge"
+      }
+    },
+    {
+      "kind": "gable_end",
+      "x": "=-L",
+      "span": "=S",
+      "tie": [
+        "=tie_top",
+        "=tie_h"
+      ],
+      "collar": "=collar",
+      "roof": {
+        "y": "=roof_y",
+        "eave": "=eave",
+        "ridge": "=ridge"
+      }
+    },
+    {
+      "kind": "gable_roof",
+      "x": "=roof_x",
+      "y": "=roof_y",
+      "eave": "=eave",
+      "ridge": "=ridge",
+      "sag": "=sag",
+      "tile": [
+        0.26,
+        0.38
+      ],
+      "ridge_over": 0.3,
+      "lift": 0.06,
+      "rows": 14
+    },
+    {
+      "kind": "cupola",
+      "half": "=lantern",
+      "z0": "=lantern_foot",
+      "body": "=lantern_body",
+      "top": "=lantern_top",
+      "spire": "=spire",
+      "tip": "=tip",
+      "rows": 6,
+      "flare": 0.15
+    },
+    {
+      "kind": "awning",
+      "_what": "red and cream, on the front between the left and the middle post",
+      "a": [
+        "=-L+0.12",
+        "=-S-post/2-0.02",
+        3.0
+      ],
+      "b": [
+        "=-0.25",
+        "=-S-post/2-0.02",
+        3.0
+      ],
+      "out": 0.85,
+      "fall": 0.38,
+      "valance": 0.3,
+      "stripes": 9,
+      "colours": [
+        "cloth_red",
+        "cloth"
+      ],
+      "strut": 0.95
+    },
+    {
+      "kind": "awning",
+      "_what": "teal and cream, on the east gable under the tie beam",
+      "a": [
+        "=L+post/2+0.02",
+        -0.85,
+        "=tie_top-tie_h-0.02"
+      ],
+      "b": [
+        "=L+post/2+0.02",
+        0.95,
+        "=tie_top-tie_h-0.02"
+      ],
+      "out": 0.85,
+      "fall": 0.38,
+      "valance": 0.3,
+      "stripes": 7,
+      "colours": [
+        "cloth_teal",
+        "cloth"
+      ],
+      "strut": 0.95
+    },
+    {
+      "kind": "hanging_sign",
+      "_what": "on the east gable, near the front",
+      "at": [
+        "=L+0.12",
+        -1.25,
+        4.2
+      ],
+      "dir": [
+        1,
+        0
+      ],
+      "reach": 0.95,
+      "board": [
+        0.7,
+        0.46
+      ],
+      "hang": 0.22
+    },
+    {
+      "kind": "stone_counter",
+      "_what": "behind the middle front post, the scales on it",
+      "at": [
+        0.0,
+        -0.38,
+        "=2*step"
+      ],
+      "size": [
+        3.0,
+        0.46,
+        0.72
+      ],
+      "over": 0.08,
+      "top": 0.1
+    },
+    {
+      "kind": "scales",
+      "at": [
+        0.65,
+        -0.4,
+        "=2*step+0.72"
+      ],
+      "size": 0.42
+    },
+    {
+      "kind": "crate",
+      "_what": "a ledger box on the counter",
+      "at": [
+        -0.45,
+        -0.36,
+        "=2*step+0.72"
+      ],
+      "size": [
+        0.36,
+        0.26,
+        0.12
+      ],
+      "fill": "none"
+    },
+    {
+      "kind": "stall",
+      "_what": "boarded counter by the east gable, bread and jugs on it",
+      "at": [
+        2.0,
+        0.82,
+        "=2*step"
+      ],
+      "size": [
+        1.95,
+        0.62,
+        0.82
+      ],
+      "yaw": 90
+    },
+    {
+      "kind": "crate",
+      "_what": "tray of loaves on the stall",
+      "at": [
+        2.0,
+        0.35,
+        "=2*step+0.82"
+      ],
+      "size": [
+        0.5,
+        0.36,
+        0.08
+      ],
+      "fill": "bread",
+      "yaw": 90
+    },
+    {
+      "kind": "pot",
+      "at": [
+        2.0,
+        1.25,
+        "=2*step+0.82"
+      ],
+      "size": [
+        0.1,
+        0.24
+      ]
+    },
+    {
+      "kind": "pot",
+      "at": [
+        1.95,
+        1.55,
+        "=2*step+0.82"
+      ],
+      "size": [
+        0.13,
+        0.34
+      ],
+      "neck": 0.45
+    },
+    {
+      "kind": "table",
+      "_what": "behind the stall: jugs on it, sacks under",
+      "at": [
+        1.15,
+        1.45,
+        "=2*step"
+      ],
+      "size": [
+        1.1,
+        0.55,
+        0.84
+      ]
+    },
+    {
+      "kind": "pot",
+      "at": [
+        0.85,
+        1.45,
+        "=2*step+0.84"
+      ],
+      "size": [
+        0.14,
+        0.3
+      ],
+      "neck": 0.42
+    },
+    {
+      "kind": "pot",
+      "at": [
+        1.3,
+        1.5,
+        "=2*step+0.84"
+      ],
+      "size": [
+        0.09,
+        0.2
+      ]
+    },
+    {
+      "kind": "sack",
+      "at": [
+        1.0,
+        1.4,
+        "=2*step"
+      ],
+      "size": [
+        0.234,
+        0.468
+      ]
+    },
+    {
+      "kind": "barrel",
+      "at": [
+        1.7,
+        -1.6,
+        "=2*step"
+      ],
+      "size": [
+        0.287,
+        0.69
+      ]
+    },
+    {
+      "kind": "crate",
+      "at": [
+        1.15,
+        -1.85,
+        "=2*step"
+      ],
+      "size": [
+        0.561,
+        0.488,
+        0.439
+      ],
+      "fill": "none",
+      "yaw": 12
+    },
+    {
+      "kind": "sack",
+      "at": [
+        0.45,
+        -1.55,
+        "=2*step"
+      ],
+      "size": [
+        0.286,
+        0.546
+      ],
+      "open": true
+    },
+    {
+      "kind": "crate",
+      "at": [
+        -0.5,
+        -1.45,
+        "=2*step"
+      ],
+      "size": [
+        0.586,
+        0.512,
+        0.464
+      ],
+      "fill": "bread",
+      "yaw": -8
+    },
+    {
+      "kind": "sack",
+      "at": [
+        -1.05,
+        -1.25,
+        "=2*step"
+      ],
+      "size": [
+        0.26,
+        0.65
+      ]
+    },
+    {
+      "kind": "crate",
+      "at": [
+        -2.2,
+        -1.5,
+        "=2*step"
+      ],
+      "size": [
+        0.671,
+        0.537,
+        0.439
+      ],
+      "fill": "apples"
+    },
+    {
+      "kind": "crate",
+      "at": [
+        -2.4,
+        -0.85,
+        "=2*step"
+      ],
+      "size": [
+        0.61,
+        0.512,
+        0.415
+      ],
+      "fill": "turnips",
+      "yaw": 6
+    },
+    {
+      "kind": "stall",
+      "_what": "back left, under the red awning: baskets of bread",
+      "at": [
+        -1.75,
+        0.45,
+        "=2*step"
+      ],
+      "size": [
+        1.1,
+        0.6,
+        0.8
+      ]
+    },
+    {
+      "kind": "baskets",
+      "at": [
+        -1.75,
+        0.45,
+        "=2*step+0.8"
+      ],
+      "size": [
+        0.19,
+        0.15
+      ],
+      "count": 2
+    },
+    {
+      "kind": "barrel",
+      "at": [
+        -0.6,
+        1.55,
+        "=2*step"
+      ],
+      "size": [
+        0.276,
+        0.667
+      ]
+    },
+    {
+      "kind": "crate",
+      "at": [
+        -2.35,
+        1.4,
+        "=2*step"
+      ],
+      "size": [
+        0.61,
+        0.512,
+        0.439
+      ],
+      "fill": "apples",
+      "yaw": -5
+    }
+  ],
+  "anchors": {
+    "door": [
+      0.0,
+      "=-base_y-1.0",
+      0.0
+    ],
+    "sign": [
+      0.0,
+      -0.8,
+      8.7
+    ]
+  },
+  "solids": [
+    [
+      "=-base_x",
+      "=-base_y",
+      "=base_x",
+      "=base_y",
+      3.0
+    ]
+  ],
+  "reference": {
+    "sheets": "concept-art/referencje",
+    "views": [
+      {
+        "name": "front",
+        "sheet": "ref_rynek_a.jpg",
+        "part": 1,
+        "kind": "front"
+      },
+      {
+        "name": "east",
+        "sheet": "ref_rynek_a.jpg",
+        "part": 2,
+        "kind": "east"
+      },
+      {
+        "name": "back",
+        "sheet": "ref_rynek_b.jpg",
+        "part": 0,
+        "kind": "back"
+      },
+      {
+        "name": "west",
+        "sheet": "ref_rynek_b.jpg",
+        "part": 1,
+        "kind": "west"
+      },
+      {
+        "name": "main",
+        "sheet": "ref_rynek_a.jpg",
+        "part": 0,
+        "kind": "game",
+        "turn": -45,
+        "judge": true
+      },
+      {
+        "name": "behind",
+        "sheet": "ref_rynek_b.jpg",
+        "part": 3,
+        "kind": "game",
+        "turn": 135,
+        "judge": true
+      }
+    ]
+  }
+}

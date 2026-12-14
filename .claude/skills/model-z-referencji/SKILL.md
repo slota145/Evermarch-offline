@@ -417,6 +417,13 @@ Budynek to **plan** (`tools/models/buildings/<nazwa>.json`) składany z zestawu 
    jakościach (`PROBE_PRE="gfx quality low"`...). Cienie liczą siatkę jeszcze raz albo dwa; automatyczne LOD-y Godota
    nie upraszczają muru z osobnych kamieni, dlatego generator robi własne `_Far` i `_Shadow` (D-402); nowy element,
    którego cień lub sylwetkę widać (cienkie belki, łuki), dopisz do `SHADOW_KINDS`.
+   Przełączniki dev (`buildings greybox`, `buildings model ...`) zostają między zrzutami jednego uruchomienia `shot.sh`:
+   w każdym ujęciu pomiaru ustaw stan jawnie, inaczej drugie ujęcie mierzy to samo co pierwsze.
+10. **Dach z łupka (D-408)**: tylne ściany są w grze ukryte, więc każda szczelina między rzędami to dziura na wylot
+   (magenta na arkuszu). Przy ściętych rogach płytek rzędy muszą zachodzić o ok. 0,3 kroku. Duże ścięcia rogów
+   dają „rybią łuskę”: 2–4 cm wystarczą. Krawędzie iglicy (`_pyramid`) rób belką po krzywej, nie drutem.
+11. Arkusz bywa sprzeczny także co do **rozstawienia rekwizytów** między rzutami: ustawiaj je wg widoku z kamery gry
+   (ten autor ogląda najczęściej), a rzut z góry obrócony na arkuszu pomiń (skaner zakłada x obrazka = x świata).
 
 ## 6. Po wszystkim
 
