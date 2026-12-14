@@ -18,6 +18,8 @@ var yaw: float = 0.0
 var pitch_degrees: float = 50.0
 var distance: float = 14.0
 var camera: Camera3D
+## Dev: the camera looks this far beside its target (shots of a building instead of the player).
+var look_offset: Vector3 = Vector3.ZERO
 var _pitch_bonus: float = 0.0
 
 var _target_distance: float = 14.0
@@ -45,7 +47,7 @@ func _process(delta: float) -> void:
 	if zoom_axis != 0.0:
 		zoom_by(1.0 + zoom_axis * delta * 1.5)
 	if target:
-		global_position = global_position.lerp(target.global_position, 1.0 - exp(-FOLLOW_SHARPNESS * delta))
+		global_position = global_position.lerp(target.global_position + look_offset, 1.0 - exp(-FOLLOW_SHARPNESS * delta))
 		# Trees open a window where they would cover the player (decor_model.gdshaderinc).
 		RenderingServer.global_shader_parameter_set(&"player_pos", target.global_position)
 	distance = lerpf(distance, _target_distance, 1.0 - exp(-ZOOM_SHARPNESS * delta))
@@ -63,7 +65,7 @@ func rotate_by_pixels(dx: float) -> void:
 
 func snap_to_target() -> void:
 	if target:
-		global_position = target.global_position
+		global_position = target.global_position + look_offset
 	distance = _target_distance
 	_update_camera_transform()
 

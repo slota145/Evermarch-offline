@@ -118,3 +118,36 @@ func test_biome_ground_layers_known() -> void:
 		assert_eq(layers.size(), 2, "biome has two ground layers")
 		for layer: Variant in layers:
 			assert_true(str(layer) in SectorBuilder.GROUND_LAYERS, "ground layer %s known" % layer)
+
+
+## G3: every painted building named in "station_models" stands for a known station, its file is
+## there and carries the places the game needs (tools/models/gen_buildings.py writes them).
+func test_station_models_have_their_places() -> void:
+	var gd := GameData.load_from_dir()
+	var models: Dictionary = gd.visuals.get("station_models", {})
+	assert_true(models.has("armory"), "the forge stands for the armory")
+	for station: String in models:
+		assert_true(StringName(station) in gd.get_stations() or StringName(station) in GameData.CITY_SERVICES, "station %s known" % station)
+		var def: Dictionary = models[station]
+		var path := BuildingModel.ROOT + str(def.get("model", ""))
+		assert_true(FileAccess.file_exists(path), "%s: %s" % [station, path])
+		var places := BuildingModel.places(path)
+		var anchors: Dictionary = places.get("anchors", {})
+		assert_true(anchors.has("door") and anchors.has("sign"), "%s: door and sign anchors" % station)
+		var solids: Array = places.get("solids", [])
+		assert_true(not solids.is_empty(), "%s: something to walk into" % station)
+		if def.has("light"):
+			assert_true(anchors.has("fire"), "%s: a light needs the fire anchor" % station)
+		if bool(def.get("smoke", false)):
+			assert_true(anchors.has("smoke"), "%s: smoke needs the smoke anchor" % station)
+		if anchors.has("door"):
+			var door: Vector3 = anchors["door"]
+			for box: AABB in solids: # the visitor's place is free and lies before the front (+Z)
+				assert_true(not box.has_point(door + Vector3(0.0, 0.1, 0.0)), "%s: the door point is free" % station)
+				assert_true(door.z > box.get_center().z, "%s: the door lies before the front" % station)
+
+
+func test_building_turns_its_front_to_the_lot() -> void:
+	for front: Vector3 in [Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(0, 0, -1), Vector3(-1, 0, 0)]:
+		var b := Basis(Vector3.UP, BuildingModel.turn_to(front))
+		assert_true((b * Vector3(0, 0, 1)).distance_to(front) < 0.001, "front %s" % front)
