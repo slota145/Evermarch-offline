@@ -206,6 +206,13 @@ torbie, specjalizacje w oknie umiejętności, naprawa w zbrojowni, PK w menu pau
     filtr miękki), SSAO, liczba promieni. Opcja w `SettingsPanel`; telefon startuje na „medium”, PC na „high”.
   - `world/environment/LightShafts` + `light_shaft.gdshader`: kilka addytywnych quadów (bez tekstur) w polu widzenia,
     pochylonych wzdłuż słońca i obróconych do kamery; jasność = `shafts` biomu × światło dnia.
+  - `world/environment/BiomeAmbience` + `ambient_particles.gdshaderinc` (G3 p. 3): cząsteczki biomów (śnieg, pył,
+    motyle, liście, pyłki, świetliki, zarodniki). Jeden `ArrayMesh` z quadami na efekt, cały ruch w shaderze wierzchołków:
+    każda cząsteczka ma stałe losowe miejsce w pudle zawijanym wokół kadru (wychodzi jedną stroną, wraca drugą), wspólny
+    dryf (wiatr, opadanie) i własne błądzenie; bez `CPUParticles3D` i bez pracy skryptu na cząsteczkę. Węzeł tylko
+    przesuwa pudła za kamerą i wygasza efekty. `core/AmbienceMix` (czysty, testowany): siła efektu = udział biomu
+    (`biomes.<id>.ambience`) × pora dnia (`when`), płynne przejścia. Definicje w `visuals.json` → `ambience`, liczba
+    cząsteczek × `light.quality.<q>.particles`. Dev: `gfx particles [efekt 0-1|clear]`.
   - AO terenu: `SectorBuilder._bake_ao` (wątek budowania chunka) zapisuje w alfie koloru wierzchołka horyzont
     w 8 kierunkach (co drugi wierzchołek, reszta interpolowana) i cień kontaktowy wokół brył kolizji, pni i skał;
     `terrain.gdshader` → `AO` (+ `AO_LIGHT_AFFECT`, żeby było widać z góry), dev `gfx ao` (`ao_strength`).

@@ -1042,7 +1042,7 @@ func _build_environment() -> void:
 
 # --- Dev commands ------------------------------------------------------------
 
-const DEV_COMMANDS: PackedStringArray = ["groundtile", "tp", "speed", "pos", "give", "items", "clearbag", "resetnodes", "deplete", "tpnode", "save", "wipesave",
+const DEV_COMMANDS: PackedStringArray = ["groundtile", "tp", "speed", "pos", "give", "items", "clearbag", "resetnodes", "deplete", "tpnode", "tpdecor", "save", "wipesave",
 	"silver", "market", "book", "skiptime", "traders", "marketreset",
 	"agents", "agent", "tpagent", "econ", "agentsim", "agentviews", "agentpanel",
 	"chars", "newchar", "switchchar", "activity", "invite", "dismiss", "party",
@@ -1051,7 +1051,7 @@ const DEV_COMMANDS: PackedStringArray = ["groundtile", "tp", "speed", "pos", "gi
 	"sector", "tpsector", "worldmap", "camps", "tpruin", "tpwagon", "tpcity", "mount", "caravans", "wear", "potion", "goto", "town", "growth", "build", "upgrade", "gfx", "contracts", "contractsrefresh", "contractdone"]
 
 
-const GFX_USAGE := "time <hour>|clock|cycle <min>|quality <low|medium|high>|fog|grass|ground|shadows|soft <0-5>|ao|ssao|shafts|grade|tonemap <mode>|exposure <x>"
+const GFX_USAGE := "time <hour>|clock|cycle <min>|quality <low|medium|high>|fog|grass|ground|shadows|soft <0-5>|ao|ssao|shafts|particles [effect 0-1|clear]|grade|tonemap <mode>|exposure <x>"
 
 func _register_dev_commands() -> void:
 	DevConsole.register("tp", _cmd_tp, "Teleport player", "<x> <z>")
@@ -1066,6 +1066,7 @@ func _register_dev_commands() -> void:
 	DevConsole.register("resetnodes", _cmd_resetnodes, "Refill all resource nodes")
 	DevConsole.register("deplete", _cmd_deplete, "Empty resource nodes near the player (felled trees, mined veins)", "[radius m]")
 	DevConsole.register("tpnode", _cmd_tpnode, "Teleport next to the nearest resource node of a type", "<node id, e.g. tree_t1> [biome: glade|forest|highlands|snow|swamp|desert]")
+	DevConsole.register("tpdecor", _cmd_tpdecor, "Teleport next to the nearest decor piece of a kind (loaded chunks)", "<decor kind, e.g. glow_shrooms|ice_crystal|leaf_litter>")
 	DevConsole.register("save", _cmd_save, "Save the world now")
 	DevConsole.register("wipesave", _cmd_wipesave, "Delete the save file (takes effect on next start)")
 	DevConsole.register("silver", _cmd_silver, "Add silver (negative = remove)", "<amount>")
@@ -1119,10 +1120,10 @@ func _register_dev_commands() -> void:
 	DevConsole.register("contractdone", _cmd_contract_done, "Fill the player's contracts (hunts done, goods put in the bag)")
 	DevConsole.register("growth", _cmd_growth, "City levels and construction progress", "[city]")
 	DevConsole.register("upgrade", _cmd_upgrade, "Set a workshop's level in the nearest city (needs the craft guild for deliveries)", "<station> [level]")
-	DevConsole.register("gfx", _cmd_gfx, "World looks: time of day, quality, fog, grass, shadows, AO, shafts, colour grading", "[%s]" % GFX_USAGE)
+	DevConsole.register("gfx", _cmd_gfx, "World looks: time of day, quality, fog, grass, shadows, AO, shafts, particles, colour grading", "[%s]" % GFX_USAGE)
 	DevConsole.register("build", _cmd_build, "Finish the current construction (nearest or given city; all = every project)", "[city] [all]")
 	DevConsole.register("wear", _cmd_wear, "Get an item and put it on", "<item_id>")
-	DevConsole.register("tpruin", _cmd_tpruin, "Teleport to the nearest ruin site (with a number: the n-th site in sector order)", "[n]")
+	DevConsole.register("tpruin", _cmd_tpruin, "Teleport to the nearest ruin site (a number: the n-th site in sector order; a layout name: the nearest of that kind)", "[n|gate|temple|house|circle]")
 	DevConsole.register("tpwagon", _cmd_tpwagon, "Teleport to a roadside wagon (nearest, or the n-th in road order)", "[n]")
 	DevConsole.register("camps", _cmd_camps, "Wild monster camps (nearest first)", "[count]")
 	DevConsole.register("fx", _cmd_fx, "Get/set combat effects quality", "[high|low]")
@@ -1262,6 +1263,32 @@ func _cmd_tpnode(args: PackedStringArray) -> String:
 	teleport_player(best.position + Vector3(1.6, 0.0, 1.6))
 	camera_rig.snap_to_target()
 	return "Next to %s %s at %s" % [best.def.id, best.uid, best.position]
+
+
+## Dev: next to the nearest piece of a decor kind (visuals.json decor_models) in the loaded chunks.
+func _cmd_tpdecor(args: PackedStringArray) -> String:
+	if args.is_empty():
+		return "Usage: tpdecor <decor kind, e.g. glow_shrooms> (looks in the chunks loaded around the player)"
+	var here := _flat(player.global_position)
+	var best := Vector3.INF
+	var count := 0
+	for root: Node3D in streamer.loaded.values():
+		for child in root.get_children():
+			var mmi := child as MultiMeshInstance3D
+			if mmi == null or SectorBuilder.base_kind(String(mmi.name).trim_prefix("@").trim_prefix("Decor_")) != args[0]:
+				continue
+			for i in mmi.multimesh.instance_count:
+				var p := mmi.multimesh.get_instance_transform(i).origin
+				count += 1
+				if best == Vector3.INF or _flat(p).distance_to(here) < _flat(best).distance_to(here):
+					best = p
+	if best == Vector3.INF:
+		return "No %s in the loaded chunks" % args[0]
+	interaction.cancel()
+	player.stop()
+	teleport_player(best + Vector3(0.0, 0.0, 1.8))
+	camera_rig.snap_to_target()
+	return "Next to %s at %s (%d in the loaded chunks)" % [args[0], best, count]
 
 
 func _cmd_save(_args: PackedStringArray) -> String:
@@ -1827,6 +1854,23 @@ func _cmd_gfx(args: PackedStringArray) -> String:
 			lighting.env.ssao_enabled = not lighting.env.ssao_enabled
 		"shafts":
 			lighting.shafts.enabled = not lighting.shafts.enabled
+		"particles":
+			# No argument: on/off. `<effect> <0-1>` shows an effect anywhere, `clear` drops the overrides.
+			var amb := lighting.ambience
+			if val == "":
+				amb.enabled = not amb.enabled
+			elif val == "clear":
+				amb.forced.clear()
+			elif val in amb.ids() and args.size() > 2 and args[2].is_valid_float():
+				amb.forced[val] = clampf(args[2].to_float(), 0.0, 1.0)
+			else:
+				return "Usage: gfx particles [<%s> <0-1>|clear]" % "|".join(amb.ids())
+			var parts := PackedStringArray()
+			for id in amb.ids():
+				if amb.shown(id) > 0 or amb.forced.has(id):
+					parts.append("%s %d%s" % [id, amb.shown(id), "*" if amb.forced.has(id) else ""])
+			return "particles %s (x%.2f by quality): %s" % ["on" if amb.enabled else "off", amb.quality_share,
+				", ".join(parts) if not parts.is_empty() else "none here"]
 		"tonemap":
 			if not lighting.set_tonemap(val):
 				return "Usage: gfx tonemap <%s>" % "|".join(WorldLighting.TONEMAPS.keys())
@@ -1937,21 +1981,26 @@ func _cmd_caravans(_args: PackedStringArray) -> String:
 
 func _cmd_tpruin(args: PackedStringArray) -> String:
 	var sites: Array[Vector3] = []
+	var names := PackedStringArray()
+	var want := args[0] if not args.is_empty() and not args[0].is_valid_int() else "" # a layout name: the nearest such site
 	for y in world.map.chunks.y:
 		for x in world.map.chunks.x:
 			var site := SectorBuilder.ruin_site(world.map, Vector2i(x, y), world.seed_value)
-			if site != Vector3.INF:
+			var layout := SectorBuilder.ruin_layout_name(world.map, Vector2i(x, y), world.seed_value)
+			if site != Vector3.INF and (want == "" or layout == want):
 				sites.append(site)
+				names.append(layout)
 	if sites.is_empty():
 		return "No ruin sites"
-	var c := sites[0]
-	if args.is_empty():
-		for q in sites:
-			if q.distance_to(world.player_position) < c.distance_to(world.player_position):
-				c = q
+	var pick := 0
+	if args.is_empty() or want != "":
+		for i in sites.size():
+			if sites[i].distance_to(world.player_position) < sites[pick].distance_to(world.player_position):
+				pick = i
 	else: # n-th site in sector order, stable whatever the player's position
-		c = sites[clampi(args[0].to_int() - 1, 0, sites.size() - 1)]
-	return _cmd_tp(PackedStringArray([str(c.x), str(c.z + 4.0)])) + " (ruins at %d, %d, %s; %d sites)" % [c.x, c.z, world.map.biome_id_at(c), sites.size()]
+		pick = clampi(args[0].to_int() - 1, 0, sites.size() - 1)
+	var c := sites[pick]
+	return _cmd_tp(PackedStringArray([str(c.x), str(c.z + 4.0)])) + " (%s at %d, %d, %s; %d sites)" % [names[pick], c.x, c.z, world.map.biome_id_at(c), sites.size()]
 
 
 func _cmd_tpwagon(args: PackedStringArray) -> String:

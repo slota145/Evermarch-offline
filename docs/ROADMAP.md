@@ -274,7 +274,7 @@ Analiza różnic: `concept-art/README.md` („Biomy: co dzieli grę od tych graf
   (D-246…D-249). Bez rąbka darni: goła skała u góry, zatwierdzone przez autora (D-250).
 - [x] **4. Gęstość i układ ozdób** (D-365): kępy zamiast losowego rozrzutu; „magnesy” – brzeg drogi, stopa klifu,
   pień drzewa, skała; 2–3× więcej drobnicy; ozdoby w grupach 40 m odrzucanych poza kadrem.
-  Do zrobienia później: liście na ziemi w lesie (nowy model), osobne kępy przy brzegu wody
+  Liście na ziemi w lesie i osobne kępy przy brzegu wody: zrobione w G3 p. 3 (D-406)
 - [ ] **5. Rzeczy zrobione przez ludzi**: płoty, mostki i kładki tam, gdzie droga przecina wodę, drogowskazy
   na rozstajach, ruiny i łuki, obozy z ogniskiem i namiotem, palisady i wieże przy obozach bandytów, wozy,
   czaszki na pustyni, menhiry z runami na wyżynach
@@ -286,6 +286,8 @@ Analiza różnic: `concept-art/README.md` („Biomy: co dzieli grę od tych graf
   - [x] ruiny i łuki: rzadkie skupiska (brama, świątynia, dom) we wszystkich biomach, wersje ze śniegiem
     i z piaskowca (D-300, D-301)
   - [x] wozy przy drogach (kryty, z sianem, towar, koło) i wywrócony wóz przy obozach bandytów (D-304, D-305)
+  - [x] czaszki na pustyni (detal `bones`, D-351) i menhiry z runami: kamienne kręgi na wyżynach (D-406)
+  - [ ] mostki i kładki tam, gdzie droga przecina wodę: wymagają wsparcia w symulacji, osobny krok (D-407, G3 p. 3a)
 - [x] **6. Drzewa charakterystyczne dla biomu** (zrobione: dąb D-257…D-260, drzewa biomów D-352): wierzby płaczące z korzeniami (bagna), brzozy (polany),
   grube dęby z korzeniami (las), palmy (oazy), sosny w śnieżnych czapach (góry); z paczek CC0, Tripo albo
   modele autora
@@ -293,8 +295,8 @@ Analiza różnic: `concept-art/README.md` („Biomy: co dzieli grę od tych graf
     `node_models.tree_t1`, każdy z pniakami). Przy wdrożeniu: nazwy kłody i deski T1 niezależne od gatunku
     i nowe ikonki `log_t1` / `plank_t1`
 - [x] **7. Światło i postprocess**: zrobione jako G3 p. 1 (D-388…D-392)
-- [ ] Szczegóły biomów z grafik: kryształy lodu i sople (góry), świecące grzyby (bagna), motyle (polany),
-  spadające płatki śniegu i pył na pustyni (cząsteczki)
+- [x] Szczegóły biomów z grafik: kryształy lodu i sople (góry), świecące grzyby (bagna), motyle (polany),
+  spadające płatki śniegu i pył na pustyni (cząsteczki): zrobione jako G3 p. 3 (D-404…D-406)
 
 ## G3: Plan zbliżenia do referencji (przegląd z 2026-12-14) 🎨
 Co zostało, żeby gra wyglądała jak `concept-art/` (szczegóły w G1 i G2 wyżej). Kolejność ustalona z autorem:
@@ -327,9 +329,18 @@ każdy krok osobno grywalny, zrzut z telefonu (`tools/probe/shot.sh`) przed i po
   - [ ] Części z arkuszy zestawu (`ref_miasto_sciany/otwory/dachy`) → pozostałe stanowiska i domy z planów
   - [ ] Rekwizyty i fontanna (`ref_miasto_rekwizyty`), mury i bramy
   - [ ] Wnętrze kuźni, do którego się wchodzi (kolizje per ściana), mniejszy szyld nad budynkiem z modelem
-- [ ] **3. Cząsteczki i detale biomów**: płatki śniegu, pył na pustyni, motyle na polanach, świecące grzyby na bagnach,
-  kryształy i sople w górach; liście na ziemi w lesie, kępy przy brzegach; mostki i kładki nad wodą, czaszki na pustyni,
-  menhiry na wyżynach
+- [x] **3. Cząsteczki i detale biomów** (D-404…D-407)
+  - [x] Cząsteczki w powietrzu, per biom i pora doby (D-404): płatki śniegu (góry), smugi pyłu na wietrze (pustynia),
+    motyle i pyłki (polany), spadające liście i świetliki nocą (las), pyłki (wyżyny), świecące zarodniki i świetliki
+    nocą (bagna). Płynne przejście na granicy biomów, liczba zależna od jakości grafiki. W trybie dev
+    `gfx particles [efekt 0-1|clear]` i przycisk w menu deweloperskim
+  - [x] Świecące detale (D-405): gromadki turkusowych grzybów (bagna, rzadziej las), świecące kapelusze na pniakach,
+    skupiska kryształów lodu (góry), runy na menhirach. Sople były już na ośnieżonych głazach i ścianach
+  - [x] Detale na ziemi i przy wodzie (D-406): opadłe liście pod drzewami (las), pałki, turzyce i otoczaki przy brzegach
+    (polany, las), trzciny przy oazach (pustynia), kamienne kręgi z runami (wyżyny). Czaszki na pustyni były już jako `bones` (D-351). W trybie dev `tpdecor <rodzaj>`, `tpruin circle`
+  - [ ] **3a. Mostki i kładki nad wodą**: odłożone do osobnego kroku (D-407). Siatka ścieżek ma oczka 4 m, a droga
+    przez wodę to dziś grobla szeroka ok. 13 m; prawdziwy wąski most wymaga pasa „chodliwego nad wodą” w symulacji
+    (ścieżki gracza, agentów i potworów, kolizje barierek), dopiero potem model
 - [ ] **4. Sprzęt widoczny na postaci** (D-193), po nowym ciele z „Ładniejsi ludzie i zbroje” (inaczej dopasowanie
   dwa razy): hełmy skórzany i materiałowy, peleryna i plecak, kolory i zdobienia wg tieru
 - [ ] **5. Drobniejsze**: latarnie i światła w mieście nocą, deszcz i śnieg, malowane tekstury terenu (`ref_tex_*`)
