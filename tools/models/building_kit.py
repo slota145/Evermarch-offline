@@ -102,7 +102,8 @@ class Arch:
 
 
 class Kit:
-    def __init__(self, seed=1, palette=None):
+    def __init__(self, seed=1, palette=None, stone_style="round"):
+        self.stone_style = stone_style  # "round": pillowed, irregular stones (the sheets); "dressed": cut blocks
         self.bm = bmesh.new()
         self.rng = random.Random(seed)
         self.roles = []
@@ -162,6 +163,8 @@ class Kit:
         """A dressed stone on a wall: its face stands `proud` of the joints round it and its sides slope down
         to them, painted darker (`edge`) where they meet the joint. bottom, top: its lower and upper edges as
         points from left to right seen from outside (two each for a flat stone, more where the wall bends)."""
+        if self.stone_style == "round":
+            return self.round_stone(bottom, top, role, tone, proud, inset, edge)
         k = len(bottom) - 1
         ups = [top[j] - bottom[j] for j in range(k + 1)]
         flat = [((bottom[j + 1] - bottom[j]) + (top[j + 1] - top[j])).cross(ups[j] + ups[j + 1]) for j in range(k)]
@@ -193,6 +196,78 @@ class Kit:
         out.append(self.face([lo[k], bottom[k], top[k], hi[k]], role, tone, [1.0, edge, edge, 1.0]))
         return out
 
+    def round_stone(self, bottom, top, role, tone=1.0, proud=0.025, inset=0.035, edge=0.6):
+        """A rough, rounded stone as on the reference sheets: like stones(), but its face's corners are cut off
+        (each by its own amount), its outline wanders a little and its face is lit lighter at the top and darker
+        at the bottom, so that it reads pillowed under flat shading. The joint outline (bottom, top) stays where
+        it is: courses still meet."""
+        rng = self.rng
+        k = len(bottom) - 1
+        ups = [top[j] - bottom[j] for j in range(k + 1)]
+        flat = [((bottom[j + 1] - bottom[j]) + (top[j + 1] - top[j])).cross(ups[j] + ups[j + 1]) for j in range(k)]
+        norms = []
+        for j in range(k + 1):
+            n = flat[max(j - 1, 0)] + flat[min(j, k - 1)]
+            norms.append(n.normalized() if n.length > 1e-12 else V((0.0, 0.0, 0.0)))
+        length = sum(((bottom[j + 1] - bottom[j]).length + (top[j + 1] - top[j]).length) / 2.0 for j in range(k))
+        height = sum(u.length for u in ups) / (k + 1)
+        small = min(length, height)
+        wob = 0.04 * small  # how far the outline wanders
+
+        def jit(p, j):
+            along = (bottom[min(j + 1, k)] - bottom[max(j - 1, 0)])
+            along = along.normalized() if along.length > 1e-9 else V((0.0, 0.0, 0.0))
+            upd = ups[j].normalized() if ups[j].length > 1e-9 else V((0.0, 0.0, 0.0))
+            return p + along * rng.uniform(-wob, wob) + upd * rng.uniform(-wob, wob) \
+                + norms[j] * proud * rng.uniform(0.8, 1.2)
+
+        lo, hi = [], []
+        for j in range(k + 1):  # the face's lower and upper edges, drawn in from the joints
+            up = ups[j]
+            iz = min(inset, 0.3 * up.length)
+            d = up.normalized() * iz if up.length > 1e-6 else V((0.0, 0.0, 0.0))
+            b, tt = bottom[j] + d, top[j] - d
+            if j in (0, k):
+                o = 1 if j == 0 else k - 1
+                eb, et = bottom[o] - bottom[j], top[o] - top[j]
+                if eb.length > 1e-6:
+                    b = b + eb.normalized() * min(inset, 0.3 * eb.length)
+                if et.length > 1e-6:
+                    tt = tt + et.normalized() * min(inset, 0.3 * et.length)
+            lo.append(b)
+            hi.append(tt)
+
+        def cut(c, towards, amount):
+            v = towards - c
+            return c + v * min(0.45, amount / max(v.length, 1e-6))
+
+        rise = abs(sum(ups, V((0.0, 0.0, 0.0))).normalized().z) if height > 1e-9 else 0.0  # 1 on a wall, 0 on a floor
+        cuts = [rng.uniform(0.14, 0.3) * small * (1.0 + 0.35 * (1.0 - rise)) for _ in range(4)]  # flags rounder
+        hl, dk = 1.0 + 0.1 * edge * rise, 1.0 - 0.14 * edge * rise  # the face's top lit, its bottom in shade
+        # the face's outline, counter-clockwise seen from outside, each corner cut into two points:
+        # bottom edge left to right, right end, top edge right to left, left end
+        b0, b1 = jit(cut(lo[0], lo[1], cuts[0]), 0), jit(cut(lo[k], lo[k - 1], cuts[1]), k)
+        r0, r1 = jit(cut(lo[k], hi[k], cuts[1]), k), jit(cut(hi[k], lo[k], cuts[2]), k)
+        t1, t0 = jit(cut(hi[k], hi[k - 1], cuts[2]), k), jit(cut(hi[0], hi[1], cuts[3]), 0)
+        l1, l0 = jit(cut(hi[0], lo[0], cuts[3]), 0), jit(cut(lo[0], hi[0], cuts[0]), 0)
+        bot = [b0] + [jit(lo[j], j) for j in range(1, k)] + [b1]  # left to right
+        tops = [t0] + [jit(hi[j], j) for j in range(1, k)] + [t1]
+        ring = bot + [r0, r1] + list(reversed(tops)) + [l1, l0]
+        shades = [dk] * len(bot) + [dk * 0.5 + 0.5, hl * 0.5 + 0.5] + [hl] * len(tops) + [hl * 0.5 + 0.5, dk * 0.5 + 0.5]
+        out = [self.face(ring, role, tone, shades)]
+        e_lo = edge * (1.0 - 0.15 * rise)  # the lower slopes dark, the upper ones catch light on a wall
+        e_hi = edge + (min(1.12, 1.0 + 0.3 * (1.0 - edge)) - edge) * rise
+        for j in range(k):
+            out.append(self.face([bottom[j], bottom[j + 1], bot[j + 1], bot[j]], role, tone, [e_lo, e_lo, dk, dk]))
+            out.append(self.face([tops[j], tops[j + 1], top[j + 1], top[j]], role, tone, [hl, hl, e_hi, e_hi]))
+        out.append(self.face([b1, bottom[k], r0], role, tone, [dk, e_lo, dk]))  # the right end and its corners
+        out.append(self.face([r0, bottom[k], top[k], r1], role, tone, [dk, e_lo, e_hi, hl]))
+        out.append(self.face([r1, top[k], t1], role, tone, [hl, e_hi, hl]))
+        out.append(self.face([bottom[0], b0, l0], role, tone, [e_lo, dk, dk]))  # the left end
+        out.append(self.face([bottom[0], l0, l1, top[0]], role, tone, [e_lo, dk, hl, e_hi]))
+        out.append(self.face([top[0], l1, t0], role, tone, [e_hi, hl, hl]))
+        return out
+
     def stone(self, a, b, c, d, role, tone=1.0, proud=0.025, inset=0.035, edge=0.6):
         """A dressed stone with four corners (counter-clockwise seen from outside, on the plane of the joints)."""
         return self.stones([a, b], [d, c], role, tone, proud, inset, edge)
@@ -206,20 +281,21 @@ class Kit:
         return [self.face([p[i] for i in q], role, tone * (1.0 + self.rng.uniform(-var, var))) for k, q in sides.items() if k not in skip]
 
     def hexa(self, base, top, role, tone=1.0, skip_bottom=True, var=0.03, chamfer=0.0, side_shade=None):
-        """A block between two quads (base and top, both counter-clockwise seen from above). chamfer: the top
+        """A block between two outlines of as many points (base and top, both counter-clockwise seen from above). chamfer: the top
         edges are worn off by this much. side_shade: (bottom, top) shade of the side faces' corners."""
         faces = []
         rng = self.rng
         t = lambda: tone * (1.0 + rng.uniform(-var, var))
+        n = len(top)
         if chamfer > 0.0:
-            mid = sum(top, V((0, 0, 0))) / 4.0
+            mid = sum(top, V((0, 0, 0))) / n
             rim = [V((p.x, p.y, p.z - chamfer)) for p in top]
             cap = [p + (V((mid.x, mid.y, p.z)) - p).normalized() * chamfer * 1.3 for p in top]
         else:
             rim, cap = top, top
         sb, st = side_shade or (1.0, 1.0)
-        for i in range(4):
-            j = (i + 1) % 4
+        for i in range(n):
+            j = (i + 1) % n
             faces.append(self.face([base[i], base[j], rim[j], rim[i]], role, t(), [sb, sb, st, st]))
             if chamfer > 0.0:
                 faces.append(self.face([rim[i], rim[j], cap[j], cap[i]], role, t() * 1.08))
@@ -228,14 +304,30 @@ class Kit:
             faces.append(self.face(list(reversed(base)), role, t()))
         return faces
 
+    def worn(self, outline, share=(0.08, 0.16)):
+        """A closed outline with each corner cut off by its own share of its shorter side (two points for one)."""
+        n = len(outline)
+        side = min((outline[(i + 1) % n] - outline[i]).length for i in range(n))
+        out = []
+        for i, q in enumerate(outline):
+            c = self.rng.uniform(*share) * side
+            for o in (outline[i - 1], outline[(i + 1) % n]):
+                v = o - q
+                out.append(q + v * min(0.45, c / max(v.length, 1e-6)))
+        return out
+
     def block(self, centre, size, role="stone", yaw=0.0, tone=None, chamfer=0.05, jitter=0.012, skip_bottom=True):
         """A cut stone standing on its bottom face: centre of the bottom, size (x, y, z), turned by yaw."""
         rng = self.rng
         sx, sy, sz = size[0] / 2.0, size[1] / 2.0, size[2]
         rot = Matrix.Rotation(yaw, 3, "Z")
         j = lambda: rng.uniform(-jitter, jitter)
-        base = [V(centre) + rot @ V((x + j(), y + j(), 0.0)) for x, y in ((-sx, -sy), (sx, -sy), (sx, sy), (-sx, sy))]
-        top = [V(centre) + rot @ V((x + j(), y + j(), sz + j())) for x, y in ((-sx, -sy), (sx, -sy), (sx, sy), (-sx, sy))]
+        outline = [(-sx, -sy), (sx, -sy), (sx, sy), (-sx, sy)]
+        if self.stone_style == "round":  # its upright corners worn off too, each by its own amount
+            outline = [(q.x, q.y) for q in self.worn([V((x, y, 0.0)) for x, y in outline])]
+            chamfer *= 1.25
+        base = [V(centre) + rot @ V((x + j(), y + j(), 0.0)) for x, y in outline]
+        top = [V(centre) + rot @ V((x + j(), y + j(), sz + j())) for x, y in outline]
         tone = rng.uniform(0.88, 1.1) if tone is None else tone
         return self.hexa(base, top, self.vary(role), tone, skip_bottom, chamfer=min(chamfer, sx * 0.5, sy * 0.5, sz * 0.5), side_shade=(0.8, 1.0))
 
@@ -421,8 +513,11 @@ class Kit:
             o0, o1, i1, i0 = outer(s + g, zb), outer(e - g, zb), inner(e - g, zb), inner(s + g, zb)
             mid = (o0 + o1 + i1 + i0) / 4.0
             base = [q + (q - mid).normalized() * over for q in (o0, o1, i1, i0)]
+            ch = chamfer
+            if self.stone_style == "round":  # rounded blocks: upright corners worn off, a softer top
+                base, ch = self.worn(base), chamfer * 1.25
             topq = [V((q.x, q.y, zt + rng.uniform(-0.01, 0.01))) for q in base]
-            self.hexa(base, topq, self.vary(role), rng.uniform(0.9, 1.12), chamfer=chamfer, side_shade=(0.78, 1.0))
+            self.hexa(base, topq, self.vary(role), rng.uniform(0.9, 1.12), chamfer=ch, side_shade=(0.78, 1.0))
             s = e
 
     # -- timber -----------------------------------------------------------------------------------------

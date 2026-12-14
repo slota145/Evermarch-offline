@@ -219,7 +219,7 @@ def platform(kit, p, level):
     edge = lambda t, lo, hi: min(1.0, (t - lo) / 0.3, (hi - t) / 0.3)  # the floor's outline stays straight
     at = lambda u, v: V((x0 + u + wave(v, a) * edge(u, 0.0, x1 - x0), y0 + v + wave(u, b) * edge(v, 0.0, y1 - y0), z))
     kit.masonry(at, 0.0, x1 - x0, 0.0, y1 - y0, "floor", (cell * 0.85, cell * 1.15), (cell * 0.85, cell * 1.35), tone=(0.86, 1.12),
-                edge=0.5, proud=(0.008, 0.016), inset=0.05, levels=True)
+                edge=0.42, proud=(0.01, 0.02), inset=0.06, levels=True)
     for side, (a, b) in p.get("edge", {}).items():  # {"s": [from, to]}: the stretch of a side whose face shows
         if side == "s":
             kit.masonry(lambda u, h: V((a + u, y0, h)), 0.0, b - a, 0.0, z, "stone", (0.2, 0.26))

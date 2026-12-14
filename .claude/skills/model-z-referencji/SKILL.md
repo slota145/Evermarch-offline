@@ -78,7 +78,7 @@ jedna generacja na obiekt, kolejna tylko gdy podgląd nie przechodzi listy cech.
 | Rekwizyt (wóz, namiot, drogowskaz) | 300–1500 | 512 px |
 | Zwierzę z kośćmi | 2000–5000 | 512 px |
 | Zwykły dom, stanowisko | do ~6000 | kolory wierzchołków |
-| Budynek ważny (kuźnia, rynek) | do ~13 000 | kolory wierzchołków |
+| Budynek ważny (kuźnia, rynek) | do ~18 000 (cienie z siatki zastępczej) | kolory wierzchołków |
 
 W kadrze bywa kilkaset sztuk jednego rodzaju. Po wstawieniu porównaj `TRIS` z sondy przed i po.
 

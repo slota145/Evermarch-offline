@@ -320,8 +320,9 @@ każdy krok osobno grywalny, zrzut z telefonu (`tools/probe/shot.sh`) przed i po
     (próg 0,90). W trybie dev `buildings [models|greybox|model <stacja> <plik>]`, `cam <odległość> [obrót] [pochylenie] [dx dz]`
   - [x] Wersja daleka i siatka cieniowa z generatora (D-402): kuźnia na jakości wysokiej +18 tys. trójkątów na klatkę
     zamiast +48 tys., na średniej +14 tys. zamiast +24 tys.
-  - [ ] Kamień jak na arkuszach: obłe, nieregularne kamienie zamiast ciosanych bloków (zestaw części, dotyczy
-    wszystkich budynków); przy okazji większy łuk i mocniejszy żar paleniska, sztaby w piramidę
+  - [x] Kamień jak na arkuszach (D-403): obłe, nieregularne kamienie zamiast ciosanych bloków w całym zestawie części
+    (mur, komin, palenisko, posadzka, korona muru); kuźnia 18,0 tys. trójkątów
+  - [ ] Palenisko kuźni: większy łuk i mocniejszy żar, sztaby w piramidę
   - [ ] Rynek (hala targowa) z arkuszy `ref_rynek_a/b`
   - [ ] Części z arkuszy zestawu (`ref_miasto_sciany/otwory/dachy`) → pozostałe stanowiska i domy z planów
   - [ ] Rekwizyty i fontanna (`ref_miasto_rekwizyty`), mury i bramy
