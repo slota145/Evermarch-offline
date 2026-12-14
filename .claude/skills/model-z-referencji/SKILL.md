@@ -335,6 +335,34 @@ samą stronę. Zamiast kątów przypnij kostki (`pin` z `at` i `lift`), kolana z
 kość grzbietu konia (`MountView.seat_transform`); ruch sprawdzaj sondą jadącą po trasie, nie zrzutem w miejscu.
 Wół (D-378): rogi bez flagi `t` na stacjach szyi/głowy pod nimi – cięcie sylwetki łapało róg i robiło płetwę na karku. Skorupy pasków na dużych ścianach (wół) wychodzą poszarpane: pasek, popręg, kantar rób jako taśmę w przekroju ciała (`ox_tack._strap`). Klipy żubra zwijały krótkie nogi woła pod brzuch (przednie kopyta w powietrzu) – kopytne z nogą z trzech części startuj od klipów konia. Nowy wierzchowiec: wpis w `MOUNTS` (`gen_animals.py`), moduł rzędu z `tack()`, `mount_models` w `visuals.json`.
 
+## 5f. Bohater: ciało z arkusza i blachy z promieni (`gen_human.py`, D-382, D-385, D-386, D-387)
+Następca `player.glb`, jeszcze nie w grze. Kolejne zestawy (skóra, szata, tiery) rób tym samym sposobem:
+plik `human_set_<zestaw>.py` na wzór `human_set_plate.py`, kładziony `human_plates.Smith`.
+- **Buduj w pozie z arkusza**, nie w T: obrys nakłada się wtedy wprost na rysunek (`--compare`), a pozę T liczy
+  odwrotne skinowanie (`human_mesh.to_rest`). Klipy liczą kąty od T, więc zostają te same.
+- **Kolory z arkusza w grze wychodzą za ciemne i zbyt nasycone.** Gra ma krzywą tonalną filmic: ścianka w słońcu
+  jest ok. 1,35 × jaśniejsza od koloru wierzchołka, w cieniu ok. 0,7 ×. Paletę (`PAL`) wypalaj pod to (jaśniej
+  i szarzej niż na arkuszu), a arkusz w Blenderze renderuj w „Raw” ze światłem jak w grze (`render()`), inaczej
+  podgląd kłamie i dowiesz się o tym dopiero ze zrzutu z gry.
+- **Zbroja sprawdzona tylko w pozie spoczynkowej przepuszcza ciało w ruchu.** Po każdej zmianie blach i wag:
+  `human_probe.py poke "idle:0,walk:0.25,run:0,run:0.25,ride:0,gather:0.3,mine:0.7,attack:0.3"` na scenie z
+  `--blend` (sekundy, bez przebudowy), potem zrzuty z gry `pose <klip> 1 <udział>`.
+- **Gdy skóra wychodzi przez sztywną blachę, najpierw patrz na wagi skóry, nie na kształt blachy.** Sonda
+  wypisuje wagi punktu. Automat Blendera dawał udom połowę skóry bioder aż po pas, a ramionom 20–58% boku i
+  pleców tułowia: stąd udo w folgach i „koszula” na całym napleczniku w siodle. Reguły są w `bone_heat`
+  (`HIPS`, `ARMPIT`/`ACROMION`); dwie nieudane łatki kształtu = szukaj w wagach.
+- **Co wisi na biodrach (tabard, folgi), nie może być sztywne** ani mieć udziału uda ustalonego wysokością:
+  bierz wagi od najbliższej skóry (`fig.soft`), goleń i stopę złóż w udo, pod pasem trzymaj z pasem.
+- **Kolejność blach: co leży pod spodem, buduj pierwsze** i kładź następną na nie (`grow` do drzewa osłony), np. blacha brzucha, potem napierśnik, którego dolny brzeg (z lamówką) na nią zachodzi (D-386). Tam, gdzie się stykają, blacha spodnia musi iść z kością wierzchniej (góra brzucha z `chest`), inaczej przy pochyleniu wysuwa się przed brzeg. Sprawdzaj `human_probe.py layers "<klip>:<udział>,..."`: wypisuje, co leży na czym, i chwile, w których spodnia wychodzi przez wierzchnią.
+- **Naramiennik nie może iść w całości z ramieniem**: przy uniesionej ręce jego część przy szyi nurkuje pod obojczyk. Udział ramienia stopniuj od 0 przy szyi do 0,4 na zewnątrz (`worn` w `shoulders`), kryza zostaje pionowo (D-387). Folgi na zginanym stawie (palce) dawaj na wagi skóry (`fig.soft`) i tylko po stronie grzbietu; sztywne odstają od kostek, a skrzydło od strony dłoni wchodzi w kciuk. Gdy zginany staw wchodzi w sąsiednią część ciała (pięść w kciuk), popraw klip bohatera (`hero_clips`), nie blachę.
+- **Rękawica czyta się jako stal dopiero grzbietem dłoni do kamery**: w postoju i chodzie dłoń obrócona o −40°
+  (`hero_clips`), inaczej z przodu widać ciemny spód dłoni.
+- **Podgląd w grze bez podmiany na stałe:** `tools/probe/hero_swap.sh on <glb z --game>`, zrzuty, potem `off`
+  i `git status` (żadnych zmian w `game/`). Wszyscy w grze dzielą model, więc agenci chodzą wtedy w samych
+  koszulach. Do porównania zrób te same ujęcia starego modelu po `off`.
+- Zrzut do pokazania autorowi: `cam 2.6 180 10` (niski kąt, postać na cały kadr); tekst profilera kończy się
+  na y ≈ 275 px, hełm zaczyna się tuż pod nim, więc przycinaj od 279.
+
 ## 6. Po wszystkim
 
 `docs/ROADMAP.md` (odhacz), `docs/DECISIONS.md` (najwyższy numer `D-` czytaj z `origin/main` tuż przed wpisem,

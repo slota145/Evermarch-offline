@@ -46,6 +46,6 @@ Największe różnice, od najważniejszej:
 5. **Rzeczy ludzkie**: płoty, mostki, kładki, ruiny, drogowskazy, obozy, palisady, wozy. Nadają światu historię.
 6. **Światło i kolor**: ciepłe słońce, wyraźne, miękkie cienie, lekkie AO, kolorowa mgła w głębi, promienie
    w lesie. Postprocess: tonemapping, korekcja kolorów, SSAO tam, gdzie telefon pozwoli.
-   *Zrobione w G3 p. 1 (D-385…D-389); zostaje kolor gruntu polan.*
+   *Zrobione w G3 p. 1 (D-388…D-392); zostaje kolor gruntu polan.*
 7. **Drzewa charakterystyczne dla biomu**: wierzby z korzeniami (bagna), brzozy (polany), wielkie dęby z
    korzeniami (las), palmy (oazy), ośnieżone sosny „w czapach” (góry).

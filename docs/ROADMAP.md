@@ -155,9 +155,10 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
 - [ ] Ładniejsi ludzie i zbroje (D-380)
   - [x] Próbka: ciało ze wzorca w kodzie (proporcje w stylu Albion) + komplet płytowy ze sztywnych części z fazą, porównanie z obecnym (`tools/models/gen_human.py`, `concept-art/models/czlowiek_probka_*.jpg`; klipy gracza do dostrojenia pod nowe proporcje: 7 z 18 przechodzi kontrolę)
   - [x] Decyzja autora po próbce: metoda tak, proporcje nie; styl heroiczny (D-382)
-  - [ ] Referencje od autora wg `prompty_referencji.md` rozdz. 4j: ciało, zbliżenia, komplet płytowy, części
-  - [ ] Ciało w proporcjach heroicznych mierzone z arkusza, płytówka z arkusza, gładkie cieniowanie z ostrymi brzegami, klipy dostrojone
-  - [ ] Potem skóra i szata tą metodą, drabinka tierów, ciało gracza, symulowanych graczy i bandytów
+  - [x] Referencje od autora wg `prompty_referencji.md` rozdz. 4j: ciało, zbliżenia, komplet płytowy, części (`ref_czlowiek_cialo_a/b.jpg`, `ref_czlowiek_plyty_a/b.jpg`)
+  - [x] Ciało w proporcjach heroicznych mierzone z arkusza, płytówka z arkusza, klipy dostrojone (D-385; `gen_human.py`, `human_plates.py`, `human_set_plate.py`; porównanie: `concept-art/models/czlowiek_bohater_arkusz.jpg`, `czlowiek_bohater_w_grze.jpg`). Jeszcze nie w grze. Zgodność obrysu z arkuszem 0,92 / 0,88 / 0,92; 16 z 18 klipów przechodzi kontrolę (jazda „wisi” z założenia); cieniowanie zostało płaskie, jak w reszcie gry
+  - [x] Ocena autora: bohater w płytach obok obecnej postaci – zatwierdzony; dolny brzeg napierśnika zachodzi na blachę brzucha (D-386)
+  - [ ] Potem skóra i szata tą metodą, drabinka tierów, podmiana ciała gracza, symulowanych graczy i bandytów (pozycje broni z `tools/probe/hero_swap.sh`)
 - [x] Wierzchowce z kodu: koń i wół, tier po rzędzie i maści (D-373)
   - [x] Prompty referencji A/B/C (`prompty_referencji.md`, rozdz. 4i)
   - [x] Referencje od autora: `ref_wierzchowiec_kon_a/b/c.jpg`, `ref_wierzchowiec_wol_a/b/c.jpg`
@@ -286,14 +287,14 @@ Analiza różnic: `concept-art/README.md` („Biomy: co dzieli grę od tych graf
   - Plan (D-283): wszystkie drzewa biomów to warianty **drewna T1** (ten sam `log_t1`, wygląd per biom w
     `node_models.tree_t1`, każdy z pniakami). Przy wdrożeniu: nazwy kłody i deski T1 niezależne od gatunku
     i nowe ikonki `log_t1` / `plank_t1`
-- [x] **7. Światło i postprocess**: zrobione jako G3 p. 1 (D-385…D-389)
+- [x] **7. Światło i postprocess**: zrobione jako G3 p. 1 (D-388…D-392)
 - [ ] Szczegóły biomów z grafik: kryształy lodu i sople (góry), świecące grzyby (bagna), motyle (polany),
   spadające płatki śniegu i pył na pustyni (cząsteczki)
 
 ## G3: Plan zbliżenia do referencji (przegląd z 2026-12-14) 🎨
 Co zostało, żeby gra wyglądała jak `concept-art/` (szczegóły w G1 i G2 wyżej). Kolejność ustalona z autorem:
 każdy krok osobno grywalny, zrzut z telefonu (`tools/probe/shot.sh`) przed i po.
-- [x] **1. Światło i postprocess** (G2 p. 7, D-385…D-389): ciepłe, niższe słońce; tonemapping filmic i korekcja
+- [x] **1. Światło i postprocess** (G2 p. 7, D-388…D-392): ciepłe, niższe słońce; tonemapping filmic i korekcja
   kolorów per biom (`visuals.json` → `light`, `biomes`); miękkie cienie; AO wypiekane w terenie (zagłębienia,
   stopy klifów, wokół pni i skał), SSAO na jakości wysokiej; mgła w głębi w kolorze biomu i mgiełka przy ziemi
   (las, bagna); promienie słońca w lesie i na bagnach. Opcja „Grafika świata”: niska / średnia (telefon) / wysoka;
