@@ -3,14 +3,14 @@ and close pictures of a pose. They work on the scene gen_human.py saves (the fig
 clips), so a change to a clip or a look at a pose does not need the figure built again.
 
 blender -b -P tools/models/gen_human.py -- <out.glb> --game --blend <scene.blend>
-blender -b <scene.blend> -P tools/models/human_probe.py -- [--patch "<python>"] check [<clip> ...]
+blender -b <scene.blend> -P tools/models/human_probe.py -- [--set plate|leather] [--patch "<python>"] check [<clip> ...]
 blender -b <scene.blend> -P tools/models/human_probe.py -- [--patch "<python>"] poke <clip>:<share>[,<clip>:<share>...]
 blender -b <scene.blend> -P tools/models/human_probe.py -- [--patch "<python>"] layers <clip>:<share>[,<clip>:<share>...]
 blender -b <scene.blend> -P tools/models/human_probe.py -- [--patch "<python>"] [--bare] shot <out.png> <clip>:<share>
                                                             ["size=WxH"] "x,y,z>x,y,z@width" ["..." ...]
 
 <clip>:<share> is a moment of a clip (share 0..1); "@pose:0" is the pose the figure was modelled in, "@rest:0" the
-T-pose. --patch runs python on the clips first (it sees `clips` and `gh`), to try other keys before writing them
+T-pose. --set: the set of armour poke, layers and shot look at (plate when not given). --patch runs python on the clips first (it sees `clips` and `gh`), to try other keys before writing them
 into gen_human.hero_clips. --bare leaves the plates out of the pictures. A picture's view is the camera's place,
 the point it looks at and the width it shows, in metres; with a bone's name for the point ("0.6,-0.6,0.2>hand_r@0.3")
 the view looks at that bone's head in the moment and the place is measured from it.
@@ -39,7 +39,7 @@ sys.argv = _argv
 DEPTH, AHEAD = 0.05, 0.12  # how far behind a point a plate is looked for, and how far before it one that hides it
 THIN = 0.0015              # a plate nearer than this behind the skin is the skin touching it, not coming through
 LISTED = 60                # spots printed for a plate
-SOFT = ("glove",)          # what a plate set wears under its plates: poke counts it with the body,
+SOFT = ("glove", "mitt", "boot_foot")  # what a set wears under its plates: poke counts it with the body,
 GLOVED = 0.02              # looking for the plate over it no further than this (a glove is thin: further on lies its other side)
 
 
@@ -51,6 +51,9 @@ def option(name, value=True):
     found = ARGS[i + 1] if value else True
     del ARGS[i:i + (2 if value else 1)]
     return found
+
+
+SET = "_" + (option("--set") or "plate")  # the set of armour looked at: its pieces are "<Slot>_<set>"
 
 
 def moments(spec):
@@ -122,8 +125,8 @@ def check(arm, pieces, clips, names):
 
 def poke(arm, pieces, clips, spec):
     """Where the body, the cloth or the gloves are out through a plate in the listed moments."""
-    inner = [o for o in pieces if o.name in ("Body", "Undercloth")] + [o for o in pieces if o.name == "Hands_plate"]
-    outer = [o for o in pieces if o.name.endswith("_plate")]
+    inner = [o for o in pieces if o.name in ("Body", "Undercloth")] + [o for o in pieces if o.name == "Hands" + SET]
+    outer = [o for o in pieces if o.name.endswith(SET)]
     wanted = moments(spec)
     actions = gh.animal_rig.animate(arm, {n: clips[n] for n in sorted({n for n, _ in wanted if not n.startswith("@")})}, gh.SPEEDS)
     rest = {o.name: at_rest(o) for o in inner + outer}
@@ -137,7 +140,7 @@ def poke(arm, pieces, clips, spec):
             shells.append((o.name, tris, BVHTree.FromPolygons(co, tris)))
         found = []
         for o in inner:
-            co, tris = posed(o, looks=SOFT) if o.name.endswith("_plate") else posed(o)
+            co, tris = posed(o, looks=SOFT) if o.name.endswith(SET) else posed(o)
             itself = BVHTree.FromPolygons(co, tris)  # a plate past where the ray leaves the piece again is not over it
             for t in tris:
                 a, b, c = (co[i] for i in t)
@@ -148,7 +151,7 @@ def poke(arm, pieces, clips, spec):
                 mid = (a + b + c) / 3.0
                 for p, vi in [(mid, t[0])] + [(co[i] * 0.85 + mid * 0.15, i) for i in t]:
                     best = None
-                    depth = GLOVED if o.name.endswith("_plate") else DEPTH
+                    depth = GLOVED if o.name.endswith(SET) else DEPTH
                     out = itself.ray_cast(p - n * 0.001, -n, depth)
                     if out[0] is not None:
                         depth = out[3] + 0.001
@@ -197,7 +200,7 @@ def islands(obj, least=12):
 
 def layers(arm, pieces, clips, spec):
     """Where a plate that lies under another in the modelled pose comes out over it in the listed moments."""
-    plates = [o for o in pieces if o.name.endswith("_plate")]
+    plates = [o for o in pieces if o.name.endswith(SET)]
     wanted = moments(spec)
     actions = gh.animal_rig.animate(arm, {n: clips[n] for n in sorted({n for n, _ in wanted if not n.startswith("@")})}, gh.SPEEDS)
     parts, names = [], []  # (object, its faces (outer faces only)) per plate
@@ -299,7 +302,7 @@ def shot(arm, pieces, clips, out, moment, views, bare):
         else:
             at = tuple(float(x) for x in at.split(","))
         cams.append((tuple(place), at, float(wide)))
-    shown = [o for o in pieces if o.name != "Hair" and not (bare and o.name.endswith("_plate"))]
+    shown = [o for o in pieces if o.name in ("Body", "Undercloth") or (o.name.endswith(SET) and not bare)]
     gh.render(shown, out, cams, size=size)
 
 

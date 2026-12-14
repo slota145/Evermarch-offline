@@ -2,6 +2,7 @@
 
 blender -b -P tools/models/gen_human.py -- <out.glb> [--game] [--check] [--bare] [--render sheet.png] [--compare cmp.png]
                                             [--blend scene.blend]  (the figure on its armature, saved before the clips)
+                                            [--show plate|leather]  (the set the pictures, the comparison and --check show)
 
 The body is measured from concept-art/referencje/ref_czlowiek_cialo_a.jpg and built in that sheet's pose (arms
 lowered and away from the body, elbows a little bent), so its outline can be laid over the drawing directly:
@@ -12,9 +13,9 @@ lowered and away from the body, elbows a little bent), so its outline can be lai
 3. the armature stands in a T-pose (the clips of humanoid_clips.py count their angles from it); every piece is
    taken back from the sheet's pose to that rest pose (human_mesh.to_rest), so the armature posed like the sheet
    shows exactly what was modelled.
-The armour is laid over the bare figure in the same pose (human_plates.Smith; the plate set is human_set_plate.py),
-kept clear of the skin in moments of the clips WORN as well, and taken back to the rest pose with the figure:
-"<Slot>_plate" for Head, Chest, Hands and Feet, as the game's outfit names them.
+The armour is laid over the bare figure in the same pose (human_plates.Smith; the sets are human_set_plate.py and
+human_set_leather.py), kept clear of the skin in moments of the clips WORN as well, and taken back to the rest pose
+with the figure: "<Slot>_plate" and "<Slot>_leather" for Head, Chest, Hands and Feet, as the game's outfit names them.
 human_probe.py looks at the scene --blend saves (clip checks, skin through plates in a pose, close pictures);
 tools/probe/hero_swap.sh shows the --game model in the game.
 Coordinates: metres, front is -Y, up is +Z, the figure's left is +X.
@@ -40,6 +41,7 @@ RENDER, COMPARE, STAGE, BLEND = _arg("--render"), _arg("--compare"), _arg("--sta
 GAME = "--game" in ARGS    # skeleton and the player's clips, as assets/characters/player.glb has them
 CHECK = "--check" in ARGS
 BARE = "--bare" in ARGS    # the figure without its armour
+SHOW = _arg("--show") or "plate"  # the set the pictures and the comparison show
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 _argv, sys.argv = sys.argv, sys.argv[:1]  # gen_animals (imported by the rig's modules) reads its own arguments
 import animal_ref  # noqa: E402
@@ -51,6 +53,7 @@ import human_mesh as hm  # noqa: E402
 import human_plates  # noqa: E402
 import human_ref  # noqa: E402
 import human_set_plate  # noqa: E402
+import human_set_leather  # noqa: E402
 import humanoid_pose  # noqa: E402
 import humanoid_rig  # noqa: E402
 from human_mesh import hexc  # noqa: E402
@@ -238,7 +241,16 @@ PAL = {k: hexc(v) for k, v in {
     "tabard": "6a7f9a", "tabard_dark": "55687f", "tabard_light": "7d92ad", "tabard_trim": "aaafb4", "tabard_trim_dark": "8d9399", "tabard_trim_light": "bfc4c8",
     "glove": "786c64", "glove_dark": "5c514a", "glove_light": "8b7e75", "sole": "5b514b", "sole_dark": "463d38", "sole_light": "6b605a",
     "buckle": "a9aeb3", "buckle_dark": "858b90", "buckle_light": "c4c9cd", "cloth": "7a716a", "cloth_dark": "5e5650", "cloth_light": "8c837b",
+    # the leather set, from ref_czlowiek_skora_a.jpg about the same way (lightness 0.3 + 0.7 of the sheet's, a little darker;
+    # saturation x 0.92: at x 0.67 the leather came out pink):
+    # dark hide 5e3e2e, cognac 9a6345, tan rims b08a5e, green hood 4f6a45, boots 8a5a3e
+    "hide": "8e604a", "hide_dark": "744f3c", "hide_light": "a36f55", "hide_rim": "c5ad91", "hide_rim_dark": "b08f68", "hide_rim_light": "d7c6b2",
+    "cognac": "b9886d", "cognac_dark": "a36c4e", "cognac_light": "c7a08b", "hood": "7a9c6d", "hood_dark": "638258", "hood_light": "8fac85",
+    "hood_inside": "5b7752", "hood_inside_dark": "4a6243", "hood_inside_light": "68895e", "lace": "765443", "lace_dark": "614537", "lace_light": "88604d",
+    "boot": "b27d5f", "boot_dark": "976549", "boot_light": "bf947a", "boot_cuff": "9e684d", "boot_cuff_dark": "82553f", "boot_cuff_light": "b1795e",
+    "mitt": "7f5845", "mitt_dark": "684839", "mitt_light": "92654f", "boot_foot": "b27d5f", "boot_foot_dark": "976549", "boot_foot_light": "bf947a",
 }.items()}
+RIMMED = {"steel": "trim", "hide": "hide_rim", "cognac": "hide_rim"}  # a look -> what its edges show
 _FORE = (WRIST_A - ELBOW_A).normalized()
 _HAND_C = WRIST_A + _FORE * 0.10
 JAW = (1.5375, 0.375)  # above this plane the head is one rigid piece: height at y = 0, rise per metre toward the back
@@ -512,14 +524,18 @@ def paint(o):
 
     def pick(p):
         kind = human_plates.LOOKS[look[p.index].value]
-        if kind == "steel" and rim[p.index].value == human_plates.EDGE:
-            kind = "trim"
+        if kind in RIMMED and rim[p.index].value == human_plates.EDGE:
+            kind = RIMMED[kind]
         return tone(PAL[kind], PAL[kind + "_dark"], PAL[kind + "_light"], p.normal.z)
     hm.colour(o, pick)
 
 
+SETS = {"plate": human_set_plate, "leather": human_set_leather}
+
+
 def armour(pieces, spare, heat, moved, mat, poses):
-    """The plate set over the bare figure in the modelled pose: {"Head_plate", "Chest_plate", "Hands_plate", "Feet_plate"}.
+    """The sets of armour over the bare figure in the modelled pose: {"<Slot>_<set>"} for the slots Head, Chest, Hands
+    and Feet and the sets of SETS, each laid over the bare figure on its own.
     poses: how the bones move from that pose to the poses the plates must clear the figure in as well (worn_poses)."""
     import types
 
@@ -539,12 +555,22 @@ def armour(pieces, spare, heat, moved, mat, poses):
             w[:, BONES.index(bone)] = 0.0
         return hm.set_weights(o, BONES, w)
 
-    smith = human_plates.Smith(mat, rigid, paint, BONES, lambda o: hm.get_weights(o, BONES), poses)
-    covers(smith, [pieces["Body"], pieces["Undercloth"]])
+    def piece(name):
+        """A copy of a spare piece of the skin: every set gets its own."""
+        o = spare[name].copy()
+        o.data = spare[name].data.copy()
+        bpy.context.collection.objects.link(o)
+        return o
+
     fig = types.SimpleNamespace(shoulder=SHOULDER, elbow=ELBOW, wrist=WRIST, knuckles=KNUCKLES, fingers=L_FINGERS, knee=KNEE, ankle=ANKLE, thumb=PTS["thumb_l"],
-                                toe_out=TOE_OUT, moved=moved, heat=heat, spare=spare.pop, blend=blend, soft=soft, bones=BONES)
-    human_set_plate.build(smith, fig)
-    return {slot + "_plate": o for slot, o in smith.finish(hm.join).items()}
+                                toe_out=TOE_OUT, moved=moved, heat=heat, spare=piece, blend=blend, soft=soft, bones=BONES)
+    out = {}
+    for name, maker in SETS.items():
+        smith = human_plates.Smith(mat, rigid, paint, BONES, lambda o: hm.get_weights(o, BONES), poses)
+        covers(smith, [pieces["Body"], pieces["Undercloth"]])
+        maker.build(smith, fig)
+        out.update({slot + "_" + name: o for slot, o in smith.finish(hm.join).items()})
+    return out
 
 
 def hang(arm, moved, pieces):
@@ -816,7 +842,7 @@ def main():
         o.name = o.data.name = n
     everything = list(pieces.values())
     bare = [pieces[n] for n in ("Body", "Undercloth", "Hair")]
-    worn = bare if BARE else [o for n, o in pieces.items() if n != "Hair"]  # a helmet hides the hair
+    worn = bare if BARE else [o for n, o in pieces.items() if n in ("Body", "Undercloth") or n.endswith("_" + SHOW)]  # a helmet or a hood hides the hair
     chosen, anim = everything, {}
     if BLEND:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(BLEND), copy=True)
@@ -828,8 +854,10 @@ def main():
             if clip.get("lies"):
                 settle(arm, actions[name], [whole])
         print("clips: %s" % ", ".join(actions))
-        if CHECK:
-            numbers = humanoid_check.measure(arm, [whole], actions, clips)
+        if CHECK:  # what the game shows at once: the figure in one set
+            seen = humanoid_rig.joined([o for n, o in pieces.items() if n in ("Body", "Undercloth", "Hair") or n.endswith("_" + SHOW)], "A_seen")
+            numbers = humanoid_check.measure(arm, [seen], actions, clips)
+            bpy.data.objects.remove(seen)
             wrong = humanoid_check.verdict(numbers, clips)
             print("clips: %d of %d pass" % (sum(1 for w in wrong.values() if not w), len(wrong)))
             for line in humanoid_check.report(numbers, wrong):
@@ -847,7 +875,7 @@ def main():
                               export_normals=True, export_apply=not GAME, export_yup=True, **anim)
     humanoid_pose.pose(arm, POSE)
     if COMPARE:
-        compare(worn, "body" if BARE else "plate", COMPARE)
+        compare(worn, "body" if BARE else SHOW, COMPARE)
     if RENDER:
         render(worn, RENDER, FIGURE)
         render(worn, RENDER.replace(".png", "_head.png"), CLOSE, size=(640, 640))

@@ -335,7 +335,7 @@ samą stronę. Zamiast kątów przypnij kostki (`pin` z `at` i `lift`), kolana z
 kość grzbietu konia (`MountView.seat_transform`); ruch sprawdzaj sondą jadącą po trasie, nie zrzutem w miejscu.
 Wół (D-378): rogi bez flagi `t` na stacjach szyi/głowy pod nimi – cięcie sylwetki łapało róg i robiło płetwę na karku. Skorupy pasków na dużych ścianach (wół) wychodzą poszarpane: pasek, popręg, kantar rób jako taśmę w przekroju ciała (`ox_tack._strap`). Klipy żubra zwijały krótkie nogi woła pod brzuch (przednie kopyta w powietrzu) – kopytne z nogą z trzech części startuj od klipów konia. Nowy wierzchowiec: wpis w `MOUNTS` (`gen_animals.py`), moduł rzędu z `tack()`, `mount_models` w `visuals.json`.
 
-## 5f. Bohater: ciało z arkusza i blachy z promieni (`gen_human.py`, D-382, D-385, D-386, D-387, D-393)
+## 5f. Bohater: ciało z arkusza i blachy z promieni (`gen_human.py`, D-382, D-385, D-386, D-387, D-393, D-396)
 Następca `player.glb`, jeszcze nie w grze. Kolejne zestawy (skóra, szata, tiery) rób tym samym sposobem:
 plik `human_set_<zestaw>.py` na wzór `human_set_plate.py`, kładziony `human_plates.Smith`.
 - **Buduj w pozie z arkusza**, nie w T: obrys nakłada się wtedy wprost na rysunek (`--compare`), a pozę T liczy
@@ -361,6 +361,7 @@ plik `human_set_<zestaw>.py` na wzór `human_set_plate.py`, kładziony `human_pl
 - **Podgląd w grze bez podmiany na stałe:** `tools/probe/hero_swap.sh on <glb z --game>`, zrzuty, potem `off`
   i `git status` (żadnych zmian w `game/`). Wszyscy w grze dzielą model, więc agenci chodzą wtedy w samych
   koszulach. Do porównania zrób te same ujęcia starego modelu po `off`.
+- **Drugi komplet (skóra, D-396):** każdy komplet buduje własny `Smith` na tym samym ciele, a `--show <komplet>` wybiera, co idzie na arkusz, do porównania i do `--check` (kontrola liczy tylko widoczny komplet; sonda: `--set`). Klipy są wspólne: część, która w jednym komplecie schodzi pod ziemię (sztywna cholewa przy klęku), podnosi postać we wszystkich, więc po dodaniu kompletu sprawdź `--check --show` każdego. Skórzane części (cholewa, paski) dawaj na `fig.soft`. Przy skórze nasycenie palety × 0,92, nie × 0,67 jak przy stali (brąz wychodził różowy). Co nosi się na barkach (pelerynka kaptura), wkładaj do `Chest`, nie `Head`: komplety się mieszają, a w `Head` weszłoby w obojczyk płytówki. Rzeczy przy biodrach (sakwy) sprawdzaj w `walk_pole`/`run_pole`: ręka z kosturem idzie tuż przy boku.
 - Zrzut do pokazania autorowi: `cam 2.6 180 10` (niski kąt, postać na cały kadr); tekst profilera kończy się
   na y ≈ 275 px, hełm zaczyna się tuż pod nim, więc przycinaj od 279.
 
