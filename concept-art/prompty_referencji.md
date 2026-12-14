@@ -2919,6 +2919,119 @@ light or reflections on the props. Clear empty gaps between all props, nothing o
 off. No ground, no scenery, no people, no text, no labels, no numbers, no arrows, no watermark.
 ```
 
+## 4l. Zbroja skórzana bohatera (po płytach, D-382)
+
+Drugi typ zbroi na **tym samym ciele** co płyty (`ref_czlowiek_cialo_a.jpg`), ten sam styl heroiczny: mała głowa,
+szerokie barki, przerysowane końcówki (naramienniki, karwasze, cholewy). Skóra ma się odróżniać od płyt już z kamery
+z góry: **kaptur zamiast hełmu**, mniejsze, warstwowe naramienniki, dwa odcienie skóry (ciemny brąz i jasny koniak)
+z jaśniejszym rąbkiem na krawędziach zamiast stalowej lamówki, akcent **zielony** (płyty mają niebieski). Paski i
+klamry grube (cienkie giną z kamery), bez drobnych szwów – szew tylko jako gruby jaśniejszy rąbek.
+Części gry jak przy płytach: `Head_leather`, `Chest_leather`, `Hands_leather`, `Feet_leather`.
+
+Kolejność:
+1. `ref_czlowiek_skora_a.jpg` – komplet skórzany na ciele, pięć widoków (dołącz `ref_czlowiek_cialo_a.jpg`
+   i dla spójności stylu `ref_czlowiek_plyty_a.jpg`),
+2. `ref_czlowiek_skora_b.jpg` – części osobno (dołącz arkusz 1),
+3. później: `ref_czlowiek_skora_tiery.jpg` – drabinka T1–T6 (dołącz arkusz 1).
+
+Odrzucaj arkusz jak przy płytach (różna skala widoków, stopy na różnej wysokości, inna poza, duża głowa, coś
+ucięte), a dodatkowo gdy: kaptur zasłania twarz albo ma długi szpic, jest peleryna lub płaszcz do ziemi, są
+plecak, kołczan albo broń, skóra wygląda jak metal (połysk, nity wszędzie).
+
+### Arkusz 1: komplet skórzany (`ref_czlowiek_skora_a.jpg`, dołącz `ref_czlowiek_cialo_a.jpg` i `ref_czlowiek_plyty_a.jpg`)
+```
+The first attached image is a model reference sheet of a stylized heroic human body in an A-pose; the
+second shows the same man in plate armour and is ONLY a reference for the art style, the level of
+detail and the chunky oversized extremities. Create a new sheet of EXACTLY the same man (the same body,
+proportions, face, pose, scale and art style as on the first sheet) now wearing a complete set of a
+scout's LEATHER armour of our own design. Do not shrink or change the body: the armour is built on top of
+it from thick separate pieces of hardened leather with visible edges and steps between them.
+
+The armour, chunky and heroic, lighter and closer to the body than plate, with OVERSIZED extremities so it
+reads well from a top-down camera:
+- hood: a deep green cloth hood worn UP, close to the skull, with a short rounded point at the back and a
+  wide collar-cowl that lies over the shoulders and the top of the chest; the whole face stays visible
+  and is not shadowed; under the hood a leather cap with a small rim over the forehead,
+- jerkin: a hardened brown leather jerkin covering the chest and the belly, made of a large chest piece
+  and two rows of horizontal leather bands over the belly, laced closed at the front with a thick cord,
+  a matching back piece,
+- pauldrons: layered leather shoulder guards, three overlapping curved leather plates on each shoulder,
+  reaching to the middle of the upper arm, clearly smaller and flatter than plate pauldrons but still
+  standing out from the shoulder,
+- arms: the upper arm in the dark cloth sleeve of the undershirt, long leather bracers on the forearms
+  with three thick straps and a raised ridge on the outer side, widening towards the elbow,
+- gloves: large leather gloves with a big flared cuff over the bracer, a thick leather patch on the back
+  of the hand, fingers in leather, a darker palm,
+- waist: a wide double leather belt with a large round iron buckle and two chunky pouches at the sides,
+- below the belt: a knee-long split skirt of four big leather flaps (front, back and both sides) with a
+  light rim, over a short deep green cloth apron at the front and back,
+- legs: dark grey-brown trousers, leather knee guards with a rounded cap,
+- boots: tall soft leather boots reaching just below the knee, a wide folded-down cuff at the top, two
+  thick straps with buckles, a thick sole and a rounded toe.
+Colours, only five: dark brown leather for the big pieces, a lighter warm cognac leather for the
+pauldrons, bracers, belt and boot cuffs, a pale tan rim (a thick rounded edge) along EVERY edge of every
+leather piece, deep forest green cloth for the hood and the apron, dull dark iron for the buckles and a
+few large round studs; the undershirt sleeves and trousers dark grey-brown. Both sides are identical.
+No cape, no cloak, no backpack, no quiver, no shield, no weapon, empty open hands, no emblem, no text.
+
+Pose, identical in every view: the same symmetrical A-pose as on the first attached sheet, arms at 45
+degrees, feet a little wider than the hips, head level, mouth closed.
+
+Art style: stylized low-poly 3D game asset with smooth shading: large clean simple planes and crisp edges
+at the leather rims, armour built from a few big simple pieces, matte leather (no shine), flat colour
+zones with a soft vertical gradient (darker towards the feet), no fine texture, no scratches, no tooling
+patterns, no small stitches, studs only as a few large round heads. Warm sunlight from the upper left.
+Plain mid grey background, no ground, no scenery, no shadows on the floor, no text, no labels, no
+watermark, no other characters.
+
+Layout: five views of the SAME character in one very wide row, the first four at exactly the same scale
+and in the same order as on the first attached sheet, flat orthographic views without perspective
+distortion, a clear empty gap of background between neighbouring views, the feet of all standing views
+on the same horizontal line:
+1. front view (straight on, eye level),
+2. left side view (exact profile, facing left),
+3. back view (straight from behind, eye level),
+4. top view (straight down from above, head in the middle, face towards the bottom of the picture),
+5. view from above at 55 degrees, as the game camera sees it, the character turned three-quarters.
+```
+
+### Arkusz 2: części zbroi osobno (`ref_czlowiek_skora_b.jpg`, dołącz arkusz 1)
+```
+The attached image is a model reference sheet of a stylized hero in a set of leather armour. Create a
+second sheet showing the armour PIECES on their own, without the body, so a 3D modeller can build each
+one. EXACTLY the same design, shapes, proportions, colours, rims and art style; do not redesign anything.
+
+Layout: a grid of 5 rows, one piece per row, each piece shown in the listed views side by side, all
+views of one piece at the same scale, flat orthographic views, nothing overlapping:
+1. the hood with the cowl and the leather cap under it, empty inside: front, left side, back, top,
+2. the left pauldron (all its leather plates together): front, left side (from outside), top,
+3. the left glove with the bracer, the hand flat: top, left side, palm side,
+4. the left boot with the knee guard: front, left side, back,
+5. the jerkin with the belt, the pouches and the leather skirt flaps (no hood): front, left side, back.
+
+Smooth-shaded stylized low-poly look, matte leather, a thick pale tan rim on every leather edge, warm
+sunlight from the upper left. Plain mid grey background, no ground, no text, no labels, no numbers, no
+arrows, no watermark.
+```
+
+### Arkusz 3 (później): drabinka tierów (`ref_czlowiek_skora_tiery.jpg`, dołącz arkusz 1)
+```
+The attached image is a model reference sheet of a stylized hero in a scout's leather armour. Create a
+sheet showing how this armour line looks at six quality tiers, T1 to T6, from left to right, each on
+EXACTLY the same body, in the same A-pose, at the same scale, front view only, the same family of
+shapes and silhouette on every tier, so a player recognises the line at once:
+T1 a plain undyed rawhide vest and a simple brown cloth hood, plain wrist wraps and soft shoes, no rim,
+T2 a full rawhide jerkin with laced front, simple bracers and calf boots, one-piece shoulder pads,
+T3 the full set as on the attached sheet in plain brown leather, thin rim, a faded green hood,
+T4 exactly the attached sheet: two leather tones, pale tan rims, deep forest green hood and apron,
+T5 dark oiled leather with bronze buckles and studs, a second layer on the pauldrons, a moss-green hood
+   with a darker trim,
+T6 near-black leather with thick silver-edged rims, the largest layered pauldrons and glove cuffs, a
+   small silver clasp on the cowl, a deep emerald hood with a silver border.
+Same smooth-shaded stylized low-poly look and lighting. Plain mid grey background, a small "T1".."T6"
+label under each figure and no other text, no watermark.
+```
+
 ## 5. Tekstury terenu (widok prosto z góry)
 
 Dla tekstur użyj **innego bloku stylu** zamiast tego powyżej:
