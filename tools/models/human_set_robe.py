@@ -242,6 +242,24 @@ def robe(s, fig):
     return [body]
 
 
+def cape_share(p):
+    """How much of the upper arm the mantle (and what lies under it) goes with, by how far out a point lies."""
+    return 0.45 * smooth((np.abs(p[:, 0]) - 0.22) / 0.12)
+
+
+def under_cape(fig, o):
+    """The skin's weights, but under the mantle the mantle's own: what it covers goes with it, so a raised arm does
+    not push the sleeve's top out through it."""
+    p = hm.points(o)
+    skin = fig.soft(o)
+    cape = np.zeros_like(skin)
+    share = cape_share(p)
+    cape[:, fig.bones.index("chest")] = 1.0 - share
+    cape[:, fig.bones.index("arm_upper_l")] = share
+    t = smooth((p[:, 2] - 1.29) / 0.06)[:, None]
+    hm.set_weights(o, fig.bones, skin * (1.0 - t) + cape * t)
+
+
 def mantle(s, fig, under):
     """A stiff short cape over both shoulders and the top of the arms, open in front, with a standing collar that
     flares; gold along its hem, its front edges and the collar's top. Half of it, mirrored."""
@@ -274,7 +292,7 @@ def mantle(s, fig, under):
     grid = s.fit(rays, gap=lambda i, j: 0.008 + 0.014 * smooth((cols[j] - 34.0) / 40.0), design=lambda i, j: far[i][j], tree="upper", far=0.45, smooth=1, on="chest")
 
     def worn(o):
-        share = 0.70 * smooth((np.abs(hm.points(o)[:, 0]) - 0.22) / 0.14)
+        share = cape_share(hm.points(o))
         fig.blend(o, {"chest": 1.0 - share, "arm_upper_l": share})
     look = lambda i, j: "gold" if i == 4 or j == 0 else "violet"
     cape = s.plate("Chest", "chest", grid, look=look, thick=0.008, back=True, rims=("first", "last", "left"), pair=True, weights=worn)
@@ -285,7 +303,10 @@ def mantle(s, fig, under):
     wide = lambda a, t: neck_r(a) * (1.0 - t) + (0.142 + 0.008 * smooth((a - 60.0) / 60.0)) * t
     pts = [[at(a, wide(a, 1.0), top(a)) for a in c_cols], [at(a, wide(a, 0.82), top(a) - 0.014) for a in c_cols], [at(a, wide(a, 0.0), low(a)) for a in c_cols]]
     dirs = [[Vector((sin(a), -cos(a), 0.0)) for a in c_cols] for _ in pts]
-    s.plate("Chest", "chest", Grid(pts, dirs), look=lambda i, j: "gold" if i == 0 or j == 0 else "violet", thick=0.008, back=True,
+    axis = lambda p: Vector((0.0, 0.03, p.z))
+    collar = s.fit([[(axis(p), d) for p, d in zip(row, way)] for row, way in zip(pts, dirs)], gap=0.006, tree="upper", far=0.3, smooth=0,
+                   design=lambda i, j: (pts[i][j] - axis(pts[i][j])).length)  # off the neck and the trapezius behind
+    s.plate("Chest", "chest", collar, look=lambda i, j: "gold" if i == 0 or j == 0 else "violet", thick=0.008, back=True,
             rims=("first", "left"), pair=True)
     return cape
 
@@ -313,11 +334,12 @@ def sleeves(s, fig):
     cuff with gold edges and a notch on the outer side. They bend with the arm (the skin's weights)."""
     up, lo = fig.moved["arm_upper_l"], fig.moved["arm_lower_l"]
     upper, lower = (fig.elbow - fig.shoulder).length, (fig.wrist - fig.elbow).length
-    arm = s.fit(ring_rays(fig.shoulder, fig.elbow, [0.15, 0.45, 0.70, 0.92, 1.10], RING, matrix=up), gap=0.012, tree="arm",
+    arm = s.fit(ring_rays(fig.shoulder, fig.elbow, [0.15, 0.45, 0.70, 0.92, 1.17], RING, matrix=up), gap=0.012, tree="arm",
                 far=0.2, closed=True, smooth=1)
-    top_sleeve = s.plate("Chest", "arm_upper_l", arm, look="ivory", closed=True, thick=0.005, rims=(), pair=True, weights=fig.soft)
-    fore = s.fit(ring_rays(fig.elbow, fig.wrist, [-0.10, 0.25, 0.55, (lower - 0.050) / lower], RING, matrix=lo), tree="cuffed", far=0.2, closed=True, smooth=1,
-                 gap=lambda i, j: (0.020, 0.013, 0.015, 0.016)[i])
+    top_sleeve = s.plate("Chest", "arm_upper_l", arm, look="ivory", closed=True, thick=0.005, rims=(), pair=True, weights=lambda o: under_cape(fig, o))
+    s.grow("topped", "cuffed", [top_sleeve])  # the forearm's sleeve laps over the upper one at the elbow: no gap when it bends
+    fore = s.fit(ring_rays(fig.elbow, fig.wrist, [-0.17, 0.25, 0.55, (lower - 0.050) / lower], RING, matrix=lo), tree="topped", far=0.2, closed=True, smooth=1,
+                 gap=lambda i, j: (0.005, 0.013, 0.015, 0.016)[i])
     sleeve = s.plate("Chest", "arm_lower_l", fore, look="ivory", closed=True, thick=0.005, rims=("last",), pair=True, weights=fig.soft)
     s.grow("sleeved", "cuffed", [sleeve])
     top = lambda g: (lower - 0.118 + 0.040 * max(0.0, 1.0 - abs(g) / 40.0)) / lower
