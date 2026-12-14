@@ -293,6 +293,24 @@ Analiza różnic: `concept-art/README.md` („Biomy: co dzieli grę od tych graf
 - [ ] Szczegóły biomów z grafik: kryształy lodu i sople (góry), świecące grzyby (bagna), motyle (polany),
   spadające płatki śniegu i pył na pustyni (cząsteczki)
 
+## G3: Plan zbliżenia do referencji (przegląd z 2026-12-14) 🎨
+Co zostało, żeby gra wyglądała jak `concept-art/` (szczegóły w G1 i G2 wyżej). Kolejność ustalona z autorem:
+każdy krok osobno grywalny, zrzut z telefonu (`tools/probe/shot.sh`) przed i po.
+- [ ] **1. Światło i postprocess** (G2 p. 7): ciepłe słońce, miękkie cienie, AO w zagłębieniach, tonemapping
+  i korekcja kolorów per biom, kolorowa mgła w głębi, promienie światła w lesie; ustawienia jakości w opcjach
+  (telefon ze średniej półki). Najwięcej efektu bez nowych modeli i bez czekania na referencje
+- [ ] **2. Miasta**: budynki i stanowiska zamiast brył, wg `08_miasto.jpg` i `05_kuznia.jpg`. Tok jak przy drzewach:
+  prompt referencji → referencja od autora → model z kodu → zrzut. Najpierw rynek i jeden warsztat (kuźnia),
+  potem pozostałe stanowiska, domy, mury i bramy, fontanna, kramy; poziomy rozbudowy miasta (M10) widoczne na budynkach
+- [ ] **3. Cząsteczki i detale biomów**: płatki śniegu, pył na pustyni, motyle na polanach, świecące grzyby na bagnach,
+  kryształy i sople w górach; liście na ziemi w lesie, kępy przy brzegach; mostki i kładki nad wodą, czaszki na pustyni,
+  menhiry na wyżynach
+- [ ] **4. Sprzęt widoczny na postaci** (D-193), po nowym ciele z „Ładniejsi ludzie i zbroje” (inaczej dopasowanie
+  dwa razy): hełmy skórzany i materiałowy, peleryna i plecak, kolory i zdobienia wg tieru
+- [ ] **5. Drobniejsze**: latarnie i światła w mieście nocą, deszcz i śnieg, malowane tekstury terenu (`ref_tex_*`)
+  zamiast proceduralnych, ikony rynku, budowy i ustawień
+- Równolegle (inna sesja): ludzie i zbroje w stylu heroicznym (D-380, D-382)
+
 ## W1: Większy świat i złoża przy skałach 🟪
 Ustalenia autora z 2026-12-12 (D-356…D-358, D-360…D-362). Kroki, każdy osobno grywalny:
 - [x] **1. Chunki i sektory 320 m**: `WorldMap` rozdziela sektor (gra) od chunka 160 m (budowanie i ładowanie
