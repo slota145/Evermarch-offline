@@ -113,21 +113,42 @@ def helmet(s):
 
 
 def cuirass(s, fig):
-    """Breast and back in one shell with holes for the arms, the gorget over its top, the belly plate over its
-    bottom, the belt over that. Returns the plates that what lies over them must clear."""
+    """Breast and back in one shell with holes for the arms, its lower edge over the belly plate (the belly plate
+    goes up under it), the gorget over its top, the belt over the belly plate's bottom. Returns the plates that
+    what lies over them must clear."""
     n = len(CHEST)
     depth = lambda a: abs(cos(a)) ** 1.5  # 1 in front and behind, 0 at the sides
+    # where the shell ends below: a point under the chest in front, lower at the sides and a shallow arch behind
+    seam = curve([(0, 1.268), (20, 1.256), (42, 1.236), (66, 1.211), (90, 1.193), (114, 1.190), (138, 1.197), (160, 1.207), (180, 1.212)])
+    lap = 0.040  # how far the belly plate goes up under it
+    # belly plate first: from under the shell's edge down to the hips, its bottom under the belt. Where it lies
+    # under the shell it goes with the chest as the shell does, so the two keep their order when the figure
+    # bends; lower down it passes to the spine and on the hips half to the pelvis.
+    hs = [lambda a: seam(abs(a)) + lap, lambda a: seam(abs(a)), 1.140, 1.082]
+    belly = s.fit(level_rays(hs, TRUNK, MID), gap=lambda i, j: 0.006 + 0.008 * depth(TRUNK[j]), tree="chest", closed=True, smooth=1,
+                  on=("spine", "chest", 0.5))
+
+    def waist(o):
+        p = hm.points(o)
+        edge = np.array([seam(a) for a in np.degrees(np.arctan2(np.abs(p[:, 0] - MID[0]), MID[1] - p[:, 1]))])
+        up = smooth((p[:, 2] - (edge - 0.045)) / 0.035)       # 1 from just under the shell's edge up
+        low = 0.5 * np.clip((1.14 - p[:, 2]) / 0.058, 0.0, 1.0)
+        fig.blend(o, {"chest": up, "spine": (1.0 - up) * (1.0 - low), "root": (1.0 - up) * low})
+    plack = s.plate("Chest", "spine", belly, closed=True, rims=("first",), weights=waist)
+    s.grow("belly", "chest", [plack])
     # the shell ends where the arm begins: in front at the chest's outer corner, behind at the shoulder blade's, and
     # under the arm lower than either. Its rows lie where the chest turns: over the collarbone, on the upper edge of
-    # the chest's muscle, where that is fullest, on its lower edge, and above the waist
+    # the chest's muscle, where that is fullest, on its lower edge, then a band of trim along its own lower edge
     # (behind it climbs the shoulders to go under the gorget)
-    hs = [lambda a: 1.462 + 0.030 * smooth((abs(a) - 126.0) / 18.0), 1.405, 1.325, lambda a: 1.245 if abs(a) == 90 else 1.290, 1.195]
-    bulge = (0.0, 0.3, 1.0, 1.0, 1.0)            # below the gorget the shell stands further off, with a ridge down the front
+    hs = [lambda a: 1.462 + 0.030 * smooth((abs(a) - 126.0) / 18.0), 1.405, 1.325, lambda a: 1.245 if abs(a) == 90 else 1.290,
+          lambda a: seam(abs(a)) + 0.020, lambda a: seam(abs(a))]
+    bulge = (0.0, 0.3, 1.0, 1.0, 1.0, 1.0)       # below the gorget the shell stands further off, with a ridge down the front
     keep = lambda i, j: i > 2 or not (min(abs(CHEST[j]), abs(CHEST[(j + 1) % n])) >= 60 and max(abs(CHEST[j]), abs(CHEST[(j + 1) % n])) <= 126)
-    shell = s.fit(level_rays(hs, CHEST, MID), tree="chest", closed=True, smooth=1, keep=keep, on="chest",
+    shell = s.fit(level_rays(hs, CHEST, MID), tree="belly", closed=True, smooth=1, keep=keep, on="chest",
                   gap=lambda i, j: 0.009 + bulge[i] * (0.003 * depth(CHEST[j]) + (0.004 if CHEST[j] == 0 else 0.0)))
-    breast = s.plate("Chest", "chest", shell, keep=keep, closed=True, rims=("first", "left", "right"))
-    s.grow("torso1", "chest", [breast])
+    breast = s.plate("Chest", "chest", shell, look=lambda i, j: "trim" if i == len(hs) - 2 else "steel", keep=keep, closed=True,
+                     rims=("first", "last", "left", "right"))
+    s.grow("torso1", "belly", [breast])
     # gorget: a padded collar, and under it a plate that lies on the shoulders and ends in a point on the breast
     # and a shallower one on the back, over the shell's upper edge
     s.grow("bust1", "bust", [breast])
@@ -145,16 +166,6 @@ def cuirass(s, fig):
     grid = s.fit(rays, gap=lambda i, j: 0.010 if i < 2 else 0.007, design=design, tree="bust1", closed=True, smooth=0, on="chest")
     gorget = s.plate("Chest", "chest", grid, look=lambda i, j: ("cloth", "steel", "trim")[i], closed=True)  # the padded collar shows over the steel
     s.rivets("Chest", "chest", [grid.spot(1.55, j) for j in (0, 1, 2, 10, 11)], size=0.014, high=0.006)
-    # belly plate: its upper edge rises to a point in front; its bottom goes with the hips under the belt
-    top = curve([(0, 1.270), (20, 1.258), (42, 1.245), (66, 1.235), (90, 1.230), (138, 1.230), (160, 1.224), (180, 1.218)])
-    hs = [lambda a: top(abs(a)), lambda a: top(abs(a)) - 0.020, 1.140, 1.082]
-    belly = s.fit(level_rays(hs, TRUNK, MID), gap=lambda i, j: 0.005 if i < 2 else 0.006 + 0.008 * depth(TRUNK[j]), tree="torso1", closed=True, smooth=1,
-                  on="spine")
-
-    def waist(o):
-        low = 0.5 * np.clip((1.14 - hm.points(o)[:, 2]) / 0.058, 0.0, 1.0)
-        fig.blend(o, {"spine": 1.0 - low, "root": low})
-    plack = s.plate("Chest", "spine", belly, look=lambda i, j: "trim" if i == 0 else "steel", closed=True, rims=("first",), weights=waist)
     # belt with its buckle, the tongue and the strap's end
     hang, on = dict(other="spine", share=0.5), ("root", "spine", 0.5)
     s.grow("core1", "core", [plack])
