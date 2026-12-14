@@ -335,8 +335,8 @@ samą stronę. Zamiast kątów przypnij kostki (`pin` z `at` i `lift`), kolana z
 kość grzbietu konia (`MountView.seat_transform`); ruch sprawdzaj sondą jadącą po trasie, nie zrzutem w miejscu.
 Wół (D-378): rogi bez flagi `t` na stacjach szyi/głowy pod nimi – cięcie sylwetki łapało róg i robiło płetwę na karku. Skorupy pasków na dużych ścianach (wół) wychodzą poszarpane: pasek, popręg, kantar rób jako taśmę w przekroju ciała (`ox_tack._strap`). Klipy żubra zwijały krótkie nogi woła pod brzuch (przednie kopyta w powietrzu) – kopytne z nogą z trzech części startuj od klipów konia. Nowy wierzchowiec: wpis w `MOUNTS` (`gen_animals.py`), moduł rzędu z `tack()`, `mount_models` w `visuals.json`.
 
-## 5f. Bohater: ciało z arkusza i blachy z promieni (`gen_human.py`, D-382, D-385, D-386, D-387, D-393, D-396, D-397)
-Następca `player.glb`, jeszcze nie w grze. Kolejne zestawy (skóra, szata, tiery) rób tym samym sposobem:
+## 5f. Bohater: ciało z arkusza i blachy z promieni (`gen_human.py`, D-382, D-385, D-386, D-387, D-393, D-396, D-397, D-398)
+W grze jako `player.glb` od D-398 (gracz, symulowani gracze, bandyci): po zmianie zbuduj `gen_human.py -- game/assets/characters/player.glb --game` i zrób zrzuty z gry. Kolejne zestawy (tiery) rób tym samym sposobem:
 plik `human_set_<zestaw>.py` na wzór `human_set_plate.py`, kładziony `human_plates.Smith`.
 - **Buduj w pozie z arkusza**, nie w T: obrys nakłada się wtedy wprost na rysunek (`--compare`), a pozę T liczy
   odwrotne skinowanie (`human_mesh.to_rest`). Klipy liczą kąty od T, więc zostają te same.

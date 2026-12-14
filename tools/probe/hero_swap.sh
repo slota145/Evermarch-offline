@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Temporary swap of the player's model for the hero (tools/models/gen_human.py), to look at it in the game
-# with tools/probe/shot.sh before it replaces the player for good.
+# Temporary swap of the player's model for a new build of the hero (tools/models/gen_human.py), to look at it in
+# the game with tools/probe/shot.sh before it is committed as assets/characters/player.glb (the hero is in the
+# game since D-398, so PLACES and character_paint already match: "on" only swaps the model).
 # Usage: GODOT=<godot binary> tools/probe/hero_swap.sh on <hero.glb built with --game>
 #        GODOT=<godot binary> tools/probe/hero_swap.sh off
 # "on" copies the model over assets/characters/player.glb, gives CharacterModel.PLACES the hero's values
