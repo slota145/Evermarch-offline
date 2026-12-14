@@ -3032,6 +3032,145 @@ Same smooth-shaded stylized low-poly look and lighting. Plain mid grey backgroun
 label under each figure and no other text, no watermark.
 ```
 
+## 4m. Szata maga bohatera (po skórze, D-382, D-396)
+
+Trzeci typ zbroi na **tym samym ciele** co płyty i skóra (`ref_czlowiek_cialo_a.jpg`), ten sam styl heroiczny.
+Z kamery z góry szata ma się odróżniać od obu poprzednich już sylwetką: **kapelusz maga z rondem** (płyty: hełm,
+skóra: kaptur), **pelerynka na barkach** zamiast naramienników, **długie poły do połowy łydki**, akcent **fioletowy**
+(płyty mają niebieski, skóra zielony). Materiał zamiast blach i skóry: miękkie fałdy tylko jako kilka dużych,
+prostych załamań, bez drobnych zmarszczek. Lamówka to szeroki złoty haft-pas, nie cienka linia.
+Części gry: `Head_robe`, `Chest_robe`, `Hands_robe`, `Feet_robe`.
+
+Szata musi przejść te same animacje co płyty, łącznie z jazdą konną i klękaniem. Dlatego poły są **rozcięte**
+z przodu, z tyłu i po bokach aż do połowy uda, rękawy rozszerzają się tylko umiarkowanie, a rondo nie wychodzi
+poza barki. Z tego wynikają powody odrzucenia arkusza.
+
+Kolejność:
+1. `ref_czlowiek_szata_a.jpg`: szata na ciele, pięć widoków. Dołącz `ref_czlowiek_cialo_a.jpg`,
+   a dla spójności stylu `ref_czlowiek_skora_a.jpg`.
+2. `ref_czlowiek_szata_b.jpg`: części osobno (dołącz arkusz 1).
+3. Później: `ref_czlowiek_szata_tiery.jpg`, drabinka T1–T6 (dołącz arkusz 1).
+
+Odrzucaj arkusz jak przy płytach i skórze, czyli gdy:
+- widoki mają różną skalę albo stopy stoją na różnej wysokości;
+- poza jest inna albo głowa jest duża;
+- coś jest ucięte.
+
+Przy szacie odrzucaj go także, gdy:
+- szata sięga ziemi albo zasłania buty;
+- poły są zszyte w jedną rurę (bez rozcięć);
+- rękawy zwisają jak dzwony poniżej dłoni;
+- rondo kapelusza jest szersze niż barki albo zasłania twarz;
+- jest płaszcz do ziemi, kostur, księga albo świecące efekty;
+- na tkaninie są runy, napisy albo drobny wzór.
+
+Wolisz inne nakrycie głowy niż kapelusz? Podmień w arkuszu 1 linię zaczynającą się od `- hat:` na jedną z tych:
+- kaptur maga:
+  `- hood: a deep violet cloth hood worn UP with a stiff, tall, wide-open collar that frames the face, a
+  thick gold embroidered band along its edge; the whole face stays visible and is not shadowed,`
+- opaska z diademem:
+  `- headpiece: a soft rounded violet cloth cap close to the skull with a thick gold embroidered band
+  round the forehead and a single large round violet gem in the middle,`
+
+### Arkusz 1: szata na ciele (`ref_czlowiek_szata_a.jpg`, dołącz `ref_czlowiek_cialo_a.jpg` i `ref_czlowiek_skora_a.jpg`)
+```
+The first attached image is a model reference sheet of a stylized heroic human body in an A-pose; the
+second shows the same man in leather armour and is ONLY a reference for the art style, the level of
+detail and the chunky oversized extremities. Create a new sheet of EXACTLY the same man (the same body,
+proportions, face, pose, scale and art style as on the first sheet) now wearing a complete battle-mage
+ROBE of our own design. Do not shrink or change the body: the robe is built on top of it from a few thick
+separate pieces of heavy cloth with clear edges and steps between them.
+
+The outfit, heroic and readable from a top-down camera, made of heavy stiff cloth that keeps its shape:
+- hat: a mage's hat of deep violet felt with a short, slightly bent pointed crown and a firm round brim
+  that is NOT wider than the shoulders and is turned up a little at the front so the whole face stays
+  visible; a wide gold embroidered band round the crown,
+- mantle: a short stiff shoulder mantle (capelet) of deep violet cloth over both shoulders and the top of
+  the chest and back, reaching to the middle of the upper arm, with a high standing collar open at the
+  front and a thick gold border; it gives the shoulders a broad heroic silhouette instead of pauldrons,
+- robe body: a long ivory-cream robe closed at the front, fitted over the chest, with a deep violet
+  front panel running from the collar down to the hem, edged with a wide gold embroidered band,
+- waist: a wide deep violet cloth sash wrapped twice round the waist, tied at the left hip with two
+  short hanging ends, and a narrow dark leather belt over it with a small gold buckle,
+- below the waist: the robe falls to the MIDDLE OF THE SHIN and is split into four separate panels (front,
+  back and both sides) with slits from the hem up to the middle of the thigh, so the legs move freely;
+  every panel has a wide gold border along the hem and the slits,
+- sleeves: ivory sleeves that widen only a little towards the wrist and end ABOVE the hand in a wide
+  turned-back violet cuff with a gold edge; the hands are not covered,
+- hands: soft dark brown leather gloves with short cuffs tucked into the sleeve cuffs, a gold band round
+  the wrist,
+- legs: dark grey-brown trousers, visible in the slits,
+- shoes: soft dark brown leather ankle boots with a turned-down cuff, a thin sole and a slightly pointed
+  toe, a violet cloth wrap round the ankle.
+Colours, only five: ivory-cream cloth for the robe and sleeves, deep royal violet for the hat, mantle,
+front panel, sash and cuffs, warm muted gold for the embroidered borders and the buckle, dark brown
+leather for the gloves, belt and boots, dark grey-brown for the trousers. Both sides are identical except
+the knot of the sash. No cloak, no cape below the elbows, no staff, no book, no orb, no weapon, no glow, no
+magic effects, empty open hands, no runes, no symbols, no text, no fine patterns on the cloth.
+
+Pose, identical in every view: the same symmetrical A-pose as on the first attached sheet, arms at 45
+degrees, feet a little wider than the hips, head level, mouth closed.
+
+Art style: stylized low-poly 3D game asset with smooth shading: large clean simple planes, the cloth
+shown as a few big simple folds with crisp edges, thick borders that stand out a little from the cloth,
+matte cloth (no shine), flat colour zones with a soft vertical gradient (darker towards the feet), no
+fine texture, no small wrinkles, no stitches. Warm sunlight from the upper left. Plain mid grey
+background, no ground, no scenery, no shadows on the floor, no text, no labels, no watermark, no other
+characters.
+
+Layout: five views of the SAME character in one very wide row, the first four at exactly the same scale
+and in the same order as on the first attached sheet, flat orthographic views without perspective
+distortion, a clear empty gap of background between neighbouring views, the feet of all standing views
+on the same horizontal line:
+1. front view (straight on, eye level),
+2. left side view (exact profile, facing left),
+3. back view (straight from behind, eye level),
+4. top view (straight down from above, head in the middle, face towards the bottom of the picture),
+5. view from above at 55 degrees, as the game camera sees it, the character turned three-quarters.
+```
+
+### Arkusz 2: części szaty osobno (`ref_czlowiek_szata_b.jpg`, dołącz arkusz 1)
+```
+The attached image is a model reference sheet of a stylized hero in a battle-mage robe. Create a second
+sheet showing the outfit PIECES on their own, without the body, so a 3D modeller can build each one.
+EXACTLY the same design, shapes, proportions, colours, borders and art style; do not redesign anything.
+
+Layout: a grid of 5 rows, one piece per row, each piece shown in the listed views side by side, all
+views of one piece at the same scale, flat orthographic views, nothing overlapping:
+1. the hat, empty inside: front, left side, back, top,
+2. the shoulder mantle with its standing collar, on its own: front, left side, back, top,
+3. the left sleeve end with its turned-back cuff and the left glove, the hand flat: top, left side, palm side,
+4. the left ankle boot with the ankle wrap: front, left side, back,
+5. the robe with the sash, the belt and the four split panels below the waist (no mantle, no hat):
+   front, left side, back, and the front view once more with the panels spread apart so the slits and
+   the trousers' place between them are clearly visible.
+
+Smooth-shaded stylized low-poly look, matte cloth, a wide warm gold border on every cloth edge, warm
+sunlight from the upper left. Plain mid grey background, no ground, no text, no labels, no numbers, no
+arrows, no watermark.
+```
+
+### Arkusz 3 (później): drabinka tierów (`ref_czlowiek_szata_tiery.jpg`, dołącz arkusz 1)
+```
+The attached image is a model reference sheet of a stylized hero in a battle-mage robe. Create a sheet
+showing how this robe line looks at six quality tiers, T1 to T6, from left to right, each on EXACTLY the
+same body, in the same A-pose, at the same scale, front view only, the same family of shapes and
+silhouette on every tier (hat, shoulder mantle, split robe to mid-shin, sash), so a player recognises the
+line at once:
+T1 a plain undyed grey-brown wool robe with a rope belt, a simple soft cloth cap, no mantle, bare
+   wrists, plain shoes, no border,
+T2 an off-white linen robe with a pale violet sash, a small cloth hat with a narrow brim, a thin plain
+   shoulder cape, simple cloth borders,
+T3 the full set as on the attached sheet in faded colours: dull violet, a narrow ochre border,
+T4 exactly the attached sheet: ivory robe, deep royal violet, wide warm gold borders,
+T5 a deep midnight-blue robe with a violet mantle, bronze-gold borders twice as wide, a taller hat with
+   a gold band and a small round amethyst clasp on the collar,
+T6 a near-black violet robe with silver-white borders, the widest mantle with a tall stiff collar, a
+   tall hat with a silver band, large round silver clasps on the mantle and the sash.
+Same smooth-shaded stylized low-poly look and lighting. Plain mid grey background, a small "T1".."T6"
+label under each figure and no other text, no watermark.
+```
+
 ## 5. Tekstury terenu (widok prosto z góry)
 
 Dla tekstur użyj **innego bloku stylu** zamiast tego powyżej:
