@@ -454,22 +454,23 @@ def hood(s, at, neck_r, neck_z, cape):
     s.plate("Chest", "chest", grid, look="mantle", thick=0.010, back=True, rims=("first", "left"), pair=True)
 
 
+def boss(s, slot, x, z, r, tree, mid, on, bone, pair=False, rim="clasp"):
+    """A round clasp standing out of what lies under it (seen from the front): a domed middle (look `mid`) in a ring."""
+    ring = [k * 45.0 for k in range(8)]
+    rows = [(0.002, 0.010), (0.55 * r, 0.008), (r, 0.004)]
+    rays = [[(Vector((x + q * sin(g), 0.0, z + q * cos(g))), Vector((0.0, -1.0, 0.0))) for g in ring] for q, _ in rows]
+    grid = s.fit(rays, gap=lambda i, j: rows[i][1], tree=tree, smooth=0, on=on, far=0.4, closed=True)
+    s.plate(slot, bone, grid, look=lambda i, j: mid if i == 0 else rim, closed=True, thick=0.006, pair=pair)
+
+
 def extras(s):
     """What one tier adds to the T4 robe (ref_czlowiek_szata_tiery.jpg): T5 a round amethyst clasp at the mantle's
     throat; T6 a tall stiff collar standing behind the head over the mantle's own and big round silver clasps on
     the mantle's front and on the sash."""
-    def boss(slot, x, z, r, tree, gem, on, bone, pair=False):
-        """A round clasp standing out of what lies under it: a domed middle (the gem) in a ring."""
-        ring = [k * 45.0 for k in range(8)]
-        rows = [(0.002, 0.010), (0.55 * r, 0.008), (r, 0.004)]
-        rays = [[(Vector((x + q * sin(g), 0.0, z + q * cos(g))), Vector((0.0, -1.0, 0.0))) for g in ring] for q, _ in rows]
-        grid = s.fit(rays, gap=lambda i, j: rows[i][1], tree=tree, smooth=0, on=on, far=0.4, closed=True)
-        mid = "gem" if gem else "clasp"
-        s.plate(slot, bone, grid, look=lambda i, j: mid if i == 0 else "clasp", closed=True, thick=0.006, pair=pair)
-    boss("Chest5", 0.0, 1.466, 0.026, "mantled", True, "chest", "chest")
-    boss("Chest6", 0.084, 1.420, 0.026, "mantled", False, "chest", "chest", pair=True)  # the mantle's other half is its mirror
+    boss(s, "Chest5", 0.0, 1.466, 0.026, "mantled", "gem", "chest", "chest")
+    boss(s, "Chest6", 0.084, 1.420, 0.026, "mantled", "clasp", "chest", "chest", pair=True)  # the mantle's other half is its mirror
     for x in (-0.052, 0.052):
-        boss("Chest6", x, 1.050, 0.030, "knotted", False, ("root", "spine", 0.5), "root")
+        boss(s, "Chest6", x, 1.050, 0.030, "knotted", "clasp", ("root", "spine", 0.5), "root")
     # the tall collar: from inside the mantle's collar up behind the head, flaring
     c_cols = [58, 76, 96, 120, 150, 180]
     at = lambda a, r, z: Vector((r * sin(a), 0.03 - r * cos(a), z))

@@ -23,6 +23,7 @@
   "leather": "8b7565",
   "mantle": "9279a2",
   "mitt": "7f5845",
+  "quilt": "a07a5e",
   "rope": "bca67c",
   "sash": "856797",
   "shoe": "a5775b",
@@ -68,9 +69,125 @@
   "cuff",
   "rope",
   "gem",
-  "clasp"
+  "clasp",
+  "quilt"
  ],
  "tiers": {
+  "leather": {
+   "1": {
+    "boot_foot": "a37e62",
+    "cognac": "c2ad8e",
+    "hide": "a18c6d",
+    "hide_rim": "a99886",
+    "hood": "a08670",
+    "hood_inside": "84705e",
+    "lace": "9d8670",
+    "sole": "6b5a50"
+   },
+   "2": {
+    "boot": "ae7e5f",
+    "boot_cuff": "9b6b4a",
+    "boot_foot": "ae7e5f",
+    "cognac": "c5a484",
+    "hide": "915d47",
+    "hide_rim": "b08a68",
+    "hood": "b0886a",
+    "hood_inside": "8e6e56"
+   },
+   "3": {
+    "boot": "b3815f",
+    "boot_cuff": "9a674e",
+    "boot_foot": "b3815f",
+    "cognac": "b68970",
+    "hide": "8a614d",
+    "hide_rim": "b89a78",
+    "hood": "aaa47a",
+    "hood_inside": "8c8762",
+    "mitt": "7e5c46"
+   },
+   "5": {
+    "boot": "7e6658",
+    "boot_cuff": "806156",
+    "boot_foot": "7e6658",
+    "buckle": "b08a5a",
+    "clasp": "a88456",
+    "cognac": "9b857a",
+    "gem": "b48f5c",
+    "hide": "84614b",
+    "hide_rim": "b3946a",
+    "hood": "93a066",
+    "hood_inside": "778452",
+    "mitt": "6f5447"
+   },
+   "6": {
+    "boot": "776a66",
+    "boot_cuff": "72655f",
+    "boot_foot": "776a66",
+    "buckle": "c8ccd0",
+    "clasp": "c8ccd0",
+    "cognac": "7c706c",
+    "hide": "756457",
+    "hide_rim": "c4c8cc",
+    "hood": "5f9a77",
+    "hood_inside": "4d7e61",
+    "mitt": "685a51"
+   }
+  },
+  "plate": {
+   "1": {
+    "boot": "8a6956",
+    "boot_cuff": "8b6a58",
+    "boot_foot": "8a6956",
+    "buckle": "a1a0a0",
+    "glove": "99715c",
+    "leather": "8e6c57",
+    "quilt": "96735c",
+    "steel": "a1a0a0",
+    "strap": "93735e",
+    "trim": "a1a0a0"
+   },
+   "2": {
+    "buckle": "a8a8a9",
+    "glove": "95705f",
+    "leather": "8e6c57",
+    "quilt": "a07c66",
+    "steel": "a8a8a9",
+    "strap": "93735e",
+    "trim": "a8a8a9"
+   },
+   "3": {
+    "buckle": "a59c93",
+    "cloth": "7e7066",
+    "glove": "7a6a5e",
+    "leather": "8a7466",
+    "steel": "a59c93",
+    "strap": "917b6d",
+    "tabard": "8f9496",
+    "tabard_trim": "8f9496",
+    "trim": "857c74"
+   },
+   "5": {
+    "buckle": "c3a66e",
+    "glove": "6e5f56",
+    "leather": "8e7363",
+    "steel": "aeb3b7",
+    "strap": "96796a",
+    "tabard": "a3504c",
+    "tabard_trim": "c3a66e",
+    "trim": "c3a66e"
+   },
+   "6": {
+    "buckle": "caad72",
+    "cloth": "605a58",
+    "glove": "5e524c",
+    "leather": "847062",
+    "steel": "6f7174",
+    "strap": "8c7669",
+    "tabard": "8c3f3d",
+    "tabard_trim": "caad72",
+    "trim": "caad72"
+   }
+  },
   "robe": {
    "1": {
     "cuff": "a09484",
