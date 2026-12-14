@@ -1,6 +1,7 @@
-"""The hero: a human in heroic proportions with its sets of armour (D-380, D-382).
+"""The hero: a human in heroic proportions with its sets of armour (D-380, D-382, D-385).
 
-blender -b -P tools/models/gen_human.py -- <out.glb> [--game] [--check] [--render sheet.png] [--compare cmp.png]
+blender -b -P tools/models/gen_human.py -- <out.glb> [--game] [--check] [--bare] [--render sheet.png] [--compare cmp.png]
+                                            [--blend scene.blend]  (the figure on its armature, saved before the clips)
 
 The body is measured from concept-art/referencje/ref_czlowiek_cialo_a.jpg and built in that sheet's pose (arms
 lowered and away from the body, elbows a little bent), so its outline can be laid over the drawing directly:
@@ -11,6 +12,11 @@ lowered and away from the body, elbows a little bent), so its outline can be lai
 3. the armature stands in a T-pose (the clips of humanoid_clips.py count their angles from it); every piece is
    taken back from the sheet's pose to that rest pose (human_mesh.to_rest), so the armature posed like the sheet
    shows exactly what was modelled.
+The armour is laid over the bare figure in the same pose (human_plates.Smith; the plate set is human_set_plate.py),
+kept clear of the skin in moments of the clips WORN as well, and taken back to the rest pose with the figure:
+"<Slot>_plate" for Head, Chest, Hands and Feet, as the game's outfit names them.
+human_probe.py looks at the scene --blend saves (clip checks, skin through plates in a pose, close pictures);
+tools/probe/hero_swap.sh shows the --game model in the game.
 Coordinates: metres, front is -Y, up is +Z, the figure's left is +X.
 """
 import math
@@ -30,9 +36,10 @@ def _arg(name):
     return ARGS[ARGS.index(name) + 1] if name in ARGS else ""
 
 
-RENDER, COMPARE, STAGE = _arg("--render"), _arg("--compare"), _arg("--stage")
+RENDER, COMPARE, STAGE, BLEND = _arg("--render"), _arg("--compare"), _arg("--stage"), _arg("--blend")
 GAME = "--game" in ARGS    # skeleton and the player's clips, as assets/characters/player.glb has them
 CHECK = "--check" in ARGS
+BARE = "--bare" in ARGS    # the figure without its armour
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 _argv, sys.argv = sys.argv, sys.argv[:1]  # gen_animals (imported by the rig's modules) reads its own arguments
 import animal_ref  # noqa: E402
@@ -41,7 +48,9 @@ import gen_animals  # noqa: E402
 import humanoid_check  # noqa: E402
 import humanoid_clips  # noqa: E402
 import human_mesh as hm  # noqa: E402
+import human_plates  # noqa: E402
 import human_ref  # noqa: E402
+import human_set_plate  # noqa: E402
 import humanoid_pose  # noqa: E402
 import humanoid_rig  # noqa: E402
 from human_mesh import hexc  # noqa: E402
@@ -216,10 +225,19 @@ def clay_body(moved):
 
 
 # ---- where the game's pieces end: fields over the skin in the modelled pose (not negative = inside) -----------------
+# The game's tone curve darkens and saturates what is painted: on a sunlit face the screen shows about
+# 1.35 x the linear colour as if it were the final one (measured on in-game shots of this figure), so every
+# colour here is lighter and greyer than on the sheets: "9fa6ab" is the sheets' steel 7a858b in the game's sun.
 PAL = {k: hexc(v) for k, v in {
-    "skin": "d5a17f", "skin_dark": "a9735a", "skin_light": "e6ba96", "lip": "8e5644", "eye": "231915", "white": "ddd5c9", "brow": "3a2a20",
-    "hair": "665143", "hair_dark": "46342a", "hair_light": "7d6655",
-    "shirt": "7d6b5d", "shirt_dark": "55483f", "shirt_light": "8d7b6b", "trousers": "574a40", "trousers_dark": "3e342d", "trousers_light": "66584c",
+    "skin": "d2b39d", "skin_dark": "b99783", "skin_light": "dcc3ae", "lip": "ac897b", "eye": "594c46", "white": "d6d0c8", "brow": "726257",
+    "hair": "94857a", "hair_dark": "7d6c62", "hair_light": "a5978c",
+    "shirt": "7a716a", "shirt_dark": "5e5650", "shirt_light": "8c837b", "trousers": "7c7068", "trousers_dark": "5f554e", "trousers_light": "8e8279",
+    # armour, by human_plates.LOOKS
+    "steel": "9fa6ab", "steel_dark": "838a90", "steel_light": "bcc2c6", "trim": "c4c9cd", "trim_dark": "a5acb1", "trim_light": "d8dde0",
+    "leather": "8b7565", "leather_dark": "6b584a", "leather_light": "9f8979", "strap": "937c6d", "strap_dark": "715d50", "strap_light": "a79081",
+    "tabard": "6a7f9a", "tabard_dark": "55687f", "tabard_light": "7d92ad", "tabard_trim": "aaafb4", "tabard_trim_dark": "8d9399", "tabard_trim_light": "bfc4c8",
+    "glove": "786c64", "glove_dark": "5c514a", "glove_light": "8b7e75", "sole": "5b514b", "sole_dark": "463d38", "sole_light": "6b605a",
+    "buckle": "a9aeb3", "buckle_dark": "858b90", "buckle_light": "c4c9cd", "cloth": "7a716a", "cloth_dark": "5e5650", "cloth_light": "8c837b",
 }.items()}
 _FORE = (WRIST_A - ELBOW_A).normalized()
 _HAND_C = WRIST_A + _FORE * 0.10
@@ -272,9 +290,20 @@ def hair_shape(co, normal):
     return lifted + (cap - lifted) * share[:, None]
 
 
+# Between these heights the hips' skin passes from the thighs to the pelvis. The automatic weights give the thigh
+# bones half of it up to the waist (their heads are nearer than the short bone in the middle of the pelvis), and
+# then a thigh that swings pushes the skin out from under a belt.
+HIPS = (0.88, 0.96)
+# The same at the shoulders: the automatic weights let an upper arm take half of the trunk's flank and a quarter of
+# the skin as far in as the shoulder blade, and then arms held forward push the back out through a back plate.
+# The trunk ends at the plane through the armpit and the shoulder's top ((x, z) of each, in the modelled pose).
+ARMPIT, ACROMION = (0.222, 1.265), (0.195, 1.50)
+
+
 def bone_heat(skin, moved):
     """Skin weights over the dense skin: Blender's automatic ones for the bones as they stand in the modelled pose.
-    The ears go with the head, and the head is one rigid piece above the jaw."""
+    The ears go with the head, the head is one rigid piece above the jaw, the hips go with the pelvis and the
+    trunk does not go with the arms."""
     pts = {n: (moved[n] @ a, moved[n] @ b) for n, (a, b) in PTS.items()}
     tmp = humanoid_rig.rig("Heat", pts)
     bpy.ops.object.select_all(action="DESELECT")
@@ -300,6 +329,19 @@ def bone_heat(skin, moved):
     t = smooth((co[:, 2] - (JAW[0] + JAW[1] * co[:, 1])) / 0.03)
     w *= (1.0 - t)[:, None]
     w[:, j("head")] += t
+    t = smooth((co[:, 2] - HIPS[0]) / (HIPS[1] - HIPS[0]))
+    for side in "lr":
+        k = j("leg_upper_" + side)
+        w[:, j("root")] += w[:, k] * t
+        w[:, k] *= 1.0 - t
+    (ax, az), (bx, bz) = ARMPIT, ACROMION
+    for side, sign in (("_l", 1.0), ("_r", -1.0)):
+        beyond = ((co[:, 0] * sign - ax) * (bz - az) - (co[:, 2] - az) * (bx - ax)) / math.hypot(bx - ax, bz - az)
+        t = smooth((beyond + 0.004) / 0.028)  # the arm's own inner side by the armpit keeps the most of its share
+        limb = [k for k, n in enumerate(BONES) if n.endswith(side) and n.split("_")[0] in ("arm", "hand", "fingers", "thumb")]
+        alone = (w.sum(axis=1) - w[:, limb].sum(axis=1)) < 1e-6
+        w[:, limb] *= t[:, None]
+        w[:, j("chest")] += np.where(alone, 1.0 - t, 0.0)
     return hm.Field(co, tri, w / w.sum(axis=1, keepdims=True))
 
 
@@ -364,7 +406,8 @@ def face_marks(head, mat):
 
 def figure(skin, moved, mat):
     """The game's pieces of the bare figure, in the modelled pose, with their skin weights:
-    {"Body": head, hands and feet, "Undercloth": shirt and trousers, "Hair"}."""
+    {"Body": head, hands and feet, "Undercloth": shirt and trousers, "Hair"}; also the left hand and foot as
+    objects of their own (what gloves and boots are made of) and the dense skin with its weights."""
     heat = bone_heat(skin, moved)
     co, tri = heat.co, heat.tri
     x, z = co[:, 0], co[:, 2]
@@ -397,6 +440,11 @@ def figure(skin, moved, mat):
         weigh(o)
         scalp = f_hair(centres(o)) > 0.012 if o is head else np.zeros(len(o.data.polygons), dtype=bool)
         hm.colour(o, lambda p, s=scalp: PAL["hair_dark"] if s[p.index] else tone(PAL["skin"], PAL["skin_dark"], PAL["skin_light"], p.normal.z))
+    spare = {}
+    for key, o in (("hand", hand), ("foot", foot)):
+        spare[key] = o.copy()
+        spare[key].data = o.data.copy()
+        bpy.context.collection.objects.link(spare[key])
     bare.insert(1, face_marks(head, mat))
     body = hm.join(bare, "Body")
     # undercloth: a long shirt and trousers, a few millimetres over the skin, with thickness where they end
@@ -424,7 +472,79 @@ def figure(skin, moved, mat):
     hm.rim(hair, heat, 0.002)
     edge = hair.data.attributes["rim"].data
     hm.colour(hair, lambda p: PAL["hair_dark"] if edge[p.index].value else tone(PAL["hair"], PAL["hair_dark"], PAL["hair_light"], p.normal.z))
-    return {"Body": body, "Undercloth": cloth, "Hair": hair}
+    return {"Body": body, "Undercloth": cloth, "Hair": hair}, spare, heat
+
+
+ARM_ROOT = 0.200  # the arms' skin nearer the middle than this goes with the chest under a cuirass
+
+
+def covers(smith, objects):
+    """Tells the smith what armour must clear: the bare figure whole ("all") and by the bones its parts hang on
+    ("torso", "core" = the torso and the legs, "head", and the left "arm" and "leg"). "chest" is the torso with
+    the roots of the arms: the skin a cuirass covers before the arm leaves it; "bust" is that without the skull
+    (what a collar lies on: the chin over it is not in its way)."""
+    part = ["trunk" if n in ("root", "spine", "chest") else "head" if n in ("neck", "head", "ear_l", "ear_r")
+            else ("arm" if n.split("_")[0] in ("arm", "hand", "fingers", "thumb") else "leg") + n[-2:] for n in BONES]
+    names = sorted(set(part))
+    table = np.array([[1.0 if p == n else 0.0 for n in names] for p in part])  # bones x parts
+    points, faces, kinds, hung = [], [], [], []
+    for o in objects:
+        co, tri = hm.arrays(o)
+        hung.append(hm.get_weights(o, BONES))
+        w = hung[-1] @ table
+        faces += (tri + len(points)).tolist()
+        points += [tuple(p) for p in co]
+        kinds += [names[k] for k in np.argmax(w[tri].sum(axis=1), axis=1)]
+    hung = np.vstack(hung)
+    for name, parts in (("all", names), ("torso", ("trunk", "head")), ("core", ("trunk", "head", "leg_l", "leg_r")), ("head", ("head",)),
+                        ("arm", ("arm_l",)), ("leg", ("leg_l",))):
+        smith.cover(name, points, [f for f, k in zip(faces, kinds) if k in parts], hung)
+    root = lambda f: abs(sum(points[i][0] for i in f)) / 3 < ARM_ROOT and sum(points[i][2] for i in f) / 3 > 1.20
+    chest = [f for f, k in zip(faces, kinds) if k in ("trunk", "head") or (k.startswith("arm") and root(f))]
+    smith.cover("chest", points, chest, hung)
+    skull = hung[:, [BONES.index(n) for n in ("head", "ear_l", "ear_r")]].sum(axis=1)
+    smith.cover("bust", points, [f for f in chest if sum(skull[i] for i in f) < 1.5], hung)
+
+
+def paint(o):
+    """A plate's colours from its face layers: the look's colour, lighter where the plate ends (its edge shows)."""
+    look, rim = o.data.attributes["look"].data, o.data.attributes["rim"].data
+
+    def pick(p):
+        kind = human_plates.LOOKS[look[p.index].value]
+        if kind == "steel" and rim[p.index].value == human_plates.EDGE:
+            kind = "trim"
+        return tone(PAL[kind], PAL[kind + "_dark"], PAL[kind + "_light"], p.normal.z)
+    hm.colour(o, pick)
+
+
+def armour(pieces, spare, heat, moved, mat, poses):
+    """The plate set over the bare figure in the modelled pose: {"Head_plate", "Chest_plate", "Hands_plate", "Feet_plate"}.
+    poses: how the bones move from that pose to the poses the plates must clear the figure in as well (worn_poses)."""
+    import types
+
+    def blend(o, table):
+        w = np.zeros((len(o.data.vertices), len(BONES)))
+        for bone, share in table.items():
+            w[:, BONES.index(bone)] = share
+        hm.set_weights(o, BONES, w)
+
+    twin = [BONES.index(n[:-2] + ("_r" if n.endswith("_l") else "_l")) if n.endswith(("_l", "_r")) else k for k, n in enumerate(BONES)]
+
+    def soft(o, fold=None):
+        p = hm.points(o)
+        w = (heat.at(p) + heat.at(p * np.array([-1.0, 1.0, 1.0]))[:, twin]) / 2  # alike on both sides of the figure
+        for bone, heir in (fold or {}).items():
+            w[:, BONES.index(heir)] += w[:, BONES.index(bone)]
+            w[:, BONES.index(bone)] = 0.0
+        return hm.set_weights(o, BONES, w)
+
+    smith = human_plates.Smith(mat, rigid, paint, BONES, lambda o: hm.get_weights(o, BONES), poses)
+    covers(smith, [pieces["Body"], pieces["Undercloth"]])
+    fig = types.SimpleNamespace(shoulder=SHOULDER, elbow=ELBOW, wrist=WRIST, knuckles=KNUCKLES, fingers=L_FINGERS, knee=KNEE, ankle=ANKLE, thumb=PTS["thumb_l"],
+                                toe_out=TOE_OUT, moved=moved, heat=heat, spare=spare.pop, blend=blend, soft=soft, bones=BONES)
+    human_set_plate.build(smith, fig)
+    return {slot + "_plate": o for slot, o in smith.finish(hm.join).items()}
 
 
 def hang(arm, moved, pieces):
@@ -470,17 +590,22 @@ def render(objects, path, shots, size=(640, 900), each=None):
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
     scene.cycles.samples, scene.cycles.device, scene.cycles.use_denoising = 24, "CPU", False
-    scene.view_settings.view_transform = "Standard"
+    scene.view_settings.view_transform = "Raw"  # the linear picture as it is: about what the game's tone curve does to the colours (PAL)
     scene.render.resolution_x, scene.render.resolution_y = size
     scene.render.film_transparent = False
     world = bpy.data.worlds.new("w")
     world.use_nodes = True
-    world.node_tree.nodes["Background"].inputs[0].default_value = (0.19, 0.20, 0.21, 1)
-    world.node_tree.nodes["Background"].inputs[1].default_value = 1.6
+    nodes, links = world.node_tree.nodes, world.node_tree.links
+    seen, mix = nodes.new("ShaderNodeLightPath"), nodes.new("ShaderNodeMixRGB")
+    mix.inputs[1].default_value = (0.68, 0.70, 0.73, 1)  # the light of the sky: a face in shade shows about 0.7 of its colour, as in the game
+    mix.inputs[2].default_value = (0.44, 0.46, 0.48, 1)  # what the camera sees behind the figure
+    links.new(seen.outputs["Is Camera Ray"], mix.inputs[0])
+    links.new(mix.outputs[0], nodes["Background"].inputs[0])
+    nodes["Background"].inputs[1].default_value = 1.0
     scene.world = world
     sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
     scene.collection.objects.link(sun)
-    sun.data.energy, sun.data.angle = 3.2, math.radians(8)
+    sun.data.energy, sun.data.angle = 2.05, math.radians(8)  # a sunlit one: about 1.35 of it
     sun.rotation_euler = (math.radians(48), 0, math.radians(-32))
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
     scene.collection.objects.link(cam)
@@ -554,7 +679,64 @@ def hero_clips():
                                                   SHOULDER.z + (p[2] - OLD_SHOULDER[2]) * far)
             keys[key] = [(t, out(p)) for t, p in keys[key]]
     clips["run"]["keys"]["root@loc"] = [(t, (x, y, z - 0.015)) for t, (x, y, z) in clips["run"]["keys"]["root@loc"]]  # longer legs: less of a leap
+    # A hanging arm turns the back of its hand half to the front: so the gauntlets show their steel, as on the sheet.
+    # (Not in a run: there the forearm points ahead and the turn would lay a drawn sword across the chest.)
+    for name in ("idle", "walk"):
+        clips[name]["keys"]["hand"] = [(0.0, (-40, 0, 0))]
+    # This chest is deeper and wider than the one the clips were written for, and the forearms wear plates.
+    # The axe is held a little nearer the left arm and further out, the left elbow higher:
+    keys = clips["woodcut"]["keys"]
+    for key in ("hand_l@reach", "hand_r@reach"):
+        keys[key] = [(t, (x + 0.05, y - 0.045, z)) for t, (x, y, z) in keys[key]]
+    clips["woodcut"]["elbow"]["l"] = (1.0, -0.4, 0.0)
+    # the pick strikes a little further from the chest, its rear hand lower (which also spares that wrist a snap):
+    keys = clips["mine"]["keys"]
+    keys["hand_l@reach"] = [(t, (x + 0.04, min(y, -0.25) - 0.02, z - 0.04) if t in (0.62, 0.8) else (x, y, z)) for t, (x, y, z) in keys["hand_l@reach"]]
+    keys["hand_r@reach"] = [(t, (x, y - 0.02, z) if t in (0.62, 0.8) else (x, y, z)) for t, (x, y, z) in keys["hand_r@reach"]]
+    # the bow's string hand cannot reach as far across: it takes the string nearer its own side and further out.
+    keys = clips["bow"]["keys"]
+    keys["hand_r@reach"] = [(t, (-0.16 + 0.61 * (x + 0.16) if x > -0.16 else x, y - 0.45 * max(0.0, x + 0.02), z)) for t, (x, y, z) in keys["hand_r@reach"]]
     return clips
+
+
+# The clips armour is fitted to: how many moments of each, and how far a plate moves out of the skin's way in them
+# (standing is looked at closely; in a stride a plate that gave way fully would stand off the figure like a barrel).
+WORN = {"idle": (4, 0.030), "walk": (8, 0.010), "run": (8, 0.010)}
+
+
+def worn_poses(arm, moved):
+    """How every bone moves from the modelled pose to the poses the figure is seen in most of the time (moments of
+    the clips WORN) and to their mirror images (the plates are made for the left side):
+    [(how far plates give way, [(bones, 4, 4)])], a group for each clip."""
+    clips = hero_clips()
+    scene = bpy.context.scene
+    me = bpy.data.meshes.new("tmp")  # animal_rig keeps the armature's first mesh out of the ground: this one is never in it
+    me.from_pydata([(0, 0, 1), (0.1, 0, 1), (0, 0.1, 1)], [], [(0, 1, 2)])
+    dummy = bpy.data.objects.new("tmp", me)
+    bpy.context.collection.objects.link(dummy)
+    dummy.parent = arm
+    back = {n: np.linalg.inv(np.array(moved[n])) for n in BONES}
+    flip = np.diag([-1.0, 1.0, 1.0, 1.0])
+    twin = [BONES.index(n[:-2] + ("_r" if n.endswith("_l") else "_l")) if n.endswith(("_l", "_r")) else k for k, n in enumerate(BONES)]
+    out = []
+    for name, (moments, swing) in WORN.items():
+        animal_rig.reset(arm)
+        bpy.context.view_layer.update()
+        action = animal_rig.bake(arm, name, clips[name], SPEEDS.get(name))
+        frames = action.frame_range[1]
+        group = []
+        for k in range(moments):
+            scene.frame_set(int(round(frames * k / moments)))
+            pose = np.array([np.array(arm.pose.bones[n].matrix @ arm.data.bones[n].matrix_local.inverted()) @ back[n] for n in BONES])
+            group += [pose, np.array([flip @ pose[t] @ flip for t in twin])]
+        out.append((swing, group))
+        arm.animation_data.action = None
+        bpy.data.actions.remove(action)
+    animal_rig.reset(arm)
+    scene.frame_set(0)
+    bpy.data.objects.remove(dummy)
+    bpy.data.meshes.remove(me)
+    return out
 
 
 def settle(arm, action, objects):
@@ -617,8 +799,12 @@ def main():
             render([clay], RENDER.replace(".png", "_head.png"), CLOSE, size=(640, 640))
         return
     hm.decimate(clay, 40000, symmetric=True)
-    pieces = figure(clay, moved, mat)
+    pieces, spare, heat = figure(clay, moved, mat)
     bpy.data.objects.remove(clay)
+    if not BARE:
+        pieces.update(armour(pieces, spare, heat, moved, mat, worn_poses(arm, moved)))
+    for o in spare.values():
+        bpy.data.objects.remove(o)
     hang(arm, moved, pieces)
     for n, o in pieces.items():
         print("%-12s tris %5d  size %.2f x %.2f x %.2f" % (n, hm.tri_count(o), *o.dimensions))
@@ -627,7 +813,10 @@ def main():
         o.name = o.data.name = n
     everything = list(pieces.values())
     bare = [pieces[n] for n in ("Body", "Undercloth", "Hair")]
+    worn = bare if BARE else [o for n, o in pieces.items() if n != "Hair"]  # a helmet hides the hair
     chosen, anim = everything, {}
+    if BLEND:
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(BLEND), copy=True)
     if GAME:
         clips = hero_clips()
         whole = humanoid_rig.joined(everything, "A_whole")  # the armature's first mesh: animal_rig keeps it out of the ground
@@ -644,7 +833,7 @@ def main():
                 print("  CHECK " + line)
         bpy.data.objects.remove(whole)
         if RENDER:
-            show_clips(bare, arm, actions, RENDER.replace(".png", "_clips.png"), PICKS)
+            show_clips(worn, arm, actions, RENDER.replace(".png", "_clips.png"), PICKS)
         chosen = everything + [arm]
         anim = dict(export_animation_mode="NLA_TRACKS", export_force_sampling=True, export_animations=True, export_optimize_animation_size=True)
     os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)
@@ -655,11 +844,11 @@ def main():
                               export_normals=True, export_apply=not GAME, export_yup=True, **anim)
     humanoid_pose.pose(arm, POSE)
     if COMPARE:
-        compare(bare, "body", COMPARE)
+        compare(worn, "body" if BARE else "plate", COMPARE)
     if RENDER:
-        render(bare, RENDER, FIGURE)
-        render(bare, RENDER.replace(".png", "_head.png"), CLOSE, size=(640, 640))
-        render(bare, RENDER.replace(".png", "_detail.png"), DETAIL, size=(640, 640))
+        render(worn, RENDER, FIGURE)
+        render(worn, RENDER.replace(".png", "_head.png"), CLOSE, size=(640, 640))
+        render(worn, RENDER.replace(".png", "_detail.png"), DETAIL, size=(640, 640))
 
 
 if __name__ == "__main__":

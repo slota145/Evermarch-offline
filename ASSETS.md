@@ -20,10 +20,14 @@ Własne modele (nie z paczek):
 - `assets/models/held_items.glb`: siekiery, kilofy, sierpy, miecze, sztylety, noże do skórowania, tarcze, pochodnie, księgi, topory bojowe, młoty, włócznie, łuki i kusze T1–T6 w dłoniach postaci, generator `tools/models/gen_held_items.py`
   (praca własna projektu, wzorowana na naszych ikonkach przedmiotów). Trzymane w miejscach z `CharacterModel.PLACES`.
 - `assets/characters/player.glb`: postać gracza, symulowanych graczy i bandytów (ciało, ubranie spodnie, zbroje
-  skórzana, płytowa i szata po cztery części, szkielet, 12 animacji). Praca własna projektu: zbudowana z kodu
+  skórzana, płytowa i szata po cztery części, szkielet, 18 animacji). Praca własna projektu: zbudowana z kodu
   `tools/models/gen_humanoids.py --only player --game` według naszych rysunków koncepcyjnych
   (`concept-art/referencje/ref_humanoid_gracz_*.jpg`), animacje z `humanoid_clips.py`. Zastąpiła `human.glb`
   (siatki z Tripo, klip spoczynku z Mixamo), którego w grze już nie ma.
+  Następca w przygotowaniu, jeszcze nie w grze (D-385): bohater w proporcjach heroicznych z kompletem płytowym,
+  budowany z kodu `tools/models/gen_human.py` + `human_plates.py` + `human_set_plate.py` według arkuszy autora
+  `concept-art/referencje/ref_czlowiek_cialo_a/b.jpg` i `ref_czlowiek_plyty_a/b.jpg` (wygenerowanych przez autora
+  w Gemini z naszych promptów, `concept-art/prompty_referencji.md` rozdz. 4j). Praca własna projektu.
 - Pałki wodne (trzcina na bagnach) budowane w kodzie: `SectorBuilder._cattail_mesh`.
 
 ## Tekstury gruntu (własne)
