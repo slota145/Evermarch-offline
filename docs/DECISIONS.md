@@ -3,6 +3,12 @@
 Każda istotna decyzja projektowa lub techniczna: data, decyzja, uzasadnienie, kto zdecydował.
 Najnowsze na górze.
 
+## 2026-12-14: Budynki miast (G3, krok 2)
+
+| # | Decyzja | Uzasadnienie | Źródło |
+|---|---|---|---|
+| D-393 | **Budynki z zestawu części składane przez generator.** Zestaw części w jednym stylu (ściany z muru pruskiego i kamienia w module 2 × 3 m, cokół, narożniki, okna z okiennicami, drzwi, dachy łupkowe i gontowe, szczyty, lukarny, kominy, wykusze, balkony, schody, markizy) robiony kodem w Blenderze; generator składa z nich budynek według **planu w danych** (obrys, kondygnacje, rodzaj dachu, otwory) w **jedną zlaną siatkę na budynek** z kolorami wierzchołków, z celowymi nierównościami z ziarna (pochylone ściany, uginająca się kalenica, przesunięte belki, nierówny brzeg dachówek) i wersją LOD. Budynki ważne dla gry (kuźnia, rynek, fontanna, brama) dostają własne części. Rekwizyty (beczki, skrzynie, szyldy, kramy, rośliny, dym, żar kuźni) osobno, przez MultiMesh. Poziomy rozbudowy miasta (M10) to inne plany w danych. Najpierw referencje: arkusze części (ściany, otwory, dachy), kuźnia, rynek, rekwizyty (`prompty_referencji.md`, rozdz. 4k) | Wygląd jak `08_miasto.jpg` i `05_kuznia.jpg` przy wielu budynkach w sześciu miastach: modelowanie każdego w całości to dużo pracy i powtarzalne domy, a same klocki składane w grze dają szwy i setki węzłów na telefonie. Zlana siatka = jedno wywołanie rysowania na budynek | Autor (ankieta) |
+
 ## 2026-12-14: Światło i postprocess (G3, krok 1)
 
 | # | Decyzja | Uzasadnienie | Źródło |

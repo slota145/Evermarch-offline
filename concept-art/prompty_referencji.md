@@ -2616,6 +2616,101 @@ Same smooth-shaded stylized low-poly look and lighting. Plain mid grey backgroun
 label under each figure and no other text, no watermark.
 ```
 
+## 4k. Miasta: zestaw części budynków, kuźnia i rynek (robione kodem w Blenderze, D-393)
+
+Budynki składa generator z **zestawu części** w jednym stylu (ściana z muru pruskiego, okno, drzwi, dach, komin,
+cokół…) według planów w danych, z celowymi nierównościami. Budynki ważne dla gry (kuźnia, rynek, fontanna, brama)
+dostają własne części. Dlatego arkusze są trzy rodzaje: **części** (z nich mierzę moduły i kolory), **całe
+budynki** (sylwetka, proporcje, jak części się łączą) i **rekwizyty** (beczki, skrzynie, szyldy, kramy).
+
+Do każdego promptu **dołącz `concept-art/08_miasto.jpg`** (wzór stylu i kolorów), a do kuźni także
+`concept-art/05_kuznia.jpg`. Blok stylu jak wyżej, ale dla arkuszy części użyj wariantu poniżej (siatka elementów
+zamiast trzech widoków). Skala: postać 1,8 m, kondygnacja ok. 3 m, moduł ściany 2 m szerokości.
+
+Odrzucaj arkusz, gdy: elementy na siebie zachodzą albo są ucięte, perspektywa jest mocno zbieżna (chcemy prawie
+ortograficzną), części tego samego rodzaju mają różną skalę, pojawia się tekst albo napisy, styl odbiega od
+`08_miasto.jpg` (np. fotorealizm, gładkie plastikowe powierzchnie).
+
+**Blok stylu dla arkuszy części** (zamiast zwykłego bloku):
+```
+Stylized low-poly 3D game asset kit sheet for a cozy fantasy MMO seen from a top-down 3/4 camera, matching the
+attached city concept art exactly in style and colours. Chunky readable shapes, slightly exaggerated proportions,
+soft hand-painted look, flat-shaded facets, warm sunlight from the upper left, soft shadows. Plain light grey
+background, no ground plane, no scenery, no text, no labels, no watermark. Near-orthographic views, every part
+shown separately on an even grid with clear spacing, all parts at the same scale, whole part visible.
+```
+
+### Arkusz 1: ściany (`ref_miasto_sciany.jpg`, dołącz `08_miasto.jpg`)
+```
+Kit: wall modules of medieval half-timbered town houses, each module 2 m wide and 3 m tall, shown straight from
+the front, with a small side view of the thickness next to it. Row 1, upper-storey half-timbered panels: (1) plain
+panel, warm cream-beige plaster between thick dark brown oak beams, top and bottom beams plus two posts; (2) the same
+with one diagonal brace; (3) with a crossed X brace; (4) panel with a small window. Row 2, ground storey: (5) rough
+stone wall of large uneven grey-beige blocks with deep mortar joints; (6) stone wall with an arched wooden door;
+(7) stone wall with a small window; (8) corner: a thick stone quoin corner of alternating long and short blocks.
+Row 3, details: (9) a heavy plinth strip of big rounded stones, 0.6 m tall; (10) a projecting upper floor
+(jetty) seen from the side with three carved wooden brackets; (11) a wooden balcony 2 m wide with a plank floor,
+railing and two posts; (12) an exterior wooden staircase with 6 steps and a railing. Beams are 20-25 cm thick and
+slightly irregular, plaster has subtle hand-painted patches, stones have bevelled chunky edges.
+```
+
+### Arkusz 2: okna, drzwi i drobne części (`ref_miasto_otwory.jpg`, dołącz arkusz 1)
+```
+Kit: openings and small parts for the same half-timbered town houses, front view of each, same scale and colours
+as the attached wall kit. Row 1, windows: (1) small square window with a dark lead-cross frame, warm yellow glow
+behind the glass, two wooden shutters open to the sides; (2) the same with closed shutters; (3) a tall
+round-topped window; (4) a tiny attic window. Row 2, doors: (5) arched plank door with iron strap hinges and a
+ring handle in a stone frame; (6) wide double barn door for a workshop; (7) a door with a small wooden canopy and
+a lantern next to it. Row 3, small parts: (8) a hanging shop sign on an iron bracket (blank board, no text);
+(9) a striped cloth awning over a window, red-and-cream; (10) a flower box under a window; (11) a wall lantern;
+(12) a heraldic banner hanging on the wall, red with a simple yellow shield (no letters).
+```
+
+### Arkusz 3: dachy i kominy (`ref_miasto_dachy.jpg`, dołącz arkusz 1)
+```
+Kit: roofs for the same town houses, steep 50-55 degree pitched roofs with a strong overhang, shown from the
+front (gable end) and from the side. (1) roof section 2 m long covered with slate tiles in dark blue-grey, tile rows
+visibly uneven and slightly wavy, thick bargeboards at the gable; (2) the same in warm red-brown wooden shingles;
+(3) a ridge piece with a slightly sagging, irregular ridge line; (4) a gable end triangle in half-timbering with
+cream plaster and an X brace; (5) a dormer window with its own small pointed roof; (6) a hipped roof end;
+(7) a tall stone chimney of chunky blocks with a capstone, wider at the bottom; (8) a short brick-and-stone
+chimney with a thin wisp of smoke; (9) a small round tower roof, a pointed cone of slate with a tiny finial;
+(10) a lean-to roof on two wooden posts for a workshop (open shed). Roof edges are hand-made and irregular,
+never perfectly straight; tiles have chunky bevels readable from far above.
+```
+
+### Arkusz 4: kuźnia (`ref_kuznia.jpg`, dołącz `05_kuznia.jpg` i arkusze 1–3)
+```
+Object: a village blacksmith forge for a medieval fantasy town, footprint about 7 by 8 metres, same style and
+colours as the attached concept art and wall kit. One half is a small house: stone ground floor with a wide
+double door, half-timbered upper floor with cream plaster, steep slate roof. The other half is an open workshop
+under a lean-to roof on thick wooden posts with iron brackets, low stone walls around it. Under the roof: a big
+stone forge hearth with an arched opening glowing orange, a tall stone chimney rising above the roof with smoke,
+an anvil on a tree stump, a stone quench trough with water, a wooden rack with swords and axes, tools hanging
+on the wall (tongs, hammers), a bellows. Outside the front: a small stack of metal ingots, a barrel and a cart
+with coal. Show the SAME forge in four views: front, side, back and 45-degree top-down three-quarter view.
+```
+
+### Arkusz 5: rynek (`ref_rynek.jpg`, dołącz `08_miasto.jpg` i arkusze 1–3)
+```
+Object: the central market hall of a medieval fantasy town, footprint about 6 by 4 metres, same style and
+colours as the attached concept art and wall kit. An open-sided timber pavilion: six thick oak posts on stone
+bases with curved corner braces, a steep slate roof with a small lantern turret on the ridge, wooden counters
+between the posts with goods on them (bread, cloth rolls, apples, pottery), a merchant's scales, crates and
+sacks around, a hanging blank sign board, two red-and-cream cloth awnings stretched out on the long sides.
+Show the SAME market hall in three views: front (long side), side, and 45-degree top-down three-quarter view.
+```
+
+### Arkusz 6: fontanna, kramy i rekwizyty (`ref_miasto_rekwizyty.jpg`, dołącz `08_miasto.jpg`)
+```
+Kit: town square props, same style and colours as the attached city concept art, each shown separately in a
+45-degree top-down three-quarter view and a front view. (1) a round two-tier stone fountain on a wide stepped
+base, light grey stone, blue water, about 4 m across; (2) a market stall with a wooden counter and a cloth roof
+in teal; (3) the same with an orange cloth roof; (4) a small yellow canvas tent stall; (5) a stack of three
+barrels; (6) crates and sacks; (7) a cart with a canvas cover; (8) a notice board with pinned papers (no text)
+under a small roof; (9) a lamp post with a hanging lantern; (10) a hay bale and a trough.
+```
+
 ## 5. Tekstury terenu (widok prosto z góry)
 
 Dla tekstur użyj **innego bloku stylu** zamiast tego powyżej:
