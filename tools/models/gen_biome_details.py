@@ -5,6 +5,8 @@ Run headless:  blender -b -P tools/models/gen_biome_details.py -- [out_dir] [nam
 One glb per prop and variant k (1..2): <Name>_k.glb, vertex colours "Col" (sRGB), flat shaded, no textures,
 Z up, base at z=0. game/data/visuals.json "decor_models" lists them; world.json "decor" says how many per biome.
 Meadow: Wildflowers, BerryBush, Beehive, HaySheaf, MossBoulder.
+Faces with material index 1 use a second material "Glow": the game lights them from inside (glowing mushrooms,
+ice crystals, runes; strength per kind in visuals.json "decor_models" "glow").
 """
 import math
 import os
@@ -614,7 +616,8 @@ SNAG = (V((0.30, 0.26, 0.21)), V((0.47, 0.41, 0.33)), V((0.60, 0.54, 0.44)))
 HANGING = (V((0.34, 0.42, 0.30)), V((0.50, 0.59, 0.43)), V((0.64, 0.72, 0.55)))
 ROTTEN = (V((0.22, 0.18, 0.13)), V((0.36, 0.30, 0.22)), V((0.47, 0.40, 0.30)))
 ROTTEN_WOOD = (V((0.36, 0.31, 0.22)), V((0.52, 0.46, 0.34)), V((0.63, 0.57, 0.44)))
-GLOWCAP = (V((0.30, 0.66, 0.62)), V((0.48, 0.84, 0.78)), V((0.70, 0.95, 0.90)))
+# Saturated on purpose: the caps add their own light on top (visuals.json "glow"), pale ones burn out to white.
+GLOWCAP = (V((0.08, 0.46, 0.46)), V((0.14, 0.64, 0.60)), V((0.28, 0.84, 0.76)))
 GLOWSTALK = (V((0.50, 0.72, 0.68)), V((0.68, 0.86, 0.82)), V((0.82, 0.94, 0.90)))
 SEDGE = (V((0.36, 0.38, 0.10)), V((0.56, 0.58, 0.17)), V((0.74, 0.74, 0.28)))
 MARIGOLD = (V((0.74, 0.50, 0.05)), V((0.93, 0.70, 0.10)), V((0.98, 0.84, 0.24)))
@@ -695,17 +698,28 @@ def snag(seed):
     return bm
 
 
-def toadstool(bm, rng, foot, s, cap_pal, stalk_pal, lean=None):
+def glowing(faces):
+    """Marks faces as lit from inside (material "Glow"). Returns them."""
+    for f in faces:
+        if f.is_valid:
+            f.material_index = 1
+    return faces
+
+
+def toadstool(bm, rng, foot, s, cap_pal, stalk_pal, lean=None, glow=False):
     """One small mushroom: a stalk and a domed cap; lean tilts the whole thing (growing out of a trunk)."""
     h, cr, turn = 0.2 * s, 0.115 * s, rng.uniform(0, 1)
     off = (lean or V((0, 0, 0))) * h * 0.6
     paint_all(bm, stem(bm, [foot, foot + off * 0.6 + UP * h * 0.5, foot + off + UP * h], 0.04 * s, 0.028 * s, 5), stalk_pal, rng, 0.05, 0.4)
     cap = [(cr * 0.5, h - 0.012 * s), (cr, h + 0.005 * s), (cr * 0.8, h + 0.075 * s), (cr * 0.36, h + 0.128 * s)]
-    paint_all(bm, lathe(bm, rng, foot + off, cap, 7, 0.05, turn), cap_pal, rng, 0.07, 0.6, rng.uniform(0.92, 1.06))
+    faces = lathe(bm, rng, foot + off, cap, 7, 0.05, turn)
+    paint_all(bm, faces, cap_pal, rng, 0.07, 0.6, rng.uniform(0.92, 1.06))
+    if glow:
+        glowing(faces)
 
 
 def glow_stump(seed):
-    """A rotting stump with a splintered rim, overgrown with pale blue-green glowing mushrooms."""
+    """A rotting stump with a splintered rim, overgrown with pale blue-green mushrooms whose caps glow."""
     rng = random.Random(seed)
     bm = bmesh.new()
     radius = rng.uniform(0.24, 0.28)
@@ -719,10 +733,10 @@ def glow_stump(seed):
         b = i * 2.39996 + rng.uniform(-0.3, 0.3)
         z = rng.uniform(0.06, h * 0.85)
         out = gt.polar(b, 1.0, 0.0)
-        toadstool(bm, rng, out * radius * 1.0 + UP * z, rng.uniform(0.45, 0.85), GLOWCAP, GLOWSTALK, out * 0.9)
+        toadstool(bm, rng, out * radius * 1.0 + UP * z, rng.uniform(0.45, 0.85), GLOWCAP, GLOWSTALK, out * 0.9, glow=True)
     for i in range(rng.choice((4, 5))):  # and a few on the ground round it
         b = rng.uniform(0, math.tau)
-        toadstool(bm, rng, gt.polar(b, radius * rng.uniform(1.5, 2.0), 0.0), rng.uniform(0.4, 0.75), GLOWCAP, GLOWSTALK)
+        toadstool(bm, rng, gt.polar(b, radius * rng.uniform(1.5, 2.0), 0.0), rng.uniform(0.4, 0.75), GLOWCAP, GLOWSTALK, glow=True)
     return bm
 
 
@@ -1348,8 +1362,152 @@ def hoodoo(seed):
     return bm
 
 
-PROPS = (
-    ("Wildflowers", wildflowers, 2, 501),
+# --- glowing and strewn details (G3 step 3) ----------------------------------------------
+CRYSTAL = (V((0.26, 0.62, 0.82)), V((0.46, 0.82, 0.95)), V((0.78, 0.95, 1.0)))
+RUNE = V((0.56, 0.88, 0.96))
+RUNE_ROCK = (V((0.27, 0.28, 0.31)), V((0.44, 0.45, 0.48)), V((0.59, 0.60, 0.62)))
+LITTER = ((V((0.50, 0.26, 0.08)), V((0.72, 0.42, 0.14)), V((0.86, 0.58, 0.22))),
+          (V((0.36, 0.20, 0.09)), V((0.52, 0.31, 0.14)), V((0.64, 0.42, 0.20))),
+          (V((0.62, 0.50, 0.12)), V((0.82, 0.68, 0.20)), V((0.92, 0.82, 0.34))),
+          (V((0.50, 0.14, 0.08)), V((0.70, 0.24, 0.12)), V((0.84, 0.38, 0.18))))
+# Rune strokes (x0, z0, x1, z1) in a cell 1 wide and 1.6 high.
+GLYPHS = (
+    ((0.3, 0.0, 0.3, 1.6), (0.3, 0.7, 0.8, 1.1), (0.3, 1.1, 0.8, 1.5)),
+    ((0.2, 0.0, 0.2, 1.6), (0.2, 1.6, 0.8, 1.1), (0.8, 1.1, 0.8, 0.0)),
+    ((0.3, 0.0, 0.3, 1.6), (0.3, 1.25, 0.75, 0.9), (0.75, 0.9, 0.3, 0.55)),
+    ((0.25, 0.0, 0.25, 1.6), (0.25, 1.6, 0.75, 1.25), (0.75, 1.25, 0.25, 0.9), (0.25, 0.9, 0.8, 0.0)),
+    ((0.75, 1.45, 0.25, 0.8), (0.25, 0.8, 0.75, 0.15)),
+    ((0.15, 0.15, 0.85, 1.45), (0.85, 0.15, 0.15, 1.45)),
+    ((0.5, 0.0, 0.5, 1.6), (0.5, 0.85, 0.15, 1.5), (0.5, 0.85, 0.85, 1.5)),
+    ((0.5, 0.0, 0.5, 1.6), (0.5, 1.6, 0.15, 1.15), (0.5, 1.6, 0.85, 1.15)),
+    ((0.5, 0.25, 0.85, 0.8), (0.85, 0.8, 0.5, 1.35), (0.5, 1.35, 0.15, 0.8), (0.15, 0.8, 0.5, 0.25)),
+    ((0.7, 1.5, 0.3, 1.0), (0.3, 1.0, 0.7, 0.6), (0.7, 0.6, 0.3, 0.1)),
+)
+
+
+def glow_shrooms(seed):
+    """A troop of pale blue-green mushrooms of mixed sizes on a patch of moss; their caps glow."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    paint_all(bm, mound(bm, rng, V((0, 0, 0)), 0.3, 0.25, 0.045, 10, 0.14, rng.uniform(0, 3)), MOSS_F, rng, 0.1, 0.5, 0.85)
+    count = rng.choice((6, 7))
+    for i in range(count):
+        main = i < 2
+        a = i * 2.39996 + rng.uniform(-0.4, 0.4)
+        foot = gt.polar(a, rng.uniform(0.03, 0.08) if main else rng.uniform(0.13, 0.26), 0.02)
+        size = rng.uniform(1.5, 1.9) if main else rng.uniform(0.6, 1.1)
+        toadstool(bm, rng, foot, size, GLOWCAP, GLOWSTALK, gt.polar(a, rng.uniform(0.1, 0.35), 0.0), glow=True)
+    for i in range(2):
+        tuft(bm, rng, gt.polar(rng.uniform(0, math.tau), rng.uniform(0.2, 0.3), 0.02), 0.04, 5, 0.14, SEDGE)
+    return bm
+
+
+def crystal(bm, rng, foot, axis, h, r):
+    """One six-sided crystal with an off-centre point. Returns its faces."""
+    u, v = frame(axis)
+    turn = rng.uniform(0, 1)
+    pts = [foot + axis * h + (u * rng.uniform(-0.25, 0.25) + v * rng.uniform(-0.25, 0.25)) * r]
+    for k in range(6):
+        ring = u * math.cos(turn + k * math.tau / 6) + v * math.sin(turn + k * math.tau / 6)
+        w = rng.uniform(0.9, 1.1)
+        pts.append(foot + ring * r * 0.85 * w)
+        pts.append(foot + axis * h * rng.uniform(0.7, 0.8) + ring * r * w)
+    return go.hull(bm, pts)
+
+
+def ice_crystal(seed):
+    """A cluster of tall blue ice crystals rising out of a heap of snow; the crystals glow faintly."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    paint_all(bm, mound(bm, rng, V((0, 0, 0)), 0.44, 0.37, 0.13, 12, 0.14, rng.uniform(0, 3)), SNOW, rng, 0.05, 0.6)
+    count = rng.choice((5, 6))
+    for i in range(count):
+        main = i == 0
+        a = i * math.tau / (count - 1) + rng.uniform(-0.3, 0.3)
+        foot = V((0, 0, 0.03)) if main else gt.polar(a, rng.uniform(0.13, 0.24), 0.03)
+        h = rng.uniform(0.95, 1.1) if main else rng.uniform(0.34, 0.7)
+        lean = gt.polar(rng.uniform(0, math.tau), 0.08, 0.0) if main else gt.polar(a, rng.uniform(0.22, 0.5), 0.0)
+        faces = crystal(bm, rng, foot, (UP + lean).normalized(), h, h * rng.uniform(0.13, 0.16))
+        paint_all(bm, faces, CRYSTAL, rng, 0.1, 0.35, rng.uniform(0.93, 1.05))
+        glowing(faces)
+    for _ in range(3):
+        paint_all(bm, mound(bm, rng, gt.polar(rng.uniform(0, math.tau), rng.uniform(0.24, 0.34), 0.02), 0.12, 0.1, 0.07, 8, 0.14), SNOW, rng, 0.05, 0.6)
+    return bm
+
+
+def rune_stone(seed):
+    """A tall standing stone with a flat front (-Y) carved with three runes that glow faintly; moss and pebbles at the foot."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    paint_all(bm, mound(bm, rng, V((0, 0, 0)), 0.5, 0.4, 0.05, 10, 0.14, rng.uniform(0, 3)), MOSS_F, rng, 0.1, 0.5, 0.9)
+    h, rx, ry = rng.uniform(1.4, 1.55), rng.uniform(0.33, 0.37), rng.uniform(0.15, 0.18)
+    lean = V((rng.uniform(-0.05, 0.05), rng.uniform(0.1, 0.16), 0.0))  # leans back: the carved face looks up a little
+    profile = ((0.0, 1.0), (0.3, 1.04), (0.65, 0.95), (0.88, 0.78), (1.0, 0.5))
+
+    def width(t):
+        for (t0, k0), (t1, k1) in zip(profile, profile[1:]):
+            if t <= t1:
+                return k0 + (k1 - k0) * (t - t0) / (t1 - t0)
+        return profile[-1][1]
+
+    def front(x, z, out=0.0):
+        t = z / h
+        return V((x, -ry * width(t) - out, z)) + lean * t
+
+    pts = []
+    slant = rng.uniform(0.12, 0.22) * rng.choice((-1, 1))  # the top is knocked off to one side
+    for t, k in profile:
+        z = t * h + (rng.uniform(-0.04, 0.04) if 0 < t else -0.01)
+        for x, y, fixed in ((-0.8, -1.0, True), (0.8, -1.0, True), (1.0, 0.0, False), (0.7, 1.0, False), (-0.7, 1.0, False), (-1.0, 0.0, False)):
+            j = 0.0 if fixed else rng.uniform(-0.06, 0.06)
+            pts.append(V((x * rx * k * (1.0 + j), y * ry * k * (1.0 + j), z + (x * rx * slant if t > 0.8 else 0.0))) + lean * t)
+    paint_all(bm, go.hull(bm, pts), RUNE_ROCK, rng, 0.1, 0.45)
+    cell = rx * 0.62  # glyph width; three glyphs down the face
+    glyphs = rng.sample(GLYPHS, 3)
+    for row, strokes in enumerate(glyphs):
+        z0 = h * 0.8 - row * cell * 1.5
+        for x0, s0, x1, s1 in strokes:
+            a = V(((x0 - 0.5) * cell, 0.0, z0 + (s0 - 0.8) * cell * 0.62))
+            b = V(((x1 - 0.5) * cell, 0.0, z0 + (s1 - 0.8) * cell * 0.62))
+            d = (b - a).normalized()
+            n = V((-d.z, 0.0, d.x)) * 0.02
+            a, b = a - d * 0.012, b + d * 0.012
+            quad = [bm.verts.new(front(q.x, q.z, 0.012)) for q in (a - n, b - n, b + n, a + n)]
+            f = bm.faces.new(quad)
+            f.normal_update()
+            if f.normal.y > 0.0:
+                f.normal_flip()
+            gt.paint(bm, f, RUNE * rng.uniform(0.92, 1.04))
+            glowing([f])
+    for p, r in ((V((rx * 0.5, ry * 0.6, h * 0.5)), 0.13), (V((-rx * 0.75, 0.0, h * 0.3)), 0.11)):  # lichen on the side and back
+        out = V((p.x, p.y, 0.0)).normalized()
+        q = V((p.x * width(p.z / h), p.y * width(p.z / h), p.z)) + lean * (p.z / h) + out * 0.03
+        u, v = frame(out)
+        crust = [q + out * 0.03] + [q + (u * math.cos(k * 1.257) + v * math.sin(k * 1.257)) * r * rng.uniform(0.7, 1.2) - out * 0.05 for k in range(5)]
+        paint_all(bm, go.hull(bm, crust), LICHEN, rng, 0.1, 0.4, rng.uniform(0.9, 1.06))
+    for i in range(4):
+        a = rng.uniform(0, math.tau)
+        paint_all(bm, lump(bm, rng, gt.polar(a, rng.uniform(0.36, 0.46), 0.03), rng.uniform(0.05, 0.09), 0.7, 8, 0.18), RUNE_ROCK, rng, 0.1, 0.45, 0.95)
+    for i in range(3):
+        tuft(bm, rng, gt.polar(rng.uniform(0, math.tau), rng.uniform(0.3, 0.42), 0.03), 0.04, 5, 0.18)
+    return bm
+
+
+def leaf_litter(seed):
+    """Fallen leaves strewn over a patch of forest floor: flat, a little curled, in autumn colours."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    for i in range(rng.choice((28, 32))):
+        root = gt.polar(rng.uniform(0, math.tau), 0.85 * math.sqrt(rng.random()), rng.uniform(0.025, 0.05))
+        length = rng.uniform(0.11, 0.17)
+        direction = gt.polar(rng.uniform(0, math.tau), 1.0, rng.uniform(-0.05, 0.22))
+        pal = rng.choice(LITTER)
+        for f in blade(bm, root, direction, length, length * 0.62, rng.uniform(-0.015, 0.02)):
+            two_sided(bm, f, pal, rng, UP, 0.12)
+    return bm
+
+
+PROPS = (    ("Wildflowers", wildflowers, 2, 501),
     ("BerryBush", berry_bush, 2, 511),
     ("Beehive", beehive, 2, 521),
     ("HaySheaf", hay_sheaf, 2, 531),
@@ -1379,12 +1537,17 @@ PROPS = (
     ("PricklyPear", prickly_pear, 2, 971),
     ("Amphora", amphora, 2, 981),
     ("Hoodoo", hoodoo, 2, 991),
+    ("GlowShrooms", glow_shrooms, 2, 1101),
+    ("IceCrystal", ice_crystal, 2, 1111),
+    ("RuneStone", rune_stone, 2, 1121),
+    ("LeafLitter", leaf_litter, 2, 1131),
 )
 
 
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     mat = bpy.data.materials.new("Detail")
+    glow = bpy.data.materials.new("Glow")  # faces with material index 1
     os.makedirs(os.path.abspath(OUT), exist_ok=True)
     for name, build, count, seed in PROPS:
         if ONLY and ONLY.lower() != name.lower():
@@ -1400,6 +1563,7 @@ def main():
             mesh.color_attributes.active_color = mesh.color_attributes["Col"]
             mesh.color_attributes.render_color_index = mesh.color_attributes.find("Col")
             mesh.materials.append(mat)
+            mesh.materials.append(glow)
             obj = bpy.data.objects.new(mesh.name, mesh)
             bpy.context.collection.objects.link(obj)
             print("%-16s tris: %d" % (obj.name, sum(len(p.vertices) - 2 for p in mesh.polygons)))

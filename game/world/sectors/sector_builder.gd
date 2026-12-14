@@ -1254,15 +1254,37 @@ static func _ruins(map: WorldMap, s: Vector2i, rect: Rect2, seed_value: int, dec
 	var c := ruin_site(map, s, seed_value)
 	if c == Vector3.INF:
 		return
-	var layouts: Array = ruin_sites.get("layouts", [])
-	if layouts.is_empty():
-		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([seed_value, "ruin_layout", s.x, s.y])
-	var layout: Dictionary = layouts[rng.randi() % layouts.size()]
 	var biome := map.biome_at(c)
+	var layout := ruin_layout(str(biome.get("id", "")), rng)
+	if layout.is_empty():
+		return
 	var kind := str(biome.get("ruins", {}).get("kind", "ruin"))
 	_scatter_pieces(map, rect, rng, c, layout.get("pieces", []), kind, decor, solids, PackedVector3Array(), false)
+
+
+## The layout of a ruin site in a biome, drawn with `rng`: one of visuals.json ruin_sites
+## layouts. A layout with "biomes" stands only in those; "weight" (default 1) makes it
+## that many times as likely as a plain one (stone circles on the highlands).
+static func ruin_layout(biome_id: String, rng: RandomNumberGenerator) -> Dictionary:
+	var pool: Array[Dictionary] = []
+	for l: Dictionary in ruin_sites.get("layouts", []):
+		if l.has("biomes") and not (l["biomes"] as Array).has(biome_id):
+			continue
+		for k in maxi(1, int(l.get("weight", 1))):
+			pool.append(l)
+	return pool[rng.randi() % pool.size()] if not pool.is_empty() else {}
+
+
+## Name of the layout of sector s's ruin site ("" without a site): for the dev command.
+static func ruin_layout_name(map: WorldMap, s: Vector2i, seed_value: int) -> String:
+	var c := ruin_site(map, s, seed_value)
+	if c == Vector3.INF:
+		return ""
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([seed_value, "ruin_layout", s.x, s.y])
+	return str(ruin_layout(str(map.biome_at(c).get("id", "")), rng).get("name", "?"))
 
 
 ## True when a point lies inside a walled camp (road fences keep out).

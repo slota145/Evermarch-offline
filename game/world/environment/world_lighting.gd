@@ -4,7 +4,8 @@ extends Node3D
 ## time of day follows the game clock (DayCycle); fog, low mist, colour grading and
 ## sun shafts take the look of the biome the player stands in, changed by dangerous
 ## zones (data/visuals.json "light", "biomes", "zones"), and blend when it changes.
-## Shadows, SSAO and shafts follow the graphics quality (Settings, "light" "quality").
+## Ambient particles (BiomeAmbience: snow, dust, butterflies...) follow the same place.
+## Shadows, SSAO, shafts and particles follow the graphics quality (Settings, "light" "quality").
 
 const QUALITIES: PackedStringArray = ["low", "medium", "high"]
 const TONEMAPS := {"linear": Environment.TONE_MAPPER_LINEAR, "reinhard": Environment.TONE_MAPPER_REINHARDT,
@@ -21,6 +22,7 @@ var env: Environment
 var sun: DirectionalLight3D
 var sky_mat: ProceduralSkyMaterial
 var shafts: LightShafts
+var ambience: BiomeAmbience
 ## Dev: hours added to the clock's time of day; `frozen_hour` >= 0 stops the clock.
 var hour_offset: float = 0.0
 var frozen_hour: float = -1.0
@@ -93,6 +95,10 @@ func setup(w: WorldState, player: Node3D) -> void:
 	shafts.map = w.map
 	shafts.setup(_light.get("shafts", {}))
 	add_child(shafts)
+	ambience = BiomeAmbience.new()
+	ambience.name = "Ambience"
+	ambience.setup(_vis.get("ambience", {}))
+	add_child(ambience)
 	_update_area()
 	_look = _target.copy()
 	apply_quality(Settings.data.graphics_quality)
@@ -118,6 +124,7 @@ func apply_quality(q: String) -> void:
 	RenderingServer.directional_soft_shadow_filter_set_quality(int(p.get("soft_shadows", 0)) as RenderingServer.ShadowQuality)
 	env.ssao_enabled = bool(p.get("ssao", false))
 	shafts.max_count = int(p.get("shafts", 0))
+	ambience.quality_share = float(p.get("particles", 1.0))
 
 
 func _on_settings_changed() -> void:
@@ -155,6 +162,7 @@ func _update_area() -> void:
 	var b: Dictionary = (_vis.get("biomes", {}) as Dictionary).get(world.map.biome_id_at(p), {})
 	var z: Dictionary = (_vis.get("zones", {}) as Dictionary).get(String(world.zones.zone_at(p)), {})
 	_target = BiomeLook.from_dicts(_light.get("grade", {}), b).with_zone(z)
+	ambience.set_place(b.get("ambience", {}), z.get("ambience", {}))
 
 
 func _apply(delta: float) -> void:
@@ -199,3 +207,7 @@ func _apply(delta: float) -> void:
 		shafts.strength = 0.0 if night else _look.get_f("shafts") * smoothstep(0.35, 0.9, daylight)
 		shafts.tint = (cycle.value("sun", h) as Color)
 		shafts.update_shafts(focus.global_position, sun.global_transform.basis.z, get_viewport().get_camera_3d(), delta)
+		# Particles that do not shine take the colour of the hour: dim and blue at night.
+		ambience.daylight = daylight
+		ambience.light = (sun.light_color.lerp(Color.WHITE, 0.5) * lerpf(0.3, 1.0, daylight)) * light_mult
+		ambience.update_ambience(focus.global_position, get_viewport().get_camera_3d(), delta)

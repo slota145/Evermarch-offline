@@ -146,6 +146,7 @@ const SECTIONS := [
 		["AO terenu wł./wył.", "gfx ao"],
 		["SSAO wł./wył.", "gfx ssao"],
 		["Promienie słońca wł./wył.", "gfx shafts"],
+		["Cząsteczki biomów wł./wył.", "gfx particles"],
 		["Korekcja kolorów wł./wył.", "gfx grade"],
 		["Koń T1 (jazda)", "mount horse 1"],
 		["Koń T4 (jazda)", "mount horse 4"],
