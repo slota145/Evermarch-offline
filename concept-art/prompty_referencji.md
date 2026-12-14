@@ -2616,99 +2616,307 @@ Same smooth-shaded stylized low-poly look and lighting. Plain mid grey backgroun
 label under each figure and no other text, no watermark.
 ```
 
-## 4k. Miasta: zestaw części budynków, kuźnia i rynek (robione kodem w Blenderze, D-394)
+## 4k. Miasta: budynki z arkuszy do mierzenia (robione kodem w Blenderze, D-394, D-395)
 
-Budynki składa generator z **zestawu części** w jednym stylu (ściana z muru pruskiego, okno, drzwi, dach, komin,
-cokół…) według planów w danych, z celowymi nierównościami. Budynki ważne dla gry (kuźnia, rynek, fontanna, brama)
-dostają własne części. Dlatego arkusze są trzy rodzaje: **części** (z nich mierzę moduły i kolory), **całe
-budynki** (sylwetka, proporcje, jak części się łączą) i **rekwizyty** (beczki, skrzynie, szyldy, kramy).
+Budynki składa generator z **zestawu części** według planów w danych. Żeby bryła wyszła jak na referencji, arkusze
+nie są „ładnym obrazkiem”, tylko **rysunkiem do pomiaru**: narzędzie wycina z nich obrysy, mierzy kąty dachów,
+wysokości, okapy i położenie otworów, a potem nakłada model na arkusz i liczy różnice (tak jak przy zwierzętach
+i bohaterze). Stąd stałe zasady każdego arkusza:
 
-Do każdego promptu **dołącz `concept-art/08_miasto.jpg`** (wzór stylu i kolorów), a do kuźni także
-`concept-art/05_kuznia.jpg`. Blok stylu jak wyżej, ale dla arkuszy części użyj wariantu poniżej (siatka elementów
-zamiast trzech widoków). Skala: postać 1,8 m, kondygnacja ok. 3 m, moduł ściany 2 m szerokości.
+- **Rzuty proste, bez perspektywy** (elewacje jak w rysunku technicznym): pionowe linie pionowe, w widoku z przodu
+  nie widać ścian bocznych. Z obrazu w perspektywie nie da się zmierzyć kąta dachu ani wysokości.
+- **Jedna skala i jedna linia ziemi** we wszystkich rzutach arkusza, obok każdego rzutu **szary manekin 1,8 m**
+  (z niego biorę metry na piksel).
+- **Tło jednolite, magenta** (`#FF00FF`): kamień jest szary, więc na szarym tle nie dałoby się go wyciąć.
+- **Równe, miękkie światło** w rzutach (kolory materiałów czytam z dużych pól, osobno strona jasna i cień);
+  ciepłe słońce tylko w widoku z kamery gry.
+- **Widok z kamery gry (z góry pod kątem 50°)** nie bierze udziału w dopasowaniu: to sędzia. Model nałożony na ten
+  widok pokazuje uczciwie, jak blisko jesteśmy tego, co widzi gracz.
 
-Odrzucaj arkusz, gdy: elementy na siebie zachodzą albo są ucięte, perspektywa jest mocno zbieżna (chcemy prawie
-ortograficzną), części tego samego rodzaju mają różną skalę, pojawia się tekst albo napisy, styl odbiega od
-`08_miasto.jpg` (np. fotorealizm, gładkie plastikowe powierzchnie).
+Każdy budynek to **dwa obrazki**: arkusz A (widok z kamery gry + przód + prawy bok; po nim widać, czy budynek
+się podoba) i arkusz B (tył + lewy bok + rzut z góry + widok z kamery od tyłu; **dołącz gotowy arkusz A**, żeby to
+był ten sam budynek). Kolejne budynki (huta, tartak, domy, brama…) dostaną prompty według tego samego wzoru.
+Prompty są samodzielne: nie wklejaj bloku stylu.
 
-**Blok stylu dla arkuszy części** (zamiast zwykłego bloku):
-```
-Stylized low-poly 3D game asset kit sheet for a cozy fantasy MMO seen from a top-down 3/4 camera, matching the
-attached city concept art exactly in style and colours. Chunky readable shapes, slightly exaggerated proportions,
-soft hand-painted look, flat-shaded facets, warm sunlight from the upper left, soft shadows. Plain light grey
-background, no ground plane, no scenery, no text, no labels, no watermark. Near-orthographic views, every part
-shown separately on an even grid with clear spacing, all parts at the same scale, whole part visible.
-```
+Kolejność: **najpierw kuźnia A i B** (na niej powstaje i sprawdza się całe narzędzie), potem trzy arkusze części,
+rynek A i B, na końcu rekwizyty.
 
-### Arkusz 1: ściany (`ref_miasto_sciany.jpg`, dołącz `08_miasto.jpg`)
-```
-Kit: wall modules of medieval half-timbered town houses, each module 2 m wide and 3 m tall, shown straight from
-the front, with a small side view of the thickness next to it. Row 1, upper-storey half-timbered panels: (1) plain
-panel, warm cream-beige plaster between thick dark brown oak beams, top and bottom beams plus two posts; (2) the same
-with one diagonal brace; (3) with a crossed X brace; (4) panel with a small window. Row 2, ground storey: (5) rough
-stone wall of large uneven grey-beige blocks with deep mortar joints; (6) stone wall with an arched wooden door;
-(7) stone wall with a small window; (8) corner: a thick stone quoin corner of alternating long and short blocks.
-Row 3, details: (9) a heavy plinth strip of big rounded stones, 0.6 m tall; (10) a projecting upper floor
-(jetty) seen from the side with three carved wooden brackets; (11) a wooden balcony 2 m wide with a plank floor,
-railing and two posts; (12) an exterior wooden staircase with 6 steps and a railing. Beams are 20-25 cm thick and
-slightly irregular, plaster has subtle hand-painted patches, stones have bevelled chunky edges.
-```
+Odrzucaj arkusz, gdy: w elewacji widać ściany boczne albo zbieżną perspektywę; rzuty mają różną skalę albo stoją
+na różnej wysokości; manekina brakuje albo ma różny wzrost w rzutach jednego arkusza; tło ma gradient, cień albo
+podłoże; części na siebie zachodzą lub są ucięte; pojawia się tekst, strzałki lub numery; arkusz B przeprojektował
+budynek (inna liczba słupów, okien, inny komin niż na arkuszu A); styl odbiega od `08_miasto.jpg`.
 
-### Arkusz 2: okna, drzwi i drobne części (`ref_miasto_otwory.jpg`, dołącz arkusz 1)
+### Kuźnia, arkusz A (`ref_kuznia_a.jpg`, dołącz `05_kuznia.jpg`)
+W grze to stanowisko „Zbrojownia” (działka 7 × 8 m).
 ```
-Kit: openings and small parts for the same half-timbered town houses, front view of each, same scale and colours
-as the attached wall kit. Row 1, windows: (1) small square window with a dark lead-cross frame, warm yellow glow
-behind the glass, two wooden shutters open to the sides; (2) the same with closed shutters; (3) a tall
-round-topped window; (4) a tiny attic window. Row 2, doors: (5) arched plank door with iron strap hinges and a
-ring handle in a stone frame; (6) wide double barn door for a workshop; (7) a door with a small wooden canopy and
-a lantern next to it. Row 3, small parts: (8) a hanging shop sign on an iron bracket (blank board, no text);
-(9) a striped cloth awning over a window, red-and-cream; (10) a flower box under a window; (11) a wall lantern;
-(12) a heraldic banner hanging on the wall, red with a simple yellow shield (no letters).
-```
+The attached picture shows a blacksmith's forge from a cozy fantasy MMO seen from a top-down 3/4 camera.
+Create a model reference sheet of EXACTLY this forge as one clean, complete building for a 3D modeller:
+the same design, layout, shapes, materials, colours and art style. Complete everything that is cut off
+by the edges of the picture in the same style. Remove all people, the horse, the cart and all loose
+things lying on the grass outside the walls. Keep everything that stands inside the walls.
 
-### Arkusz 3: dachy i kominy (`ref_miasto_dachy.jpg`, dołącz arkusz 1)
-```
-Kit: roofs for the same town houses, steep 50-55 degree pitched roofs with a strong overhang, shown from the
-front (gable end) and from the side. (1) roof section 2 m long covered with slate tiles in dark blue-grey, tile rows
-visibly uneven and slightly wavy, thick bargeboards at the gable; (2) the same in warm red-brown wooden shingles;
-(3) a ridge piece with a slightly sagging, irregular ridge line; (4) a gable end triangle in half-timbering with
-cream plaster and an X brace; (5) a dormer window with its own small pointed roof; (6) a hipped roof end;
-(7) a tall stone chimney of chunky blocks with a capstone, wider at the bottom; (8) a short brick-and-stone
-chimney with a thin wisp of smoke; (9) a small round tower roof, a pointed cone of slate with a tiny finial;
-(10) a lean-to roof on two wooden posts for a workshop (open shed). Roof edges are hand-made and irregular,
-never perfectly straight; tiles have chunky bevels readable from far above.
-```
+The forge: an open-air smithy, about 8 m wide and 7 m deep. A yard paved with large flagstones, enclosed
+by low thick walls of big chunky grey stone blocks with uneven stepped tops, 1 to 2.5 m tall. No full
+roof: only a heavy frame of very thick dark oak posts and beams with iron straps over part of the yard,
+chains and hooks hanging from the beams, and one small steep slate roof over a back corner. Against the
+back wall a big stone hearth with an arched fire opening glowing orange and a massive stone chimney
+about 6.5 m tall, a large bellows beside it. Inside the yard: an anvil on a tree stump in the middle,
+a stone quench trough with water, a wooden rack with swords, a stack of metal ingots, a board with
+hanging tongs on the wall, a low rack with axes and hammers. Wide stone entrance steps at the front.
 
-### Arkusz 4: kuźnia (`ref_kuznia.jpg`, dołącz `05_kuznia.jpg` i arkusze 1–3)
-```
-Object: a village blacksmith forge for a medieval fantasy town, footprint about 7 by 8 metres, same style and
-colours as the attached concept art and wall kit. One half is a small house: stone ground floor with a wide
-double door, half-timbered upper floor with cream plaster, steep slate roof. The other half is an open workshop
-under a lean-to roof on thick wooden posts with iron brackets, low stone walls around it. Under the roof: a big
-stone forge hearth with an arched opening glowing orange, a tall stone chimney rising above the roof with smoke,
-an anvil on a tree stump, a stone quench trough with water, a wooden rack with swords and axes, tools hanging
-on the wall (tongs, hammers), a bellows. Outside the front: a small stack of metal ingots, a barrel and a cart
-with coal. Show the SAME forge in four views: front, side, back and 45-degree top-down three-quarter view.
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes, slightly exaggerated proportions,
+big flat-shaded facets, bevelled stone blocks, thick beams, no fine texture, limited palette.
+
+Layout: three views of the SAME forge in one wide row, with clear empty gaps between them:
+1. large view from above at 50 degrees, as the game camera sees it, from the same direction as the
+   attached picture, the whole forge visible, warm sunlight from the upper left,
+2. front elevation (straight on, the side with the entrance steps),
+3. right side elevation (straight on).
+Views 2 and 3 are flat orthographic elevations like technical drawings of a 3D model: no perspective at
+all, vertical lines exactly vertical, side walls NOT visible in the front elevation; both at exactly the
+same scale, both standing on the same horizontal ground line, lit by soft even daylight with only light
+shading. Left of view 2 and left of view 3 stands a plain light grey mannequin, exactly 1.8 m tall, on
+the same ground line, not touching the building, for scale only.
+
+Background: one flat uniform pure magenta colour (#FF00FF) used only as a cut-out key, with no magenta
+light or reflections on the building. No ground around the building, no grass, no scenery, no shadows
+on the background, no text, no labels, no numbers, no arrows, no watermark.
 ```
 
-### Arkusz 5: rynek (`ref_rynek.jpg`, dołącz `08_miasto.jpg` i arkusze 1–3)
+### Kuźnia, arkusz B (`ref_kuznia_b.jpg`, dołącz gotowy `ref_kuznia_a.jpg`)
 ```
-Object: the central market hall of a medieval fantasy town, footprint about 6 by 4 metres, same style and
-colours as the attached concept art and wall kit. An open-sided timber pavilion: six thick oak posts on stone
-bases with curved corner braces, a steep slate roof with a small lantern turret on the ridge, wooden counters
-between the posts with goods on them (bread, cloth rolls, apples, pottery), a merchant's scales, crates and
-sacks around, a hanging blank sign board, two red-and-cream cloth awnings stretched out on the long sides.
-Show the SAME market hall in three views: front (long side), side, and 45-degree top-down three-quarter view.
+The attached image is a model reference sheet of a stylized low-poly blacksmith's forge: an open-air
+smithy with low stone walls, a heavy oak frame, a stone hearth with a tall chimney. Create a second sheet
+of EXACTLY the same building: the same design, layout, shapes, proportions, materials, colours and art
+style. Do not redesign anything and do not add or remove parts: only show the building from the other
+sides so a 3D modeller can build it.
+
+Layout: four views of the SAME forge in one wide row, with clear empty gaps between them:
+1. back elevation (straight from behind),
+2. left side elevation (straight on),
+3. top view (straight down from above, like a floor plan, everything inside the walls visible, the
+   entrance side towards the bottom of the picture),
+4. view from above at 50 degrees from behind, the opposite direction to the 3/4 view of the attached
+   sheet, warm sunlight from the upper left.
+Views 1, 2 and 3 are flat orthographic views like technical drawings of a 3D model: no perspective at
+all, vertical lines exactly vertical, no side walls visible in an elevation; all three at exactly the
+same scale, the two elevations standing on the same horizontal ground line, lit by soft even daylight
+with only light shading. Left of view 1 and left of view 2 stands a plain light grey mannequin, exactly
+1.8 m tall, on the same ground line, not touching the building, for scale only.
+
+Background: one flat uniform pure magenta colour (#FF00FF) used only as a cut-out key, with no magenta
+light or reflections on the building. No ground around the building, no grass, no scenery, no shadows
+on the background, no text, no labels, no numbers, no arrows, no watermark.
 ```
 
-### Arkusz 6: fontanna, kramy i rekwizyty (`ref_miasto_rekwizyty.jpg`, dołącz `08_miasto.jpg`)
+### Części 1: ściany (`ref_miasto_sciany.jpg`, dołącz `08_miasto.jpg`)
 ```
-Kit: town square props, same style and colours as the attached city concept art, each shown separately in a
-45-degree top-down three-quarter view and a front view. (1) a round two-tier stone fountain on a wide stepped
-base, light grey stone, blue water, about 4 m across; (2) a market stall with a wooden counter and a cloth roof
-in teal; (3) the same with an orange cloth roof; (4) a small yellow canvas tent stall; (5) a stack of three
-barrels; (6) crates and sacks; (7) a cart with a canvas cover; (8) a notice board with pinned papers (no text)
-under a small roof; (9) a lamp post with a hanging lantern; (10) a hay bale and a trough.
+Use the attached image only as the art style and colour reference: the houses of this town. Create a
+model reference sheet of BUILDING PARTS for a 3D modeller: wall modules of these medieval half-timbered
+town houses, for a cozy fantasy MMO seen from a top-down 3/4 camera.
+
+Every wall module is exactly 2 m wide and 3 m tall and is drawn as a flat orthographic front elevation,
+like a technical drawing of a 3D model: no perspective at all, vertical lines exactly vertical, no side
+faces visible. All parts on the sheet at exactly the same scale, the parts of one row standing on the
+same horizontal line. At the left end of every row stands a plain light grey mannequin, exactly 1.8 m
+tall, for scale only.
+
+Row 1, upper-storey half-timbered panels (warm cream-beige plaster between thick dark brown oak beams):
+1. plain panel: top beam, bottom beam and two posts,
+2. the same with one diagonal brace,
+3. the same with a crossed X brace,
+4. panel with a small square window in the middle.
+Row 2, ground-storey stone walls (large uneven grey-beige blocks with deep mortar joints):
+5. plain stone wall,
+6. stone wall with an arched plank door,
+7. stone wall with a small window,
+8. the corner of a building seen straight on: thick quoin stones, alternating long and short.
+Row 3, exact side views (profiles):
+9. a plinth of big rounded stones, 0.6 m tall, with a piece of wall above it,
+10. a projecting upper floor (jetty) sticking out 0.4 m, carried by carved wooden brackets,
+11. a wooden balcony with a plank floor, a railing and two posts,
+12. an exterior wooden staircase with 6 steps and a railing.
+
+Beams are 20 to 25 cm thick, hand-hewn and slightly irregular, never perfectly straight; the plaster is
+a little uneven; the stones are chunky with bevelled edges. Stylized low-poly hand-painted 3D game
+asset: big flat-shaded facets, chunky readable shapes, no fine texture, limited palette. Soft even
+daylight with only light shading, no cast shadows.
+
+Background: one flat uniform pure magenta colour (#FF00FF) used only as a cut-out key, with no magenta
+light or reflections on the parts. Clear empty gaps between all parts, nothing overlapping, nothing cut
+off. No ground, no scenery, no text, no labels, no numbers, no arrows, no watermark.
+```
+
+### Części 2: okna, drzwi i drobiazgi (`ref_miasto_otwory.jpg`, dołącz gotowy `ref_miasto_sciany.jpg`)
+```
+The attached image is a reference sheet of wall modules of stylized low-poly medieval half-timbered
+town houses. Create a second sheet in EXACTLY the same art style, colours and scale: the windows, doors
+and small wall-mounted parts of the same houses, for a 3D modeller.
+
+Every part is drawn twice, side by side: a flat orthographic front elevation and an exact side view that
+shows how far it sticks out of the wall. No perspective at all, vertical lines exactly vertical. All
+parts on the sheet at exactly the same scale, the parts of one row standing on the same horizontal
+line. At the left end of every row stands a plain light grey mannequin, exactly 1.8 m tall, for scale
+only.
+
+Row 1, windows:
+1. small square window: dark wooden frame with a cross, warm yellow glow behind the glass, two plank
+   shutters open to the sides,
+2. the same window with the shutters closed,
+3. a taller window with a round top,
+4. a tiny attic window.
+Row 2, doors:
+5. arched plank door, 1.1 m wide and 2 m tall, iron strap hinges and a ring handle, in a stone frame,
+6. wide double workshop door, 2.2 m wide,
+7. a door with a small wooden canopy above it and a lantern beside it.
+Row 3, small parts:
+8. a hanging shop sign on an iron bracket (blank board, no letters),
+9. a striped red-and-cream cloth awning,
+10. a flower box with red flowers,
+11. a wall lantern,
+12. a hanging banner, red with a plain yellow shield (no letters).
+
+Stylized low-poly hand-painted 3D game asset: big flat-shaded facets, chunky readable shapes, thick
+frames and planks, no fine texture, limited palette. Soft even daylight with only light shading, no
+cast shadows.
+
+Background: one flat uniform pure magenta colour (#FF00FF) used only as a cut-out key, with no magenta
+light or reflections on the parts. Clear empty gaps between all parts, nothing overlapping, nothing cut
+off. No ground, no scenery, no text, no labels, no numbers, no arrows, no watermark.
+```
+
+### Części 3: dachy i kominy (`ref_miasto_dachy.jpg`, dołącz gotowy `ref_miasto_sciany.jpg` i `08_miasto.jpg`)
+```
+The first attached image is a reference sheet of wall modules of stylized low-poly medieval
+half-timbered town houses; the second shows the town they stand in. Create another sheet in EXACTLY the
+same art style, colours and scale: the roofs and chimneys of the same houses, for a 3D modeller.
+
+All views are flat orthographic views like technical drawings of a 3D model: no perspective at all. All
+parts on the sheet at exactly the same scale, the parts of one row standing on the same horizontal
+line. At the left end of every row stands a plain light grey mannequin, exactly 1.8 m tall, for scale
+only.
+
+Row 1, the roof of a simple house, 6 m wide and 8 m long, steep 52-degree pitch, strong 0.5 m overhang,
+covered with dark blue-grey slate tiles, shown with the top 1 m of the walls under it:
+1. gable end elevation: the triangle of the roof seen from the end, thick bargeboards, the
+   half-timbered gable wall with cream plaster under it,
+2. side elevation: the long slope seen straight on, chunky ridge tiles at the top, the eave at the
+   bottom; the tile rows visibly uneven and slightly wavy, the ridge line sagging a little in the
+   middle, the lower edge irregular,
+3. top view, straight down.
+Row 2, the same roof covered with warm red-brown wooden shingles:
+4. gable end elevation,
+5. side elevation,
+6. side elevation of a variant with a hipped end.
+Row 3, parts that stand on a roof, each as a front elevation and an exact side view:
+7. a dormer window with its own small pointed roof,
+8. a tall stone chimney of chunky blocks, 0.9 m wide and 3 m tall, wider at the bottom, with a capstone,
+9. a short brick chimney with a clay pot,
+10. the pointed cone roof of a small round tower, slate, with a small finial,
+11. a lean-to roof: one 30-degree slope on two thick wooden posts with curved braces.
+
+Roof edges are hand-made and irregular, never perfectly straight; tiles are big and chunky so they read
+from far above. Stylized low-poly hand-painted 3D game asset: big flat-shaded facets, no fine texture,
+limited palette. Soft even daylight with only light shading, no cast shadows.
+
+Background: one flat uniform pure magenta colour (#FF00FF) used only as a cut-out key, with no magenta
+light or reflections on the parts. Clear empty gaps between all parts, nothing overlapping, nothing cut
+off. No ground, no scenery, no text, no labels, no numbers, no arrows, no watermark.
+```
+
+### Rynek, arkusz A (`ref_rynek_a.jpg`, dołącz `08_miasto.jpg`)
+Hala targowa na środku placu (działka 6 × 4 m). Fontanna z grafiki miasta stanie obok jako osobny obiekt.
+```
+Use the attached image only as the art style and colour reference: the town this building stands in.
+Create a model reference sheet of ONE building for a 3D modeller: the market hall in the middle of the
+town square, for a cozy fantasy MMO seen from a top-down 3/4 camera.
+
+The building: an open-sided timber market hall, 6 m long and 4 m deep, about 6.5 m tall to the ridge.
+Six very thick dark oak posts on stone bases, three on each long side, with curved corner braces, carry
+a steep 52-degree roof of dark blue-grey slate with a strong overhang. Both gable ends are
+half-timbered with cream plaster. In the middle of the ridge sits a small open lantern turret with a
+pointed roof. The ridge sags a little, the roof edges are irregular. Under the roof: a solid central
+counter with a stone base and a thick plank top, a merchant's scales on it, crates, sacks and barrels
+stacked around it. On both long sides, between the posts: wooden stall counters with goods (bread,
+apples, rolls of cloth, pottery), each shaded by a striped cloth awning reaching out 1.2 m on poles,
+one red-and-cream, one teal-and-cream. A blank sign board hangs on an iron bracket at one gable. A low
+stone step runs all around the hall. The front is a long side.
+
+Stylized low-poly hand-painted 3D game asset: chunky readable shapes, slightly exaggerated proportions,
+big flat-shaded facets, thick beams, big chunky roof tiles, no fine texture, limited palette.
+
+Layout: three views of the SAME building in one wide row, with clear empty gaps between them:
+1. large view from above at 50 degrees, as the game camera sees it, the building turned a little so
+   that the front and the right gable end are visible, warm sunlight from the upper left,
+2. front elevation (straight on, a long side),
+3. right side elevation (straight on, a gable end).
+Views 2 and 3 are flat orthographic elevations like technical drawings of a 3D model: no perspective at
+all, vertical lines exactly vertical, the gable ends NOT visible in the front elevation; both at exactly
+the same scale, both standing on the same horizontal ground line, lit by soft even daylight with only
+light shading. Left of view 2 and left of view 3 stands a plain light grey mannequin, exactly 1.8 m
+tall, on the same ground line, not touching the building, for scale only.
+
+Background: one flat uniform pure magenta colour (#FF00FF) used only as a cut-out key, with no magenta
+light or reflections on the building. No ground around the building, no grass, no scenery, no shadows
+on the background, no people, no text, no labels, no numbers, no arrows, no watermark.
+```
+
+### Rynek, arkusz B (`ref_rynek_b.jpg`, dołącz gotowy `ref_rynek_a.jpg`)
+```
+The attached image is a model reference sheet of a stylized low-poly timber market hall: six oak posts,
+a steep slate roof with a lantern turret, stall counters and cloth awnings on the long sides. Create a
+second sheet of EXACTLY the same building: the same design, shapes, proportions, materials, colours
+and art style. Do not redesign anything and do not add or remove parts: only show the building from
+the other sides so a 3D modeller can build it.
+
+Layout: four views of the SAME building in one wide row, with clear empty gaps between them:
+1. back elevation (straight from behind, the other long side),
+2. left side elevation (straight on, the other gable end),
+3. top view (straight down from above, the front towards the bottom of the picture),
+4. view from above at 50 degrees from behind, the opposite direction to the 3/4 view of the attached
+   sheet, warm sunlight from the upper left.
+Views 1, 2 and 3 are flat orthographic views like technical drawings of a 3D model: no perspective at
+all, vertical lines exactly vertical, no side walls visible in an elevation; all three at exactly the
+same scale, the two elevations standing on the same horizontal ground line, lit by soft even daylight
+with only light shading. Left of view 1 and left of view 2 stands a plain light grey mannequin, exactly
+1.8 m tall, on the same ground line, not touching the building, for scale only.
+
+Background: one flat uniform pure magenta colour (#FF00FF) used only as a cut-out key, with no magenta
+light or reflections on the building. No ground around the building, no grass, no scenery, no shadows
+on the background, no people, no text, no labels, no numbers, no arrows, no watermark.
+```
+
+### Rekwizyty placu (`ref_miasto_rekwizyty.jpg`, dołącz `08_miasto.jpg`)
+```
+Use the attached image only as the art style and colour reference: the square of this town. Create a
+model reference sheet of TOWN SQUARE PROPS for a 3D modeller, for a cozy fantasy MMO seen from a
+top-down 3/4 camera.
+
+Every prop is drawn twice, side by side: a flat orthographic front elevation (no perspective) and a
+view from above at 50 degrees, as the game camera sees it. All props on the sheet at exactly the same
+scale, the props of one row standing on the same horizontal line. At the left end of every row stands
+a plain light grey mannequin, exactly 1.8 m tall, for scale only.
+
+Row 1:
+1. a round two-tier stone fountain on a wide stepped base, light grey stone, blue water, 4 m across,
+2. a notice board with pinned papers (no letters) under a small shingle roof, 3 m wide.
+Row 2:
+3. a market stall: wooden counter and a teal cloth roof on four poles,
+4. the same stall with an orange cloth roof and other goods,
+5. a small yellow canvas tent stall,
+6. a cart with a canvas cover.
+Row 3:
+7. a stack of three barrels,
+8. crates and sacks,
+9. a lamp post with a hanging lantern,
+10. a hay bale and a wooden trough.
+
+Stylized low-poly hand-painted 3D game asset: big flat-shaded facets, chunky readable shapes, slightly
+exaggerated proportions, no fine texture, limited palette. Soft even daylight with only light shading.
+
+Background: one flat uniform pure magenta colour (#FF00FF) used only as a cut-out key, with no magenta
+light or reflections on the props. Clear empty gaps between all props, nothing overlapping, nothing cut
+off. No ground, no scenery, no people, no text, no labels, no numbers, no arrows, no watermark.
 ```
 
 ## 5. Tekstury terenu (widok prosto z góry)
