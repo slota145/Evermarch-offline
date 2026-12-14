@@ -2,7 +2,7 @@
 
 blender -b -P tools/models/gen_human.py -- <out.glb> [--game] [--check] [--bare] [--render sheet.png] [--compare cmp.png]
                                             [--blend scene.blend]  (the figure on its armature, saved before the clips)
-                                            [--show plate|leather]  (the set the pictures, the comparison and --check show)
+                                            [--show plate|leather|robe]  (the set the pictures, the comparison and --check show)
 
 The body is measured from concept-art/referencje/ref_czlowiek_cialo_a.jpg and built in that sheet's pose (arms
 lowered and away from the body, elbows a little bent), so its outline can be laid over the drawing directly:
@@ -14,7 +14,7 @@ lowered and away from the body, elbows a little bent), so its outline can be lai
    taken back from the sheet's pose to that rest pose (human_mesh.to_rest), so the armature posed like the sheet
    shows exactly what was modelled.
 The armour is laid over the bare figure in the same pose (human_plates.Smith; the sets are human_set_plate.py and
-human_set_leather.py), kept clear of the skin in moments of the clips WORN as well, and taken back to the rest pose
+human_set_leather.py, human_set_robe.py), kept clear of the skin in moments of the clips WORN as well, and taken back to the rest pose
 with the figure: "<Slot>_plate" and "<Slot>_leather" for Head, Chest, Hands and Feet, as the game's outfit names them.
 human_probe.py looks at the scene --blend saves (clip checks, skin through plates in a pose, close pictures);
 tools/probe/hero_swap.sh shows the --game model in the game.
@@ -54,6 +54,7 @@ import human_plates  # noqa: E402
 import human_ref  # noqa: E402
 import human_set_plate  # noqa: E402
 import human_set_leather  # noqa: E402
+import human_set_robe  # noqa: E402
 import humanoid_pose  # noqa: E402
 import humanoid_rig  # noqa: E402
 from human_mesh import hexc  # noqa: E402
@@ -249,8 +250,14 @@ PAL = {k: hexc(v) for k, v in {
     "hood_inside": "5b7752", "hood_inside_dark": "4a6243", "hood_inside_light": "68895e", "lace": "765443", "lace_dark": "614537", "lace_light": "88604d",
     "boot": "b27d5f", "boot_dark": "976549", "boot_light": "bf947a", "boot_cuff": "9e684d", "boot_cuff_dark": "82553f", "boot_cuff_light": "b1795e",
     "mitt": "7f5845", "mitt_dark": "684839", "mitt_light": "92654f", "boot_foot": "b27d5f", "boot_foot_dark": "976549", "boot_foot_light": "bf947a",
+    # the robe, from ref_czlowiek_szata_a.jpg the same way (ivory a little darker still: it is the lightest cloth of all):
+    # ivory cbb79a, violet 705681, sash 5b4569, gold b48c5b, boots 704e3a, gloves 53372c
+    "ivory": "cdbba3", "ivory_dark": "b39973", "ivory_light": "dacdba", "violet": "9279a2", "violet_dark": "765c86", "violet_light": "a089ae",
+    "felt": "9a83a9", "felt_dark": "7c628e", "felt_light": "a895b5", "sash": "856797", "sash_dark": "6a5279", "sash_light": "9176a2",
+    "gold": "c3a784", "gold_dark": "ad8758", "gold_light": "ceb79a", "kid": "916351", "kid_dark": "744f41", "kid_light": "a06d59",
+    "shoe": "a5775b", "shoe_dark": "855f49", "shoe_light": "ae856c", "shoe_top": "a5775b", "shoe_top_dark": "855f49", "shoe_top_light": "ae856c",
 }.items()}
-RIMMED = {"steel": "trim", "hide": "hide_rim", "cognac": "hide_rim"}  # a look -> what its edges show
+RIMMED = {"steel": "trim", "hide": "hide_rim", "cognac": "hide_rim", "ivory": "gold", "violet": "gold"}  # a look -> what its edges show
 _FORE = (WRIST_A - ELBOW_A).normalized()
 _HAND_C = WRIST_A + _FORE * 0.10
 JAW = (1.5375, 0.375)  # above this plane the head is one rigid piece: height at y = 0, rise per metre toward the back
@@ -530,7 +537,7 @@ def paint(o):
     hm.colour(o, pick)
 
 
-SETS = {"plate": human_set_plate, "leather": human_set_leather}
+SETS = {"plate": human_set_plate, "leather": human_set_leather, "robe": human_set_robe}
 
 
 def armour(pieces, spare, heat, moved, mat, poses):

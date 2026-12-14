@@ -3,7 +3,7 @@ and close pictures of a pose. They work on the scene gen_human.py saves (the fig
 clips), so a change to a clip or a look at a pose does not need the figure built again.
 
 blender -b -P tools/models/gen_human.py -- <out.glb> --game --blend <scene.blend>
-blender -b <scene.blend> -P tools/models/human_probe.py -- [--set plate|leather] [--patch "<python>"] check [<clip> ...]
+blender -b <scene.blend> -P tools/models/human_probe.py -- [--set plate|leather|robe] [--patch "<python>"] check [<clip> ...]
 blender -b <scene.blend> -P tools/models/human_probe.py -- [--patch "<python>"] poke <clip>:<share>[,<clip>:<share>...]
 blender -b <scene.blend> -P tools/models/human_probe.py -- [--patch "<python>"] layers <clip>:<share>[,<clip>:<share>...]
 blender -b <scene.blend> -P tools/models/human_probe.py -- [--patch "<python>"] [--bare] shot <out.png> <clip>:<share>
@@ -39,7 +39,7 @@ sys.argv = _argv
 DEPTH, AHEAD = 0.05, 0.12  # how far behind a point a plate is looked for, and how far before it one that hides it
 THIN = 0.0015              # a plate nearer than this behind the skin is the skin touching it, not coming through
 LISTED = 60                # spots printed for a plate
-SOFT = ("glove", "mitt", "boot_foot")  # what a set wears under its plates: poke counts it with the body,
+SOFT = ("glove", "mitt", "boot_foot", "kid", "shoe")  # what a set wears under its plates: poke counts it with the body,
 GLOVED = 0.02              # looking for the plate over it no further than this (a glove is thin: further on lies its other side)
 
 
