@@ -159,6 +159,7 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
   - [x] Ciało w proporcjach heroicznych mierzone z arkusza, płytówka z arkusza, klipy dostrojone (D-385; `gen_human.py`, `human_plates.py`, `human_set_plate.py`; porównanie: `concept-art/models/czlowiek_bohater_arkusz.jpg`, `czlowiek_bohater_w_grze.jpg`). Jeszcze nie w grze. Zgodność obrysu z arkuszem 0,92 / 0,88 / 0,92; 16 z 18 klipów przechodzi kontrolę (jazda „wisi” z założenia); cieniowanie zostało płaskie, jak w reszcie gry
   - [x] Ocena autora: bohater w płytach obok obecnej postaci – zatwierdzony; dolny brzeg napierśnika zachodzi na blachę brzucha (D-386)
   - [x] Komplet skórzany z arkuszy (D-396; `human_set_leather.py`; porównanie: `concept-art/models/czlowiek_bohater_skora_arkusz.jpg`, `czlowiek_bohater_skora_w_grze.jpg`). Zgodność obrysu 0,89 / 0,91 / 0,89; 16 z 18 klipów jak płyty
+  - [x] Referencje szaty od autora wg rozdz. 4m (`ref_czlowiek_szata_a/b.jpg`, drabinka `ref_czlowiek_szata_tiery.jpg` na później)
   - [ ] Potem szata tą metodą, drabinka tierów, podmiana ciała gracza, symulowanych graczy i bandytów (pozycje broni z `tools/probe/hero_swap.sh`)
 - [x] Wierzchowce z kodu: koń i wół, tier po rzędzie i maści (D-373)
   - [x] Prompty referencji A/B/C (`prompty_referencji.md`, rozdz. 4i)

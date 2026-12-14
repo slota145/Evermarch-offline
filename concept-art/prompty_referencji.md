@@ -3041,6 +3041,9 @@ skóra: kaptur), **pelerynka na barkach** zamiast naramienników, **długie poł
 prostych załamań, bez drobnych zmarszczek. Lamówka to szeroki złoty haft-pas, nie cienka linia.
 Części gry: `Head_robe`, `Chest_robe`, `Hands_robe`, `Feet_robe`.
 
+**Arkusze są (2026-12-14):** `ref_czlowiek_szata_a.jpg`, `ref_czlowiek_szata_b.jpg` i drabinka `ref_czlowiek_szata_tiery.jpg`
+(na później). W drabince T1–T3 mają kaptur-pelerynę zamiast sztywnej pelerynki, a T1 to długa koszula bez rozcięć.
+
 Szata musi przejść te same animacje co płyty, łącznie z jazdą konną i klękaniem. Dlatego poły są **rozcięte**
 z przodu, z tyłu i po bokach aż do połowy uda, rękawy rozszerzają się tylko umiarkowanie, a rondo nie wychodzi
 poza barki. Z tego wynikają powody odrzucenia arkusza.
