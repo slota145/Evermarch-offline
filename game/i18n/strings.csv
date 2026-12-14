@@ -485,6 +485,10 @@ PK_MODE_OFF,wyłączeni,off
 SETTINGS_FX,Efekty walki,Combat effects
 SETTINGS_FX_HIGH,Pełne,Full
 SETTINGS_FX_LOW,Oszczędne (słabszy telefon),Light (weaker phones)
+SETTINGS_GFX,Grafika świata,World graphics
+SETTINGS_GFX_LOW,Niska (bez cieni),Low (no shadows)
+SETTINGS_GFX_MEDIUM,Średnia (telefon),Medium (phone)
+SETTINGS_GFX_HIGH,Wysoka,High
 BIOME_GLADE,Polany,Glades
 BIOME_FOREST,Las,Forest
 BIOME_HIGHLANDS,Wyżyny,Highlands

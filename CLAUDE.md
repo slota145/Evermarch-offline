@@ -90,7 +90,8 @@ tools/                # skrypty pomocnicze (build, eksport, generatory danych)
 - CI przy każdym pushu: import + testy; poza PR także buildy APK/Windows/Linux jako artefakty.
   Po pushu sprawdź wynik: `gh api repos/slota145/Evermarch-offline/actions/runs?per_page=3`.
 - Modele 3D z referencji autora: najpierw skill `model-z-referencji` (`.claude/skills/`). Podgląd modelu:
-  `tools/models/preview_glb.py`; zrzuty z gry na rendererze telefonu: `tools/probe/shot.sh`.
+  `tools/models/preview_glb.py`; zrzuty z gry na rendererze telefonu: `tools/probe/shot.sh` (drukuje trójkąty
+  i czas renderu; `PROBE_PRE="gfx quality medium"` ustawia jakość przed każdym zrzutem, `|` łączy komendy jednego zrzutu).
 - Każdy push do `main` publikuje GitHub Release `b<N>` (`tools/ci/publish_release.sh`); notatki wydania
   to tematy commitów – pisz je zrozumiale dla gracza. Link do najnowszego APK:
   `https://github.com/slota145/Evermarch-offline/releases/latest/download/evermarch.apk`.

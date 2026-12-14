@@ -35,7 +35,13 @@ func test_light_angles_day_and_night() -> void:
 	assert_true(c.is_night(23.0))
 	assert_true(c.is_night(3.0))
 	var noon := c.light_angles((c.dawn + c.dusk) / 2.0)
-	assert_almost_eq(noon.x, 62.0, 0.5, "sun highest at midday")
+	assert_almost_eq(noon.x, c.sun_elevation.y, 0.5, "sun highest at midday")
 	assert_true(c.light_angles(c.dawn + 0.1).x < 20.0, "low in the morning")
 	var moon := c.light_angles(0.5)
 	assert_true(moon.x >= 30.0, "moonlight from high up, readable shadows")
+
+
+func test_sun_elevation_from_data() -> void:
+	var c := DayCycle.from_dict({"dawn": 6.0, "dusk": 18.0, "sun_elevation": [10, 45]})
+	assert_almost_eq(c.light_angles(12.0).x, 45.0, 0.5, "midday height from data")
+	assert_almost_eq(c.light_angles(6.0).x, 10.0, 0.5, "dawn height from data")

@@ -8,6 +8,17 @@ extends RefCounted
 const STEP := 1.25
 ## Ground colours are worked out on a coarser grid and blended in between.
 const COLOR_STEP := 2.5
+## Baked ambient occlusion (G3, `_bake_ao`): distances in terrain steps sampled in
+## each direction for the horizon, how dark a hollow / the foot of a wall gets, how far contact shade
+## reaches (× the object's radius) and how dark it is next to the object.
+const AO_REACH: Array[int] = [1, 2, 4]
+const AO_DIRS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
+	Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]
+const AO_HOLLOW := 1.3
+const AO_CONTACT_REACH := 2.4
+const AO_CONTACT := 0.5
+const AO_MIN := 0.35
+const AO_CONTACT_MAX_R := 1.8
 ## Slopes steeper than this turn to rock (cliff faces).
 const ROCK_SLOPE := Vector2(0.55, 1.0)
 const CLIFF := Color("8f8470")
@@ -458,6 +469,7 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 	_camp_props(map, rect, seed_value, decor, solids, fence_solids, fires)
 	_ruins(map, s, rect, seed_value, decor, solids)
 	_wagons(map, rect, seed_value, decor, solids)
+	_bake_ao(heights, colors, n, rect.position, solids, [anchors["tree"], anchors["rock"]])
 	var water_types := PackedColorArray()
 	if water:
 		water_types.resize((WATER_GRID + 1) * (WATER_GRID + 1))
@@ -494,6 +506,65 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 			buffers[part + group] = _decor_buffer(part, list)
 	out["decor_buffers"] = buffers
 	return out
+
+
+## Ambient occlusion baked into the terrain (G3), in the vertex colours' alpha (1 =
+## open, lower = darker): hollows and the feet of cliffs from the height field,
+## and soft contact shade around trunks, rocks, deposits and props (`solids`: x, y, z,
+## radius; `anchors`: x, radius, z). The terrain shader applies it (AO, uniform ao_strength).
+static func _bake_ao(data_heights: PackedFloat32Array, colors: PackedColorArray, n: int, origin: Vector2,
+		solids: PackedFloat32Array, anchors: Array) -> void:
+	var ao := PackedFloat32Array()
+	ao.resize(n * n)
+	ao.fill(1.0)
+	# Horizon in 8 directions on every second vertex (the rest interpolated): how high
+	# the ground around rises, seen from here.
+	for j in range(0, n, 2):
+		for i in range(0, n, 2):
+			var k := j * n + i
+			var h := data_heights[k]
+			var sum := 0.0
+			for o: Vector2i in AO_DIRS:
+				var top := 0.0
+				var diag := 1.4142 if o.x != 0 and o.y != 0 else 1.0
+				for d: int in AO_REACH:
+					var ii := clampi(i + o.x * d, 0, n - 1)
+					var jj := clampi(j + o.y * d, 0, n - 1)
+					var rise := data_heights[jj * n + ii] - h
+					if rise > 0.0:
+						var run := float(d) * STEP * diag
+						top = maxf(top, rise / sqrt(rise * rise + run * run)) # sine of the horizon angle
+				sum += top
+			ao[k] = 1.0 - AO_HOLLOW * sum / AO_DIRS.size()
+	for j in n:
+		for i in n:
+			if i % 2 == 0 and j % 2 == 0:
+				continue
+			var i0 := i - i % 2
+			var j0 := j - j % 2
+			var i1 := mini(i0 + 2, n - 1) if i % 2 == 1 else i0
+			var j1 := mini(j0 + 2, n - 1) if j % 2 == 1 else j0
+			ao[j * n + i] = (ao[j0 * n + i0] + ao[j0 * n + i1] + ao[j1 * n + i0] + ao[j1 * n + i1]) * 0.25
+	var spots: Array[Vector4] = []
+	for q in range(0, solids.size(), 4):
+		spots.append(Vector4(solids[q], solids[q + 1], solids[q + 2], solids[q + 3]))
+	for list: PackedVector3Array in anchors:
+		for a: Vector3 in list:
+			spots.append(Vector4(a.x, 0.0, a.z, a.y))
+	for s: Vector4 in spots:
+		var r := minf(s.w, AO_CONTACT_MAX_R)
+		var reach := r * AO_CONTACT_REACH + 0.6
+		var i0 := maxi(0, int(floor((s.x - reach - origin.x) / STEP)))
+		var i1 := mini(n - 1, int(ceil((s.x + reach - origin.x) / STEP)))
+		var j0 := maxi(0, int(floor((s.z - reach - origin.y) / STEP)))
+		var j1 := mini(n - 1, int(ceil((s.z + reach - origin.y) / STEP)))
+		for j in range(j0, j1 + 1):
+			for i in range(i0, i1 + 1):
+				var dist := Vector2(origin.x + i * STEP - s.x, origin.y + j * STEP - s.z).length()
+				if dist < reach:
+					ao[j * n + i] *= lerpf(1.0 - AO_CONTACT, 1.0, smoothstep(r * 0.5, reach, dist))
+	for k in n * n:
+		colors[k].a = maxf(ao[k], AO_MIN)
 
 
 ## Terrain vertices, normals and triangles (pure, worker thread).
@@ -1358,6 +1429,14 @@ static func _terrain_material() -> ShaderMaterial:
 
 
 static var _ground_detail := true
+static var _ground_ao := true
+
+
+## Dev: baked terrain AO on/off (`gfx ao`). Returns the new state.
+static func toggle_ground_ao() -> bool:
+	_ground_ao = not _ground_ao
+	_terrain_material().set_shader_parameter("ao_strength", 1.0 if _ground_ao else 0.0)
+	return _ground_ao
 
 
 ## Dev: ground detail textures on/off (`gfx ground`). Returns the new state.

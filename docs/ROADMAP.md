@@ -286,18 +286,21 @@ Analiza różnic: `concept-art/README.md` („Biomy: co dzieli grę od tych graf
   - Plan (D-283): wszystkie drzewa biomów to warianty **drewna T1** (ten sam `log_t1`, wygląd per biom w
     `node_models.tree_t1`, każdy z pniakami). Przy wdrożeniu: nazwy kłody i deski T1 niezależne od gatunku
     i nowe ikonki `log_t1` / `plank_t1`
-- [ ] **7. Światło i postprocess**: ciepłe słońce, miękkie cienie, AO w zagłębieniach, tonemapping i korekcja
-  kolorów per biom, promienie światła w lesie, kolorowa mgła w głębi; ostrożnie z kosztem na telefonie
-  (opcje jakości)
+- [x] **7. Światło i postprocess**: zrobione jako G3 p. 1 (D-385…D-389)
 - [ ] Szczegóły biomów z grafik: kryształy lodu i sople (góry), świecące grzyby (bagna), motyle (polany),
   spadające płatki śniegu i pył na pustyni (cząsteczki)
 
 ## G3: Plan zbliżenia do referencji (przegląd z 2026-12-14) 🎨
 Co zostało, żeby gra wyglądała jak `concept-art/` (szczegóły w G1 i G2 wyżej). Kolejność ustalona z autorem:
 każdy krok osobno grywalny, zrzut z telefonu (`tools/probe/shot.sh`) przed i po.
-- [ ] **1. Światło i postprocess** (G2 p. 7): ciepłe słońce, miękkie cienie, AO w zagłębieniach, tonemapping
-  i korekcja kolorów per biom, kolorowa mgła w głębi, promienie światła w lesie; ustawienia jakości w opcjach
-  (telefon ze średniej półki). Najwięcej efektu bez nowych modeli i bez czekania na referencje
+- [x] **1. Światło i postprocess** (G2 p. 7, D-385…D-389): ciepłe, niższe słońce; tonemapping filmic i korekcja
+  kolorów per biom (`visuals.json` → `light`, `biomes`); miękkie cienie; AO wypiekane w terenie (zagłębienia,
+  stopy klifów, wokół pni i skał), SSAO na jakości wysokiej; mgła w głębi w kolorze biomu i mgiełka przy ziemi
+  (las, bagna); promienie słońca w lesie i na bagnach. Opcja „Grafika świata”: niska / średnia (telefon) / wysoka;
+  w trybie dev `gfx quality|ao|ssao|shafts|grade|tonemap|exposure|soft`
+  - [ ] Później: kolory gruntu polan (dalej za „kwaśna” zieleń względem `14_biom_polany.jpg`) poprawić razem
+    z malowanymi teksturami terenu (p. 5); trawa nie ciemnieje od AO przy pniach
+  - [ ] Sprawdzić na prawdziwym telefonie koszt jakości średniej i wysokiej (pomiary z lavapipe są tylko porównawcze)
 - [ ] **2. Miasta**: budynki i stanowiska zamiast brył, wg `08_miasto.jpg` i `05_kuznia.jpg`. Tok jak przy drzewach:
   prompt referencji → referencja od autora → model z kodu → zrzut. Najpierw rynek i jeden warsztat (kuźnia),
   potem pozostałe stanowiska, domy, mury i bramy, fontanna, kramy; poziomy rozbudowy miasta (M10) widoczne na budynkach

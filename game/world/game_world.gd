@@ -1049,6 +1049,8 @@ const DEV_COMMANDS: PackedStringArray = ["groundtile", "tp", "speed", "pos", "gi
 	"sector", "tpsector", "worldmap", "camps", "tpruin", "tpwagon", "tpcity", "mount", "caravans", "wear", "potion", "goto", "town", "growth", "build", "upgrade", "gfx", "contracts", "contractsrefresh", "contractdone"]
 
 
+const GFX_USAGE := "time <hour>|clock|cycle <min>|quality <low|medium|high>|fog|grass|ground|shadows|soft <0-5>|ao|ssao|shafts|grade|tonemap <mode>|exposure <x>"
+
 func _register_dev_commands() -> void:
 	DevConsole.register("tp", _cmd_tp, "Teleport player", "<x> <z>")
 	DevConsole.register("pose", _cmd_pose, "Play a character animation in a loop (no argument = normal; a share 0-1 stops it there)", "[idle|walk|run|attack|spell|bow|crossbow|gather|skin|mine|woodcut|hit|death|idle_pole] [tool tier 1-6] [share 0-1]")
@@ -1114,7 +1116,7 @@ func _register_dev_commands() -> void:
 	DevConsole.register("contractdone", _cmd_contract_done, "Fill the player's contracts (hunts done, goods put in the bag)")
 	DevConsole.register("growth", _cmd_growth, "City levels and construction progress", "[city]")
 	DevConsole.register("upgrade", _cmd_upgrade, "Set a workshop's level in the nearest city (needs the craft guild for deliveries)", "<station> [level]")
-	DevConsole.register("gfx", _cmd_gfx, "World looks: time of day, fog, grass, shadows", "[time <hour>|clock|cycle <min>|fog|grass|ground|shadows]")
+	DevConsole.register("gfx", _cmd_gfx, "World looks: time of day, quality, fog, grass, shadows, AO, shafts, colour grading", "[%s]" % GFX_USAGE)
 	DevConsole.register("build", _cmd_build, "Finish the current construction (nearest or given city; all = every project)", "[city] [all]")
 	DevConsole.register("wear", _cmd_wear, "Get an item and put it on", "<item_id>")
 	DevConsole.register("tpruin", _cmd_tpruin, "Teleport to the nearest ruin site (with a number: the n-th site in sector order)", "[n]")
@@ -1763,16 +1765,17 @@ func _cmd_growth(args: PackedStringArray) -> String:
 
 func _cmd_gfx(args: PackedStringArray) -> String:
 	var what := args[0] if not args.is_empty() else ""
+	var val := args[1] if args.size() > 1 else ""
 	match what:
 		"time":
-			if args.size() < 2 or not args[1].is_valid_float():
+			if not val.is_valid_float():
 				return "Usage: gfx time <hour 0-24>"
-			lighting.frozen_hour = fposmod(args[1].to_float(), 24.0)
+			lighting.frozen_hour = fposmod(val.to_float(), 24.0)
 		"clock":
 			lighting.frozen_hour = -1.0
 		"cycle":
-			if args.size() > 1 and args[1].is_valid_float():
-				lighting.cycle.cycle_minutes = maxf(0.1, args[1].to_float())
+			if val.is_valid_float():
+				lighting.cycle.cycle_minutes = maxf(0.1, val.to_float())
 		"fog":
 			lighting.fog_on = not lighting.fog_on
 		"grass":
@@ -1781,13 +1784,37 @@ func _cmd_gfx(args: PackedStringArray) -> String:
 			return "ground textures %s" % ("on" if SectorBuilder.toggle_ground_detail() else "off")
 		"shadows":
 			lighting.sun.shadow_enabled = not lighting.sun.shadow_enabled
+		"quality":
+			if not val in WorldLighting.QUALITIES:
+				return "Usage: gfx quality <low|medium|high> (this session; the settings keep theirs)"
+			lighting.apply_quality(val)
+		"grade":
+			lighting.grade_on = not lighting.grade_on
+		"ao":
+			return "baked AO %s" % ("on" if SectorBuilder.toggle_ground_ao() else "off")
+		"ssao":
+			lighting.env.ssao_enabled = not lighting.env.ssao_enabled
+		"shafts":
+			lighting.shafts.enabled = not lighting.shafts.enabled
+		"tonemap":
+			if not lighting.set_tonemap(val):
+				return "Usage: gfx tonemap <%s>" % "|".join(WorldLighting.TONEMAPS.keys())
+		"exposure":
+			if not val.is_valid_float():
+				return "Usage: gfx exposure <0.5-2>"
+			lighting.env.tonemap_exposure = val.to_float()
+		"soft":
+			if not val.is_valid_int():
+				return "Usage: gfx soft <0-5> (soft shadow filter)"
+			RenderingServer.directional_soft_shadow_filter_set_quality(clampi(val.to_int(), 0, 5) as RenderingServer.ShadowQuality)
 		"":
 			pass
 		_:
-			return "Usage: gfx [time <hour>|clock|cycle <min>|fog|grass|ground|shadows]"
-	return "hour %.1f%s, day %.0f min, fog %s, grass %s (%d chunks), shadows %s" % [lighting.hour(),
-		" (frozen)" if lighting.frozen_hour >= 0.0 else "", lighting.cycle.cycle_minutes, lighting.fog_on, grass.enabled,
-		grass.get_child_count(), lighting.sun.shadow_enabled]
+			return "Usage: gfx [%s]" % GFX_USAGE
+	return "hour %.1f%s, day %.0f min, quality %s, fog %s, grass %s (%d chunks), shadows %s, ssao %s, shafts %s (%d), grade %s, tonemap %s x%.2f" % [
+		lighting.hour(), " (frozen)" if lighting.frozen_hour >= 0.0 else "", lighting.cycle.cycle_minutes, lighting.quality,
+		lighting.fog_on, grass.enabled, grass.get_child_count(), lighting.sun.shadow_enabled, lighting.env.ssao_enabled,
+		lighting.shafts.enabled, lighting.shafts.max_count, lighting.grade_on, lighting.tonemap_name(), lighting.env.tonemap_exposure]
 
 
 func _cmd_upgrade(args: PackedStringArray) -> String:

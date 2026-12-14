@@ -40,6 +40,8 @@ func _load() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(PATH) != OK:
 		data.language = "pl" if OS.get_locale_language() == "pl" else "en"
+		# Phones start on medium graphics, computers on high.
+		data.graphics_quality = "medium" if OS.has_feature("mobile") else "high"
 		return
 	var d := {}
 	for key in cfg.get_section_keys(SECTION):

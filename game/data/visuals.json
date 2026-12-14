@@ -1,35 +1,61 @@
 {
-	"_day": "Time of day (looks only): one full day takes cycle_minutes of game time; the world starts at start_hour. Keys are interpolated in a circle; hours between dusk and dawn light the world by the moon.",
+	"_day": "Time of day (looks only): one full day takes cycle_minutes of game time; the world starts at start_hour. Keys are interpolated in a circle; hours between dusk and dawn light the world by the moon. sun_elevation: the sun's height in degrees at dawn/dusk and at midday (lower = longer shadows, as in the concept art).",
 	"day": {
 		"cycle_minutes": 40,
 		"start_hour": 9,
 		"dawn": 5.0,
 		"dusk": 20.5,
+		"sun_elevation": [12, 50],
 		"keys": [
 			{"h": 0.0, "sun": "8a9ccc", "sun_energy": 0.32, "sky_top": "0c1733", "sky_horizon": "26375a", "ambient": "7080b0", "ambient_energy": 0.55},
 			{"h": 4.3, "sun": "8a9ccc", "sun_energy": 0.32, "sky_top": "14224a", "sky_horizon": "40507a", "ambient": "7a88b0", "ambient_energy": 0.55},
 			{"h": 5.0, "sun": "ffa060", "sun_energy": 0.3, "sky_top": "34507e", "sky_horizon": "e09a6a", "ambient": "c0a090", "ambient_energy": 0.5},
 			{"h": 6.5, "sun": "ffd2a0", "sun_energy": 0.9, "sky_top": "4a7ab8", "sky_horizon": "e8c8a8", "ambient": "c8ccd0", "ambient_energy": 0.42},
-			{"h": 12.0, "sun": "fff4e2", "sun_energy": 1.15, "sky_top": "3f7fc8", "sky_horizon": "b8d8e8", "ambient": "c9d6dc", "ambient_energy": 0.38},
-			{"h": 18.0, "sun": "ffe0b0", "sun_energy": 1.0, "sky_top": "4676b4", "sky_horizon": "e0c8a0", "ambient": "d0c8c0", "ambient_energy": 0.4},
+			{"h": 12.0, "sun": "ffeccc", "sun_energy": 1.2, "sky_top": "3f7fc8", "sky_horizon": "b8d8e8", "ambient": "c2d2e2", "ambient_energy": 0.4},
+			{"h": 18.0, "sun": "ffd9a6", "sun_energy": 1.05, "sky_top": "4676b4", "sky_horizon": "e0c8a0", "ambient": "d0c8c0", "ambient_energy": 0.4},
 			{"h": 20.0, "sun": "ff8a50", "sun_energy": 0.45, "sky_top": "34407a", "sky_horizon": "f08a5a", "ambient": "c09080", "ambient_energy": 0.48},
 			{"h": 20.5, "sun": "8a9ccc", "sun_energy": 0.3, "sky_top": "1c2850", "sky_horizon": "4a4870", "ambient": "7a84b0", "ambient_energy": 0.55},
 			{"h": 21.5, "sun": "8a9ccc", "sun_energy": 0.32, "sky_top": "0c1733", "sky_horizon": "26375a", "ambient": "7080b0", "ambient_energy": 0.55}
 		]
 	},
-	"_biomes": "Per biome: fog colour and density (exponential fog), dense grass around the player (grass = clumps per 100 m2, 0 = none) and its colour.",
-	"biomes": {
-		"glade": {"fog": "c8dce4", "fog_density": 0.0018, "grass": 55, "grass_color": "7cab48"},
-		"forest": {"fog": "8fa88c", "fog_density": 0.0033, "grass": 40, "grass_color": "568a3a"},
-		"highlands": {"fog": "c8c8bc", "fog_density": 0.0021, "grass": 35, "grass_color": "8a8a52"},
-		"snow": {"fog": "e4ecf4", "fog_density": 0.0036, "grass": 0, "grass_color": "c0c8d0"},
-		"swamp": {"fog": "7f8c6c", "fog_density": 0.006, "grass": 45, "grass_color": "62723c"},
-		"desert": {"fog": "e8d4a8", "fog_density": 0.0018, "grass": 0, "grass_color": "b09a5a"}
+	"_light": "World light and post-process (G3, WorldLighting). Fog is depth fog: it starts at fog_start x the camera's distance (the player stays clear) and grows with fog_curve. tonemap: linear|reinhard|filmic|aces|agx, exposure, white. grade: default look of every biome (BiomeLook keys; a biome overrides them): saturation, contrast, brightness (Environment adjustments), gamma (> 1 darkens middle tones), shadow_tint + shadow_mix (dark tones lifted towards a colour), light_tint + light_mix (bright tones tinted), mist_height + mist_density (low height fog above the player's ground), shafts (sun shafts 0..1). quality: per graphics setting, shadows, shadow_distance (m), shadow_splits (1, 2, 4), shadow_size (atlas px), soft_shadows (filter 0-5), shadow_blur, ssao, shafts (most at once). ssao: radius, intensity, power, light_affect. shafts: width, length (m), radius around the part of the ground in view, min_distance from the player, min_elevation (deg), brightness, life_min/max (s).",
+	"light": {
+		"tonemap": "filmic",
+		"exposure": 1.0,
+		"white": 1.0,
+		"fog_sky_affect": 0.4,
+		"fog_sun_scatter": 0.15,
+		"fog_aerial_perspective": 0.0,
+		"fog_start": 0.85,
+		"fog_curve": 1.6,
+		"grade": {"saturation": 1.0, "contrast": 1.06, "brightness": 1.0, "gamma": 1.25, "shadow_tint": "2a3a54", "shadow_mix": 0.18, "light_tint": "ffd8a0", "light_mix": 0.3},
+		"quality": {
+			"low": {"shadows": false, "shadow_distance": 40, "shadow_splits": 1, "shadow_size": 1024, "soft_shadows": 0, "shadow_blur": 1.0, "ssao": false, "shafts": 0},
+			"medium": {"shadows": true, "shadow_distance": 50, "shadow_splits": 2, "shadow_size": 2048, "soft_shadows": 1, "shadow_blur": 1.5, "ssao": false, "shafts": 5},
+			"high": {"shadows": true, "shadow_distance": 70, "shadow_splits": 4, "shadow_size": 4096, "soft_shadows": 3, "shadow_blur": 1.5, "ssao": true, "shafts": 9}
+		},
+		"ssao": {"radius": 1.2, "intensity": 1.6, "power": 1.5, "light_affect": 0.15},
+		"shafts": {"width": 3.0, "length": 9.0, "radius": 14.0, "min_distance": 4.0, "min_elevation": 55, "brightness": 0.42, "life_min": 10, "life_max": 22}
 	},
-	"_zones": "Climate of the danger zones on top of the biome: fog tint and density factor, light factor.",
+	"_biomes": "Per biome: fog colour, fog_max (strongest share of fog in the depth, 0..1) and fog_depth (metres behind the player where it is reached), dense grass around the player (grass = clumps per 100 m2, 0 = none) and its colour; light and colour grading keys of \"light\" \"grade\" override the default look (G3).",
+	"biomes": {
+		"glade": {"fog": "c8dce4", "fog_max": 0.35, "fog_depth": 30, "shafts": 0.3, "grass": 55, "grass_color": "7cab48",
+			"gamma": 1.4, "saturation": 0.85, "shadow_tint": "1e3a46", "shadow_mix": 0.2, "light_tint": "ffc878", "light_mix": 0.4},
+		"forest": {"fog": "8fa88c", "fog_max": 0.5, "fog_depth": 24, "mist_height": 0.6, "mist_density": 0.12, "shafts": 1.0, "grass": 40, "grass_color": "568a3a",
+			"gamma": 1.35, "saturation": 0.9, "contrast": 1.1, "shadow_tint": "1a3a34", "shadow_mix": 0.22, "light_tint": "ffd090", "light_mix": 0.35},
+		"highlands": {"fog": "c8c8bc", "fog_max": 0.38, "fog_depth": 30, "shafts": 0.15, "grass": 35, "grass_color": "8a8a52",
+			"gamma": 1.4, "saturation": 1.12, "contrast": 1.12, "shadow_tint": "3a3a5a", "shadow_mix": 0.2, "light_tint": "ffc890", "light_mix": 0.3},
+		"snow": {"fog": "e4ecf4", "fog_max": 0.5, "fog_depth": 26, "grass": 0, "grass_color": "c0c8d0",
+			"gamma": 1.15, "contrast": 1.1, "shadow_tint": "2a5aa8", "shadow_mix": 0.4, "light_tint": "fff4ea", "light_mix": 0.08},
+		"swamp": {"fog": "7f8c6c", "fog_max": 0.6, "fog_depth": 20, "mist_height": 0.9, "mist_density": 0.3, "shafts": 0.8, "grass": 45, "grass_color": "62723c",
+			"gamma": 1.3, "saturation": 0.85, "contrast": 1.05, "shadow_tint": "1e3c3a", "shadow_mix": 0.25, "light_tint": "e8e8b0", "light_mix": 0.25},
+		"desert": {"fog": "e8d4a8", "fog_max": 0.4, "fog_depth": 30, "grass": 0, "grass_color": "b09a5a",
+			"gamma": 1.3, "saturation": 1.25, "shadow_tint": "5a3a40", "shadow_mix": 0.2, "light_tint": "ffb848", "light_mix": 0.55}
+	},
+	"_zones": "Climate of the danger zones on top of the biome: fog tint, fog strength factor, light factor, colour saturation factor.",
 	"zones": {
-		"red": {"fog": "b07a6a", "fog_mix": 0.25, "fog_mult": 1.2, "light_mult": 0.95},
-		"black": {"fog": "4a3448", "fog_mix": 0.6, "fog_mult": 1.9, "light_mult": 0.78}
+		"red": {"fog": "b07a6a", "fog_mix": 0.25, "fog_mult": 1.2, "light_mult": 0.95, "saturation_mult": 0.95},
+		"black": {"fog": "4a3448", "fog_mix": 0.6, "fog_mult": 1.9, "light_mult": 0.78, "saturation_mult": 0.8}
 	},
 	"grass": {"radius": 30.0, "chunk": 10.0, "chunks_per_frame": 2, "wind": 0.12},
 	"wind": {"bush": 0.04, "oak_crown": 0.07, "fern": 0.08, "reed": 0.16, "flower": 0.05, "snow_pine": 0.03, "grass": 0.12},

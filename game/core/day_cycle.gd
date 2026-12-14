@@ -7,6 +7,8 @@ var cycle_minutes: float = 40.0
 var start_hour: float = 9.0
 var dawn: float = 5.0
 var dusk: float = 20.5
+## Sun height in degrees at dawn/dusk (x) and at midday (y).
+var sun_elevation := Vector2(12.0, 62.0)
 ## Keys sorted by hour: {h: float, <name>: Color | float}.
 var keys: Array[Dictionary] = []
 
@@ -17,6 +19,8 @@ static func from_dict(d: Dictionary) -> DayCycle:
 	c.start_hour = float(d.get("start_hour", 9.0))
 	c.dawn = float(d.get("dawn", 5.0))
 	c.dusk = float(d.get("dusk", 20.5))
+	var el: Array = d.get("sun_elevation", [12.0, 62.0])
+	c.sun_elevation = Vector2(float(el[0]), float(el[1]))
 	for k: Dictionary in d.get("keys", []):
 		var key := {}
 		for name: String in k:
@@ -65,7 +69,7 @@ func value(name: String, hour: float) -> Variant:
 func light_angles(hour: float) -> Vector2:
 	if not is_night(hour):
 		var p := (hour - dawn) / (dusk - dawn) # 0..1 over the day
-		return Vector2(lerpf(12.0, 62.0, sin(p * PI)), lerpf(-110.0, 110.0, p))
+		return Vector2(lerpf(sun_elevation.x, sun_elevation.y, sin(p * PI)), lerpf(-110.0, 110.0, p))
 	var night_len := 24.0 - dusk + dawn
 	var q := fposmod(hour - dusk, 24.0) / night_len
 	return Vector2(lerpf(30.0, 50.0, sin(q * PI)), lerpf(-60.0, 60.0, q))

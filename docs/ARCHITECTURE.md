@@ -191,12 +191,24 @@ torbie, specjalizacje w oknie umiejętności, naprawa w zbrojowni, PK w menu pau
   Wytwarzanie gracza to `WorldState.craft_job` (`start_craft` / `cancel_craft`, partia w `update`, sygnały
   `crafted` / `craft_stopped`); `CraftingPanel` tylko o nie prosi i pokazuje postęp.
 
-## Wygląd świata (G1)
+## Wygląd świata (G1, G3)
 
-- `data/visuals.json`: pora dnia (klucze kolorów), mgła i trawa per biom, klimat stref, wiatr. Ładowane do `GameData.visuals`.
+- `data/visuals.json`: pora dnia (klucze kolorów, wysokość słońca), światło i postprocess (`light`), mgła, korekcja kolorów i trawa per biom, klimat stref, wiatr. Ładowane do `GameData.visuals`.
 - `core/DayCycle` (czysty, testowany): godzina z `GameClock.sim_time`, interpolacja kluczy, kąty słońca i księżyca.
-- `world/environment/WorldLighting`: `WorldEnvironment` (ProceduralSky, mgła wykładnicza), słońce/księżyc;
-  co 0,5 s czyta biom i strefę pod graczem, płynnie zmienia mgłę i światło.
+- `world/environment/WorldLighting`: `WorldEnvironment` (ProceduralSky, tonemapping, mgła w głębi, korekcja kolorów, SSAO),
+  słońce/księżyc; co 0,5 s czyta biom i strefę pod graczem i płynnie przechodzi do ich wyglądu (G3).
+  - `core/BiomeLook` (czysty, testowany): wygląd miejsca = `visuals.json` → `light.grade` + klucze biomu + strefa
+    (`with_zone`); `blend` (płynne przejście), `grade_curve` / `grade_image` (krzywa 1D na kanał dla
+    `Environment.adjustment_color_correction`: gamma półtonów, odcień świateł i cieni). Gamma działa tylko w pełnym dniu.
+  - Mgła: tryb depth od `fog_start` × odległość kamery (gracz zostaje czysty) do `fog_depth` m dalej, siła `fog_max`;
+    mgiełka przy ziemi to mgła wysokościowa nad poziomem gracza (`mist_height`, `mist_density`).
+  - Jakość (`Settings.graphics_quality` → `apply_quality`, presety w `light.quality`): cienie (podziały, zasięg, atlas,
+    filtr miękki), SSAO, liczba promieni. Opcja w `SettingsPanel`; telefon startuje na „medium”, PC na „high”.
+  - `world/environment/LightShafts` + `light_shaft.gdshader`: kilka addytywnych quadów (bez tekstur) w polu widzenia,
+    pochylonych wzdłuż słońca i obróconych do kamery; jasność = `shafts` biomu × światło dnia.
+  - AO terenu: `SectorBuilder._bake_ao` (wątek budowania chunka) zapisuje w alfie koloru wierzchołka horyzont
+    w 8 kierunkach (co drugi wierzchołek, reszta interpolowana) i cień kontaktowy wokół brył kolizji, pni i skał;
+    `terrain.gdshader` → `AO` (+ `AO_LIGHT_AFFECT`, żeby było widać z góry), dev `gfx ao` (`ao_strength`).
 - `world/environment/GrassField`: kawałki 10×10 m z `MultiMesh` (kolor per instancja) w promieniu wokół gracza, 2 na klatkę.
 - `EnvTextures`: wspólne tekstury szumu (zwykła i normal map); shadery próbkują je względem `uv_origin`
   (`SectorBuilder.set_uv_origin`, co klatkę z `game_world`), bo duże współrzędne tracą precyzję na telefonach.

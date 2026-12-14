@@ -10,6 +10,7 @@ const UI_SCALE_MIN := 0.75
 const UI_SCALE_MAX := 1.5
 const MINIMAP_SCALE_MIN := 0.7
 const MINIMAP_SCALE_MAX := 1.6
+const GRAPHICS_QUALITIES: PackedStringArray = ["low", "medium", "high"]
 
 ## Camera pitch in degrees below horizon (higher = more top-down).
 var camera_pitch: float = 50.0:
@@ -33,6 +34,11 @@ var joystick_mode: String = "auto":
 var fx_quality: String = "high":
 	set(v):
 		fx_quality = v if v in ["high", "low"] else "high"
+## World graphics (G3): "low" (no shadows, no sun shafts), "medium" (soft shadows,
+## shafts; safe for a mid-range phone) or "high" (sharper, farther shadows, SSAO).
+var graphics_quality: String = "medium":
+	set(v):
+		graphics_quality = v if v in GRAPHICS_QUALITIES else "medium"
 
 
 func to_dict() -> Dictionary:
@@ -43,6 +49,7 @@ func to_dict() -> Dictionary:
 		"language": language,
 		"joystick_mode": joystick_mode,
 		"fx_quality": fx_quality,
+		"graphics_quality": graphics_quality,
 	}
 
 
@@ -53,3 +60,4 @@ func from_dict(d: Dictionary) -> void:
 	language = str(d.get("language", language))
 	joystick_mode = str(d.get("joystick_mode", joystick_mode))
 	fx_quality = str(d.get("fx_quality", fx_quality))
+	graphics_quality = str(d.get("graphics_quality", graphics_quality))

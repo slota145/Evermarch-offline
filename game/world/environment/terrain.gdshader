@@ -15,6 +15,11 @@ uniform float ground_tile = 3.0;
 uniform vec2 uv_origin = vec2(0.0);
 uniform vec3 stone_light : source_color = vec3(0.66, 0.61, 0.52);
 uniform vec3 stone_dark : source_color = vec3(0.42, 0.38, 0.33);
+// Baked ambient occlusion (G3) in the vertex colour's alpha: hollows, feet of walls
+// and contact shade around trunks and rocks. `ao_light` is the share of sunlight it
+// also takes (seen from above, ambient alone would barely show it).
+uniform float ao_strength = 1.0;
+uniform float ao_light = 0.7;
 
 varying highp vec2 rel;
 varying highp float world_y;
@@ -80,6 +85,8 @@ void fragment() {
 		col = mix(col, stone, steep * 0.92);
 	}
 	ALBEDO = col;
+	AO = mix(1.0, COLOR.a, ao_strength);
+	AO_LIGHT_AFFECT = ao_light;
 	ROUGHNESS = 0.95;
 	SPECULAR = 0.12;
 }

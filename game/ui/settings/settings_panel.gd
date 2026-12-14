@@ -10,6 +10,7 @@ var _ui_scale: HSlider
 var _pitch: HSlider
 var _joystick: OptionButton
 var _fx: OptionButton
+var _gfx: OptionButton
 var _ui_scale_value: Label
 var _minimap: HSlider
 var _minimap_value: Label
@@ -63,6 +64,13 @@ func _ready() -> void:
 		Settings.data.fx_quality = ["high", "low"][i]
 		Settings.commit())
 	box.add_child(_row("SETTINGS_FX", _fx))
+	_gfx = OptionButton.new()
+	for q in GameSettings.GRAPHICS_QUALITIES:
+		_gfx.add_item("SETTINGS_GFX_" + q.to_upper())
+	_gfx.item_selected.connect(func(i: int) -> void:
+		Settings.data.graphics_quality = GameSettings.GRAPHICS_QUALITIES[i]
+		Settings.commit())
+	box.add_child(_row("SETTINGS_GFX", _gfx))
 
 	var close := Button.new()
 	close.text = "COMMON_CLOSE"
@@ -111,6 +119,7 @@ func _sync_from_settings() -> void:
 	_pitch_value.text = "%d°" % roundi(d.camera_pitch)
 	_joystick.select(["auto", "on", "off"].find(d.joystick_mode))
 	_fx.select(["high", "low"].find(d.fx_quality))
+	_gfx.select(GameSettings.GRAPHICS_QUALITIES.find(d.graphics_quality))
 
 
 func _on_language(index: int) -> void:
