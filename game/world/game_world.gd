@@ -66,6 +66,7 @@ func _ready() -> void:
 		world.apply_dict(Game.pending_save)
 		Game.pending_save = {}
 		Log.info("World loaded (t=%.0f)" % world.sim_time)
+	StationView.models = world.data.visuals.get("station_models", {}) # before the towns are built
 	for id: StringName in world.data.cities:
 		_rebuild_town(id)
 	if not Game.pending_new_look.is_empty():
@@ -1058,7 +1059,7 @@ func _register_dev_commands() -> void:
 	DevConsole.register("groundtile", _cmd_groundtile, "Size of the ground texture tile in metres (divides 96)", "[1|1.5|2|3|4|6|8|12]")
 	DevConsole.register("speed", _cmd_speed, "Get/set player move speed", "[value]")
 	DevConsole.register("pos", _cmd_pos, "Show player position and camera")
-	DevConsole.register("cam", _cmd_cam, "Set camera distance and yaw (close-ups of the character)", "<distance 4-22> [yaw degrees] [pitch degrees]")
+	DevConsole.register("cam", _cmd_cam, "Set camera distance, yaw and pitch; dx dz: look that many metres beside the player (shots of a building)", "<distance 4-22> [yaw degrees] [pitch degrees] [dx dz]")
 	DevConsole.register("give", _cmd_give, "Add items to the bag", "<item_id|all_tN|tools_tN> [count]")
 	DevConsole.register("items", _cmd_items, "List item ids (optional filter)", "[filter]")
 	DevConsole.register("clearbag", _cmd_clearbag, "Empty the bag")
@@ -1112,6 +1113,7 @@ func _register_dev_commands() -> void:
 	DevConsole.register("potion", _cmd_potion, "Get potions and put them in a quick slot", "<heal|energy|resist|might|swift|cleanse> [tier] [slot 1|2]")
 	DevConsole.register("goto", _cmd_goto, "Teleport to a building's door in the nearest city", "<station|market|bank|plot id|site>")
 	DevConsole.register("town", _cmd_town, "Nearest city's layout: lots, plots, gates")
+	DevConsole.register("buildings", _cmd_buildings, "Town buildings as painted models or greybox houses; 'model' draws a station with another file of assets/models/buildings (none = greybox); no argument = which stations have a model", "[models|greybox|model <station> <file.glb|none>]")
 	DevConsole.register("contracts", _cmd_contracts, "Contracts: the player's and the offers per city")
 	DevConsole.register("contractsrefresh", _cmd_contracts_refresh, "New offers on every board now")
 	DevConsole.register("contractdone", _cmd_contract_done, "Fill the player's contracts (hunts done, goods put in the bag)")
@@ -1176,6 +1178,9 @@ func _cmd_cam(args: PackedStringArray) -> String:
 		camera_rig.yaw = deg_to_rad(args[1].to_float())
 	if args.size() > 2 and args[2].is_valid_float():
 		camera_rig.pitch_degrees = clampf(args[2].to_float(), 5.0, 85.0)
+	camera_rig.look_offset = Vector3.ZERO
+	if args.size() > 4 and args[3].is_valid_float() and args[4].is_valid_float():
+		camera_rig.look_offset = Vector3(args[3].to_float(), 0.0, args[4].to_float())
 	camera_rig.snap_to_target()
 	return _cmd_pos(PackedStringArray())
 
@@ -1702,6 +1707,26 @@ func _cmd_goto(args: PackedStringArray) -> String:
 			teleport_player(city.center + (lot["door"] as Vector3) + (lot["front"] as Vector3))
 			return "At %s in %s" % [want, city.id]
 	return "Lots: %s" % ", ".join(_lot_names(city))
+
+
+func _cmd_buildings(args: PackedStringArray) -> String:
+	if not args.is_empty():
+		if args[0] == "model" and args.size() >= 3: # until the game is restarted
+			StationView.models = StationView.models.duplicate()
+			if args[2] == "none":
+				StationView.models.erase(args[1])
+			else:
+				StationView.models[args[1]] = {"model": args[2]}
+		elif args[0] in ["models", "greybox"]:
+			StationView.use_models = args[0] == "models"
+		else:
+			return "Usage: buildings [models|greybox|model <station> <file.glb|none>]"
+		for id: StringName in world.data.cities:
+			_rebuild_town(id)
+	var names := PackedStringArray()
+	for id: String in StationView.models:
+		names.append("%s (%s)" % [id, str((StationView.models[id] as Dictionary).get("model", "?"))])
+	return "Buildings: %s. Models: %s" % ["models" if StationView.use_models else "greybox", ", ".join(names) if not names.is_empty() else "none"]
 
 
 func _cmd_town(_args: PackedStringArray) -> String:

@@ -1,0 +1,176 @@
+{
+  "name": "forge",
+  "seed": 7,
+  "_about": "The smithy (station 'armory') from concept-art/referencje/ref_kuznia_a.jpg and _b.jpg. An open timber frame on the west and back sides, stone walls stepping down on the east, a hearth with a tall chimney against the back wall. x = 0, y = 0: the middle of the frame; the front (steps) faces -y.",
+  "dims": {
+    "W": 6.17,
+    "D": 5.86,
+    "post": 0.4,
+    "beam_top": 3.08,
+    "beam_h": 0.34,
+    "over": 0.17,
+    "found_w": 0.57,
+    "found_h": 0.8,
+    "floor": 0.5,
+    "wall_t": 0.44,
+    "west_low": 1.13,
+    "front_low": 1.36,
+    "east_low": 1.45,
+    "east_high": 2.72,
+    "east_flat": 0.83,
+    "stair": 0.28,
+    "gate_x": 0.03,
+    "gate_w": 1.86,
+    "hx": -0.01,
+    "table_d": 1.55,
+    "hood_d": 1.08,
+    "hood_a": 0.86,
+    "hood_top": 1.9,
+    "shaft_a": 0.39,
+    "shaft_foot": 2.85,
+    "shaft_back": 0.32,
+    "chimney_top": 5.87,
+    "butt_a": 0.93,
+    "butt_top": 2.0,
+    "shed_w": 2.12,
+    "shed_y0": -0.5,
+    "shed_y1": 0.53,
+    "shed_eave": "=beam_top+0.08",
+    "shed_ridge": "=beam_top+0.64",
+    "xw": "=-W/2+post/2",
+    "xe": "=W/2-post/2",
+    "yb": "=D/2-post/2",
+    "yf": "=-D/2+post/2",
+    "zb": "=beam_top-beam_h",
+    "wall_in": "=D/2-0.35",
+    "wall_out": "=D/2-0.05"
+  },
+  "fit": {"massing": ["W", "D", "beam_top", "over", "chimney_top", "shaft_a", "shaft_back", "hx"], "structure": ["west_low", "front_low", "east_low", "east_high", "east_flat", "stair"]},
+  "palette": {},
+  "parts": [
+    {"kind": "platform", "rect": ["=-W/2+0.25", "=-D/2+0.25", "=W/2-0.25", "=D/2-0.3"], "z": "=floor", "cell": 0.42, "edge": {"s": ["=gate_x-gate_w/2", "=gate_x+gate_w/2"]}},
+    {"kind": "post", "at": ["=xw", "=yb"], "size": "=post", "top": "=beam_top+0.02", "found": ["=found_w", "=found_h"]},
+    {"kind": "post", "at": ["=xe", "=yb"], "size": "=post", "top": "=beam_top+0.02", "found": ["=found_w", "=found_h"]},
+    {"kind": "post", "at": ["=xw", 0.0], "size": "=post", "top": "=beam_top+0.02", "found": ["=found_w-0.04", "=found_h"]},
+    {"kind": "post", "at": ["=xw", "=yf"], "size": "=post", "top": "=beam_top+0.02", "found": ["=found_w", "=found_h"]},
+    {"kind": "beam", "a": ["=xw", "=yb", "=beam_top"], "b": ["=xe", "=yb", "=beam_top"], "section": [0.34, "=beam_h"], "over": "=over+post/2"},
+    {"kind": "beam", "a": ["=xw", "=yb", "=beam_top"], "b": ["=xw", "=yf", "=beam_top"], "section": [0.34, "=beam_h"], "over": "=over+post/2", "straps": ["=D/2-post/2+0.42"], "chains": [["=D/2-post/2+0.98", 0.6], ["=D/2-post/2+1.8", 0.6]]},
+    {"kind": "beam", "a": ["=xe", "=yb", "=beam_top"], "b": ["=xe", "=yb-0.85", "=beam_top"], "section": [0.34, "=beam_h"], "over": ["=over+post/2", 0.0]},
+    {"kind": "beam", "a": ["=xw", "=yf", "=beam_top"], "b": ["=xw+0.36", "=yf", "=beam_top"], "section": [0.34, "=beam_h"], "over": ["=over+post/2", 0.0]},
+    {"kind": "brace", "post": ["=xw", "=yb-post/2", 2.07], "beam": ["=xw", "=yb-post/2-0.7", "=zb"]},
+    {"kind": "brace", "post": ["=xw", "=post/2", 2.07], "beam": ["=xw", "=post/2+0.7", "=zb"]},
+    {"kind": "brace", "post": ["=xw", "=-post/2", 2.07], "beam": ["=xw", "=-post/2-0.7", "=zb"]},
+    {"kind": "brace", "post": ["=xw", "=yf+post/2", 2.07], "beam": ["=xw", "=yf+post/2+0.7", "=zb"]},
+    {"kind": "brace", "post": ["=xw+post/2", "=yb", 2.12], "beam": ["=xw+post/2+0.72", "=yb", "=zb"], "thick": 0.34, "depth": 0.2},
+    {"kind": "brace", "post": ["=xe-post/2", "=yb", 2.12], "beam": ["=xe-post/2-0.72", "=yb", "=zb"], "thick": 0.34, "depth": 0.2},
+    {"kind": "wall", "_what": "back wall: plaster between the posts", "path": [["=xw+post/2-0.02", "=yb"], ["=xe-post/2+0.02", "=yb"]], "thick": 0.3, "top": "=zb+0.02", "cap": 0.0, "plaster": {"left": 1.2, "right": "=floor+0.5"}, "foot": {"right": "=floor"}, "ends": "none"},
+    {"kind": "wall", "_what": "low west wall under the beam, rising to the front post", "stones": {"course": [0.31, 0.4], "length": [0.45, 0.8], "cap": [0.42, 0.7]}, "path": [["=xw+0.02", "=yb-post/2-0.03"], ["=xw+0.02", "=yf+post/2+0.03"]], "thick": "=wall_t-0.02", "top": [[0, "=west_low"], [-1.14, "=west_low+0.25"], [-0.76, "=west_low+0.47"], [-0.38, "=west_low+0.70"]], "cap": 0.3, "foot": {"left": "=floor"}, "ends": "none"},
+    {"kind": "wall", "_what": "front wall, left of the gate", "stones": {"course": [0.31, 0.4], "length": [0.45, 0.8], "cap": [0.42, 0.7]}, "path": [["=xw+post/2+0.02", "=-D/2+0.24"], ["=gate_x-gate_w/2-0.5", "=-D/2+0.24"]], "thick": "=wall_t+0.02", "top": [[0, "=front_low+0.44"], [0.42, "=front_low+0.2"], [0.84, "=front_low"]], "cap": 0.3, "foot": {"left": "=floor"}, "ends": "none"},
+    {"kind": "pillar", "at": ["=gate_x-gate_w/2-0.26", "=-D/2+0.2"], "size": [0.52, 0.56], "top": "=front_low+0.38", "blocks": 3},
+    {"kind": "pillar", "at": ["=gate_x+gate_w/2+0.26", "=-D/2+0.2"], "size": [0.52, 0.56], "top": "=front_low+0.44", "blocks": 3},
+    {"kind": "wall", "_what": "front wall right of the gate, the round corner and the east wall stepping up to the back post", "stones": {"course": [0.31, 0.4], "length": [0.45, 0.8], "cap": [0.42, 0.7]}, "path": [["=gate_x+gate_w/2+0.5", "=-D/2+0.24"], ["=W/2-0.24", "=-D/2+0.24"], ["=W/2-0.24", "=yb-post/2-0.02"]], "round": 0.85, "thick": "=wall_t+0.02", "top": [[0, "=east_low"], ["=-east_flat-4*stair", "=east_low+(east_high-east_low)*0.2"], ["=-east_flat-3*stair", "=east_low+(east_high-east_low)*0.4"], ["=-east_flat-2*stair", "=east_low+(east_high-east_low)*0.6"], ["=-east_flat-stair", "=east_low+(east_high-east_low)*0.8"], ["=-east_flat", "=east_high"]], "cap": 0.3, "plaster": {"left": "=floor+0.8", "right": 1.3}, "foot": {"left": "=floor"}, "ends": "none"},
+    {"kind": "steps", "x": ["=gate_x-1.0", "=gate_x+1.0"], "back": "=-D/2+0.02", "treads": 2, "rise": "=floor/3", "run": 0.28, "widen": 0.13},
+    {"kind": "hearth", "x": "=hx", "wall": "=wall_in", "outer": "=wall_out", "floor": "=floor", "table": [0.94, "=table_d", 0.76], "body": ["=hood_a", "=hood_d", "=hood_top"], "arch": [1.1, "=floor+0.76+0.8"], "ring": 0.22, "niche": [0.62, 0.34], "shaft": ["=shaft_a", "=shaft_a-0.045", "=shaft_foot", "=chimney_top-0.30", "=D/2-shaft_back", "=D/2-shaft_back-2*shaft_a"], "cap": ["=shaft_a+0.03", 0.3], "buttress": ["=butt_a", 0.12, "=butt_top"], "plinth": ["=butt_a+0.14", 0.22, 0.38]},
+    {"kind": "shed", "rect": ["=-W/2-shed_w+0.2", "=shed_y0", "=-W/2+0.28", "=shed_y1"], "eave": "=shed_eave", "ridge": "=shed_ridge", "high": "n", "posts": [["=-W/2-shed_w+0.34", "=shed_y0+0.12"], ["=-W/2-shed_w+0.34", "=shed_y1-0.1"], ["=-W/2-0.36", "=shed_y0+0.12"], ["=-W/2-0.36", "=shed_y1-0.1"]], "braces": [["=-W/2-shed_w+0.34", "=shed_y0+0.12", "=-W/2", "=shed_y0+0.12"], ["=-W/2-0.36", "=shed_y0+0.12", "=-W/2-shed_w", "=shed_y0+0.12"]], "tile": [0.2, 0.28], "rows": 5},
+    {"kind": "anvil", "at": [0.45, -1.35, "=floor"], "yaw": 0, "scale": 1.2, "size": 1.0, "stump": [0.37, 0.36]},
+    {"kind": "trough", "at": [1.95, -0.15, "=floor"], "size": [0.86, 1.6, 0.56]},
+    {"kind": "bucket", "_what": "a pail of water by the trough", "at": [1.85, 0.98, "=floor"], "size": [0.15, 0.25], "tools": 0, "fill": "water"},
+    {"kind": "bellows", "at": [-1.5, "=wall_in-0.9", "=floor"], "yaw": 0, "size": [1.2, 0.8], "height": 0.6},
+    {"kind": "bellows", "at": [1.5, "=wall_in-0.9", "=floor"], "yaw": 180, "size": [1.2, 0.8], "height": 0.6},
+    {"kind": "ingots", "at": [-2.1, 0.15, "=floor"], "layers": 4, "rows": 2},
+    {"kind": "sword_rack", "at": [-2.3, -1.3, "=floor"], "yaw": -90, "size": [1.6, 0.95], "count": 4},
+    {"kind": "bucket", "at": [-1.35, -2.1, "=floor"], "size": [0.24, 0.42], "tools": 3},
+    {"kind": "tool_rack", "at": [1.9, -1.72, "=floor"], "yaw": -131.5, "size": [1.25, 0.85], "tools": ["axe", "hammer", "pick", "axe"]},
+    {"kind": "tongs_board", "at": [1.65, "=wall_in", 2.1], "size": 1.0, "count": 3},
+    {"kind": "hook_rod", "at": [-1.75, "=wall_in", 2.15], "size": 1.3},
+    {"kind": "ring", "at": ["=xw+post/2", 0.0, 2.2], "yaw": 90, "size": 0.16},
+    {"kind": "leaning_tools", "at": ["=W/2", -0.25, 0.0], "yaw": 90, "tools": ["hammer", "axe", "pick"], "size": 1.15},
+    {"kind": "brazier", "at": ["=xw", 1.35, 1.78], "hang": "=zb-1.78", "size": 0.3},
+    {"kind": "basket", "at": ["=xw+0.02", 2.05, "=west_low"], "size": [0.24, 0.36], "fill": "ore"}
+  ],
+  "anchors": {
+    "door": ["=gate_x", "=-D/2-1.3", 0.0],
+    "sign": [0.0, -0.6, 4.3],
+    "fire": ["=hx", "=wall_in-hood_d-0.25", "=floor+1.35"],
+    "smoke": ["=hx", "=D/2-shaft_back-shaft_a", "=chimney_top+0.1"]
+  },
+  "solids": [
+    ["=-W/2", "=-D/2", "=W/2", "=D/2+0.2", 3.1],
+    ["=gate_x-1.3", "=-D/2-0.56", "=gate_x+1.3", "=-D/2", 0.4]
+  ],
+  "reference": {
+    "sheets": "concept-art/referencje",
+    "views": [
+      {
+        "name": "west",
+        "sheet": "ref_kuznia_a.jpg",
+        "part": 2,
+        "kind": "west"
+      },
+      {
+        "name": "back",
+        "sheet": "ref_kuznia_b.jpg",
+        "part": 0,
+        "kind": "back",
+        "ignore": [
+          [
+            [
+              "=-W/2-shed_w-0.1",
+              "=shed_y0-0.2",
+              0.0
+            ],
+            [
+              "=-W/2-0.06",
+              "=shed_y1+0.2",
+              4.2
+            ]
+          ]
+        ],
+        "_ignore": "the sheet draws the lean-to against the back wall; the model follows the main view and the concept (a roof on posts west of the frame)"
+      },
+      {
+        "name": "east",
+        "sheet": "ref_kuznia_b.jpg",
+        "part": 1,
+        "kind": "east"
+      },
+      {
+        "name": "top",
+        "sheet": "ref_kuznia_b.jpg",
+        "part": 2,
+        "kind": "top",
+        "ignore": [
+          [
+            [
+              "=-W/2-shed_w-0.1",
+              "=shed_y0-0.3",
+              0.0
+            ],
+            [
+              "=-W/2-0.02",
+              "=D/2+0.4",
+              4.2
+            ]
+          ]
+        ],
+        "_ignore": "the sheet's lean-to lies along the west beam in the back bay; the model follows the main view"
+      },
+      {
+        "name": "main",
+        "sheet": "ref_kuznia_a.jpg",
+        "part": 0,
+        "kind": "game",
+        "turn": -45,
+        "judge": true
+      },
+      {
+        "name": "behind",
+        "sheet": "ref_kuznia_b.jpg",
+        "part": 3,
+        "kind": "game",
+        "turn": 135,
+        "judge": true
+      }
+    ]
+  }
+}

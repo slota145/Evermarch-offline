@@ -100,9 +100,57 @@ Po zmianie `.glb` uruchom `godot --headless --path game --import`.
 | `game/assets/nature/details/Amphora_1-2.glb` (`gen_biome_details.py`, detal pustyni, referencja `concept-art/referencje/ref_detale_pustynia.jpg`, podgląd `concept-art/models/detale_pustynia_arkusz.png`) | rozbita gliniana amfora w piasku | ~250 |
 | `game/assets/nature/details/Hoodoo_1-2.glb` (`gen_biome_details.py`, detal pustyni, referencja `concept-art/referencje/ref_detale_pustynia.jpg`, podgląd `concept-art/models/detale_pustynia_arkusz.png`) | pasiasta skała z szyjką i czapą | ~580 |
 | `game/assets/nature/rocks_big/<Boulder,Cluster,Crag,Ledge,Ridge>[_Moss,_Snow,_Sand]_1-2.glb` (`gen_big_rocks.py`, referencja `concept-art/referencje/ref_duze_skaly.jpg`, podgląd `concept-art/models/duze_skaly_arkusz.png`; sylwetkę sprawdza `fit_silhouette.py`) | duże formacje skalne: głaz, skupisko, iglica, półka, grzbiet; szare, omszałe, ośnieżone, piaskowiec | ~400–1200 |
+| `game/assets/models/buildings/forge.glb` (`gen_buildings.py -- forge`, plan `tools/models/buildings/forge.json`, referencje `concept-art/referencje/ref_kuznia_a.jpg` i `_b.jpg`, arkusz `concept-art/models/kuznia_arkusz.jpg`, w grze `kuznia_w_grze.jpg`; D-400) | Kuźnia (stacja `armory`): siatka `Forge` (materiały `Painted` i `Glow`), puste węzły `Anchor_door/sign/fire/smoke`, `Solid_0-1`. Opis narzędzia niżej: „Budynki miast” | ~12 630 |
 
 Konwencje: płaskie cieniowanie, kolory w kolorach wierzchołków (atrybut `Col`, bez UV i tekstur),
 jeden materiał na obiekt (`Rock` / `Ore`) – w grze materiały i tak podmienia kod.
+
+## Budynki miast (`gen_buildings.py`, D-394, D-395, D-400)
+
+Budynek = plan (`tools/models/buildings/<nazwa>.json`) + zestaw części → jeden `.glb` w `game/assets/models/buildings/`.
+Arkusze referencyjne służą do **pomiaru** (prompty: `concept-art/prompty_referencji.md`, rozdz. 4k): rzuty proste na
+magentowym tle, przy każdym szary manekin 1,8 m, osobno widoki z kamery gry.
+
+| Plik | Co robi |
+|---|---|
+| `building_ref.py` | skaner arkusza: wycina rzuty, bierze skalę z manekina, obrysy w metrach, kładzie model na rysunek |
+| `building_kit.py` | zestaw: mur z kamieni, belki, tynk, łupek, posadzka, schody, okucia; `PALETTE` = barwy arkusza; ton na ścianę, cień na rogach, AO z promieni |
+| `building_parts.py`, `building_props.py` | części budynku (ściany, słupy, belki, zastrzały, palenisko, wiata, schody) i wyposażenie (kowadło, koryto, miechy, stojaki, sztaby) |
+| `gen_buildings.py` | plan → `.glb`: siatka, `Anchor_*` (drzwi, szyld, ogień, dym), `Solid_*` (pudła kolizji) |
+| `building_check.py` | sędzia: model na rysunkach, liczby i nakładki; dopasowanie wymiarów planu |
+| `building_colours.py`, `.sh`, `.json` | tablica barw: barwy arkusza przeliczone na kolory, które światło gry pokaże tak samo |
+
+Tok pracy nad budynkiem (wszystko `blender -b -P tools/models/<skrypt> -- ...`):
+1. Arkusze od autora: `concept-art/referencje/ref_<nazwa>_a.jpg`, `_b.jpg`. Plan: `dims` (wymiary w metrach; liczba albo
+   `"=wyrażenie"` z wymiarów wyżej), `parts`, `anchors`, `solids`, `reference.views` (który rysunek arkusza jest którym
+   rzutem; widoki z kamery gry mają `"judge": true` i nie biorą udziału w dopasowaniu), `fit` (wymiary, które wolno ruszać).
+2. Bryła i konstrukcja: `building_check.py -- <nazwa> --fit massing`, potem `--fit structure` (poprawia `dims` w planie
+   pod obrysy rzutów; wymiarów, których żaden obrys nie pokazuje, nie da się dopasować).
+3. Powierzchnia i wyposażenie: `building_check.py -- <nazwa> --out <katalog>` pisze `<nazwa>_<rzut>.png`
+   (rysunek | model | różnice: czerwone brakuje, niebieskie za dużo) i tabelę: `fixed` = pokrycie obrysów w skali manekina
+   (próg 0,90), `edge` = odległość konturów w cm. Przydatne: `--pose` (bez szukania ułożenia, sekundy zamiast minuty;
+   `fixed` powtarza wtedy liczbę z ostatniego pełnego przebiegu, więc po zmianie bryły uruchom bez `--pose`),
+   `--views a,b`, `--look obrót,pochylenie[,szerokość,x,y,z]` (model z dowolnej strony: dziury, odwrócone ściany),
+   `--palette` (barwy materiałów czytane z rysunków obok barw modelu; wiarygodne są liczby widoku głównego).
+4. Sprzeczne miejsca arkuszy (generator obrazków nie trzyma spójności między rzutami): pudło `ignore` z opisem `_ignore`
+   w widoku; każdy wymiar ma jeden rzut-wzorzec.
+5. Do gry: `gen_buildings.py -- <nazwa>`, `godot --headless --path game --import`, wpis w `game/data/visuals.json` →
+   `station_models`, zrzuty `tools/probe/shot.sh <katalog> "tpcity dawnhold|goto armory|cam 15 315 40 5.5 0"`
+   (`cam ... dx dz` celuje kamerą obok gracza; w innych miastach układ jest obrócony). Podmiana bez restartu:
+   `buildings model <stacja> <plik.glb|none>`, `buildings greybox|models`.
+
+**Kolory.** `PALETTE` w `building_kit.py` to barwy **arkusza**: sędzia maluje nimi model obok rysunków. Nie stroi się ich po
+wyglądzie w grze. Eksport przelicza każdy namalowany kolor przez `building_colours.json`, a tę tablicę liczy
+`GODOT=<godot> tools/models/building_colours.sh [rundy=4] [godzina=12]`: stawia w grze tablicę barw w miejscu kuźni, robi
+zrzut na rendererze telefonu, czyta go i poprawia kolory, aż ekran pokazuje cel (zwykle 2–3 rundy). Cel to barwa arkusza
+× 1,1 na ścianie w pełnym słońcu. Uruchom **po każdej zmianie światła, tonemappingu lub korekcji kolorów** oraz po dodaniu
+materiału do `PALETTE`, potem wyeksportuj budynki od nowa. `gen_buildings.py --sheet-colours` zostawia barwy arkusza
+(podgląd poza grą).
+
+**Budżet.** Budynek ważny (kuźnia, rynek) do ok. 13 tys. trójkątów, zwykły dom do ok. 6 tys. Kuźnia ma 12,6 tys.; w grze
+to +12,6 tys. trójkątów na klatkę na jakości niskiej, +25 tys. na średniej i +38–50 tys. na wysokiej (przebiegi cieni).
+Wersji dalekiej i lekkiej bryły do cieni generator jeszcze nie robi (następny krok, ROADMAP G3 p. 2); automatyczne LOD-y
+Godota nie upraszczają muru z osobnych kamieni.
 
 ## Eksperyment: postać modułowa (poza grą)
 

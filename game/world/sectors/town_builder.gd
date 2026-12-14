@@ -1,7 +1,8 @@
 class_name TownBuilder
 extends RefCounted
-## Greybox city from its layout (data/town_layouts.json): walls with gates and
-## towers, paved streets and plaza, station buildings and empty plots.
+## A city from its layout (data/town_layouts.json): greybox walls with gates and
+## towers, paved streets and plaza, station buildings (painted models where a station
+## has one, greybox houses otherwise) and empty plots.
 ## The ground under it is the (flattened) terrain.
 
 const COLOR_WALL := Color("77736b")
@@ -44,7 +45,7 @@ static func build(parent: Node3D, city: CityDef, growth: CityGrowth = null) -> N
 		var world_rect := Rect2(r.position + Vector2(city.center.x, city.center.z), r.size)
 		var door := city.center + (lot["door"] as Vector3)
 		if lot["station"] != &"":
-			_add_station(root, lot["station"], door, world_rect, int(lot.get("level", 1)))
+			_add_station(root, lot["station"], door, world_rect, int(lot.get("level", 1)), lot["front"])
 			if bool(lot.get("upgrading", false)):
 				_add_scaffold(root, world_rect, float(STATION_HEIGHT.get(lot["station"], 4.5)))
 		elif growth and lot.has("project"):
@@ -115,12 +116,14 @@ static func _build_paving(root: Node3D, city: CityDef) -> void:
 const ROMAN := ["", "I", "II", "III", "IV", "V"]
 
 
-static func _add_station(root: Node3D, id: StringName, door: Vector3, rect: Rect2, level: int = 1) -> void:
+## `front`: the way the lot's door looks; with it a station that has a painted model
+## (data/visuals.json "station_models") is drawn with it instead of a greybox house.
+static func _add_station(root: Node3D, id: StringName, door: Vector3, rect: Rect2, level: int = 1, front: Vector3 = Vector3.ZERO) -> void:
 	var view := StationView.new()
 	var sign_text := ""
 	if level > 1:
 		sign_text = "%s %s" % [TranslationServer.translate("STATION_" + String(id).to_upper()), ROMAN[clampi(level, 0, 5)]]
-	view.setup(id, door, STATION_COLORS.get(id, Color.GRAY), rect, float(STATION_HEIGHT.get(id, 4.5)), true, sign_text)
+	view.setup(id, door, STATION_COLORS.get(id, Color.GRAY), rect, float(STATION_HEIGHT.get(id, 4.5)), true, sign_text, front)
 	root.add_child(view)
 
 

@@ -10,6 +10,10 @@ const QUALITIES: PackedStringArray = ["low", "medium", "high"]
 const TONEMAPS := {"linear": Environment.TONE_MAPPER_LINEAR, "reinhard": Environment.TONE_MAPPER_REINHARDT,
 	"filmic": Environment.TONE_MAPPER_FILMIC, "aces": Environment.TONE_MAPPER_ACES, "agx": Environment.TONE_MAPPER_AGX}
 
+## How much of the day's light there is now, 0 (night) .. 1 (full day): fires and lamps of the world
+## burn brighter as it falls (StationView).
+static var daylight: float = 1.0
+
 var world: WorldState
 var focus: Node3D
 var cycle: DayCycle
@@ -169,7 +173,7 @@ func _apply(delta: float) -> void:
 	env.ambient_light_color = (cycle.value("ambient", h) as Color)
 	env.ambient_light_energy = float(cycle.value("ambient_energy", h)) * light_mult
 	# Fog: biome colour lit by the time of day (darker and bluer at night).
-	var daylight := clampf(sun_energy / 1.15, 0.0, 1.0)
+	daylight = clampf(sun_energy / 1.15, 0.0, 1.0)
 	env.fog_light_color = _look.get_c("fog") * horizon.lerp(Color.WHITE, 0.35) * lerpf(0.45, 1.0, daylight) * light_mult
 	env.fog_density = _look.get_f("fog_max")
 	var cam := get_viewport().get_camera_3d()
