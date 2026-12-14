@@ -83,6 +83,9 @@
   D-376: grupy `adventure` (poszukiwacze przygód): komplet `kit` (broń, hełm, napierśnik, buty, mikstury) w `tools`,
   zużycie `slot_wear`, monety wg `_adventure_income` (koszt zużycia kompletu × `adventure_income_ratio`), zakupy
   `_buy_gear` (najtańsze oferty względem bazy, reszta jako zlecenie kupna). Nie liczą się do popytu miasta ani zmian zawodu.
+- Miasto startowe (D-384): `CityDef.start_info` (z `cities.json` → `start`) czyta kreator (`CharacterScreen._city_picker`);
+  wybór idzie w `look["city"]` do `WorldState.create_character`, które zapisuje `PlayerCharacter.home` i stawia postać
+  w `start_position(city)` (`market_spot`: 6 m przed wejściem na rynek; w `start_city` klasyczny `SPAWN`).
 - Odpływ srebra (D-379), w `CityMarket`: `station_fee_for(recipe, n)` / `charge_station(wallet, recipe, n)` (opłata
   warsztatu, `market.station_fee`; płacą `WorldState._update_craft`, `AgentPopulation._finish_craft`,
   `VirtualPopulation._craft`), `burn(silver)` liczy srebro znikające z gry w `totals["burned"]`; część podatku

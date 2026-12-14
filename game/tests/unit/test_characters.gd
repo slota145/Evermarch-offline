@@ -204,3 +204,35 @@ func test_portrait_defaults_and_clamps() -> void:
 	ch.apply_look({"portrait": 4})
 	copy.load_dict(JSON.parse_string(JSON.stringify(ch.to_dict())))
 	assert_eq(copy.portrait, 4)
+
+
+## D-384: the creator picks the starting city.
+func test_new_character_starts_in_the_chosen_city() -> void:
+	var w := WorldState.create_new(gd, 1, {"name": "A"})
+	w.population.enabled = false
+	assert_eq(w.active_character().home, w.home_city(), "default: the start city")
+	assert_eq(w.player_position, WorldState.SPAWN)
+	var ch := w.create_character({"name": "B", "city": "frostpeak"}, w.sim_time)
+	assert_eq(ch.home, &"frostpeak")
+	assert_eq(w.city_at(ch.position), &"frostpeak", "inside Frostpeak's walls")
+	w.switch_to(ch.id, w.sim_time)
+	assert_eq(w.nearest_city(w.player_position), &"frostpeak")
+	var odd := w.create_character({"name": "C", "city": "atlantis"}, w.sim_time)
+	assert_eq(odd.home, w.home_city(), "unknown city: the start city")
+	# The home city survives a save and shows in the character list.
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(w.to_dict()))
+	var rows := WorldState.summaries_from_save(saved)
+	var homes := rows.map(func(r: Dictionary) -> StringName: return r["home"])
+	assert_true(homes.has(&"frostpeak"))
+	for c: StringName in gd.cities:
+		assert_false(gd.cities[c].start_info.is_empty(), "%s has creator info" % c)
+
+
+## The market square spot (new characters, respawn) is free ground in every city.
+func test_market_spot_is_walkable_in_every_city() -> void:
+	var w := WorldState.create_new(gd, 1, {"name": "A"})
+	for id: StringName in gd.cities:
+		var c: CityDef = gd.cities[id]
+		var p := w.market_spot(c)
+		assert_true(c.is_inside(p), "%s: inside the walls" % id)
+		assert_false(c.nav().is_blocked(p), "%s: not inside a building (%s)" % [id, p])

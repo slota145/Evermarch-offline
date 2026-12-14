@@ -72,6 +72,7 @@ func _ready() -> void:
 	_look["color"] = str(_colors[0])
 	_look["name"] = str(_names[randi() % _names.size()])
 	_look["portrait"] = randi() % PlayerCharacter.PORTRAITS + 1
+	_look["city"] = str(Data.gd.rules.get("start_city", ""))
 	_stage = CharacterStage.new()
 	add_child(_stage)
 	ScreenLayout.layout_changed.connect(func(_p: bool) -> void: _build())
@@ -97,6 +98,16 @@ func _build() -> void:
 		_anchor(left, Vector4(0, 0, 0, 1), Vector4(20, 92, 370, -110))
 	left.add_child(_creator() if _creating else _list(portrait))
 
+	if _creating:
+		var cities := PanelContainer.new()
+		cities.add_theme_stylebox_override("panel", UiSkin.style(&"card_parchment", 18.0, 0.5))
+		_ui.add_child(cities)
+		if portrait:
+			_anchor(cities, Vector4(0, 1, 1, 1), Vector4(20, -440, -20, -190))
+			cities.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		else:
+			_anchor(cities, Vector4(1, 0, 1, 1), Vector4(-390, 92, -20, -110))
+		cities.add_child(_city_picker(portrait))
 	if not _creating and not portrait:
 		var card := PanelContainer.new()
 		card.add_theme_stylebox_override("panel", UiSkin.style(&"card_parchment", 26.0, 0.5))
@@ -301,6 +312,8 @@ func _card(i: int) -> Control:
 		elif r["activity"] != &"rest" and not str(r.get("status", "")).is_empty():
 			what += " · " + str(r["status"])
 	sub.text = ("T%d · " % tier if tier > 0 else "") + what
+	if r.get("home", &"") != &"":
+		sub.text = tr("CITY_" + String(r["home"]).to_upper()) + " · " + sub.text
 	sub.add_theme_font_size_override("font_size", 15)
 	sub.add_theme_color_override("font_color", Color("f3e6c8") if i == _selected else TEXT_DIM)
 	sub.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.03))
@@ -445,6 +458,54 @@ func _creator() -> Control:
 	return v
 
 
+## Where the new character starts (D-384): city buttons and what the city offers.
+func _city_picker(portrait: bool) -> Control:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	var head := Label.new()
+	head.text = "CHAR_START_CITY"
+	head.add_theme_font_size_override("font_size", 22)
+	head.add_theme_color_override("font_color", TEXT_DARK)
+	v.add_child(head)
+	var grid := GridContainer.new()
+	grid.columns = 3 if portrait else 2
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	v.add_child(grid)
+	for id: StringName in GameData.sorted_ids(Data.gd.cities.keys()):
+		var b := Button.new()
+		b.text = "CITY_" + String(id).to_upper()
+		b.custom_minimum_size = Vector2(0, 48)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", 17)
+		b.clip_text = true
+		b.theme_type_variation = &"ButtonGold" if String(id) == str(_look["city"]) else &"ButtonStone"
+		b.pressed.connect(func() -> void:
+			_look["city"] = String(id)
+			_build())
+		grid.add_child(b)
+	var city: CityDef = Data.gd.cities.get(StringName(str(_look["city"])))
+	if city:
+		var info: Dictionary = city.start_info
+		var res := PackedStringArray()
+		for k: Variant in info.get("resources", []):
+			res.append(tr("RES_" + str(k).to_upper()))
+		var l := Label.new()
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.add_theme_font_size_override("font_size", 17)
+		l.add_theme_color_override("font_color", TEXT_DARK)
+		var biome := tr("BIOME_" + str(info.get("biome", "")).to_upper())
+		var mood := tr("CHAR_START_EASY") if int(info.get("difficulty", 1)) <= 1 else tr("CHAR_START_HARDER")
+		var desc := tr("CITY_DESC_" + String(city.id).to_upper())
+		if portrait: # short: the stage needs the room
+			l.add_theme_font_size_override("font_size", 16)
+			l.text = "%s · %s · %s\n%s" % [biome, mood, ", ".join(res), desc]
+		else:
+			l.text = "%s · %s\n%s: %s\n%s" % [biome, mood, tr("CHAR_START_RESOURCES"), ", ".join(res), desc]
+		v.add_child(l)
+	return v
+
+
 func _choice(label_key: String, options: Array, values: Array, key: String) -> Control:
 	var v := VBoxContainer.new()
 	var l := Label.new()
@@ -475,7 +536,7 @@ func _on_main() -> void:
 		if n.is_empty():
 			n = str(_names[0])
 		create_requested.emit({"name": n, "color": Color(str(_look["color"])).to_html(false),
-				"height": _look["height"], "build": _look["build"], "portrait": _look["portrait"]})
+				"height": _look["height"], "build": _look["build"], "portrait": _look["portrait"], "city": _look["city"]})
 	elif not _rows.is_empty():
 		play_requested.emit(_rows[_selected]["id"])
 

@@ -906,3 +906,19 @@ CHAR_LAST_PLAYED,Ostatnio grana,Last played
 CHAR_TOP_TIER,Najlepszy przedmiot: T%d,Best item: T%d
 CHAR_NO_GEAR,Bez ekwipunku,No equipment
 COMMON_BACK,Wróć,Back
+CHAR_START_CITY,Miasto startowe,Starting city
+CHAR_START_EASY,łagodna okolica,gentle surroundings
+CHAR_START_HARDER,trudniejsza okolica,tougher surroundings
+CHAR_START_RESOURCES,W okolicy,Nearby
+RES_LOG,drewno,wood
+RES_STONE,kamień,stone
+RES_ORE,ruda,ore
+RES_FIBER,włókno,fiber
+RES_HERB,zioła,herbs
+RES_HIDE,skóry ze zwierzyny,hides from game
+CITY_DESC_DAWNHOLD,"Polany pełne lnu, zagajniki i stada zwierzyny. Najspokojniejszy start.","Glades full of flax, groves and herds of game. The calmest start."
+CITY_DESC_THORNWOOD,"Gęsty las: najwięcej drewna w świecie, zioła w poszyciu, jelenie i dziki.","Dense forest: the most wood in the world, herbs in the undergrowth, deer and boars."
+CITY_DESC_FROSTPEAK,"Śnieżne góry bogate w rudę i kamień, z ziołami w dolinach. Mało zwierzyny.","Snowy mountains rich in ore and stone, herbs in the valleys. Little game."
+CITY_DESC_STONEWATCH,"Wyżyny skał i żył rudy; na zboczach pasą się jelenie i żubry.","Highlands of rock and ore veins; deer and wisents graze on the slopes."
+CITY_DESC_MIREFEN,"Bagna pełne ziół, z lasem łęgowym i trzciną na włókno. Raj alchemika.","Swamps full of herbs, with wet woods and reeds for fiber. An alchemist's paradise."
+CITY_DESC_SUNREACH,"Pustynia: kamień i ruda w skałach, włókno w oazach, prawie bez drewna.","Desert: stone and ore in the rocks, fiber in the oases, hardly any wood."
