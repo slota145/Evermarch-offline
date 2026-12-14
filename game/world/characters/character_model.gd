@@ -1,6 +1,6 @@
 class_name CharacterModel
 extends Node3D
-## Animated human from assets/characters/player.glb (tools/models/gen_humanoids.py --only player --game):
+## Animated human from assets/characters/player.glb (the hero: tools/models/gen_human.py <out.glb> --game, D-398):
 ## shows the worn armor (Outfit), the tool or weapon in hand, the weapon carried at the belt, and plays one
 ## clip at a time. The model is in metres, painted in vertex colours and faces +Z; this node turns it to
 ## face -Z (Godot forward).
@@ -20,20 +20,20 @@ const TOOL_SOCKET := Basis(Vector3.RIGHT, PI / 2.0)
 ## back or the belt outside it (Outfit.OFFHAND).
 const HAND := &"hand"
 const PLACES := {
-	&"hand": [&"hand_r", Vector3(-0.674, 1.366, -0.008), Vector3(0.0, 0.0, 1.0), Vector3(0.0, 1.0, 0.0)],
-	&"belt_left": [&"root", Vector3(0.2, 0.97, 0.03), Vector3(0.1, -0.85, -0.5), Vector3(1.0, 0.0, 0.0)],
-	&"belt_right": [&"root", Vector3(-0.2, 0.96, -0.03), Vector3(-0.08, -0.97, -0.2), Vector3(-1.0, 0.0, 0.0)],
-	&"left_forearm": [&"arm_lower_l", Vector3(0.5, 1.46, -0.01), Vector3(-1.0, 0.0, 0.0), Vector3(0.0, 1.0, 0.0)],
-	&"left_hand": [&"hand_l", Vector3(0.674, 1.366, -0.008), Vector3(-0.7, 0.3, 0.64), Vector3(0.0, 1.0, 0.0)],
-	&"left_hand_flat": [&"hand_l", Vector3(0.674, 1.366, -0.008), Vector3(0.0, 0.0, 1.0), Vector3(0.0, 1.0, 0.0)],
-	&"back": [&"chest", Vector3(0.0, 1.27, -0.2), Vector3(0.0, 1.0, 0.0), Vector3(0.0, 0.0, -1.0)],
-	&"back_weapon": [&"chest", Vector3(-0.2, 0.98, -0.21), Vector3(0.53, 0.85, 0.0), Vector3(0.0, 0.0, -1.0)],
-	&"back_spear": [&"chest", Vector3(-0.18, 0.8, -0.2), Vector3(0.34, 0.94, 0.0), Vector3(0.0, 0.0, -1.0)],
-	&"back_bow": [&"chest", Vector3(0.0, 1.3, -0.2), Vector3(0.43, 0.9, 0.0), Vector3(0.0, 0.0, -1.0)],
-	&"back_crossbow": [&"chest", Vector3(0.0, 1.12, -0.22), Vector3(0.0, 0.0, -1.0), Vector3(-1.0, 0.0, 0.0)],
-	&"left_hand_bow": [&"hand_l", Vector3(0.674, 1.366, -0.008), Vector3(0.0, 0.0, 1.0), Vector3(0.0, -1.0, 0.0)],
-	&"right_hand_crossbow": [&"hand_r", Vector3(-0.674, 1.366, -0.008), Vector3(0.0, 0.0, 1.0), Vector3(0.0, 1.0, 0.0)],
-	&"belt_back": [&"chest", Vector3(-0.12, 1.0, -0.19), Vector3(0.0, 1.0, 0.0), Vector3(0.0, 0.0, -1.0)],
+	&"hand": [&"hand_r", Vector3(-0.851, 1.356, -0.047), Vector3(0.0, 0.0, 1.0), Vector3(0.0, 1.0, 0.0)],
+	&"belt_left": [&"root", Vector3(0.27, 0.99, 0.0), Vector3(0.1, -0.85, -0.5), Vector3(1.0, 0.0, 0.0)],
+	&"belt_right": [&"root", Vector3(-0.27, 0.98, -0.03), Vector3(-0.08, -0.97, -0.2), Vector3(-1.0, 0.0, 0.0)],
+	&"left_forearm": [&"arm_lower_l", Vector3(0.652, 1.49, -0.05), Vector3(-1.0, 0.0, 0.0), Vector3(0.0, 1.0, 0.0)],
+	&"left_hand": [&"hand_l", Vector3(0.851, 1.356, -0.047), Vector3(-0.7, 0.3, 0.64), Vector3(0.0, 1.0, 0.0)],
+	&"left_hand_flat": [&"hand_l", Vector3(0.851, 1.356, -0.047), Vector3(0.0, 0.0, 1.0), Vector3(0.0, 1.0, 0.0)],
+	&"back": [&"chest", Vector3(0.0, 1.27, -0.235), Vector3(0.0, 1.0, 0.0), Vector3(0.0, 0.0, -1.0)],
+	&"back_weapon": [&"chest", Vector3(-0.24, 0.98, -0.245), Vector3(0.53, 0.85, 0.0), Vector3(0.0, 0.0, -1.0)],
+	&"back_spear": [&"chest", Vector3(-0.22, 0.8, -0.245), Vector3(0.34, 0.94, 0.0), Vector3(0.0, 0.0, -1.0)],
+	&"back_bow": [&"chest", Vector3(0.0, 1.3, -0.24), Vector3(0.43, 0.9, 0.0), Vector3(0.0, 0.0, -1.0)],
+	&"back_crossbow": [&"chest", Vector3(0.0, 1.12, -0.25), Vector3(0.0, 0.0, -1.0), Vector3(-1.0, 0.0, 0.0)],
+	&"left_hand_bow": [&"hand_l", Vector3(0.851, 1.356, -0.047), Vector3(0.0, 0.0, 1.0), Vector3(0.0, -1.0, 0.0)],
+	&"right_hand_crossbow": [&"hand_r", Vector3(-0.851, 1.356, -0.047), Vector3(0.0, 0.0, 1.0), Vector3(0.0, 1.0, 0.0)],
+	&"belt_back": [&"chest", Vector3(-0.12, 1.0, -0.2), Vector3(0.0, 1.0, 0.0), Vector3(0.0, 0.0, -1.0)],
 }
 const HEIGHT := 1.8
 ## Locomotion clips are played faster or slower to match the speed (m/s at speed_scale 1).

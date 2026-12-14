@@ -19,17 +19,15 @@ Własne modele (nie z paczek):
 - `assets/models/ore_node.glb`: żyła rudy, generator `tools/models/gen_ore_node.py`.
 - `assets/models/held_items.glb`: siekiery, kilofy, sierpy, miecze, sztylety, noże do skórowania, tarcze, pochodnie, księgi, topory bojowe, młoty, włócznie, łuki i kusze T1–T6 w dłoniach postaci, generator `tools/models/gen_held_items.py`
   (praca własna projektu, wzorowana na naszych ikonkach przedmiotów). Trzymane w miejscach z `CharacterModel.PLACES`.
-- `assets/characters/player.glb`: postać gracza, symulowanych graczy i bandytów (ciało, ubranie spodnie, zbroje
-  skórzana, płytowa i szata po cztery części, szkielet, 18 animacji). Praca własna projektu: zbudowana z kodu
-  `tools/models/gen_humanoids.py --only player --game` według naszych rysunków koncepcyjnych
-  (`concept-art/referencje/ref_humanoid_gracz_*.jpg`), animacje z `humanoid_clips.py`. Zastąpiła `human.glb`
-  (siatki z Tripo, klip spoczynku z Mixamo), którego w grze już nie ma.
-  Następca w przygotowaniu, jeszcze nie w grze (D-385): bohater w proporcjach heroicznych z kompletem płytowym,
-  budowany z kodu `tools/models/gen_human.py` + `human_plates.py` + `human_set_plate.py` według arkuszy autora
-  `concept-art/referencje/ref_czlowiek_cialo_a/b.jpg` i `ref_czlowiek_plyty_a/b.jpg` (wygenerowanych przez autora
-  w Gemini z naszych promptów, `concept-art/prompty_referencji.md` rozdz. 4j). Praca własna projektu.
-  Komplety skórzany i szaty maga tą samą metodą (`human_set_leather.py`, `human_set_robe.py`, D-396, D-397)
-  według arkuszy autora `ref_czlowiek_skora_a/b.jpg` i `ref_czlowiek_szata_a/b.jpg` (rozdz. 4l i 4m).
+- `assets/characters/player.glb`: postać gracza, symulowanych graczy i bandytów (D-398): bohater w proporcjach
+  heroicznych (ciało, koszula i spodnie, komplety płytowy, skórzany i szata maga po cztery części, szkielet,
+  18 animacji). Praca własna projektu: zbudowana z kodu `tools/models/gen_human.py <out.glb> --game`
+  (+ `human_plates.py`, `human_set_plate.py`, `human_set_leather.py`, `human_set_robe.py`) według arkuszy autora
+  `concept-art/referencje/ref_czlowiek_cialo_a/b.jpg`, `ref_czlowiek_plyty_a/b.jpg`, `ref_czlowiek_skora_a/b.jpg`
+  i `ref_czlowiek_szata_a/b.jpg` (wygenerowanych przez autora w Gemini z naszych promptów,
+  `concept-art/prompty_referencji.md` rozdz. 4j, 4l, 4m); animacje z `humanoid_clips.py`. Zastąpiła wcześniejszą
+  postać z `tools/models/gen_humanoids.py --only player` (D-331), a tamta `human.glb` (siatki z Tripo, klip
+  spoczynku z Mixamo).
 - Pałki wodne (trzcina na bagnach) budowane w kodzie: `SectorBuilder._cattail_mesh`.
 
 ## Tekstury gruntu (własne)

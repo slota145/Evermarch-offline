@@ -3,7 +3,7 @@ extends RefCounted
 ## What a character looks like: armor type worn per visible slot (head / chest / hands / feet ->
 ## plate | leather | cloth) and which animation fits an action. Pure data, no nodes.
 ##
-## Model nodes (assets/characters/player.glb, built by tools/models/gen_humanoids.py) are matched by name:
+## Model nodes (assets/characters/player.glb, built by tools/models/gen_human.py) are matched by name:
 ## "<Slot>_<set>" is one armor piece (sets: leather, plate, robe = cloth), "Body" (head, hands, feet) and
 ## "Undercloth" (shirt and trousers) are always shown, "Hair" unless something is worn on the head.
 
