@@ -335,7 +335,7 @@ samą stronę. Zamiast kątów przypnij kostki (`pin` z `at` i `lift`), kolana z
 kość grzbietu konia (`MountView.seat_transform`); ruch sprawdzaj sondą jadącą po trasie, nie zrzutem w miejscu.
 Wół (D-378): rogi bez flagi `t` na stacjach szyi/głowy pod nimi – cięcie sylwetki łapało róg i robiło płetwę na karku. Skorupy pasków na dużych ścianach (wół) wychodzą poszarpane: pasek, popręg, kantar rób jako taśmę w przekroju ciała (`ox_tack._strap`). Klipy żubra zwijały krótkie nogi woła pod brzuch (przednie kopyta w powietrzu) – kopytne z nogą z trzech części startuj od klipów konia. Nowy wierzchowiec: wpis w `MOUNTS` (`gen_animals.py`), moduł rzędu z `tack()`, `mount_models` w `visuals.json`.
 
-## 5f. Bohater: ciało z arkusza i blachy z promieni (`gen_human.py`, D-382, D-385, D-386, D-387, D-393, D-396, D-397, D-398, D-399)
+## 5f. Bohater: ciało z arkusza i blachy z promieni (`gen_human.py`, D-382, D-385, D-386, D-387, D-393, D-396, D-397, D-398, D-399, D-401)
 W grze jako `player.glb` od D-398 (gracz, symulowani gracze, bandyci): po zmianie zbuduj `gen_human.py -- game/assets/characters/player.glb --game` i zrób zrzuty z gry. Kolejne zestawy (tiery) rób tym samym sposobem:
 plik `human_set_<zestaw>.py` na wzór `human_set_plate.py`, kładziony `human_plates.Smith`.
 - **Drabinka tierów (D-399, szata):** 3 kształty (`STAGES = (1, 2, 4)`, `build(s, fig, stage)` zwraca
@@ -348,6 +348,12 @@ plik `human_set_<zestaw>.py` na wzór `human_set_plate.py`, kładziony `human_pl
   (pelerynka powstaje w `finish`) kładź z `pair=True`, inaczej druga strona zostaje pusta. Gdy kontrola
   zgłasza cięcie, sprawdź je osobno dla każdej części (ukryty wierzchołek rękawa między ciałem a zamkniętą
   peleryną liczy się jako „w środku”); `poke` i `layers` porównane z T4 pokazują, czy to fałszywy alarm.
+  Płyty i skóra (D-401): kształty niższych tierów składaj z tych samych funkcji z przełącznikami (`kind`, `plain`,
+  `shape`), nie z kopii. Warstwy na sobie (rękaw przeszywanicy pod karwaszem) pogrubiają kończynę: ramię zaczyna
+  wchodzić w napierśnik i podnosi ciało w śmierci – pod blachą zostaw jedną warstwę. Która część podnosi postać, sprawdzisz
+  `--patch "gh.human_set_<zestaw>.SOFT['<Slot>_t<N>']=9.0" check death` po kolei dla slotów. Kolory tierów: próbka
+  arkusza przez krzywą `PAL`, mnożona względem T4 tego samego arkusza (nie dla barw dalekich od T4: czerwony tabard
+  z niebieskiego wychodzi przesycony – te ustaw ręcznie), potem korekta po zrzucie z gry.
 - **Buduj w pozie z arkusza**, nie w T: obrys nakłada się wtedy wprost na rysunek (`--compare`), a pozę T liczy
   odwrotne skinowanie (`human_mesh.to_rest`). Klipy liczą kąty od T, więc zostają te same.
 - **Kolory z arkusza w grze wychodzą za ciemne i zbyt nasycone.** Gra ma krzywą tonalną filmic: ścianka w słońcu

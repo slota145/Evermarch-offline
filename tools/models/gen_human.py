@@ -266,7 +266,7 @@ PAL = {k: hexc(v) for k, v in {
     "mantle": "9279a2", "mantle_dark": "765c86", "mantle_light": "a089ae", "cuff": "9279a2", "cuff_dark": "765c86", "cuff_light": "a089ae",
     "rope": "bca67c", "rope_dark": "9c865c", "rope_light": "cab68f", "gem": "a77cc4", "gem_dark": "7f589c", "gem_light": "c9a8df",
     "clasp": "c3a784", "clasp_dark": "ad8758", "clasp_light": "ceb79a",
-    # the plate set's quilted coat (T1-T2, D-400)
+    # the plate set's quilted coat (T1-T2, D-401)
     "quilt": "a07a5e", "quilt_dark": "83624a", "quilt_light": "b08c72",
 }.items()}
 RIMMED = {"steel": "trim", "hide": "hide_rim", "cognac": "hide_rim", "ivory": "gold", "violet": "gold", "mantle": "gold"}  # a look -> what its edges show

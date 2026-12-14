@@ -47,7 +47,7 @@ def smooth(t):
     return t * t * (3.0 - 2.0 * t)
 
 
-# the shapes the set is laid in for its tiers (ref_czlowiek_plyty_tiery.jpg, D-400); each build says what it gives
+# the shapes the set is laid in for its tiers (ref_czlowiek_plyty_tiery.jpg, D-401); each build says what it gives
 # the game under which name (gen_human.armour): "<Slot>_plate_t<N>" is worn from tier N up to the slot's next shape
 #   1  T1: a quilted coat to the thighs with a standing collar and toggles, a belt, an open bowl helmet, plain
 #      pauldrons, leather gloves with flared cuffs, boots with a folded cuff
@@ -55,8 +55,8 @@ def smooth(t):
 #      over the coat's sleeves and leather gloves, the greaves and sabatons from here on
 #   3  the sheet's set from T3 on; T6 adds a crest on the helmet
 STAGES = (1, 2, 3)
-# what is loose cloth (gen_human.firm): the coat's skirt
-SOFT = {"Chest_t1": 1.0, "Chest_t2": 1.0}
+# what gives (gen_human.firm): the coat's skirt, T2's padded collar over the breastplate, T6's crest
+SOFT = {"Chest_t1": 1.0, "Chest_t2": (1.0, 1.49), "Head_x6": 9.0}
 # the tiers' colours (gen_human.tier_colours, as PAL writes colours; T4 is PAL): steel = every plate, trim = their
 # rims and the crest, quilt = the coat, glove = the gloves, tabard / tabard_trim, leather / strap = belt and straps,
 # buckle, boot / boot_cuff / boot_foot = T1's boots
@@ -85,7 +85,7 @@ def build(s, fig, stage=3):
         return {"Head": "t1", "Chest": "t1", "Hands": "t1", "Feet": "t1"}
     if stage == 2:
         helmet(s)
-        worn = sleeves(s, fig)
+        worn = sleeves(s, fig, thin=True)
         made = cuirass(s, fig, gorget=False, skirt=lambda tree: quilt_skirt(s, fig, tree))
         made += [collar(s, "torso1")] + worn
         shoulders(s, fig, made, kind="lames", arm="quilted")
@@ -118,15 +118,19 @@ def collar(s, tree):
     return s.plate("Chest", "chest", grid, look="quilt", closed=True, thick=0.008, rims=("first",))
 
 
-def sleeves(s, fig):
+def sleeves(s, fig, thin=False):
     """The coat's padded sleeves from the shoulder to the wrist; they bend with the arm (the skin's weights). The
-    surface "quilted" is the arm with them, for what lies over them (pauldrons, vambraces, gloves' cuffs)."""
+    surface "quilted" is the arm with them, for what lies over them (pauldrons, vambraces, gloves' cuffs). thin: T2's,
+    the upper sleeve closer under the breastplate (thicker, it cut into it in a swing) and none on the forearm."""
     up, lo = fig.moved["arm_upper_l"], fig.moved["arm_lower_l"]
     lower = (fig.wrist - fig.elbow).length
-    arm = s.fit(ring_rays(fig.shoulder, fig.elbow, [0.06, 0.40, 0.75, 1.10], RING, matrix=up), gap=lambda i, j: (0.010, 0.014, 0.014, 0.012)[i],
+    arm = s.fit(ring_rays(fig.shoulder, fig.elbow, [0.06, 0.40, 0.75, 1.10], RING, matrix=up), gap=lambda i, j: ((0.006, 0.008, 0.009, 0.009) if thin else (0.010, 0.014, 0.014, 0.012))[i],
                 tree="arm", far=0.2, closed=True, smooth=1)
     top = s.plate("Chest", "arm_upper_l", arm, look="quilt", closed=True, thick=0.006, rims=(), pair=True, weights=fig.soft)
     s.grow("topped", "arm", [top])
+    if thin:  # the vambrace covers the forearm: no sleeve under it (the two together lifted the arm off the ground)
+        s.grow("quilted", "arm", [top])
+        return [top]
     fore = s.fit(ring_rays(fig.elbow, fig.wrist, [-0.12, 0.30, 0.65, (lower - 0.030) / lower], RING, matrix=lo), tree="topped", far=0.2, closed=True,
                  smooth=1, gap=lambda i, j: (0.012, 0.012, 0.010, 0.007)[i])
     sleeve = s.plate("Chest", "arm_lower_l", fore, look="quilt", closed=True, thick=0.006, rims=("last",), pair=True, weights=fig.soft)

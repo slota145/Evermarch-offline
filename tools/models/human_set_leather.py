@@ -23,7 +23,7 @@ from human_set_plate import CHEST, MID, RING, TRUNK, X, Z, cos, sin, smooth
 from human_set_robe import boss
 
 
-# the shapes the set is laid in for its tiers (ref_czlowiek_skora_tiery.jpg, D-400); each build says what it gives
+# the shapes the set is laid in for its tiers (ref_czlowiek_skora_tiery.jpg, D-401); each build says what it gives
 # the game under which name (gen_human.armour): "<Slot>_leather_t<N>" is worn from tier N up to the slot's next shape
 #   1  T1: a sleeveless rawhide vest to the hips with a cloth belt, the hood, wraps round the wrists, soft shoes
 #   2  T2: a laced jerkin to the thighs with a belt, one-piece shoulder pads, bracers (bare hands), calf boots

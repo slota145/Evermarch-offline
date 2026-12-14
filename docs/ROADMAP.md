@@ -163,7 +163,7 @@ Cel: gra wygląda spójnie i „ładnie” bez kosztownych modeli docelowych.
   - [x] Szata maga z arkuszy (D-397; `human_set_robe.py`; porównanie: `concept-art/models/czlowiek_bohater_szata_arkusz.jpg`, `czlowiek_bohater_szata_w_grze.jpg`). Zgodność obrysu 0,90 / 0,88 / 0,90; 15 z 18 klipów (poza jazdą: brzeg pelerynki pod rękawem przy skórowaniu, zakryty); poły i kapelusz miękkie dla ziemi
   - [x] Bohater w grze zamiast dotychczasowej postaci: gracz, symulowani gracze i bandyci (D-398; pozycje broni z `tools/probe/hero_swap.sh`)
   - [x] Drabinka tierów szaty T1–T6: 3 kształty + 6 palet (D-399; porównanie `concept-art/models/czlowiek_bohater_szata_tiery.jpg`)
-  - [ ] Drabinka tierów płyt i skóry: czeka na arkusze `ref_czlowiek_plyty_tiery.jpg`, `ref_czlowiek_skora_tiery.jpg` (prompty: `prompty_referencji.md`)
+  - [x] Drabinki tierów płyt i skóry T1–T6: 3 kształty + 6 palet (D-401; porównanie `concept-art/models/czlowiek_bohater_plyty_tiery.jpg`, `czlowiek_bohater_skora_tiery.jpg`)
 - [x] Wierzchowce z kodu: koń i wół, tier po rzędzie i maści (D-373)
   - [x] Prompty referencji A/B/C (`prompty_referencji.md`, rozdz. 4i)
   - [x] Referencje od autora: `ref_wierzchowiec_kon_a/b/c.jpg`, `ref_wierzchowiec_wol_a/b/c.jpg`
