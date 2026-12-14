@@ -283,6 +283,7 @@ def arms(s, fig):
     glove = fig.spare("hand")
     hm.swell(glove, 0.008, fig.heat)
     s.loose("Hands", glove, "glove", pair=True)
+    s.grow("gloved", "arm", [glove])  # the plates of the hand clear the glove, not only the skin under it
     outer = lambda j: cos(RING[j])                # 1 on the arm's outer side, -1 toward the body
     back = lambda j: max(0.0, cos(RING[j] + 35))  # 1 on the elbow's outer side and its back
     along = [0.030, 0.050, 0.135, 0.208]
@@ -301,16 +302,17 @@ def arms(s, fig):
     cop = s.fit(rays, gap=0.012, design=lambda i, j: (0.088, 0.083, 0.076)[i], cap=lambda i, j: (0.088, 0.100, 0.100)[i], tree="arm", far=0.2,
                 closed=True, smooth=0, on="arm_lower_l")  # the rim's rays meet the bent arm further off: it does not follow them
     s.plate("Hands", "arm_lower_l", cop, closed=True, rims=("last",), pair=True)
-    plate = s.fit(ring_rays(fig.wrist, fig.knuckles, [0.03, 0.52, 1.04], [-100, -55, 0, 42], matrix=hand), gap=0.015, tree="arm", far=0.12, smooth=0, on="hand_l")
+    plate = s.fit(ring_rays(fig.wrist, fig.knuckles, [0.03, 0.52, 1.04], [-100, -55, 0, 42], matrix=hand), gap=0.007, tree="gloved", far=0.12, smooth=0, on="hand_l")
     s.plate("Hands", "hand_l", plate, thick=0.006, pair=True)
-    plate = s.fit(ring_rays(*fig.thumb, [0.26, 0.60, 0.95], [-35, 20, 75, 125], matrix=fig.moved["thumb_l"]), gap=0.013, tree="arm", far=0.06, smooth=0,
+    plate = s.fit(ring_rays(*fig.thumb, [0.26, 0.60, 0.95], [-35, 20, 75, 125], matrix=fig.moved["thumb_l"]), gap=0.005, tree="gloved", far=0.06, smooth=0,
                   on="thumb_l")
     s.plate("Hands", "thumb_l", plate, thick=0.004, pair=True)
     # The finger lames bend with the glove under them (each point goes with the skin nearest to it): rigid on the
-    # fingers, a fist turned the first lame up off the knuckles and its hollow showed.
+    # fingers, a fist turned the first lame up off the knuckles and its hollow showed. Nine columns: with five, the
+    # flat faces between them stood a centimetre or two off the fingers to clear the glove's swollen edges.
     tip = fig.knuckles + X * fig.fingers
-    for a, b, gap in ((0.06, 0.48, 0.015), (0.40, 0.86, 0.012)):
-        lame = s.fit(ring_rays(fig.knuckles, tip, [a, b], [-100, -50, 0, 50, 95], matrix=fingers), gap=gap, tree="arm", far=0.10, smooth=0)
+    for a, b, gap in ((0.06, 0.48, 0.007), (0.40, 0.86, 0.004)):
+        lame = s.fit(ring_rays(fig.knuckles, tip, [a, b], [-90, -68, -45, -22, 0, 22, 45, 68, 90], matrix=fingers), gap=gap, tree="gloved", far=0.10, smooth=0)
         s.plate("Hands", "fingers_l", lame, thick=0.005, pair=True, weights=lambda o: fig.soft(o))
 
 
