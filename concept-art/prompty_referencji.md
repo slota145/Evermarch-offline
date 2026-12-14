@@ -3042,7 +3042,7 @@ prostych załamań, bez drobnych zmarszczek. Lamówka to szeroki złoty haft-pas
 Części gry: `Head_robe`, `Chest_robe`, `Hands_robe`, `Feet_robe`.
 
 **Arkusze są (2026-12-14):** `ref_czlowiek_szata_a.jpg`, `ref_czlowiek_szata_b.jpg` i drabinka `ref_czlowiek_szata_tiery.jpg`
-(na później). W drabince T1–T3 mają kaptur-pelerynę zamiast sztywnej pelerynki, a T1 to długa koszula bez rozcięć.
+(na później). W drabince T2–T3 mają pelerynę z kapturem zamiast sztywnej pelerynki, a T1 to długa koszula bez rozcięć i bez peleryny.
 
 Szata musi przejść te same animacje co płyty, łącznie z jazdą konną i klękaniem. Dlatego poły są **rozcięte**
 z przodu, z tyłu i po bokach aż do połowy uda, rękawy rozszerzają się tylko umiarkowanie, a rondo nie wychodzi
