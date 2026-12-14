@@ -92,6 +92,10 @@ tools/                # skrypty pomocnicze (build, eksport, generatory danych)
 - Modele 3D z referencji autora: najpierw skill `model-z-referencji` (`.claude/skills/`). Podgląd modelu:
   `tools/models/preview_glb.py`; zrzuty z gry na rendererze telefonu: `tools/probe/shot.sh` (drukuje trójkąty
   i czas renderu; `PROBE_PRE="gfx quality medium"` ustawia jakość przed każdym zrzutem, `|` łączy komendy jednego zrzutu).
+- Budynki miast: plan `tools/models/buildings/<nazwa>.json` → `blender -b -P tools/models/gen_buildings.py -- <nazwa>`
+  (wynik w `game/assets/models/buildings/`), porównanie z arkuszami: `tools/models/building_check.py`. Po każdej zmianie
+  światła, tonemappingu lub korekcji kolorów gry: `GODOT=<ścieżka> tools/models/building_colours.sh` i eksport budynków
+  od nowa (inaczej kolory w grze rozjadą się z arkuszami). Opis: `tools/models/README.md` → „Budynki miast”.
 - Każdy push do `main` publikuje GitHub Release `b<N>` (`tools/ci/publish_release.sh`); notatki wydania
   to tematy commitów – pisz je zrozumiale dla gracza. Link do najnowszego APK:
   `https://github.com/slota145/Evermarch-offline/releases/latest/download/evermarch.apk`.

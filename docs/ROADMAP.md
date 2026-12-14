@@ -313,8 +313,19 @@ każdy krok osobno grywalny, zrzut z telefonu (`tools/probe/shot.sh`) przed i po
   - [x] Sposób budowy: zestaw części + generator z planów w danych, jedna siatka na budynek (D-394)
   - [x] Prompty referencji jako arkusze do pomiaru: kuźnia A/B, części (ściany, otwory, dachy), rynek A/B, rekwizyty
     (`prompty_referencji.md`, rozdz. 4k; D-395)
-  - [ ] Narzędzie: skaner arkusza, generator z planów (bryła → konstrukcja → powierzchnia), sędzia z nakładkami (D-395)
-  - [ ] Kuźnia (zbrojownia) z arkuszy autora w grze, potem rynek, pozostałe stanowiska, domy, mury i bramy
+  - [x] Narzędzie: skaner arkusza, generator z planów (bryła → konstrukcja → powierzchnia), sędzia z nakładkami,
+    tablica barw liczona przez renderer gry (D-395, D-400; `tools/models/README.md` → „Budynki miast”)
+  - [x] Kuźnia (zbrojownia w każdym z sześciu miast) z arkuszy autora w grze: model, kolizje, światło i dym paleniska (D-400;
+    `concept-art/models/kuznia_arkusz.jpg`, `kuznia_w_grze.jpg`). Rzuty miernicze: pokrycie obrysów średnio 0,948
+    (próg 0,90). W trybie dev `buildings [models|greybox|model <stacja> <plik>]`, `cam <odległość> [obrót] [pochylenie] [dx dz]`
+  - [ ] **Następny krok: wersja daleka i lekka bryła do cieni z generatora** (kuźnia kosztuje +25 tys. trójkątów
+    na klatkę na jakości średniej, automatyczne LOD-y tu nie działają), zanim przybędzie budynków
+  - [ ] Kamień jak na arkuszach: obłe, nieregularne kamienie zamiast ciosanych bloków (zestaw części, dotyczy
+    wszystkich budynków); przy okazji większy łuk i mocniejszy żar paleniska, sztaby w piramidę
+  - [ ] Rynek (hala targowa) z arkuszy `ref_rynek_a/b`
+  - [ ] Części z arkuszy zestawu (`ref_miasto_sciany/otwory/dachy`) → pozostałe stanowiska i domy z planów
+  - [ ] Rekwizyty i fontanna (`ref_miasto_rekwizyty`), mury i bramy
+  - [ ] Wnętrze kuźni, do którego się wchodzi (kolizje per ściana, słupy wiaty), mniejszy szyld nad budynkiem z modelem
 - [ ] **3. Cząsteczki i detale biomów**: płatki śniegu, pył na pustyni, motyle na polanach, świecące grzyby na bagnach,
   kryształy i sople w górach; liście na ziemi w lesie, kępy przy brzegach; mostki i kładki nad wodą, czaszki na pustyni,
   menhiry na wyżynach

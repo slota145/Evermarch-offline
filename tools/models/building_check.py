@@ -259,6 +259,8 @@ def main():
             json.dump(poses, f, indent=1)
         if scores:
             print("measuring views: mean %.3f, worst %.3f (aim: 0.90 and more)" % (float(np.mean(scores)), float(np.min(scores))))
+        if keep:
+            print("--pose: 'fixed' repeats the last full run; the other numbers are measured where that run laid the views")
         if do_palette and views:
             palette(views, kit, tris, roles, normals, colours, glow, thin)
 

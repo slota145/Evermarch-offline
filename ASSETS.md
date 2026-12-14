@@ -17,6 +17,7 @@ Własne modele (nie z paczek):
 - `assets/animals/ox.glb`: wół juczny (wierzchowiec) z 6 maściami i rzędem T1–T6, generator `tools/models/gen_animals.py` + `ox_tack.py` (referencje autora `concept-art/referencje/ref_wierzchowiec_wol_a/b/c.jpg`); szkielet i animacje z kodu (D-378).
 - `assets/animals/deer.glb`: jeleń, generator `tools/models/gen_animals.py` (referencja autora `concept-art/referencje/ref_zwierze_t2_jelen_a.jpg`, `_b.jpg`); szkielet i animacje z kodu jak u zająca (D-323).
 - `assets/models/ore_node.glb`: żyła rudy, generator `tools/models/gen_ore_node.py`.
+- `assets/models/buildings/forge.glb`: kuźnia (zbrojownia miast), generator `tools/models/gen_buildings.py` z planu `tools/models/buildings/forge.json` (referencje autora `concept-art/referencje/ref_kuznia_a.jpg`, `_b.jpg`; D-400). Praca własna projektu.
 - `assets/models/held_items.glb`: siekiery, kilofy, sierpy, miecze, sztylety, noże do skórowania, tarcze, pochodnie, księgi, topory bojowe, młoty, włócznie, łuki i kusze T1–T6 w dłoniach postaci, generator `tools/models/gen_held_items.py`
   (praca własna projektu, wzorowana na naszych ikonkach przedmiotów). Trzymane w miejscach z `CharacterModel.PLACES`.
 - `assets/characters/player.glb`: postać gracza, symulowanych graczy i bandytów (D-398): bohater w proporcjach

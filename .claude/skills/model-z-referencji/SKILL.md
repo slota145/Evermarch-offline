@@ -1,6 +1,6 @@
 ---
 name: model-z-referencji
-description: Zrób model 3D do Evermarch z referencji podesłanej przez autora (drzewo, ruda, skała, roślina do zbierania, płot, rekwizyt, zwierzę) i wstaw go do gry. Użyj zawsze, gdy autor wysyła obrazek referencyjny albo prosi o nowy lub poprawiony model, zanim cokolwiek wygenerujesz.
+description: Zrób model 3D do Evermarch z referencji podesłanej przez autora (drzewo, ruda, skała, roślina do zbierania, płot, rekwizyt, zwierzę, budynek miasta) i wstaw go do gry. Użyj zawsze, gdy autor wysyła obrazek referencyjny albo prosi o nowy lub poprawiony model, zanim cokolwiek wygenerujesz.
 ---
 
 # Model z referencji: jak trafić za pierwszym razem
@@ -33,6 +33,7 @@ i łodzie: do niczego innego Tripo nie używaj bez wyraźnej zgody autora w tej 
 | Rośliny do zbierania, krzewy, kwiaty, kaktusy | **Blender z kodu** | Łodygi z graniastosłupów, liście jako płaskie romby/kliny z grubością, bez kart z alfą |
 | Drzewa | **Blender z kodu** | Najtrudniejsze: pień i wzorzec `gen_trees.py` (dąb zatwierdzany przez autora): pień i konary z `limb`, korona z kilku ciemnych kęp (`clump`) oblepionych płaskimi liśćmi z geometrii (`leaves`); iglaste piętrami. Drzewa dostają `see_through` (okno wokół gracza), więc mogą być duże. Bez tekstur i alfy = brak czarnych plam i tanio na telefonie |
 | Rekwizyty: wozy, namioty, ruiny, obóz | **Blender z kodu** | Składaj z desek/belek/kamieni jak w `gen_fences.py` |
+| Budynki miast (kuźnia, rynek, domy, stanowiska) | **Blender z kodu: generator z planu** | `gen_buildings.py` + zestaw części; arkusze do pomiaru (rzuty z manekinem), sędzia z nakładkami. Przepis w p. 5g |
 | Zwierzęta, zbroje, łodzie | **Tripo** (`mcp__Tripo__*`) | Tylko te; jedna generacja na obiekt |
 
 Gdy po dwóch uczciwych podejściach kodem obiekt nie przechodzi listy cech, nie brnij: pokaż autorowi najlepszą
@@ -76,6 +77,8 @@ jedna generacja na obiekt, kolejna tylko gdy podgląd nie przechodzi listy cech.
 | Drzewo | 1500–3500 | 512 px |
 | Rekwizyt (wóz, namiot, drogowskaz) | 300–1500 | 512 px |
 | Zwierzę z kośćmi | 2000–5000 | 512 px |
+| Zwykły dom, stanowisko | do ~6000 | kolory wierzchołków |
+| Budynek ważny (kuźnia, rynek) | do ~13 000 | kolory wierzchołków |
 
 W kadrze bywa kilkaset sztuk jednego rodzaju. Po wstawieniu porównaj `TRIS` z sondy przed i po.
 
@@ -375,6 +378,38 @@ plik `human_set_<zestaw>.py` na wzór `human_set_plate.py`, kładziony `human_pl
 - **Szata (D-397):** pomiary z widoku z boku są przesunięte o `SHIFT` (0,03 m): y świata = bieg z arkusza + 0,03, inaczej kapelusz i poły lądują za daleko. Bryły, których nie da się rzucić promieniami (szpiczasty kapelusz z zawiniętym czubkiem), buduj ręcznie z pierścieni wzdłuż krzywej (`tube`) i odsuwaj od głowy (`clear`). Szerokie złote lamówki to osobne komórki siatki z wyglądem `gold`, nie `rims` (te są tylko grubością brzegu). Poły to dzwon (superelipsa) z rozcięciami jako usuniętymi komórkami. Pelerynka: promienie od osi tułowia albo ramienia, zależnie od tego, co bliżej; dodaj rząd nad wypukłością klatki, inaczej płaska ścianka między rzadkimi rzędami przepuszcza szatę („romby”). **Długi materiał** (poły do łydki, kapelusz) oznacz jako miękki (`SOFT` w zestawie): bez tego przy klęku i śmierci podnosi postać we wszystkich kompletach. Co leży pod pelerynką (góra rękawa), dawaj na wagi pelerynki; większy udział ramienia w samej pelerynce psuje inne klipy (rozciąga ją przed klatką przy uniesionej ręce). Dolny rękaw kładź na górnym (`grow` z górnym rękawem) z zakładką na łokciu, ale niedużą: za długa wchodzi w udo przy klęku.
 - Zrzut do pokazania autorowi: `cam 2.6 180 10` (niski kąt, postać na cały kadr); tekst profilera kończy się
   na y ≈ 275 px, hełm zaczyna się tuż pod nim, więc przycinaj od 279.
+
+## 5g. Budynki miast: plan, sędzia, tablica barw (`gen_buildings.py`, D-394, D-395, D-400)
+
+Budynek to **plan** (`tools/models/buildings/<nazwa>.json`) składany z zestawu części w jeden `.glb`
+(`game/assets/models/buildings/`). Pełny opis plików i komend: `tools/models/README.md` → „Budynki miast”. Kuźnia
+(`forge.json`) jest wzorcem: skopiuj jej plan i zmieniaj.
+
+1. **Referencja to arkusze do pomiaru** (prompty: `concept-art/prompty_referencji.md`, rozdz. 4k): rzuty proste na
+   magentowym tle z szarym manekinem 1,8 m (skala i linia ziemi), osobno widoki z kamery gry. Zwykły „ładny obrazek”
+   w perspektywie nie nadaje się do mierzenia: poproś o arkusz.
+2. **Od bryły do detalu, każdy poziom z liczbą.** `building_check.py -- <nazwa> --fit massing` (pudła pod obrysy), potem
+   `--fit structure`, dopiero potem powierzchnia i wyposażenie. Nie dłub w detalach, gdy pokrycie obrysów rzutu
+   mierniczego (`fixed`) jest poniżej 0,90. Widoki z kamery gry (`"judge": true`) nie dopasowują, tylko oceniają.
+3. **Rzuty z generatora obrazków sobie przeczą** (wiata w innym miejscu, skośny „przód”, perspektywa w rzucie z góry).
+   Nie uśredniaj: każdy wymiar ma jeden rzut-wzorzec, sprzeczne miejsce wyłącz pudłem `ignore` z opisem `_ignore`
+   i powiedz o tym autorowi.
+4. **Kolory mają dwie przestrzenie.** `building_kit.PALETTE` to barwy arkusza (stroisz je `--palette`; wiarygodne są
+   liczby widoku głównego, zbiorcze „all views” mylą, bo światło zależy od widoku). Kolory dla gry wylicza eksport z
+   `tools/models/building_colours.json`. **Nigdy nie poprawiaj palety po wyglądzie w grze.** Kolor w grze odstaje albo
+   zmieniło się światło gry: `GODOT=<godot> tools/models/building_colours.sh`, potem `gen_buildings.py` od nowa.
+5. Mur z `kit.masonry` ma pod fugami ciemny podkład (`backing`); na powierzchni, która nie stoi pionowo (posadzka,
+   okap paleniska), dodaj `levels=True`, inaczej między kamieniami widać na wylot.
+6. Wnętrza, które świecą (palenisko, nisza z żarem), maluj gradientem żaru, nie jednym pomarańczem; światło paleniska
+   słabe w dzień (`energy` ok. 0,7) z mnożnikiem `night`, inaczej posadzka w południe robi się pomarańczowa.
+7. Do `tools/models/buildings/` wkładaj tylko plany: generator bierze stamtąd każdy `*.json`.
+8. **W grze**: wpis w `visuals.json` → `station_models` (dotyczy rodzaju stacji, więc budynek staje w każdym mieście;
+   układ miast jest obrócony, obejrzyj co najmniej dwa: `tpcity dawnhold|goto armory|cam 15 315 40 5.5 0` oraz
+   `tpcity frostpeak|goto armory|cam 15 135 40 -5.5 0`). Kotwica `door` leży na ziemi przed wejściem, pudła `solids`
+   nie mogą jej zasłaniać (pilnuje tego `test_visual_assets`). Oglądaj w południe, o zmierzchu i w nocy.
+9. **Koszt mierz, nie zgaduj**: `buildings greybox` kontra `buildings models` w `tools/probe/shot.sh` na trzech
+   jakościach (`PROBE_PRE="gfx quality low"`...). Cienie liczą siatkę jeszcze raz albo dwa; automatyczne LOD-y Godota
+   nie upraszczają muru z osobnych kamieni.
 
 ## 6. Po wszystkim
 

@@ -394,7 +394,7 @@ def hearth(kit, p, level):
     height] of the ember arch under the table, shaft: [half width at its foot, half width at its top, foot z,
     top z, back y, front y], cap: [half width, height], buttress: [half width, depth, top z] of the stonework
     behind the wall, plinth: [half width, depth, height] of its foot, round: how square the hood is seen from
-    above (2 = round, 6 = a box with soft corners), sweep: how sharply the hood draws in above its body."""
+    above (2 = round, 6 = a box with soft corners)."""
     cx, wall_y, outer, floor = p["x"], p["wall"], p["outer"], p["floor"]
     ta, td, th = p["table"]
     ba, bd, btop = p["body"]
@@ -422,7 +422,7 @@ def hearth(kit, p, level):
         return
     rng = kit.rng
     r = aw / 2.0
-    squareness, sweep, ring = p.get("round", 6.0), p.get("sweep", 2.2), p.get("ring", 0.25)
+    squareness, ring = p.get("round", 6.0), p.get("ring", 0.25)
 
     # -- the table: a block of masonry with the ember niche in its front, big slabs along its edge
     nw, nh = p["niche"]

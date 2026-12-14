@@ -213,6 +213,15 @@ torbie, specjalizacje w oknie umiejętności, naprawa w zbrojowni, PK w menu pau
 - `EnvTextures`: wspólne tekstury szumu (zwykła i normal map); shadery próbkują je względem `uv_origin`
   (`SectorBuilder.set_uv_origin`, co klatkę z `game_world`), bo duże współrzędne tracą precyzję na telefonach.
 - Modele CC0 (`game/assets/`, źródła w `ASSETS.md`): `SectorBuilder` rysuje ozdoby z `visuals.json` → `decor_models` (MultiMesh na wariant, shader `decor_model.gdshader`: tekstura/kolor wierzchołków, wycinane liście, wiatr). `MonsterView` ładuje animowany model z `monster_models` (AnimationPlayer: spoczynek/chód/bieg wg prędkości, atak przy zamachu, nakładka przy trafieniu); kształty bez modelu zostają bryłami
+- **Budynki miast (G3 p. 2, D-400)**: `visuals.json` → `station_models` (rodzaj stacji → `{model, glow, light{color, energy, night, range, attenuation}, smoke}`).
+  `world/sectors/BuildingModel` czyta `.glb` z `assets/models/buildings/`: `of(def)` daje siatkę z materiałem ozdób
+  (`SectorBuilder._model_mesh`: kolory wierzchołków, powierzchnia `Glow`), `places(path)` puste węzły pliku: `Anchor_door`,
+  `Anchor_sign`, `Anchor_fire`, `Anchor_smoke` i `Solid_<n>` (pudła kolizji: środek + skala = połowa rozmiaru), `turn_to(front)`
+  obrót przodu modelu (+Z) do frontu działki. `StationView.setup(..., front)` stawia model kotwicą `door` na punkcie drzwi
+  działki, dodaje kolizje z pudeł, szyld, światło paleniska (`OmniLight3D` bez cieni; `energy` w dzień × `night` po zmroku przez
+  `WorldLighting.daylight`) i dym (`CPUParticles3D`). Stacja bez wpisu (albo `buildings greybox`) zostaje szarą bryłą.
+  Modele powstają poza grą: `tools/models/gen_buildings.py` z planów `tools/models/buildings/*.json` (opis w `tools/models/README.md`);
+  test `test_visual_assets` pilnuje, że każdy model ma kotwice i pudła, a punkt drzwi jest wolny.
 - Tekstury gruntu (G2): `assets/terrain/*.png` (generator `tools/textures/gen_ground.py`) → `EnvTextures.ground()`
   (`Texture2DArray`). `SectorBuilder._layers` liczy wagi 8 warstw (`GROUND_LAYERS`) z biomu (`layers`, `layer_mix`),
   drogi, błota i nachylenia; trafiają do siatki jako `CUSTOM0`/`CUSTOM1`. Tekstura mnoży kolor wierzchołka (0,5 = neutralnie).
