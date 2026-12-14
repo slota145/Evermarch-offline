@@ -23,6 +23,11 @@ from human_plates import Grid, both, flat_rays, level_rays, ring_rays
 from human_set_plate import CHEST, MID, RING, cos, sin, smooth
 
 
+# loose cloth (gen_human.firm): what of a piece lies under this height in the T-pose gives against the ground and a
+# hand leaning on it, so neither holds the figure up nor counts as cut: the skirt under the sash, the whole hat
+SOFT = {"Chest": 0.95, "Head": 9.0}
+
+
 def build(s, fig):
     hat(s)
     hands(s, fig)

@@ -112,15 +112,19 @@ def check(arm, pieces, clips, names):
     """humanoid_check on the named clips (all of them when none is named)."""
     hc = gh.humanoid_check
     sub = {n: clips[n] for n in (names or list(clips))}
-    whole = gh.humanoid_rig.joined(pieces, "A_whole")
+    ground, made = gh.firm({o.name: o for o in pieces})  # as gen_human: loose cloth neither holds up nor cuts
+    whole = gh.humanoid_rig.joined(ground, "A_whole")
     actions = gh.animal_rig.animate(arm, sub, gh.SPEEDS)
     for name, clip in sub.items():
         if clip.get("lies"):
             gh.settle(arm, actions[name], [whole])
-    numbers = hc.measure(arm, [whole], actions, sub)
+    shown, extra = gh.firm({o.name: o for o in pieces if o.name in ("Body", "Undercloth", "Hair") or o.name.endswith(SET)})
+    seen = gh.humanoid_rig.joined(shown, "A_seen")
+    numbers = hc.measure(arm, [seen], actions, sub)
     for line in hc.report(numbers, hc.verdict(numbers, sub)):
         print("  CHECK " + line)
-    bpy.data.objects.remove(whole)
+    for o in [whole, seen] + made + extra:
+        bpy.data.objects.remove(o)
 
 
 def poke(arm, pieces, clips, spec):

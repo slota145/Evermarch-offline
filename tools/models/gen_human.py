@@ -540,6 +540,32 @@ def paint(o):
 SETS = {"plate": human_set_plate, "leather": human_set_leather, "robe": human_set_robe}
 
 
+def firm(pieces):
+    """{name: piece} -> the pieces less the cloth that gives: a set's SOFT {slot: height in the T-pose under which
+    that piece is loose cloth} (a robe's skirt, a hat). The ground holds the figure up by what is left and the
+    check looks for cuts in it, so a long skirt may lie on the ground when kneeling and a hand lean on it at the
+    knee. Returns the list and the copies made for it (to be removed)."""
+    out, made = [], []
+    for n, o in pieces.items():
+        slot, _, kind = n.partition("_")
+        below = getattr(SETS.get(kind), "SOFT", {}).get(slot)
+        if below is None:
+            out.append(o)
+            continue
+        c = o.copy()
+        c.data = o.data.copy()
+        bpy.context.collection.objects.link(c)
+        bm = bmesh.new()
+        bm.from_mesh(c.data)
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < below], context="VERTS")
+        bm.to_mesh(c.data)
+        bm.free()
+        made.append(c)
+        if c.data.vertices:
+            out.append(c)
+    return out, made
+
+
 def armour(pieces, spare, heat, moved, mat, poses):
     """The sets of armour over the bare figure in the modelled pose: {"<Slot>_<set>"} for the slots Head, Chest, Hands
     and Feet and the sets of SETS, each laid over the bare figure on its own.
@@ -855,21 +881,25 @@ def main():
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(BLEND), copy=True)
     if GAME:
         clips = hero_clips()
-        whole = humanoid_rig.joined(everything, "A_whole")  # the armature's first mesh: animal_rig keeps it out of the ground
+        ground, made = firm(pieces)
+        whole = humanoid_rig.joined(ground, "A_whole")  # the armature's first mesh: animal_rig keeps it out of the ground
         actions = animal_rig.animate(arm, clips, SPEEDS)
         for name, clip in clips.items():
             if clip.get("lies"):
                 settle(arm, actions[name], [whole])
         print("clips: %s" % ", ".join(actions))
         if CHECK:  # what the game shows at once: the figure in one set
-            seen = humanoid_rig.joined([o for n, o in pieces.items() if n in ("Body", "Undercloth", "Hair") or n.endswith("_" + SHOW)], "A_seen")
+            shown, extra = firm({n: o for n, o in pieces.items() if n in ("Body", "Undercloth", "Hair") or n.endswith("_" + SHOW)})
+            seen = humanoid_rig.joined(shown, "A_seen")
+            made += extra
             numbers = humanoid_check.measure(arm, [seen], actions, clips)
             bpy.data.objects.remove(seen)
             wrong = humanoid_check.verdict(numbers, clips)
             print("clips: %d of %d pass" % (sum(1 for w in wrong.values() if not w), len(wrong)))
             for line in humanoid_check.report(numbers, wrong):
                 print("  CHECK " + line)
-        bpy.data.objects.remove(whole)
+        for o in [whole] + made:
+            bpy.data.objects.remove(o)
         if RENDER:
             show_clips(worn, arm, actions, RENDER.replace(".png", "_clips.png"), PICKS)
         chosen = everything + [arm]
