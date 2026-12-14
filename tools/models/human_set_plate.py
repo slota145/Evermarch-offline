@@ -39,6 +39,9 @@ def cos(degrees):
     return math.cos(math.radians(degrees))
 
 
+ARM_SHARE = 0.4  # how far a pauldron's outer side goes with the arm
+
+
 def smooth(t):
     t = np.clip(t, 0.0, 1.0)
     return t * t * (3.0 - 2.0 * t)
@@ -201,7 +204,13 @@ def shoulders(s, fig, under):
     oval = lambda g: (abs(cos(g)) ** 2.8 + abs(sin(g) / 0.92) ** 2.8) ** (-1 / 2.8)  # a little taller than deep, and square in the shoulders
     rays = [[(Vector((x, y0, z0)), Vector((0.0, -sin(u * e), cos(u * e)))) for u in us] for x, e in zip(xs, edge)]
     dome = s.fit(rays, gap=0.010, design=lambda i, j: rad[i] * oval(us[j] * edge[i]), tree="upper", far=0.25, smooth=0, on=("chest", "arm_upper_l", 0.4))
-    hang = dict(other="arm_upper_l", share=0.4, pair=True)  # it follows the arm part of the way
+
+    def worn(o):
+        """It follows the arm part of the way, but only on the outside: by the neck it stays with the chest and the
+        gorget under it (going 40% with the arm there, it dipped under the gorget when the arm was raised)."""
+        share = ARM_SHARE * smooth((np.abs(hm.points(o)[:, 0]) - 0.20) / 0.12)
+        fig.blend(o, {"chest": 1.0 - share, "arm_upper_l": share})
+    hang = dict(pair=True, weights=worn)
     plate = s.plate("Chest", "chest", dome, look=lambda i, j: "trim" if j in (0, 5) else "steel", thick=0.009, **hang)
     s.rivets("Chest", "chest", [dome.spot(i, j) for i in (1.1, 2.1) for j in (1.3, 4.7)], size=0.016, high=0.007, **hang)
     # the flange stands on the dome by the neck: seen from above it bends round the neck; its top edge is shorter than its foot
@@ -297,10 +306,12 @@ def arms(s, fig):
     plate = s.fit(ring_rays(*fig.thumb, [0.26, 0.60, 0.95], [-35, 20, 75, 125], matrix=fig.moved["thumb_l"]), gap=0.013, tree="arm", far=0.06, smooth=0,
                   on="thumb_l")
     s.plate("Hands", "thumb_l", plate, thick=0.004, pair=True)
+    # The finger lames bend with the glove under them (each point goes with the skin nearest to it): rigid on the
+    # fingers, a fist turned the first lame up off the knuckles and its hollow showed.
     tip = fig.knuckles + X * fig.fingers
     for a, b, gap in ((0.06, 0.48, 0.015), (0.40, 0.86, 0.012)):
-        lame = s.fit(ring_rays(fig.knuckles, tip, [a, b], [-100, -50, 0, 50, 100, 140], matrix=fingers), gap=gap, tree="arm", far=0.10, smooth=0, on="fingers_l")
-        s.plate("Hands", "fingers_l", lame, thick=0.005, pair=True)
+        lame = s.fit(ring_rays(fig.knuckles, tip, [a, b], [-100, -50, 0, 50, 95], matrix=fingers), gap=gap, tree="arm", far=0.10, smooth=0)
+        s.plate("Hands", "fingers_l", lame, thick=0.005, pair=True, weights=lambda o: fig.soft(o))
 
 
 def legs(s, fig):

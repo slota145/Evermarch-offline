@@ -696,6 +696,9 @@ def hero_clips():
     # the bow's string hand cannot reach as far across: it takes the string nearer its own side and further out.
     keys = clips["bow"]["keys"]
     keys["hand_r@reach"] = [(t, (-0.16 + 0.61 * (x + 0.16) if x > -0.16 else x, y - 0.45 * max(0.0, x + 0.02), z)) for t, (x, y, z) in keys["hand_r@reach"]]
+    # and hooks the string with its fingers half bent: closed into a fist, they ran into the thumb (the gauntlet's
+    # finger lames came out over its knuckles)
+    keys["fingers_r"] = [(t, (x, y, -45 if z < -45 else z)) for t, (x, y, z) in keys["fingers_r"]]
     return clips
 
 
