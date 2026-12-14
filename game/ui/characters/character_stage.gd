@@ -104,7 +104,7 @@ func set_look(height_scale: float, build_scale: float) -> void:
 func set_equipment(equipment: Dictionary) -> void:
 	var eq := Equipment.new(Data.gd)
 	eq.load_dict(equipment)
-	_model.set_outfit(Outfit.from_equipment(eq, Data.gd))
+	_model.set_outfit(Outfit.from_equipment(eq, Data.gd), Outfit.tiers_from_equipment(eq, Data.gd))
 
 
 func reset_turn() -> void:

@@ -10,6 +10,9 @@ const SCENE := preload("res://assets/characters/player.glb")
 ## working edge -Z, 1 unit = HEIGHT metres (tools/models/gen_held_items.py); the glTF export turned its Z-up
 ## into Y-up, TOOL_SOCKET turns it back.
 const HELD_ITEMS := preload("res://assets/models/held_items.glb")
+const ARMOR_SHADER := preload("res://world/characters/armor_paint.gdshader")
+## Size of the shader's table of looks (data/armor_tiers.json "looks" must fit).
+const ARMOR_LOOKS := 48
 const TOOL_SOCKET := Basis(Vector3.RIGHT, PI / 2.0)
 ## Places for held and carried items, in the skeleton's space at rest (metres, T-pose with the palms down;
 ## +X is the character's left, +Y up, +Z forward): [bone, grip centre, towards the tip, out of the flat side].
@@ -54,11 +57,15 @@ var _offhand_drawn: bool = false
 var _hand_name: StringName = &""
 var _carried: Dictionary[StringName, MeshInstance3D] = {}
 var _outfit: Dictionary = {}
+var _tiers: Dictionary = {}
+## "<slot>_<set>" -> the tiers its shapes start at (Outfit.shows), from the model's nodes.
+var _stages: Dictionary = {}
 var _armor_tint: String = ""
 var _draw_distance: float = 0.0
 var _shadows: bool = true
 ## Tool meshes by name with game materials, shared by all characters.
 static var _tool_meshes: Dictionary[StringName, Mesh] = {}
+static var _armor_mats: Dictionary[StringName, ShaderMaterial] = {}
 
 
 func _ready() -> void:
@@ -70,7 +77,7 @@ func _ready() -> void:
 		for n in _anim.get_animation_list():
 			if StringName(n.trim_suffix("_pole")) in Outfit.LOOPED:
 				_anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR
-	set_outfit(_outfit)
+	set_outfit(_outfit, _tiers)
 	set_tool(&"")
 	play(&"idle", 0.0)
 
@@ -85,36 +92,73 @@ func _collect(n: Node) -> void:
 			n.queue_free()
 			return
 		_meshes.append(n)
+		var p := Outfit.armor_part(n.name)
+		if not p.is_empty() and p[2] == "t":
+			(_stages.get_or_add("%s_%s" % [p[0], p[1]], []) as Array).append(p[3])
 	for c in n.get_children():
 		_collect(c)
 
 
-func set_outfit(outfit: Dictionary) -> void:
+## Armor worn (Outfit.from_equipment / for_agent) and its tiers per slot (Outfit.tiers_from_equipment /
+## agent_tiers; Outfit.DEFAULT_TIER when missing): the shape and the colours of every piece follow its tier.
+func set_outfit(outfit: Dictionary, tiers: Dictionary = {}) -> void:
 	_outfit = outfit.duplicate()
+	_tiers = tiers.duplicate()
 	for m in _meshes:
-		var s: Variant = Outfit.shows(m.name, _outfit)
+		var s: Variant = Outfit.shows(m.name, _outfit, _tiers, _stages)
 		if s != null:
 			m.visible = s
-		m.material_override = paint_of(m.name, _armor_tint)
+		var p := Outfit.armor_part(m.name)
+		m.material_override = paint_of(m.name, _armor_tint, _tiers.get(p[0], Outfit.DEFAULT_TIER) if not p.is_empty() else 0)
 
 
 ## Colour (hex) the armor pieces are multiplied by ("" = as painted): bandits wear theirs blackened.
 func set_armor_tint(tint: String) -> void:
 	_armor_tint = tint
-	set_outfit(_outfit)
+	set_outfit(_outfit, _tiers)
 
 
-## Material of a model node: armor pieces of a tinted character (bandits) take the tint; other pieces may be
-## lifted per set (data/visuals.json "character_paint": the game's tone curve crushed the dark leather of the
-## sheets into maroon and the grey trousers into black).
-static func paint_of(node_name: String, armor_tint: String = "") -> Material:
-	var armor := Outfit.is_armor(node_name)
-	if armor and armor_tint != "":
-		return paint(Color(armor_tint))
+## Material of a model node. Armor pieces take their tier's colours (data/armor_tiers.json: a look's colour at
+## the tier over the colour it is painted in, per look; the look is the U of the piece's faces, D-399) and the
+## tint of a tinted character (bandits). Other pieces may be lifted (data/visuals.json "character_paint").
+static func paint_of(node_name: String, armor_tint: String = "", tier: int = Outfit.DEFAULT_TIER) -> Material:
+	var p := Outfit.armor_part(node_name)
+	if not p.is_empty():
+		return armor_paint(String(p[1]), tier, Color(armor_tint) if armor_tint != "" else Color.WHITE)
 	var lifts: Dictionary = Data.gd.visuals.get("character_paint", {}) if Data.gd else {}
-	var key := node_name.to_lower().get_slice("_", 1) if armor else node_name.to_lower()
-	var g: Array = lifts.get(key, [])
+	var g: Array = lifts.get(node_name.to_lower(), [])
 	return paint(Color(float(g[0]), float(g[1]), float(g[2])) if g.size() == 3 else Color.WHITE)
+
+
+## One material per armor set, tier and tint (armor_paint.gdshader).
+static func armor_paint(set_name: String, tier: int, tint: Color = Color.WHITE) -> Material:
+	var key := StringName("armor_%s_%d_%s" % [set_name, tier, tint.to_html(false)])
+	if not _armor_mats.has(key):
+		var m := ShaderMaterial.new()
+		m.shader = ARMOR_SHADER
+		m.set_shader_parameter(&"mul", tier_mul(set_name, tier))
+		m.set_shader_parameter(&"tint", Vector3(tint.r, tint.g, tint.b))
+		_armor_mats[key] = m
+	return _armor_mats[key]
+
+
+## Per look (data/armor_tiers.json "looks"): what its painted colour is multiplied by at `tier` (linear colours,
+## as the vertices are). 1 for a look the tier does not change.
+static func tier_mul(set_name: String, tier: int) -> PackedVector3Array:
+	var data: Dictionary = Data.gd.armor_tiers if Data.gd else {}
+	var looks: Array = data.get("looks", [])
+	var base: Dictionary = data.get("base", {})
+	var colours: Dictionary = (data.get("tiers", {}) as Dictionary).get(set_name, {}).get(str(tier), {})
+	var out := PackedVector3Array()
+	out.resize(ARMOR_LOOKS)
+	out.fill(Vector3.ONE)
+	for i in mini(looks.size(), ARMOR_LOOKS):
+		var look := str(looks[i])
+		if colours.has(look) and base.has(look):
+			var a := Color(str(colours[look])).srgb_to_linear()
+			var b := Color(str(base[look])).srgb_to_linear()
+			out[i] = Vector3(a.r / maxf(b.r, 0.004), a.g / maxf(b.g, 0.004), a.b / maxf(b.b, 0.004))
+	return out
 
 
 ## One material per colour multiplier (components may pass 1 to lift) for everything painted in vertex

@@ -287,9 +287,9 @@
 		"bandit": {"models": ["../characters/player.glb"], "character": true, "scale": 1.0, "vertex_colors": true, "armor_tint": "3c3c44", "held": ["sword", "battleaxe", "hammer"],
 			"anims": {"idle": "idle", "walk": "walk", "run": "run", "attack": "attack", "hit": "hit", "death": "death"},
 			"outfit": {"always": ["Body", "Undercloth"], "slots": {
-				"head": [["Head_plate"], ["Head_leather"], ["Head_robe"]],
-				"chest": [["Chest_plate"], ["Chest_leather"]],
-				"hands": [["Hands_plate"], ["Hands_leather"]],
-				"feet": [["Feet_plate"], ["Feet_leather"]]}}}
+				"head": [["Head_plate_t1"], ["Head_leather_t1"], ["Head_robe_t3"]],
+				"chest": [["Chest_plate_t1"], ["Chest_leather_t1"]],
+				"hands": [["Hands_plate_t1"], ["Hands_leather_t1"]],
+				"feet": [["Feet_plate_t1"], ["Feet_leather_t1"]]}}}
 	}
 }

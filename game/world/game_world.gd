@@ -395,7 +395,8 @@ func _on_equipment_changed() -> void:
 
 func _timed_on_equipment_changed() -> void:
 	world.refresh_player_unit()
-	player.set_outfit(Outfit.from_equipment(world.active_character().equipment, Data.gd))
+	var eq := world.active_character().equipment
+	player.set_outfit(Outfit.from_equipment(eq, Data.gd), Outfit.tiers_from_equipment(eq, Data.gd))
 	_on_inventory_changed() # a mount changes the carrying capacity
 	var names: Array[String] = []
 	var icons: Array[Texture2D] = []

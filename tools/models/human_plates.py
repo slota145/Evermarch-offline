@@ -25,7 +25,8 @@ from mathutils.bvhtree import BVHTree
 
 LOOKS = ["steel", "trim", "leather", "strap", "tabard", "tabard_trim", "glove", "sole", "buckle", "cloth",
          "hide", "hide_rim", "cognac", "hood", "hood_inside", "lace", "boot", "boot_cuff", "mitt", "boot_foot",  # the leather set's (D-396)
-         "ivory", "violet", "felt", "sash", "gold", "kid", "shoe", "shoe_top"]  # the robe's (D-397)
+         "ivory", "violet", "felt", "sash", "gold", "kid", "shoe", "shoe_top",  # the robe's (D-397)
+         "mantle", "cuff", "rope", "gem", "clasp"]  # the robe's tiers (D-399)
 FACE, EDGE, INSIDE = 0, 1, 2  # the face layer "rim": a plate's face, the strip where it ends, its inner face
 
 

@@ -53,7 +53,11 @@ def option(name, value=True):
     return found
 
 
-SET = "_" + (option("--set") or "plate")  # the set of armour looked at: its pieces are "<Slot>_<set>"
+KIND = option("--set") or "plate"  # the set of armour looked at: its pieces are "<Slot>_<set>_t<N>" (gen_human.tier_pieces)
+TIER = int(option("--tier") or 4)  # ... at this tier
+
+
+WORN = set()  # the names gen_human.tier_pieces gives for the pieces loaded (set in main)
 
 
 def moments(spec):
@@ -118,7 +122,7 @@ def check(arm, pieces, clips, names):
     for name, clip in sub.items():
         if clip.get("lies"):
             gh.settle(arm, actions[name], [whole])
-    shown, extra = gh.firm({o.name: o for o in pieces if o.name in ("Body", "Undercloth", "Hair") or o.name.endswith(SET)})
+    shown, extra = gh.firm({o.name: o for o in pieces if o.name in ("Body", "Undercloth", "Hair") or o.name in WORN})
     seen = gh.humanoid_rig.joined(shown, "A_seen")
     numbers = hc.measure(arm, [seen], actions, sub)
     for line in hc.report(numbers, hc.verdict(numbers, sub)):
@@ -129,8 +133,8 @@ def check(arm, pieces, clips, names):
 
 def poke(arm, pieces, clips, spec):
     """Where the body, the cloth or the gloves are out through a plate in the listed moments."""
-    inner = [o for o in pieces if o.name in ("Body", "Undercloth")] + [o for o in pieces if o.name == "Hands" + SET]
-    outer = [o for o in pieces if o.name.endswith(SET)]
+    inner = [o for o in pieces if o.name in ("Body", "Undercloth")] + [o for o in pieces if (o.name in WORN and o.name.startswith("Hands_"))]
+    outer = [o for o in pieces if o.name in WORN]
     wanted = moments(spec)
     actions = gh.animal_rig.animate(arm, {n: clips[n] for n in sorted({n for n, _ in wanted if not n.startswith("@")})}, gh.SPEEDS)
     rest = {o.name: at_rest(o) for o in inner + outer}
@@ -144,7 +148,7 @@ def poke(arm, pieces, clips, spec):
             shells.append((o.name, tris, BVHTree.FromPolygons(co, tris)))
         found = []
         for o in inner:
-            co, tris = posed(o, looks=SOFT) if o.name.endswith(SET) else posed(o)
+            co, tris = posed(o, looks=SOFT) if o.name in WORN else posed(o)
             itself = BVHTree.FromPolygons(co, tris)  # a plate past where the ray leaves the piece again is not over it
             for t in tris:
                 a, b, c = (co[i] for i in t)
@@ -155,7 +159,7 @@ def poke(arm, pieces, clips, spec):
                 mid = (a + b + c) / 3.0
                 for p, vi in [(mid, t[0])] + [(co[i] * 0.85 + mid * 0.15, i) for i in t]:
                     best = None
-                    depth = GLOVED if o.name.endswith(SET) else DEPTH
+                    depth = GLOVED if o.name in WORN else DEPTH
                     out = itself.ray_cast(p - n * 0.001, -n, depth)
                     if out[0] is not None:
                         depth = out[3] + 0.001
@@ -204,7 +208,7 @@ def islands(obj, least=12):
 
 def layers(arm, pieces, clips, spec):
     """Where a plate that lies under another in the modelled pose comes out over it in the listed moments."""
-    plates = [o for o in pieces if o.name.endswith(SET)]
+    plates = [o for o in pieces if o.name in WORN]
     wanted = moments(spec)
     actions = gh.animal_rig.animate(arm, {n: clips[n] for n in sorted({n for n, _ in wanted if not n.startswith("@")})}, gh.SPEEDS)
     parts, names = [], []  # (object, its faces (outer faces only)) per plate
@@ -306,7 +310,7 @@ def shot(arm, pieces, clips, out, moment, views, bare):
         else:
             at = tuple(float(x) for x in at.split(","))
         cams.append((tuple(place), at, float(wide)))
-    shown = [o for o in pieces if o.name in ("Body", "Undercloth") or (o.name.endswith(SET) and not bare)]
+    shown = [o for o in pieces if o.name in ("Body", "Undercloth") or (o.name in WORN and not bare)]
     gh.render(shown, out, cams, size=size)
 
 
@@ -314,6 +318,7 @@ def main():
     patch, bare = option("--patch"), option("--bare", value=False)
     arm = bpy.data.objects["Player_Rig"]
     pieces = [o for o in bpy.data.objects if o.type == "MESH" and o.parent == arm]
+    WORN.update(gh.tier_pieces([o.name for o in pieces], KIND, TIER))
     clips = gh.hero_clips()
     if patch:
         exec(patch, {"clips": clips, "gh": gh})

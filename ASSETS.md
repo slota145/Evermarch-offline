@@ -20,7 +20,7 @@ Własne modele (nie z paczek):
 - `assets/models/held_items.glb`: siekiery, kilofy, sierpy, miecze, sztylety, noże do skórowania, tarcze, pochodnie, księgi, topory bojowe, młoty, włócznie, łuki i kusze T1–T6 w dłoniach postaci, generator `tools/models/gen_held_items.py`
   (praca własna projektu, wzorowana na naszych ikonkach przedmiotów). Trzymane w miejscach z `CharacterModel.PLACES`.
 - `assets/characters/player.glb`: postać gracza, symulowanych graczy i bandytów (D-398): bohater w proporcjach
-  heroicznych (ciało, koszula i spodnie, komplety płytowy, skórzany i szata maga po cztery części, szkielet,
+  heroicznych (ciało, koszula i spodnie, komplety płytowy, skórzany i szata maga po cztery części, szata w trzech kształtach tierów z dodatkami T5–T6 (D-399), szkielet,
   18 animacji). Praca własna projektu: zbudowana z kodu `tools/models/gen_human.py <out.glb> --game`
   (+ `human_plates.py`, `human_set_plate.py`, `human_set_leather.py`, `human_set_robe.py`) według arkuszy autora
   `concept-art/referencje/ref_czlowiek_cialo_a/b.jpg`, `ref_czlowiek_plyty_a/b.jpg`, `ref_czlowiek_skora_a/b.jpg`

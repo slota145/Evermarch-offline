@@ -152,8 +152,8 @@ func _build_greybox() -> void:
 
 
 ## Armor shown on the character (Outfit.from_equipment).
-func set_outfit(outfit: Dictionary) -> void:
-	model.set_outfit(outfit)
+func set_outfit(outfit: Dictionary, tiers: Dictionary = {}) -> void:
+	model.set_outfit(outfit, tiers)
 
 
 ## A short flinch when hit (only while standing still and not working).

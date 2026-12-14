@@ -3,6 +3,8 @@
 blender -b -P tools/models/gen_human.py -- <out.glb> [--game] [--check] [--bare] [--render sheet.png] [--compare cmp.png]
                                             [--blend scene.blend]  (the figure on its armature, saved before the clips)
                                             [--show plate|leather|robe]  (the set the pictures, the comparison and --check show)
+                                            [--tier 1..6]  (the tier --show and --check wear, default 4)
+                                            [--paint armor_tiers.json]  (write the tier colours the game's armour shader uses)
 
 The body is measured from concept-art/referencje/ref_czlowiek_cialo_a.jpg and built in that sheet's pose (arms
 lowered and away from the body, elbows a little bent), so its outline can be laid over the drawing directly:
@@ -15,7 +17,9 @@ lowered and away from the body, elbows a little bent), so its outline can be lai
    shows exactly what was modelled.
 The armour is laid over the bare figure in the same pose (human_plates.Smith; the sets are human_set_plate.py and
 human_set_leather.py, human_set_robe.py), kept clear of the skin in moments of the clips WORN as well, and taken back to the rest pose
-with the figure: "<Slot>_plate" and "<Slot>_leather" for Head, Chest, Hands and Feet, as the game's outfit names them.
+with the figure: "<Slot>_<set>_t<N>" for Head, Chest, Hands and Feet is a shape worn from tier N up to the slot's next
+shape, "<Slot>_<set>_x<N>" an extra worn at tier N alone, as the game's outfit names them (D-399). Every armour face
+carries its look (human_plates.LOOKS) as UV.x; the game multiplies its colour by the tier's palette (--paint).
 human_probe.py looks at the scene --blend saves (clip checks, skin through plates in a pose, close pictures);
 tools/probe/hero_swap.sh shows the --game model in the game.
 Coordinates: metres, front is -Y, up is +Z, the figure's left is +X.
@@ -42,6 +46,8 @@ GAME = "--game" in ARGS    # skeleton and the player's clips, as assets/characte
 CHECK = "--check" in ARGS
 BARE = "--bare" in ARGS    # the figure without its armour
 SHOW = _arg("--show") or "plate"  # the set the pictures and the comparison show
+TIER = int(_arg("--tier") or 4)  # ... at this tier (its pieces, gen_human.tier_pieces)
+PAINT = _arg("--paint")  # where to write the tiers' colours (game/data/armor_tiers.json)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 _argv, sys.argv = sys.argv, sys.argv[:1]  # gen_animals (imported by the rig's modules) reads its own arguments
 import animal_ref  # noqa: E402
@@ -256,8 +262,12 @@ PAL = {k: hexc(v) for k, v in {
     "felt": "9a83a9", "felt_dark": "7c628e", "felt_light": "a895b5", "sash": "856797", "sash_dark": "6a5279", "sash_light": "9176a2",
     "gold": "c3a784", "gold_dark": "ad8758", "gold_light": "ceb79a", "kid": "916351", "kid_dark": "744f41", "kid_light": "a06d59",
     "shoe": "a5775b", "shoe_dark": "855f49", "shoe_light": "ae856c", "shoe_top": "a5775b", "shoe_top_dark": "855f49", "shoe_top_light": "ae856c",
+    # the robe's tiers (D-399): the mantle and the cuffs apart from the panel (they part from T5 on), a rope belt, clasps
+    "mantle": "9279a2", "mantle_dark": "765c86", "mantle_light": "a089ae", "cuff": "9279a2", "cuff_dark": "765c86", "cuff_light": "a089ae",
+    "rope": "bca67c", "rope_dark": "9c865c", "rope_light": "cab68f", "gem": "a77cc4", "gem_dark": "7f589c", "gem_light": "c9a8df",
+    "clasp": "c3a784", "clasp_dark": "ad8758", "clasp_light": "ceb79a",
 }.items()}
-RIMMED = {"steel": "trim", "hide": "hide_rim", "cognac": "hide_rim", "ivory": "gold", "violet": "gold"}  # a look -> what its edges show
+RIMMED = {"steel": "trim", "hide": "hide_rim", "cognac": "hide_rim", "ivory": "gold", "violet": "gold", "mantle": "gold"}  # a look -> what its edges show
 _FORE = (WRIST_A - ELBOW_A).normalized()
 _HAND_C = WRIST_A + _FORE * 0.10
 JAW = (1.5375, 0.375)  # above this plane the head is one rigid piece: height at y = 0, rise per metre toward the back
@@ -535,35 +545,82 @@ def paint(o):
             kind = RIMMED[kind]
         return tone(PAL[kind], PAL[kind + "_dark"], PAL[kind + "_light"], p.normal.z)
     hm.colour(o, pick)
+    role(o)
+
+
+def role(o):
+    """The game recolours a piece per tier (armor_tiers.json): every face carries the index of its look in
+    human_plates.LOOKS (after RIMMED) as U of its corners."""
+    look, rim = o.data.attributes["look"].data, o.data.attributes["rim"].data
+    me = o.data
+    uv = me.uv_layers.get("UVMap") or me.uv_layers.new(name="UVMap")
+    for p in me.polygons:
+        kind = human_plates.LOOKS[look[p.index].value]
+        if kind in RIMMED and rim[p.index].value == human_plates.EDGE:
+            kind = RIMMED[kind]
+        u = float(human_plates.LOOKS.index(kind))
+        for li in p.loop_indices:
+            uv.data[li].uv = (u, 0.0)
 
 
 SETS = {"plate": human_set_plate, "leather": human_set_leather, "robe": human_set_robe}
 
 
 def firm(pieces):
-    """{name: piece} -> the pieces less the cloth that gives: a set's SOFT {slot: height in the T-pose under which
-    that piece is loose cloth} (a robe's skirt, a hat). The ground holds the figure up by what is left and the
+    """{name: piece} -> the pieces less the cloth that gives: a set's SOFT {slot (or "<slot>_t<N>"): height in the
+    T-pose under which that piece is loose cloth, or (that height, the height over which it is)} (a robe's skirt,
+    a hat, a hood). The ground holds the figure up by what is left and the
     check looks for cuts in it, so a long skirt may lie on the ground when kneeling and a hand lean on it at the
     knee. Returns the list and the copies made for it (to be removed)."""
     out, made = [], []
     for n, o in pieces.items():
-        slot, _, kind = n.partition("_")
-        below = getattr(SETS.get(kind), "SOFT", {}).get(slot)
+        slot, kind, tag = (n.split("_") + ["", ""])[:3]
+        soft = getattr(SETS.get(kind), "SOFT", {})
+        below = soft.get(slot + "_" + tag, soft.get(slot))  # "Chest_t2" before "Chest"
         if below is None:
             out.append(o)
             continue
+        below, above = below if isinstance(below, tuple) else (below, 99.0)
         c = o.copy()
         c.data = o.data.copy()
         bpy.context.collection.objects.link(c)
         bm = bmesh.new()
         bm.from_mesh(c.data)
-        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < below], context="VERTS")
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < below or v.co.z > above], context="VERTS")
         bm.to_mesh(c.data)
         bm.free()
         made.append(c)
         if c.data.vertices:
             out.append(c)
     return out, made
+
+
+def lin_to_srgb(c):
+    """A colour of PAL (linear) as the sheets write it (0..1)."""
+    return [x * 12.92 if x <= 0.0031308 else 1.055 * x ** (1 / 2.4) - 0.055 for x in c]
+
+
+def tier_pieces(names, kind, tier):
+    """The pieces of set `kind` the game shows at `tier` (as Outfit.shows): per slot the "<Slot>_<set>_t<N>" of the
+    highest N not above the tier (none below the lowest: bare hands), and the extras "<Slot>_<set>_x<tier>"."""
+    out, best = [], {}
+    for n in names:
+        parts = n.split("_")
+        if len(parts) != 3 or parts[1] != kind:
+            continue
+        tag, k = parts[2][0], int(parts[2][1:])
+        if tag == "x" and k == tier:
+            out.append(n)
+        elif tag == "t" and k <= tier and k > best.get(parts[0], (0, ""))[0]:
+            best[parts[0]] = (k, n)
+    return out + [n for _, n in best.values()]
+
+
+def tier_colours():
+    """{set: {tier: {look: "rrggbb"}}} for armor_tiers.json from the sets' TIER_LOOKS (colours as PAL writes them: the
+    tier sheet's colours lighter and greyer, for the game's tone curve). A look a tier does not name stays as PAL."""
+    return {name: {str(t): dict(looks) for t, looks in maker.TIER_LOOKS.items()}
+            for name, maker in SETS.items() if getattr(maker, "TIER_LOOKS", None)}
 
 
 def armour(pieces, spare, heat, moved, mat, poses):
@@ -599,10 +656,17 @@ def armour(pieces, spare, heat, moved, mat, poses):
                                 toe_out=TOE_OUT, moved=moved, heat=heat, spare=piece, blend=blend, soft=soft, bones=BONES)
     out = {}
     for name, maker in SETS.items():
-        smith = human_plates.Smith(mat, rigid, paint, BONES, lambda o: hm.get_weights(o, BONES), poses)
-        covers(smith, [pieces["Body"], pieces["Undercloth"]])
-        maker.build(smith, fig)
-        out.update({slot + "_" + name: o for slot, o in smith.finish(hm.join).items()})
+        for stage in getattr(maker, "STAGES", (1,)):  # a set may be laid in a few shapes for its tiers
+            smith = human_plates.Smith(mat, rigid, paint, BONES, lambda o: hm.get_weights(o, BONES), poses)
+            covers(smith, [pieces["Body"], pieces["Undercloth"]])
+            keep = maker.build(smith, fig, stage) if getattr(maker, "STAGES", None) else maker.build(smith, fig)
+            for slot, o in smith.finish(hm.join).items():
+                tag = (keep or {}).get(slot, "t%d" % stage) if keep is None or slot in keep else None
+                if tag is None:  # laid only for the others to fit round (gloves under a sleeve)
+                    bpy.data.objects.remove(o)
+                    continue
+                base = slot.rstrip("0123456789")  # "Chest5": the extras of a tier on that slot
+                out["%s_%s_%s" % (base, name, tag)] = o
     return out
 
 
@@ -875,7 +939,7 @@ def main():
         o.name = o.data.name = n
     everything = list(pieces.values())
     bare = [pieces[n] for n in ("Body", "Undercloth", "Hair")]
-    worn = bare if BARE else [o for n, o in pieces.items() if n in ("Body", "Undercloth") or n.endswith("_" + SHOW)]  # a helmet or a hood hides the hair
+    worn = bare if BARE else [o for n, o in pieces.items() if n in ("Body", "Undercloth") or n in tier_pieces(pieces, SHOW, TIER)]  # a helmet or a hood hides the hair
     chosen, anim = everything, {}
     if BLEND:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(BLEND), copy=True)
@@ -889,7 +953,7 @@ def main():
                 settle(arm, actions[name], [whole])
         print("clips: %s" % ", ".join(actions))
         if CHECK:  # what the game shows at once: the figure in one set
-            shown, extra = firm({n: o for n, o in pieces.items() if n in ("Body", "Undercloth", "Hair") or n.endswith("_" + SHOW)})
+            shown, extra = firm({n: o for n, o in pieces.items() if n in ("Body", "Undercloth", "Hair") or n in tier_pieces(pieces, SHOW, TIER)})
             seen = humanoid_rig.joined(shown, "A_seen")
             made += extra
             numbers = humanoid_check.measure(arm, [seen], actions, clips)
@@ -905,10 +969,20 @@ def main():
         chosen = everything + [arm]
         anim = dict(export_animation_mode="NLA_TRACKS", export_force_sampling=True, export_animations=True, export_optimize_animation_size=True)
     os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)
+    if PAINT:
+        import json
+        with open(PAINT, "w") as f:
+            json.dump({"_doc": "Written by tools/models/gen_human.py --paint (edit TIER_LOOKS in tools/models/human_set_*.py). "
+                       "Armour pieces of assets/characters/player.glb carry the index of their look in 'looks' as U; the game "
+                       "multiplies a look's painted colour by tiers[set][tier][look] / base[look] (D-399).",
+                       "looks": human_plates.LOOKS,
+                       "base": {k: "%02x%02x%02x" % tuple(int(round(x * 255)) for x in lin_to_srgb(PAL[k])) for k in human_plates.LOOKS},
+                       "tiers": tier_colours()}, f, indent=1, sort_keys=True)
+            f.write("\n")
     bpy.ops.object.select_all(action="DESELECT")
     for x in chosen:
         x.select_set(True)
-    bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", use_selection=True, export_colors=True, export_texcoords=False,
+    bpy.ops.export_scene.gltf(filepath=OUT, export_format="GLB", use_selection=True, export_colors=True, export_texcoords=True,
                               export_normals=True, export_apply=not GAME, export_yup=True, **anim)
     humanoid_pose.pose(arm, POSE)
     if COMPARE:

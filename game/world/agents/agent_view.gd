@@ -36,9 +36,10 @@ func setup(a: Agent, look: PlayerCharacter = null, is_bandit: bool = false) -> v
 	model.set_draw_distance(DRAW_DISTANCE)
 	model.set_shadows(false)
 	if look and look.equipment:
-		model.set_outfit(Outfit.from_equipment(look.equipment, look.equipment.data))
+		model.set_outfit(Outfit.from_equipment(look.equipment, look.equipment.data), Outfit.tiers_from_equipment(look.equipment, look.equipment.data))
 	else:
-		model.set_outfit(Outfit.for_agent(a.kind, a.tier, String(a.id), bandit))
+		var outfit := Outfit.for_agent(a.kind, a.tier, String(a.id), bandit)
+		model.set_outfit(outfit, Outfit.agent_tiers(a.tier, String(a.id), outfit))
 		if bandit: # black armor, like the bandit monsters (data/visuals.json monster_models.bandit)
 			model.set_armor_tint(str((MonsterView.models.get("bandit", {}) as Dictionary).get("armor_tint", "")))
 	var shape := CapsuleShape3D.new()

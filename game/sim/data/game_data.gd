@@ -40,6 +40,8 @@ var town_buildings: Dictionary = {}
 var contracts: Dictionary = {}
 ## Looks of the world (data/visuals.json): time of day, fog, grass, wind.
 var visuals: Dictionary = {}
+## Armour colours per tier (data/armor_tiers.json, written by tools/models/gen_human.py; D-399).
+var armor_tiers: Dictionary = {}
 
 
 static func load_from_dir(dir: String = DATA_DIR) -> GameData:
@@ -62,6 +64,9 @@ static func load_from_dir(dir: String = DATA_DIR) -> GameData:
 	var vis: Variant = _read_json(dir.path_join("visuals.json"))
 	if vis is Dictionary:
 		gd.visuals = vis
+	var at: Variant = _read_json(dir.path_join("armor_tiers.json"))
+	if at is Dictionary:
+		gd.armor_tiers = at
 	var ct: Variant = _read_json(dir.path_join("contracts.json"))
 	if ct is Dictionary:
 		gd.contracts = ct
