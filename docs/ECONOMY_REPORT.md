@@ -273,3 +273,24 @@ Składki gildii (2–4% przyrostu dochodu netto z rynku, raz na dobę) przenosz�
 12 skarbców. Po 30 dniach skarbce trzymają 3,7 mln srebra, czyli 3,9% całego srebra świata (95 mln; dzień 10: 1,1 mln,
 dzień 20: 2,3 mln). Srebro wszystkich i liczba transakcji (513 tys.) bez zmian względem punktu 12: składka nie hamuje
 handlu. Skarbce na razie tylko rosną; wydawać je będą budynki gildii (M11b).
+
+## 14. Siedziby gildii (D-430, D-431, 2026-12-15)
+
+Budynki siedzib (Sala, Kwatery, Brama podróżna) kosztują srebro ze skarbca i surowce z magazynu; symulowani członkowie
+oddają 12% towaru potrzebnego do budowy, zanim sprzedadzą resztę. Po 30 dniach 12 gildii symulowanych:
+
+| | pierwsze koszty | po podniesieniu srebra (obecne) |
+|---|---|---|
+| zbudowane poziomy | 22 | 23 |
+| srebro wydane na budowę | 54 tys. | 123 tys. |
+| surowce oddane przez członków | 22,5 tys. szt. | 19,0 tys. szt. |
+| surowce w magazynach (czekają) | 9,5 tys. szt. | 8,9 tys. szt. |
+| skarbce gildii | 3,6 mln | 3,5 mln |
+| srebro wszystkich / transakcje | 95,1 mln / 547 tys. | 96,1 mln / 515 tys. |
+
+- Tempo budowy wyznaczają surowce, nie srebro: gildie stawiają ok. 2 poziomy na miesiąc każda, a poziomy 2+ (towar T2,
+  500 + 500 + 150 sztuk na salę) zbierają się tygodniami. Tak ma być: siedziba to projekt na długo.
+- Darowizny nie szkodzą rynkowi: 19 tys. sztuk to ok. 1% wytworzonego towaru (1,64 mln), ceny i liczba transakcji
+  bez zmian względem punktu 13.
+- Srebro skarbców dalej prawie tylko rośnie (budowa zjada 3,5% tego, co wpłynęło). Wydawać je będą zlecenia gildyjne
+  i skup brakujących surowców ze skarbca (M11c); wtedy budowa przyspieszy, a srebro wróci do obiegu.
