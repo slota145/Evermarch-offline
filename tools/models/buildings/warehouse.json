@@ -1,0 +1,339 @@
+{
+ "seed": 131,
+ "lean": true,
+ "dims": {
+  "hx": 2.8,
+  "hy": 2.3,
+  "base": 0.45,
+  "knee": 3.6,
+  "tie_top": 3.8,
+  "eave": 3.45,
+  "roof_y": "=hy+0.3",
+  "ridge": "=eave+roof_y*1.2",
+  "H0": -1.0,
+  "H1": 0.2
+ },
+ "palette": {
+  "plaster": [
+   0.8,
+   0.74,
+   0.62
+  ],
+  "slate": [
+   0.34,
+   0.35,
+   0.4
+  ]
+ },
+ "parts": [
+  {
+   "kind": "stone_storey",
+   "offset": [
+    "=H0",
+    "=H1"
+   ],
+   "turn": 90,
+   "rect": [
+    "=-hx",
+    "=-hy",
+    "=hx",
+    "=hy"
+   ],
+   "z1": "=base",
+   "thick": 0.4
+  },
+  {
+   "kind": "frame_storey",
+   "offset": [
+    "=H0",
+    "=H1"
+   ],
+   "turn": 90,
+   "rect": [
+    "=-hx+0.04",
+    "=-hy+0.04",
+    "=hx-0.04",
+    "=hy-0.04"
+   ],
+   "z0": "=base",
+   "z1": "=knee",
+   "cell": 1.4,
+   "sides": {
+    "w": [
+     "arc_l",
+     {
+      "fill": "wide_door",
+      "w": 2.0,
+      "share": 2.6
+     },
+     "arc_r"
+    ],
+    "e": [
+     "cross",
+     {
+      "fill": "closed",
+      "share": 1.2
+     },
+     "cross"
+    ],
+    "s": [
+     "arc_l",
+     "cross",
+     {
+      "fill": "bars",
+      "w": 0.6,
+      "h": 0.5,
+      "sill": 2.2
+     },
+     "cross",
+     "arc_r"
+    ],
+    "n": [
+     "arc_l",
+     "cross",
+     "plain",
+     "cross",
+     "arc_r"
+    ]
+   }
+  },
+  {
+   "kind": "gable_end",
+   "offset": [
+    "=H0",
+    "=H1"
+   ],
+   "x": "=(hx)-0.12",
+   "span": "=hy-0.14",
+   "roof": {
+    "y": "=roof_y",
+    "eave": "=eave",
+    "ridge": "=ridge"
+   },
+   "tie": [
+    "=tie_top",
+    0.2
+   ],
+   "collar": "=tie_top+1.2",
+   "collar_beam": true,
+   "timber": 0.2,
+   "side": 1,
+   "turn": 90
+  },
+  {
+   "kind": "gable_end",
+   "offset": [
+    "=H0",
+    "=H1"
+   ],
+   "x": "=-(hx)+0.12",
+   "span": "=hy-0.14",
+   "roof": {
+    "y": "=roof_y",
+    "eave": "=eave",
+    "ridge": "=ridge"
+   },
+   "tie": [
+    "=tie_top",
+    0.2
+   ],
+   "collar": "=tie_top+1.2",
+   "collar_beam": true,
+   "timber": 0.2,
+   "side": -1,
+   "turn": 90
+  },
+  {
+   "kind": "gable_roof",
+   "offset": [
+    "=H0",
+    "=H1"
+   ],
+   "turn": 90,
+   "role": "slate",
+   "x": "=hx+0.35",
+   "y": "=roof_y",
+   "eave": "=eave",
+   "ridge": "=ridge",
+   "sag": 0.14,
+   "tile": [
+    0.44,
+    0.6
+   ],
+   "rows": 10,
+   "lift": 0.05,
+   "ridge_over": 0.15
+  },
+  {
+   "kind": "hoist",
+   "at": [
+    "=H0",
+    "=H1-hx+0.1",
+    0
+   ],
+   "z": 5.15,
+   "length": 1.25,
+   "hang": 2.6
+  },
+  {
+   "kind": "crate",
+   "at": [
+    2.3,
+    -2.6,
+    0
+   ],
+   "yaw": 5,
+   "size": [
+    0.7,
+    0.55,
+    0.5
+   ],
+   "fill": "none"
+  },
+  {
+   "kind": "crate",
+   "at": [
+    3.15,
+    -2.55,
+    0
+   ],
+   "yaw": -4,
+   "size": [
+    0.65,
+    0.5,
+    0.48
+   ],
+   "fill": "none"
+  },
+  {
+   "kind": "crate",
+   "at": [
+    2.7,
+    -2.6,
+    0.5
+   ],
+   "yaw": 12,
+   "size": [
+    0.6,
+    0.48,
+    0.42
+   ],
+   "fill": "none"
+  },
+  {
+   "kind": "sack",
+   "at": [
+    2.0,
+    -1.6,
+    0
+   ],
+   "yaw": 10,
+   "size": [
+    0.28,
+    0.55
+   ]
+  },
+  {
+   "kind": "sack",
+   "at": [
+    2.45,
+    -1.45,
+    0
+   ],
+   "yaw": -25,
+   "size": [
+    0.27,
+    0.52
+   ]
+  },
+  {
+   "kind": "barrel",
+   "at": [
+    3.35,
+    -0.2,
+    0
+   ],
+   "size": [
+    0.3,
+    0.75
+   ]
+  },
+  {
+   "kind": "barrel",
+   "at": [
+    3.35,
+    0.5,
+    0
+   ],
+   "size": [
+    0.3,
+    0.75
+   ]
+  },
+  {
+   "kind": "barrel",
+   "at": [
+    2.7,
+    0.15,
+    0
+   ],
+   "size": [
+    0.3,
+    0.75
+   ]
+  },
+  {
+   "kind": "crate",
+   "at": [
+    2.9,
+    2.4,
+    0
+   ],
+   "yaw": 3,
+   "size": [
+    0.8,
+    0.6,
+    0.55
+   ],
+   "fill": "none"
+  },
+  {
+   "kind": "wheel",
+   "at": [
+    "=H0+hy+0.1",
+    1.6,
+    0
+   ],
+   "yaw": -90,
+   "radius": 0.55
+  }
+ ],
+ "anchors": {
+  "door": [
+   0.0,
+   -4.5,
+   0.0
+  ],
+  "sign": [
+   "=H0",
+   "=H1-hx-0.4",
+   7.0
+  ]
+ },
+ "solids": [
+  [
+   "=H0-hy",
+   "=H1-hx",
+   "=H0+hy",
+   "=H1+hx",
+   3.0
+  ],
+  [
+   1.9,
+   -2.95,
+   3.55,
+   -2.2,
+   1.0
+  ]
+ ]
+}

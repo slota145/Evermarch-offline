@@ -437,6 +437,10 @@ Budynek to **plan** (`tools/models/buildings/<nazwa>.json`) składany z zestawu 
    Szczyt na murze (belka wiązarowa nad okapem) wbijał krokwie i zastrzały w łupek: krokwie i łuki liczą się teraz od
    połaci, ale nowy kształt dachu zawsze obejrzyj `--look` z góry. Plany stanowisk z `"lean": true` (kamień 12 trójkątów);
    budżet stanowiska z podwórzem ok. 16 tys., zwykłego domu ok. 6 tys.
+13. **Budynki projektów rozwoju (D-413)** stoją na działce dopiero po ukończeniu projektu: do zrzutów daj
+   `build <miasto> all`, a działkę znajdziesz `goto <działka>` (np. `sw_a`). Szyba lukarny (i każde okno na płycie tynku)
+   musi leżeć co najmniej 3 cm przed tynkiem, inaczej w grze migocze albo znika. Belki szachulca nie rysują ścianek od
+   strony muru (`beam(back=False)`): po zmianie części, której używa wiele budynków, wyeksportuj wszystkie od nowa.
 
 
 ## 6. Po wszystkim

@@ -331,7 +331,9 @@ każdy krok osobno grywalny, zrzut z telefonu (`tools/probe/shot.sh`) przed i po
   - [x] Huta z części zestawu: kamienny dom, piec hutniczy z żarem i dymem, kopce rudy i węgla (D-410)
   - [x] Pozostałe stanowiska z części: kamieniarz, tartak, warsztat, bank, krosno, garbarnia, alchemik, stajnia (D-411);
     dekoracje świata nie rosną już w murach miasta (D-412)
-  - [ ] Domy na wolnych działkach (do ok. 6 tys. trójkątów), dach z dachówki, lukarny, piętro wysunięte nad parter
+  - [x] Budynki na wolnych działkach (D-413): domy (para kamienic z szachulca), karczma, magazyn z wyciągiem i gildia
+    rzemieślników; dach z dachówki lub łupka, lukarny, piętro wysunięte nad parter na belkach. Stają, gdy miasto ukończy
+    projekt rozwoju; działki bez projektu zostają puste
   - [ ] Rekwizyty i fontanna (`ref_miasto_rekwizyty`), mury i bramy
   - [ ] Wnętrze kuźni, do którego się wchodzi (kolizje per ściana), mniejszy szyld nad budynkiem z modelem
 - [x] **3. Cząsteczki i detale biomów** (D-404…D-407)

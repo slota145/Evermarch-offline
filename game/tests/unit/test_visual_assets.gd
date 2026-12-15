@@ -126,8 +126,10 @@ func test_station_models_have_their_places() -> void:
 	var gd := GameData.load_from_dir()
 	var models: Dictionary = gd.visuals.get("station_models", {})
 	assert_true(models.has("armory"), "the forge stands for the armory")
+	var projects: Array = gd.town_buildings.get("projects", []).map(func(p: Dictionary) -> String: return str(p.get("id")))
 	for station: String in models:
-		assert_true(StringName(station) in gd.get_stations() or StringName(station) in GameData.CITY_SERVICES, "station %s known" % station)
+		assert_true(StringName(station) in gd.get_stations() or StringName(station) in GameData.CITY_SERVICES or station in projects,
+			"station or growth project %s known" % station)
 		var def: Dictionary = models[station]
 		var path := BuildingModel.ROOT + str(def.get("model", ""))
 		assert_true(FileAccess.file_exists(path), "%s: %s" % [station, path])
