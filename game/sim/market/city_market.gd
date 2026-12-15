@@ -22,6 +22,9 @@ signal player_traded(item: StringName, amount: int, silver: int, sold: bool)
 signal player_order_expired(order: MarketOrder)
 ## A resting order of any account was (partly) filled; silver is net for sellers.
 signal account_filled(owner: StringName, item: StringName, amount: int, silver: int, sold: bool)
+## Every trade of the player, instant or a resting order filled later: silver received
+## (sold, after tax) or paid (bought). Guild dues are counted from it.
+signal player_settled(silver: int, sold: bool)
 signal changed
 
 const CITY := &"city"
@@ -512,6 +515,8 @@ func _settle(fills: Array[Dictionary], taker: MarketOrder, inv: Inventory, at: f
 		if seller:
 			var tax := tax_for(value)
 			seller.add(value - tax)
+			if s.is_player():
+				player_settled.emit(value - tax, true)
 			if s == taker:
 				res["earned"] += value - tax
 				res["sold"] += n
@@ -523,6 +528,8 @@ func _settle(fills: Array[Dictionary], taker: MarketOrder, inv: Inventory, at: f
 			if b.price > price: # held at the order's limit; refund the difference
 				buyer_wallet.add((b.price - price) * n)
 			_deliver(b.owner, item, n, inv if b == taker else null)
+			if b.is_player():
+				player_settled.emit(value, false)
 			if b == taker:
 				res["spent"] += value
 				res["bought"] += n

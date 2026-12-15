@@ -56,6 +56,8 @@ var party_paid_until: Dictionary[StringName, float] = {}
 var refusals: Dictionary[StringName, float] = {}
 ## Pays party wages (the player's account; set by WorldState).
 var player_wallet: Wallet
+## Guilds (set by the world): guildmates of the player join the party cheaper.
+var guilds: GuildRegistry
 var leader_pos: Vector3 = Vector3.ZERO
 var _leader_moved_at: float = -1.0e9
 var _party_cfg: Dictionary = {}
@@ -1606,7 +1608,10 @@ func _pf(key: String, default: float) -> float:
 ## Hourly wage an agent expects for joining (silver).
 func expected_wage(a: Agent) -> int:
 	var wages: Array = _party_cfg.get("wage_per_tier", [100, 200, 350, 550, 800, 1100])
-	return int(wages[clampi(a.tier, 1, wages.size()) - 1]) if not wages.is_empty() else 100
+	var wage := int(wages[clampi(a.tier, 1, wages.size()) - 1]) if not wages.is_empty() else 100
+	if guilds and guilds.is_guildmate(a.id):
+		wage = roundi(wage * float(data.guilds.get("party", {}).get("wage_mult", 1.0)))
+	return wage
 
 
 func max_party_size() -> int:
@@ -1635,6 +1640,8 @@ func invite(id: StringName, pay: int, t: float) -> String:
 	if pay > 0 and (player_wallet == null or not player_wallet.can_pay(pay)):
 		return "PARTY_NO_SILVER"
 	var free := _pf("free_accept", 0.3)
+	if guilds and guilds.is_guildmate(id):
+		free = maxf(free, float(data.guilds.get("party", {}).get("free_accept", free)))
 	var chance := free + (1.0 - free) * clampf(float(pay) / maxf(1.0, expected_wage(a)), 0.0, 1.0)
 	if rng.randf() >= chance:
 		refusals[id] = t + _pf("refuse_minutes", 20.0) * 60.0

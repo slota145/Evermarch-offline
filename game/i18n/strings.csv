@@ -926,3 +926,99 @@ CITY_DESC_FROSTPEAK,"Śnieżne góry bogate w rudę i kamień, z ziołami w doli
 CITY_DESC_STONEWATCH,"Wyżyny skał i żył rudy; na zboczach pasą się jelenie i żubry.","Highlands of rock and ore veins; deer and wisents graze on the slopes."
 CITY_DESC_MIREFEN,"Bagna pełne ziół, z lasem łęgowym i trzciną na włókno. Raj alchemika.","Swamps full of herbs, with wet woods and reeds for fiber. An alchemist's paradise."
 CITY_DESC_SUNREACH,"Pustynia: kamień i ruda w skałach, włókno w oazach, prawie bez drewna.","Desert: stone and ore in the rocks, fiber in the oases, hardly any wood."
+GUILD_BUTTON,Gildia,Guild
+GUILD_TITLE,Gildie,Guilds
+GUILD_YOU,Ty,You
+GUILD_NONE,"Nie należysz do żadnej gildii. Dołącz do gildii miasta, w którym stoisz, albo załóż własną.","You are in no guild. Join a guild of the city you stand in, or found your own."
+GUILD_LIST,Gildie świata,Guilds of the world
+GUILD_ROW,%d/%d członków · renoma %d · składka %d%%,%d/%d members · renown %d · dues %d%%
+GUILD_ROW_MASTER,%s · mistrz: %s,%s · master: %s
+GUILD_JOIN,Dołącz,Join
+GUILD_FOUND_HEADER,Załóż własną gildię (%d srebra),Found your own guild (%d silver)
+GUILD_FOUND_NAME,Nazwa gildii,Guild name
+GUILD_FOUND_TAG,Skrót,Tag
+GUILD_FOUND,Załóż,Found
+GUILD_NEED_CITY,Dołączyć albo założyć gildię można tylko w mieście: staje się ono jej siedzibą.,You can join or found a guild only in a city: it becomes the guild's seat.
+GUILD_FOUNDED,Założono gildię %s!,Guild %s founded!
+GUILD_JOINED,Witaj w gildii %s!,Welcome to %s!
+GUILD_INFO_CITY,Siedziba: %s · twoja ranga: %s,Seat: %s · your rank: %s
+GUILD_INFO_MEMBERS,Członkowie: %d/%d · renoma %d,Members: %d/%d · renown %d
+GUILD_INFO_TREASURY,Skarbiec: %d srebra · twój wkład do odebrania: %d,Treasury: %d silver · yours to take back: %d
+GUILD_INFO_DUES,Składka: %d%% zarobku na rynku,Dues: %d%% of market income
+GUILD_DUES_HINT,Powyżej %d%% symulowani gracze zaczną odchodzić.,Above %d%% simulated players start leaving.
+GUILD_DEPOSIT,Wpłać %d,Deposit %d
+GUILD_WITHDRAW,Wypłać %d,Withdraw %d
+GUILD_MEMBERS,Członkowie,Members
+GUILD_MEMBER_SUB,%s · T%d · wkład %d,%s · T%d · paid in %d
+GUILD_MEMBER_SUB_YOU,T%d · wkład %d,T%d · paid in %d
+GUILD_PROMOTE,Awansuj,Promote
+GUILD_DEMOTE,Degraduj,Demote
+GUILD_KICK,Usuń z gildii,Remove
+GUILD_HAND_OVER,Przekaż gildię,Hand over the guild
+GUILD_RECRUIT,Rekrutacja w mieście %s,Recruiting in %s
+GUILD_RECRUIT_NEED_CITY,Rekrutować można w mieście (albo dotykając gracza w świecie).,Recruit in a city (or by tapping a player in the world).
+GUILD_RECRUIT_NONE,"Nikt tutaj nie rozważy teraz zaproszenia. Większa renoma (skarbiec, członkowie, ich tiery) przyciągnie lepszych.","Nobody here would consider an invitation now. More renown (treasury, members, their tiers) attracts better players."
+GUILD_INVITE,Zaproś,Invite
+GUILD_INVITE_CARD,Zaproś do gildii (%s),Invite to the guild (%s)
+GUILD_OUTLOOK_HIGH,chętny,keen
+GUILD_OUTLOOK_MID,waha się,undecided
+GUILD_OUTLOOK_LOW,niechętny,reluctant
+GUILD_OUTLOOK_NONE,odmówi,will refuse
+GUILD_INVITED,%s dołącza do gildii!,%s joins the guild!
+GUILD_LOG,Kronika,Chronicle
+GUILD_LOG_DAY,Dzień %d: %s,Day %d: %s
+GUILD_LEAVE,Opuść gildię,Leave the guild
+GUILD_DISBAND,Rozwiąż gildię,Disband the guild
+GUILD_CONFIRM,Na pewno? Dotknij jeszcze raz,Sure? Tap again
+GUILD_LEFT,Opuszczono gildię.,You left the guild.
+GUILD_DISBANDED,Gildia rozwiązana. Twój wkład wrócił do sakiewki.,Guild disbanded. Your share is back in your purse.
+GUILD_CARD,Gildia: %s (%s),Guild: %s (%s)
+GUILD_CARD_NONE,Bez gildii,No guild
+GUILD_RANK_RECRUIT,Rekrut,Recruit
+GUILD_RANK_MEMBER,Członek,Member
+GUILD_RANK_OFFICER,Oficer,Officer
+GUILD_RANK_MASTER,Mistrz,Master
+GUILD_ERR_IN_GUILD,Należysz już do gildii.,You are already in a guild.
+GUILD_ERR_CITY,"To trzeba zrobić w mieście, w którym gildia ma siedzibę.",Do this in the guild's home city.
+GUILD_ERR_NAME,Nazwa musi mieć od 3 do 24 znaków.,The name must be 3 to 24 characters long.
+GUILD_ERR_TAG,Skrót musi mieć od 2 do 4 znaków.,The tag must be 2 to 4 characters long.
+GUILD_ERR_TAKEN,Taka nazwa albo skrót już istnieje.,That name or tag is already taken.
+GUILD_ERR_SILVER,Za mało srebra.,Not enough silver.
+GUILD_ERR_NO_GUILD,Nie należysz do gildii.,You are not in a guild.
+GUILD_ERR_COOLDOWN,Po odejściu z gildii trzeba odczekać dobę.,After leaving a guild you must wait a day.
+GUILD_ERR_FULL,Gildia jest pełna.,The guild is full.
+GUILD_ERR_MASTER,Mistrz nie może odejść: przekaż gildię albo ją rozwiąż.,A master cannot leave: hand the guild over or disband it.
+GUILD_ERR_RANK,Twoja ranga na to nie pozwala.,Your rank does not allow it.
+GUILD_ERR_NO_ONE,Nie ma takiej osoby.,No such person.
+GUILD_ERR_ALREADY,Ta osoba już należy do gildii.,This person is already in the guild.
+GUILD_ERR_AWAY,Ta osoba jest teraz offline.,This person is offline now.
+GUILD_ERR_ASKED,Niedawno padła odmowa. Spróbuj za kilka godzin.,Refused not long ago. Try again in a few hours.
+GUILD_ERR_REFUSED,%s odmawia: czeka na gildię o większej renomie.,%s refuses: waiting for a guild of more renown.
+GUILD_ERR_OFFICERS,Za dużo oficerów: jeden na pięciu członków.,Too many officers: one per five members.
+GUILD_ERR_WITHDRAW,Możesz wypłacić najwyżej swój wkład.,You can take back your own share at most.
+GUILD_LOG_FOUNDED,Gildia założona.,The guild is founded.
+GUILD_LOG_JOINED,%s dołącza.,%s joins.
+GUILD_LOG_LEFT,%s odchodzi.,%s leaves.
+GUILD_LOG_LEFT_DUES,%s odchodzi: za wysoka składka.,%s leaves: the dues are too high.
+GUILD_LOG_KICKED,%s usunięty z gildii.,%s removed from the guild.
+GUILD_LOG_PROMOTED,%s: nowa ranga %s.,%s: new rank %s.
+GUILD_LOG_NEW_MASTER,Nowy mistrz: %s.,New master: %s.
+GUILD_LOG_DUES,Składki: +%d srebra.,Dues: +%d silver.
+GUILD_LOG_DEPOSIT,%s wpłaca %d srebra.,%s deposits %d silver.
+GUILD_LOG_WITHDRAW,%s wypłaca %d srebra.,%s withdraws %d silver.
+GUILD_NOTE_DUES,Składka gildii: −%d srebra (%s),Guild dues: −%d silver (%s)
+GUILD_NOTE_PROMOTED,Awans! Twoja ranga: %s (%s),Promoted! Your rank: %s (%s)
+GUILD_NOTE_LEFT_DUES,%s odchodzi z gildii: za wysoka składka.,%s leaves the guild: the dues are too high.
+GUILD_NOTE_JOINED,%s dołącza do twojej gildii.,%s joins your guild.
+GUILD_DAWN_WARDENS,Strażnicy Świtu,Dawn Wardens
+GUILD_GOLDEN_SHEAF,Złoty Snop,Golden Sheaf
+GUILD_THORN_BROTHERHOOD,Bractwo Ciernia,Thorn Brotherhood
+GUILD_OLD_OAK,Stary Dąb,The Old Oak
+GUILD_FROST_WOLVES,Mroźne Wilki,Frost Wolves
+GUILD_IRON_PEAK,Żelazny Szczyt,Iron Peak
+GUILD_STONE_OATH,Kamienna Przysięga,Stone Oath
+GUILD_HIGHLAND_RAMS,Tarany Wyżyn,Highland Rams
+GUILD_MARSH_LANTERNS,Bagienne Latarnie,Marsh Lanterns
+GUILD_BLACK_HERON,Czarna Czapla,Black Heron
+GUILD_SAND_CARAVAN,Piaskowa Karawana,Sand Caravan
+GUILD_SUN_SCARABS,Skarabeusze Słońca,Sun Scarabs

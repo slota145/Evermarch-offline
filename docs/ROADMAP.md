@@ -419,9 +419,25 @@ Ustalenia autora z 2026-12-12 (D-356…D-358, D-360…D-362). Kroki, każdy osob
 - [x] Tryb dev: `upgrade <warsztat> [poziom]`, poziomy warsztatów w `growth`
 
 ## M11: Gildie 🟥🟨
-- [ ] Gildie agentów i gildia gracza (członkowie, ranga, skarbiec)
-- [ ] Budynki gildyjne jako wieloetapowe projekty budowy (surowce + czas)
-- [ ] Zlecenia gildyjne i rekrutacja
+### M11a: Gildie i gildia gracza ✅
+- [x] 12 gildii symulowanych graczy (2 na miasto, dane w `guilds.json`), około połowa mieszkańców zostaje wolna;
+  gildie same uzupełniają skład, awansują członków i tracą ich przy zbyt wysokiej składce (D-420…D-423)
+- [x] Gildia gracza: założenie w mieście za 5000 srebra (nazwa + skrót) albo dołączenie do gildii miasta i awans
+  w niej (rekrut → członek → oficer); odejście, rozwiązanie albo przekazanie gildii
+- [x] Skarbiec: składka od zarobku na rynku (domyślnie 3%, mistrz ustawia 0–10%) + dobrowolne wpłaty;
+  mistrz może odebrać tylko własny wkład
+- [x] Rekrutacja: zaproszenie zależy od renomy gildii (skarbiec, liczba i poziom członków, wiek) i poziomu zapraszanego
+- [x] Okno gildii (pion i poziom; przycisk w oknie drużyny, klawisz G), skrót gildii nad głowami, karta symulowanego
+  gracza z gildią i zaproszeniem; członkowie gildii idą do drużyny za pół stawki
+- [x] Tryb dev: `guilds`, `guild [panel|card|found|join|leave|disband|invite|dues|silver|day]`; zapis v7
+- [ ] Skrót gildii na HUD-zie (potrzebna malowana ikona `icon_guild` od autora)
+
+### M11b: Budynki gildyjne
+- [ ] Budynki gildyjne jako wieloetapowe projekty budowy (surowce + czas), opłacane ze skarbca
+- [ ] Korzyści z rang i z budynków (np. rabaty w warsztatach gildii, wspólny magazyn)
+
+### M11c: Zlecenia gildyjne
+- [ ] Zlecenia gildyjne (dostawy i polowania dla gildii, nagrody ze skarbca) i dalsza rekrutacja
 
 ## M12: Terytoria i bitwy o sektory 🟪
 - [ ] Własność sektorów (miasto/gildia), korzyści z posiadania (podatki, dostęp do surowców)

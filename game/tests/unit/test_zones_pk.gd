@@ -293,7 +293,7 @@ func test_save_keeps_pk_sacks_and_wear() -> void:
 	w.drop_sack(Vector3(10, 0, 150), inv, &"c1")
 	w.active_character().equipment.damage_all(20.0)
 	var saved: Dictionary = JSON.parse_string(JSON.stringify(w.to_dict()))
-	assert_eq(int(saved["version"]), 6)
+	assert_eq(int(saved["version"]), WorldState.SAVE_VERSION)
 	var loaded := WorldState.new(gd)
 	loaded.apply_dict(SaveMigrations.migrate(saved))
 	assert_eq(loaded.pk_mode, &"no_player")

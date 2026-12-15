@@ -120,6 +120,8 @@ const SECTIONS := [
 		["Stan rozbudowy miast", "growth"],
 		["Do tablicy zleceń", "goto notice_board"],
 		["Zlecenia (lista)", "contracts"],
+		["Gildie (lista)", "guilds"],
+		["Gildia (panel)", "guild panel"],
 		["Nowe zlecenia teraz", "contractsrefresh"],
 		["Wypełnij moje zlecenia", "contractdone"],
 		["Ukończ budowę (to miasto)", "build"],

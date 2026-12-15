@@ -5,7 +5,7 @@ extends RefCounted
 ## Grows with each milestone (markets, agents, cities...). Serialization is
 ## versioned: bump SAVE_VERSION and add a step in SaveMigrations when the format changes.
 
-const SAVE_VERSION := 6
+const SAVE_VERSION := 7
 ## Economy (markets, agents) advances in slices of this many seconds, so long
 ## fast-forwards keep events roughly in time order.
 const ECON_SLICE := 60.0
@@ -38,6 +38,8 @@ var population: AgentPopulation
 var virtual: VirtualPopulation
 ## City contracts on the notice boards (M10c).
 var contracts: ContractBoard
+## Guilds of simulated players and the player's guild (M11a).
+var guilds: GuildRegistry
 ## The player's crafting in progress (M10d): {recipe, station, city, left, done, batch, next_at} or {}.
 var craft_job: Dictionary = {}
 ## Time up to which markets and agents were simulated.
@@ -131,6 +133,9 @@ func _create_markets() -> void:
 	virtual = VirtualPopulation.new(data, population, markets, seed_value)
 	contracts = ContractBoard.new(data, markets, seed_value)
 	contracts.resident_name = _resident_name
+	guilds = GuildRegistry.new(data, population, markets, player_wallet, seed_value)
+	guilds.player_tier = player_tier
+	population.guilds = guilds
 	zones = ZoneMap.new(data)
 	population.zones = zones
 	_create_combat()
@@ -478,6 +483,21 @@ static func create_new(game_data: GameData, world_seed: int = 1, look: Dictionar
 	w._activate(w.create_character(look, 0.0))
 	w.refresh_player_unit()
 	return w
+
+
+## Highest tier of gear the active character has mastered (any weapon or tool line).
+func player_tier() -> int:
+	var ch := active_character()
+	if ch == null:
+		return 1
+	var best := 0
+	for type in Mastery.types(data):
+		best = maxi(best, ch.mastery.level(type))
+	var tier := 1
+	for k in range(2, GameData.MAX_TIER + 1):
+		if Mastery.required_level(data, k) <= best:
+			tier = k
+	return tier
 
 
 # --- Characters ---------------------------------------------------------------------
@@ -853,6 +873,7 @@ func update(now: float) -> void:
 			m.update(t)
 		population.update(t, detailed)
 		virtual.update(t)
+		guilds.update(t)
 	contracts.update(now)
 	Perf.add("sim: gospodarka i agenci", p1)
 	econ_time = maxf(econ_time, now)
@@ -959,6 +980,7 @@ func _warm_up(at: float) -> void:
 		m.now = start
 	population.populate(start)
 	virtual.populate(start)
+	guilds.populate(start)
 	econ_time = start
 	update(at)
 
@@ -993,6 +1015,7 @@ func to_dict() -> Dictionary:
 		"agents": population.to_dict(),
 		"virtual": virtual.to_dict(),
 		"contracts": contracts.to_dict(),
+		"guilds": guilds.to_dict(),
 		"econ_time": econ_time,
 		"world": {"pk_mode": String(pk_mode)},
 		"sacks": _sacks_to_list(),
@@ -1079,3 +1102,8 @@ func apply_dict(d: Dictionary) -> void:
 	_sync_owned(econ_time)
 	contracts.next_refresh = sim_time # older save: the boards fill up now
 	contracts.load_dict(d.get("contracts", {}))
+	var saved_guilds: Dictionary = d.get("guilds", {})
+	if saved_guilds.get("guilds", []).is_empty():
+		guilds.populate(econ_time) # older save: the simulated guilds are founded now
+	else:
+		guilds.load_dict(saved_guilds)

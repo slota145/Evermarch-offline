@@ -71,6 +71,7 @@ func _scan() -> void:
 			add_child(v)
 			_views[id] = v
 		var a := _views[id].agent
+		_views[id].guild_tag = world.guilds.tag_of(Guild.PLAYER if a.owned else id)
 		_views[id].set_in_party(world.population.party.has(id))
 		if a.task == &"gather" and world.nodes.has(a.task_info):
 			_views[id].target_position = world.nodes[a.task_info].position

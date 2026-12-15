@@ -22,6 +22,7 @@ var agent_views: AgentViewManager
 var agent_panel: AgentPanel
 var member_card: MemberCard
 var party_panel: PartyPanel
+var guild_panel: GuildPanel
 var combat_views: CombatViews
 var skill_fx: SkillFx
 var player_combat: PlayerCombat
@@ -266,6 +267,12 @@ func _build_ui() -> void:
 	party_panel.member_pressed.connect(func(id: StringName) -> void: member_card.open_for(world, id))
 	member_card.switch_requested.connect(Game.switch_character)
 	hud.party_member_pressed.connect(func(id: StringName) -> void: member_card.open_for(world, id))
+	guild_panel = GuildPanel.new()
+	ui.add_child(guild_panel)
+	party_panel.guild_pressed.connect(func() -> void:
+		party_panel.close()
+		guild_panel.open_for(world))
+	world.guilds.notice.connect(func(key: String, args: Array) -> void: hud.show_toast(GuildPanel.describe_entry(key, args)))
 	world.population.party_changed.connect(_on_party_changed)
 	world.population.party_event.connect(func(key: String, who: String) -> void: hud.show_toast(tr(key) % who))
 	_on_party_changed()
@@ -832,6 +839,13 @@ func _toggle_party() -> void:
 		party_panel.open_for(world)
 
 
+func _toggle_guild() -> void:
+	if guild_panel.visible:
+		guild_panel.close()
+	else:
+		guild_panel.open_for(world)
+
+
 func _toggle_bag() -> void:
 	if bag_panel.visible:
 		bag_panel.close()
@@ -864,6 +878,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("party"):
 		_toggle_party()
+		return
+	if event.is_action_pressed("guild"):
+		_toggle_guild()
 		return
 	for i in 2:
 		if event.is_action_pressed("potion_%d" % (i + 1)):
@@ -1045,7 +1062,7 @@ func _build_environment() -> void:
 const DEV_COMMANDS: PackedStringArray = ["groundtile", "tp", "speed", "pos", "give", "items", "clearbag", "resetnodes", "deplete", "tpnode", "tpdecor", "save", "wipesave",
 	"silver", "market", "book", "skiptime", "traders", "marketreset",
 	"agents", "agent", "tpagent", "econ", "agentsim", "agentviews", "agentpanel",
-	"chars", "newchar", "switchchar", "activity", "invite", "dismiss", "party",
+	"chars", "newchar", "switchchar", "activity", "invite", "dismiss", "party", "guilds", "guild",
 	"god", "heal", "gear", "tpcamp", "tpmob", "killnear", "monsters", "carcasses", "knife",
 	"zone", "tpzone", "pk", "mastery", "durability", "sack", "fighters", "bandit",
 	"sector", "tpsector", "worldmap", "camps", "tpruin", "tpwagon", "tpcity", "mount", "caravans", "wear", "potion", "goto", "town", "growth", "build", "upgrade", "gfx", "contracts", "contractsrefresh", "contractdone"]
@@ -1093,6 +1110,9 @@ func _register_dev_commands() -> void:
 	DevConsole.register("invite", _cmd_invite, "Invite to party (near = closest agent)", "<id|near> [pay|silver/h]")
 	DevConsole.register("dismiss", _cmd_dismiss, "Remove from party", "<id|all>")
 	DevConsole.register("party", _cmd_party, "Show the party")
+	DevConsole.register("guilds", _cmd_guilds, "List the guilds (renown, members, treasury, dues)")
+	DevConsole.register("guild", _cmd_guild, "The player's guild: details or an action",
+		"[panel [scroll px] [member no]|card|<guild id>|found <tag> <name>|join <guild id>|leave|disband|invite <agent id|near> [force]|dues <0-10>|silver <amount>|day [n]]")
 	DevConsole.register("god", _cmd_god, "Invulnerable on/off", "[on|off]")
 	DevConsole.register("heal", _cmd_heal, "Full health and energy, no cooldowns")
 	DevConsole.register("gear", _cmd_gear, "Wear a weapon + armor set", "<weapon type> <plate|leather|cloth> [tier]")
@@ -1513,6 +1533,111 @@ func _cmd_invite(args: PackedStringArray) -> String:
 		pay = world.population.expected_wage(a) if args[1] == "pay" else args[1].to_int()
 	var err := world.population.invite(id, pay, GameClock.sim_time)
 	return "%s joined (%d/h)" % [a.display_name, pay] if err.is_empty() else "%s: %s" % [a.display_name, tr(err).replace("%s", a.display_name)]
+
+
+func _cmd_guilds(_args: PackedStringArray) -> String:
+	var reg := world.guilds
+	var lines: Array[String] = []
+	for id in GameData.sorted_ids(reg.guilds.keys()):
+		var g: Guild = reg.guilds[id]
+		lines.append("%s [%s] %s · %s · %d members (master %s) · renown %d · treasury %d · dues %d%%" % [g.id, g.tag,
+			GuildRegistry.guild_name(g), g.city, g.members.size(), reg.member_name(g.master()), roundi(reg.renown(g, world.sim_time)),
+			g.treasury.silver, roundi(g.dues * 100.0)])
+	lines.append("treasuries together: %d silver" % reg.total_silver())
+	return "\n".join(lines)
+
+
+func _cmd_guild(args: PackedStringArray) -> String:
+	var reg := world.guilds
+	var t := GameClock.sim_time
+	var sub := args[0] if not args.is_empty() else ""
+	var result := ""
+	match sub:
+		"panel": # with arguments: open scrolled down, optionally with the n-th member selected
+			if args.size() > 1:
+				if not guild_panel.visible:
+					_toggle_guild()
+				guild_panel.show_at(args[1].to_int(), args[2].to_int() if args.size() > 2 else -1)
+			else:
+				_toggle_guild()
+			return "guild panel: %s" % ("open" if guild_panel.visible else "closed")
+		"card": # the card of the nearest simulated player (invite to the guild button)
+			var near: Agent = null
+			for a in world.population.agents:
+				if a.online and a.in_world and not a.owned and (near == null or a.position_at(t).distance_to(world.player_position) < near.position_at(t).distance_to(world.player_position)):
+					near = a
+			if near == null:
+				return "Nobody around"
+			member_card.open_for(world, near.id)
+			return "card: %s" % near.display_name
+		"found": # free of charge in dev mode: the cost is added first
+			if args.size() < 3:
+				return "Usage: guild found <tag> <name>"
+			var city := world.city_at(world.player_position)
+			world.player_wallet.add(reg.found_cost())
+			result = reg.found(" ".join(args.slice(2)), args[1], city if city != &"" else world.nearest_city(world.player_position), t)
+			if not result.is_empty():
+				world.player_wallet.pay(reg.found_cost())
+		"join":
+			result = reg.join(StringName(args[1]), t) if args.size() > 1 else "Usage: guild join <guild id>"
+		"leave":
+			result = reg.leave(t)
+		"disband":
+			result = reg.disband(t)
+		"invite":
+			if args.size() < 2:
+				return "Usage: guild invite <agent id|near> [force]"
+			var id := StringName(args[1])
+			if args[1] == "near":
+				var best := INF
+				id = &""
+				for a in world.population.agents:
+					var d := a.position_at(t).distance_to(world.player_position)
+					if a.online and a.in_world and not a.owned and not reg.is_guildmate(a.id) and d < best:
+						best = d
+						id = a.id
+			var a: Agent = world.population.by_id.get(id)
+			if a == null:
+				return "No such agent"
+			var g := reg.player_guild()
+			if args.size() > 2 and args[2] == "force" and g and not g.has(id):
+				var old := reg.guild_of(id)
+				if old:
+					reg._discharge(old, id)
+				reg._enlist(g, id, Guild.RECRUIT, t)
+				reg.changed.emit()
+				return "%s enlisted" % a.display_name
+			var chance := reg.invite_chance(a, t)
+			result = reg.invite(id, t)
+			return "%s (T%d, chance %d%%): %s" % [a.display_name, a.tier, roundi(chance * 100.0), "joined" if result.is_empty() else tr(result).replace("%s", a.display_name)]
+		"dues":
+			result = reg.set_dues(args[1].to_float() / 100.0) if args.size() > 1 else "Usage: guild dues <0-10>"
+		"silver":
+			var g := reg.player_guild()
+			if g == null or args.size() < 2:
+				return "Usage: guild silver <amount> (in a guild)"
+			g.treasury.add(args[1].to_int())
+			reg.changed.emit()
+		"day": # run the daily round now (dues, promotions, comings and goings)
+			for i in (maxi(1, args[1].to_int()) if args.size() > 1 else 1):
+				reg._daily(t + i * 86400.0)
+		_:
+			if sub != "" and not reg.guilds.has(StringName(sub)):
+				return "Unknown: %s" % sub
+	if not result.is_empty():
+		return tr(result)
+	var g: Guild = reg.guilds.get(StringName(sub)) if reg.guilds.has(StringName(sub)) else reg.player_guild()
+	if g == null:
+		return "No guild (guilds lists them; guild found <tag> <name> | guild join <id>)"
+	var lines: Array[String] = ["[%s] %s · %s · renown %d · treasury %d (yours %d) · dues %d%%" % [g.tag, GuildRegistry.guild_name(g), g.city,
+		roundi(reg.renown(g, t)), g.treasury.silver, reg.player_balance(g), roundi(g.dues * 100.0)]]
+	for m in g.sorted_members():
+		var e: Dictionary = g.members[m]
+		lines.append("  %s %s T%d · %s · paid %d · day %d" % [m, reg.member_name(m), reg.member_tier(m),
+			tr(GuildRegistry.rank_key(int(e["rank"]))), int(e["paid"]), floori(float(e["joined"]) / 86400.0)])
+	for e: Dictionary in g.log:
+		lines.append("  d%d %s" % [floori(float(e["t"]) / 86400.0), GuildPanel.describe_entry(str(e["key"]), e["args"])])
+	return "\n".join(lines)
 
 
 func _cmd_dismiss(args: PackedStringArray) -> String:

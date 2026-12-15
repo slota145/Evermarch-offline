@@ -84,9 +84,14 @@ func _refresh() -> void:
 	if in_party and int(pop.party_pay.get(a.id, 0)) > 0:
 		lines.append(tr("CARD_WAGE") % pop.party_pay[a.id])
 	lines.append(tr("CARD_BAG") % [a.inventory.total_weight(), a.inventory.total_capacity()])
+	var reg := world.guilds
+	var guild := reg.guild_of(Guild.PLAYER if a.owned else a.id)
+	lines.append(tr("GUILD_CARD") % ["[%s] %s" % [guild.tag, GuildRegistry.guild_name(guild)],
+		tr(GuildRegistry.rank_key(guild.rank_of(Guild.PLAYER if a.owned else a.id)))] if guild else tr("GUILD_CARD_NONE"))
 	_info.text = "\n".join(lines)
 	# Rebuild buttons only when the situation or the member's bag changes.
-	var key := "%s|%d|%d" % [in_party, pop.party.size(), a.inventory.used_slots()]
+	var key := "%s|%d|%d|%s|%s" % [in_party, pop.party.size(), a.inventory.used_slots(), reg.of_member.get(a.id, &""),
+		GuildPanel.outlook_key(reg.invite_chance(a, world.sim_time)) if _can_recruit(a) else ""]
 	if in_party:
 		for id in _bag_items(a):
 			key += "|%s%d" % [id, a.inventory.count_of(id)]
@@ -146,6 +151,30 @@ func _build_actions(a: Agent, in_party: bool) -> void:
 				switch_requested.emit(a.id)))
 	if pop.party.size() + 1 >= pop.max_party_size() and not in_party:
 		_actions.add_child(_label("PARTY_FULL"))
+	if _can_recruit(a):
+		var chance := world.guilds.invite_chance(a, world.sim_time)
+		var b := _button("", _invite_guild)
+		b.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		b.text = tr("GUILD_INVITE_CARD") % tr(GuildPanel.outlook_key(chance))
+		b.disabled = chance <= 0.0 or world.guilds.refusals.get(a.id, -1.0) > world.sim_time
+		_actions.add_child(b)
+
+
+## The player may invite this simulated player to the guild (officer or master, not a member yet).
+func _can_recruit(a: Agent) -> bool:
+	var g := world.guilds.player_guild()
+	return g != null and not a.owned and not g.has(a.id) and g.rank_of(Guild.PLAYER) >= Guild.OFFICER
+
+
+func _invite_guild() -> void:
+	var a := _agent()
+	var err := world.guilds.invite(agent_id, world.sim_time)
+	if err.is_empty():
+		_result.text = tr("GUILD_INVITED") % a.display_name
+	else:
+		_result.text = tr(err) % a.display_name if "%s" in tr(err) else tr(err)
+	_shown_key = ""
+	_refresh()
 
 
 func _invite(pay: int) -> void:

@@ -8,6 +8,8 @@ const DRAW_DISTANCE := 40.0
 
 var agent: Agent
 var bandit: bool = false
+## Guild tag shown after the name ("" = no guild); set by the view manager.
+var guild_tag: String = ""
 var model: CharacterModel
 var _label: Label3D
 var _hp: Label3D
@@ -82,7 +84,8 @@ func set_health(ratio: float) -> void:
 ## Party members get a golden name tag.
 func set_in_party(v: bool) -> void:
 	_label.modulate = Color("ffd36a") if v else (Color("9fd8ff") if agent.owned else (Color("ff7a6a") if bandit else Color("e8e8f0")))
-	_label.text = ("★ " if v else "") + ("☠ " if bandit else "") + agent.display_name
+	_label.text = ("★ " if v else "") + ("☠ " if bandit else "") + agent.display_name \
+		+ (" [%s]" % guild_tag if not guild_tag.is_empty() else "")
 
 
 func refresh(t: float, delta: float) -> void:

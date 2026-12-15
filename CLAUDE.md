@@ -91,7 +91,8 @@ tools/                # skrypty pomocnicze (build, eksport, generatory danych)
   Po pushu sprawdź wynik: `gh api repos/slota145/Evermarch-offline/actions/runs?per_page=3`.
 - Modele 3D z referencji autora: najpierw skill `model-z-referencji` (`.claude/skills/`). Podgląd modelu:
   `tools/models/preview_glb.py`; zrzuty z gry na rendererze telefonu: `tools/probe/shot.sh` (drukuje trójkąty
-  i czas renderu; `PROBE_PRE="gfx quality medium"` ustawia jakość przed każdym zrzutem, `|` łączy komendy jednego zrzutu).
+  i czas renderu; `PROBE_PRE="gfx quality medium"` ustawia jakość przed każdym zrzutem, `|` łączy komendy jednego zrzutu,
+  `PROBE_SIZE=1080x1920` robi zrzut w pionie).
 - Budynki miast: plan `tools/models/buildings/<nazwa>.json` → `blender -b -P tools/models/gen_buildings.py -- <nazwa>`
   (wynik w `game/assets/models/buildings/`), porównanie z arkuszami: `tools/models/building_check.py`. Po każdej zmianie
   światła, tonemappingu lub korekcji kolorów gry: `GODOT=<ścieżka> tools/models/building_colours.sh` i eksport budynków

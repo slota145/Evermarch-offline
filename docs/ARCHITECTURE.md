@@ -191,6 +191,14 @@ torbie, specjalizacje w oknie umiejętności, naprawa w zbrojowni, PK w menu pau
   Wytwarzanie gracza to `WorldState.craft_job` (`start_craft` / `cancel_craft`, partia w `update`, sygnały
   `crafted` / `craft_stopped`); `CraftingPanel` tylko o nie prosi i pokazuje postęp.
 
+- M11a: `sim/guilds/Guild` (członkowie z rangą, stażem, wkładem i progiem dochodu; skarbiec `Wallet`; kronika) i
+  `sim/guilds/GuildRegistry` (`WorldState.guilds`, zapis „guilds”, dane `guilds.json`): `populate` przy starcie świata,
+  `update(t)` z dobową rundą (składki od przyrostu dochodu netto z rynku: agenci przez `Agent` + portfel, gracz przez
+  sygnał `CityMarket.player_settled`; awanse, odejścia, nabór), akcje gracza zwracają pusty tekst albo klucz błędu
+  (`found`, `join`, `leave`, `disband`, `hand_over`, `invite`, `kick`, `set_rank`, `set_dues`, `deposit`, `withdraw`).
+  Sygnały `changed` (okno) i `notice` (dymki HUD). `AgentPopulation.guilds` obniża stawkę drużyny dla członków gildii.
+  UI: `ui/guild/GuildPanel`, przycisk w `PartyPanel`, wiersz i przycisk w `MemberCard`, skrót w `AgentView`.
+
 ## Wygląd świata (G1, G3)
 
 - `data/visuals.json`: pora dnia (klucze kolorów, wysokość słońca), światło i postprocess (`light`), mgła, korekcja kolorów i trawa per biom, klimat stref, wiatr. Ładowane do `GameData.visuals`.
