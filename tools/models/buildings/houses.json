@@ -1,0 +1,597 @@
+{
+ "seed": 111,
+ "lean": true,
+ "dims": {
+  "ax": -1.95,
+  "ay": 0.3,
+  "ahx": 1.8,
+  "ahy": 2.05,
+  "jet": 0.35,
+  "base": 0.4,
+  "g1": 2.6,
+  "u1": 4.6,
+  "tie": 4.8,
+  "eave": 4.45,
+  "aroof_y": "=ahy+jet+0.3",
+  "aridge": "=eave+aroof_y*1.2",
+  "bx": 2.05,
+  "by": 0.1,
+  "bhx": 2.0,
+  "bhy": 1.7,
+  "broof_y": "=bhy+0.3",
+  "bridge": "=eave+0.25+broof_y*1.35"
+ },
+ "palette": {
+  "plaster": [
+   0.88,
+   0.8,
+   0.66
+  ]
+ },
+ "parts": [
+  {
+   "kind": "stone_storey",
+   "offset": [
+    "=ax",
+    "=ay"
+   ],
+   "rect": [
+    "=-ahx",
+    "=-ahy",
+    "=ahx",
+    "=ahy"
+   ],
+   "z1": "=base",
+   "thick": 0.35
+  },
+  {
+   "kind": "frame_storey",
+   "offset": [
+    "=ax",
+    "=ay"
+   ],
+   "rect": [
+    "=-ahx+0.04",
+    "=-ahy+0.04",
+    "=ahx-0.04",
+    "=ahy-0.04"
+   ],
+   "z0": "=base",
+   "z1": "=g1",
+   "sides": {
+    "s": [
+     "diag",
+     {
+      "fill": "door",
+      "share": 1.3
+     },
+     {
+      "fill": "shutters",
+      "share": 1.3
+     },
+     "diag_l"
+    ],
+    "n": [
+     "diag",
+     {
+      "fill": "closed",
+      "share": 1.2
+     },
+     "diag_l"
+    ],
+    "w": [
+     "arc_l",
+     {
+      "fill": "window",
+      "share": 1.2
+     },
+     "arc_r"
+    ],
+    "e": [
+     "plain",
+     "plain",
+     "plain"
+    ]
+   },
+   "cell": 1.4
+  },
+  {
+   "kind": "joists",
+   "offset": [
+    "=ax",
+    "=ay"
+   ],
+   "rect": [
+    "=-ahx",
+    "=-ahy",
+    "=ahx",
+    "=ahy"
+   ],
+   "z": "=g1",
+   "over": "=jet",
+   "sides": "sn"
+  },
+  {
+   "kind": "frame_storey",
+   "offset": [
+    "=ax",
+    "=ay"
+   ],
+   "rect": [
+    "=-ahx+0.04",
+    "=-ahy-jet",
+    "=ahx-0.04",
+    "=ahy+jet"
+   ],
+   "z0": "=g1",
+   "z1": "=u1",
+   "sides": {
+    "s": [
+     "cross",
+     {
+      "fill": "window",
+      "share": 1.2
+     },
+     "plain",
+     {
+      "fill": "window",
+      "share": 1.2
+     },
+     "cross"
+    ],
+    "n": [
+     "arc_l",
+     {
+      "fill": "shutters",
+      "share": 1.2
+     },
+     "plain",
+     "arc_r"
+    ],
+    "w": [
+     "diag",
+     {
+      "fill": "window",
+      "share": 1.1
+     },
+     "plain",
+     "diag_l"
+    ],
+    "e": [
+     "plain",
+     "plain",
+     "plain",
+     "plain"
+    ]
+   },
+   "cell": 1.4
+  },
+  {
+   "kind": "gable_end",
+   "offset": [
+    "=ax",
+    "=ay"
+   ],
+   "x": "=ahx-0.12",
+   "span": "=ahy+jet-0.14",
+   "roof": {
+    "y": "=aroof_y",
+    "eave": "=eave",
+    "ridge": "=aridge"
+   },
+   "tie": [
+    "=tie",
+    0.2
+   ],
+   "collar": "=tie+1.3",
+   "collar_beam": true,
+   "timber": 0.2,
+   "side": 1
+  },
+  {
+   "kind": "gable_end",
+   "offset": [
+    "=ax",
+    "=ay"
+   ],
+   "x": "=-ahx+0.12",
+   "span": "=ahy+jet-0.14",
+   "roof": {
+    "y": "=aroof_y",
+    "eave": "=eave",
+    "ridge": "=aridge"
+   },
+   "tie": [
+    "=tie",
+    0.2
+   ],
+   "collar": "=tie+1.3",
+   "collar_beam": true,
+   "timber": 0.2,
+   "side": -1
+  },
+  {
+   "kind": "gable_roof",
+   "offset": [
+    "=ax",
+    "=ay"
+   ],
+   "role": "tile",
+   "x": "=ahx+0.25",
+   "y": "=aroof_y",
+   "eave": "=eave",
+   "ridge": "=aridge",
+   "sag": 0.1,
+   "tile": [
+    0.44,
+    0.6
+   ],
+   "lift": 0.05,
+   "ridge_over": 0.1,
+   "rows": 10
+  },
+  {
+   "kind": "dormer",
+   "offset": [
+    "=ax",
+    "=ay"
+   ],
+   "x": 0.0,
+   "side": -1,
+   "out": 1.95,
+   "w": 1.1,
+   "wall": 1.0,
+   "roof": {
+    "y": "=aroof_y",
+    "eave": "=eave",
+    "ridge": "=aridge"
+   },
+   "tile": [
+    0.32,
+    0.42
+   ],
+   "rows": 4
+  },
+  {
+   "kind": "chimney",
+   "offset": [
+    "=ax",
+    "=ay"
+   ],
+   "type": "stone",
+   "at": [
+    -1.05,
+    0.55
+   ],
+   "size": [
+    0.58,
+    0.58
+   ],
+   "z0": "=eave+(aroof_y-0.85)*1.2-0.15",
+   "top": "=aridge+0.7"
+  },
+  {
+   "kind": "stone_storey",
+   "offset": [
+    "=bx",
+    "=by"
+   ],
+   "turn": 90,
+   "rect": [
+    "=-bhx",
+    "=-bhy",
+    "=bhx",
+    "=bhy"
+   ],
+   "z1": "=base",
+   "thick": 0.35
+  },
+  {
+   "kind": "frame_storey",
+   "offset": [
+    "=bx",
+    "=by"
+   ],
+   "turn": 90,
+   "rect": [
+    "=-bhx+0.04",
+    "=-bhy+0.04",
+    "=bhx-0.04",
+    "=bhy-0.04"
+   ],
+   "z0": "=base",
+   "z1": "=g1",
+   "sides": {
+    "w": [
+     {
+      "fill": "window",
+      "w": 1.0,
+      "share": 1.5
+     },
+     {
+      "fill": "door",
+      "share": 1.3
+     }
+    ],
+    "e": [
+     "diag",
+     {
+      "fill": "closed",
+      "share": 1.2
+     },
+     "diag_l"
+    ],
+    "s": [
+     "arc_l",
+     {
+      "fill": "shutters",
+      "share": 1.2
+     },
+     "plain",
+     "arc_r"
+    ],
+    "n": [
+     "plain",
+     "plain",
+     "plain"
+    ]
+   },
+   "cell": 1.4
+  },
+  {
+   "kind": "joists",
+   "offset": [
+    "=bx",
+    "=by"
+   ],
+   "turn": 90,
+   "rect": [
+    "=-bhx",
+    "=-bhy",
+    "=bhx",
+    "=bhy"
+   ],
+   "z": "=g1",
+   "over": "=jet",
+   "sides": "ew"
+  },
+  {
+   "kind": "frame_storey",
+   "offset": [
+    "=bx",
+    "=by"
+   ],
+   "turn": 90,
+   "rect": [
+    "=-bhx-jet",
+    "=-bhy+0.04",
+    "=bhx+jet",
+    "=bhy-0.04"
+   ],
+   "z0": "=g1",
+   "z1": "=u1+0.25",
+   "sides": {
+    "w": [
+     "arc_l",
+     {
+      "fill": "window",
+      "share": 1.2
+     },
+     {
+      "fill": "window",
+      "share": 1.2
+     },
+     "arc_r"
+    ],
+    "e": [
+     "diag",
+     {
+      "fill": "shutters",
+      "share": 1.2
+     },
+     "diag_l"
+    ],
+    "s": [
+     "cross",
+     {
+      "fill": "window",
+      "share": 1.2
+     },
+     "plain",
+     "cross"
+    ],
+    "n": [
+     "plain",
+     "plain",
+     "plain",
+     "plain"
+    ]
+   },
+   "cell": 1.4
+  },
+  {
+   "kind": "gable_end",
+   "offset": [
+    "=bx",
+    "=by"
+   ],
+   "turn": 90,
+   "x": "=bhx+jet-0.12",
+   "span": "=bhy-0.14",
+   "roof": {
+    "y": "=broof_y",
+    "eave": "=eave+0.25",
+    "ridge": "=bridge"
+   },
+   "tie": [
+    "=tie+0.25",
+    0.2
+   ],
+   "collar": "=tie+1.5",
+   "collar_beam": true,
+   "timber": 0.2,
+   "side": 1
+  },
+  {
+   "kind": "gable_end",
+   "offset": [
+    "=bx",
+    "=by"
+   ],
+   "turn": 90,
+   "x": "=-bhx-jet+0.12",
+   "span": "=bhy-0.14",
+   "roof": {
+    "y": "=broof_y",
+    "eave": "=eave+0.25",
+    "ridge": "=bridge"
+   },
+   "tie": [
+    "=tie+0.25",
+    0.2
+   ],
+   "collar": "=tie+1.5",
+   "collar_beam": true,
+   "timber": 0.2,
+   "side": -1
+  },
+  {
+   "kind": "gable_roof",
+   "offset": [
+    "=bx",
+    "=by"
+   ],
+   "turn": 90,
+   "role": "tile",
+   "x": "=bhx+jet+0.3",
+   "y": "=broof_y",
+   "eave": "=eave+0.25",
+   "ridge": "=bridge",
+   "sag": 0.1,
+   "tile": [
+    0.44,
+    0.6
+   ],
+   "lift": 0.05,
+   "ridge_over": 0.1,
+   "rows": 10
+  },
+  {
+   "kind": "dormer",
+   "offset": [
+    "=bx",
+    "=by"
+   ],
+   "turn": 90,
+   "x": 0.3,
+   "side": -1,
+   "out": 1.45,
+   "w": 1.0,
+   "wall": 0.95,
+   "roof": {
+    "y": "=broof_y",
+    "eave": "=eave+0.25",
+    "ridge": "=bridge"
+   },
+   "window": "shutters",
+   "tile": [
+    0.32,
+    0.42
+   ],
+   "rows": 4
+  },
+  {
+   "kind": "chimney",
+   "offset": [
+    "=bx",
+    "=by"
+   ],
+   "turn": 90,
+   "type": "stone",
+   "at": [
+    1.2,
+    0.5
+   ],
+   "size": [
+    0.58,
+    0.58
+   ],
+   "z0": "=eave+0.25+(broof_y-0.8)*1.35-0.15",
+   "top": "=bridge+0.7"
+  },
+  {
+   "kind": "barrel",
+   "at": [
+    -0.05,
+    -2.7,
+    0
+   ],
+   "size": [
+    0.26,
+    0.64
+   ]
+  },
+  {
+   "kind": "crate",
+   "at": [
+    3.3,
+    -2.9,
+    0
+   ],
+   "yaw": 8,
+   "size": [
+    0.55,
+    0.42,
+    0.4
+   ],
+   "fill": "none"
+  },
+  {
+   "kind": "table",
+   "at": [
+    -3.0,
+    -2.75,
+    0
+   ],
+   "yaw": 0,
+   "size": [
+    1.1,
+    0.4,
+    0.45
+   ]
+  }
+ ],
+ "anchors": {
+  "door": [
+   0.0,
+   -4.5,
+   0.0
+  ],
+  "sign": [
+   0.0,
+   -2.0,
+   8.4
+  ],
+  "smoke": [
+   "=ax-1.05",
+   "=ay+0.55",
+   "=aridge+0.9"
+  ]
+ },
+ "solids": [
+  [
+   "=ax-ahx",
+   "=ay-ahy",
+   "=ax+ahx",
+   "=ay+ahy",
+   3.0
+  ],
+  [
+   "=bx-bhy",
+   "=by-bhx",
+   "=bx+bhy",
+   "=by+bhx",
+   3.0
+  ]
+ ]
+}

@@ -48,7 +48,7 @@ def _timber(kit, f, a, b, out=OUT - DEPTH / 2.0, width=TIMBER, depth=DEPTH, ends
     pa, pb = f.at(a[0], a[1], out), f.at(b[0], b[1], out)
     if (pb - pa).length < 0.02:
         return
-    kit.beam([pa, pb], width, depth, role, up=f.n, ends=ends, wobble=0.02, tone=tone)
+    kit.beam([pa, pb], width, depth, role, up=f.n, ends=ends, wobble=0.02, tone=tone, back=False)
 
 
 # -- doors and windows ------------------------------------------------------------------------------------------
@@ -333,7 +333,7 @@ def frame_storey(kit, p, level):
             continue
         for s0, s1, za, zb in cells:
             if s1 - s0 > 0.04 and zb - za > 0.04:
-                kit.patches(f.plane(0.0), s0 - 0.03, s1 + 0.03, za - 0.03, zb + 0.03, role, cell=0.7, relief=0.0, tone=(0.95, 1.04))
+                kit.patches(f.plane(0.0), s0 - 0.03, s1 + 0.03, za - 0.03, zb + 0.03, role, cell=p.get("cell", 0.7), relief=0.0, tone=(0.95, 1.04))
         # the wall's body behind the openings: a dark face, so nothing shows through between cells and timbers
         _quad(kit, f, 0.0, L, z0, z1, -0.15, "plaster", 0.5)
 
@@ -401,4 +401,70 @@ def _pot(kit, base, r, h):
     kit.face(inner, "soot", 1.0)
 
 
-PARTS = {"stone_storey": stone_storey, "frame_storey": frame_storey, "chimney": chimney}
+def joists(kit, p, level):
+    """Joist ends of an upper storey jettied out over the one below: rect (the lower storey's outer faces), z (top
+    of the lower storey = foot of the upper one), over (how far the upper storey stands out), sides ("sn"),
+    size [width, height], spacing. A board closes the underside between the two faces."""
+    if level < 1:
+        return
+    rect, z, over = p["rect"], p["z"], p.get("over", 0.35)
+    w, h = p.get("size", (0.15, 0.17))
+    step = p.get("spacing", 0.55)
+    for side in p.get("sides", "sn"):
+        f = Face(rect, side)
+        n = max(2, int(round(f.length / step)))
+        for k in range(n + 1):
+            sp = f.length * k / n
+            kit.bar(f.at(sp, z - h / 2.0, -0.05), f.at(sp, z - h / 2.0, over + 0.06), w, h, "timber", up=UP,
+                    tone=kit.rng.uniform(0.9, 1.05))
+        if level >= 2:  # the underside between the joists, in shadow
+            a, b = f.at(-0.02, z - h, 0.0), f.at(f.length + 0.02, z - h, 0.0)
+            kit.face([b, a, a + f.n * over, b + f.n * over], "timber", 0.6)
+
+
+def dormer(kit, p, level):
+    """A gabled dormer window on a slope of a gable roof (its ridge along x): x (middle), side (-1: the front slope
+    at -y, +1: the back), out (how far its face stands from the ridge, m), w (width), wall (height of its face),
+    pitch (rise / half width of its little roof), roof: the main roof's {y, eave, ridge}, role (the roof's tiles),
+    window: look (glass | shutters | closed)."""
+    roof = p["roof"]
+    k = (roof["ridge"] - roof["eave"]) / roof["y"]
+    side = p.get("side", -1)
+    x, w = p["x"], p.get("w", 1.1)
+    yf = p["out"]  # |y| of the face
+    zb = roof["eave"] + (roof["y"] - yf) * k - 0.05  # where the face meets the main roof
+    wall = p.get("wall", 1.05)
+    zt = zb + wall
+    pitch = p.get("pitch", 1.0)
+    zr = zt + (w / 2.0 + 0.12) * pitch
+    back = roof["y"] - (zr - roof["eave"]) / k  # |y| where its ridge runs into the main roof
+    rect = [x - w / 2.0, side * yf, x + w / 2.0, side * yf + 0.1] if side < 0 else [x - w / 2.0, side * yf - 0.1, x + w / 2.0, side * yf]
+    f = Face(rect, "s" if side < 0 else "n")
+    L = f.length
+    if level == 0:
+        kit.face([f.at(0, zb), f.at(L, zb), f.at(L, zt), f.at(L / 2, zr), f.at(0, zt)], "plaster")
+        return
+    # the face: plaster, a corner post each side, a plate, the window
+    kit.face([f.at(0, zb, -0.02), f.at(L, zb, -0.02), f.at(L, zt, -0.02), f.at(L / 2, zr - 0.05, -0.02), f.at(0, zt, -0.02)], "plaster", 1.0)
+    for sp in (0.06, L - 0.06):
+        kit.bar(f.at(sp, zb, 0.02), f.at(sp, zt, 0.02), 0.12, 0.1, "timber", up=f.n)
+    kit.bar(f.at(-0.04, zt - 0.06, 0.03), f.at(L + 0.04, zt - 0.06, 0.03), 0.12, 0.12, "timber", up=UP)
+    kit.bar(f.at(-0.04, zb + 0.06, 0.03), f.at(L + 0.04, zb + 0.06, 0.03), 0.12, 0.1, "timber", up=UP)
+    window(kit, f, L / 2.0, min(0.6, L - 0.4), zb + 0.2, wall - 0.4, 0.035, kind=p.get("window", "glass"))
+    # the cheeks: plaster triangles from the face's sides back to the roof
+    for sx in (-1.0, 1.0):
+        xs = x + sx * w / 2.0
+        a, b = V((xs, side * yf, zb)), V((xs, side * yf, zt))
+        c = V((xs, side * (roof["y"] - (zt - roof["eave"]) / k), zt))
+        tri = [a, c, b] if sx * side > 0 else [a, b, c]
+        kit.face(tri, "plaster", 0.85)
+    # its roof: a small gable roof with the ridge along y, from 0.25 before the face back into the main roof
+    y0, y1 = side * (yf + 0.25), side * back
+    with kit.place(((x), (y0 + y1) / 2.0, 0.0), math.pi / 2.0):
+        from building_parts import gable_roof
+        gable_roof(kit, {"x": abs(y1 - y0) / 2.0, "y": w / 2.0 + 0.22, "eave": zt - 0.1, "ridge": zr + 0.05,
+                         "role": p.get("role", "tile"), "tile": p.get("tile", (0.24, 0.32)), "lift": 0.03, "rows": p.get("rows"),
+                         "ridge_over": 0.05, "verge": (0.1, 0.14), "cap": 0.3}, level)
+
+
+PARTS = {"stone_storey": stone_storey, "frame_storey": frame_storey, "chimney": chimney, "joists": joists, "dormer": dormer}

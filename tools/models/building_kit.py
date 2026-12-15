@@ -607,9 +607,10 @@ class Kit:
 
     # -- timber -----------------------------------------------------------------------------------------
     def beam(self, pts, width, height, role="timber", up=UP, chamfer=0.22, wobble=0.03, ends=(True, True),
-             end_role="timber_end", tone=None, sides=None):
+             end_role="timber_end", tone=None, sides=None, back=True):
         """A beam along a polyline: a rectangle with worn (chamfered) edges, the chamfers painted lighter,
-        boards of slightly different tone along it. width across (sideways), height along `up`."""
+        boards of slightly different tone along it. width across (sideways), height along `up`.
+        back=False leaves out its face against -up and the two chamfers beside it (a timber set into a wall)."""
         rng = self.rng
         pts = [V(p) for p in pts]
         n = len(pts)
@@ -629,6 +630,8 @@ class Kit:
         for i in range(n - 1):
             seg = base * rng.uniform(0.93, 1.07)
             for k in range(8):
+                if not back and k in (0, 1, 7):
+                    continue
                 a, b = rings[i][k], rings[i][(k + 1) % 8]
                 c, d = rings[i + 1][(k + 1) % 8], rings[i + 1][k]
                 faces.append(self.face([a, d, c, b], role, seg * (1.22 if k % 2 else rng.choice((1.0, 1.0, 0.92, 0.84)))))

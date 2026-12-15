@@ -54,7 +54,7 @@ static func build(parent: Node3D, city: CityDef, growth: CityGrowth = null) -> N
 				_add_site(root, door, lot["front"], world_rect, p, growth.progress())
 			else:
 				var view := StationView.new()
-				view.setup(p["id"], door, p["color"], world_rect, p["height"], false, "BUILDING_" + String(p["id"]).to_upper())
+				view.setup(p["id"], door, p["color"], world_rect, p["height"], false, "BUILDING_" + String(p["id"]).to_upper(), lot["front"])
 				root.add_child(view)
 				if bool(lot.get("board", false)): # deliveries for a workshop upgrade (M10d)
 					_add_board(root, door, lot["front"], "BUILD_UPGRADE_SIGN")

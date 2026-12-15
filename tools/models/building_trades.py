@@ -294,5 +294,25 @@ def chest(kit, p, level):
         kit.box((-0.06, -sy / 2 - 0.03, sz - 0.14), (0.06, -sy / 2, sz - 0.01), "brass", 1.0, skip="b")
 
 
-PARTS = {"loom": loom, "cloth_line": cloth_line, "vat": vat, "hide_frame": hide_frame, "hides": hides, "cauldron": cauldron,
+def hoist(kit, p, level):
+    """A hoist beam sticking out of a gable towards -y at height z: length, a pulley at its end, a rope down to a
+    crate hanging at `hang` (z of its foot)."""
+    if level < 2:
+        return
+    ln, z = p.get("length", 1.2), p["z"]
+    with _at(kit, p):
+        kit.beam([V((0.0, 0.4, z)), V((0.0, -ln, z))], 0.18, 0.2, "timber", ends=(False, True))
+        kit.brace(V((0.0, 0.05, z - 0.9)), V((0.0, -ln * 0.55, z - 0.1)), 0.12, 0.12, sag=0.2, segs=4, up=V((0.0, 0.05, z)))
+        end = V((0.0, -ln + 0.12, z - 0.18))
+        kit.tube([end - V((0.06, 0, 0)), end + V((0.06, 0, 0))], 0.11, "wood", sides=8)
+        hang = p.get("hang", z - 1.6)
+        kit.bar(end - V((0, 0, 0.1)), V((0.0, end.y, hang + 0.6)), 0.03, 0.03, "sack", up=V((0, 1, 0)))
+        kit.bar(end + V((0, 0.1, 0)), V((0.0, -0.05, 0.0)) + V((0, 0, 0.0)), 0.03, 0.03, "sack", up=V((1, 0, 0)))
+        with kit.place((0.0, end.y, hang)):
+            for sx in (-1.0, 1.0):
+                kit.bar(V((0.0, 0.0, 0.6)), V((sx * 0.26, 0.0, 0.42)), 0.03, 0.03, "sack", up=V((0, 1, 0)))
+            kit.box((-0.3, -0.24, 0.0), (0.3, 0.24, 0.42), "wood", 1.05, skip="")
+
+
+PARTS = {"hoist": hoist, "loom": loom, "cloth_line": cloth_line, "vat": vat, "hide_frame": hide_frame, "hides": hides, "cauldron": cauldron,
          "bottles": bottles, "herb_bed": herb_bed, "hay": hay, "fence": fence, "chest": chest}
