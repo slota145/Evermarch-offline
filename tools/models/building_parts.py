@@ -658,6 +658,7 @@ def gable_roof(kit, p, level):
     the gables, verge: [width, height] of the boards under the slates' edge along the gables."""
     hx, hy, eave, ridge = p["x"], p["y"], p["eave"], p["ridge"]
     sag = p.get("sag", 0.0)
+    role = p.get("role", "slate")  # slate | tile (red clay shingles)
     rise = ridge - eave
     depth = math.hypot(hy, rise)
     if level == 0:
@@ -665,18 +666,18 @@ def gable_roof(kit, p, level):
             a, b = V((-hx, sy * hy, eave)), V((hx, sy * hy, eave))
             c, d = V((hx, 0.0, ridge)), V((-hx, 0.0, ridge))
             q = [a, b, c, d] if sy < 0 else [b, a, d, c]
-            kit.face(q, "slate")
+            kit.face(q, role)
             kit.face([v - UP * 0.12 for v in reversed(q)], "timber")
         for sx in (-1.0, 1.0):
             tri = [V((sx * hx, -hy, eave)), V((sx * hx, hy, eave)), V((sx * hx, 0.0, ridge))]
-            kit.face(tri if sx > 0 else list(reversed(tri)), "slate")
+            kit.face(tri if sx > 0 else list(reversed(tri)), role)
         return
     tile = tuple(p.get("tile", (0.26, 0.38)))
     for sy in (-1.0, 1.0):
         origin = V((-hx, sy * hy, eave)) if sy < 0 else V((hx, hy, eave))
         along = V((1, 0, 0)) if sy < 0 else V((-1, 0, 0))
         up_slope = V((0.0, -sy * hy, rise)).normalized()
-        kit.slates(origin, along, up_slope, 2 * hx, depth + 0.04, "slate", tile=tile, rows=p.get("rows"), sag=sag, sag_at="ridge",
+        kit.slates(origin, along, up_slope, 2 * hx, depth + 0.04, role, tile=tile, rows=p.get("rows"), sag=sag, sag_at="ridge",
                    lift=p.get("lift", 0.04), thick=0.07)
 
     def ridge_at(x):
@@ -686,7 +687,7 @@ def gable_roof(kit, p, level):
     for k in range(n):                                      # each lapping the next, then the beam's ends
         x0, x1 = -hx + 2 * hx * k / n - 0.03, -hx + 2 * hx * (k + 1) / n + 0.03
         a, b = V((x0, 0.0, ridge_at(x0) + 0.07)), V((x1, 0.0, ridge_at(x1) + 0.05))
-        kit.beam([a, b], 0.34, 0.13, "slate", chamfer=0.4, wobble=0.0, ends=(True, k == n - 1), end_role="slate",
+        kit.beam([a, b], 0.34, 0.13, role, chamfer=0.4, wobble=0.0, ends=(True, k == n - 1), end_role=role,
                  tone=kit.rng.uniform(0.85, 1.1))
     over = p.get("ridge_over", 0.35)
     for sx in (-1.0, 1.0):
@@ -714,7 +715,7 @@ def gable_end(kit, p, level):
     ridge = roof["ridge"]
     k = (roof["ridge"] - roof["eave"]) / roof["y"]
     foot_y = span + 0.12
-    drop = roof["eave"] + (roof["y"] - foot_y) * k - tie_top  # rafters run this far under the roof's top
+    drop = max(roof["eave"] + (roof["y"] - foot_y) * k - tie_top, t * 0.5 + 0.12)  # rafters run this far under the roof's top
     raf = lambda y: roof["eave"] + (roof["y"] - abs(y)) * k - drop  # top of a rafter at y
     if level == 0:
         tri = [V((x, -foot_y, tie_top)), V((x, foot_y, tie_top)), V((x, 0.0, raf(0.0)))]
@@ -728,18 +729,19 @@ def gable_end(kit, p, level):
         c = V((x, sy * (span + 0.02), tie_top - tie_h - 0.01))
         kit.block(c, (t + 0.08, 0.32, tie_h + 0.06), "timber", chamfer=0.03, jitter=0.004, tone=0.92)
     for sy in (-1.0, 1.0):  # rafters
-        a = V((x, sy * foot_y, tie_top - 0.02))
+        a = V((x, sy * foot_y, min(tie_top - 0.02, raf(foot_y))))
         b = V((x, 0.0, raf(0.0) - t * 0.3))
         kit.beam([a, a.lerp(b, 0.5), b], t, t, "timber", ends=(False, False))
     top = raf(0.0)
     kit.beam([V((x, 0.0, tie_top)), V((x, 0.0, top + 0.05))], t, t, "timber", up=V((0, 1, 0)), ends=(False, True))
     kit.block(V((x, 0.0, ridge - 0.12)), (t + 0.1, t + 0.12, 0.45), "timber", chamfer=0.03, jitter=0.004, tone=0.95)  # over the ridge
-    cy = (top - zc) / k  # the collar ends on the rafters
-    kit.beam([V((x, -cy, zc)), V((x, cy, zc))], t * 0.8, t * 0.8, "timber", ends=(False, False))
+    if p.get("collar_beam", True):
+        cy = (top - zc) / k  # the collar ends on the rafters
+        kit.beam([V((x, -cy, zc)), V((x, cy, zc))], t * 0.8, t * 0.8, "timber", ends=(False, False))
     for sy in (-1.0, 1.0):  # curved braces bowed outwards, from the tie beam up to the king post under the collar
         low = V((x, sy * span * 0.78, tie_top))
         high = V((x, sy * t * 0.5, zc - 0.25))
-        kit.brace(low, high, t * 0.85, t * 0.85, sag=0.34, segs=6, up=V((x, sy * span * 0.78, zc - 0.25)))
+        kit.brace(low, high, t * 0.85, t * 0.85, sag=0.34, segs=6, up=V((x, sy * span * 0.78, min(zc - 0.25, raf(span * 0.78) - 0.2))))
     if level < 2:
         return
     # plaster just behind the timbers' faces, outside and inside

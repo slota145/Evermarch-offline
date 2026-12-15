@@ -63,6 +63,8 @@ PALETTE = {
     "grain": (0.80, 0.68, 0.45),
     "straw": (0.66, 0.52, 0.32),
     "brass": (0.62, 0.48, 0.26),
+    "tile": (0.62, 0.34, 0.25),
+    "glass": (0.16, 0.19, 0.24),
 }
 GLOW = ("fire", "fire_core", "ember", "hearth_lit")  # roles drawn with the "Glow" material: no shadows on them, own light
 NO_AO = GLOW + ("water",)
@@ -75,6 +77,27 @@ TINTS = {"warm": (1.04, 0.97, 0.89), "pale": (1.07, 1.065, 1.045)}
 
 def clamp01(x):
     return max(0.0, min(1.0, x))
+
+
+class Square:
+    """A square-headed opening in a face of masonry (a barred window, a door under a lintel), with the same
+    measures as Arch: the courses stop at the stones of its frame (`ring` wide: jambs, sill and lintel) and a
+    stone filling the course over the lintel closes the gap above it (Kit.lintel lays the frame)."""
+    flat = True
+
+    def __init__(self, mid, width, foot, top, ring=0.18, sill=True):
+        self.mid, self.r, self.foot, self.top, self.ring = mid, width / 2.0, foot, top, ring
+        self.spring = top - self.r  # spring + r = the opening's head, as for an arch's crown
+        self.sill = sill
+        if sill:
+            self.foot = foot - ring  # the sill stone sits under the opening
+
+    def inside(self, s, z, grow=0.0):
+        return abs(s - self.mid) < self.r + grow - 1e-9 and self.foot - 1e-6 <= z < self.top + grow
+
+    def box(self):
+        ro = self.r + self.ring
+        return self.mid - ro, self.foot, self.mid + ro, self.top + self.ring
 
 
 class Arch:
@@ -112,8 +135,9 @@ class Arch:
 
 
 class Kit:
-    def __init__(self, seed=1, palette=None, stone_style="round"):
+    def __init__(self, seed=1, palette=None, stone_style="round", lean=False):
         self.stone_style = stone_style  # "round": pillowed, irregular stones (the sheets); "dressed": cut blocks
+        self.lean = lean  # round stones without the faces the camera from above does not see (stations, houses)
         self.bm = bmesh.new()
         self.rng = random.Random(seed)
         self.roles = []
@@ -267,6 +291,12 @@ class Kit:
         out = [self.face(ring, role, tone, shades)]
         e_lo = edge * (1.0 - 0.15 * rise)  # the lower slopes dark, the upper ones catch light on a wall
         e_hi = edge + (min(1.12, 1.0 + 0.3 * (1.0 - edge)) - edge) * rise
+        if self.lean:  # seen from above: no lower slope, the ends one face each (12 triangles instead of 18)
+            for j in range(k):
+                out.append(self.face([tops[j], tops[j + 1], top[j + 1], top[j]], role, tone, [hl, hl, e_hi, e_hi]))
+            out.append(self.face([b1, bottom[k], top[k], t1], role, tone, [dk, e_lo, e_hi, hl]))
+            out.append(self.face([bottom[0], b0, t0, top[0]], role, tone, [e_lo, dk, hl, e_hi]))
+            return out
         for j in range(k):
             out.append(self.face([bottom[j], bottom[j + 1], bot[j + 1], bot[j]], role, tone, [e_lo, e_lo, dk, dk]))
             out.append(self.face([tops[j], tops[j + 1], top[j + 1], top[j]], role, tone, [hl, hl, e_hi, e_hi]))
@@ -423,6 +453,13 @@ class Kit:
         for o, z, h in cut_stones:  # the stones cut to the arch's curve, one each side in every course above its springing
             ro, crown = o.r + o.ring, o.spring + o.r + o.ring
             t = topf(o.mid)
+            if getattr(o, "flat", False):  # one stone over the lintel and one under the sill, filling the course
+                for za, zt in ((max(z, crown), reach(z, h, t)), (z, min(z + h, o.foot))):
+                    if t - z >= 0.1 and zt - za > 0.03:
+                        k = rng.uniform(*tone) * (tint(o.mid, (za + zt) / 2.0) if tint else 1.0)
+                        self.stones([point(o.mid - ro, za), point(o.mid + ro, za)], [point(o.mid - ro, zt), point(o.mid + ro, zt)],
+                                    self.vary(role), k, rng.uniform(*proud), inset, edge)
+                continue
             za, zt = max(z, o.spring), reach(z, h, t)
             if t - z < 0.1 or zt - za < 0.03:
                 continue
@@ -497,6 +534,35 @@ class Kit:
             n = (point(sm + 0.02, zm) - point(sm - 0.02, zm)).cross(point(sm, zm + 0.02) - point(sm, zm - 0.02))
             if n.length < 1e-12:
                 continue
+            back = n.normalized() * -depth
+            self.face([fa, fb, fb + back, fa + back], reveal or role, 0.8 if reveal is None else 1.0, [fade[0], fade[0], fade[1], fade[1]])
+
+    def lintel(self, point, sq, role="stone", proud=0.04, depth=0.25, reveal=None, tone=(0.96, 1.12), inset=0.03, edge=0.6,
+               fade=(1.0, 0.55)):
+        """The stone frame of a Square opening (point as for masonry): a lintel over it, jambs of blocks up its
+        sides, a sill under it (when the opening has one), and the reveal `depth` into the wall."""
+        rng = self.rng
+        r, ro, mid, foot, top, ring = sq.r, sq.r + sq.ring, sq.mid, sq.foot, sq.top, sq.ring
+        low = foot + ring if sq.sill else foot
+        self.stone(point(mid - ro - 0.04, top), point(mid + ro + 0.04, top), point(mid + ro + 0.04, top + ring), point(mid - ro - 0.04, top + ring),
+                   role, rng.uniform(*tone), proud + 0.01, inset, edge)
+        if sq.sill:
+            self.stone(point(mid - ro - 0.06, foot), point(mid + ro + 0.06, foot), point(mid + ro + 0.06, low), point(mid - ro - 0.06, low),
+                       role, rng.uniform(*tone), proud + 0.025, inset, edge)
+        n = max(1, int(round((top - low) / 0.3)))
+        for k in range(n):
+            za, zb = low + (top - low) * k / n, low + (top - low) * (k + 1) / n
+            for a, b in ((mid + r, mid + ro), (mid - ro, mid - r)):
+                self.stone(point(a, za), point(b, za), point(b, zb), point(a, zb), role, rng.uniform(*tone), proud + rng.uniform(-0.006, 0.006), inset, edge)
+        line = [(mid + r, low), (mid + r, top), (mid - r, top), (mid - r, low)]
+        if not sq.sill:
+            line = line[:3] + [(mid - r, low)]
+        else:
+            line.append((mid + r, low))
+        for (sa, za), (sb, zb) in zip(line, line[1:]):
+            fa, fb = point(sa, za), point(sb, zb)
+            sm, zm = (sa + sb) / 2.0, (za + zb) / 2.0
+            n = (point(sm + 0.02, zm) - point(sm - 0.02, zm)).cross(point(sm, zm + 0.02) - point(sm, zm - 0.02))
             back = n.normalized() * -depth
             self.face([fa, fb, fb + back, fa + back], reveal or role, 0.8 if reveal is None else 1.0, [fade[0], fade[0], fade[1], fade[1]])
 

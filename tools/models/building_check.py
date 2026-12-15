@@ -6,7 +6,8 @@ blender -b -P tools/models/building_check.py -- <name> [--level 0|1|2] [--fit ma
 The plan's "reference" lists the views of the sheets: {"name", "sheet", "part" (which drawing of the sheet, in
 reading order), "kind" (front | back | west | east | top | game), "turn" (game views: where the camera stands,
 degrees; 0 = before the front), "judge": true (takes no part in fitting), "ignore": [[lo, hi], ...] world boxes
-left out (places where this view contradicts the others; say why in "_ignore")}.
+left out (places where this view contradicts the others; say why in "_ignore"), "tag": only the plan's parts
+with this "tag" are drawn in the view (the kit sheets: one plan holds every part of a sheet, each view one part)}.
 
 For every view the checker lays the drawing on the model and prints
   fixed   overlap of the two filled outlines with the drawing at its mannequin's scale (sizes and shape),
@@ -65,6 +66,7 @@ def views_of(plan):
         v.name, v.judge = spec.get("name", spec["kind"]), bool(spec.get("judge", False))
         v.turn = float(spec.get("turn", 0.0))
         v.ignore = [(lo, hi) for lo, hi in spec.get("ignore", [])]
+        v.tag = spec.get("tag")
         out.append(v)
     return out
 
@@ -226,10 +228,19 @@ def main():
                 f.write(dump(raw))
         plan = gb.resolve(raw)
         views = [v for v in views_of(plan) if (only is None and not looks) or (only is not None and v.name in only)]
-        kit = model(plan, level, painted=True, ao=ao)
-        tris, roles, normals, colours = kit.triangles()
-        glow = np.isin(roles, [kit.roles.index(r) for r in kit.roles if r in GLOW])
-        thin = np.isin(roles, [kit.roles.index(r) for r in kit.roles if r in THIN])
+        cache = {}
+
+        def drawn(tag):
+            """(kit, tris, roles, normals, colours, glow, thin) of the plan's parts carrying `tag` (None: all)."""
+            if tag not in cache:
+                sub = plan if tag is None else dict(plan, parts=[q for q in plan["parts"] if tag in (q.get("tag") if isinstance(q.get("tag"), list) else [q.get("tag")])])
+                k = model(sub, level, painted=True, ao=ao)
+                t, r, n, c = k.triangles()
+                cache[tag] = (k, t, r, n, c, np.isin(r, [k.roles.index(x) for x in k.roles if x in GLOW]),
+                              np.isin(r, [k.roles.index(x) for x in k.roles if x in THIN]))
+            return cache[tag]
+
+        kit, tris, roles, normals, colours, glow, thin = drawn(None)
         for n, spec in enumerate(looks):
             turn, pitch = spec[0], spec[1]
             span = spec[2] if len(spec) > 2 else 11.0
@@ -244,6 +255,7 @@ def main():
         print("%-8s %-6s %6s %6s %6s %6s %6s %8s %8s %6s %s" % ("view", "kind", "fixed", "free", "scale", "miss", "extra", "edge cm", "95% cm", "open", ""))
         scores = []
         for v in views:
+            _k, tris, _r, normals, colours, glow, thin = drawn(getattr(v, "tag", None))
             m = measure(v, tris, poses.get(v.name) if keep else None)
             poses[v.name] = dict({k: getattr(v, k) for k in POSE}, fixed=m["fixed"])
             note = "judge  turn %.0f pitch %.0f camera %.0f m" % (m["turn"], m["pitch"], 1.0 / max(1e-3, m["persp"])) if v.kind == "game" else ("judge" if v.judge else "")
@@ -262,7 +274,8 @@ def main():
         if keep:
             print("--pose: 'fixed' repeats the last full run; the other numbers are measured where that run laid the views")
         if do_palette and views:
-            palette(views, kit, tris, roles, normals, colours, glow, thin)
+            kit, tris, roles, normals, colours, glow, thin = drawn(None)
+            palette([v for v in views if getattr(v, "tag", None) is None], kit, tris, roles, normals, colours, glow, thin)
 
 
 def dump(raw):

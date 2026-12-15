@@ -326,7 +326,11 @@ każdy krok osobno grywalny, zrzut z telefonu (`tools/probe/shot.sh`) przed i po
     (mur, komin, palenisko, posadzka, korona muru); kuźnia 18,0 tys. trójkątów
   - [ ] Palenisko kuźni: większy łuk i mocniejszy żar, sztaby w piramidę
   - [x] Rynek (hala targowa) z arkuszy `ref_rynek_a/b` (D-408)
-  - [ ] Części z arkuszy zestawu (`ref_miasto_sciany/otwory/dachy`) → pozostałe stanowiska i domy z planów
+  - [x] Części z arkuszy zestawu (`ref_miasto_sciany/otwory/dachy`): mur z otworami, szachulec, okna, drzwi, dachy z łupka
+    i dachówki, kominy; sędzia porównuje każdą część z jej panelem (D-409)
+  - [x] Huta z części zestawu: kamienny dom, piec hutniczy z żarem i dymem, kopce rudy i węgla (D-410)
+  - [ ] Pozostałe stanowiska z części: kamieniarz, tartak, warsztat, bank, krosno, garbarnia, alchemik, stajnia
+  - [ ] Domy na wolnych działkach (do ok. 6 tys. trójkątów), dach z dachówki, lukarny, piętro wysunięte nad parter
   - [ ] Rekwizyty i fontanna (`ref_miasto_rekwizyty`), mury i bramy
   - [ ] Wnętrze kuźni, do którego się wchodzi (kolizje per ściana), mniejszy szyld nad budynkiem z modelem
 - [x] **3. Cząsteczki i detale biomów** (D-404…D-407)

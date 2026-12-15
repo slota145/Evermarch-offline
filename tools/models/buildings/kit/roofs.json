@@ -1,0 +1,281 @@
+{
+ "seed": 5,
+ "palette": {
+  "plaster": [
+   0.8,
+   0.7,
+   0.55
+  ]
+ },
+ "parts": [
+  {
+   "kind": "frame_storey",
+   "tag": "slate",
+   "rect": [
+    -1.719,
+    -1.261,
+    1.719,
+    1.261
+   ],
+   "z1": 0.783,
+   "sides": {
+    "s": [
+     "arc_l",
+     "plain",
+     "plain",
+     "plain",
+     "plain",
+     "arc_r"
+    ],
+    "n": [
+     "arc_l",
+     "plain",
+     "plain",
+     "plain",
+     "plain",
+     "arc_r"
+    ],
+    "e": [
+     "arc_l",
+     "plain",
+     "plain",
+     "arc_r"
+    ],
+    "w": [
+     "arc_l",
+     "plain",
+     "plain",
+     "arc_r"
+    ]
+   }
+  },
+  {
+   "kind": "gable_end",
+   "tag": "slate",
+   "x": 1.623,
+   "span": 1.165,
+   "roof": {
+    "y": 1.643,
+    "eave": 0.573,
+    "ridge": 2.502
+   },
+   "tie": [
+    0.955,
+    0.2
+   ],
+   "collar": 1.862,
+   "collar_beam": false,
+   "timber": 0.2,
+   "side": 1
+  },
+  {
+   "kind": "gable_end",
+   "tag": "slate",
+   "x": -1.623,
+   "span": 1.165,
+   "roof": {
+    "y": 1.643,
+    "eave": 0.573,
+    "ridge": 2.502
+   },
+   "tie": [
+    0.955,
+    0.2
+   ],
+   "collar": 1.862,
+   "collar_beam": false,
+   "timber": 0.2,
+   "side": -1
+  },
+  {
+   "kind": "gable_roof",
+   "tag": "slate",
+   "role": "slate",
+   "x": 2.263,
+   "y": 1.643,
+   "eave": 0.573,
+   "ridge": 2.502,
+   "sag": 0.172,
+   "tile": [
+    0.26,
+    0.36
+   ],
+   "lift": 0.05,
+   "ridge_over": 0.15
+  },
+  {
+   "kind": "frame_storey",
+   "tag": "tile",
+   "rect": [
+    -1.719,
+    -1.261,
+    1.719,
+    1.261
+   ],
+   "z1": 0.783,
+   "sides": {
+    "s": [
+     "arc_l",
+     "plain",
+     "plain",
+     "plain",
+     "plain",
+     "arc_r"
+    ],
+    "n": [
+     "arc_l",
+     "plain",
+     "plain",
+     "plain",
+     "plain",
+     "arc_r"
+    ],
+    "e": [
+     "arc_l",
+     "plain",
+     "plain",
+     "arc_r"
+    ],
+    "w": [
+     "arc_l",
+     "plain",
+     "plain",
+     "arc_r"
+    ]
+   }
+  },
+  {
+   "kind": "gable_end",
+   "tag": "tile",
+   "x": 1.623,
+   "span": 1.165,
+   "roof": {
+    "y": 1.643,
+    "eave": 0.573,
+    "ridge": 2.502
+   },
+   "tie": [
+    0.955,
+    0.2
+   ],
+   "collar": 1.862,
+   "collar_beam": false,
+   "timber": 0.2,
+   "side": 1
+  },
+  {
+   "kind": "gable_end",
+   "tag": "tile",
+   "x": -1.623,
+   "span": 1.165,
+   "roof": {
+    "y": 1.643,
+    "eave": 0.573,
+    "ridge": 2.502
+   },
+   "tie": [
+    0.955,
+    0.2
+   ],
+   "collar": 1.862,
+   "collar_beam": false,
+   "timber": 0.2,
+   "side": -1
+  },
+  {
+   "kind": "gable_roof",
+   "tag": "tile",
+   "role": "tile",
+   "x": 2.263,
+   "y": 1.643,
+   "eave": 0.573,
+   "ridge": 2.502,
+   "sag": 0.172,
+   "tile": [
+    0.26,
+    0.36
+   ],
+   "lift": 0.05,
+   "ridge_over": 0.15
+  },
+  {
+   "kind": "chimney",
+   "tag": "chim_stone",
+   "at": [
+    0,
+    0
+   ],
+   "size": [
+    0.62,
+    0.62
+   ],
+   "top": 2.74,
+   "type": "stone",
+   "base": [
+    0.45,
+    0.165
+   ]
+  },
+  {
+   "kind": "chimney",
+   "tag": "chim_brick",
+   "at": [
+    0,
+    0
+   ],
+   "size": [
+    0.58,
+    0.58
+   ],
+   "top": 1.3,
+   "type": "brick"
+  }
+ ],
+ "reference": {
+  "sheets": "concept-art/referencje",
+  "views": [
+   {
+    "name": "gable",
+    "sheet": "ref_miasto_dachy.jpg",
+    "part": 0,
+    "kind": "east",
+    "tag": "slate"
+   },
+   {
+    "name": "long",
+    "sheet": "ref_miasto_dachy.jpg",
+    "part": 1,
+    "kind": "front",
+    "tag": "slate"
+   },
+   {
+    "name": "gable_t",
+    "sheet": "ref_miasto_dachy.jpg",
+    "part": 3,
+    "kind": "east",
+    "tag": "tile"
+   },
+   {
+    "name": "long_t",
+    "sheet": "ref_miasto_dachy.jpg",
+    "part": 4,
+    "kind": "front",
+    "tag": "tile"
+   },
+   {
+    "name": "chim_stone",
+    "sheet": "ref_miasto_dachy.jpg",
+    "part": 8,
+    "kind": "front",
+    "tag": "chim_stone"
+   },
+   {
+    "name": "chim_brick",
+    "sheet": "ref_miasto_dachy.jpg",
+    "part": 10,
+    "kind": "front",
+    "tag": "chim_brick"
+   }
+  ]
+ }
+}

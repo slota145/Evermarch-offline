@@ -1,0 +1,313 @@
+{
+ "seed": 3,
+ "palette": {
+  "plaster": [
+   0.8,
+   0.7,
+   0.55
+  ],
+  "stone": [
+   0.62,
+   0.57,
+   0.51
+  ]
+ },
+ "parts": [
+  {
+   "kind": "frame_storey",
+   "tag": "plain",
+   "rect": [
+    -1.33,
+    -0.18,
+    1.33,
+    0.18
+   ],
+   "z1": 2.66,
+   "sides": {
+    "s": [
+     "plain"
+    ],
+    "n": [
+     "plain"
+    ],
+    "e": [
+     "plain"
+    ],
+    "w": [
+     "plain"
+    ]
+   },
+   "over": 0.06
+  },
+  {
+   "kind": "frame_storey",
+   "tag": "diag",
+   "rect": [
+    -1.33,
+    -0.18,
+    1.33,
+    0.18
+   ],
+   "z1": 2.66,
+   "sides": {
+    "s": [
+     "diag"
+    ],
+    "n": [
+     "diag"
+    ],
+    "e": [
+     "plain"
+    ],
+    "w": [
+     "plain"
+    ]
+   },
+   "over": 0.06
+  },
+  {
+   "kind": "frame_storey",
+   "tag": "cross",
+   "rect": [
+    -1.33,
+    -0.18,
+    1.33,
+    0.18
+   ],
+   "z1": 2.66,
+   "sides": {
+    "s": [
+     "cross"
+    ],
+    "n": [
+     "cross"
+    ],
+    "e": [
+     "plain"
+    ],
+    "w": [
+     "plain"
+    ]
+   },
+   "over": 0.06
+  },
+  {
+   "kind": "frame_storey",
+   "tag": "grid",
+   "rect": [
+    -1.33,
+    -0.18,
+    1.33,
+    0.18
+   ],
+   "z1": 2.66,
+   "sides": {
+    "s": [
+     {
+      "fill": "window",
+      "w": 0.66,
+      "sill": 0.82,
+      "h": 0.9
+     }
+    ],
+    "n": [
+     {
+      "fill": "window",
+      "w": 0.66,
+      "sill": 0.82,
+      "h": 0.9
+     }
+    ],
+    "e": [
+     "plain"
+    ],
+    "w": [
+     "plain"
+    ]
+   },
+   "over": 0.06
+  },
+  {
+   "kind": "stone_storey",
+   "tag": "stone",
+   "rect": [
+    -1.33,
+    -0.18,
+    1.33,
+    0.18
+   ],
+   "z1": 2.66,
+   "thick": 0.36,
+   "quoins": false,
+   "sides": {
+    "s": []
+   },
+   "stones": {
+    "course": [
+     0.26,
+     0.31
+    ],
+    "length": [
+     0.4,
+     0.56
+    ]
+   }
+  },
+  {
+   "kind": "stone_storey",
+   "tag": "door",
+   "rect": [
+    -1.33,
+    -0.18,
+    1.33,
+    0.18
+   ],
+   "z1": 2.66,
+   "thick": 0.36,
+   "quoins": false,
+   "sides": {
+    "s": [
+     {
+      "kind": "arch_door",
+      "at": 1.33,
+      "w": 1.03,
+      "h": 1.89,
+      "ring": 0.25
+     }
+    ]
+   },
+   "stones": {
+    "course": [
+     0.26,
+     0.31
+    ],
+    "length": [
+     0.4,
+     0.56
+    ]
+   }
+  },
+  {
+   "kind": "stone_storey",
+   "tag": "bars",
+   "rect": [
+    -1.33,
+    -0.18,
+    1.33,
+    0.18
+   ],
+   "z1": 2.66,
+   "thick": 0.36,
+   "quoins": false,
+   "sides": {
+    "s": [
+     {
+      "kind": "bars",
+      "at": 1.33,
+      "w": 0.59,
+      "h": 0.75,
+      "sill": 1.03,
+      "ring": 0.12
+     }
+    ]
+   },
+   "stones": {
+    "course": [
+     0.26,
+     0.31
+    ],
+    "length": [
+     0.4,
+     0.56
+    ]
+   }
+  },
+  {
+   "kind": "stone_storey",
+   "tag": "quoin",
+   "rect": [
+    -1.33,
+    -0.18,
+    1.33,
+    0.18
+   ],
+   "z1": 2.66,
+   "thick": 0.36,
+   "quoins": true,
+   "sides": {
+    "s": []
+   },
+   "stones": {
+    "course": [
+     0.26,
+     0.31
+    ],
+    "length": [
+     0.4,
+     0.56
+    ]
+   }
+  }
+ ],
+ "reference": {
+  "sheets": "concept-art/referencje",
+  "views": [
+   {
+    "name": "plain",
+    "sheet": "ref_miasto_sciany.jpg",
+    "part": 0,
+    "kind": "front",
+    "tag": "plain"
+   },
+   {
+    "name": "diag",
+    "sheet": "ref_miasto_sciany.jpg",
+    "part": 1,
+    "kind": "front",
+    "tag": "diag"
+   },
+   {
+    "name": "cross",
+    "sheet": "ref_miasto_sciany.jpg",
+    "part": 2,
+    "kind": "front",
+    "tag": "cross"
+   },
+   {
+    "name": "grid",
+    "sheet": "ref_miasto_sciany.jpg",
+    "part": 3,
+    "kind": "front",
+    "tag": "grid"
+   },
+   {
+    "name": "stone",
+    "sheet": "ref_miasto_sciany.jpg",
+    "part": 4,
+    "kind": "front",
+    "tag": "stone"
+   },
+   {
+    "name": "door",
+    "sheet": "ref_miasto_sciany.jpg",
+    "part": 5,
+    "kind": "front",
+    "tag": "door"
+   },
+   {
+    "name": "bars",
+    "sheet": "ref_miasto_sciany.jpg",
+    "part": 6,
+    "kind": "front",
+    "tag": "bars"
+   },
+   {
+    "name": "quoin",
+    "sheet": "ref_miasto_sciany.jpg",
+    "part": 7,
+    "kind": "front",
+    "tag": "quoin"
+   }
+  ]
+ }
+}

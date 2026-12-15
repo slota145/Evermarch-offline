@@ -19,6 +19,7 @@ Własne modele (nie z paczek):
 - `assets/models/ore_node.glb`: żyła rudy, generator `tools/models/gen_ore_node.py`.
 - `assets/models/buildings/forge.glb`: kuźnia (zbrojownia miast), generator `tools/models/gen_buildings.py` z planu `tools/models/buildings/forge.json` (referencje autora `concept-art/referencje/ref_kuznia_a.jpg`, `_b.jpg`; D-400). Praca własna projektu.
 - `assets/models/buildings/market.glb`: hala targowa (rynek miast), generator `tools/models/gen_buildings.py` z planu `tools/models/buildings/market.json` (referencje autora `concept-art/referencje/ref_rynek_a.jpg`, `_b.jpg`; D-408). Praca własna projektu.
+- `assets/models/buildings/smelter.glb`: huta (stanowisko miast), generator `tools/models/gen_buildings.py` z planu `tools/models/buildings/smelter.json` z części mierzonych na arkuszach autora `concept-art/referencje/ref_miasto_sciany/otwory/dachy.jpg` (D-409, D-410). Praca własna projektu.
 - `assets/models/held_items.glb`: siekiery, kilofy, sierpy, miecze, sztylety, noże do skórowania, tarcze, pochodnie, księgi, topory bojowe, młoty, włócznie, łuki i kusze T1–T6 w dłoniach postaci, generator `tools/models/gen_held_items.py`
   (praca własna projektu, wzorowana na naszych ikonkach przedmiotów). Trzymane w miejscach z `CharacterModel.PLACES`.
 - `assets/characters/player.glb`: postać gracza, symulowanych graczy i bandytów (D-398): bohater w proporcjach

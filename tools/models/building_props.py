@@ -612,7 +612,86 @@ def baskets(kit, p, level):
                     _lump(kit, V((math.cos(a) * r * 0.4, math.sin(a) * r * 0.4, h - 0.06)), (r * 0.45, r * 0.3, r * 0.5), p.get("fill", "bread"), sides=5)
 
 
-PARTS = {"anvil": anvil, "trough": trough, "bellows": bellows, "ingots": ingots, "sword_rack": sword_rack, "bucket": bucket,
+
+def furnace(kit, p, level):
+    """A smelter's furnace: a stone stack narrowing upwards on a square foot, an arched mouth at the front (-y) with
+    embers glowing inside, a glowing throat at the top in an iron rim, iron bands round it.
+    base: half width at the foot, top: half width at the top, height, mouth: [width, height]."""
+    from building_kit import Arch
+    hb, ht, h = p.get("base", 0.8), p.get("top", 0.5), p.get("height", 2.9)
+    mw, mh = p.get("mouth", (0.6, 0.72))
+    with _at(kit, p):
+        if level == 0:
+            kit.hexa(_quad(-hb, hb, -hb, hb, 0.0), _quad(-ht, ht, -ht, ht, h), "stone", var=0.0)
+            return
+        rng = kit.rng
+        half = lambda z: hb + (ht - hb) * z / h
+        sides = {"s": (V((0, -1, 0)), V((1, 0, 0))), "e": (V((1, 0, 0)), V((0, 1, 0))),
+                 "n": (V((0, 1, 0)), V((-1, 0, 0))), "w": (V((-1, 0, 0)), V((0, -1, 0)))}
+        L = 2.0 * hb
+        for name, (n, a) in sides.items():
+            point = lambda s, z, n=n, a=a: n * half(z) + a * ((s / L - 0.5) * 2.0 * half(z)) + UP * z
+            holes = [Arch(L / 2.0, mw, 0.2, 0.2 + mh, 0.2)] if name == "s" else []
+            kit.masonry(point, 0.0, L, 0.0, h - 0.18, "stone", (0.29, 0.35), (0.42, 0.6), openings=holes, proud=(0.025, 0.045), inset=0.045,
+                        edge=0.5, tint=lambda s, z: 1.0 - 0.32 * max(0.0, (z - (h - 1.0)) / 1.0))  # sooty towards the top
+            if holes:
+                kit.arch(point, holes[0], "stone", depth=hb * 0.8, reveal="soot", fade=(0.8, 0.4))
+                # the glowing inside: the back of the mouth, coals on its floor
+                d = hb * 0.8
+                back = lambda s, z: point(s, z) - n * d
+                cols = [L / 2.0 - mw / 2.0 + mw * k / 6.0 for k in range(7)]
+                spring = 0.2 + mh - mw / 2.0
+                topz = lambda s: spring + math.sqrt(max(0.0, (mw / 2.0) ** 2 - (s - L / 2.0) ** 2))
+                kit.face([back(c, 0.2) for c in cols] + [back(c, topz(c)) for c in reversed(cols)], "hearth_lit", 1.0,
+                         [1.0] * 7 + [0.55] * 7)
+                kit.face([point(cols[0], 0.2) - n * 0.02, point(cols[-1], 0.2) - n * 0.02, back(cols[-1], 0.2), back(cols[0], 0.2)], "ember", 0.9)
+                for _k in range(7):
+                    s = L / 2.0 + rng.uniform(-mw * 0.38, mw * 0.38)
+                    c = point(s, 0.2) - n * rng.uniform(0.08, d * 0.8)
+                    _lump(kit, c, (0.08, 0.07, 0.07), "ember" if rng.random() < 0.6 else "coal", rng.uniform(0.85, 1.15))
+        for z in (0.95, 1.95):  # iron bands
+            w = half(z) + 0.035
+            ring = [V((-w, -w, z)), V((w, -w, z)), V((w, w, z)), V((-w, w, z)), V((-w, -w, z))]
+            for a, b in zip(ring, ring[1:]):
+                kit.bar(a, b, 0.1, 0.035, "iron", up=(b - a).cross(UP).normalized() * -1.0)
+        # the top: an iron rim, the throat glowing inside it
+        z = h - 0.18
+        w, wi = ht + 0.06, ht - 0.12
+        outer = _quad(-w, w, -w, w, z)
+        inner = _quad(-wi, wi, -wi, wi, z + 0.16)
+        rim = [V((q.x * (ht + 0.02) / w, q.y * (ht + 0.02) / w, z + 0.18)) for q in outer]
+        for i in range(4):  # an open iron collar: its sides, its top sloping in to the throat
+            j = (i + 1) % 4
+            kit.face([outer[i], outer[j], rim[j], rim[i]], "iron", 0.85)
+            kit.face([rim[i], rim[j], inner[j], inner[i]], "iron", 1.15)
+            kit.face([inner[i], inner[j], V((inner[j].x, inner[j].y, z + 0.1)), V((inner[i].x, inner[i].y, z + 0.1))], "soot", 0.8)
+        kit.face(_quad(-wi, wi, -wi, wi, z + 0.1), "ember", 1.0)
+        for _k in range(5):
+            _lump(kit, V((rng.uniform(-wi, wi) * 0.7, rng.uniform(-wi, wi) * 0.7, z + 0.08)), (0.09, 0.08, 0.08), "fire", rng.uniform(0.8, 1.1))
+
+
+def heap(kit, p, level):
+    """A heap of lumps (ore, charcoal): radius, height, role, lump: [min, max] size, count."""
+    if level < 2:
+        return
+    r, h = p.get("radius", 0.6), p.get("height", 0.45)
+    role = p.get("role", "ore")
+    lo, hi = p.get("lump", (0.07, 0.13))
+    with _at(kit, p):
+        rng = kit.rng
+        sides = 8
+        base = [V((math.cos(math.tau * i / sides) * r, math.sin(math.tau * i / sides) * r * 0.85, 0.0)) for i in range(sides)]
+        tip = V((0.0, 0.0, h * 0.82))
+        for i in range(sides):
+            kit.face([base[i], base[(i + 1) % sides], tip], role, rng.uniform(0.55, 0.75))
+        for _k in range(p.get("count", 26)):
+            a, d = rng.uniform(0, math.tau), r * math.sqrt(rng.random()) * 0.95
+            c = V((math.cos(a) * d, math.sin(a) * d * 0.85, 0.0))
+            c.z = max(0.0, h * 0.82 * (1.0 - d / r)) - 0.03
+            s = rng.uniform(lo, hi)
+            _lump(kit, c, (s, s * rng.uniform(0.8, 1.1), s * rng.uniform(0.7, 1.0)), role, rng.uniform(0.85, 1.2), sides=5)
+
+PARTS = {"furnace": furnace, "heap": heap, "anvil": anvil, "trough": trough, "bellows": bellows, "ingots": ingots, "sword_rack": sword_rack, "bucket": bucket,
          "tool_rack": tool_rack, "tongs_board": tongs_board, "hook_rod": hook_rod, "leaning_tools": leaning_tools,
          "brazier": brazier, "basket": basket, "ring": ring, "stone_counter": stone_counter, "stall": stall, "table": table,
          "crate": crate, "sack": sack, "barrel": barrel, "pot": pot, "loaves": loaves, "scales": scales, "baskets": baskets}

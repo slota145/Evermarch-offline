@@ -77,7 +77,8 @@ jedna generacja na obiekt, kolejna tylko gdy podgląd nie przechodzi listy cech.
 | Drzewo | 1500–3500 | 512 px |
 | Rekwizyt (wóz, namiot, drogowskaz) | 300–1500 | 512 px |
 | Zwierzę z kośćmi | 2000–5000 | 512 px |
-| Zwykły dom, stanowisko | do ~6000 | kolory wierzchołków |
+| Zwykły dom | do ~6000 | kolory wierzchołków |
+| Stanowisko z podwórzem (huta, warsztat) | do ~16 000 | kolory wierzchołków |
 | Budynek ważny (kuźnia, rynek) | do ~18 000 (cienie z siatki zastępczej) | kolory wierzchołków |
 
 W kadrze bywa kilkaset sztuk jednego rodzaju. Po wstawieniu porównaj `TRIS` z sondy przed i po.
@@ -424,6 +425,13 @@ Budynek to **plan** (`tools/models/buildings/<nazwa>.json`) składany z zestawu 
    dają „rybią łuskę”: 2–4 cm wystarczą. Krawędzie iglicy (`_pyramid`) rób belką po krzywej, nie drutem.
 11. Arkusz bywa sprzeczny także co do **rozstawienia rekwizytów** między rzutami: ustawiaj je wg widoku z kamery gry
    (ten autor ogląda najczęściej), a rzut z góry obrócony na arkuszu pomiń (skaner zakłada x obrazka = x świata).
+12. **Stanowiska i domy z części zestawu (D-409)**: bez własnego arkusza budynek składasz z `building_house.py`
+   (`stone_storey`, `frame_storey`, `chimney`) i części dachu; część przesuwasz `offset`/`turn`. Nową część zestawu
+   sprawdzasz na jej panelu: plan w `buildings/kit/` z `tag` na częściach i widokach (`building_check.py -- kit/walls`).
+   Szczyt na murze (belka wiązarowa nad okapem) wbijał krokwie i zastrzały w łupek: krokwie i łuki liczą się teraz od
+   połaci, ale nowy kształt dachu zawsze obejrzyj `--look` z góry. Plany stanowisk z `"lean": true` (kamień 12 trójkątów);
+   budżet stanowiska z podwórzem ok. 16 tys., zwykłego domu ok. 6 tys.
+
 
 ## 6. Po wszystkim
 

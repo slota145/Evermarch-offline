@@ -7,6 +7,7 @@ A plan (tools/models/buildings/<name>.json) holds
 - "parts": what the building is made of, in order: {"kind": "wall", ...} with places and sizes as numbers or
   "=expressions" of the dims (kinds: building_parts.PARTS and building_props.PARTS),
 - "palette": colours of its materials (sRGB values) where they differ from building_kit.PALETTE,
+- "lean": true: round stones without their lower slopes (12 triangles instead of 18; stations and houses),
 - "anchors": named places the game needs: "door" (where a visitor stands, on the ground before the entrance:
   the game puts it on the lot's door point), "sign" (the name floating over the building), "fire" (a warm light),
   "smoke" (the chimney's mouth),
@@ -74,20 +75,31 @@ def resolve(raw, dims=None):
 # Parts drawn as they are in the far and shadow meshes: thin timber whose outline and shadow show (the frame's arches);
 # everything else casts the shadow of its boxes (level 0).
 SHADOW_KINDS = {"post": 1, "beam": 1, "brace": 1}
+# Plans in sub-folders of buildings/ (kit/: the kit sheets' parts laid out like the sheets, for the judge) are not
+# exported with the town's buildings.
 
 
 def build(plan, level=2, levels=None):
     """The building's mesh (unpainted) as a Kit. levels: {part kind: level} overriding `level`."""
+    import building_house
     import building_parts
     import building_props
     from building_kit import Kit
     kinds = dict(building_parts.PARTS)
     kinds.update(building_props.PARTS)
-    kit = Kit(seed=plan.get("seed", 1), palette=plan.get("palette"))
+    kinds.update(building_house.PARTS)
+    kit = Kit(seed=plan.get("seed", 1), palette=plan.get("palette"), lean=plan.get("lean", False))
     for part in plan["parts"]:
         if part.get("off"):
             continue
-        kinds[part["kind"]](kit, part, (levels or {}).get(part["kind"], level))
+        lv = (levels or {}).get(part["kind"], level)
+        off, turn = part.get("offset"), part.get("turn", 0.0)
+        if off or turn:  # "offset": [x, y(, z)] and "turn" (degrees round z): the part built there
+            at = (off[0], off[1], off[2] if len(off) > 2 else 0.0) if off else (0.0, 0.0, 0.0)
+            with kit.place(at, math.radians(turn)):
+                kinds[part["kind"]](kit, part, lv)
+        else:
+            kinds[part["kind"]](kit, part, lv)
     return kit
 
 
