@@ -157,6 +157,19 @@ class MapView:
 			draw_rect(Rect2(p - Vector2(6, 6), Vector2(12, 12)), Color("f0e0b0"))
 			draw_rect(Rect2(p - Vector2(6, 6), Vector2(12, 12)), Color.BLACK, false, 1.5)
 			draw_string(font, p + Vector2(9, 5), tr("CITY_" + String(c.id).to_upper()), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
+		# Guild seat entrances: the player's guild in gold with its tag.
+		var own := world.guilds.player_guild() if world.guilds else null
+		for g: Guild in world.guilds.guilds.values() if world.guilds else []:
+			if not g.has_entrance:
+				continue
+			var gp := r.position + (Vector2(g.entrance.x, g.entrance.z) - map.bounds.position) * k
+			var d := 7.0 if g == own else 4.0
+			var pts := PackedVector2Array([gp + Vector2(0, -d), gp + Vector2(d, 0), gp + Vector2(0, d), gp + Vector2(-d, 0)])
+			draw_colored_polygon(pts, Color("ffd36a") if g == own else Color(0.75, 0.75, 0.85, 0.9))
+			if g == own:
+				draw_polyline(PackedVector2Array([pts[0], pts[1], pts[2], pts[3], pts[0]]), Color.BLACK, 1.5)
+				draw_string_outline(font, gp + Vector2(10, 5), "[%s]" % g.tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 3, Color(0, 0, 0, 0.8))
+				draw_string(font, gp + Vector2(10, 5), "[%s]" % g.tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("ffd36a"))
 		var pp := r.position + (Vector2(player_pos.x, player_pos.z) - map.bounds.position) * k
 		draw_circle(pp, 8.0, Color.WHITE)
 		draw_circle(pp, 6.0, Color("4fa3ff"))

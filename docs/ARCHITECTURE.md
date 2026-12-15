@@ -199,6 +199,15 @@ torbie, specjalizacje w oknie umiejętności, naprawa w zbrojowni, PK w menu pau
   Sygnały `changed` (okno) i `notice` (dymki HUD). `AgentPopulation.guilds` obniża stawkę drużyny dla członków gildii.
   UI: `ui/guild/GuildPanel`, przycisk w `PartyPanel`, wiersz i przycisk w `MemberCard`, skrót w `AgentView`.
 
+- M11b: `sim/guilds/GuildSeats` (`GuildRegistry.seats`, dane `guild_buildings.json`): poziomy budynków (`Guild.levels`),
+  magazyn (`Guild.stock`), budowa w toku (`Guild.build`), efekty (`effect(g, klucz)`: wartość bazowa albo z najwyższego
+  zbudowanego poziomu), `wanted(g)` (czego brakuje do następnych poziomów), `donate` (gracz) i `agent_gift` (wołane
+  z `AgentPopulation._dispose`), `start_build` / `update` / `daily`, wejście (`Guild.entrance`, `place_entrance`,
+  `fit_entrances` po wygenerowaniu mapy), szybka podróż (`travel_fee`, `travel`). `WorldState.guild_enter / guild_leave /
+  guild_travel` i `in_hall`; `Combatant.hidden` wyłącza gracza z walki. Widok: `world/guild/GuildEntrances` (wejścia jako
+  `StationView` o id `guild_entrance:<id>`) i `world/guild/GuildHallView` (dziedziniec poza mapą; `Ground.set_flat`,
+  własna chodliwość); `game_world` przełącza je w `_open_hall` / `_close_hall` (każdy teleport zamyka dziedziniec).
+
 ## Wygląd świata (G1, G3)
 
 - `data/visuals.json`: pora dnia (klucze kolorów, wysokość słońca), światło i postprocess (`light`), mgła, korekcja kolorów i trawa per biom, klimat stref, wiatr. Ładowane do `GameData.visuals`.

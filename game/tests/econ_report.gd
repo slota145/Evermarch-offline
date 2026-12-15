@@ -83,6 +83,20 @@ func _economy_line(w: WorldState, d: int) -> void:
 		d, w.population.agents.size(), w.population.total_silver(), vs, treasury, gs, w.population.total_silver() + vs + treasury + gs, trades, paid,
 		t["gathered"], t["crafted"], t["hauled"], t["upkeep"]])
 	print("        burned %d (station fees %d)" % [burned, station])
+	var seats := w.guilds.seats
+	var levels := 0
+	var stored := 0
+	var spent := 0
+	var gifts := 0
+	var busy := 0
+	for g: Guild in w.guilds.guilds.values():
+		levels += seats.built_levels(g)
+		spent += int(g.totals.get("built", 0))
+		gifts += int(g.totals.get("goods", 0))
+		busy += 0 if g.build.is_empty() else 1
+		for item: StringName in g.stock:
+			stored += g.stock[item]
+	print("        guild seats: %d building levels (%d under construction), %d silver spent, %d units given, %d in store" % [levels, busy, spent, gifts, stored])
 	if int(t.get("careers", 0)) > 0:
 		print("        career changes so far: %d" % int(t["careers"]))
 

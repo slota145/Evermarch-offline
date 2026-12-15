@@ -31,6 +31,8 @@ var cooldown_until: float = 0.0
 ## agent id -> time until which it will not listen to another invitation.
 var refusals: Dictionary[StringName, float] = {}
 var rng := RandomNumberGenerator.new()
+## Seats of the guilds: entrance, buildings, storehouse, fast travel (M11b).
+var seats: GuildSeats
 
 var _cfg: Dictionary
 var _day: int = 0
@@ -44,6 +46,7 @@ func _init(game_data: GameData, agents: AgentPopulation, city_markets: Dictionar
 	player_wallet = wallet
 	_cfg = game_data.guilds
 	rng.seed = hash([world_seed, "guilds"])
+	seats = GuildSeats.new(self, game_data)
 	for m: CityMarket in markets.values():
 		m.player_settled.connect(_on_player_settled)
 
@@ -58,8 +61,19 @@ func _f(group: String, key: String, default: float) -> float:
 	return float(_cfg.get(group, {}).get(key, default))
 
 
-func max_members() -> int:
-	return int(_cfg.get("max_members", 30))
+## Member limit: of a guild (its hall decides), or the highest any guild can reach.
+func max_members(g: Guild = null) -> int:
+	var top := int(_cfg.get("max_members", 30))
+	return mini(top, int(seats.effect(g, "max_members"))) if g else top
+
+
+## Wage multiplier and free-invitation chance of the player's guild members in the party.
+func party_wage_mult() -> float:
+	return seats.effect(player_guild(), "party_wage_mult")
+
+
+func party_free_accept() -> float:
+	return seats.effect(player_guild(), "party_free_accept")
 
 
 func found_cost() -> int:
@@ -139,7 +153,7 @@ func renown(g: Guild, t: float = -1.0) -> float:
 	var now := t if t >= 0.0 else float(_day) * DAY
 	var days := clampf((now - g.founded) / DAY, 0.0, _f("renown", "days_max", 30.0))
 	return g.members.size() * _f("renown", "per_member", 5.0) + tiers * _f("renown", "per_tier", 3.0) \
-		+ silver + days * _f("renown", "per_day", 1.0)
+		+ silver + days * _f("renown", "per_day", 1.0) + seats.renown(g)
 
 
 ## Silver the player may take back from the treasury: own deposits and dues, not the
@@ -203,6 +217,7 @@ func populate(t: float) -> void:
 				else Guild.MEMBER if k < picked.size() * 2 / 3 + 1 else Guild.RECRUIT
 			_enlist(g, picked[k].id, rank, t)
 		g.treasury.silver = roundi(picked.size() * _f("sim", "start_silver_per_member", 300.0))
+		seats.fit_start_level(g)
 		guilds[g.id] = g
 	changed.emit()
 
@@ -244,6 +259,7 @@ func update(t: float) -> void:
 		_daily(float(_day) * DAY)
 	if _day < day:
 		_day = day
+	seats.update(t)
 
 
 func _daily(t: float) -> void:
@@ -256,6 +272,7 @@ func _daily(t: float) -> void:
 		_ensure_master(g, t)
 		_promote(g, t)
 		_unhappy_leave(g, t)
+		seats.daily(g, t)
 	_sim_recruit(t)
 	changed.emit()
 
@@ -322,9 +339,10 @@ func _promote(g: Guild, t: float) -> void:
 		var days := (t - float(e["joined"])) / DAY
 		var rank := int(e["rank"])
 		var up := -1
-		if rank == Guild.RECRUIT and days >= member_days and int(e["paid"]) >= member_paid:
+		var given := g.contribution(m)
+		if rank == Guild.RECRUIT and days >= member_days and given >= member_paid:
 			up = Guild.MEMBER
-		elif rank == Guild.MEMBER and auto_officers and days >= officer_days and int(e["paid"]) >= officer_paid \
+		elif rank == Guild.MEMBER and auto_officers and days >= officer_days and given >= officer_paid \
 				and g.count_rank(Guild.OFFICER) < max_officers(g):
 			up = Guild.OFFICER
 		if up < 0:
@@ -374,7 +392,7 @@ func _sim_recruit(t: float) -> void:
 		var open_guilds: Array[Guild] = []
 		var weights := PackedFloat32Array()
 		for g in guilds_of_city(a.city):
-			if g.master() != PLAYER and g.master() != &"" and g.members.size() < max_members():
+			if g.master() != PLAYER and g.master() != &"" and g.members.size() < max_members(g):
 				open_guilds.append(g)
 				weights.append(maxf(1.0, renown(g, t)))
 		var best: Guild = open_guilds[rng.rand_weighted(weights)] if not open_guilds.is_empty() else null
@@ -388,8 +406,9 @@ func _sim_recruit(t: float) -> void:
 
 # --- The player --------------------------------------------------------------------
 
-## Founds the player's guild in `city` (the player becomes its master).
-func found(guild_name_text: String, tag: String, city: StringName, t: float) -> String:
+## Founds the player's guild in `city` (the player becomes its master). `site`: where the
+## player stands; when an entrance can stand there, the seat's entrance is placed at once.
+func found(guild_name_text: String, tag: String, city: StringName, t: float, site: Vector3 = Vector3.INF) -> String:
 	if player_guild():
 		return "GUILD_ERR_IN_GUILD"
 	if not markets.has(city):
@@ -420,6 +439,9 @@ func found(guild_name_text: String, tag: String, city: StringName, t: float) -> 
 	guilds[g.id] = g
 	_enlist(g, PLAYER, Guild.MASTER, t)
 	g.add_log(t, "GUILD_LOG_FOUNDED", [])
+	if site.is_finite() and seats.site_error(g, site).is_empty():
+		g.entrance = Vector3(site.x, 0.0, site.z)
+		g.has_entrance = true
 	changed.emit()
 	return ""
 
@@ -436,7 +458,7 @@ func join(guild_id: StringName, t: float, city: StringName = &"") -> String:
 		return "GUILD_ERR_CITY"
 	if t < cooldown_until:
 		return "GUILD_ERR_COOLDOWN"
-	if g.members.size() >= max_members():
+	if g.members.size() >= max_members(g):
 		return "GUILD_ERR_FULL"
 	_enlist(g, PLAYER, Guild.RECRUIT, t)
 	g.add_log(t, "GUILD_LOG_JOINED", [member_name(PLAYER)])
@@ -521,7 +543,7 @@ func invite(agent_id: StringName, t: float) -> String:
 		return "GUILD_ERR_NO_ONE"
 	if g.has(agent_id):
 		return "GUILD_ERR_ALREADY"
-	if g.members.size() >= max_members():
+	if g.members.size() >= max_members(g):
 		return "GUILD_ERR_FULL"
 	if not a.online:
 		return "GUILD_ERR_AWAY"
@@ -630,7 +652,7 @@ func to_dict() -> Dictionary:
 	for id: StringName in refusals:
 		ref[String(id)] = refusals[id]
 	return {"guilds": list, "day": _day, "next_id": _next_id, "player_net": player_net,
-		"cooldown": cooldown_until, "refusals": ref, "rng_state": str(rng.state)}
+		"cooldown": cooldown_until, "refusals": ref, "rng_state": str(rng.state), "travel_ready": seats.travel_ready_at}
 
 
 ## Restores the guilds (call after the population was loaded: members that no longer
@@ -657,6 +679,7 @@ func load_dict(d: Dictionary) -> void:
 	_next_id = int(d.get("next_id", 1))
 	player_net = int(d.get("player_net", 0))
 	cooldown_until = float(d.get("cooldown", 0.0))
+	seats.travel_ready_at = float(d.get("travel_ready", 0.0))
 	var ref: Dictionary = d.get("refusals", {})
 	for k: String in ref:
 		refusals[StringName(k)] = float(ref[k])

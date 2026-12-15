@@ -6,7 +6,26 @@ extends RefCounted
 static var map: WorldMap
 
 
+## A flat pocket outside the world (the instanced guild seat, M11b): inside `_flat_rect`
+## (world x, z) the ground is `_flat_height`.
+static var _flat_rect := Rect2()
+static var _flat_on: bool = false
+static var _flat_height: float = 0.0
+
+
+static func set_flat(rect: Rect2, y: float) -> void:
+	_flat_rect = rect
+	_flat_height = y
+	_flat_on = true
+
+
+static func clear_flat() -> void:
+	_flat_on = false
+
+
 static func height(x: float, z: float) -> float:
+	if _flat_on and _flat_rect.has_point(Vector2(x, z)):
+		return _flat_height
 	return map.height_at(x, z) if map else 0.0
 
 

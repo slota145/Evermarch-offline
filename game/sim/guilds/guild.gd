@@ -23,9 +23,19 @@ var by_player: bool = false
 var dues: float = 0.03
 var treasury := Wallet.new()
 ## member id -> {rank: int, joined: float, paid: int (dues + deposits), taken: int
-## (withdrawn), mark: int (best net income dues were taken from)}
+## (withdrawn), mark: int (best net income dues were taken from), goods: int (base value
+## of the goods given to the storehouse)}
 var members: Dictionary[StringName, Dictionary] = {}
 var totals: Dictionary = {"dues": 0, "deposits": 0, "withdrawn": 0}
+## Seat (M11b): the entrance in the world (ground point), building id -> level,
+## the storehouse (item -> units) and the level being built ({} or {id, level, until}).
+var entrance := Vector3.ZERO
+var has_entrance: bool = false
+var levels: Dictionary[StringName, int] = {}
+var stock: Dictionary[StringName, int] = {}
+var build: Dictionary = {}
+## Units simulated members gave since the last daily chronicle entry.
+var day_goods: int = 0
 ## Chronicle, newest last: {t, key, args}.
 var log: Array[Dictionary] = []
 
@@ -66,14 +76,20 @@ func sorted_members() -> Array[StringName]:
 		var rb := int(members[b]["rank"])
 		if ra != rb:
 			return ra > rb
-		var pa := int(members[a]["paid"])
-		var pb := int(members[b]["paid"])
+		var pa := contribution(a)
+		var pb := contribution(b)
 		return pa > pb if pa != pb else String(a) < String(b))
 	return ids
 
 
+## What a member brought in: silver paid plus the value of the goods given.
+func contribution(member: StringName) -> int:
+	var e: Dictionary = members.get(member, {})
+	return int(e.get("paid", 0)) + int(e.get("goods", 0))
+
+
 func add_member(member: StringName, rank: int, t: float, mark: int = 0) -> void:
-	members[member] = {"rank": rank, "joined": t, "paid": 0, "taken": 0, "mark": mark}
+	members[member] = {"rank": rank, "joined": t, "paid": 0, "taken": 0, "mark": mark, "goods": 0}
 
 
 func add_log(t: float, key: String, args: Array = []) -> void:
@@ -87,8 +103,18 @@ func to_dict() -> Dictionary:
 	for m: StringName in members:
 		var e := members[m]
 		list[String(m)] = {"rank": int(e["rank"]), "joined": float(e["joined"]), "paid": int(e["paid"]),
-			"taken": int(e["taken"]), "mark": int(e["mark"])}
-	return {"id": String(id), "name": custom_name, "tag": tag, "city": String(city), "founded": founded,
+			"taken": int(e["taken"]), "mark": int(e["mark"]), "goods": int(e.get("goods", 0))}
+	var lv := {}
+	for b: StringName in levels:
+		lv[String(b)] = levels[b]
+	var st := {}
+	for item: StringName in stock:
+		st[String(item)] = stock[item]
+	var bd := {}
+	if not build.is_empty():
+		bd = {"id": String(build["id"]), "level": int(build["level"]), "until": float(build["until"])}
+	return {"entrance": [entrance.x, entrance.z] if has_entrance else [], "levels": lv, "stock": st, "build": bd,
+		"day_goods": day_goods,"id": String(id), "name": custom_name, "tag": tag, "city": String(city), "founded": founded,
 		"by_player": by_player, "dues": dues, "silver": treasury.silver, "members": list,
 		"totals": totals.duplicate(), "log": log.duplicate(true)}
 
@@ -107,7 +133,22 @@ static func from_dict(d: Dictionary) -> Guild:
 	for k: String in list:
 		var e: Dictionary = list[k]
 		g.members[StringName(k)] = {"rank": int(e.get("rank", RECRUIT)), "joined": float(e.get("joined", 0.0)),
-			"paid": int(e.get("paid", 0)), "taken": int(e.get("taken", 0)), "mark": int(e.get("mark", 0))}
+			"paid": int(e.get("paid", 0)), "taken": int(e.get("taken", 0)), "mark": int(e.get("mark", 0)), "goods": int(e.get("goods", 0))}
+	var en: Array = d.get("entrance", [])
+	if en.size() >= 2:
+		g.entrance = Vector3(float(en[0]), 0.0, float(en[1]))
+		g.has_entrance = true
+	var lv: Dictionary = d.get("levels", {})
+	for k: String in lv:
+		g.levels[StringName(k)] = int(lv[k])
+	var st: Dictionary = d.get("stock", {})
+	for k: String in st:
+		if int(st[k]) > 0:
+			g.stock[StringName(k)] = int(st[k])
+	var bd: Dictionary = d.get("build", {})
+	if not bd.is_empty():
+		g.build = {"id": StringName(str(bd.get("id", ""))), "level": int(bd.get("level", 1)), "until": float(bd.get("until", 0.0))}
+	g.day_goods = int(d.get("day_goods", 0))
 	var tot: Dictionary = d.get("totals", {})
 	for k: String in tot:
 		g.totals[k] = int(tot[k])

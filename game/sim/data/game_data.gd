@@ -40,6 +40,8 @@ var town_buildings: Dictionary = {}
 var contracts: Dictionary = {}
 ## Guild rules and the simulated guilds (data/guilds.json).
 var guilds: Dictionary = {}
+## Guild seats: entrance, fast travel, buildings (data/guild_buildings.json).
+var guild_buildings: Dictionary = {}
 ## Looks of the world (data/visuals.json): time of day, fog, grass, wind.
 var visuals: Dictionary = {}
 ## Armour colours per tier (data/armor_tiers.json, written by tools/models/gen_human.py; D-399).
@@ -75,6 +77,9 @@ static func load_from_dir(dir: String = DATA_DIR) -> GameData:
 	var gl: Variant = _read_json(dir.path_join("guilds.json"))
 	if gl is Dictionary:
 		gd.guilds = gl
+	var gb: Variant = _read_json(dir.path_join("guild_buildings.json"))
+	if gb is Dictionary:
+		gd.guild_buildings = gb
 	return gd
 
 

@@ -146,7 +146,7 @@ func test_invitations_weigh_renown() -> void:
 	assert_true(w.guilds.invite_chance(mid, 0.0) > before)
 	# Guildmates join the party for half the wage.
 	var full := int(gd.agents["party"]["wage_per_tier"][0])
-	assert_eq(w.population.expected_wage(low), roundi(full * float(gd.guilds["party"]["wage_mult"])))
+	assert_eq(w.population.expected_wage(low), roundi(full * float(gd.guild_buildings["base_effects"]["party_wage_mult"])))
 
 
 func test_master_manages_ranks_and_dues() -> void:

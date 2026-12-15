@@ -1,0 +1,26 @@
+{
+	"_doc": "Guild seats (M11b). Every guild has an instanced seat; its entrance stands somewhere in the world (the player's guild: where the master stood, simulated guilds: outside a gate of their city). entrance: min_distance (m between two entrances), move_cost (silver from the treasury for moving it; the first placement is free), enter_range (m), sim_gate_offset / sim_side_offset (m outside the gate / sideways). travel (fast travel of the player to the entrance): cooldown_seconds (game time), combat_seconds (no travel this long after a fight), free_kg (bag weight that travels free), silver_per_kg_km and value_share_per_km (fee = km x (kg above free_kg x silver_per_kg_km + base value of the bag x value_share_per_km)); the fee is destroyed. donation.share: part of the goods a simulated member is about to sell that goes to the guild's storehouse when a next building level needs them. base_effects: values without buildings. buildings: levels in order; a level costs silver from the treasury (destroyed) and goods from the storehouse, then takes `hours` to build; every building except the hall needs the hall at least at that level. effects of the highest built level apply: max_members (member limit), party_wage_mult / party_free_accept (guild members in the player's party), seat_regen_mult (out-of-combat healing inside the seat), travel_cooldown_mult / travel_fee_mult. renown_per_level: renown for every built level. Simulated guilds build on their own, cheapest level first.",
+	"entrance": {"min_distance": 12.0, "move_cost": 2000, "enter_range": 4.0, "sim_gate_offset": 20.0, "sim_side_offset": 11.0},
+	"travel": {"cooldown_seconds": 600, "combat_seconds": 10, "free_kg": 15.0, "silver_per_kg_km": 10.0, "value_share_per_km": 0.05},
+	"donation": {"share": 0.12},
+	"renown_per_level": 8,
+	"base_effects": {"max_members": 12, "party_wage_mult": 0.5, "party_free_accept": 0.6, "seat_regen_mult": 1.0, "travel_cooldown_mult": 1.0, "travel_fee_mult": 1.0},
+	"buildings": [
+		{"id": "hall", "color": "8a7a66", "levels": [
+			{"silver": 5000, "hours": 6, "cost": {"plank_t1": 250, "block_t1": 250}, "effects": {"max_members": 16}},
+			{"silver": 20000, "hours": 12, "cost": {"plank_t2": 500, "block_t2": 500, "bar_t2": 150}, "effects": {"max_members": 20}},
+			{"silver": 60000, "hours": 24, "cost": {"plank_t3": 400, "block_t3": 400, "bar_t3": 200, "cloth_t3": 120}, "effects": {"max_members": 25}},
+			{"silver": 200000, "hours": 48, "cost": {"plank_t4": 300, "block_t4": 300, "bar_t4": 200, "leather_t4": 120}, "effects": {"max_members": 30}}
+		]},
+		{"id": "quarters", "color": "9a6a52", "levels": [
+			{"silver": 4000, "hours": 4, "cost": {"plank_t1": 250, "cloth_t1": 150}, "effects": {"party_wage_mult": 0.4, "party_free_accept": 0.7, "seat_regen_mult": 3.0}},
+			{"silver": 15000, "hours": 8, "cost": {"plank_t2": 300, "cloth_t2": 200, "leather_t2": 100}, "effects": {"party_wage_mult": 0.25, "party_free_accept": 0.85, "seat_regen_mult": 5.0}},
+			{"silver": 50000, "hours": 16, "cost": {"plank_t3": 250, "cloth_t3": 200, "leather_t3": 150}, "effects": {"party_wage_mult": 0.1, "party_free_accept": 1.0, "seat_regen_mult": 8.0}}
+		]},
+		{"id": "waygate", "color": "6a7a8a", "levels": [
+			{"silver": 4000, "hours": 4, "cost": {"block_t1": 250, "bar_t1": 100}, "effects": {"travel_cooldown_mult": 0.7, "travel_fee_mult": 0.75}},
+			{"silver": 15000, "hours": 8, "cost": {"block_t2": 300, "bar_t2": 150, "leather_t2": 100}, "effects": {"travel_cooldown_mult": 0.45, "travel_fee_mult": 0.5}},
+			{"silver": 50000, "hours": 16, "cost": {"block_t3": 250, "bar_t3": 200, "leather_t3": 120}, "effects": {"travel_cooldown_mult": 0.25, "travel_fee_mult": 0.3}}
+		]}
+	]
+}

@@ -177,7 +177,7 @@ func _find_prey(u: Combatant, def: MonsterDef) -> Combatant:
 	var best: Combatant = null
 	var best_d := def.aggro
 	for c: Combatant in _prey:
-		if c.alive and c.team != u.team and c.team != &"monster":
+		if c.alive and not c.hidden and c.team != u.team and c.team != &"monster":
 			var d := _flat(c.position).distance_to(_flat(u.position))
 			if d <= best_d:
 				best_d = d

@@ -28,6 +28,9 @@ var player_name: String:
 		return ch.display_name if ch else "Wędrowiec"
 ## Live position of the active character (the world scene writes it every frame).
 var player_position: Vector3 = SPAWN
+## The player is inside the instanced seat of their guild (M11b; not saved: a loaded
+## game starts at the entrance). `player_position` stays at the entrance meanwhile.
+var in_hall: bool = false
 ## Bag of the active character.
 var player_inventory: Inventory
 var nodes: Dictionary[String, ResourceNodeState] = {}
@@ -179,6 +182,8 @@ func _attach_map() -> void:
 	zones.map = map
 	population.map = map
 	population.wild_camps = wild_camps
+	guilds.seats.map = map
+	guilds.seats.fit_entrances()
 	monsters.map = map
 	if not wild_camps.is_empty() and not monsters.has_wild:
 		monsters.spawn_list(wild_camps, sim_time)
@@ -918,6 +923,8 @@ func player_mount() -> ItemDef:
 
 ## Mount button: starts getting on (short cast) or gets off. Returns "" or an error key.
 func toggle_mount(t: float) -> String:
+	if in_hall:
+		return "MOUNT_NONE"
 	if riding.mounted or riding.casting():
 		riding.reset()
 		return ""
@@ -929,6 +936,74 @@ func toggle_mount(t: float) -> String:
 		return "MOUNT_IN_COMBAT"
 	riding.start(t, player_position)
 	return ""
+
+
+# --- Guild seat (M11b) -------------------------------------------------------------
+
+## Why the player cannot walk into the seat of their guild now ("" = can).
+func guild_enter_error() -> String:
+	var g := guilds.player_guild()
+	if g == null:
+		return "GUILD_ERR_NO_GUILD"
+	if not g.has_entrance:
+		return "GUILD_SEAT_ERR_NO_ENTRANCE"
+	if not player_unit.alive:
+		return "GUILD_SEAT_ERR_FAR"
+	if Vector2(player_position.x - g.entrance.x, player_position.z - g.entrance.z).length() > guilds.seats.enter_range() + 1.5:
+		return "GUILD_SEAT_ERR_FAR"
+	if player_unit.in_combat(sim_time, guilds.seats.combat_lock()):
+		return "GUILD_SEAT_ERR_COMBAT"
+	return ""
+
+
+## The player walks through the entrance: inside the seat nothing of the world can
+## reach them (the simulation keeps them at the door).
+func guild_enter() -> String:
+	var err := guild_enter_error()
+	if not err.is_empty():
+		return err
+	riding.reset()
+	if not craft_job.is_empty():
+		cancel_craft()
+	in_hall = true
+	player_unit.hidden = true
+	player_unit.target = &""
+	return ""
+
+
+func guild_leave() -> void:
+	in_hall = false
+	if player_unit:
+		player_unit.hidden = false
+
+
+## Fast travel to the entrance of the player's guild. Returns "" (the player now
+## stands at the entrance) or the reason key.
+func guild_travel(t: float) -> String:
+	var g := guilds.player_guild()
+	if in_hall:
+		return "GUILD_TRAVEL_ERR_INSIDE"
+	if not player_unit.alive:
+		return "GUILD_TRAVEL_ERR_COMBAT"
+	if player_unit.in_combat(t, guilds.seats.combat_lock()):
+		return "GUILD_TRAVEL_ERR_COMBAT"
+	var err := guilds.seats.travel(g, player_position, player_inventory, player_wallet, t)
+	if not err.is_empty():
+		return err
+	riding.reset()
+	if not craft_job.is_empty():
+		cancel_craft()
+	player_position = guild_door_spot(g)
+	player_unit.position = player_position
+	return ""
+
+
+## Where the player stands in front of a guild's entrance.
+func guild_door_spot(g: Guild) -> Vector3:
+	var p := g.entrance + Vector3(0, 0, 2.2)
+	if map:
+		p = map.nearest_open(p)
+	return Vector3(p.x, player_position.y, p.z)
 
 
 ## Movement multiplier from riding (1 on foot).
@@ -956,7 +1031,8 @@ func _update_combat(now: float) -> void:
 			player_unit.hp = player_unit.max_hp
 		return
 	player_unit.position = player_position
-	player_unit.hp_regen_ooc = float(data.combat.get("player", {}).get("hp_regen_ooc", 30.0)) * town_effect("hp_regen_ooc_mult", 1.0)
+	var rest := guilds.seats.effect(guilds.player_guild(), "seat_regen_mult") if in_hall else town_effect("hp_regen_ooc_mult", 1.0)
+	player_unit.hp_regen_ooc = float(data.combat.get("player", {}).get("hp_regen_ooc", 30.0)) * rest
 	var p0 := Perf.now()
 	combat.update(now)
 	Perf.add("sim: walka (z reakcjami)", p0)
@@ -1107,3 +1183,5 @@ func apply_dict(d: Dictionary) -> void:
 		guilds.populate(econ_time) # older save: the simulated guilds are founded now
 	else:
 		guilds.load_dict(saved_guilds)
+	guilds.seats.fit_entrances() # save from before the seats (M11b)
+	guild_leave()

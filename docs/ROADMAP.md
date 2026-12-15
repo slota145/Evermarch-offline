@@ -433,12 +433,24 @@ Ustalenia autora z 2026-12-12 (D-356…D-358, D-360…D-362). Kroki, każdy osob
 - [x] Tryb dev: `guilds`, `guild [panel|card|found|join|leave|disband|invite|dues|silver|day]`; zapis v7
 - [ ] Skrót gildii na HUD-zie (potrzebna malowana ikona `icon_guild` od autora)
 
-### M11b: Budynki gildyjne
-- [ ] Budynki gildyjne jako wieloetapowe projekty budowy (surowce + czas), opłacane ze skarbca
-- [ ] Korzyści z rang i z budynków (np. rabaty w warsztatach gildii, wspólny magazyn)
+### M11b: Siedziba i budynki gildii ✅
+- [x] Instancjonowana siedziba gildii (greybox: dziedziniec z działkami, magazynem i bramą wyjściową); wejście stoi
+  w świecie: przy zakładaniu gildii poza miastem od razu tam, gdzie stoi gracz, później mistrz stawia albo przenosi je
+  (2000 srebra ze skarbca); gildie symulowane mają wejścia pod bramami swoich miast (D-427, D-428)
+- [x] Szybka podróż do wejścia: odnowienie 10 min gry, z lekką torbą (do 15 kg) za darmo, za ładunek opłata
+  według wagi, wartości i odległości (D-429)
+- [x] Budynki jako wieloetapowe projekty: poziom kosztuje srebro ze skarbca i dużo surowców z magazynu, potem trwa
+  budowa (4–48 h gry). Sala gildii (limit członków 12 → 30), Kwatery (tańsi członkowie w drużynie, leczenie
+  w siedzibie), Brama podróżna (krótsze odnowienie i niższa opłata za podróż); dane w `guild_buildings.json` (D-430)
+- [x] Magazyn gildii jako skład na budowę: gracz wkłada surowce w siedzibie, symulowani członkowie oddają 12% towaru
+  potrzebnego do budowy, zanim sprzedadzą resztę; gildie symulowane budują same (D-431)
+- [x] Okno gildii z zakładkami Przegląd / Siedziba / Członkowie; wejście własnej gildii na minimapie i mapie świata
+- [x] Tryb dev: `seat [enter|exit|place|travel|tp|fill|build|finish|level|give]`, przyciski w menu dev; testy `test_guild_seats`
 
-### M11c: Zlecenia gildyjne
-- [ ] Zlecenia gildyjne (dostawy i polowania dla gildii, nagrody ze skarbca) i dalsza rekrutacja
+### M11c: Zlecenia i warsztaty gildii
+- [ ] Zlecenia gildyjne (dostawy i polowania dla gildii, nagrody ze skarbca; skup brakujących surowców za srebro skarbca)
+- [ ] Warsztaty w siedzibie (stanowiska z premią), wspólny schowek na rzeczy jako osobny budynek
+- [ ] Korzyści z rang; symulowani członkowie widoczni w siedzibie; modele budynków i wejścia w miejsce greyboxu
 
 ## M12: Terytoria i bitwy o sektory 🟪
 - [ ] Własność sektorów (miasto/gildia), korzyści z posiadania (podatki, dostęp do surowców)

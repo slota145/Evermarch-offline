@@ -92,6 +92,15 @@ func _draw() -> void:
 				draw_set_transform(center + q.rotated(rot), 0.0, Vector2.ONE)
 				draw_string(get_theme_default_font(), Vector2(-5, 7), mark, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("ffd23a"))
 				draw_set_transform(center, rot, Vector2.ONE)
+	# The entrance of the player's guild seat: a gold diamond, held on the rim when far.
+	var own := world.guilds.player_guild() if world.guilds else null
+	if own and own.has_entrance:
+		var gv := Vector2(own.entrance.x - p.x, own.entrance.z - p.z) * ppm
+		var rim := minf(size.x, size.y) / 2.0 - 9.0
+		if gv.length() > rim:
+			gv = gv.normalized() * rim
+		draw_colored_polygon(PackedVector2Array([gv + Vector2(0, -7), gv + Vector2(6, 0), gv + Vector2(0, 7), gv + Vector2(-6, 0)]), Color("ffd36a"))
+		draw_polyline(PackedVector2Array([gv + Vector2(0, -7), gv + Vector2(6, 0), gv + Vector2(0, 7), gv + Vector2(-6, 0), gv + Vector2(0, -7)]), Color("3a2a10"), 1.5)
 	for sack in world.sacks:
 		var sp: Vector3 = sack["pos"]
 		_dot(Vector2(sp.x - p.x, sp.z - p.z) * ppm, Color("c08a4a"), 4.0)

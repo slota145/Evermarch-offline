@@ -77,7 +77,7 @@ func get_unit(id: StringName) -> Combatant:
 ## bandit (outlaw agents), monster. Monsters fight everyone; outlaws fight people
 ## depending on `pk_mode`; the player and citizens never fight each other.
 func is_enemy(a: Combatant, b: Combatant) -> bool:
-	if a.team == b.team:
+	if a.team == b.team or a.hidden or b.hidden:
 		return false
 	if a.team == &"monster" or b.team == &"monster":
 		return true

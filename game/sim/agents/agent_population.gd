@@ -1171,6 +1171,10 @@ func _dispose(a: Agent, m: CityMarket, item: StringName, count: int, t: float) -
 	count = mini(count, a.inventory.count_of(item))
 	if count <= 0 or _open_orders(a, item, false) >= 2:
 		return
+	if guilds: # a share of what the guild's buildings need goes to its storehouse
+		count -= guilds.seats.agent_gift(a, item, count)
+		if count <= 0:
+			return
 	var b := maxf(_belief(a, m, item), _min_ask(a, m, item))
 	var bid := m.book.best_buy(item)
 	if bid >= b * 0.97:
@@ -1610,7 +1614,7 @@ func expected_wage(a: Agent) -> int:
 	var wages: Array = _party_cfg.get("wage_per_tier", [100, 200, 350, 550, 800, 1100])
 	var wage := int(wages[clampi(a.tier, 1, wages.size()) - 1]) if not wages.is_empty() else 100
 	if guilds and guilds.is_guildmate(a.id):
-		wage = roundi(wage * float(data.guilds.get("party", {}).get("wage_mult", 1.0)))
+		wage = roundi(wage * guilds.party_wage_mult())
 	return wage
 
 
@@ -1641,7 +1645,7 @@ func invite(id: StringName, pay: int, t: float) -> String:
 		return "PARTY_NO_SILVER"
 	var free := _pf("free_accept", 0.3)
 	if guilds and guilds.is_guildmate(id):
-		free = maxf(free, float(data.guilds.get("party", {}).get("free_accept", free)))
+		free = maxf(free, guilds.party_free_accept())
 	var chance := free + (1.0 - free) * clampf(float(pay) / maxf(1.0, expected_wage(a)), 0.0, 1.0)
 	if rng.randf() >= chance:
 		refusals[id] = t + _pf("refuse_minutes", 20.0) * 60.0

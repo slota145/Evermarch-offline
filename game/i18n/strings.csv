@@ -503,6 +503,8 @@ MAP_RESOURCES,Surowce: %s,Resources: %s
 MAP_RES_TREE,drewno,wood
 MAP_RES_ROCK,kamień,stone
 MAP_RES_ORE,ruda,ore
+MAP_RES_FIBER,włókno,fiber
+MAP_RES_HERB,zioła,herbs
 MAP_TIER,"Tier: T%d (surowce, potwory, strefa)","Tier: T%d (resources, monsters, zone)"
 MAP_HINT,"Dotknij sektora, by zobaczyć szczegóły.",Tap a sector to see details.
 MAP_TELEPORT,Teleportuj tutaj (dev),Teleport here (dev)
@@ -938,7 +940,6 @@ GUILD_FOUND_HEADER,Załóż własną gildię (%d srebra),Found your own guild (%
 GUILD_FOUND_NAME,Nazwa gildii,Guild name
 GUILD_FOUND_TAG,Skrót,Tag
 GUILD_FOUND,Załóż,Found
-GUILD_NEED_CITY,Dołączyć albo założyć gildię można tylko w mieście: staje się ono jej siedzibą.,You can join or found a guild only in a city: it becomes the guild's seat.
 GUILD_FOUNDED,Założono gildię %s!,Guild %s founded!
 GUILD_JOINED,Witaj w gildii %s!,Welcome to %s!
 GUILD_INFO_CITY,Siedziba: %s · twoja ranga: %s,Seat: %s · your rank: %s
@@ -1022,3 +1023,71 @@ GUILD_MARSH_LANTERNS,Bagienne Latarnie,Marsh Lanterns
 GUILD_BLACK_HERON,Czarna Czapla,Black Heron
 GUILD_SAND_CARAVAN,Piaskowa Karawana,Sand Caravan
 GUILD_SUN_SCARABS,Skarabeusze Słońca,Sun Scarabs
+GUILD_TAB_OVERVIEW,Przegląd,Overview
+GUILD_TAB_SEAT,Siedziba,Seat
+GUILD_TAB_MEMBERS,Członkowie,Members
+GUILD_FOUND_SITE,Dołączyć można tylko w mieście gildii. Własną gildię założysz wszędzie: poza murami miasta od razu stanie tam wejście do jej siedziby.,You can join a guild only in its city. You can found your own anywhere: outside the city walls the entrance to its seat is placed right there.
+GUILD_SEAT_HEADER,Wejście do siedziby,Seat entrance
+GUILD_SEAT_NONE,"Siedziba nie ma jeszcze wejścia. Mistrz stawia je w miejscu, w którym stoi (poza murami miast).",The seat has no entrance yet. The master places it where they stand (outside the city walls).
+GUILD_SEAT_AT,Wejście: sektor %s · %d m stąd,Entrance: sector %s · %d m from here
+GUILD_SEAT_INSIDE,Jesteś w siedzibie gildii.,You are inside the guild seat.
+GUILD_TRAVEL,Podróż do wejścia (za darmo),Travel to the entrance (free)
+GUILD_TRAVEL_FEE,Podróż do wejścia (%d srebra),Travel to the entrance (%d silver)
+GUILD_TRAVEL_WAIT,Podróż możliwa za %d min,Travel ready in %d min
+GUILD_TRAVEL_HINT,"Z lekką torbą (do %d kg) podróż jest darmowa. Za ładunek płacisz według jego wagi, wartości i odległości.","With a light bag (up to %d kg) the travel is free. Cargo costs by its weight, value and the distance."
+GUILD_TRAVELLED,Stoisz przy wejściu do siedziby gildii.,You stand at the entrance of the guild seat.
+GUILD_TRAVEL_ERR_WAIT,Podróż będzie możliwa za %d min.,Travel will be ready in %d min.
+GUILD_TRAVEL_ERR_COMBAT,Nie podczas walki.,Not during a fight.
+GUILD_TRAVEL_ERR_INSIDE,Jesteś już w siedzibie.,You are already inside the seat.
+GUILD_SEAT_PLACE,Postaw wejście tutaj,Place the entrance here
+GUILD_SEAT_MOVE,Przenieś wejście tutaj (%d srebra ze skarbca),Move the entrance here (%d silver from the treasury)
+GUILD_SEAT_PLACED,Wejście do siedziby stoi tutaj.,The entrance of the seat stands here.
+GUILD_SEAT_ERR_CITY,Wejście nie może stać w mieście.,The entrance cannot stand inside a city.
+GUILD_SEAT_ERR_GROUND,W tym miejscu nie da się postawić wejścia.,An entrance cannot stand on this spot.
+GUILD_SEAT_ERR_NEAR,Za blisko wejścia innej gildii.,Too close to another guild's entrance.
+GUILD_SEAT_ERR_NO_ENTRANCE,Siedziba nie ma jeszcze wejścia.,The seat has no entrance yet.
+GUILD_SEAT_ERR_FAR,Podejdź do wejścia siedziby.,Come closer to the entrance.
+GUILD_SEAT_ERR_COMBAT,Nie podczas walki.,Not during a fight.
+GUILD_SEAT_NOT_MEMBER,Siedziba gildii %s: wchodzą tylko członkowie.,Seat of %s: members only.
+GUILD_SEAT_ZONE,Siedziba gildii,Guild seat
+GUILD_SEAT_EXIT,Wyjście,Exit
+GUILD_SEAT_STORE,Magazyn gildii,Guild storehouse
+GUILD_SEAT_SIGN,%s · poz. %d,%s · lvl %d
+GUILD_SEAT_SIGN_NONE,%s · do zbudowania,%s · to be built
+GUILD_BUILDINGS,Budynki,Buildings
+GUILD_BUILDINGS_HINT,"Poziom kosztuje srebro ze skarbca (teraz: %d) i surowce z magazynu, potem trwa budowa. Żaden budynek nie przerośnie sali gildii.","A level costs silver from the treasury (now: %d) and goods from the storehouse, then takes time to build. No building outgrows the guild hall."
+GUILD_BUILDING_HALL,Sala gildii,Guild hall
+GUILD_BUILDING_QUARTERS,Kwatery,Quarters
+GUILD_BUILDING_WAYGATE,Brama podróżna,Waygate
+GUILD_BUILDING_ROW,%s · poziom %d/%d,%s · level %d/%d
+GUILD_BUILD_NOW,Teraz: %s,Now: %s
+GUILD_BUILD_NEXT,Po rozbudowie: %s,Next level: %s
+GUILD_BUILD_COST,Koszt: %d srebra · budowa %d h · %s,Cost: %d silver · %d h to build · %s
+GUILD_BUILD_START,Buduj poziom %d,Build level %d
+GUILD_BUILD_STARTED,Budowa ruszyła.,Construction has started.
+GUILD_BUILD_PROGRESS,W budowie: poziom %d · zostało %d h %d min,Under construction: level %d · %d h %d min left
+GUILD_BUILD_ERR_MAX,Najwyższy poziom.,Highest level.
+GUILD_BUILD_ERR_BUSY,Trwa inna budowa.,Another construction is under way.
+GUILD_BUILD_ERR_HALL,Najpierw rozbuduj salę gildii.,Raise the guild hall first.
+GUILD_BUILD_ERR_GOODS,W magazynie brakuje surowców.,The storehouse lacks goods.
+GUILD_BUILD_ERR_SILVER,W skarbcu brakuje srebra.,The treasury lacks silver.
+GUILD_FX_MEMBERS,limit członków %d,member limit %d
+GUILD_FX_WAGE,członkowie w drużynie za %d%% stawki,members join the party for %d%% of the wage
+GUILD_FX_REGEN,leczenie w siedzibie ×%d,healing inside the seat ×%d
+GUILD_FX_COOLDOWN,podróż co %d min,travel every %d min
+GUILD_FX_FEE,opłata za ładunek %d%%,cargo fee %d%%
+GUILD_STORE,Magazyn,Storehouse
+GUILD_STORE_EMPTY,Magazyn jest pusty.,The storehouse is empty.
+GUILD_STORE_HAS,W magazynie: %s,In store: %s
+GUILD_STORE_WANTED,Potrzebne na następne poziomy:,Needed for the next levels:
+GUILD_STORE_ROW,%s: brakuje %d · masz %d,%s: %d missing · you carry %d
+GUILD_STORE_GIVE,Włóż %d,Put in %d
+GUILD_STORE_GIVEN,Włożono do magazynu: %d × %s,Put into the storehouse: %d × %s
+GUILD_STORE_HINT,"Surowce wkłada się w magazynie w siedzibie. Symulowani członkowie oddają gildii część towaru, który niosą na rynek.",Goods are put in at the storehouse inside the seat. Simulated members give the guild a share of what they carry to the market.
+GUILD_LOG_BUILD_START,"Rusza budowa: %s, poziom %d.","Construction starts: %s, level %d."
+GUILD_LOG_BUILT,"Gotowe: %s, poziom %d.","Finished: %s, level %d."
+GUILD_LOG_GIFTS,Członkowie przynieśli do magazynu %d szt. surowców.,Members brought %d units of goods to the storehouse.
+GUILD_LOG_GOODS,%s wkłada do magazynu %d × %s.,%s puts %d × %s into the storehouse.
+GUILD_LOG_ENTRANCE,Wejście do siedziby postawione.,The seat's entrance was placed.
+GUILD_LOG_ENTRANCE_MOVED,Wejście do siedziby przeniesione.,The seat's entrance was moved.
+GUILD_NOTE_BUILT,"Gildia: gotowe – %s, poziom %d.","Guild: finished – %s, level %d."

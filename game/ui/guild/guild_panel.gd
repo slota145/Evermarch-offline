@@ -2,7 +2,13 @@ class_name GuildPanel
 extends WindowPanel
 ## The guild window (M11a; party window button / G). Without a guild: the guilds of the
 ## world (join one of the city the player stands in) and founding an own guild. In a
-## guild: treasury, dues, members with ranks, recruiting in the current city, chronicle.
+## guild, three tabs: overview (treasury, dues, chronicle), seat (M11b: entrance, fast
+## travel, buildings, storehouse) and members (ranks, recruiting in the current city).
+
+## The player asked to travel to the seat's entrance (the world scene moves them).
+signal travel_requested
+
+enum Tab { OVERVIEW, SEAT, MEMBERS }
 
 const GOLD := Color("d9b25f")
 const DIM := Color("a8a8a0")
@@ -18,6 +24,7 @@ var _tag_text: String = ""
 var _selected: StringName = &""
 ## Action waiting for a second tap ("leave" / "kick" / "hand").
 var _confirm: String = ""
+var _tab: int = Tab.OVERVIEW
 
 
 func _ready() -> void:
@@ -42,7 +49,9 @@ func _on_layout(is_portrait: bool) -> void:
 	set_body_size(Vector2(620, 900) if is_portrait else Vector2(860, 560))
 
 
-func open_for(w: WorldState) -> void:
+func open_for(w: WorldState, tab: int = -1) -> void:
+	if tab >= 0:
+		_tab = tab
 	if world != w:
 		if world and world.guilds.changed.is_connected(refresh):
 			world.guilds.changed.disconnect(refresh)
@@ -80,9 +89,13 @@ func _dim_disabled(node: Node) -> void:
 
 
 ## Dev / probe: scroll the window down by `px` and select the n-th listed member.
-func show_at(px: int, member_index: int = -1) -> void:
+func show_at(px: int, member_index: int = -1, tab: int = -1) -> void:
 	var g := world.guilds.player_guild()
+	if tab >= 0:
+		_tab = tab
+		refresh()
 	if g and member_index >= 0:
+		_tab = Tab.MEMBERS
 		var order := g.sorted_members()
 		_selected = order[mini(member_index, order.size() - 1)]
 		refresh()
@@ -120,8 +133,7 @@ func _build_outside() -> void:
 	var here := _city()
 	set_title(tr("GUILD_TITLE"))
 	_list.add_child(_label(tr("GUILD_NONE"), 18, DIM))
-	if here == &"":
-		_list.add_child(_label(tr("GUILD_NEED_CITY"), 18, Color("e8b070")))
+	_list.add_child(_label(tr("GUILD_FOUND_SITE"), 16, Color("e8b070")))
 	_list.add_child(_label(tr("GUILD_FOUND_HEADER") % reg.found_cost(), 22, GOLD))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
@@ -142,8 +154,8 @@ func _build_outside() -> void:
 	row.add_child(tag_edit)
 	var found := _button(tr("GUILD_FOUND"), func() -> void:
 		var shown := _name_text.strip_edges()
-		_say(reg.found(_name_text, _tag_text, here, _now()), tr("GUILD_FOUNDED") % shown))
-	found.disabled = here == &""
+		var home := here if here != &"" else world.nearest_city(world.player_position)
+		_say(reg.found(_name_text, _tag_text, home, _now(), world.player_position), tr("GUILD_FOUNDED") % shown))
 	row.add_child(found)
 	_list.add_child(row)
 	_list.add_child(_label(tr("GUILD_LIST"), 22, GOLD))
@@ -172,7 +184,7 @@ func _guild_row(g: Guild, here: StringName) -> Control:
 	row.add_child(col)
 	col.add_child(_label("[%s] %s" % [g.tag, GuildRegistry.guild_name(g)], 20, Color("ffd36a")))
 	col.add_child(_label(tr("GUILD_ROW_MASTER") % [_city_name(g.city), reg.member_name(g.master())], 16, Color("c8c8c0")))
-	col.add_child(_label(tr("GUILD_ROW") % [g.members.size(), reg.max_members(), roundi(reg.renown(g, _now())),
+	col.add_child(_label(tr("GUILD_ROW") % [g.members.size(), reg.max_members(g), roundi(reg.renown(g, _now())),
 		roundi(g.dues * 100.0)], 16, DIM))
 	var b := _button(tr("GUILD_JOIN"), func() -> void:
 		_say(reg.join(g.id, _now(), here), tr("GUILD_JOINED") % GuildRegistry.guild_name(g)))
@@ -188,8 +200,35 @@ func _build_guild(g: Guild) -> void:
 	var rank := g.rank_of(Guild.PLAYER)
 	var master := rank == Guild.MASTER
 	set_title("[%s] %s" % [g.tag, GuildRegistry.guild_name(g)])
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 6)
+	for k: int in [Tab.OVERVIEW, Tab.SEAT, Tab.MEMBERS]:
+		var tb := _button(tr(["GUILD_TAB_OVERVIEW", "GUILD_TAB_SEAT", "GUILD_TAB_MEMBERS"][k]), func() -> void:
+			_tab = k
+			_confirm = ""
+			refresh())
+		tb.toggle_mode = true
+		tb.button_pressed = k == _tab
+		tb.modulate = Color.WHITE if k == _tab else Color(0.68, 0.68, 0.68)
+		tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tb.custom_minimum_size.x = 0
+		tabs.add_child(tb)
+	_list.add_child(tabs)
+	match _tab:
+		Tab.SEAT:
+			_build_seat(g)
+		Tab.MEMBERS:
+			_build_members(g)
+		_:
+			_build_overview(g)
+
+
+func _build_overview(g: Guild) -> void:
+	var reg := world.guilds
+	var rank := g.rank_of(Guild.PLAYER)
+	var master := rank == Guild.MASTER
 	_list.add_child(_label(tr("GUILD_INFO_CITY") % [_city_name(g.city), tr(GuildRegistry.rank_key(rank))], 18, Color("e8e8f0")))
-	_list.add_child(_label(tr("GUILD_INFO_MEMBERS") % [g.members.size(), reg.max_members(), roundi(reg.renown(g, _now()))], 18, Color("e8e8f0")))
+	_list.add_child(_label(tr("GUILD_INFO_MEMBERS") % [g.members.size(), reg.max_members(g), roundi(reg.renown(g, _now()))], 18, Color("e8e8f0")))
 	_list.add_child(_label(tr("GUILD_INFO_TREASURY") % [g.treasury.silver, reg.player_balance(g)], 18, Color("e8e8f0")))
 	var money := HFlowContainer.new()
 	money.add_theme_constant_override("h_separation", 8)
@@ -218,7 +257,12 @@ func _build_guild(g: Guild) -> void:
 	_list.add_child(dues)
 	if master:
 		_list.add_child(_label(tr("GUILD_DUES_HINT") % roundi(float(world.data.guilds.get("dues", {}).get("tolerance", 0.05)) * 100.0), 15, DIM))
+	_build_chronicle(g, master)
 
+
+func _build_members(g: Guild) -> void:
+	var rank := g.rank_of(Guild.PLAYER)
+	var master := rank == Guild.MASTER
 	_list.add_child(_label("%s (%d)" % [tr("GUILD_MEMBERS"), g.members.size()], 22, GOLD))
 	if not g.has(_selected):
 		_selected = &""
@@ -230,6 +274,9 @@ func _build_guild(g: Guild) -> void:
 	if rank >= Guild.OFFICER:
 		_build_recruiting(g)
 
+
+func _build_chronicle(g: Guild, master: bool) -> void:
+	var reg := world.guilds
 	if not g.log.is_empty():
 		_list.add_child(_label(tr("GUILD_LOG"), 22, GOLD))
 		for i in range(g.log.size() - 1, -1, -1):
@@ -275,9 +322,9 @@ func _member_row(g: Guild, m: StringName, master: bool) -> Control:
 	name_l.clip_text = true
 	name_l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	row.add_child(name_l)
-	var sub := tr("GUILD_MEMBER_SUB_YOU") % [reg.member_tier(m), int(e["paid"])]
+	var sub := tr("GUILD_MEMBER_SUB_YOU") % [reg.member_tier(m), g.contribution(m)]
 	if a:
-		sub = tr("GUILD_MEMBER_SUB") % [tr("PROF_" + String(a.profession).to_upper()), reg.member_tier(m), int(e["paid"])]
+		sub = tr("GUILD_MEMBER_SUB") % [tr("PROF_" + String(a.profession).to_upper()), reg.member_tier(m), g.contribution(m)]
 	var side := _label("%s\n%s" % [tr(GuildRegistry.rank_key(int(e["rank"]))), sub], 15, Color("c8c8c0"))
 	side.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	side.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -351,7 +398,8 @@ static func outlook_key(chance: float) -> String:
 static func describe_entry(key: String, args: Array) -> String:
 	var shown := []
 	for v: Variant in args:
-		if v is String and (v as String).begins_with("GUILD_RANK_"):
+		if v is String and ((v as String).begins_with("GUILD_RANK_") or (v as String).begins_with("GUILD_BUILDING_") \
+				or (v as String).begins_with("ITEM_")):
 			shown.append(TranslationServer.translate(v))
 		elif v is float:
 			shown.append(int(v))
@@ -363,6 +411,140 @@ static func describe_entry(key: String, args: Array) -> String:
 
 func _log_line(e: Dictionary) -> String:
 	return tr("GUILD_LOG_DAY") % [floori(float(e["t"]) / 86400.0), describe_entry(str(e["key"]), e["args"])]
+
+
+# --- The seat (M11b) -----------------------------------------------------------------
+
+func _build_seat(g: Guild) -> void:
+	var reg := world.guilds
+	var seats := reg.seats
+	var master := g.rank_of(Guild.PLAYER) == Guild.MASTER
+	var here := world.player_position
+	_list.add_child(_label(tr("GUILD_SEAT_HEADER"), 22, GOLD))
+	if world.in_hall:
+		_list.add_child(_label(tr("GUILD_SEAT_INSIDE"), 18, Color("e8e8f0")))
+	elif g.has_entrance:
+		var sector := WorldMap.sector_name(world.map.sector_at(g.entrance)) if world.map else "-"
+		_list.add_child(_label(tr("GUILD_SEAT_AT") % [sector, roundi(Vector2(here.x - g.entrance.x, here.z - g.entrance.z).length())], 18, Color("e8e8f0")))
+	else:
+		_list.add_child(_label(tr("GUILD_SEAT_NONE"), 18, Color("e8b070")))
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 8)
+	row.add_theme_constant_override("v_separation", 6)
+	if g.has_entrance and not world.in_hall:
+		var wait := seats.travel_wait(_now())
+		var fee := seats.travel_fee(g, here, world.player_inventory)
+		var text := tr("GUILD_TRAVEL_WAIT") % ceili(wait / 60.0) if wait > 0.0 else tr("GUILD_TRAVEL_FEE") % fee if fee > 0 else tr("GUILD_TRAVEL")
+		var go := _button(text, func() -> void:
+			close()
+			travel_requested.emit())
+		go.disabled = not seats.travel_error(g, here, world.player_inventory, world.player_wallet, _now()).is_empty()
+		row.add_child(go)
+	if master and not world.in_hall:
+		var site_err := seats.site_error(g, here)
+		var cost := seats.move_cost(g)
+		var place := _confirm_button("place", tr("GUILD_SEAT_MOVE") % cost if g.has_entrance else tr("GUILD_SEAT_PLACE"), func() -> void:
+			_say(seats.place_entrance(world.player_position, _now()), tr("GUILD_SEAT_PLACED")))
+		place.disabled = not site_err.is_empty() or not g.treasury.can_pay(cost)
+		row.add_child(place)
+		if not site_err.is_empty():
+			_list.add_child(_label(tr(site_err), 15, DIM))
+	if row.get_child_count() > 0:
+		_list.add_child(row)
+	else:
+		row.free()
+	if g.has_entrance:
+		_list.add_child(_label(tr("GUILD_TRAVEL_HINT") % roundi(float(world.data.guild_buildings.get("travel", {}).get("free_kg", 0.0))), 15, DIM))
+
+	_list.add_child(_label(tr("GUILD_BUILDINGS"), 22, GOLD))
+	_list.add_child(_label(tr("GUILD_BUILDINGS_HINT") % g.treasury.silver, 15, DIM))
+	for id in seats.building_ids():
+		_list.add_child(_building_card(g, id, master))
+
+	_list.add_child(_label(tr("GUILD_STORE"), 22, GOLD))
+	if g.stock.is_empty():
+		_list.add_child(_label(tr("GUILD_STORE_EMPTY"), 16, DIM))
+	else:
+		var parts := PackedStringArray()
+		for item in GameData.sorted_ids(g.stock.keys()):
+			parts.append("%s %d" % [Data.item_name(item), g.stock[item]])
+		_list.add_child(_label(tr("GUILD_STORE_HAS") % ", ".join(parts), 16, Color("c8c8c0")))
+	var want := seats.wanted(g)
+	if not want.is_empty():
+		_list.add_child(_label(tr("GUILD_STORE_WANTED"), 18, Color("e8e8f0")))
+		for item in GameData.sorted_ids(want.keys()):
+			var have := world.player_inventory.count_of(item)
+			var line := HBoxContainer.new()
+			line.add_theme_constant_override("separation", 8)
+			var l := _label(tr("GUILD_STORE_ROW") % [Data.item_name(item), want[item], have], 16, Color("c8c8c0"))
+			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			line.add_child(l)
+			var n := mini(have, want[item])
+			if n > 0:
+				var give := _button(tr("GUILD_STORE_GIVE") % n, func() -> void:
+					var given := seats.donate(world.player_inventory, item, n, _now())
+					_say("", tr("GUILD_STORE_GIVEN") % [given, Data.item_name(item)]))
+				give.disabled = not world.in_hall
+				line.add_child(give)
+			_list.add_child(line)
+	_list.add_child(_label(tr("GUILD_STORE_HINT"), 15, DIM))
+
+
+func _building_card(g: Guild, id: StringName, master: bool) -> Control:
+	var seats := world.guilds.seats
+	var lvl := seats.level(g, id)
+	var top := seats.max_level(id)
+	var panel := PanelContainer.new()
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 2)
+	panel.add_child(col)
+	col.add_child(_label(tr("GUILD_BUILDING_ROW") % [tr(GuildSeats.name_key(id)), lvl, top], 20, Color("ffd36a")))
+	if lvl > 0:
+		col.add_child(_label(tr("GUILD_BUILD_NOW") % _effects_text(id, lvl), 16, Color("c8c8c0")))
+	if g.build.get("id", &"") == id:
+		var minutes := ceili(maxf(0.0, float(g.build["until"]) - _now()) / 60.0)
+		col.add_child(_label(tr("GUILD_BUILD_PROGRESS") % [int(g.build["level"]), minutes / 60, minutes % 60], 16, Color("9fd8ff")))
+		return panel
+	if lvl >= top:
+		col.add_child(_label(tr("GUILD_BUILD_ERR_MAX"), 16, DIM))
+		return panel
+	var ld := seats.level_data(id, lvl + 1)
+	col.add_child(_label(tr("GUILD_BUILD_NEXT") % _effects_text(id, lvl + 1), 16, Color("c8c8c0")))
+	var goods := PackedStringArray()
+	for item: StringName in ld["cost"]:
+		goods.append("%s %d/%d" % [Data.item_name(item), mini(g.stock.get(item, 0), ld["cost"][item]), ld["cost"][item]])
+	col.add_child(_label(tr("GUILD_BUILD_COST") % [int(ld["silver"]), roundi(float(ld["hours"])), ", ".join(goods)], 16, Color("e8e8f0")))
+	var err := seats.build_error(g, id)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	var why := _label("" if err.is_empty() else tr(err), 15, Color("e8b070"))
+	why.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(why)
+	if master:
+		var b := _button(tr("GUILD_BUILD_START") % (lvl + 1), func() -> void:
+			_say(seats.start_build(id, _now()), tr("GUILD_BUILD_STARTED")))
+		b.disabled = not err.is_empty()
+		row.add_child(b)
+	col.add_child(row)
+	return panel
+
+
+## What level `lvl` of a building gives, as a short list.
+func _effects_text(id: StringName, lvl: int) -> String:
+	var fx: Dictionary = world.guilds.seats.level_data(id, lvl).get("effects", {})
+	var parts := PackedStringArray()
+	if fx.has("max_members"):
+		parts.append(tr("GUILD_FX_MEMBERS") % int(fx["max_members"]))
+	if fx.has("party_wage_mult"):
+		parts.append(tr("GUILD_FX_WAGE") % roundi(float(fx["party_wage_mult"]) * 100.0))
+	if fx.has("seat_regen_mult"):
+		parts.append(tr("GUILD_FX_REGEN") % roundi(float(fx["seat_regen_mult"])))
+	if fx.has("travel_cooldown_mult"):
+		var base := float(world.data.guild_buildings.get("travel", {}).get("cooldown_seconds", 600.0))
+		parts.append(tr("GUILD_FX_COOLDOWN") % roundi(base * float(fx["travel_cooldown_mult"]) / 60.0))
+	if fx.has("travel_fee_mult"):
+		parts.append(tr("GUILD_FX_FEE") % roundi(float(fx["travel_fee_mult"]) * 100.0))
+	return ", ".join(parts)
 
 
 # --- Small parts -------------------------------------------------------------------

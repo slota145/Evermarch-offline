@@ -23,6 +23,10 @@ var agent_panel: AgentPanel
 var member_card: MemberCard
 var party_panel: PartyPanel
 var guild_panel: GuildPanel
+var guild_entrances: GuildEntrances
+## The yard of the guild seat while the player is inside (M11b), else null.
+var hall: GuildHallView
+var _hall_grass: bool = true
 var combat_views: CombatViews
 var skill_fx: SkillFx
 var player_combat: PlayerCombat
@@ -61,6 +65,8 @@ func _ready() -> void:
 	if Game.world == null: # scene started directly (editor / tests)
 		Game.world = WorldState.create_new(Data.gd, 1)
 	world = Game.world
+	world.guild_leave() # a world kept from the last scene: the player starts outside
+	Ground.clear_flat()
 	world.generate_world()
 	Ground.map = world.map
 	if not Game.pending_save.is_empty():
@@ -133,6 +139,12 @@ func _ready() -> void:
 
 	_marker = _make_marker()
 	add_child(_marker)
+
+	guild_entrances = GuildEntrances.new()
+	guild_entrances.name = "GuildEntrances"
+	add_child(guild_entrances)
+	guild_entrances.setup(world)
+	world.guilds.changed.connect(_refresh_hall)
 
 	combat_views = CombatViews.new()
 	add_child(combat_views)
@@ -272,6 +284,7 @@ func _build_ui() -> void:
 	party_panel.guild_pressed.connect(func() -> void:
 		party_panel.close()
 		guild_panel.open_for(world))
+	guild_panel.travel_requested.connect(_guild_travel)
 	world.guilds.notice.connect(func(key: String, args: Array) -> void: hud.show_toast(GuildPanel.describe_entry(key, args)))
 	world.population.party_changed.connect(_on_party_changed)
 	world.population.party_event.connect(func(key: String, who: String) -> void: hud.show_toast(tr(key) % who))
@@ -296,7 +309,8 @@ func _process(delta: float) -> void:
 func _timed_process(delta: float) -> void:
 	player.camera_yaw = camera_rig.yaw
 	SectorBuilder.set_uv_origin(EnvTextures.origin_for(player.global_position))
-	world.player_position = _flat(player.global_position)
+	if hall == null: # inside the guild seat the simulation keeps the player at the door
+		world.player_position = _flat(player.global_position)
 	_update_combat_hud()
 	_poll_map_image()
 	if _aim_slot > 0:
@@ -435,6 +449,8 @@ func _toggle_mount() -> void:
 
 
 func _use_skill(index: int, keyboard: bool) -> void:
+	if hall:
+		return # no fighting inside the guild seat
 	var aim: Variant = null
 	var skills := world.player_skills()
 	if keyboard and index < skills.size() and skills[index] != &"" and Data.gd.skills[skills[index]].is_aimed() \
@@ -510,7 +526,7 @@ func _on_skill_aimed(slot: int, screen: Vector2) -> void:
 func _on_combat_event(e: Dictionary) -> void:
 	if e["type"] == "damage" and e["id"] == &"player" and int(e["amount"]) > 0:
 		player.flinch()
-	if e["type"] == "dash" and e["id"] == &"player":
+	if e["type"] == "dash" and e["id"] == &"player" and hall == null:
 		player.stop()
 		player.global_position = Ground.at(e["to"])
 		world.player_position = _flat(player.global_position)
@@ -561,6 +577,8 @@ func _timed_on_player_looted(items: Dictionary, silver: int, lost: int) -> void:
 # --- Zones, sacks, repairs ---------------------------------------------------------
 
 func _update_zone() -> void:
+	if hall:
+		return
 	var p := player.global_position
 	var z := world.zones.zone_at(p)
 	var area := world.zones.area_at(p)
@@ -744,7 +762,14 @@ func _on_city_progressed(id: StringName) -> void:
 
 
 func _on_station_opened(station: StringName) -> void:
-	if station == &"market":
+	var name_text := String(station)
+	if name_text.begins_with("guild_entrance:"):
+		_use_guild_entrance(StringName(name_text.get_slice(":", 1)))
+	elif station == &"guild_exit":
+		_leave_hall()
+	elif name_text.begins_with("guild_"):
+		guild_panel.open_for(world, GuildPanel.Tab.SEAT)
+	elif station == &"market":
 		open_market(false)
 	elif station == &"bank":
 		open_market(false, MarketPanel.Tab.CLAIMS)
@@ -844,6 +869,93 @@ func _toggle_guild() -> void:
 		guild_panel.close()
 	else:
 		guild_panel.open_for(world)
+
+
+# --- Guild seat (M11b) ---------------------------------------------------------------
+
+## The player used the entrance of guild `id`: members walk in.
+func _use_guild_entrance(id: StringName) -> void:
+	var g: Guild = world.guilds.guilds.get(id)
+	if g == null:
+		return
+	if g != world.guilds.player_guild():
+		hud.show_toast(tr("GUILD_SEAT_NOT_MEMBER") % GuildRegistry.guild_name(g))
+		return
+	var err := world.guild_enter()
+	if not err.is_empty():
+		hud.show_toast(tr(err))
+		return
+	_open_hall(g)
+
+
+## Moves the view into the instanced yard (the simulation already holds the player at the door).
+func _open_hall(g: Guild) -> void:
+	interaction.cancel()
+	player_combat.disengage()
+	player.stop()
+	hall = GuildHallView.new()
+	hall.name = "GuildHall"
+	hall.origin = GuildHallView.origin_for(world.map, world.data.cities.get(g.city))
+	add_child(hall)
+	hall.build(world, g)
+	Ground.set_flat(hall.ground_rect(), 0.0)
+	player.router = Callable()
+	player.walkable = hall.is_walkable
+	player.global_position = hall.spawn_point()
+	_hall_grass = grass.enabled
+	grass.enabled = false
+	camera_rig.snap_to_target()
+	hud.set_zone("%s\n%s" % [tr("GUILD_SEAT_ZONE"), GuildRegistry.guild_name(g)], world.zones.color(ZoneMap.BLUE))
+
+
+## Drops the yard and gives the player back to the world's ground (no teleport).
+func _close_hall() -> void:
+	if hall == null:
+		return
+	hall.queue_free()
+	hall = null
+	world.guild_leave()
+	Ground.clear_flat()
+	if world.map:
+		player.router = world.map.route
+		player.walkable = world.map.is_walkable
+	grass.enabled = _hall_grass
+	_zone = &"" # the zone label comes back
+
+
+func _leave_hall() -> void:
+	if hall == null:
+		return
+	interaction.cancel()
+	teleport_player(world.player_position)
+
+
+## The guild changed: rebuild the yard, or leave it when the player is out of the guild.
+func _refresh_hall() -> void:
+	if hall == null:
+		return
+	var g := world.guilds.player_guild()
+	if g == null:
+		_leave_hall()
+		return
+	if hall.build(world, g) and not hall.is_walkable(player.global_position):
+		player.stop()
+		player.global_position = hall.spawn_point()
+
+
+## Fast travel to the entrance of the player's guild.
+func _guild_travel() -> void:
+	var seats := world.guilds.seats
+	var err := world.guild_travel(GameClock.sim_time)
+	if err == "GUILD_TRAVEL_ERR_WAIT":
+		hud.show_toast(tr(err) % ceili(seats.travel_wait(GameClock.sim_time) / 60.0))
+	elif not err.is_empty():
+		hud.show_toast(tr(err))
+	else:
+		interaction.cancel()
+		player_combat.disengage()
+		teleport_player(world.player_position)
+		hud.show_toast(tr("GUILD_TRAVELLED"))
 
 
 func _toggle_bag() -> void:
@@ -1023,10 +1135,13 @@ func _poll_map_image() -> void:
 func _open_world_map() -> void:
 	if world.map == null:
 		return
-	map_panel.open_map(world, map_texture, player.global_position, DevConsole.enabled)
+	map_panel.open_map(world, map_texture, world.player_position if hall else player.global_position, DevConsole.enabled)
 
 
 func _exit_tree() -> void:
+	Ground.clear_flat()
+	if world:
+		world.guild_leave()
 	if _map_task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_map_task)
 		_map_task = -1
@@ -1034,6 +1149,7 @@ func _exit_tree() -> void:
 
 ## Puts the player on the ground at `pos` (x, z) and loads the sectors there.
 func teleport_player(pos: Vector3) -> void:
+	_close_hall()
 	player.stop()
 	if world.map:
 		pos = world.map.nearest_open(pos)
@@ -1062,7 +1178,7 @@ func _build_environment() -> void:
 const DEV_COMMANDS: PackedStringArray = ["groundtile", "tp", "speed", "pos", "give", "items", "clearbag", "resetnodes", "deplete", "tpnode", "tpdecor", "save", "wipesave",
 	"silver", "market", "book", "skiptime", "traders", "marketreset",
 	"agents", "agent", "tpagent", "econ", "agentsim", "agentviews", "agentpanel",
-	"chars", "newchar", "switchchar", "activity", "invite", "dismiss", "party", "guilds", "guild",
+	"chars", "newchar", "switchchar", "activity", "invite", "dismiss", "party", "guilds", "guild", "seat",
 	"god", "heal", "gear", "tpcamp", "tpmob", "killnear", "monsters", "carcasses", "knife",
 	"zone", "tpzone", "pk", "mastery", "durability", "sack", "fighters", "bandit",
 	"sector", "tpsector", "worldmap", "camps", "tpruin", "tpwagon", "tpcity", "mount", "caravans", "wear", "potion", "goto", "town", "growth", "build", "upgrade", "gfx", "contracts", "contractsrefresh", "contractdone"]
@@ -1112,7 +1228,9 @@ func _register_dev_commands() -> void:
 	DevConsole.register("party", _cmd_party, "Show the party")
 	DevConsole.register("guilds", _cmd_guilds, "List the guilds (renown, members, treasury, dues)")
 	DevConsole.register("guild", _cmd_guild, "The player's guild: details or an action",
-		"[panel [scroll px] [member no]|card|<guild id>|found <tag> <name>|join <guild id>|leave|disband|invite <agent id|near> [force]|dues <0-10>|silver <amount>|day [n]]")
+		"[panel [scroll px] [member no|-1] [tab 0-2]|card|<guild id>|found <tag> <name>|join <guild id>|leave|disband|invite <agent id|near> [force]|dues <0-10>|silver <amount>|day [n]]")
+	DevConsole.register("seat", _cmd_seat, "The seat of the player's guild: details or an action",
+		"[enter|exit|use|place|travel [free]|tp|fill [building]|build <building>|finish|level <building> <0-n>|give <item> <n>]")
 	DevConsole.register("god", _cmd_god, "Invulnerable on/off", "[on|off]")
 	DevConsole.register("heal", _cmd_heal, "Full health and energy, no cooldowns")
 	DevConsole.register("gear", _cmd_gear, "Wear a weapon + armor set", "<weapon type> <plate|leather|cloth> [tier]")
@@ -1540,9 +1658,15 @@ func _cmd_guilds(_args: PackedStringArray) -> String:
 	var lines: Array[String] = []
 	for id in GameData.sorted_ids(reg.guilds.keys()):
 		var g: Guild = reg.guilds[id]
-		lines.append("%s [%s] %s · %s · %d members (master %s) · renown %d · treasury %d · dues %d%%" % [g.id, g.tag,
-			GuildRegistry.guild_name(g), g.city, g.members.size(), reg.member_name(g.master()), roundi(reg.renown(g, world.sim_time)),
-			g.treasury.silver, roundi(g.dues * 100.0)])
+		var levels := PackedStringArray()
+		for b in reg.seats.building_ids():
+			levels.append("%s %d" % [b, reg.seats.level(g, b)])
+		var stored := 0
+		for item: StringName in g.stock:
+			stored += g.stock[item]
+		lines.append("%s [%s] %s · %s · %d/%d members (master %s) · renown %d · treasury %d · dues %d%% · %s%s · store %d" % [g.id, g.tag,
+			GuildRegistry.guild_name(g), g.city, g.members.size(), reg.max_members(g), reg.member_name(g.master()), roundi(reg.renown(g, world.sim_time)),
+			g.treasury.silver, roundi(g.dues * 100.0), ", ".join(levels), " (building %s)" % g.build["id"] if not g.build.is_empty() else "", stored])
 	lines.append("treasuries together: %d silver" % reg.total_silver())
 	return "\n".join(lines)
 
@@ -1557,7 +1681,7 @@ func _cmd_guild(args: PackedStringArray) -> String:
 			if args.size() > 1:
 				if not guild_panel.visible:
 					_toggle_guild()
-				guild_panel.show_at(args[1].to_int(), args[2].to_int() if args.size() > 2 else -1)
+				guild_panel.show_at(args[1].to_int(), args[2].to_int() if args.size() > 2 else -1, args[3].to_int() if args.size() > 3 else -1)
 			else:
 				_toggle_guild()
 			return "guild panel: %s" % ("open" if guild_panel.visible else "closed")
@@ -1575,7 +1699,7 @@ func _cmd_guild(args: PackedStringArray) -> String:
 				return "Usage: guild found <tag> <name>"
 			var city := world.city_at(world.player_position)
 			world.player_wallet.add(reg.found_cost())
-			result = reg.found(" ".join(args.slice(2)), args[1], city if city != &"" else world.nearest_city(world.player_position), t)
+			result = reg.found(" ".join(args.slice(2)), args[1], city if city != &"" else world.nearest_city(world.player_position), t, world.player_position)
 			if not result.is_empty():
 				world.player_wallet.pay(reg.found_cost())
 		"join":
@@ -1637,6 +1761,101 @@ func _cmd_guild(args: PackedStringArray) -> String:
 			tr(GuildRegistry.rank_key(int(e["rank"]))), int(e["paid"]), floori(float(e["joined"]) / 86400.0)])
 	for e: Dictionary in g.log:
 		lines.append("  d%d %s" % [floori(float(e["t"]) / 86400.0), GuildPanel.describe_entry(str(e["key"]), e["args"])])
+	return "\n".join(lines)
+
+
+func _cmd_seat(args: PackedStringArray) -> String:
+	var reg := world.guilds
+	var seats := reg.seats
+	var t := GameClock.sim_time
+	var g := reg.player_guild()
+	if g == null:
+		return "No guild (guild found <tag> <name> | guild join <id>)"
+	var sub := args[0] if not args.is_empty() else ""
+	var result := ""
+	match sub:
+		"enter": # from anywhere: first to the door
+			if hall:
+				return "Already inside"
+			if not g.has_entrance:
+				return tr("GUILD_SEAT_ERR_NO_ENTRANCE")
+			teleport_player(world.guild_door_spot(g))
+			world.player_unit.last_combat = -1.0e9
+			result = world.guild_enter()
+			if result.is_empty():
+				_open_hall(g)
+				return "Inside the seat of [%s]" % g.tag
+		"exit":
+			_leave_hall()
+			return "Outside"
+		"use": # the action button: use what is in reach (the entrance, a building, the gate)
+			interaction.action()
+			return "used: %s" % ("inside" if hall else "outside")
+		"place": # free of charge in dev mode
+			g.treasury.add(seats.move_cost(g))
+			result = seats.place_entrance(world.player_position, t)
+			if not result.is_empty():
+				g.treasury.pay(seats.move_cost(g))
+		"travel":
+			if args.size() > 1 and args[1] == "free":
+				seats.travel_ready_at = 0.0
+			var fee := seats.travel_fee(g, world.player_position, world.player_inventory)
+			_guild_travel()
+			return "travel: fee %d, next in %d s" % [fee, roundi(seats.travel_wait(t))]
+		"tp":
+			if not g.has_entrance:
+				return tr("GUILD_SEAT_ERR_NO_ENTRANCE")
+			teleport_player(world.guild_door_spot(g))
+			return "At the entrance"
+		"fill": # goods and silver for the next level of one building (default: every open one)
+			for id in seats.building_ids():
+				if args.size() > 1 and String(id) != args[1]:
+					continue
+				var ld := seats.level_data(id, seats.level(g, id) + 1)
+				if ld.is_empty():
+					continue
+				for item: StringName in ld["cost"]:
+					g.stock[item] = g.stock.get(item, 0) + int(ld["cost"][item])
+				g.treasury.add(int(ld["silver"]))
+			reg.changed.emit()
+		"build":
+			result = seats.start_build(StringName(args[1]), t) if args.size() > 1 else "Usage: seat build <building>"
+		"finish":
+			if not seats.finish_build(g, t):
+				return "Nothing is being built"
+		"level":
+			if args.size() < 3 or seats.building(StringName(args[1])).is_empty():
+				return "Usage: seat level <building> <level>; buildings: %s" % str(seats.building_ids())
+			seats.set_level(g, StringName(args[1]), args[2].to_int())
+		"give":
+			if args.size() < 2 or Data.gd.item(StringName(args[1])) == null:
+				return "Usage: seat give <item> [n]"
+			var n := args[2].to_int() if args.size() > 2 else 100
+			g.stock[StringName(args[1])] = g.stock.get(StringName(args[1]), 0) + n
+			reg.changed.emit()
+		"":
+			pass
+		_:
+			return "Unknown: %s" % sub
+	if not result.is_empty():
+		return tr(result)
+	var lines: Array[String] = ["[%s] entrance %s · treasury %d · members %d/%d · travel fee %d, wait %d s%s" % [g.tag,
+		("%.0f, %.0f" % [g.entrance.x, g.entrance.z]) if g.has_entrance else "none", g.treasury.silver, g.members.size(), reg.max_members(g),
+		seats.travel_fee(g, world.player_position, world.player_inventory), roundi(seats.travel_wait(t)), " · INSIDE" if hall else ""]]
+	for id in seats.building_ids():
+		var err := seats.build_error(g, id)
+		lines.append("  %s %d/%d%s%s" % [id, seats.level(g, id), seats.max_level(id),
+			(" · building level %d, %d min left" % [int(g.build["level"]), ceili((float(g.build["until"]) - t) / 60.0)]) if g.build.get("id", &"") == id else "",
+			"" if err.is_empty() else " · " + err])
+	var stock := PackedStringArray()
+	for item in GameData.sorted_ids(g.stock.keys()):
+		stock.append("%s %d" % [item, g.stock[item]])
+	lines.append("  store: %s" % (", ".join(stock) if not stock.is_empty() else "empty"))
+	var want := seats.wanted(g)
+	var wanted := PackedStringArray()
+	for item in GameData.sorted_ids(want.keys()):
+		wanted.append("%s %d" % [item, want[item]])
+	lines.append("  wanted: %s" % (", ".join(wanted) if not wanted.is_empty() else "nothing"))
 	return "\n".join(lines)
 
 
