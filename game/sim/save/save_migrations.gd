@@ -12,6 +12,7 @@ static func _steps() -> Dictionary[int, Callable]:
 		3: _v3_to_v4,
 		4: _v4_to_v5,
 		5: _v5_to_v6,
+		6: _v6_to_v7,
 	}
 
 
@@ -79,4 +80,12 @@ static func _v5_to_v6(d: Dictionary) -> Dictionary:
 		d["world"] = {"pk_mode": "full"}
 	if not d.has("sacks"):
 		d["sacks"] = []
+	return d
+
+
+## v7 (M11a): guilds. Nothing to convert: a world without guilds gets the simulated
+## guilds founded from its current population when loaded.
+static func _v6_to_v7(d: Dictionary) -> Dictionary:
+	if not d.has("guilds"):
+		d["guilds"] = {}
 	return d

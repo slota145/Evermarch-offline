@@ -5,6 +5,8 @@ extends WindowPanel
 ## member card (take items, dismiss, invite, switch character).
 
 signal member_pressed(id: StringName)
+## The "Guild" button at the top (the guild window has no HUD shortcut of its own yet).
+signal guild_pressed
 
 const REFRESH_SECONDS := 1.0
 ## Simulated players within this distance (m) are listed as "nearby".
@@ -18,6 +20,7 @@ var _refresh_left: float = 0.0
 ## otherwise their texts are refreshed in place.
 var _shown_key: String = ""
 var _updaters: Array[Callable] = []
+var _guild_button: Button
 
 
 ## Portrait of a member: own characters use their chosen one, simulated players
@@ -30,6 +33,12 @@ static func portrait_of(w: WorldState, id: StringName) -> Texture2D:
 
 
 func _ready() -> void:
+	_guild_button = Button.new()
+	_guild_button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_guild_button.focus_mode = Control.FOCUS_NONE
+	_guild_button.custom_minimum_size.y = 52
+	_guild_button.pressed.connect(func() -> void: guild_pressed.emit())
+	body.add_child(_guild_button)
 	var scroll := ScrollContainer.new()
 	TouchScroll.attach(scroll)
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -66,6 +75,8 @@ func _process(delta: float) -> void:
 func _refresh() -> void:
 	var pop := world.population
 	set_title(tr("PARTY_TITLE") % [pop.party.size() + 1, pop.max_party_size()])
+	var guild := world.guilds.player_guild()
+	_guild_button.text = "%s: [%s] %s" % [tr("GUILD_BUTTON"), guild.tag, GuildRegistry.guild_name(guild)] if guild else tr("GUILD_BUTTON")
 	var near := _nearby()
 	var key := ",".join(pop.party) + "|" + ",".join(near.map(func(a: Agent) -> String: return String(a.id)))
 	if key == _shown_key:

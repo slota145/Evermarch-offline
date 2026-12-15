@@ -78,8 +78,9 @@ func _economy_line(w: WorldState, d: int) -> void:
 		treasury += m.treasury
 	var t := w.population.totals
 	var vs := w.virtual.total_silver()
-	print("day %2d: agents %d, silver %d, virtual silver %d, treasuries %d, all silver %d, trades %d, city paid %d, gathered %d, crafted %d, hauled %d, upkeep %d" % [
-		d, w.population.agents.size(), w.population.total_silver(), vs, treasury, w.population.total_silver() + vs + treasury, trades, paid,
+	var gs := w.guilds.total_silver()
+	print("day %2d: agents %d, silver %d, virtual silver %d, treasuries %d, guild treasuries %d, all silver %d, trades %d, city paid %d, gathered %d, crafted %d, hauled %d, upkeep %d" % [
+		d, w.population.agents.size(), w.population.total_silver(), vs, treasury, gs, w.population.total_silver() + vs + treasury + gs, trades, paid,
 		t["gathered"], t["crafted"], t["hauled"], t["upkeep"]])
 	print("        burned %d (station fees %d)" % [burned, station])
 	if int(t.get("careers", 0)) > 0:

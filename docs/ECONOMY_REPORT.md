@@ -266,3 +266,10 @@ zamiast 15; widoczny: 4–12 zabitych zwierząt na wyprawę zamiast 2–7. Po 30
 
 Przeciwnicy nie upuszczają tkaniny. Po 30 dniach: włókno T1 0,43–0,89×, T2 0,37–0,70× (wcześniej 0,17–0,50×), tkanina T1–T2
 0,83–1,54×. Srebro wszystkich 94 mln, transakcji 515 tys.
+
+## 13. Gildie (D-421, 2026-12-15)
+
+Składki gildii (2–4% przyrostu dochodu netto z rynku, raz na dobę) przenoszą srebro z portfeli symulowanych graczy do
+12 skarbców. Po 30 dniach skarbce trzymają 3,7 mln srebra, czyli 3,9% całego srebra świata (95 mln; dzień 10: 1,1 mln,
+dzień 20: 2,3 mln). Srebro wszystkich i liczba transakcji (513 tys.) bez zmian względem punktu 12: składka nie hamuje
+handlu. Skarbce na razie tylko rosną; wydawać je będą budynki gildii (M11b).
