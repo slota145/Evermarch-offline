@@ -1,0 +1,47 @@
+{
+ "seed": 61,
+ "lean": true,
+ "dims": {
+  "hx": 3.2, "hy": 2.2, "stone_top": 2.6, "knee": 4.6, "tie_top": 4.8, "eave": 4.45,
+  "roof_y": "=hy+0.35", "ridge": "=eave+roof_y*1.1", "roof_x": "=hx+0.4",
+  "H0": 0.0, "H1": 0.75
+ },
+ "palette": {"plaster": [0.86, 0.80, 0.68], "stone": [0.64, 0.61, 0.57], "slate": [0.33, 0.35, 0.42]},
+ "parts": [
+  {"kind": "stone_storey", "offset": ["=H0", "=H1"], "rect": ["=-hx", "=-hy", "=hx", "=hy"], "z1": "=stone_top", "thick": 0.5,
+   "stones": {"course": [0.3, 0.38], "length": [0.5, 0.8]},
+   "sides": {
+    "s": [{"kind": "bars", "at": 1.25, "w": 0.62, "h": 0.8, "sill": 1.0, "ring": 0.14},
+          {"kind": "arch_door", "at": 3.2, "w": 1.25, "h": 2.2, "ring": 0.26},
+          {"kind": "bars", "at": 5.15, "w": 0.62, "h": 0.8, "sill": 1.0, "ring": 0.14}],
+    "e": [{"kind": "bars", "at": 2.2, "w": 0.55, "h": 0.7, "sill": 1.1, "ring": 0.14}],
+    "w": [{"kind": "bars", "at": 2.2, "w": 0.55, "h": 0.7, "sill": 1.1, "ring": 0.14}]
+   }},
+  {"kind": "frame_storey", "offset": ["=H0", "=H1"], "rect": ["=-hx+0.04", "=-hy+0.04", "=hx-0.04", "=hy-0.04"],
+   "z0": "=stone_top", "z1": "=knee",
+   "sides": {
+    "s": ["arc_l", {"fill": "window", "share": 1.2}, "cross", {"fill": "window", "share": 1.2}, "cross", {"fill": "window", "share": 1.2}, "arc_r"],
+    "n": ["arc_l", "plain", {"fill": "shutters", "share": 1.2}, "plain", {"fill": "shutters", "share": 1.2}, "arc_r"],
+    "e": ["diag", {"fill": "window", "share": 1.2}, "diag_l"],
+    "w": ["diag", {"fill": "window", "share": 1.2}, "diag_l"]
+   }},
+  {"kind": "gable_end", "offset": ["=H0", "=H1"], "x": "=hx-0.12", "span": "=hy-0.14",
+   "roof": {"y": "=roof_y", "eave": "=eave", "ridge": "=ridge"}, "tie": ["=tie_top", 0.2], "collar": "=tie_top+1.0",
+   "collar_beam": false, "timber": 0.2, "side": 1},
+  {"kind": "gable_end", "offset": ["=H0", "=H1"], "x": "=-hx+0.12", "span": "=hy-0.14",
+   "roof": {"y": "=roof_y", "eave": "=eave", "ridge": "=ridge"}, "tie": ["=tie_top", 0.2], "collar": "=tie_top+1.0",
+   "collar_beam": false, "timber": 0.2, "side": -1},
+  {"kind": "gable_roof", "offset": ["=H0", "=H1"], "role": "slate", "x": "=roof_x", "y": "=roof_y",
+   "eave": "=eave", "ridge": "=ridge", "sag": 0.12, "tile": [0.34, 0.46], "lift": 0.05, "ridge_over": 0.15},
+  {"kind": "chimney", "offset": ["=H0", "=H1"], "type": "stone", "at": [2.0, 0.6], "size": [0.7, 0.7],
+   "z0": "=eave+(roof_y-0.95)*1.1-0.15", "top": "=ridge+0.9"},
+  {"kind": "stone_blocks", "at": [0.0, "=H1-hy-0.32", 0], "size": [1.9, 0.5, 0.18], "rows": [[1, 1]]},
+  {"kind": "chest", "at": [-2.5, -2.3, 0], "yaw": 8, "size": [0.8, 0.5, 0.5]},
+  {"kind": "chest", "at": [-2.45, -2.3, 0.54], "yaw": -4, "size": [0.62, 0.42, 0.38]},
+  {"kind": "sack", "at": [-1.7, -2.05, 0], "yaw": 20, "size": [0.24, 0.45]},
+  {"kind": "barrel", "at": [2.6, -2.2, 0], "size": [0.28, 0.72]},
+  {"kind": "crate", "at": [3.3, -1.95, 0], "yaw": 6, "size": [0.6, 0.46, 0.44], "fill": "none"}
+ ],
+ "anchors": {"door": [0.0, -4.5, 0.0], "sign": [0.0, "=H1-hy-0.5", 7.0], "smoke": [2.0, "=H1+0.6", "=ridge+1.0"]},
+ "solids": [["=H0-hx", "=H1-hy", "=H0+hx", "=H1+hy", 3.0]]
+}

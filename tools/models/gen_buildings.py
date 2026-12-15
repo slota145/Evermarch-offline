@@ -5,7 +5,7 @@ blender -b -P tools/models/gen_buildings.py -- [name ...] [--level 0|1|2] [--out
 A plan (tools/models/buildings/<name>.json) holds
 - "dims": named sizes in metres; a value may be a number or "=expression" of the sizes above it,
 - "parts": what the building is made of, in order: {"kind": "wall", ...} with places and sizes as numbers or
-  "=expressions" of the dims (kinds: building_parts.PARTS and building_props.PARTS),
+  "=expressions" of the dims (kinds: building_parts, building_props, building_house and building_trades PARTS),
 - "palette": colours of its materials (sRGB values) where they differ from building_kit.PALETTE,
 - "lean": true: round stones without their lower slopes (12 triangles instead of 18; stations and houses),
 - "anchors": named places the game needs: "door" (where a visitor stands, on the ground before the entrance:
@@ -84,10 +84,12 @@ def build(plan, level=2, levels=None):
     import building_house
     import building_parts
     import building_props
+    import building_trades
     from building_kit import Kit
     kinds = dict(building_parts.PARTS)
     kinds.update(building_props.PARTS)
     kinds.update(building_house.PARTS)
+    kinds.update(building_trades.PARTS)
     kit = Kit(seed=plan.get("seed", 1), palette=plan.get("palette"), lean=plan.get("lean", False))
     for part in plan["parts"]:
         if part.get("off"):

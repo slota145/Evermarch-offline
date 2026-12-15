@@ -1,0 +1,370 @@
+{
+ "seed": 31,
+ "lean": true,
+ "dims": {
+  "hx": 2.2,
+  "hy": 1.6,
+  "base": 0.5,
+  "knee": 2.85,
+  "tie_top": 3.05,
+  "eave": 2.7,
+  "roof_y": "=hy+0.3",
+  "ridge": "=eave+roof_y*1.25",
+  "roof_x": "=hx+0.4",
+  "H0": -2.0,
+  "H1": 0.75
+ },
+ "palette": {
+  "plaster": [
+   0.84,
+   0.76,
+   0.62
+  ],
+  "stone": [
+   0.66,
+   0.62,
+   0.56
+  ]
+ },
+ "parts": [
+  {
+   "kind": "stone_storey",
+   "offset": [
+    "=H0",
+    "=H1"
+   ],
+   "turn": 90,
+   "rect": [
+    "=-hx",
+    "=-hy",
+    "=hx",
+    "=hy"
+   ],
+   "z1": "=base",
+   "thick": 0.4
+  },
+  {
+   "kind": "frame_storey",
+   "offset": [
+    "=H0",
+    "=H1"
+   ],
+   "turn": 90,
+   "rect": [
+    "=-hx+0.04",
+    "=-hy+0.04",
+    "=hx-0.04",
+    "=hy-0.04"
+   ],
+   "z0": "=base",
+   "z1": "=knee",
+   "sides": {
+    "w": [
+     "arc_l",
+     {
+      "fill": "door",
+      "share": 1.3
+     },
+     "arc_r"
+    ],
+    "e": [
+     "diag",
+     {
+      "fill": "shutters",
+      "share": 1.2
+     },
+     "diag_l"
+    ],
+    "s": [
+     "arc_l",
+     {
+      "fill": "window",
+      "share": 1.2
+     },
+     "plain",
+     {
+      "fill": "shutters",
+      "share": 1.2
+     },
+     "arc_r"
+    ],
+    "n": [
+     "arc_l",
+     "plain",
+     {
+      "fill": "closed",
+      "share": 1.2
+     },
+     "arc_r"
+    ]
+   }
+  },
+  {
+   "kind": "gable_end",
+   "offset": [
+    "=H0",
+    "=H1"
+   ],
+   "turn": 90,
+   "x": "=hx-0.12",
+   "span": "=hy-0.14",
+   "roof": {
+    "y": "=roof_y",
+    "eave": "=eave",
+    "ridge": "=ridge"
+   },
+   "tie": [
+    "=tie_top",
+    0.2
+   ],
+   "collar": "=tie_top+1.0",
+   "collar_beam": false,
+   "timber": 0.2,
+   "side": 1
+  },
+  {
+   "kind": "gable_end",
+   "offset": [
+    "=H0",
+    "=H1"
+   ],
+   "turn": 90,
+   "x": "=-hx+0.12",
+   "span": "=hy-0.14",
+   "roof": {
+    "y": "=roof_y",
+    "eave": "=eave",
+    "ridge": "=ridge"
+   },
+   "tie": [
+    "=tie_top",
+    0.2
+   ],
+   "collar": "=tie_top+1.0",
+   "collar_beam": false,
+   "timber": 0.2,
+   "side": -1
+  },
+  {
+   "kind": "gable_roof",
+   "offset": [
+    "=H0",
+    "=H1"
+   ],
+   "turn": 90,
+   "role": "tile",
+   "x": "=roof_x",
+   "y": "=roof_y",
+   "eave": "=eave",
+   "ridge": "=ridge",
+   "sag": 0.12,
+   "tile": [
+    0.3,
+    0.42
+   ],
+   "lift": 0.05,
+   "ridge_over": 0.15
+  },
+  {
+   "kind": "chimney",
+   "offset": [
+    "=H0",
+    "=H1"
+   ],
+   "turn": 90,
+   "type": "brick",
+   "at": [
+    1.1,
+    -0.5
+   ],
+   "size": [
+    0.58,
+    0.58
+   ],
+   "z0": "=eave+(roof_y-0.85)*1.25-0.15",
+   "top": "=ridge+0.8",
+   "pots": 1
+  },
+  {
+   "kind": "stone_blocks",
+   "at": [
+    "=H0",
+    "=H1-hx-0.3",
+    0
+   ],
+   "size": [
+    1.3,
+    0.42,
+    0.2
+   ],
+   "rows": [
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  {
+   "kind": "crane",
+   "at": [
+    2.3,
+    1.3,
+    0
+   ],
+   "height": 3.3,
+   "spread": 1.05,
+   "hang": 0.85
+  },
+  {
+   "kind": "stone_blocks",
+   "at": [
+    2.55,
+    -2.35,
+    0
+   ],
+   "size": [
+    0.5,
+    0.38,
+    0.3
+   ],
+   "rows": [
+    [
+     3,
+     2
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     1,
+     1
+    ]
+   ]
+  },
+  {
+   "kind": "stone_bench",
+   "at": [
+    0.75,
+    -1.3,
+    0
+   ],
+   "yaw": 8,
+   "size": [
+    1.3,
+    0.7,
+    0.7
+   ]
+  },
+  {
+   "kind": "stone_blocks",
+   "at": [
+    0.65,
+    2.75,
+    0
+   ],
+   "yaw": -6,
+   "size": [
+    0.75,
+    0.55,
+    0.45
+   ],
+   "rows": [
+    [
+     2,
+     1
+    ]
+   ]
+  },
+  {
+   "kind": "heap",
+   "at": [
+    3.3,
+    2.9,
+    0
+   ],
+   "radius": 0.55,
+   "height": 0.5,
+   "role": "stone",
+   "count": 34,
+   "lump": [
+    0.08,
+    0.14
+   ]
+  },
+  {
+   "kind": "leaning_tools",
+   "at": [
+    "=H0+hy+0.05",
+    -0.3,
+    0
+   ],
+   "yaw": 90,
+   "tools": [
+    "pick",
+    "hammer",
+    "pick"
+   ]
+  },
+  {
+   "kind": "barrel",
+   "at": [
+    "=H0+hy+0.35",
+    2.65,
+    0
+   ],
+   "size": [
+    0.28,
+    0.7
+   ]
+  },
+  {
+   "kind": "crate",
+   "at": [
+    3.35,
+    0.0,
+    0
+   ],
+   "yaw": 80,
+   "size": [
+    0.6,
+    0.46,
+    0.44
+   ],
+   "fill": "none"
+  }
+ ],
+ "anchors": {
+  "door": [
+   0.0,
+   -4.5,
+   0.0
+  ],
+  "sign": [
+   "=H0",
+   "=H1-hx-0.4",
+   6.2
+  ],
+  "smoke": [
+   "=H0+0.5",
+   "=H1+1.1",
+   "=ridge+0.9"
+  ]
+ },
+ "solids": [
+  [
+   "=H0-hy",
+   "=H1-hx",
+   "=H0+hy",
+   "=H1+hx",
+   3.0
+  ],
+  [
+   1.75,
+   -2.75,
+   3.35,
+   -1.95,
+   1.0
+  ]
+ ]
+}

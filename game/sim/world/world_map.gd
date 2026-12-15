@@ -456,6 +456,14 @@ func city_distance(pos: Vector3) -> float:
 	return best
 
 
+## How far `pos` is outside the nearest city's square (its walls); negative inside.
+func city_gap(pos: Vector3) -> float:
+	var best := INF
+	for c in _cities:
+		best = minf(best, maxf(absf(pos.x - c.center.x), absf(pos.z - c.center.z)) - c.half_size)
+	return best
+
+
 # --- path finding -------------------------------------------------------------
 
 ## Walking route from `from` to `to` (ground points, y = 0) around water,

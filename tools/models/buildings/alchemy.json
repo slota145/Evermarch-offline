@@ -1,0 +1,368 @@
+{
+ "seed": 91,
+ "lean": true,
+ "dims": {
+  "hx": 2.2,
+  "hy": 1.9,
+  "stone_top": 2.4,
+  "knee": 3.05,
+  "tie_top": 3.25,
+  "eave": 2.9,
+  "roof_y": "=hy+0.35",
+  "ridge": "=eave+roof_y*1.3",
+  "roof_x": "=hx+0.4",
+  "H0": -1.25,
+  "H1": 0.9,
+  "cx": 2.2,
+  "cy": -1.6
+ },
+ "palette": {
+  "plaster": [
+   0.84,
+   0.78,
+   0.68
+  ],
+  "stone": [
+   0.58,
+   0.56,
+   0.54
+  ]
+ },
+ "parts": [
+  {
+   "kind": "stone_storey",
+   "offset": [
+    "=H0",
+    "=H1"
+   ],
+   "rect": [
+    "=-hx",
+    "=-hy",
+    "=hx",
+    "=hy"
+   ],
+   "z1": "=stone_top",
+   "thick": 0.45,
+   "sides": {
+    "s": [
+     {
+      "kind": "arch_window",
+      "at": 1.05,
+      "w": 0.6,
+      "h": 1.0,
+      "sill": 0.95,
+      "ring": 0.14
+     },
+     {
+      "kind": "arch_door",
+      "at": 2.85,
+      "w": 1.0,
+      "h": 1.95,
+      "ring": 0.22
+     }
+    ],
+    "e": [
+     {
+      "kind": "arch_window",
+      "at": 1.9,
+      "w": 0.6,
+      "h": 1.0,
+      "sill": 0.95,
+      "ring": 0.14
+     }
+    ],
+    "w": [
+     {
+      "kind": "bars",
+      "at": 1.9,
+      "w": 0.5,
+      "h": 0.6,
+      "sill": 1.2,
+      "ring": 0.12
+     }
+    ]
+   }
+  },
+  {
+   "kind": "frame_storey",
+   "offset": [
+    "=H0",
+    "=H1"
+   ],
+   "rect": [
+    "=-hx+0.04",
+    "=-hy+0.04",
+    "=hx-0.04",
+    "=hy-0.04"
+   ],
+   "z0": "=stone_top",
+   "z1": "=knee",
+   "sides": {
+    "s": [
+     "arc_l",
+     "cross",
+     "plain",
+     "cross",
+     "arc_r"
+    ],
+    "n": [
+     "arc_l",
+     "plain",
+     "plain",
+     "plain",
+     "arc_r"
+    ],
+    "e": [
+     "arc_l",
+     "cross",
+     "arc_r"
+    ],
+    "w": [
+     "arc_l",
+     "plain",
+     "arc_r"
+    ]
+   }
+  },
+  {
+   "kind": "gable_end",
+   "offset": [
+    "=H0",
+    "=H1"
+   ],
+   "x": "=hx-0.12",
+   "span": "=hy-0.14",
+   "roof": {
+    "y": "=roof_y",
+    "eave": "=eave",
+    "ridge": "=ridge"
+   },
+   "tie": [
+    "=tie_top",
+    0.2
+   ],
+   "collar": "=tie_top+1.2",
+   "collar_beam": false,
+   "timber": 0.2,
+   "side": 1
+  },
+  {
+   "kind": "gable_end",
+   "offset": [
+    "=H0",
+    "=H1"
+   ],
+   "x": "=-hx+0.12",
+   "span": "=hy-0.14",
+   "roof": {
+    "y": "=roof_y",
+    "eave": "=eave",
+    "ridge": "=ridge"
+   },
+   "tie": [
+    "=tie_top",
+    0.2
+   ],
+   "collar": "=tie_top+1.2",
+   "collar_beam": false,
+   "timber": 0.2,
+   "side": -1
+  },
+  {
+   "kind": "gable_roof",
+   "offset": [
+    "=H0",
+    "=H1"
+   ],
+   "role": "tile",
+   "x": "=roof_x",
+   "y": "=roof_y",
+   "eave": "=eave",
+   "ridge": "=ridge",
+   "sag": 0.16,
+   "tile": [
+    0.3,
+    0.42
+   ],
+   "lift": 0.05,
+   "ridge_over": 0.15
+  },
+  {
+   "kind": "chimney",
+   "offset": [
+    "=H0",
+    "=H1"
+   ],
+   "type": "brick",
+   "at": [
+    -1.1,
+    -0.5
+   ],
+   "size": [
+    0.58,
+    0.58
+   ],
+   "z0": "=eave+(roof_y-0.85)*1.3-0.15",
+   "top": "=ridge+0.9",
+   "pots": 2
+  },
+  {
+   "kind": "cauldron",
+   "at": [
+    "=cx",
+    "=cy",
+    0
+   ],
+   "radius": 0.42,
+   "liquid": "potion"
+  },
+  {
+   "kind": "table",
+   "at": [
+    2.45,
+    0.35,
+    0
+   ],
+   "yaw": 90,
+   "size": [
+    1.4,
+    0.65,
+    0.82
+   ]
+  },
+  {
+   "kind": "bottles",
+   "at": [
+    2.45,
+    0.35,
+    0.82
+   ],
+   "yaw": 90,
+   "count": 7,
+   "spread": [
+    1.1,
+    0.3
+   ]
+  },
+  {
+   "kind": "herb_bed",
+   "at": [
+    1.85,
+    2.5,
+    0
+   ],
+   "size": [
+    2.6,
+    1.0
+   ],
+   "rows": 3,
+   "roles": [
+    "leaf",
+    "flower",
+    "leaf_light"
+   ]
+  },
+  {
+   "kind": "herb_bed",
+   "at": [
+    0.6,
+    -2.75,
+    0
+   ],
+   "size": [
+    1.6,
+    0.8
+   ],
+   "rows": 2,
+   "roles": [
+    "leaf_light",
+    "leaf"
+   ]
+  },
+  {
+   "kind": "barrel",
+   "at": [
+    3.45,
+    -0.75,
+    0
+   ],
+   "size": [
+    0.27,
+    0.66
+   ]
+  },
+  {
+   "kind": "crate",
+   "at": [
+    3.3,
+    -2.8,
+    0
+   ],
+   "yaw": 12,
+   "size": [
+    0.6,
+    0.46,
+    0.44
+   ],
+   "fill": "none"
+  },
+  {
+   "kind": "sack",
+   "at": [
+    1.2,
+    -1.2,
+    0
+   ],
+   "yaw": 30,
+   "size": [
+    0.25,
+    0.5
+   ]
+  }
+ ],
+ "anchors": {
+  "door": [
+   0.0,
+   -4.5,
+   0.0
+  ],
+  "sign": [
+   "=H0",
+   -0.6,
+   6.6
+  ],
+  "fire": [
+   "=cx",
+   "=cy-0.6",
+   0.6
+  ],
+  "smoke": [
+   "=cx",
+   "=cy",
+   1.2
+  ]
+ },
+ "solids": [
+  [
+   "=H0-hx",
+   "=H1-hy",
+   "=H0+hx",
+   "=H1+hy",
+   3.0
+  ],
+  [
+   "=cx-0.55",
+   "=cy-0.55",
+   "=cx+0.55",
+   "=cy+0.55",
+   1.0
+  ],
+  [
+   2.05,
+   -0.4,
+   2.85,
+   1.1,
+   1.0
+  ]
+ ]
+}

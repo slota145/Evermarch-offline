@@ -348,7 +348,7 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 				var f := Vector4(feet[k][0], feet[k][1], feet[k][2], feet[k][3])
 				var p := Vector3(f.x, 0, f.y)
 				# Every cliff of the sector gets a wall, also where another biome reaches in.
-				if map.road_distance(Vector2(f.x, f.y)) < 4.0 or map.city_distance(p) < 30.0:
+				if map.road_distance(Vector2(f.x, f.y)) < 4.0 or map.city_distance(p) < 30.0 or map.city_gap(p) < 2.0:
 					continue
 				# A wall is a barrier: none on steep ground the player can still walk
 				# (ramps), where it would be walked through.
@@ -416,11 +416,11 @@ static func compute(map: WorldMap, zones: ZoneMap, s: Vector2i, decor_colors: Di
 			var y := 0.0
 			if on_water:
 				# Floating (water lilies): open water a bit away from the shore.
-				if not _water_around(map, x, z, 2.0) or map.city_distance(p) < 26.0:
+				if not _water_around(map, x, z, 2.0) or map.city_distance(p) < 26.0 or map.city_gap(p) < 2.0:
 					continue
 				y = WorldMap.WATER_LEVEL + 0.02
 			else:
-				if not map.is_walkable(p) or map.road_distance(Vector2(x, z)) < 2.5 or map.city_distance(p) < 26.0:
+				if not map.is_walkable(p) or map.road_distance(Vector2(x, z)) < 2.5 or map.city_distance(p) < 26.0 or map.city_gap(p) < 2.0:
 					continue
 				if on_shore and not _near_water(map, x, z, 3.0):
 					continue

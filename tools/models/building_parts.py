@@ -317,7 +317,7 @@ def brace(kit, p, level):
 def shed(kit, p, level):
     """A small slate roof on posts. rect: [x0, y0, x1, y1] its outline from above, eave / ridge: z of its low
     and high edges, high: the side that is high (n | s | e | w), posts: [[x, y], ...], post: their thickness,
-    rest: [[x, y], ...] posts that stand on something (z0 given as third number)."""
+    rest: [[x, y], ...] posts that stand on something (z0 given as third number), role: slate | tile."""
     x0, y0, x1, y1 = p["rect"]
     eave, ridge, high = p["eave"], p["ridge"], p.get("high", "n")
     if high == "n":
@@ -347,13 +347,13 @@ def shed(kit, p, level):
         n = along.cross(slope)
         a, b = origin, origin + along * length
         quad = [a, b, b + slope * depth, a + slope * depth]
-        kit.face(quad, "slate")
+        kit.face(quad, p.get("role", "slate"))
         kit.face([q - n * 0.1 for q in reversed(quad)], "slate")
         for i in range(4):
             j = (i + 1) % 4
             kit.face([quad[i] - n * 0.1, quad[j] - n * 0.1, quad[j], quad[i]], "slate")
         return
-    kit.slates(origin - along * 0.06, along, slope, length + 0.12, depth, "slate", tile=tuple(p.get("tile", (0.2, 0.3))),
+    kit.slates(origin - along * 0.06, along, slope, length + 0.12, depth, p.get("role", "slate"), tile=tuple(p.get("tile", (0.2, 0.3))),
                rows=p.get("rows"), sag=p.get("sag", 0.03))
     # the ridge beam along the high edge and a plate under the eave, rafters at both ends
     top_a, top_b = origin + slope * depth, origin + along * length + slope * depth

@@ -691,7 +691,223 @@ def heap(kit, p, level):
             s = rng.uniform(lo, hi)
             _lump(kit, c, (s, s * rng.uniform(0.8, 1.1), s * rng.uniform(0.7, 1.0)), role, rng.uniform(0.85, 1.2), sides=5)
 
-PARTS = {"furnace": furnace, "heap": heap, "anvil": anvil, "trough": trough, "bellows": bellows, "ingots": ingots, "sword_rack": sword_rack, "bucket": bucket,
+
+# -- the yard workshops: sawmill, carpenter, stonemason ------------------------------------------------------
+def _log(kit, a, b, r, tone=None):
+    """A log from a to b: bark round, a cut end at each side."""
+    kit.tube([a, a.lerp(b, 0.5) + V((0, 0, kit.rng.uniform(-0.01, 0.01))), b], r, "bark", sides=8,
+             taper=kit.rng.uniform(0.85, 0.97), tone=tone, cap_role="timber_end")
+
+
+def logs(kit, p, level):
+    """A pile of logs along x: length, radius, rows: logs in each layer from the bottom ([4, 3, 2]); stakes at both
+    ends hold it."""
+    ln, r = p.get("length", 2.6), p.get("radius", 0.17)
+    rows = p.get("rows", [4, 3, 2])
+    if level == 0:
+        with _at(kit, p):
+            kit.box((-ln / 2, -rows[0] * r, 0.0), (ln / 2, rows[0] * r, len(rows) * r * 1.7), "bark", skip="b")
+        return
+    if level < 2:
+        return
+    rng = kit.rng
+    with _at(kit, p):
+        for k, n in enumerate(rows):
+            z = r + k * r * 1.72
+            for i in range(n):
+                y = (i - (n - 1) / 2.0) * r * 2.0
+                dx = rng.uniform(-0.12, 0.12)
+                rr = r * rng.uniform(0.86, 1.06)
+                _log(kit, V((-ln / 2 + dx, y, z)), V((ln / 2 + dx + rng.uniform(-0.1, 0.1), y + rng.uniform(-0.03, 0.03), z)), rr)
+        w = rows[0] * r
+        for sx in (-1.0, 1.0):
+            for sy in (-1.0, 1.0):
+                foot = V((sx * (ln / 2 - 0.3), sy * (w + 0.05), 0.0))
+                kit.bar(foot, foot + V((0, sy * 0.06, len(rows) * r * 1.6 + 0.1)), 0.07, 0.07, "timber", up=V((1, 0, 0)))
+
+
+def plank_stack(kit, p, level):
+    """Sawn planks stacked in layers along x with sticks between the layers: size [length, width, layers]."""
+    ln, w, layers = p.get("size", (2.4, 1.0, 5))
+    layers = int(layers)
+    if level == 0:
+        with _at(kit, p):
+            kit.box((-ln / 2, -w / 2, 0.0), (ln / 2, w / 2, 0.1 + layers * 0.09), "wood", skip="b")
+        return
+    if level < 2:
+        return
+    rng = kit.rng
+    with _at(kit, p):
+        z = 0.0
+        for k in range(layers + 1):  # sticks under every layer
+            for x in (-ln / 2 + 0.25, 0.0, ln / 2 - 0.25):
+                kit.box((x - 0.04, -w / 2 - 0.03, z), (x + 0.04, w / 2 + 0.03, z + 0.05), "timber", 0.8, skip="b")
+            z += 0.05
+            if k == layers:
+                break
+            n = max(2, int(round(w / 0.22)))
+            for i in range(n):
+                y0 = -w / 2 + w * i / n + 0.006
+                y1 = -w / 2 + w * (i + 1) / n - 0.006
+                dx = rng.uniform(-0.06, 0.06) * (k + 1) / layers
+                kit.box((-ln / 2 + dx, y0, z), (ln / 2 + dx - rng.uniform(0, 0.12), y1, z + 0.045), "wood",
+                        rng.uniform(0.95, 1.22), skip="b")
+            z += 0.045
+
+
+def trestle(kit, p, level):
+    """A sawhorse: two X-legged ends joined by a rail; length along x. size: [length, height], log: [length,
+    radius] a log lying on it, saw: true a two-man saw stuck half way into the log, plank: [length, width] a plank."""
+    ln, h = p.get("size", (1.6, 0.75))
+    if level < 2:
+        return
+    with _at(kit, p):
+        for sx in (-1.0, 1.0):
+            x = sx * (ln / 2 - 0.15)
+            for sy in (-1.0, 1.0):
+                kit.bar(V((x, sy * 0.36, 0.0)), V((x, -sy * 0.08, h + 0.1)), 0.08, 0.08, "timber", up=V((1, 0, 0)))
+        kit.bar(V((-ln / 2, 0.0, h - 0.04)), V((ln / 2, 0.0, h - 0.04)), 0.12, 0.1, "timber")
+        top = h + 0.03
+        if "log" in p:
+            lg, r = p["log"]
+            _log(kit, V((-lg / 2, 0.0, top + r)), V((lg / 2, 0.02, top + r)), r)
+            if p.get("saw"):  # a long blade upright across the log, its teeth in a cut, a handle at each end
+                x, d = p.get("saw_at", 0.25), r * 0.55
+                blade = [V((x - 0.04, -0.85, top + r * 2 - d)), V((x + 0.04, 0.85, top + r * 2 - d)),
+                         V((x + 0.04, 0.85, top + r * 2 + 0.13)), V((x - 0.04, -0.85, top + r * 2 + 0.2))]
+                kit.face(blade, "steel", 0.9)
+                kit.face([q + V((0.012, 0, 0)) for q in reversed(blade)], "steel", 0.8)
+                for sy in (-1.0, 1.0):
+                    c = V((x, sy * 0.92, top + r * 2 - d + 0.1))
+                    kit.bar(c - V((0, 0, 0.22)), c + V((0, 0, 0.22)), 0.06, 0.06, "wood", up=V((1, 0, 0)))
+                kit.box((x - 0.035, -0.03, top + r * 2 - d - 0.02), (x + 0.035, 0.03, top + r * 2 + 0.01), "dark", skip="b")
+        if "plank" in p:
+            pl, pw = p["plank"]
+            kit.box((-pl / 2, -pw / 2, top), (pl / 2, pw / 2, top + 0.05), "wood", 1.15, skip="b")
+
+
+def chopping_block(kit, p, level):
+    """A stump to split wood on: radius, height; an axe stuck in it, chips round it."""
+    r, h = p.get("radius", 0.3), p.get("height", 0.5)
+    if level < 2:
+        return
+    with _at(kit, p):
+        _round(kit, 0.0, h, r * 1.08, r, "bark", sides=8, top=1.0, top_role="timber_end", wobble=0.05)
+        _tool(kit, V((0.45, -0.1, h + 0.45)), V((0.05, 0.0, h - 0.02)), "axe")
+        rng = kit.rng
+        for _k in range(8):
+            a, d = rng.uniform(0, math.tau), rng.uniform(r * 1.3, r * 2.2)
+            c = V((math.cos(a) * d, math.sin(a) * d, 0.0))
+            kit.box(c + V((-0.06, -0.025, 0.0)), c + V((0.06, 0.025, 0.025)), "timber_end", rng.uniform(0.9, 1.1), skip="b")
+
+
+def wheel(kit, p, level):
+    """A cart wheel leaning on a wall behind it (+y): radius, a rim of `segments`, spokes, a hub."""
+    r = p.get("radius", 0.55)
+    if level < 2:
+        return
+    lean = math.radians(p.get("lean", 14.0))
+    n = p.get("segments", 12)
+    with _at(kit, p):
+        c = V((0.0, math.sin(lean) * r, math.cos(lean) * r + 0.02))
+        ax = V((0.0, math.cos(lean), -math.sin(lean)))  # the wheel's axle
+        u, w = V((1, 0, 0)), ax.cross(V((1, 0, 0))).normalized()
+        rim = [c + (u * math.cos(math.tau * k / n) + w * math.sin(math.tau * k / n)) * (r - 0.04) for k in range(n + 1)]
+        for k in range(n):
+            kit.bar(rim[k], rim[k + 1], 0.09, 0.07, "wood", up=ax, caps=(False, False))
+        for k in range(0, n, 2):
+            kit.bar(c, c + (rim[k] - c) * 0.95, 0.04, 0.04, "wood", up=ax, caps=(False, False))
+        kit.tube([c - ax * 0.1, c + ax * 0.12], 0.1, "timber", sides=6)
+
+
+def stone_blocks(kit, p, level):
+    """Cut blocks stacked in layers: size: [x, y, z] of one block, rows: [[columns, rows], ...] from the bottom;
+    role (stone)."""
+    bx, by, bz = p.get("size", (0.5, 0.36, 0.3))
+    rows = p.get("rows", [[3, 2], [2, 2], [1, 1]])
+    role = p.get("role", "stone")
+    if level == 0:
+        with _at(kit, p):
+            nx, ny = rows[0]
+            kit.box((-nx * bx / 2, -ny * by / 2, 0.0), (nx * bx / 2, ny * by / 2, bz * len(rows)), role, skip="b")
+        return
+    if level < 2:
+        return
+    rng = kit.rng
+    with _at(kit, p):
+        for k, (nx, ny) in enumerate(rows):
+            for i in range(nx):
+                for j in range(ny):
+                    c = V(((i - (nx - 1) / 2.0) * bx + rng.uniform(-0.03, 0.03), (j - (ny - 1) / 2.0) * by + rng.uniform(-0.02, 0.02), k * bz))
+                    kit.block(c, (bx - 0.03, by - 0.03, bz - 0.005), role, yaw=rng.uniform(-0.06, 0.06), tone=rng.uniform(0.95, 1.15),
+                              chamfer=0.02, jitter=0.006)
+
+
+def stone_bench(kit, p, level):
+    """The mason's banker: a heavy plank bench (size [length, depth, height]) with a block half dressed on it (the
+    lower part rough and wide, the top cut back to a smaller square) and a mallet and chisel beside it."""
+    ln, dp, h = p.get("size", (1.3, 0.7, 0.7))
+    if level < 2:
+        return
+    with _at(kit, p):
+        _slab(kit, -ln / 2, ln / 2, -dp / 2, dp / 2, h - 0.1, h, "timber", planks=3)
+        for x in (-ln / 2 + 0.1, ln / 2 - 0.1):
+            kit.box((x - 0.08, -dp / 2 + 0.05, 0.0), (x + 0.08, dp / 2 - 0.05, h - 0.1), "timber", 0.85, skip="b")
+        kit.block(V((-0.1, 0.0, h)), (0.58, 0.48, 0.3), "stone", tone=1.05, chamfer=0.03, jitter=0.02)
+        kit.block(V((-0.1, 0.0, h + 0.3)), (0.4, 0.34, 0.2), "stone", tone=1.25, chamfer=0.02, jitter=0.003)
+        top = V((0.42, 0.12, h))
+        kit.bar(top + V((0, 0, 0.06)), top + V((0.22, -0.06, 0.06)), 0.04, 0.04, "wood")  # mallet
+        kit.box(top + V((-0.08, -0.07, 0.0)), top + V((0.02, 0.07, 0.11)), "wood", 1.1, skip="b")
+        kit.bar(V((0.4, -0.18, h + 0.02)), V((0.62, -0.24, h + 0.02)), 0.025, 0.025, "steel")  # chisel
+        rng = kit.rng
+        for _k in range(10):  # chips under the bench
+            c = V((rng.uniform(-ln / 2, ln / 2), rng.uniform(-dp, dp * 0.3), 0.0))
+            s = rng.uniform(0.04, 0.08)
+            _lump(kit, c, (s, s * 0.8, s * 0.5), "stone", rng.uniform(1.1, 1.3), sides=4)
+
+
+def crane(kit, p, level):
+    """A lifting tripod: three poles from feet `spread` out to an apex at `height`, a pulley, a rope down to a block
+    hanging at `hang` (z of its foot) and its hauling end to the ground."""
+    h, sp = p.get("height", 3.2), p.get("spread", 1.1)
+    if level < 2:
+        return
+    with _at(kit, p):
+        apex = V((0.0, 0.0, h))
+        for k in range(3):
+            a = math.radians(90 + 120 * k)
+            foot = V((math.cos(a) * sp, math.sin(a) * sp, 0.0))
+            kit.tube([foot, apex + (apex - foot).normalized() * 0.25], 0.07, "timber", sides=6, taper=0.8, cap_role="timber_end")
+        kit.tube([apex - V((0.08, 0, 0.12)), apex + V((0.08, 0, -0.12))], 0.12, "wood", sides=8)
+        zb = p.get("hang", 0.9)
+        size = p.get("block", (0.55, 0.42, 0.4))
+        kit.bar(apex - V((0, 0.0, 0.2)), V((0.0, 0.0, zb + size[2] + 0.22)), 0.03, 0.03, "sack", up=V((0, 1, 0)))
+        for sx in (-1.0, 1.0):  # the sling
+            kit.bar(V((0.0, 0.0, zb + size[2] + 0.22)), V((sx * size[0] * 0.45, 0.0, zb + size[2])), 0.03, 0.03, "sack", up=V((0, 1, 0)))
+        kit.block(V((0.0, 0.0, zb)), size, "stone", tone=1.1, chamfer=0.03, jitter=0.008, skip_bottom=False)
+        kit.bar(apex - V((0, 0.0, 0.2)), V((0.25, -sp * 0.75, 0.0)), 0.03, 0.03, "sack", up=V((0, 0, 1)))
+        kit.box((0.15, -sp * 0.75 - 0.15, 0.0), (0.4, -sp * 0.75 + 0.1, 0.07), "sack", 0.9, skip="b")  # its coil
+
+
+def leaning_boards(kit, p, level):
+    """Boards leaning on a wall behind them (+y), side by side along x: count, length, width, lean (m at the foot)."""
+    if level < 2:
+        return
+    n, ln, w = p.get("count", 5), p.get("length", 2.0), p.get("width", 0.22)
+    rng = kit.rng
+    with _at(kit, p):
+        for i in range(n):
+            x = (i - (n - 1) / 2.0) * (w + 0.03) + rng.uniform(-0.03, 0.03)
+            lean = p.get("lean", 0.45) * rng.uniform(0.8, 1.15)
+            l = ln * rng.uniform(0.85, 1.0)
+            h = math.sqrt(l * l - lean * lean)
+            foot, top = V((x, -lean, 0.0)), V((x + rng.uniform(-0.08, 0.08), -0.03 * i, h))
+            kit.bar(foot + V((0, 0, 0.02)), top, w, 0.05, "wood", up=V((0, 1, 0)), tone=rng.uniform(0.95, 1.25))
+
+
+PARTS = {"leaning_boards": leaning_boards, "logs": logs, "plank_stack": plank_stack, "trestle": trestle, "chopping_block": chopping_block, "wheel": wheel,
+         "stone_blocks": stone_blocks, "stone_bench": stone_bench, "crane": crane,
+         "furnace": furnace, "heap": heap, "anvil": anvil, "trough": trough, "bellows": bellows, "ingots": ingots, "sword_rack": sword_rack, "bucket": bucket,
          "tool_rack": tool_rack, "tongs_board": tongs_board, "hook_rod": hook_rod, "leaning_tools": leaning_tools,
          "brazier": brazier, "basket": basket, "ring": ring, "stone_counter": stone_counter, "stall": stall, "table": table,
          "crate": crate, "sack": sack, "barrel": barrel, "pot": pot, "loaves": loaves, "scales": scales, "baskets": baskets}

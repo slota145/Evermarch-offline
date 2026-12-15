@@ -143,6 +143,16 @@ func test_terrain_is_deterministic_and_flat_in_town() -> void:
 	assert_false(a.is_walkable(Vector3(2000, 0, 0)), "outside")
 
 
+
+func test_city_gap_measures_the_square_of_the_walls() -> void:
+	var m := WorldMap.new(gd, 5)
+	var home: CityDef = gd.cities[&"dawnhold"]
+	var corner := home.center + Vector3(home.half_size - 4.0, 0, home.half_size - 4.0)
+	assert_true(m.city_distance(corner) > 26.0, "a corner lot is far from the centre")
+	assert_almost_eq(m.city_gap(corner), -4.0, 1e-4, "but inside the walls")
+	assert_almost_eq(m.city_gap(home.center + Vector3(home.half_size + 10.0, 0, 3.0)), 10.0, 1e-4)
+
+
 func test_route_goes_around_water_and_through_the_gate() -> void:
 	var m := WorldMap.new(gd, 1)
 	# Find a lake in the swamp and two open points on its sides.

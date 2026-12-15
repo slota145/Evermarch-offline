@@ -293,16 +293,19 @@ def frame_storey(kit, p, level):
     sides: {"s": [bay, ...], ...}: bays from left to right seen from outside, each {"w": share of the side,
     "fill": plain | diag | diag_l | cross | arc_l | arc_r | rails | window | shutters | closed | bars | door |
     wide_door, "at": s of an opening's middle from the bay's left stud, "w": its width, "sill", "h"} or a fill's name
-    (equal shares); a side not given is plain bays about 1.3 m wide. over: how far the plate runs past the corners."""
+    (equal shares); a side not given is plain bays about 1.3 m wide. over: how far the plate runs past the corners, open: sides left without a wall ("sw")."""
     rect = p["rect"]
     z0, z1 = p.get("z0", 0.0), p["z1"]
     t = p.get("timber", TIMBER)
     role = p.get("plaster", "plaster")
     if level == 0:
-        kit.box((rect[0], rect[1], z0), (rect[2], rect[3], z1), role, skip="b")
+        if not p.get("open"):
+            kit.box((rect[0], rect[1], z0), (rect[2], rect[3], z1), role, skip="b")
         return
     over = p.get("over", 0.08)
     for side in "senw":
+        if side in p.get("open", ""):  # an open side (a shed): no wall at all
+            continue
         f = Face(rect, side)
         L = f.length
         bays = p.get("sides", {}).get(side)

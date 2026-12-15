@@ -65,8 +65,17 @@ PALETTE = {
     "brass": (0.62, 0.48, 0.26),
     "tile": (0.62, 0.34, 0.25),
     "glass": (0.16, 0.19, 0.24),
+    "hide": (0.68, 0.52, 0.38),
+    "tan": (0.30, 0.20, 0.13),
+    "dye_blue": (0.24, 0.33, 0.56),
+    "dye_red": (0.58, 0.20, 0.18),
+    "potion": (0.36, 0.88, 0.46),
+    "leaf": (0.30, 0.44, 0.20),
+    "leaf_light": (0.46, 0.58, 0.28),
+    "flower": (0.72, 0.52, 0.78),
+    "soil": (0.30, 0.23, 0.18),
 }
-GLOW = ("fire", "fire_core", "ember", "hearth_lit")  # roles drawn with the "Glow" material: no shadows on them, own light
+GLOW = ("fire", "fire_core", "ember", "hearth_lit", "potion")  # roles drawn with the "Glow" material: no shadows on them, own light
 NO_AO = GLOW + ("water",)
 # Stones are not all one colour: Kit.vary picks one of these for every stone ("stone~warm" = the palette's
 # "stone" times TINTS["warm"], unless the palette names "stone~warm" itself).

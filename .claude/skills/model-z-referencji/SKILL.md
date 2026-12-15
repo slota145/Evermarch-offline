@@ -418,6 +418,12 @@ Budynek to **plan** (`tools/models/buildings/<nazwa>.json`) składany z zestawu 
    jakościach (`PROBE_PRE="gfx quality low"`...). Cienie liczą siatkę jeszcze raz albo dwa; automatyczne LOD-y Godota
    nie upraszczają muru z osobnych kamieni, dlatego generator robi własne `_Far` i `_Shadow` (D-402); nowy element,
    którego cień lub sylwetkę widać (cienkie belki, łuki), dopisz do `SHADOW_KINDS`.
+10. **Kadr stanowiska zależy od strony działki** (`face` w `town_layouts.json`): `goto <stacja>` stawia gracza przed
+   drzwiami, `cam 15 <obrót> 42 dx dz` celuje w środek działki. W Dawnhold: front `s` → `315 … 0 -głęb/2-1`, `e` → `45 … -(głęb/2+1) 0`,
+   `w` → `225 … +(głęb/2+1) 0`, `n` → `135 … 0 +(głęb/2+1)`; Frostpeak jest obrócony o 180° (obrót +180, przesunięcia z minusem).
+   Wiata z dachem jednospadowym nad podwórzem zasłania z kamery wszystko pod sobą: to, co mówi o rzemiośle, stawiaj przed nią (D-411).
+11. Mniejszy model niż szara bryła odsłania to, co bryła zasłaniała (głaz w rogu działki we Frostpeak, D-412): obejrzyj działkę
+   także z `buildings model <stacja> none`, zanim zaczniesz poprawiać model.
    Przełączniki dev (`buildings greybox`, `buildings model ...`) zostają między zrzutami jednego uruchomienia `shot.sh`:
    w każdym ujęciu pomiaru ustaw stan jawnie, inaczej drugie ujęcie mierzy to samo co pierwsze.
 10. **Dach z łupka (D-408)**: tylne ściany są w grze ukryte, więc każda szczelina między rzędami to dziura na wylot
